@@ -122,7 +122,13 @@ void main() {
         ),
       );
 
-      expect(find.byKey(ServantRequestsScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantRequestsViewKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('lists the join requests of all his classes, each with its '
@@ -257,7 +263,9 @@ void main() {
 
       expect(
         tester
-            .widget<Text>(find.byKey(ServantRequestsScreenKeys.outcomeMessage))
+            .widget<Text>(
+              find.byKey(ServantRequestsOutcomeListenerKeys.outcomeMessage),
+            )
             .data,
         'تم تأكيد طلبين',
       );
@@ -307,7 +315,7 @@ void main() {
             tester
                 .widget<Text>(
                   find.byKey(
-                    ServantRequestsScreenKeys.candidateDetailFor(
+                    ServantRequestsViewKeys.candidateDetailFor(
                       candidate.personRef ?? '',
                     ),
                   ),

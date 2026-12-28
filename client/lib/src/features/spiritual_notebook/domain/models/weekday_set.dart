@@ -1,11 +1,27 @@
-/// Weekdays that go by one name. Weekday 0 is Sunday.
+import 'package:church_admin/church_admin.dart';
+
+/// Weekdays that go by one name.
 enum WeekdaySet {
-  everyDay('كل يوم', {0, 1, 2, 3, 4, 5, 6}),
-  workWeek('أيام الأسبوع', {0, 1, 2, 3, 4}),
-  weekend('الويك إند', {5, 6});
+  everyDay('كل يوم', {
+    CoreWeekday.sunday,
+    CoreWeekday.monday,
+    CoreWeekday.tuesday,
+    CoreWeekday.wednesday,
+    CoreWeekday.thursday,
+    CoreWeekday.friday,
+    CoreWeekday.saturday,
+  }),
+  workWeek('أيام الأسبوع', {
+    CoreWeekday.sunday,
+    CoreWeekday.monday,
+    CoreWeekday.tuesday,
+    CoreWeekday.wednesday,
+    CoreWeekday.thursday,
+  }),
+  weekend('الويك إند', {CoreWeekday.friday, CoreWeekday.saturday});
 
   final String label;
-  final Set<int> days;
+  final Set<CoreWeekday> days;
 
   const WeekdaySet(this.label, this.days);
 }

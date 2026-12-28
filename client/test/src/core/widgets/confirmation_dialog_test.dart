@@ -9,6 +9,7 @@ import '../../material_ui_test_app.dart';
 void main() {
   group('ConfirmationDialog', () {
     const screenUnder = ValueKey('screen under the dialog');
+    const openScreen = ValueKey('open the screen');
     const openDialog = ValueKey('open the dialog');
 
     late List<bool?> answers;
@@ -23,7 +24,7 @@ void main() {
         MaterialUiTestApp.withThemeAndLocale(
           child: Builder(
             builder: (context) => TextButton(
-              key: openDialog,
+              key: openScreen,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => Scaffold(
@@ -50,7 +51,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byKey(openDialog));
+      await tester.tap(find.byKey(openScreen));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(openDialog));
       await tester.pumpAndSettle();
@@ -58,7 +59,7 @@ void main() {
 
     for (final (name, button, answer) in [
       ('confirm', ConfirmationDialogKeys.confirmButton, true),
-      ('cancel', ConfirmationDialogKeys.cancelButton, false),
+      ('cancel', ConfirmationDialogKeys.cancelButton, null),
     ]) {
       testWidgets('a second tap on $name leaves the screen under it open', (
         tester,
@@ -83,6 +84,17 @@ void main() {
       });
     }
 
+    testWidgets('a short explanation starts where the title does', (
+      tester,
+    ) async {
+      await pumpDialog(tester);
+
+      expect(
+        tester.getTopRight(find.byKey(ConfirmationDialogKeys.explanation)).dx,
+        tester.getTopRight(find.byKey(ConfirmationDialogKeys.title)).dx,
+      );
+    });
+
     testWidgets('a long explanation with large letters scrolls', (
       tester,
     ) async {
@@ -103,6 +115,41 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.getTopLeft(explanationText).dy, lessThan(top));
+    });
+
+    testWidgets('with its own confirm, cancelling answers null to a caller '
+        'of any type', (tester) async {
+      const field = ValueKey('the field');
+      final given = <int?>[];
+      await tester.pumpWidget(
+        MaterialUiTestApp.withThemeAndLocale(
+          child: Builder(
+            builder: (context) => TextButton(
+              key: openDialog,
+              onPressed: () async => given.add(
+                await showDialog<int>(
+                  context: context,
+                  builder: (context) => ConfirmationDialog(
+                    title: 'ترفض التعديل؟',
+                    confirmLabel: 'ارفض',
+                    field: const SizedBox.square(key: field, dimension: 48),
+                    onConfirm: () => context.popIfCurrent(1),
+                  ),
+                ),
+              ),
+              child: const SizedBox.square(dimension: 48),
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(openDialog));
+      await tester.pumpAndSettle();
+      expect(find.byKey(field), findsOneWidget);
+
+      await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
+      await tester.pumpAndSettle();
+
+      expect(given, [null]);
     });
   });
 }

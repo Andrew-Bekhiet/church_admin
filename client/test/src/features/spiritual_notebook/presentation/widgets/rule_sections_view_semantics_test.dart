@@ -125,7 +125,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         SingleChildScrollView(
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 
@@ -181,5 +181,26 @@ void main() {
       );
       semantics.dispose();
     });
+
+    for (final (name, entry, words) in [
+      ('in the rule', week.entries.last, 'في القانون'),
+      ('not in the rule', const OfferedRuleEntry(question), 'مش في القانون'),
+    ]) {
+      testWidgets('a screen reader hears that a question is $name', (
+        tester,
+      ) async {
+        final semantics = tester.ensureSemantics();
+
+        await pump(tester, entries: [entry], onTap: (_) {});
+
+        expect(
+          tester.getSemantics(
+            find.byKey(RuleQuestionCardKeys.textFor(question.key)),
+          ),
+          isSemantics(value: words),
+        );
+        semantics.dispose();
+      });
+    }
   });
 }

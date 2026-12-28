@@ -153,7 +153,7 @@ void main() {
     ) async {
       final answer = Completer<FakeCoreReply>();
       server.reply(rulePath, [rule, answer.future]);
-      await harness.pumpScreen(tester);
+      await harness.pumpScreen(tester, groupRulesOn: true);
       await tester.tap(find.byKey(RuleSaveBarKeys.save));
       await tester.pump();
 
@@ -161,38 +161,21 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byKey(RuleItemSheetKeys.self), findsNothing);
-      answer.complete(rule);
-      await tester.pumpAndSettle();
-    });
-
-    testWidgets('while only the level is on its way nothing can be changed or '
-        'saved, and the rule shows no progress', (tester) async {
-      final answer = Completer<FakeCoreReply>();
-      server.reply(harness.levelPath, [answer.future]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
-      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
-      await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
-      await tester.pump(const Duration(seconds: 1));
-
-      await tester.tap(find.byKey(RuleEntryTileKeys.tileFor(ownPrayerKey)));
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(find.byKey(RuleItemSheetKeys.self), findsNothing);
-      expect(find.byKey(RuleSaveBarKeys.progress), findsNothing);
       expect(
-        [
-          tester
-              .widget<IconButton>(
-                find.byKey(ServantMemberRuleScreenKeys.levelButton),
-              )
-              .onPressed,
-          tester
-              .widget<FilledButton>(find.byKey(RuleSaveBarKeys.save))
-              .onPressed,
-        ],
-        [null, null],
+        tester
+            .widget<NotebookChoiceChip>(find.byKey(RuleStartChipsKeys.today))
+            .onSelected,
+        isNull,
       );
-      answer.complete(const FakeCoreReply.offline());
+      expect(
+        tester
+            .widget<RuleAddItemButton>(
+              find.byKey(ServantMemberRuleScreenKeys.addItem),
+            )
+            .onPressed,
+        isNull,
+      );
+      answer.complete(rule);
       await tester.pumpAndSettle();
     });
 
@@ -219,30 +202,6 @@ void main() {
       await tester.pumpAndSettle();
     });
 
-    testWidgets('leaving while only the level is on its way asks about the '
-        'changes', (tester) async {
-      final answer = Completer<FakeCoreReply>();
-      server.reply('/v1/people/${person.personRef}/level', [answer.future]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
-      await removeItem(tester, readingKey);
-      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
-      await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
-      await tester.pump(const Duration(seconds: 1));
-
-      await tester.binding.handlePopRoute();
-      await tester.pump(const Duration(seconds: 1));
-
-      expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsOneWidget);
-      expect(
-        tester
-            .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
-            .title,
-        'تسيب التعديلات؟',
-      );
-      answer.complete(const FakeCoreReply.offline());
-      await tester.pumpAndSettle();
-    });
-
     testWidgets('a rule that fails to save shows no message over the screen', (
       tester,
     ) async {
@@ -253,23 +212,6 @@ void main() {
 
       expect(find.byKey(RuleSaveBarKeys.error), findsOneWidget);
       expect(find.byKey(ServantMemberRuleScreenKeys.outcome), findsNothing);
-    });
-
-    testWidgets('a refused level says why', (tester) async {
-      server.reply('/v1/people/${person.personRef}/level', [
-        FakeCoreReply.error(403, 'forbidden'),
-      ]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
-      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
-
-      await tester.tapKey(ServantLevelDialogKeys.saveButton);
-
-      expect(
-        tester
-            .widget<Text>(find.byKey(ServantMemberRuleScreenKeys.outcome))
-            .data,
-        'ليست لديك صلاحية تعديل القانون والمستوى',
-      );
     });
 
     for (final dark in [false, true]) {
@@ -298,7 +240,12 @@ void main() {
 
     testWidgets('an item of some days opens on them when removed, and put '
         'back is no change', (tester) async {
-      const days = {0, 2, 4, 5};
+      const days = {
+        CoreWeekday.sunday,
+        CoreWeekday.tuesday,
+        CoreWeekday.thursday,
+        CoreWeekday.friday,
+      };
       final someDays = FakeCoreReply(200, {
         'source': 'personal',
         'offered_items': [
@@ -307,12 +254,12 @@ void main() {
         'weekdays': [
           for (final day in days)
             {
-              'weekday': day,
+              'weekday': day.number,
               'items': [
                 {
                   'key': addedKey,
                   'type': 'count',
-                  'target': day == 5 ? 100 : 50,
+                  'target': day == CoreWeekday.friday ? 100 : 50,
                 },
               ],
             },
@@ -328,7 +275,7 @@ void main() {
         tester.widget<WeekdayChips>(find.byType(WeekdayChips)).days,
         days,
       );
-      expect(find.byKey(RuleItemSheetKeys.differsByDay), findsOneWidget);
+      expect(find.byKey(RuleItemTargetFieldKeys.differsByDay), findsOneWidget);
       await tester.tapKey(RuleItemSheetKeys.done);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();

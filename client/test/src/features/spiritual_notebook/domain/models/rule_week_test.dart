@@ -48,7 +48,7 @@ void main() {
   );
 
   List<RuleWeekday> weekOf(List<RuleItem> Function(int day) itemsOn) => [
-    for (int day = 0; day < RuleWeek.daysPerWeek; day++)
+    for (int day = 0; day < DateTime.daysPerWeek; day++)
       RuleWeekday(weekday: day, items: itemsOn(day)),
   ];
 
@@ -94,23 +94,43 @@ void main() {
 
       expect(regrouped, {
         for (final day in mixed)
-          for (final item in day.items) (day.weekday, item),
+          for (final item in day.items) (CoreWeekday.values[day.weekday], item),
       });
     });
 
     test('an item of a kind this version does not know is grouped too', () {
       expect(
         RuleWeek.of(mixed).itemWith(unknown.key)?.days,
-        {0, 1, 2, 3, 4, 5, 6},
+        {
+          CoreWeekday.sunday,
+          CoreWeekday.monday,
+          CoreWeekday.tuesday,
+          CoreWeekday.wednesday,
+          CoreWeekday.thursday,
+          CoreWeekday.friday,
+          CoreWeekday.saturday,
+        },
       );
     });
   });
 
   group('RuleWeek edits', () {
     for (final (name, edit) in <(String, RuleItemEdit)>[
-      ('new days', const SetRuleItemDays({1, 2})),
-      ('a new target', const SetRuleItemDays({0, 1}, target: 3)),
-      ('a removal', const RemoveRuleItem()),
+      (
+        'new days',
+        const SetRuleItem(jesusPrayer, {
+          CoreWeekday.monday,
+          CoreWeekday.tuesday,
+        }),
+      ),
+      (
+        'a new target',
+        const SetRuleItem(jesusPrayer, {
+          CoreWeekday.sunday,
+          CoreWeekday.monday,
+        }, target: 3),
+      ),
+      ('a removal', const RemoveRuleItem(jesusPrayer)),
     ]) {
       test('$name of one item leaves every other as it was, day by day', () {
         final week = RuleWeek.of([
@@ -122,7 +142,7 @@ void main() {
           const RuleWeekday(weekday: 2, items: [reading]),
         ]);
 
-        final edited = week.withEdit(jesusPrayer, edit);
+        final edited = week.withEdit(edit);
 
         expect(
           [
@@ -139,9 +159,15 @@ void main() {
     }
 
     test('days an edit does not reach are written as they were read', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(reading, const SetRuleItemDays({0, 3}));
+      final edited =
+          RuleWeek.of(
+            mixed,
+          ).withEdit(
+            const SetRuleItem(reading, {
+              CoreWeekday.sunday,
+              CoreWeekday.wednesday,
+            }),
+          );
 
       expect(
         written(edited.weekdays).sublist(1),
@@ -152,15 +178,21 @@ void main() {
     test('choosing the days an item already has changes nothing', () {
       final edited = RuleWeek.of(
         mixed,
-      ).withEdit(jesusPrayer, SetRuleItemDays(WeekdaySet.everyDay.days));
+      ).withEdit(SetRuleItem(jesusPrayer, WeekdaySet.everyDay.days));
 
       expect(written(edited.weekdays), written(mixed));
     });
 
     test('new days with no new target keep each day at its own target', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(jesusPrayer, const SetRuleItemDays({4, 5}));
+      final edited =
+          RuleWeek.of(
+            mixed,
+          ).withEdit(
+            const SetRuleItem(jesusPrayer, {
+              CoreWeekday.thursday,
+              CoreWeekday.friday,
+            }),
+          );
 
       expect(
         edited
@@ -169,22 +201,27 @@ void main() {
             .map(
               (day, item) => MapEntry(day, item.target),
             ),
-        {4: 50, 5: 100},
+        {CoreWeekday.thursday: 50, CoreWeekday.friday: 100},
       );
     });
 
     test('a new target is set on every chosen day', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(jesusPrayer, const SetRuleItemDays({4, 5}, target: 30));
+      final edited =
+          RuleWeek.of(
+            mixed,
+          ).withEdit(
+            const SetRuleItem(jesusPrayer, {
+              CoreWeekday.thursday,
+              CoreWeekday.friday,
+            }, target: 30),
+          );
 
-      expect(edited.itemWith(jesusPrayer.key)?.target, 30);
+      expect(edited.itemWith(jesusPrayer.key)?.commonTarget, 30);
     });
 
     test('an item keeps its place in the days that have it', () {
       final edited = RuleWeek.of(mixed).withEdit(
-        jesusPrayer,
-        SetRuleItemDays(WeekdaySet.everyDay.days, target: 30),
+        SetRuleItem(jesusPrayer, WeekdaySet.everyDay.days, target: 30),
       );
 
       expect(
@@ -199,9 +236,15 @@ void main() {
     });
 
     test('an item added to a day goes after what the day holds', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(reading, const SetRuleItemDays({0, 3}));
+      final edited =
+          RuleWeek.of(
+            mixed,
+          ).withEdit(
+            const SetRuleItem(reading, {
+              CoreWeekday.sunday,
+              CoreWeekday.wednesday,
+            }),
+          );
 
       expect(edited.weekdays.first.items.last, reading);
     });
@@ -211,49 +254,59 @@ void main() {
           RuleWeek.of(const [
             RuleWeekday(weekday: 0, items: [jesusPrayer]),
           ]).withEdit(
-            jesusPrayer.copyWith(
-              target: 100,
-              ownTarget: 50,
-              raisedBy: classRule,
+            SetRuleItem(
+              jesusPrayer.copyWith(
+                target: 100,
+                ownTarget: 50,
+                raisedBy: classRule,
+              ),
+              const {CoreWeekday.sunday, CoreWeekday.monday},
             ),
-            const SetRuleItemDays({0, 1}),
           );
 
       expect(edited.weekdays[1].items, [jesusPrayer]);
     });
 
     test('a removed item is on no day', () {
-      final edited = RuleWeek.of(mixed).withEdit(visit, const RemoveRuleItem());
+      final edited = RuleWeek.of(mixed).withEdit(const RemoveRuleItem(visit));
 
       expect(edited.itemWith(visit.key), isNull);
     });
 
     test('a reading never asks for more than the Core takes', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(reading, const SetRuleItemDays({0, 3}, target: 99));
+      final edited =
+          RuleWeek.of(
+            mixed,
+          ).withEdit(
+            const SetRuleItem(reading, {
+              CoreWeekday.sunday,
+              CoreWeekday.wednesday,
+            }, target: 99),
+          );
 
       expect(
-        edited.itemWith(reading.key)?.target,
+        edited.itemWith(reading.key)?.commonTarget,
         ReadingSpec.maxChaptersPerDay,
       );
     });
 
     test('a counted item never asks for more than the Core takes', () {
       final edited = RuleWeek.of(const []).withEdit(
-        jesusPrayer,
-        const SetRuleItemDays({0}, target: 5000),
+        const SetRuleItem(jesusPrayer, {CoreWeekday.sunday}, target: 5000),
       );
 
-      expect(edited.itemWith(jesusPrayer.key)?.target, 1000);
+      expect(edited.itemWith(jesusPrayer.key)?.commonTarget, 1000);
     });
 
     test('a target is never less than one', () {
-      final edited = RuleWeek.of(
-        mixed,
-      ).withEdit(jesusPrayer, const SetRuleItemDays({0}, target: 0));
+      final edited =
+          RuleWeek.of(
+            mixed,
+          ).withEdit(
+            const SetRuleItem(jesusPrayer, {CoreWeekday.sunday}, target: 0),
+          );
 
-      expect(edited.itemWith(jesusPrayer.key)?.target, 1);
+      expect(edited.itemWith(jesusPrayer.key)?.commonTarget, 1);
     });
 
     test('a reading already started keeps its first day; a new one starts '
@@ -265,9 +318,12 @@ void main() {
         core: false,
         reading: ReadingSpec(book: 'MRK', fromChapter: 1, toChapter: 16),
       );
-      final sent = RuleWeek.of(const [
-        RuleWeekday(weekday: 0, items: [reading, newReading]),
-      ]).withReadingsStartingOn(const CairoDay(year: 2026, month: 12, day: 22));
+      final sent =
+          RuleWeek.of(const [
+            RuleWeekday(weekday: 0, items: [reading, newReading]),
+          ]).withNewReadingsStartingOn(
+            const CairoDay(year: 2026, month: 12, day: 22),
+          );
 
       expect(
         [for (final item in sent.weekdays.first.items) item.reading?.startDate],
@@ -290,7 +346,7 @@ void main() {
     test('both are written back after another item is edited', () {
       final edited = RuleWeek.of(
         doubled,
-      ).withEdit(prime, const RemoveRuleItem());
+      ).withEdit(const RemoveRuleItem(prime));
 
       expect(
         [for (final item in edited.weekdays[1].items) item.target],
@@ -301,7 +357,13 @@ void main() {
     test('the item is shown once, as the day first holds it', () {
       final grouped = RuleWeek.of(doubled).itemWith(jesusPrayer.key);
 
-      expect((grouped?.days.single, grouped?.target), (1, 100));
+      expect(
+        (grouped?.days.single, grouped?.commonTarget),
+        (
+          CoreWeekday.monday,
+          100,
+        ),
+      );
     });
   });
 
@@ -331,15 +393,22 @@ void main() {
       final shown = RuleWeek.of(rule.weekdays).itemWith(jesusPrayer.key);
 
       expect(
-        (shown?.target, shown?.itemByDay[0]?.raisedBy, shown?.itemByDay[1]),
+        (
+          shown?.commonTarget,
+          shown?.itemByDay[CoreWeekday.sunday]?.raisedBy,
+          shown?.itemByDay[CoreWeekday.monday],
+        ),
         (null, classRule, jesusPrayer),
       );
     });
 
     test('edited, the raise and the class items never enter his own rule', () {
-      final edited = RuleWeek.of(
-        rule.ownPart.weekdays,
-      ).withEdit(prime, const SetRuleItemDays({0, 1}));
+      final edited =
+          RuleWeek.of(
+            rule.ownPart.weekdays,
+          ).withEdit(
+            const SetRuleItem(prime, {CoreWeekday.sunday, CoreWeekday.monday}),
+          );
 
       expect(
         edited.weekdays,

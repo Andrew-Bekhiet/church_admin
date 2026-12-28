@@ -1,25 +1,18 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
 
 extension GroupRuleDraftWords on GroupRuleDraft {
-  static const String _locale = 'ar_EG';
-
-  String get audiencesInWords => [
-    for (final audience in audiences) audience.label,
-  ].join('، ');
-
   String get kindAndAudiencesInWords =>
-      '${mode.choiceLabel}، $audiencesInWords';
+      '${mode.choiceLabel}، ${audiences.inWords}';
 
   String get datesInWords {
     final start = switch (startsOn.daysSince(today)) {
       0 => 'من النهارده',
       1 => 'من بكرة',
-      _ => 'من ${startsOn.dayAndMonth}',
+      _ => 'من ${startsOn.dayInWordsFrom(today)}',
     };
 
     return switch (endsOn) {
-      final end? => '$start لحد ${end.dayAndMonth}',
+      final end? => '$start لحد ${end.dayInWordsFrom(today)}',
       null => '$start، مفتوح',
     };
   }
@@ -29,26 +22,8 @@ extension GroupRuleDraftWords on GroupRuleDraft {
   String reachInWords(CoreCohort cohort) {
     final servants = audiences.contains(GroupAudience.servants);
     final members = audiences.contains(GroupAudience.members);
-    final reaches = switch (this) {
-      NewGroupRuleDraft() => 0,
-      EditedGroupRuleDraft(:final rule) => rule.reaches,
-    };
-    if (reaches > 0) {
-      final (one, few) = switch ((members, servants)) {
-        (true, true) => ('مخدوم وخادم', 'مخدومين وخدام'),
-        (false, true) => ('خادم', 'خدام'),
-        _ => ('مخدوم', 'مخدومين'),
-      };
-      final noun = Intl.plural(
-        reaches,
-        one: one,
-        two: few,
-        few: few,
-        other: one,
-        locale: _locale,
-      );
-
-      return 'هيوصل لـ ${reaches.inArabicDigits} $noun';
+    if (reaches case final count? when count > 0) {
+      return 'هيوصل لـ ${count.peopleInWords(audiences)}';
     }
 
     return switch ((members, servants, cohort.kind)) {

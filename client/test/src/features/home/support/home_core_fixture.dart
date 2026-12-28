@@ -57,6 +57,19 @@ class HomeCoreFixture {
     }),
   );
 
+  /// [servant] as the priest: the whole church's data and its users.
+  static final User priest = User(
+    uid: servant.uid,
+    name: servant.name,
+    person: servant.person,
+    permissions: const PermissionsSet.fromSet({
+      UserPermission.approved,
+      UserPermission.readAllData,
+      UserPermission.writeAllData,
+      UserPermission.manageAllUsers,
+    }),
+  );
+
   /// باكر and الكتاب done, النوم not yet: two of three drops.
   static final DayView twoDropsDay = dayWith(sleepDone: false);
 
@@ -174,6 +187,7 @@ class HomeCoreFixture {
 
       return Future.value(classSummary);
     });
+    when(_supervisionApi.getLibraryBooks).thenAnswer((_) async => const []);
     when(
       () => _supervisionApi.getLinkRequests(any()),
     ).thenAnswer((_) async => const []);

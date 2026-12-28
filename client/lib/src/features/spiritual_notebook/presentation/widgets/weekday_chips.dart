@@ -2,8 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WeekdayChips extends StatelessWidget {
-  final Set<int> days;
-  final ValueChanged<Set<int>> onChanged;
+  final Set<CoreWeekday> days;
+  final ValueChanged<Set<CoreWeekday>> onChanged;
   final String? error;
 
   const WeekdayChips({
@@ -25,10 +25,10 @@ class WeekdayChips extends StatelessWidget {
         Wrap(
           spacing: 6,
           children: [
-            for (int day = 0; day < RuleWeek.daysPerWeek; day++)
+            for (final day in CoreWeekday.values)
               NotebookChoiceChip(
                 key: WeekdayChipsKeys.dayFor(day),
-                label: NotebookItemCatalog.shortWeekdayLabel(day),
+                label: day.shortLabel,
                 isSelected: days.contains(day),
                 onSelected: (isOn) =>
                     onChanged(isOn ? {...days, day} : days.difference({day})),
@@ -56,7 +56,7 @@ class WeekdayChips extends StatelessWidget {
 abstract final class WeekdayChipsKeys extends WidgetKeys {
   static const Key error = ValueKey((WeekdayChipsKeys, #error));
 
-  static Key dayFor(int weekday) =>
+  static Key dayFor(CoreWeekday weekday) =>
       ValueKey((WeekdayChipsKeys, #dayFor, weekday));
   static Key setFor(WeekdaySet set) =>
       ValueKey((WeekdayChipsKeys, #setFor, set));

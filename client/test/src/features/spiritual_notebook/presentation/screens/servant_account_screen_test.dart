@@ -50,7 +50,13 @@ void main() {
     ) async {
       await pumpScreenWhile(tester, const SpiritualNotebookBootstrapLoading());
 
-      expect(find.byKey(ServantAccountScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantAccountScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('«حسابي» holds its place while what it lists is read', (
@@ -74,7 +80,13 @@ void main() {
         const SpiritualNotebookBootstrapLoaded(cohorts: [], profile: profile),
       );
 
-      expect(find.byKey(ServantAccountScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantAccountScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
   });
 }

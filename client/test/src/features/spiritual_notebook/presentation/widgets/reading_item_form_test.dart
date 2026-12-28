@@ -50,15 +50,18 @@ void main() {
     required String from,
     required String to,
   }) async {
-    await tester.enterText(find.byKey(ReadingItemFormKeys.fromChapter), from);
-    await tester.enterText(find.byKey(ReadingItemFormKeys.toChapter), to);
+    await tester.enterText(
+      find.byKey(ReadingChaptersFormKeys.fromChapter),
+      from,
+    );
+    await tester.enterText(find.byKey(ReadingChaptersFormKeys.toChapter), to);
     await tester.pump();
   }
 
   Future<void> submit(WidgetTester tester) async {
-    await tester.ensureVisible(find.byKey(ReadingItemFormKeys.submit));
+    await tester.ensureVisible(find.byKey(ReadingChaptersFormKeys.submit));
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ReadingItemFormKeys.submit));
+    await tester.tap(find.byKey(ReadingChaptersFormKeys.submit));
     await tester.pump();
   }
 
@@ -88,7 +91,10 @@ void main() {
         await type(tester, from: from, to: to);
         await submit(tester);
 
-        expect(find.byKey(ReadingItemFormKeys.chaptersError), findsOneWidget);
+        expect(
+          find.byKey(ReadingChaptersFormKeys.chaptersError),
+          findsOneWidget,
+        );
         expect(submitted, isEmpty);
       });
     }
@@ -101,7 +107,7 @@ void main() {
       await type(tester, from: '9', to: '5');
       await type(tester, from: '2', to: '5');
 
-      expect(find.byKey(ReadingItemFormKeys.chaptersError), findsNothing);
+      expect(find.byKey(ReadingChaptersFormKeys.chaptersError), findsNothing);
     });
 
     testWidgets('a wrong range leaves no chapters written above it', (
@@ -111,7 +117,7 @@ void main() {
 
       await type(tester, from: '9', to: '5');
 
-      expect(find.byKey(ReadingItemFormKeys.chapters), findsNothing);
+      expect(find.byKey(ReadingChaptersFormKeys.chapters), findsNothing);
     });
 
     testWidgets('a screen reader hears why a range is refused', (
@@ -123,7 +129,7 @@ void main() {
       await type(tester, from: '1', to: '99');
 
       expect(
-        tester.getSemantics(find.byKey(ReadingItemFormKeys.chaptersError)),
+        tester.getSemantics(find.byKey(ReadingChaptersFormKeys.chaptersError)),
         isSemantics(
           label: 'أعمال الرسل فيه ٢٨ إصحاح: اكتب من ١ لـ ٢٨',
           isLiveRegion: true,
@@ -145,7 +151,7 @@ void main() {
             await tester.pumpAndSettle();
 
             final label = find.descendant(
-              of: find.byKey(ReadingItemFormKeys.submit),
+              of: find.byKey(ReadingChaptersFormKeys.submit),
               matching: find.byType(Text),
             );
             expect(
@@ -163,7 +169,7 @@ void main() {
     testWidgets('the chapters a day picked are the ones read', (tester) async {
       final submitted = await pumpOnActs(tester);
 
-      await tester.tap(find.byKey(ReadingItemFormKeys.incrementPerDay));
+      await tester.tap(find.byKey(ReadingChaptersFormKeys.incrementPerDay));
       await tester.pump();
       await submit(tester);
 
@@ -173,14 +179,14 @@ void main() {
     testWidgets('a book of one chapter has no slider', (tester) async {
       await pumpOnActs(tester, picked: jude);
 
-      expect(find.byKey(ReadingItemFormKeys.chapterRange), findsNothing);
+      expect(find.byKey(ReadingChaptersFormKeys.chapterRange), findsNothing);
     });
 
     testWidgets('the slider moves on from the chapters typed', (tester) async {
       final submitted = await pumpOnActs(tester);
       await type(tester, from: '3', to: '12');
 
-      final slider = find.byKey(ReadingItemFormKeys.chapterRange);
+      final slider = find.byKey(ReadingChaptersFormKeys.chapterRange);
       await tester.tapAt(
         tester.getRect(slider).centerLeft + const Offset(4, 0),
       );
@@ -198,7 +204,7 @@ void main() {
       expect(
         tester
             .widget<AdvancedTextInput<ReadingRangeError>>(
-              find.byKey(ReadingItemFormKeys.toChapter),
+              find.byKey(ReadingChaptersFormKeys.toChapter),
             )
             .field
             .fieldValue,

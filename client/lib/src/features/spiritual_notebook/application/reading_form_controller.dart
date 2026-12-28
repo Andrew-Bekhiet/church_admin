@@ -23,7 +23,7 @@ class ReadingFormController extends AdvancedFormController {
 
   ReadingRangeError? get rangeError => fromChapter.error ?? toChapter.error;
 
-  _Chapters? get typedRange {
+  _Chapters? get validRange {
     if (book.fieldValue == null || rangeError != null) return null;
 
     return switch ((
@@ -50,7 +50,7 @@ class ReadingFormController extends AdvancedFormController {
   }
 
   /// None while something is wrong.
-  NewReadingItem? get reading => switch ((book.fieldValue, typedRange)) {
+  NewReadingItem? get reading => switch ((book.fieldValue, validRange)) {
     (final picked?, final range?) => NewReadingItem(
       book: picked,
       fromChapter: range.from,
@@ -72,13 +72,17 @@ class ReadingFormController extends AdvancedFormController {
 
   void pickBook(BibleBook picked) {
     book.setValue(picked);
-    showChapters(from: 1, to: picked.chapters);
+    setChapters(from: 1, to: picked.chapters);
   }
 
-  void showChapters({required int from, required int to}) {
+  void setChapters({required int from, required int to}) {
     fromChapter.setValue(from.inArabicDigits);
     toChapter.setValue(to.inArabicDigits);
   }
+
+  bool canStepPerDay(int by) => by < 0
+      ? perDay.fieldValue > 1
+      : perDay.fieldValue < ReadingSpec.maxChaptersPerDay;
 
   void stepPerDay(int by) => perDay.setValue(
     (perDay.fieldValue + by).clamp(1, ReadingSpec.maxChaptersPerDay),

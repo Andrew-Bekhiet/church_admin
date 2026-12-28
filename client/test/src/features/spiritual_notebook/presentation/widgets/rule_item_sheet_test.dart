@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,31 +65,37 @@ void main() {
     ) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
-      await tap(tester, WeekdayChipsKeys.dayFor(1));
-      await tap(tester, RuleItemSheetKeys.increment);
-      await tap(tester, RuleItemSheetKeys.increment);
-      await tap(tester, RuleItemSheetKeys.decrement);
+      await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.monday));
+      await tap(tester, RuleItemTargetFieldKeys.increment);
+      await tap(tester, RuleItemTargetFieldKeys.increment);
+      await tap(tester, RuleItemTargetFieldKeys.decrement);
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({0, 1}, target: 51),
+        const SetRuleItem(jesusPrayer, {
+          CoreWeekday.sunday,
+          CoreWeekday.monday,
+        }, target: 51),
       ]);
     });
 
     testWidgets('a shortcut picks its days', (tester) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({2: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.tuesday: jesusPrayer})),
       );
 
       await tap(tester, WeekdayChipsKeys.setFor(WeekdaySet.weekend));
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({5, 6}),
+        const SetRuleItem(jesusPrayer, {
+          CoreWeekday.friday,
+          CoreWeekday.saturday,
+        }),
       ]);
     });
 
@@ -96,10 +104,10 @@ void main() {
     ) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
-      await tap(tester, WeekdayChipsKeys.dayFor(0));
+      await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.sunday));
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(find.byKey(WeekdayChipsKeys.error), findsOneWidget);
@@ -110,10 +118,10 @@ void main() {
       final semantics = tester.ensureSemantics();
       await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
-      await tap(tester, WeekdayChipsKeys.dayFor(0));
+      await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.sunday));
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(
@@ -134,41 +142,48 @@ void main() {
     testWidgets('the remove button removes it', (tester) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: prime})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
       );
 
       await tap(tester, RuleItemSheetKeys.remove);
 
-      expect(results, [const RemoveRuleItem()]);
+      expect(results, [const RemoveRuleItem(prime)]);
     });
 
     for (final (name, key) in [
       ('done', RuleItemSheetKeys.done),
       ('remove', RuleItemSheetKeys.remove),
     ]) {
-      testWidgets('a second tap on $name leaves the screen behind it', (
+      testWidgets('a second activation of $name leaves the screen behind it', (
         tester,
       ) async {
+        final semantics = tester.ensureSemantics();
         final results = await openSheet(
           tester,
-          HeldRuleEntry(const GroupedRuleItem({0: prime})),
+          HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
         );
 
         await tester.ensureVisible(find.byKey(key));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(key));
-        await tester.tap(find.byKey(key));
+        final node = tester.getSemantics(find.byKey(key)).id;
+        for (int activation = 0; activation < 2; activation++) {
+          tester.binding.renderViews.first.owner?.semanticsOwner?.performAction(
+            node,
+            SemanticsAction.tap,
+          );
+        }
         await tester.pumpAndSettle();
 
         expect(results, hasLength(1));
         expect(find.byKey(open), findsOneWidget);
+        semantics.dispose();
       });
     }
 
     testWidgets('an item done or not has no target', (tester) async {
       await openSheet(tester, const OfferedRuleEntry(prime));
 
-      expect(find.byKey(RuleItemSheetKeys.target), findsNothing);
+      expect(find.byKey(RuleItemTargetFieldKeys.target), findsNothing);
     });
 
     testWidgets('a target that differs by day says each with its days', (
@@ -177,21 +192,21 @@ void main() {
       await openSheet(
         tester,
         HeldRuleEntry(
-          GroupedRuleItem({
-            0: jesusPrayer,
-            1: jesusPrayer,
-            5: jesusPrayer.copyWith(target: 9),
+          RuleItemByDay({
+            CoreWeekday.sunday: jesusPrayer,
+            CoreWeekday.monday: jesusPrayer,
+            CoreWeekday.friday: jesusPrayer.copyWith(target: 9),
           }),
         ),
       );
 
-      expect(find.byKey(RuleItemSheetKeys.differsByDay), findsOneWidget);
+      expect(find.byKey(RuleItemTargetFieldKeys.differsByDay), findsOneWidget);
       expect(
         [
           for (final index in [0, 1])
             tester
                 .widget<Text>(
-                  find.byKey(RuleItemSheetKeys.targetOfDaysFor(index)),
+                  find.byKey(RuleItemTargetFieldKeys.targetOfDaysFor(index)),
                 )
                 .data,
         ],
@@ -204,10 +219,10 @@ void main() {
     ) async {
       await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
-      expect(find.byKey(RuleItemSheetKeys.differsByDay), findsNothing);
+      expect(find.byKey(RuleItemTargetFieldKeys.differsByDay), findsNothing);
     });
 
     for (final (name, item, title) in [
@@ -232,7 +247,7 @@ void main() {
         expect(
           tester
               .widget<AdvancedTextInput<RuleItemError>>(
-                find.byKey(RuleItemSheetKeys.target),
+                find.byKey(RuleItemTargetFieldKeys.target),
               )
               .labelText,
           title,
@@ -284,11 +299,11 @@ void main() {
       useLargeTextOnASmallPhone(tester);
       await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
         size: smallPhone,
       );
 
-      await tap(tester, WeekdayChipsKeys.dayFor(0));
+      await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.sunday));
       await tap(tester, RuleItemSheetKeys.done);
 
       final error = tester.getRect(find.byKey(WeekdayChipsKeys.error));
@@ -302,16 +317,40 @@ void main() {
       useLargeTextOnASmallPhone(tester);
       await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(
+          RuleItemByDay({
+            CoreWeekday.sunday: jesusPrayer,
+            CoreWeekday.friday: jesusPrayer.copyWith(target: 9),
+          }),
+        ),
         size: smallPhone,
       );
-      await tester.enterText(find.byKey(RuleItemSheetKeys.target), '0');
+      await tester.enterText(find.byKey(RuleItemTargetFieldKeys.target), '0');
+      await tester.pumpAndSettle();
 
       await tap(tester, RuleItemSheetKeys.done);
 
+      final field = tester.getRect(find.byKey(RuleItemTargetFieldKeys.target));
+      expect(field.top, greaterThanOrEqualTo(topOfSheet));
+      expect(field.bottom, lessThanOrEqualTo(topOfKeyboard));
+    });
+
+    testWidgets('the remove button ends above the navigation bar', (
+      tester,
+    ) async {
+      const navigationBar = 48.0;
+      const phone = Size(400, 900);
+      tester.view
+        ..padding = const FakeViewPadding(bottom: navigationBar)
+        ..viewPadding = const FakeViewPadding(bottom: navigationBar);
+      await openSheet(
+        tester,
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
+      );
+
       expect(
-        tester.getRect(find.byKey(RuleItemSheetKeys.target)).bottom,
-        lessThanOrEqualTo(topOfKeyboard),
+        tester.getRect(find.byKey(RuleItemSheetKeys.remove)).bottom,
+        lessThanOrEqualTo(phone.height - navigationBar),
       );
     });
 
@@ -321,7 +360,7 @@ void main() {
       useLargeTextOnASmallPhone(tester);
       await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
         size: smallPhone,
       );
 
@@ -346,10 +385,10 @@ void main() {
       final results = await openSheet(
         tester,
         HeldRuleEntry(
-          GroupedRuleItem({
-            0: jesusPrayer,
-            1: jesusPrayer,
-            5: jesusPrayer.copyWith(target: 9),
+          RuleItemByDay({
+            CoreWeekday.sunday: jesusPrayer,
+            CoreWeekday.monday: jesusPrayer,
+            CoreWeekday.friday: jesusPrayer.copyWith(target: 9),
           }),
         ),
         size: smallPhone,
@@ -358,7 +397,7 @@ void main() {
       await expectLater(tester, meetsGuideline(androidTapTargetGuideline));
       await tap(tester, RuleItemSheetKeys.remove);
 
-      expect(results, [const RemoveRuleItem()]);
+      expect(results, [const RemoveRuleItem(jesusPrayer)]);
     });
   });
 }

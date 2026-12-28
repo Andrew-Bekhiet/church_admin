@@ -5,12 +5,14 @@ class RuleQuestionCard extends StatelessWidget {
   static const double _edgeWidth = 4;
 
   final RuleEntry entry;
-  final List<RuleTag> tags;
+  final bool isReadOnly;
+  final List<CoreCohort> knownCohorts;
   final VoidCallback? onTap;
 
   const RuleQuestionCard({
     required this.entry,
-    required this.tags,
+    required this.isReadOnly,
+    this.knownCohorts = const [],
     this.onTap,
     super.key,
   });
@@ -18,46 +20,49 @@ class RuleQuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = entry.item;
+    final isInRule = entry.isInRule;
+    final tags = [
+      if (entry.daysInWords case final days?) RuleTag(label: days),
+      for (final source in entry.sources(known: knownCohorts))
+        RuleTag(label: source.label),
+    ];
 
-    return Card.outlined(
+    return RuleTile(
       key: RuleQuestionCardKeys.selfFor(item.key),
-      margin: EdgeInsets.zero,
-      color: ColorScheme.of(context).surfaceContainerLowest,
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: onTap != null,
-        child: InkWell(
-          onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: SpiritualNotebookColors.of(context).warning,
-                  width: _edgeWidth,
-                ),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: 16,
-                top: 12,
-                end: 12,
-                bottom: 12,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Text(
-                    item.name,
-                    key: RuleQuestionCardKeys.textFor(item.key),
-                    style: TextTheme.of(context).bodyLarge,
+      isInRule: isInRule,
+      isReadOnly: isReadOnly,
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: isInRule
+              ? BorderDirectional(
+                  start: BorderSide(
+                    color: SpiritualNotebookColors.of(context).accent,
+                    width: _edgeWidth,
                   ),
-                  if (tags.isNotEmpty)
-                    Wrap(spacing: 6, runSpacing: 6, children: tags),
-                ],
+                )
+              : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+            top: 12,
+            end: 12,
+            bottom: 12,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                item.name,
+                key: RuleQuestionCardKeys.textFor(item.key),
+                style: TextTheme.of(context).bodyLarge,
               ),
-            ),
+              if (tags.isNotEmpty)
+                Wrap(spacing: 6, runSpacing: 6, children: tags),
+            ],
           ),
         ),
       ),

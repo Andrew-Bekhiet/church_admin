@@ -50,7 +50,7 @@ class ServantMemberRuleView extends StatelessWidget {
       else
         ServantRuleReadOnlyView(
           key: ServantMemberRuleScreenKeys.readOnlyRule,
-          rule: state.rule,
+          weekdays: state.rule.weekdays,
           knownCohorts: knownCohorts,
         ),
     ],

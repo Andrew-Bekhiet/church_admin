@@ -82,7 +82,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       Padding(
                         padding: const EdgeInsetsDirectional.only(top: 12),
                         child: ServantRuleReadOnlyView(
-                          rule: rule,
+                          weekdays: rule.weekdays,
                           knownCohorts: knownCohorts,
                         ),
                       ),

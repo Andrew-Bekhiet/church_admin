@@ -133,6 +133,27 @@ void main() {
       );
     });
 
+    testWidgets('the parts stand prayers, numbers, questions, then the rest', (
+      tester,
+    ) async {
+      await pump(tester);
+
+      final tops = [
+        for (final section in [
+          RuleItemSection.prayers,
+          RuleItemSection.numbers,
+          RuleItemSection.questions,
+          RuleItemSection.others,
+        ])
+          tester
+              .getTopLeft(
+                find.byKey(RuleSectionsViewKeys.sectionFor(section)),
+              )
+              .dy,
+      ];
+      expect(tops, [...tops]..sort());
+    });
+
     testWidgets('a tile in the rule has another fill and another border than '
         'one that is not', (tester) async {
       (Color?, ShapeBorder?, bool) looksOf(Key key) {
@@ -235,7 +256,11 @@ void main() {
 
     for (final (name, day, words) in const [
       ('names no one number over the week', null, 'إصحاحات في اليوم'),
-      ('names the number of the day picked', 1, '٣ إصحاحات في اليوم'),
+      (
+        'names the number of the day picked',
+        CoreWeekday.monday,
+        '٣ إصحاحات في اليوم',
+      ),
     ]) {
       testWidgets('a reading whose chapters a day differ $name', (
         tester,
@@ -254,22 +279,6 @@ void main() {
       });
     }
 
-    testWidgets('a reading says the chapters a day of the day picked', (
-      tester,
-    ) async {
-      final week = RuleWeek.of([
-        const RuleWeekday(weekday: 0, items: [reading]),
-        RuleWeekday(weekday: 1, items: [reading.copyWith(target: 3)]),
-      ]);
-
-      await pump(tester, entries: week.entriesOn(1));
-
-      expect(
-        textOf(tester, RuleEntryTileKeys.readingFor(reading.key)),
-        'من إصحاح ١ لحد ٢٨، ٣ إصحاحات في اليوم',
-      );
-    });
-
     testWidgets('a question of the week is tagged with its days and rule', (
       tester,
     ) async {
@@ -284,7 +293,7 @@ void main() {
     testWidgets('a question of one day is not tagged with its days', (
       tester,
     ) async {
-      await pump(tester, entries: week.entriesOn(0));
+      await pump(tester, entries: week.entriesOn(CoreWeekday.sunday));
 
       expect(
         tagsUnder(tester, RuleQuestionCardKeys.selfFor(question.key)),

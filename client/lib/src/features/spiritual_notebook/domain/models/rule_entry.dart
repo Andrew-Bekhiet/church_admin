@@ -5,7 +5,15 @@ import 'package:equatable/equatable.dart';
 sealed class RuleEntry extends Equatable {
   RuleItem get item;
 
-  String get tileName;
+  bool get isInRule;
+
+  bool get isRemoved;
+
+  String get tileCaption;
+
+  String? get numberInWords;
+
+  String? get daysInWords;
 
   /// A reading's chapters and how many a day; none for any other item.
   String? get readingInWords =>
@@ -13,48 +21,66 @@ sealed class RuleEntry extends Equatable {
 
   /// The days and targets an editor starts from; none for an item that was
   /// never in the rule.
-  GroupedRuleItem? get lastHeld;
+  RuleItemByDay? get lastHeld;
 
   RuleItemSection get section => item.section;
 
   const RuleEntry();
+
+  List<RuleEntrySource> sources({
+    Iterable<CoreCohort> known = const [],
+  });
+
+  List<String> raisesInWords({Iterable<CoreCohort> known = const []});
 }
 
 /// An item the rule has.
 final class HeldRuleEntry extends RuleEntry {
   /// Of the whole week, or of the one day picked.
-  final GroupedRuleItem held;
+  final RuleItemByDay held;
 
   /// None once a day is picked: every entry is of that day.
+  @override
   final String? daysInWords;
 
   @override
-  RuleItem get item => held.first;
+  RuleItem get item => held.onFirstDay;
 
   @override
-  GroupedRuleItem get lastHeld => held;
+  bool get isInRule => true;
+
+  @override
+  bool get isRemoved => false;
+
+  @override
+  RuleItemByDay get lastHeld => held;
 
   /// None for an item that is only done or not done.
+  @override
   String? get numberInWords => item.isCheck ? null : held.targetInWords;
 
   /// The daily number, or each number with its days where they differ; none
   /// for an item only done or not done, or a reading that is the same each day.
-  List<String> get targetsInWords => switch (held.target) {
+  List<String> get targetsInWords => switch (held.commonTarget) {
     _ when item.isCheck => const [],
     null => held.targetsWithDaysInWords,
     _ when item.reading != null => const [],
     _ => ['×${held.targetInWords}'],
   };
 
+  /// None where [targetsInWords] already names the days.
+  String? get daysBesideTargetsInWords =>
+      held.commonTarget == null ? null : daysInWords;
+
   /// Under a number, what the number counts.
   @override
-  String get tileName =>
+  String get tileCaption =>
       (item.isCheck ? null : held.unitInWords) ?? item.tileName;
 
   /// Where its days differ in it, no number of chapters a day.
   @override
   String? get readingInWords => switch (item.reading) {
-    final reading? when held.target == null =>
+    final reading? when held.commonTarget == null =>
       '${reading.chaptersInWords}، إصحاحات في اليوم',
     _ => super.readingInWords,
   };
@@ -64,34 +90,36 @@ final class HeldRuleEntry extends RuleEntry {
 
   HeldRuleEntry(this.held) : daysInWords = held.daysInWords;
 
-  HeldRuleEntry.onDay(int day, RuleItem item)
-    : held = GroupedRuleItem({day: item}),
+  HeldRuleEntry.onDay(CoreWeekday day, RuleItem item)
+    : held = RuleItemByDay({day: item}),
       daysInWords = null;
 
   /// Each rule it comes from once. Where its days differ in it, only the
   /// classes' and services' rules, each with its days.
-  List<({String label, bool namesDays})> sources({
+  @override
+  List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
   }) => [
-    for (final part in held.splitBy((item) => item.source))
-      if (part.first.source case final source?)
+    for (final part in held.splitByNonNull((item) => item.source))
+      if (part.onFirstDay.source case final source?)
         if (source.tagInWords(known: known) case final words?)
           if (_daysOf(part) case final days?) ...[
             if (source.kind == RuleSource.cohort)
-              (label: '$words: $days', namesDays: true),
+              RuleEntrySource(words, daysInWords: days),
           ] else
-            (label: words, namesDays: false),
+            RuleEntrySource(words),
   ];
 
   /// Each raise once, with its days when others have none or another one.
+  @override
   List<String> raisesInWords({Iterable<CoreCohort> known = const []}) => [
-    for (final raised in held.splitBy(
+    for (final raised in held.splitByNonNull(
       (item) => switch (item.raisedBy) {
         final rule? => (rule, item.target),
         null => null,
       },
     ))
-      if (raised.first.raisedInWords(known: known) case final words?)
+      if (raised.onFirstDay.raisedInWords(known: known) case final words?)
         switch (_daysOf(raised)) {
           final days? => '$words: $days',
           null => words,
@@ -99,7 +127,7 @@ final class HeldRuleEntry extends RuleEntry {
   ];
 
   /// None when [part] is on all its days.
-  String? _daysOf(GroupedRuleItem part) =>
+  String? _daysOf(RuleItemByDay part) =>
       part.days.length == held.days.length ? null : part.daysInWords;
 }
 
@@ -109,24 +137,48 @@ final class OfferedRuleEntry extends RuleEntry {
   final RuleItem item;
 
   @override
-  String get tileName => item.tileName;
+  bool get isInRule => false;
 
   @override
-  GroupedRuleItem? get lastHeld => null;
+  bool get isRemoved => false;
+
+  @override
+  String get tileCaption => item.tileName;
+
+  @override
+  String? get numberInWords => null;
+
+  @override
+  String? get daysInWords => null;
+
+  @override
+  RuleItemByDay? get lastHeld => null;
 
   @override
   List<Object?> get props => [item];
 
   const OfferedRuleEntry(this.item);
+
+  @override
+  List<RuleEntrySource> sources({
+    Iterable<CoreCohort> known = const [],
+  }) => const [];
+
+  @override
+  List<String> raisesInWords({Iterable<CoreCohort> known = const []}) =>
+      const [];
 }
 
 /// An item the rule that was read had, since removed.
 final class RemovedRuleEntry extends OfferedRuleEntry {
   @override
-  final GroupedRuleItem lastHeld;
+  final RuleItemByDay lastHeld;
+
+  @override
+  bool get isRemoved => true;
 
   @override
   List<Object?> get props => [lastHeld];
 
-  RemovedRuleEntry(this.lastHeld) : super(lastHeld.first);
+  RemovedRuleEntry(this.lastHeld) : super(lastHeld.onFirstDay);
 }

@@ -73,6 +73,10 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       ServantLibraryRoute() ||
       CohortRulesRoute() ||
       GroupRuleEditorRoute() ||
+      GroupRuleRoute() ||
+      ServantMemberRuleRoute() ||
+      ServantMemberMedalsRoute() ||
+      ServantLeaderboardRoute() ||
       EditPersonRoute() ||
       EditAreaRoute() ||
       EditServiceRoute() ||
@@ -183,7 +187,11 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
             ServantMemberRoute.routePath ||
             ServantMemberLookupRoute.routePath ||
             CohortRulesRoute.routePath ||
-            GroupRuleEditorRoute.routePath,
+            GroupRuleEditorRoute.routePath ||
+            GroupRuleRoute.routePath ||
+            ServantMemberRuleRoute.routePath ||
+            ServantMemberMedalsRoute.routePath ||
+            ServantLeaderboardRoute.routePath,
         _,
       ) =>
         AppRoute.home,

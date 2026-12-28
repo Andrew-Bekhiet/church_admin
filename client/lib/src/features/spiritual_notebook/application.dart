@@ -21,6 +21,7 @@ export 'application/servant_leaderboard_state.dart';
 export 'application/servant_library_cubit.dart';
 export 'application/servant_library_state.dart';
 export 'application/servant_member_cubit.dart';
+export 'application/servant_member_outcome.dart';
 export 'application/servant_member_rule_cubit.dart';
 export 'application/servant_member_rule_state.dart';
 export 'application/servant_member_state.dart';

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -73,8 +71,6 @@ void main() {
     const loaded = ServantMemberRuleLoaded(
       today: today,
       rule: programRule,
-      level: 1,
-      part: 2,
       canSetRule: true,
     );
     const offline = CoreNetworkException(message: 'offline');
@@ -98,8 +94,6 @@ void main() {
         personRef: 'person-1',
         role: ruleSetter,
         cohort: classCohort,
-        level: 1,
-        part: 2,
       ),
       act: (cubit) => withClock(readOn, cubit.loadRule),
       verify: (cubit) => expect(cubit.state, loaded),
@@ -246,88 +240,6 @@ void main() {
           (failed) => failed.canSetRule,
           'canSetRule',
           isFalse,
-        ),
-      ),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'a new level shows with the day it starts on',
-      build: () {
-        when(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: any(named: 'opId'),
-            level: 2,
-            part: 1,
-          ),
-        ).thenAnswer(
-          (_) async => const LevelUpdateResult(
-            level: 2,
-            part: 1,
-            levelSince: '2026-12-08',
-            completeDays: 0,
-            daysNeeded: 120,
-          ),
-        );
-
-        return ServantMemberRuleCubit(
-          supervisionApi: supervisionApi,
-          groupRulesApi: groupRulesApi,
-          featureFlags: followUpOn,
-          personRef: 'person-1',
-          role: ruleSetter,
-          cohort: classCohort,
-        );
-      },
-      seed: () => loaded,
-      act: (cubit) => cubit.setLevel(level: 2, part: 1),
-      verify: (cubit) => expect(
-        cubit.state,
-        ServantMemberRuleLevelSaved.from(
-          const ServantMemberRuleLoaded(
-            today: today,
-            rule: programRule,
-            level: 2,
-            part: 1,
-            canSetRule: true,
-          ),
-          '2026-12-08',
-        ),
-      ),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'a level change while a rule is being saved sends nothing',
-      build: () {
-        when(
-          () => supervisionApi.setPersonRule(
-            personRef: 'person-1',
-            opId: any(named: 'opId'),
-            effectiveDate: any(named: 'effectiveDate'),
-            weekdays: any(named: 'weekdays'),
-          ),
-        ).thenAnswer((_) => Completer<RuleView>().future);
-
-        return ServantMemberRuleCubit(
-          supervisionApi: supervisionApi,
-          groupRulesApi: groupRulesApi,
-          featureFlags: followUpOn,
-          personRef: 'person-1',
-          role: ruleSetter,
-          cohort: classCohort,
-        );
-      },
-      seed: () => loaded,
-      act: (cubit) {
-        unawaited(cubit.saveRule());
-        unawaited(cubit.setLevel(level: 2, part: 1));
-      },
-      verify: (_) => verifyNever(
-        () => supervisionApi.setPersonLevel(
-          personRef: any(named: 'personRef'),
-          opId: any(named: 'opId'),
-          level: any(named: 'level'),
-          part: any(named: 'part'),
         ),
       ),
     );

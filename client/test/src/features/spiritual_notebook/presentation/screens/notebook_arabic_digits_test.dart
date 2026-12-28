@@ -97,24 +97,19 @@ void main() {
                 ownRule: true,
               ),
               ServantRuleReadOnlyView(
-                rule: RuleView(
-                  source: RuleSource.personal,
-                  setByKind: 'account',
-                  offeredItems: [],
-                  weekdays: [
-                    RuleWeekday(
-                      weekday: 0,
-                      items: [
-                        RuleItem(
-                          key: 'jesus_prayer',
-                          type: CoreItemType.count,
-                          target: 50,
-                          core: false,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
+                weekdays: [
+                  RuleWeekday(
+                    weekday: 0,
+                    items: [
+                      RuleItem(
+                        key: 'jesus_prayer',
+                        type: CoreItemType.count,
+                        target: 50,
+                        core: false,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -226,15 +221,6 @@ void main() {
         everyElement(isNot(contains(RegExp('[0-9]')))),
       );
       semantics.dispose();
-    });
-
-    test('in a weekday the Core numbers past Saturday', () {
-      const unknownWeekday = 7;
-
-      expect(
-        NotebookItemCatalog.weekdayLabel(unknownWeekday),
-        unknownWeekday.inArabicDigits,
-      );
     });
   });
 }

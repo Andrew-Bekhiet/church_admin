@@ -4,14 +4,14 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Asks before an editor is left with work it would lose sight of.
-class UnsavedChangesGuard extends StatelessWidget {
+class UnsavedRuleChangesGuard extends StatelessWidget {
   final bool hasUnsavedChanges;
 
   /// Whether a save is on its way, which leaving does not call back.
   final bool isSaving;
   final Widget child;
 
-  const UnsavedChangesGuard({
+  const UnsavedRuleChangesGuard({
     required this.hasUnsavedChanges,
     required this.isSaving,
     required this.child,
@@ -25,14 +25,17 @@ class UnsavedChangesGuard extends StatelessWidget {
       if (didPop) return;
       unawaited(
         isSaving
-            ? _confirmLeavingASave(context, result)
-            : _confirmDiscarding(context, result),
+            ? _popAfterConfirmingLeavingASave(context, result)
+            : _popAfterConfirmingDiscard(context, result),
       );
     },
     child: child,
   );
 
-  Future<void> _confirmDiscarding(BuildContext context, Object? result) async {
+  Future<void> _popAfterConfirmingDiscard(
+    BuildContext context,
+    Object? result,
+  ) async {
     final leaves = await showDialog<bool>(
       context: context,
       builder: (context) => const ConfirmationDialog(
@@ -49,7 +52,7 @@ class UnsavedChangesGuard extends StatelessWidget {
     if ((leaves ?? false) && context.mounted) context.popIfCurrent(result);
   }
 
-  Future<void> _confirmLeavingASave(
+  Future<void> _popAfterConfirmingLeavingASave(
     BuildContext context,
     Object? result,
   ) async {
@@ -62,6 +65,12 @@ class UnsavedChangesGuard extends StatelessWidget {
         cancelLabel: 'استنى',
       ),
     );
-    if ((leaves ?? false) && context.mounted) context.popIfCurrent(result);
+    if (!(leaves ?? false) || !context.mounted) return;
+    // The save may have failed while the question stood.
+    final guard = context.widget as UnsavedRuleChangesGuard;
+    if (!guard.isSaving && guard.hasUnsavedChanges) {
+      return guard._popAfterConfirmingDiscard(context, result);
+    }
+    context.popIfCurrent(result);
   }
 }

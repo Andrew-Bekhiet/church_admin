@@ -27,7 +27,7 @@ void main() {
             onPressed: () => results.add(
               Navigator.of(context).push<Object?>(
                 MaterialPageRoute<Object?>(
-                  builder: (context) => UnsavedChangesGuard(
+                  builder: (context) => UnsavedRuleChangesGuard(
                     hasUnsavedChanges: hasUnsavedChanges,
                     isSaving: isSaving,
                     child: const Scaffold(key: editor),
@@ -60,7 +60,7 @@ void main() {
 
   tearDown(defaultTearDown);
 
-  group('UnsavedChangesGuard', () {
+  group('UnsavedRuleChangesGuard', () {
     testWidgets('with nothing changed back closes the editor at once', (
       tester,
     ) async {
@@ -149,6 +149,44 @@ void main() {
       await tester.tapKey(ConfirmationDialogKeys.confirmButton);
 
       expect(await results.single, 'left');
+    });
+
+    testWidgets('leaving a save that has since failed asks about the changes', (
+      tester,
+    ) async {
+      final isSaving = ValueNotifier(true);
+      addTearDown(isSaving.dispose);
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ValueListenableBuilder<bool>(
+            valueListenable: isSaving,
+            builder: (context, saving, _) => UnsavedRuleChangesGuard(
+              hasUnsavedChanges: true,
+              isSaving: saving,
+              child: const Scaffold(key: editor),
+            ),
+          ),
+        ),
+      );
+      await goBack(tester);
+      isSaving.value = false;
+      await tester.pump();
+
+      await tester.tapKey(ConfirmationDialogKeys.confirmButton);
+
+      expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsOneWidget);
+      expect(find.byKey(editor), findsOneWidget);
+    });
+
+    testWidgets('back during a save asks even with nothing changed', (
+      tester,
+    ) async {
+      await openEditor(tester, hasUnsavedChanges: false, isSaving: true);
+
+      await goBack(tester);
+
+      expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsOneWidget);
+      expect(find.byKey(editor), findsOneWidget);
     });
 
     testWidgets('leaving during a save is not offered as destroying anything', (

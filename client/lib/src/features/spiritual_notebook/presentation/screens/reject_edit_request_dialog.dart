@@ -30,9 +30,12 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('ترفض تعديل ${widget.displayName}؟'),
-      content: AdvancedTextInput<ServantMessageError>(
+    return ConfirmationDialog(
+      title: 'ترفض تعديل ${widget.displayName}؟',
+      confirmLabel: 'ارفض التعديل',
+      cancelLabel: 'رجوع',
+      isDestructive: true,
+      field: AdvancedTextInput<ServantMessageError>(
         key: RejectEditRequestDialogKeys.reasonField,
         field: _form.text,
         translateError: ServantMessageError.messageOf,
@@ -40,26 +43,13 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
         maxLength: ServantMessageFormController.rejectionReasonMaxLength,
         maxLines: 2,
       ),
-      actions: [
-        TextButton(
-          key: RejectEditRequestDialogKeys.cancelButton,
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('رجوع'),
-        ),
-        FilledButton(
-          key: RejectEditRequestDialogKeys.confirmButton,
-          onPressed: () => unawaited(_confirm()),
-          child: const Text('ارفض التعديل'),
-        ),
-      ],
+      onConfirm: () => unawaited(_confirm()),
     );
   }
 
   Future<void> _confirm() async {
     if (!await _form.validate() || !mounted) return;
-    Navigator.of(
-      context,
-    ).pop(EditRequestRejection(reason: _form.trimmedText));
+    context.popIfCurrent(EditRequestRejection(reason: _form.trimmedText));
   }
 
   @override
@@ -73,11 +63,5 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
 abstract final class RejectEditRequestDialogKeys extends WidgetKeys {
   static const Key reasonField = ValueKey(
     (RejectEditRequestDialogKeys, #reasonField),
-  );
-  static const Key cancelButton = ValueKey(
-    (RejectEditRequestDialogKeys, #cancelButton),
-  );
-  static const Key confirmButton = ValueKey(
-    (RejectEditRequestDialogKeys, #confirmButton),
   );
 }

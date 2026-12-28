@@ -4,6 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
 
 void main() {
+  const classCohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+
   const codec = AppRouteUrlCodec();
   final person = Person(id: 'person-id', name: 'مينا');
   const area = Area(id: 'area-id', name: 'منطقة');
@@ -64,6 +72,47 @@ void main() {
         Uri(path: SettingsRoute.routePath),
       );
     });
+  });
+
+  group('the address of a page of a member or a class', () {
+    const cohort = CoreCohort(
+      id: 'cohort-1',
+      ref: 'cls:class-1',
+      name: 'فصل رابعة',
+      kind: CoreCohortKind.classCohort,
+      deleted: false,
+    );
+    const member = ResolvedPersonInfo(
+      personRef: 'person-1',
+      displayName: 'ماركو مينا',
+    );
+
+    for (final (route, path, properties) in <(AppRoute, String, Json)>[
+      (
+        const ServantMemberRuleRoute(cohort: cohort, person: member),
+        ServantMemberRuleRoute.routePath,
+        {'cohort_kind': 'classCohort'},
+      ),
+      (
+        const ServantMemberMedalsRoute(
+          title: 'أوسمة ماركو',
+          medals: MedalCollection(earned: [], locked: []),
+        ),
+        ServantMemberMedalsRoute.routePath,
+        {},
+      ),
+      (
+        const ServantLeaderboardRoute(cohort: cohort),
+        ServantLeaderboardRoute.routePath,
+        {'cohort_kind': 'classCohort'},
+      ),
+    ]) {
+      test('$path names nobody, and reopens at home', () {
+        expect(codec.encode([route]), Uri(path: path));
+        expect(reopen(route), [home]);
+        expect(route.analyticsProperties, properties);
+      });
+    }
   });
 
   group('reopening the address of', () {
@@ -145,31 +194,33 @@ void main() {
 
     test("a class's rules return home, as the address does not name the "
         'class', () {
-      const classCohort = CoreCohort(
-        id: 'cohort-1',
-        ref: 'cls:class-1',
-        name: 'فصل رابعة',
-        kind: CoreCohortKind.classCohort,
-        deleted: false,
-      );
-
       expect(reopen(const CohortRulesRoute(cohort: classCohort)), [home]);
     });
 
     test("a class's rule editor returns home, as the address does not name "
         'the class', () {
-      const classCohort = CoreCohort(
-        id: 'cohort-1',
-        ref: 'cls:class-1',
-        name: 'فصل رابعة',
-        kind: CoreCohortKind.classCohort,
-        deleted: false,
-      );
-
       expect(
         reopen(const GroupRuleEditorRoute(cohort: classCohort, offered: [])),
         [home],
       );
+    });
+
+    test("an open rule returns home, as the address does not name it", () {
+      const rule = GroupRule(
+        id: 'rule-1',
+        cohortId: 'cohort-1',
+        cohortName: 'فصل رابعة',
+        audiences: [GroupAudience.members],
+        mode: GroupRuleMode.add,
+        startsOn: '2026-12-01',
+        canEdit: false,
+        reaches: 28,
+        current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
+      );
+
+      expect(reopen(const GroupRuleRoute(cohort: classCohort, rule: rule)), [
+        home,
+      ]);
     });
 
     group('«فصلي»', () {

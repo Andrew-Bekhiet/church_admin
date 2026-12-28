@@ -21,13 +21,11 @@ class NotebookChoiceChip extends StatelessWidget {
     return ChoiceChip(
       label: Text(label),
       selected: isSelected,
-      color: isSelected ? WidgetStatePropertyAll(colors.warning) : null,
+      color: isSelected ? WidgetStatePropertyAll(colors.accent) : null,
       labelStyle: TextTheme.of(context).titleMedium?.copyWith(
-        color: isSelected
-            ? colors.onWarning
-            : ColorScheme.of(context).onSurface,
+        color: isSelected ? colors.onAccent : ColorScheme.of(context).onSurface,
       ),
-      checkmarkColor: colors.onWarning,
+      checkmarkColor: colors.onAccent,
       onSelected: onSelected,
     );
   }

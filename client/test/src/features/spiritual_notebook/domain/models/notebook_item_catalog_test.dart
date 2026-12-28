@@ -12,9 +12,5 @@ void main() {
         expect(NotebookItemCatalog.unitFor('bible', count: count), unit);
       });
     }
-
-    test('a weekday this version does not know reads as its number', () {
-      expect(NotebookItemCatalog.shortWeekdayLabel(9), '٩');
-    });
   });
 }

@@ -29,13 +29,13 @@ class GroupRuleSettingsSheet extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final endsOn = draft.endsOn;
-    final canChooseAudience = switch (draft) {
-      NewGroupRuleDraft(:final canChooseAudience) => canChooseAudience,
-      EditedGroupRuleDraft() => false,
-    };
 
     return SingleChildScrollView(
-      padding: const EdgeInsetsDirectional.only(start: 20, end: 20, bottom: 24),
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        bottom: 24 + MediaQuery.paddingOf(context).bottom,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -62,7 +62,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             ),
           ),
           Text('لمين؟', style: textTheme.titleSmall),
-          if (canChooseAudience)
+          if (draft.canChooseAudience)
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -78,7 +78,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             )
           else
             Text(
-              draft.audiencesInWords,
+              draft.audiences.inWords ?? '',
               key: GroupRuleSettingsSheetKeys.fixedAudiences,
               style: textTheme.bodyLarge,
             ),
@@ -102,7 +102,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
               ),
               NotebookChoiceChip(
                 key: GroupRuleSettingsSheetKeys.endOnDay,
-                label: endsOn?.dayAndMonth ?? 'تاريخ',
+                label: endsOn?.dayInWordsFrom(draft.today) ?? 'تاريخ',
                 isSelected: endsOn != null,
                 onSelected: (_) => unawaited(_pickEnd(context)),
               ),
@@ -115,8 +115,8 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             ),
           FilledButton(
             key: GroupRuleSettingsSheetKeys.done,
-            style: SpiritualNotebookColors.of(context).doneButtonStyle,
-            onPressed: () => context.popIfCurrent(null),
+            style: SpiritualNotebookColors.of(context).submitButtonStyle,
+            onPressed: () => context.popIfCurrent(),
             child: const Text('تمام'),
           ),
         ],

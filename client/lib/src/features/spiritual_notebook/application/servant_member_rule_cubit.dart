@@ -4,7 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// Reads and changes a cohort member's rule and level, as opposed to
+/// Reads and changes a cohort member's rule, as opposed to
 /// [ServantOwnRuleCubit], the servant's own rule. Nothing reaches the Core
 /// while follow-up is off (`spiritual_notebook_supervision`).
 class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
@@ -15,19 +15,12 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   final String _personRef;
   final CoreUserRole _role;
   final CoreCohort _cohort;
-  final int? _level;
-  final int? _part;
   @override
   final Uuid uuid;
 
-  /// A servants cohort's rules are the priest's alone; elsewhere `set_rule` on
-  /// the cohort is needed.
-  bool get _mayUserSetRule => _cohort.isServantsCohort
-      ? _role.isPriest
-      : _role.can(CoreServantPermission.setRule, _cohort);
+  bool get _mayUserSetRule => _role.canSetRuleOf(_cohort);
 
-  /// `cohort` is the one the servant follows the person through; `level`
-  /// and `part` are the person's as last read.
+  /// `cohort` is the one the servant follows the person through.
   ServantMemberRuleCubit({
     required this._personRef,
     required this._cohort,
@@ -36,8 +29,6 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     CoreGroupRulesApi? groupRulesApi,
     CoreUserRole? role,
     FeatureFlagsRepository? featureFlags,
-    this._level,
-    this._part,
   }) : _supervisionApi =
            supervisionApi ??
            globalProviderContainer.read(coreSupervisionApiProvider),
@@ -61,8 +52,6 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       emit(
         ServantMemberRuleLoaded(
           rule: rule,
-          level: _level,
-          part: _part,
           canSetRule: _mayUserSetRule,
           today: CairoDay.today(),
         ),
@@ -72,10 +61,11 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     }
   }
 
-  void editItem(RuleItem item, RuleItemEdit edit) =>
-      _changeDraft((loaded) => _edited(loaded, item, edit));
+  void editItem(RuleItemEdit edit) =>
+      _changeDraft((loaded) => _edited(loaded, edit));
 
-  /// Puts [newItem] on every day of the week. A free item or a reading takes
+  /// Puts [newItem] on every day of the week, or one taken out back on the
+  /// days it had. A free item or a reading takes
   /// its key now, one no item of his rules has, and keeps it.
   void addItem(NewRuleItem newItem) => _changeDraft((loaded) {
     final item = newItem.toRuleItemAmong(
@@ -88,15 +78,20 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       newKeyHex: uuid.ruleItemKeyHex,
     );
 
-    return _edited(loaded, item, SetRuleItemDays(WeekdaySet.everyDay.days));
+    return loaded.withChanges(
+      loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
+    );
   });
 
   void chooseStart(CairoDay day) => _changeDraft((loaded) {
     final today = CairoDay.today();
 
-    return loaded
-        .seenOn(today)
-        .withChanges(loaded.changes.startingOn(day, today: today));
+    final seen = loaded.withToday(today);
+    if (seen.latestStart case final latest? when day.daysSince(latest) > 0) {
+      return seen;
+    }
+
+    return seen.withChanges(loaded.changes.startingOn(day, today: today));
   });
 
   /// Reads the books «قراية من الكتاب» picks from, once.
@@ -124,9 +119,9 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     final today = CairoDay.today();
     final effectiveDate = current.changes.firstDayFrom(today);
     final sent = current
-        .seenOn(today)
+        .withToday(today)
         .draft
-        .withReadingsStartingOn(effectiveDate)
+        .withNewReadingsStartingOn(effectiveDate)
         .weekdays;
 
     await _save(
@@ -136,7 +131,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
         jsonEncode([for (final day in sent) day.toWriteJson()]),
       ),
       start: (loaded) => ServantMemberRuleSaving.from(
-        loaded.seenOn(today).withoutSaveError(),
+        loaded.withToday(today).withoutSaveError(),
       ),
       write: (opId) => _supervisionApi.setPersonRule(
         personRef: _personRef,
@@ -150,29 +145,11 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     );
   }
 
-  Future<void> setLevel({required int level, required int part}) => _save(
-    action: #setLevel,
-    content: (level, part),
-    start: ServantMemberRuleLevelSaving.from,
-    write: (opId) => _supervisionApi.setPersonLevel(
-      personRef: _personRef,
-      opId: opId,
-      level: level,
-      part: part,
-    ),
-    apply: (loaded, result) => ServantMemberRuleLevelSaved.from(
-      loaded.copyWith(level: result.level, part: result.part),
-      result.levelSince,
-    ),
-    fail: ServantMemberRuleLevelSaveFailed.from,
-  );
-
   ServantMemberRuleLoaded _edited(
     ServantMemberRuleLoaded loaded,
-    RuleItem item,
     RuleItemEdit edit,
   ) => loaded.withChanges(
-    loaded.changes.withEdit(item, edit, saved: loaded.savedWeek),
+    loaded.changes.withEdit(edit, savedWeek: loaded.savedWeek),
   );
 
   void _changeDraft(
@@ -181,7 +158,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     final current = state;
     if (isClosed ||
         current is! ServantMemberRuleLoaded ||
-        current is ServantMemberSaving ||
+        current is ServantMemberRuleWriting ||
         !current.canSetRule) {
       return;
     }
@@ -193,7 +170,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   Future<void> _save<T>({
     required Object action,
     required Object content,
-    required ServantMemberSaving Function(ServantMemberRuleLoaded loaded) start,
+    required ServantMemberRuleWriting Function(ServantMemberRuleLoaded loaded)
+    start,
     required Future<T> Function(String opId) write,
     required ServantMemberRuleState Function(
       ServantMemberRuleLoaded loaded,
@@ -208,7 +186,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   }) async {
     final current = state;
     if (current is! ServantMemberRuleLoaded ||
-        current is ServantMemberSaving ||
+        current is ServantMemberRuleWriting ||
         !current.canSetRule) {
       return;
     }

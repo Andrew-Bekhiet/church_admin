@@ -57,7 +57,7 @@ class RuleSaveBar extends StatelessWidget {
                 ),
               FilledButton(
                 key: RuleSaveBarKeys.save,
-                style: colors.doneButtonStyle,
+                style: colors.submitButtonStyle,
                 onPressed: isSaving ? null : onSave,
                 child: ServantProgressButtonLabel(
                   label: label,

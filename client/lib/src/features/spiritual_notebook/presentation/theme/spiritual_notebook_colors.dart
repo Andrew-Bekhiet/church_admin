@@ -60,6 +60,9 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   Color get warningContainer => _warningRoles.primaryContainer;
   Color get onWarningContainer => _warningRoles.onPrimaryContainer;
 
+  Color get accent => _warningRoles.primary;
+  Color get onAccent => _warningRoles.onPrimary;
+
   Color get water => _waterRoles.primary;
   Color get onWater => _waterRoles.onPrimary;
   Color get waterContainer => _waterRoles.primaryContainer;
@@ -76,9 +79,9 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   Color get onNeutralContainer => _base.onSurfaceVariant;
 
   /// Of a [FilledButton] that ends an edit of a rule.
-  ButtonStyle get doneButtonStyle => FilledButton.styleFrom(
-    backgroundColor: warning,
-    foregroundColor: onWarning,
+  ButtonStyle get submitButtonStyle => FilledButton.styleFrom(
+    backgroundColor: accent,
+    foregroundColor: onAccent,
     disabledBackgroundColor: neutralContainer,
     disabledForegroundColor: onNeutralContainer,
   );

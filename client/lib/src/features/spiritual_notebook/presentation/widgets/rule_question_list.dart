@@ -3,11 +3,13 @@ import 'package:material_ui/material_ui.dart';
 
 class RuleQuestionList extends StatelessWidget {
   final List<RuleEntry> entries;
+  final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
   final ValueChanged<RuleEntry>? onTap;
 
   const RuleQuestionList({
     required this.entries,
+    required this.isReadOnly,
     this.knownCohorts = const [],
     this.onTap,
     super.key,
@@ -24,15 +26,8 @@ class RuleQuestionList extends StatelessWidget {
         for (final entry in entries)
           RuleQuestionCard(
             entry: entry,
-            tags: switch (entry) {
-              HeldRuleEntry(:final daysInWords) => [
-                if (daysInWords != null) RuleTag(label: daysInWords),
-                for (final source in entry.sources(known: knownCohorts))
-                  RuleTag(label: source.label),
-              ],
-
-              OfferedRuleEntry() => const [],
-            },
+            isReadOnly: isReadOnly,
+            knownCohorts: knownCohorts,
             onTap: onTap == null ? null : () => onTap(entry),
           ),
       ],

@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -56,8 +54,6 @@ void main() {
     const loaded = ServantMemberRuleLoaded(
       today: CairoDay(year: 2026, month: 12, day: 22),
       rule: programRule,
-      level: 1,
-      part: 2,
       canSetRule: true,
     );
 
@@ -87,38 +83,6 @@ void main() {
       personRef: 'person-1',
       role: ruleSetter,
       cohort: classCohort,
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'another level after a lost answer is a new write',
-      build: () {
-        when(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: any(named: 'opId'),
-            level: any(named: 'level'),
-            part: any(named: 'part'),
-          ),
-        ).thenThrow(const CoreNetworkException(message: 'offline'));
-
-        return buildCubit();
-      },
-      seed: () => loaded,
-      act: (cubit) async {
-        await cubit.setLevel(level: 2, part: 1);
-        await cubit.setLevel(level: 3, part: 1);
-      },
-      verify: (_) => expect(
-        verify(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: captureAny(named: 'opId'),
-            level: any(named: 'level'),
-            part: any(named: 'part'),
-          ),
-        ).captured.toSet(),
-        hasLength(2),
-      ),
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
@@ -157,9 +121,13 @@ void main() {
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
       'books that failed are read again when asked',
       build: () {
+        final answers = <Future<List<BibleBook>> Function()>[
+          () async => throw const CoreNetworkException(message: 'offline'),
+          () async => [acts],
+        ].iterator;
         when(
           groupRulesApi.getBibleBooks,
-        ).thenThrow(const CoreNetworkException(message: 'offline'));
+        ).thenAnswer((_) => (answers..moveNext()).current());
 
         return buildCubit();
       },
@@ -168,7 +136,10 @@ void main() {
         await cubit.loadBooks();
         await cubit.loadBooks();
       },
-      verify: (_) => verify(groupRulesApi.getBibleBooks).called(2),
+      verify: (cubit) => expect(
+        (cubit.state as ServantMemberRuleLoaded).bibleBooks,
+        isA<BibleBooksLoaded>().having((read) => read.books, 'books', [acts]),
+      ),
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
@@ -181,30 +152,6 @@ void main() {
       seed: () => loaded,
       act: (cubit) => Future.wait([cubit.loadBooks(), cubit.loadBooks()]),
       verify: (_) => verify(groupRulesApi.getBibleBooks).called(1),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'books that arrive do not end a level save',
-      build: () {
-        when(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: any(named: 'opId'),
-            level: any(named: 'level'),
-            part: any(named: 'part'),
-          ),
-        ).thenAnswer((_) => Completer<LevelUpdateResult>().future);
-        when(groupRulesApi.getBibleBooks).thenAnswer((_) async => [acts]);
-
-        return buildCubit();
-      },
-      seed: () => loaded,
-      act: (cubit) async {
-        unawaited(cubit.setLevel(level: 2, part: 1));
-        await cubit.loadBooks();
-      },
-      verify: (cubit) =>
-          expect(cubit.state, isA<ServantMemberRuleLevelSaving>()),
     );
   });
 }

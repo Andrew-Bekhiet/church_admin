@@ -41,7 +41,7 @@ void main() {
       await pump(tester, setByPriest, ownRule: true);
 
       expect(
-        textOf(tester, ServantRuleHeaderKeys.name),
+        textOf(tester, ServantRuleHeaderKeys.heading),
         'قانونك من أبونا أنطونيوس',
       );
     });
@@ -77,7 +77,7 @@ void main() {
     testWidgets("a member's rule is headed by his name", (tester) async {
       await pump(tester, setByPriest, ownRule: false);
 
-      expect(textOf(tester, ServantRuleHeaderKeys.name), 'مينا فوزي');
+      expect(textOf(tester, ServantRuleHeaderKeys.heading), 'مينا فوزي');
     });
 
     testWidgets("a member's rule still says who set it", (tester) async {
@@ -108,10 +108,39 @@ void main() {
       );
 
       expect(
-        textOf(tester, ServantRuleHeaderKeys.name),
+        textOf(tester, ServantRuleHeaderKeys.heading),
         'قانونك من بيشوي سمير',
       );
     });
+
+    for (final (name, setter, line) in [
+      ('is credited to who set it', 'بيشوي سمير', 'حطّه بيشوي سمير'),
+      ('that names no one is not credited to the program', null, null),
+    ]) {
+      testWidgets("a member's class rule $name", (tester) async {
+        await pump(
+          tester,
+          RuleView(
+            source: RuleSource.program,
+            setByKind: 'program',
+            fullRuleSource: ItemSource(
+              kind: RuleSource.cohort,
+              cohortName: 'رابعة',
+              setByName: setter,
+            ),
+            weekdays: const [],
+            offeredItems: const [],
+          ),
+          ownRule: false,
+        );
+
+        final setBy = find.byKey(ServantRuleHeaderKeys.setBy);
+        expect(
+          [for (final text in tester.widgetList<Text>(setBy)) text.data],
+          [?line],
+        );
+      });
+    }
 
     testWidgets('a setter with a blank name is not named', (tester) async {
       await pump(
@@ -126,7 +155,7 @@ void main() {
         ownRule: true,
       );
 
-      expect(textOf(tester, ServantRuleHeaderKeys.name), 'مينا فوزي');
+      expect(textOf(tester, ServantRuleHeaderKeys.heading), 'مينا فوزي');
       expect(textOf(tester, ServantRuleHeaderKeys.setBy), 'شخصي');
     });
 
@@ -208,7 +237,7 @@ void main() {
             greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
           );
           for (final line in [
-            ServantRuleHeaderKeys.name,
+            ServantRuleHeaderKeys.heading,
             ServantRuleHeaderKeys.setBy,
             ServantRuleHeaderKeys.upcomingStart,
           ]) {

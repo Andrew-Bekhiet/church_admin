@@ -8,15 +8,13 @@ import 'package:material_ui/material_ui.dart';
 /// «الترتيب»: the points board of a school year.
 class ServantLeaderboardScreen extends StatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
-  final CoreCohort? cohort;
+  final CoreCohort cohort;
 
-  /// Told when the board of [cohort]'s school year is off, before the screen
-  /// closes.
-  final VoidCallback? onFeatureDisabled;
+  final VoidCallback onOwnYearDisabled;
 
   const ServantLeaderboardScreen({
-    this.cohort,
-    this.onFeatureDisabled,
+    required this.cohort,
+    required this.onOwnYearDisabled,
     super.key,
   });
 
@@ -27,13 +25,13 @@ class ServantLeaderboardScreen extends StatefulWidget {
 
 class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
-    studyYear: widget.cohort?.studyYear,
+    studyYear: widget.cohort.studyYear,
   );
 
   @override
   void initState() {
     super.initState();
-    unawaited(_load());
+    unawaited(_cubit.load());
   }
 
   @override
@@ -44,7 +42,11 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
 
     return BlocProvider.value(
       value: _cubit,
-      child: BlocBuilder<ServantLeaderboardCubit, ServantLeaderboardState>(
+      child: BlocConsumer<ServantLeaderboardCubit, ServantLeaderboardState>(
+        listenWhen: (_, current) =>
+            current is ServantLeaderboardFeatureDisabled &&
+            current.studyYear == widget.cohort.studyYear,
+        listener: (_, _) => widget.onOwnYearDisabled(),
         builder: (context, state) => Scaffold(
           appBar: AppBar(
             title: const Text('الترتيب'),
@@ -61,7 +63,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: _load,
+            onRefresh: _cubit.load,
             child: ListView(
               padding: const EdgeInsetsDirectional.only(
                 start: 16,
@@ -75,9 +77,9 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                   studyYear: state.studyYear,
                   period: state.period,
                   onStudyYearSelected: (year) =>
-                      unawaited(_load(studyYear: year)),
+                      unawaited(_cubit.load(studyYear: year)),
                   onPeriodSelected: (period) =>
-                      unawaited(_load(period: period)),
+                      unawaited(_cubit.load(period: period)),
                 ),
                 const SizedBox(height: 16),
                 AnimatedSwitcher(
@@ -104,7 +106,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                         key: ServantLeaderboardScreenKeys.loadFailed,
                         title: 'تعذر تحميل الترتيب',
                         message: error.userMessage,
-                        onRetry: () => unawaited(_load()),
+                        onRetry: () => unawaited(_cubit.load()),
                       ),
                     ServantLeaderboardLoaded(:final data)
                         when data.items.isEmpty =>
@@ -129,20 +131,6 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
         ),
       ),
     );
-  }
-
-  /// Loads the board; when the class's own school year has it off, hides its
-  /// card and leaves rather than show an error.
-  Future<void> _load({LeaderboardPeriod? period, int? studyYear}) async {
-    await _cubit.load(period: period, studyYear: studyYear);
-    final state = _cubit.state;
-    if (!mounted ||
-        state is! ServantLeaderboardFeatureDisabled ||
-        state.studyYear != widget.cohort?.studyYear) {
-      return;
-    }
-    widget.onFeatureDisabled?.call();
-    Navigator.of(context).pop();
   }
 
   void _showRulesSheet(BuildContext context, LeaderboardRules rules) {

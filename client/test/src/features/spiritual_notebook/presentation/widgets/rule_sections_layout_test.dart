@@ -43,7 +43,7 @@ void main() {
       tester,
       SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(16),
-        child: RuleSectionsView.read(entries: week.entries),
+        child: RuleSectionsView.readOnly(entries: week.entries),
       ),
     );
   }
@@ -63,6 +63,43 @@ void main() {
         tileOf(tester, 'prayer_vespers').top,
         greaterThan(tileOf(tester, 'prayer_prime').bottom),
       );
+    });
+
+    testWidgets('three counted items stand in a row', (tester) async {
+      const keys = ['c_00000001', 'c_00000002', 'c_00000003', 'c_00000004'];
+      tester.view
+        ..physicalSize = const Size(360, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final week = RuleWeek.of([
+        RuleWeekday(
+          weekday: 0,
+          items: [
+            for (final key in keys)
+              RuleItem(
+                key: key,
+                type: CoreItemType.count,
+                target: 2,
+                core: false,
+                title: 'بند',
+              ),
+          ],
+        ),
+      ]);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        SingleChildScrollView(
+          child: RuleSectionsView.readOnly(entries: week.entries),
+        ),
+      );
+
+      final first = tileOf(tester, keys.first);
+      expect(
+        [for (final key in keys.take(3)) tileOf(tester, key).top],
+        everyElement(first.top),
+      );
+      expect(tileOf(tester, keys.last).top, greaterThan(first.bottom));
     });
 
     testWidgets('tiles of a row are of one height', (tester) async {
@@ -116,7 +153,7 @@ void main() {
         tester,
         SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(16),
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 
@@ -132,7 +169,7 @@ void main() {
       expect(label.didExceedMaxLines, isTrue);
     });
 
-    for (final (name, isRead) in [
+    for (final (name, isReadOnly) in [
       ('that is read is written whole', true),
       ('of an editor stops at two lines, a save on its way or not', false),
     ]) {
@@ -160,8 +197,8 @@ void main() {
           tester,
           SingleChildScrollView(
             padding: const EdgeInsetsDirectional.all(16),
-            child: isRead
-                ? RuleSectionsView.read(entries: entries)
+            child: isReadOnly
+                ? RuleSectionsView.readOnly(entries: entries)
                 : RuleSectionsView(entries: entries, onTap: null),
           ),
         );
@@ -172,7 +209,7 @@ void main() {
             matching: find.byType(RichText),
           ),
         );
-        expect(title.didExceedMaxLines, !isRead);
+        expect(title.didExceedMaxLines, !isReadOnly);
       });
     }
 
@@ -208,7 +245,7 @@ void main() {
         tester,
         SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(16),
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 

@@ -9,6 +9,13 @@ void main() {
     kind: CoreCohortKind.classCohort,
     deleted: false,
   );
+  const servantsCohort = CoreCohort(
+    id: 'cohort-4',
+    ref: 'srv:service-1',
+    name: 'الخدام',
+    kind: CoreCohortKind.servants,
+    deleted: false,
+  );
   const serviceCohort = CoreCohort(
     id: 'cohort-2',
     ref: 'svc:service-1',
@@ -53,6 +60,15 @@ void main() {
         'من قانون الخدمة',
       ),
       (
+        "the servants'",
+        ItemSource(
+          kind: RuleSource.cohort,
+          cohortId: 'cohort-4',
+          cohortName: 'الخدام',
+        ),
+        'من قانون الخدام',
+      ),
+      (
         "an unknown cohort's",
         ItemSource(
           kind: RuleSource.cohort,
@@ -64,7 +80,9 @@ void main() {
     ]) {
       test('an item that is $name is tagged by where it came from', () {
         expect(
-          source.tagInWords(known: const [classCohort, serviceCohort]),
+          source.tagInWords(
+            known: const [classCohort, serviceCohort, servantsCohort],
+          ),
           tag,
         );
       });
@@ -101,33 +119,33 @@ void main() {
       (
         'a class that adds it on a later day is named with that day',
         {0: own, 1: own, 2: own, 3: own, 4: own, 5: ofClass},
-        [(label: 'من قانون الفصل: جمعة', namesDays: true)],
+        [const RuleEntrySource('من قانون الفصل', daysInWords: 'جمعة')],
       ),
       (
         'a class that adds it on the first day is named with that day only',
         {0: ofClass, 1: own, 2: own},
-        [(label: 'من قانون الفصل: أحد', namesDays: true)],
+        [const RuleEntrySource('من قانون الفصل', daysInWords: 'أحد')],
       ),
       (
         'a class and a service are each named with their days',
         {0: own, 1: ofClass, 3: ofClass, 5: ofService},
         [
-          (label: 'من قانون الفصل: اتنين، أربع', namesDays: true),
-          (label: 'من قانون الخدمة: جمعة', namesDays: true),
+          const RuleEntrySource('من قانون الفصل', daysInWords: 'اتنين، أربع'),
+          const RuleEntrySource('من قانون الخدمة', daysInWords: 'جمعة'),
         ],
       ),
       (
         'two classes are two sources, though their tags read the same',
         {0: ofClass, 5: ofRuleIn(otherClass)},
         [
-          (label: 'من قانون الفصل: أحد', namesDays: true),
-          (label: 'من قانون الفصل: جمعة', namesDays: true),
+          const RuleEntrySource('من قانون الفصل', daysInWords: 'أحد'),
+          const RuleEntrySource('من قانون الفصل', daysInWords: 'جمعة'),
         ],
       ),
       (
         'one source on every day of the item is named with no days',
         {0: ofClass, 5: ofClass},
-        [(label: 'من قانون الفصل', namesDays: false)],
+        [const RuleEntrySource('من قانون الفصل')],
       ),
     ]) {
       test(name, () {
@@ -165,7 +183,11 @@ void main() {
     test('a day has its own items, each at the target of that day', () {
       expect(
         [
-          for (final day in [0, 1, 2])
+          for (final day in [
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+          ])
             [for (final entry in week.entriesOn(day)) entry.numberInWords],
         ],
         [
@@ -180,10 +202,25 @@ void main() {
       expect(
         [
           week.entriesOn(null).single.daysInWords,
-          week.entriesOn(2).single.daysInWords,
+          week.entriesOn(CoreWeekday.tuesday).single.daysInWords,
         ],
         ['أحد، تلات', null],
       );
+    });
+
+    test('a unit that differs by day is said of the most', () {
+      const chapters = RuleItem(
+        key: 'bible',
+        type: CoreItemType.count,
+        target: 1,
+        core: false,
+      );
+      final week = RuleWeek.of([
+        const RuleWeekday(weekday: 0, items: [chapters]),
+        RuleWeekday(weekday: 2, items: [chapters.copyWith(target: 3)]),
+      ]);
+
+      expect(week.entries.single.tileCaption, 'إصحاحات');
     });
 
     test('under a number it says what the number counts', () {
@@ -196,8 +233,8 @@ void main() {
 
       expect(
         [
-          HeldRuleEntry.onDay(0, chapters).tileName,
-          const OfferedRuleEntry(chapters).tileName,
+          HeldRuleEntry.onDay(CoreWeekday.sunday, chapters).tileCaption,
+          const OfferedRuleEntry(chapters).tileCaption,
         ],
         ['إصحاحات', 'الكتاب'],
       );
@@ -226,8 +263,8 @@ void main() {
         ),
       ]);
 
-      expect(week.entriesOn(1).single.sources(), const [
-        (label: 'قانون المرحلة', namesDays: false),
+      expect(week.entriesOn(CoreWeekday.monday).single.sources(), const [
+        RuleEntrySource('قانون المرحلة'),
       ]);
     });
 
@@ -283,7 +320,10 @@ void main() {
           const RuleWeekday(weekday: 6, items: [metanoia]),
         ]);
 
-        expect(week.entriesOn(6).single.raisesInWords(), isEmpty);
+        expect(
+          week.entriesOn(CoreWeekday.saturday).single.raisesInWords(),
+          isEmpty,
+        );
       });
     });
 

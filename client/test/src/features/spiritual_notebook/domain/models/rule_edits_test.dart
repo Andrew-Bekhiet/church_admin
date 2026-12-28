@@ -21,9 +21,15 @@ void main() {
   group('RuleEdits', () {
     test('forgetting one that changes nothing keeps the others', () {
       final edits = const RuleEdits()
-          .withEdit(bible, const SetRuleItemDays({1}), saved: saved)
-          .withEdit(prime, const RemoveRuleItem(), saved: saved)
-          .withEdit(prime, const SetRuleItemDays({0}), saved: saved);
+          .withEdit(
+            const SetRuleItem(bible, {CoreWeekday.monday}),
+            savedWeek: saved,
+          )
+          .withEdit(const RemoveRuleItem(prime), savedWeek: saved)
+          .withEdit(
+            const SetRuleItem(prime, {CoreWeekday.sunday}),
+            savedWeek: saved,
+          );
 
       expect(edits.items, [bible]);
     });
@@ -31,9 +37,8 @@ void main() {
     test('an edit that changes nothing is not kept', () {
       expect(
         const RuleEdits().withEdit(
-          prime,
-          const SetRuleItemDays({0}),
-          saved: saved,
+          const SetRuleItem(prime, {CoreWeekday.sunday}),
+          savedWeek: saved,
         ),
         const RuleEdits(),
       );
@@ -41,30 +46,40 @@ void main() {
 
     test('a later edit adds the item as it was first edited', () {
       final draft = const RuleEdits()
-          .withEdit(bible, const SetRuleItemDays({1}), saved: saved)
           .withEdit(
-            bible.copyWith(target: 9),
-            const SetRuleItemDays({1, 2}),
-            saved: saved,
+            const SetRuleItem(bible, {CoreWeekday.monday}),
+            savedWeek: saved,
+          )
+          .withEdit(
+            SetRuleItem(bible.copyWith(target: 9), const {
+              CoreWeekday.monday,
+              CoreWeekday.tuesday,
+            }),
+            savedWeek: saved,
           )
           .applyTo(saved);
 
-      expect(draft.itemWith(bible.key)?.first, bible);
-      expect(draft.itemWith(bible.key)?.target, 3);
+      expect(draft.itemWith(bible.key)?.onFirstDay, bible);
+      expect(draft.itemWith(bible.key)?.commonTarget, 3);
     });
 
     test('later days replace earlier ones and keep the typed target', () {
       final draft = const RuleEdits()
           .withEdit(
-            bible,
-            const SetRuleItemDays({0, 1}, target: 7),
-            saved: saved,
+            const SetRuleItem(bible, {
+              CoreWeekday.sunday,
+              CoreWeekday.monday,
+            }, target: 7),
+            savedWeek: saved,
           )
-          .withEdit(bible, const SetRuleItemDays({2}), saved: saved)
+          .withEdit(
+            const SetRuleItem(bible, {CoreWeekday.tuesday}),
+            savedWeek: saved,
+          )
           .applyTo(saved);
 
-      expect(draft.itemWith(bible.key)?.days, {2});
-      expect(draft.itemWith(bible.key)?.target, 7);
+      expect(draft.itemWith(bible.key)?.days, {CoreWeekday.tuesday});
+      expect(draft.itemWith(bible.key)?.commonTarget, 7);
     });
   });
 }

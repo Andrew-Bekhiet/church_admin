@@ -1,15 +1,16 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 
 class RuleItemFormController extends AdvancedFormController {
   final RuleEntry entry;
 
-  late final AdvancedMultiSelectFieldController<int, RuleItemError> days =
-      AdvancedMultiSelectFieldController(
-        initialValue: entry.lastHeld?.days ?? WeekdaySet.everyDay.days,
-        options: [...WeekdaySet.everyDay.days],
-        validator: (days) => days.isEmpty ? RuleItemError.noDay : null,
-      );
+  late final AdvancedMultiSelectFieldController<CoreWeekday, RuleItemError>
+  days = AdvancedMultiSelectFieldController(
+    initialValue: entry.lastHeld?.days ?? WeekdaySet.everyDay.days,
+    options: [...WeekdaySet.everyDay.days],
+    validator: (days) => days.isEmpty ? RuleItemError.noDay : null,
+  );
 
   late final AdvancedTextFieldController<RuleItemError> target =
       AdvancedTextFieldController(
@@ -18,7 +19,7 @@ class RuleItemFormController extends AdvancedFormController {
       );
 
   String get _initialTarget => switch (entry.lastHeld) {
-    final from? => from.target?.inArabicDigits ?? '',
+    final from? => from.commonTarget?.inArabicDigits ?? '',
     null => entry.item.target.inArabicDigits,
   };
 
@@ -46,8 +47,18 @@ class RuleItemFormController extends AdvancedFormController {
   Future<RuleItemEdit?> validatedEdit() async {
     if (!await validate()) return null;
 
-    return SetRuleItemDays(
-      days.fieldValue,
+    // Left as they were, the days stay those of whichever rule the edit lands on.
+    final isOnItsDays = switch (entry) {
+      HeldRuleEntry(:final held) => const SetEquality<CoreWeekday>().equals(
+        days.fieldValue,
+        held.days,
+      ),
+      OfferedRuleEntry() => false,
+    };
+
+    return SetRuleItem(
+      entry.item,
+      isOnItsDays ? null : days.fieldValue,
       target: entry.item.isCheck || _isAsOpened(target.fieldValue)
           ? null
           : target.fieldValue.asTypedWholeNumber,

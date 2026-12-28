@@ -20,8 +20,8 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rule = state.rule;
-    final isSaving = state is ServantMemberSaving;
+    final rule = state.ruleOnFirstDay;
+    final isSaving = state is ServantMemberRuleWriting;
     final mutedStyle = TextTheme.of(context).bodyMedium?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
     );
@@ -41,6 +41,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
         RuleStartChips(
           today: state.today,
           startsOn: state.firstDay,
+          latest: state.latestStart,
           onChosen: isSaving ? null : (day) => _chooseStart(context, day),
         ),
         if (state.comingRuleSince case final since?)
@@ -65,12 +66,10 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: ServantMemberRuleScreenKeys.addItem,
             onPressed: isSaving ? null : () => unawaited(_addItem(context)),
           ),
-        if (rule.groupEntries case final entries when entries.isNotEmpty)
+        if (rule.groupEntries.isNotEmpty)
           RuleLockedItems(
             key: ServantMemberRuleScreenKeys.groupItems,
-            title: rule.groupItemsTitle(known: knownCohorts),
-            entries: entries,
-            namesSources: rule.groupRulesDiffer(known: knownCohorts),
+            rule: rule,
             knownCohorts: knownCohorts,
           ),
       ],
@@ -84,7 +83,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
     final edit = await RuleItemSheet.show(context, entry: entry);
-    if (edit != null) cubit.editItem(entry.item, edit);
+    if (edit != null) cubit.editItem(edit);
   }
 
   Future<void> _addItem(BuildContext context) async {

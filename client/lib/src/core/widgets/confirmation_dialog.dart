@@ -10,12 +10,20 @@ class ConfirmationDialog extends StatelessWidget {
   final String cancelLabel;
   final bool isDestructive;
 
+  /// Stands under the explanation.
+  final Widget? field;
+
+  /// Closes the dialog with its own answer; null answers true.
+  final VoidCallback? onConfirm;
+
   const ConfirmationDialog({
     required this.title,
     required this.confirmLabel,
     this.cancelLabel = defaultCancelLabel,
     this.isDestructive = false,
     this.explanation,
+    this.field,
+    this.onConfirm,
     super.key,
   });
 
@@ -26,17 +34,23 @@ class ConfirmationDialog extends StatelessWidget {
     return AlertDialog(
       scrollable: true,
       title: Text(title, key: ConfirmationDialogKeys.title),
-      content: switch (explanation) {
-        final explanation? => Text(
-          explanation,
-          key: ConfirmationDialogKeys.explanation,
+      content: switch ((explanation, field)) {
+        (null, null) => null,
+        _ => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          spacing: 16,
+          children: [
+            if (explanation case final explanation?)
+              Text(explanation, key: ConfirmationDialogKeys.explanation),
+            ?field,
+          ],
         ),
-        null => null,
       },
       actions: [
         TextButton(
           key: ConfirmationDialogKeys.cancelButton,
-          onPressed: () => context.popIfCurrent(false),
+          onPressed: () => context.popIfCurrent(),
           child: Text(cancelLabel),
         ),
         FilledButton(
@@ -47,7 +61,7 @@ class ConfirmationDialog extends StatelessWidget {
                   foregroundColor: colorScheme.onError,
                 )
               : null,
-          onPressed: () => context.popIfCurrent(true),
+          onPressed: onConfirm ?? () => context.popIfCurrent(true),
           child: Text(confirmLabel),
         ),
       ],

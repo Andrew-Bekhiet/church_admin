@@ -42,7 +42,7 @@ void main() {
     setByKind: 'account',
     offeredItems: const [prime, jesusPrayer],
     weekdays: [
-      for (int day = 0; day < RuleWeek.daysPerWeek; day++)
+      for (int day = 0; day < DateTime.daysPerWeek; day++)
         RuleWeekday(
           weekday: day,
           items: [
@@ -80,15 +80,6 @@ void main() {
       opId: any(named: 'opId'),
       effectiveDate: any(named: 'effectiveDate'),
       weekdays: any(named: 'weekdays'),
-    ),
-  ).thenAnswer((_) => answer());
-
-  void answerLevelSaves(Future<LevelUpdateResult> Function() answer) => when(
-    () => supervisionApi.setPersonLevel(
-      personRef: any(named: 'personRef'),
-      opId: any(named: 'opId'),
-      level: any(named: 'level'),
-      part: any(named: 'part'),
     ),
   ).thenAnswer((_) => answer());
 
@@ -180,7 +171,7 @@ void main() {
       },
       seed: () => loaded,
       act: (cubit) async {
-        cubit.editItem(prime, const RemoveRuleItem());
+        cubit.editItem(const RemoveRuleItem(prime));
         await withClock(noon, cubit.saveRule);
       },
       verify: (cubit) => expect(
@@ -198,7 +189,7 @@ void main() {
       },
       seed: () => loaded,
       act: (cubit) async {
-        cubit.editItem(prime, const RemoveRuleItem());
+        cubit.editItem(const RemoveRuleItem(prime));
         await withClock(noon, cubit.saveRule);
       },
       verify: (cubit) => expect(
@@ -211,19 +202,10 @@ void main() {
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'books and a new level leave the failure of the rule where it is',
+      'books leave the failure of the rule where it is',
       build: () {
         answerRuleSaves(() async => throw offline);
         when(groupRulesApi.getBibleBooks).thenAnswer((_) async => const []);
-        answerLevelSaves(
-          () async => const LevelUpdateResult(
-            level: 2,
-            part: 1,
-            levelSince: '2026-12-08',
-            completeDays: 0,
-            daysNeeded: 120,
-          ),
-        );
 
         return build();
       },
@@ -231,80 +213,8 @@ void main() {
       act: (cubit) async {
         await withClock(noon, cubit.saveRule);
         await cubit.loadBooks();
-        await cubit.setLevel(level: 2, part: 1);
       },
       verify: (cubit) => expect(loadedOf(cubit).ruleSaveError, offline),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'a level saved while the draft has changes keeps the draft',
-      build: () {
-        answerLevelSaves(
-          () async => const LevelUpdateResult(
-            level: 2,
-            part: 1,
-            levelSince: '2026-12-08',
-            completeDays: 0,
-            daysNeeded: 120,
-          ),
-        );
-
-        return build();
-      },
-      seed: () => loaded,
-      act: (cubit) async {
-        cubit.editItem(prime, const RemoveRuleItem());
-        await cubit.setLevel(level: 2, part: 1);
-      },
-      verify: (cubit) => expect(
-        (loadedOf(cubit).level, loadedOf(cubit).draft.itemWith(prime.key)),
-        (2, null),
-      ),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'while a level is on its way the rule is neither edited nor saved',
-      build: () {
-        answerRuleSaves(() async => rule);
-        answerLevelSaves(() => Completer<LevelUpdateResult>().future);
-
-        return build();
-      },
-      seed: () => loaded,
-      act: (cubit) async {
-        unawaited(cubit.setLevel(level: 2, part: 1));
-        cubit.editItem(prime, const RemoveRuleItem());
-        await withClock(noon, cubit.saveRule);
-      },
-      verify: (cubit) {
-        expect(loadedOf(cubit).draft, loaded.draft);
-        verifyNever(
-          () => supervisionApi.setPersonRule(
-            personRef: any(named: 'personRef'),
-            opId: any(named: 'opId'),
-            effectiveDate: any(named: 'effectiveDate'),
-            weekdays: any(named: 'weekdays'),
-          ),
-        );
-      },
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'a level that fails to save is not a failure of the rule',
-      build: () {
-        answerLevelSaves(() async => throw offline);
-
-        return build();
-      },
-      seed: () => loaded,
-      act: (cubit) => cubit.setLevel(level: 2, part: 1),
-      verify: (cubit) => expect(
-        (
-          cubit.state is ServantMemberRuleLevelSaveFailed,
-          loadedOf(cubit).ruleSaveError,
-        ),
-        (true, null),
-      ),
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
@@ -335,7 +245,7 @@ void main() {
       seed: () => loaded,
       act: (cubit) async {
         await withClock(noon, cubit.saveRule);
-        cubit.editItem(prime, const RemoveRuleItem());
+        cubit.editItem(const RemoveRuleItem(prime));
         await withClock(noon, cubit.saveRule);
       },
       verify: (_) {

@@ -10,9 +10,6 @@ part 'item_source.g.dart';
 @coreModel
 @coreFromJson
 class ItemSource with _$ItemSource {
-  static const String _classWord = 'فصل';
-  static const String _serviceWord = 'خدمة';
-
   /// A source this version does not know is the program's.
   @JsonKey(
     defaultValue: RuleSource.program,
@@ -71,10 +68,9 @@ class ItemSource with _$ItemSource {
 
     RuleSource.personal => _fromSetterInWords,
 
-    RuleSource.cohort => switch (_cohortKindIn(known)) {
-      CoreCohortKind.classCohort => 'من قانون الفصل',
-      CoreCohortKind.service || CoreCohortKind.servants => 'من قانون الخدمة',
-      CoreCohortKind.group || null => origin(known: known),
+    RuleSource.cohort => switch (_cohortKindIn(known)?.rulesLabel) {
+      final label? => 'من $label',
+      null => origin(known: known),
     },
   };
 
@@ -86,16 +82,14 @@ class ItemSource with _$ItemSource {
     final name = cohortName ?? '';
     if (kind != RuleSource.cohort) return null;
     if (name.isEmpty) return 'القانون الجماعي';
-    final word = switch (_cohortKindIn(known)) {
-      CoreCohortKind.classCohort => _classWord,
-      CoreCohortKind.service || CoreCohortKind.servants => _serviceWord,
+    final namedKind = switch (_cohortKindIn(known)) {
+      CoreCohortKind.classCohort => CoreCohortKind.classCohort,
+      CoreCohortKind.service ||
+      CoreCohortKind.servants => CoreCohortKind.service,
       _ => null,
     };
 
-    return switch (word) {
-      final word? when !name.startsWith(word) => 'قانون $word $name',
-      _ => 'قانون $name',
-    };
+    return 'قانون ${namedKind?.named(name) ?? name}';
   }
 
   CoreCohortKind? _cohortKindIn(Iterable<CoreCohort> known) =>

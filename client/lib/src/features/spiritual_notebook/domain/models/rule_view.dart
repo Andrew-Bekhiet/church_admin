@@ -56,7 +56,7 @@ class RuleView with _$RuleView {
         .expand((day) => day.items)
         .where(
           (item) =>
-              item.source?.kind == RuleSource.cohort &&
+              item.isFromGroupRule &&
               item.source?.ruleId != fullRuleSource?.ruleId,
         ),
   ).length;
@@ -69,33 +69,28 @@ class RuleView with _$RuleView {
         weekday: day.weekday,
         items: [
           for (final item in day.items)
-            if (item.source?.kind == RuleSource.cohort) item,
+            if (item.isFromGroupRule) item,
         ],
       ),
   ]).entries;
 
   /// An item is here once for each day that has it, as its days may come
   /// from different rules.
-  Iterable<RuleItem> get _cohortItemsOfEveryDay => weekdays
-      .expand((day) => day.items)
-      .where((item) => item.source?.kind == RuleSource.cohort);
+  Iterable<RuleItem> get _groupItemsDayByDay =>
+      weekdays.expand((day) => day.items).where((item) => item.isFromGroupRule);
 
   /// Whether a class's or service's `replace` rule is his full rule.
   bool get isGroupRuleFull => fullRuleSource?.kind == RuleSource.cohort;
 
-  /// The rule without what a class's or service's rule puts in it, each
+  /// The week without what a class's or service's rule puts in it, each
   /// item at its own target: what a change to his own rule starts from. When a class's or service's
   /// `replace` rule is his full rule, he has none of his own: it starts from
   /// the program's items on every day.
-  RuleView get ownPart => RuleView(
-    source: source,
-    setByKind: setByKind,
-    setByName: setByName,
-    effectiveDate: effectiveDate,
-    weekdays: isGroupRuleFull
+  RuleWeek get ownPart => RuleWeek.of(
+    isGroupRuleFull
         ? [
-            for (int day = 0; day < RuleWeek.daysPerWeek; day++)
-              RuleWeekday(weekday: day, items: offeredItems),
+            for (final day in CoreWeekday.values)
+              RuleWeekday(weekday: day.number, items: offeredItems),
           ]
         : [
             for (final day in weekdays)
@@ -103,14 +98,10 @@ class RuleView with _$RuleView {
                 weekday: day.weekday,
                 items: [
                   for (final item in day.items)
-                    if (item.source?.kind != RuleSource.cohort) item.own,
+                    if (!item.isFromGroupRule) item.own,
                 ],
               ),
           ],
-    offeredItems: offeredItems,
-    upcoming: upcoming,
-    fullRuleSource: fullRuleSource,
-    groupRules: groupRules,
   );
 
   /// «وبندين زيادة»; none when nothing is added.
@@ -130,7 +121,7 @@ class RuleView with _$RuleView {
 
   /// Who set it, or set the class's or service's rule it comes from; none
   /// when nobody is named.
-  String? get namedSetter => [setByName, fullRuleSource?.setByName].nonNulls
+  String? get setterName => [setByName, fullRuleSource?.setByName].nonNulls
       .map((name) => name.trim())
       .firstWhereOrNull((name) => name.isNotEmpty);
 
@@ -161,14 +152,25 @@ class RuleView with _$RuleView {
         _ => null,
       };
 
-  /// His own week as a rule from [day] finds it: the coming rule's once it
-  /// has started by then.
-  RuleWeek ownWeekFrom(CairoDay day) {
-    final next = upcoming;
-    final inForce = next != null && comingRuleSince(day) != null ? next : this;
-
-    return RuleWeek.of(inForce.ownPart.weekdays);
-  }
+  /// The rule in force on [day]: this one, or the coming one once it has
+  /// started. A coming rule that lists no offered items takes this one's.
+  RuleView ruleFrom(CairoDay day) => switch (upcoming) {
+    final next? when comingRuleSince(day) != null =>
+      next.offeredItems.isEmpty
+          ? RuleView(
+              source: next.source,
+              setByKind: next.setByKind,
+              setByName: next.setByName,
+              effectiveDate: next.effectiveDate,
+              weekdays: next.weekdays,
+              offeredItems: offeredItems,
+              upcoming: next.upcoming,
+              fullRuleSource: next.fullRuleSource,
+              groupRules: next.groupRules,
+            )
+          : next,
+    _ => this,
+  };
 
   /// A title true for all of [groupEntries], whose rules may be a class's and
   /// a service's.
@@ -179,23 +181,23 @@ class RuleView with _$RuleView {
       };
 
   /// Whether [groupEntries] come from rules that are not all named alike.
-  bool groupRulesDiffer({Iterable<CoreCohort> known = const []}) =>
+  bool groupTagsDiffer({Iterable<CoreCohort> known = const []}) =>
       _groupTags(known).length > 1;
 
   Set<String?> _groupTags(Iterable<CoreCohort> known) => {
-    for (final item in _cohortItemsOfEveryDay)
+    for (final item in _groupItemsDayByDay)
       item.source?.tagInWords(known: known),
   };
 
   /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
-  /// the program reads «من البرنامج». An account the Core cannot name names
+  /// the program reads «من البرنامج», never a class's or service's rule. An account the Core cannot name names
   /// no one: his own rule ([ownRule]) then reads «شخصي», as the own-profile
   /// route never names the account in `set_by`; a member's rule shows only
   /// the day.
   String setByInWords({required bool ownRule}) => [
     ?switch (this) {
-      RuleView(setByName: final name?) when name.trim().isNotEmpty =>
-        'حطّه $name',
+      RuleView(setterName: final name?) => 'حطّه $name',
+      RuleView(isGroupRuleFull: true) => null,
       RuleView(setByKind: 'program') => 'من البرنامج',
       _ when ownRule => 'شخصي',
       _ => null,

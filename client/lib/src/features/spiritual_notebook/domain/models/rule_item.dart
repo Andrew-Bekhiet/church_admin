@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'rule_item.freezed.dart';
 part 'rule_item.g.dart';
@@ -18,9 +20,11 @@ class RuleItem with _$RuleItem {
   /// What a question's key starts with; the rest is 8 lowercase hex.
   static const String questionKeyPrefix = 'q_';
 
+  static const String prayerKeyPrefix = 'prayer_';
+
   static const String _locale = 'ar_EG';
 
-  static const int _maxDailyTarget = 1000;
+  static const int maxDailyTarget = 1000;
 
   @JsonKey(defaultValue: '')
   final String key;
@@ -65,11 +69,25 @@ class RuleItem with _$RuleItem {
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
 
-  RuleItemSection get section => RuleItemSection.of(key, isCheck: isCheck);
+  /// Whether a class's or service's rule puts it there.
+  bool get isFromGroupRule => source?.kind == RuleSource.cohort;
+
+  bool get isQuestion => key.startsWith(questionKeyPrefix);
+
+  bool get isPrayer => key.startsWith(prayerKeyPrefix);
+
+  RuleItemSection get section {
+    if (isQuestion) return RuleItemSection.questions;
+    if (!isCheck || key.startsWith(readingKeyPrefix)) {
+      return RuleItemSection.numbers;
+    }
+
+    return isPrayer ? RuleItemSection.prayers : RuleItemSection.others;
+  }
 
   /// The most of it the Core takes for a day.
   int get maxTarget =>
-      reading == null ? _maxDailyTarget : ReadingSpec.maxChaptersPerDay;
+      reading == null ? maxDailyTarget : ReadingSpec.maxChaptersPerDay;
 
   /// What it is called: a free item's title, a reading's book, else the
   /// program's name for it.
@@ -77,6 +95,9 @@ class RuleItem with _$RuleItem {
 
   /// [name] as short as a tile takes it.
   String get tileName => _nameOfItsOwn ?? NotebookItemCatalog.tileLabelFor(key);
+
+  IconData get icon =>
+      reading == null ? NotebookItemCatalog.iconFor(key) : Symbols.menu_book;
 
   String? get _nameOfItsOwn => [
     title,

@@ -46,8 +46,7 @@ sealed class GroupRuleEditorState extends Equatable {
          showsProblem: state.showsProblem,
        );
 
-  /// Being edited again: nothing is said any more about an earlier save.
-  GroupRuleEditorEditing copyWith({
+  GroupRuleEditorEditing editedWith({
     GroupRuleDraft? draft,
     bool? showsProblem,
   }) => GroupRuleEditorEditing(
@@ -58,9 +57,9 @@ sealed class GroupRuleEditorState extends Equatable {
   );
 
   /// The same edit once [today] is the present day.
-  GroupRuleEditorEditing onDay(CairoDay today) => GroupRuleEditorEditing(
-    draft: draft.onDay(today),
-    openedDraft: openedDraft.onDay(today),
+  GroupRuleEditorEditing withToday(CairoDay today) => GroupRuleEditorEditing(
+    draft: draft.withToday(today),
+    openedDraft: openedDraft.withToday(today),
     bibleBooks: bibleBooks,
     showsProblem: showsProblem,
   );
@@ -121,18 +120,19 @@ final class GroupRuleEditorSaved extends GroupRuleEditorState {
 
 /// The Core did not take it; the draft stays as it was.
 final class GroupRuleEditorSaveFailed extends GroupRuleEditorState {
-  final CoreApiException error;
+  @override
+  final CoreApiException saveError;
 
   @override
-  CoreApiException get saveError => error;
+  List<Object?> get props => [...super.props, saveError];
 
-  @override
-  List<Object?> get props => [...super.props, error];
-
-  GroupRuleEditorSaveFailed.from(super.state, this.error, {super.bibleBooks})
-    : super.from();
+  GroupRuleEditorSaveFailed.from(
+    super.state,
+    this.saveError, {
+    super.bibleBooks,
+  }) : super.from();
 
   @override
   GroupRuleEditorSaveFailed withBooks(BibleBooksState books) =>
-      GroupRuleEditorSaveFailed.from(this, error, bibleBooks: books);
+      GroupRuleEditorSaveFailed.from(this, saveError, bibleBooks: books);
 }

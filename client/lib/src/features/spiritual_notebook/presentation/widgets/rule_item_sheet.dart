@@ -34,7 +34,10 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
     return Padding(
       padding: EdgeInsetsDirectional.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        // With the keyboard up the navigation bar's padding is none.
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom,
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.only(
@@ -48,7 +51,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
           spacing: 16,
           children: [
             Text(item.name, style: TextTheme.of(context).titleLarge),
-            AdvancedFieldBuilder<Set<int>, RuleItemError>(
+            AdvancedFieldBuilder<Set<CoreWeekday>, RuleItemError>(
               key: _daysSection,
               field: _form.days,
               builder: (context, state, _) => WeekdayChips(
@@ -58,10 +61,10 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               ),
             ),
             if (!item.isCheck)
-              RuleItemTargetFields(key: _targetSection, form: _form),
+              RuleItemTargetField(key: _targetSection, form: _form),
             FilledButton(
               key: RuleItemSheetKeys.done,
-              style: SpiritualNotebookColors.of(context).doneButtonStyle,
+              style: SpiritualNotebookColors.of(context).submitButtonStyle,
               onPressed: () async {
                 await _submit();
               },
@@ -73,7 +76,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
                 style: TextButton.styleFrom(
                   foregroundColor: ColorScheme.of(context).error,
                 ),
-                onPressed: () => context.popIfCurrent(const RemoveRuleItem()),
+                onPressed: () => context.popIfCurrent(RemoveRuleItem(item)),
                 child: const Text('شيل البند'),
               ),
           ],
@@ -89,8 +92,10 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
       return;
     }
-    await (_form.days.error != null ? _daysSection : _targetSection)
-        .bringIntoView();
+    // The target's error is above the lines of its days.
+    await (_form.days.error != null
+        ? _daysSection.bringIntoView()
+        : _targetSection.bringIntoView(alignment: 0));
   }
 
   @override
@@ -103,13 +108,6 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
 abstract final class RuleItemSheetKeys extends WidgetKeys {
   static const Key self = ValueKey((RuleItemSheetKeys, #self));
-  static const Key differsByDay = ValueKey((RuleItemSheetKeys, #differsByDay));
-  static const Key target = ValueKey((RuleItemSheetKeys, #target));
-  static const Key increment = ValueKey((RuleItemSheetKeys, #increment));
-  static const Key decrement = ValueKey((RuleItemSheetKeys, #decrement));
   static const Key done = ValueKey((RuleItemSheetKeys, #done));
   static const Key remove = ValueKey((RuleItemSheetKeys, #remove));
-
-  static Key targetOfDaysFor(int index) =>
-      ValueKey((RuleItemSheetKeys, #targetOfDaysFor, index));
 }

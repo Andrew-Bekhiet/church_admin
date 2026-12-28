@@ -179,7 +179,7 @@ void main() {
     await openWith(tester);
     await choose(tester, AddRuleItemChoice.reading);
     await tapKey(tester, BibleBookPickerKeys.bookFor(acts.code));
-    await tapKey(tester, ReadingItemFormKeys.submit);
+    await tapKey(tester, ReadingChaptersFormKeys.submit);
 
     expect(closedWith, [
       const NewReadingItem(
@@ -198,7 +198,7 @@ void main() {
 
     expect(
       tester
-          .widget<RangeSlider>(find.byKey(ReadingItemFormKeys.chapterRange))
+          .widget<RangeSlider>(find.byKey(ReadingChaptersFormKeys.chapterRange))
           .max,
       acts.chapters,
     );
@@ -209,11 +209,11 @@ void main() {
     await choose(tester, AddRuleItemChoice.reading);
     await tapKey(tester, BibleBookPickerKeys.bookFor(acts.code));
     for (int tap = 0; tap < 12; tap++) {
-      await tapKey(tester, ReadingItemFormKeys.incrementPerDay);
+      await tapKey(tester, ReadingChaptersFormKeys.incrementPerDay);
     }
 
     expect(
-      tester.widget<Text>(find.byKey(ReadingItemFormKeys.perDay)).data,
+      tester.widget<Text>(find.byKey(ReadingChaptersFormKeys.perDay)).data,
       ReadingSpec.maxChaptersPerDay.inArabicDigits,
     );
   });

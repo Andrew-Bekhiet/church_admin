@@ -164,7 +164,7 @@ void main() {
         });
         final cubit = buildCubit(rule: savedRule);
         for (final item in [bible, prime]) {
-          cubit.editItem(item, SetRuleItemDays(WeekdaySet.everyDay.days));
+          cubit.editItem(SetRuleItem(item, WeekdaySet.everyDay.days));
         }
 
         return cubit;
@@ -224,7 +224,7 @@ void main() {
       act: (cubit) {
         cubit
           ..chooseMode(GroupRuleMode.replace)
-          ..editItem(prime, const RemoveRuleItem())
+          ..editItem(const RemoveRuleItem(prime))
           ..chooseMode(GroupRuleMode.replace);
       },
       verify: (cubit) => expect(weekOf(cubit).itemWith(prime.key), isNull),
@@ -235,10 +235,12 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit
-          ..editItem(bible, const SetRuleItemDays({2}))
+          ..editItem(const SetRuleItem(bible, {CoreWeekday.tuesday}))
           ..addItem(const NewProgramItem(bible));
       },
-      verify: (cubit) => expect(weekOf(cubit).itemWith(bible.key)?.days, {2}),
+      verify: (cubit) => expect(weekOf(cubit).itemWith(bible.key)?.days, {
+        CoreWeekday.tuesday,
+      }),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -246,7 +248,7 @@ void main() {
       build: withAnItem,
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
       verify: (cubit) => expect(
-        cubit.state.draft.items.map((item) => item.title),
+        cubit.state.draft.listedItems.map((item) => item.title),
         contains(praying.title),
       ),
     );
@@ -259,11 +261,11 @@ void main() {
       act: (cubit) {
         cubit.addItem(praying);
         cubit
-          ..editItem(cubit.state.draft.items.last, const RemoveRuleItem())
+          ..editItem(RemoveRuleItem(cubit.state.draft.listedItems.last))
           ..chooseMode(GroupRuleMode.add);
       },
       verify: (cubit) => expect(
-        cubit.state.draft.items.map((item) => item.title),
+        cubit.state.draft.listedItems.map((item) => item.title),
         contains(praying.title),
       ),
     );

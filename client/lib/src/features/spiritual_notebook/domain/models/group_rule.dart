@@ -61,6 +61,11 @@ class GroupRule with _$GroupRule {
   /// The kind of [latestVersion]: its own, else the rule's.
   GroupRuleMode get latestMode => latestVersion.mode ?? mode;
 
+  /// The kind in force today.
+  GroupRuleMode get currentMode => current.mode ?? mode;
+
+  String get title => cohortName.isEmpty ? 'القانون' : 'قانون $cohortName';
+
   /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
   String get datesInWords => [
     'من ${startsOn.leftToRightDate}',
@@ -76,7 +81,7 @@ class GroupRule with _$GroupRule {
     final nextMode = next.mode ?? mode;
 
     return 'من ${next.effectiveDate.leftToRightDate}: '
-        '${nextMode == (current.mode ?? mode) ? 'بنود جديدة' : nextMode.label}';
+        '${nextMode == currentMode ? 'بنود جديدة' : nextMode.label}';
   }
 
   const GroupRule({
@@ -96,6 +101,15 @@ class GroupRule with _$GroupRule {
 
   factory GroupRule.fromJson(Json json) => _$GroupRuleFromJson(json);
 
+  /// Where it comes from when it is not [cohort]'s own; none for its own. A
+  /// servants cohort's rules are its service's own.
+  String? inheritedInWords(CoreCohort cohort) =>
+      cohort.isServantsCohort || cohortId == cohort.id
+      ? null
+      : cohortName.isEmpty
+      ? 'من الخدمة'
+      : 'من ${CoreCohortKind.service.named(cohortName)}';
+
   /// Whether it runs on [today], starts later or is over; its last day still
   /// runs.
   GroupRuleStatus statusOn(CairoDay today) {
@@ -110,4 +124,12 @@ class GroupRule with _$GroupRule {
 
     return GroupRuleStatus.active;
   }
+
+  /// The earliest day that may be its last: [today], or its first day when
+  /// that is later. None once the rule is over.
+  CairoDay? earliestLastDayOn(CairoDay today) => switch (statusOn(today)) {
+    GroupRuleStatus.ended => null,
+    GroupRuleStatus.upcoming => CairoDay.tryParseWire(startsOn),
+    GroupRuleStatus.active => today,
+  };
 }

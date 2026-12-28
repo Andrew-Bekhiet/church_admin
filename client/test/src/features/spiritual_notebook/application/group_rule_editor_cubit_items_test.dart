@@ -163,7 +163,8 @@ void main() {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'editing one item leaves the others at their targets, day by day',
       build: build,
-      act: (cubit) => cubit.editItem(visit, const SetRuleItemDays({6})),
+      act: (cubit) =>
+          cubit.editItem(const SetRuleItem(visit, {CoreWeekday.saturday})),
       verify: (cubit) =>
           expect(targetsOf(cubit, bible.key), [2, 2, 2, 2, 2, 4, 2]),
     );
@@ -171,7 +172,7 @@ void main() {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'a program item removed can be added again',
       build: build,
-      act: (cubit) => cubit.editItem(bible, const RemoveRuleItem()),
+      act: (cubit) => cubit.editItem(const RemoveRuleItem(bible)),
       verify: (cubit) =>
           expect(cubit.state.draft.programItemsToAdd, const [bible]),
     );
@@ -179,7 +180,7 @@ void main() {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'a free item taken out stays listed, out of the rule',
       build: build,
-      act: (cubit) => cubit.editItem(visit, const RemoveRuleItem()),
+      act: (cubit) => cubit.editItem(const RemoveRuleItem(visit)),
       verify: (cubit) =>
           expect(entryOf(cubit, visit.key), isA<OfferedRuleEntry>()),
     );
@@ -189,7 +190,7 @@ void main() {
       build: build,
       act: (cubit) {
         cubit.addItem(praying);
-        cubit.editItem(cubit.state.draft.items.last, const RemoveRuleItem());
+        cubit.editItem(RemoveRuleItem(cubit.state.draft.listedItems.last));
       },
       verify: (cubit) => expect(
         cubit.state.draft.entries
@@ -204,7 +205,7 @@ void main() {
       build: build,
       act: (cubit) {
         cubit.addItem(praying);
-        cubit.editItem(cubit.state.draft.items.last, const RemoveRuleItem());
+        cubit.editItem(RemoveRuleItem(cubit.state.draft.listedItems.last));
       },
       verify: (cubit) => expect(cubit.state.hasUnsavedChanges, isFalse),
     );
@@ -212,7 +213,7 @@ void main() {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'an item taken out is a change to save',
       build: build,
-      act: (cubit) => cubit.editItem(visit, const RemoveRuleItem()),
+      act: (cubit) => cubit.editItem(const RemoveRuleItem(visit)),
       verify: (cubit) => expect(cubit.state.hasUnsavedChanges, isTrue),
     );
 
@@ -221,8 +222,13 @@ void main() {
       'place and target',
       build: build,
       act: (cubit) => cubit
-        ..editItem(metanoia, const RemoveRuleItem())
-        ..editItem(metanoia, const SetRuleItemDays({2, 4})),
+        ..editItem(const RemoveRuleItem(metanoia))
+        ..editItem(
+          const SetRuleItem(metanoia, {
+            CoreWeekday.tuesday,
+            CoreWeekday.thursday,
+          }),
+        ),
       verify: (cubit) => expect(
         [cubit.state.draft.weekdays, cubit.state.hasUnsavedChanges],
         [rule.current.weekdays, false],
@@ -233,7 +239,7 @@ void main() {
       'a program item put back through «ضيف بند» returns to the days it had',
       build: build,
       act: (cubit) => cubit
-        ..editItem(metanoia, const RemoveRuleItem())
+        ..editItem(const RemoveRuleItem(metanoia))
         ..addItem(const NewProgramItem(metanoia)),
       verify: (cubit) => expect(
         [cubit.state.draft.weekdays, cubit.state.hasUnsavedChanges],
@@ -270,7 +276,7 @@ void main() {
       act: (cubit) {
         unawaited(cubit.save());
         cubit
-          ..editItem(bible, const RemoveRuleItem())
+          ..editItem(const RemoveRuleItem(bible))
           ..addItem(praying)
           ..chooseEnd(const CairoDay(year: 2026, month: 12, day: 30));
       },
@@ -357,7 +363,7 @@ void main() {
       build: build,
       act: (cubit) => cubit
         ..chooseEnd(const CairoDay(year: 2026, month: 12, day: 1))
-        ..checkBeforeSaving(),
+        ..showWhatStopsSaving(),
       verify: (cubit) => expect(
         (cubit.state.datesProblem, cubit.state.itemsProblem),
         (GroupRuleDraftProblem.endsBeforeStart, null),
@@ -368,11 +374,11 @@ void main() {
       'a tried save says an empty rule is a problem of the items',
       build: build,
       act: (cubit) => cubit
-        ..editItem(bible, const RemoveRuleItem())
-        ..editItem(prime, const RemoveRuleItem())
-        ..editItem(visit, const RemoveRuleItem())
-        ..editItem(metanoia, const RemoveRuleItem())
-        ..checkBeforeSaving(),
+        ..editItem(const RemoveRuleItem(bible))
+        ..editItem(const RemoveRuleItem(prime))
+        ..editItem(const RemoveRuleItem(visit))
+        ..editItem(const RemoveRuleItem(metanoia))
+        ..showWhatStopsSaving(),
       verify: (cubit) => expect(
         (cubit.state.datesProblem, cubit.state.itemsProblem),
         (null, GroupRuleDraftProblem.noItems),
@@ -388,7 +394,7 @@ void main() {
       },
       act: (cubit) async {
         await cubit.save();
-        cubit.editItem(visit, const RemoveRuleItem());
+        cubit.editItem(const RemoveRuleItem(visit));
       },
       verify: (cubit) => expect(cubit.state.saveError, isNull),
     );

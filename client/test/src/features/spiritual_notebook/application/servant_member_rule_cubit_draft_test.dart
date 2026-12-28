@@ -42,7 +42,7 @@ void main() {
     setByKind: 'account',
     offeredItems: const [prime, jesusPrayer],
     weekdays: [
-      for (int day = 0; day < RuleWeek.daysPerWeek; day++)
+      for (int day = 0; day < DateTime.daysPerWeek; day++)
         RuleWeekday(
           weekday: day,
           items: [
@@ -130,7 +130,9 @@ void main() {
       'an item taken off some days is an unsaved change on those days alone',
       build: build,
       seed: () => loaded,
-      act: (cubit) => cubit.editItem(prime, const SetRuleItemDays({0, 1})),
+      act: (cubit) => cubit.editItem(
+        const SetRuleItem(prime, {CoreWeekday.sunday, CoreWeekday.monday}),
+      ),
       verify: (cubit) => expect(
         [
           loadedOf(cubit).hasUnsavedChanges,
@@ -138,7 +140,7 @@ void main() {
         ],
         [
           true,
-          {0, 1},
+          {CoreWeekday.sunday, CoreWeekday.monday},
         ],
       ),
     );
@@ -147,7 +149,7 @@ void main() {
       'a program item taken off every day is offered to be added again',
       build: build,
       seed: () => loaded,
-      act: (cubit) => cubit.editItem(prime, const RemoveRuleItem()),
+      act: (cubit) => cubit.editItem(const RemoveRuleItem(prime)),
       verify: (cubit) =>
           expect(loadedOf(cubit).programItemsToAdd, const [prime]),
     );
@@ -161,7 +163,9 @@ void main() {
       },
       seed: () => loaded,
       act: (cubit) async {
-        cubit.editItem(prime, const SetRuleItemDays({0, 1}));
+        cubit.editItem(
+          const SetRuleItem(prime, {CoreWeekday.sunday, CoreWeekday.monday}),
+        );
         await withClock(noon, cubit.saveRule);
       },
       verify: (_) {
@@ -261,7 +265,7 @@ void main() {
       act: (cubit) => withClock(noon, () {
         unawaited(cubit.saveRule());
         cubit
-          ..editItem(prime, const RemoveRuleItem())
+          ..editItem(const RemoveRuleItem(prime))
           ..chooseStart(tomorrow);
       }),
       verify: (cubit) => expect(loadedOf(cubit).hasUnsavedChanges, isFalse),
@@ -277,7 +281,7 @@ void main() {
       seed: () => loaded,
       act: (cubit) => withClock(noon, () async {
         await cubit.saveRule();
-        cubit.editItem(prime, const RemoveRuleItem());
+        cubit.editItem(const RemoveRuleItem(prime));
       }),
       verify: (cubit) => expect(loadedOf(cubit).ruleSaveError, isNull),
     );
@@ -326,7 +330,7 @@ void main() {
       ),
       act: (cubit) => withClock(noon, () {
         cubit
-          ..editItem(prime, const RemoveRuleItem())
+          ..editItem(const RemoveRuleItem(prime))
           ..chooseStart(tomorrow);
       }),
       expect: () => const <ServantMemberRuleState>[],
@@ -338,7 +342,7 @@ void main() {
       seed: () => loaded,
       act: (cubit) async {
         await cubit.close();
-        cubit.editItem(prime, const RemoveRuleItem());
+        cubit.editItem(const RemoveRuleItem(prime));
       },
       expect: () => const <ServantMemberRuleState>[],
       errors: () => isEmpty,

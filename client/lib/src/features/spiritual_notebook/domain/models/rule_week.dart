@@ -5,13 +5,11 @@ import 'package:equatable/equatable.dart';
 /// A rule's seven weekdays, as the Core keeps them. An edit touches the
 /// edited item alone, so what nobody edited is written back as it was read.
 class RuleWeek extends Equatable {
-  static const int daysPerWeek = 7;
-
   /// Seven days, Sunday first.
   final List<RuleWeekday> weekdays;
 
   /// Each item once, in the order the week first has them.
-  List<GroupedRuleItem> get items {
+  List<RuleItemByDay> get items {
     final keys = {
       for (final day in weekdays)
         for (final item in day.items) item.key,
@@ -19,11 +17,11 @@ class RuleWeek extends Equatable {
 
     return [
       for (final key in keys)
-        GroupedRuleItem({
+        RuleItemByDay({
           for (final day in weekdays)
             if (day.items.firstWhereOrNull((item) => item.key == key)
                 case final item?)
-              day.weekday: item,
+              CoreWeekday.values[day.weekday]: item,
         }),
     ];
   }
@@ -39,16 +37,16 @@ class RuleWeek extends Equatable {
 
   /// A day [weekdays] leaves out is empty.
   factory RuleWeek.of(List<RuleWeekday> weekdays) => RuleWeek._([
-    for (int day = 0; day < daysPerWeek; day++)
-      weekdays.firstWhereOrNull((weekday) => weekday.weekday == day) ??
-          RuleWeekday(weekday: day, items: const []),
+    for (final day in CoreWeekday.values)
+      weekdays.firstWhereOrNull((weekday) => weekday.weekday == day.number) ??
+          RuleWeekday(weekday: day.number, items: const []),
   ]);
 
-  GroupedRuleItem? itemWith(String key) =>
+  RuleItemByDay? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
 
   /// What [day] has; the whole week when no day is picked.
-  List<HeldRuleEntry> entriesOn(int? day) => day == null
+  List<HeldRuleEntry> entriesOn(CoreWeekday? day) => day == null
       ? entries
       : [
           for (final grouped in items)
@@ -73,37 +71,41 @@ class RuleWeek extends Equatable {
     ];
   }
 
-  /// What an editor shows for this draft of [saved]: what [saved] holds
+  /// What an editor shows for this draft of [savedWeek]: what it holds
   /// stays listed when the draft removes it, so it can be brought back.
   List<RuleEntry> entriesAsDraftOf(
-    RuleWeek saved, {
+    RuleWeek savedWeek, {
     required Iterable<RuleItem> offered,
   }) => [
     for (final entry in entriesWith(
       {
         for (final item in offered) item.key: item,
-        for (final held in saved.items) held.key: held.first,
+        for (final held in savedWeek.items) held.key: held.onFirstDay,
       }.values,
     ))
-      switch ((entry, saved.itemWith(entry.item.key))) {
+      switch ((entry, savedWeek.itemWith(entry.item.key))) {
         (OfferedRuleEntry(), final wasHeld?) => RemovedRuleEntry(wasHeld),
         _ => entry,
       },
   ];
 
-  /// A day that has [item] keeps it in its place.
-  RuleWeek withEdit(RuleItem item, RuleItemEdit edit) => switch (edit) {
-    SetRuleItemDays(:final days, :final target) => _eachDay(
-      (day) => days.contains(day.weekday)
+  /// A day that has [edit]'s item keeps it in its place.
+  RuleWeek withEdit(RuleItemEdit edit) => switch (edit) {
+    SetRuleItem(:final item, :final days, :final target) => _eachDay(
+      (day) =>
+          (days?.contains(CoreWeekday.values[day.weekday]) ??
+              day.items.any((held) => held.key == item.key))
           ? _withItem(day.items, item.own, target)
           : _without(day.items, item.key),
     ),
 
-    RemoveRuleItem() => _eachDay((day) => _without(day.items, item.key)),
+    RemoveRuleItem(:final item) => _eachDay(
+      (day) => _without(day.items, item.key),
+    ),
   };
 
   /// A reading that has started keeps its first day.
-  RuleWeek withReadingsStartingOn(CairoDay day) => _eachDay(
+  RuleWeek withNewReadingsStartingOn(CairoDay day) => _eachDay(
     (weekday) => [
       for (final item in weekday.items) item.withReadingStart(day.wire),
     ],

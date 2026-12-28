@@ -38,46 +38,212 @@ void main() {
 
   setUp(() => server = FakeCoreServer());
 
-  group('A write sent again after other content was tried takes a new op_id:', () {
-    const rule = GroupRule(
-      id: 'rule-1',
-      cohortId: 'cohort-1',
-      cohortName: 'فصل رابعة',
-      audiences: [GroupAudience.members],
-      mode: GroupRuleMode.add,
-      startsOn: '2026-12-01',
-      canEdit: true,
-      reaches: 28,
-      current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
-    );
+  const rule = GroupRule(
+    id: 'rule-1',
+    cohortId: 'cohort-1',
+    cohortName: 'فصل رابعة',
+    audiences: [GroupAudience.members],
+    mode: GroupRuleMode.add,
+    startsOn: '2026-12-01',
+    canEdit: true,
+    reaches: 28,
+    current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
+  );
 
-    blocTest<CohortRulesCubit, CohortRulesState>(
-      'ending a rule on a day, on another, then on the first again',
-      build: () {
-        loseEveryAnswerTo('/v1/cohorts/cohort-1/rules/rule-1/end');
+  group(
+    'A write sent again after other content was tried takes a new op_id:',
+    () {
+      blocTest<CohortRulesCubit, CohortRulesState>(
+        'ending a rule on a day, on another, then on the first again',
+        build: () {
+          loseEveryAnswerTo('/v1/cohorts/cohort-1/rules/rule-1/end');
 
-        return CohortRulesCubit(
-          cohort: cohort,
-          groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
-          featureFlags: flags,
-        );
-      },
-      seed: () => const CohortRulesLoaded(
-        rules: [rule],
-        offered: [],
-        today: today,
+          return CohortRulesCubit(
+            cohort: cohort,
+            groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+            featureFlags: flags,
+          );
+        },
+        seed: () => const CohortRulesLoaded(
+          rules: [rule],
+          offered: [],
+          today: today,
+          canSetRule: true,
+        ),
+        act: (cubit) async {
+          await cubit.endRule(rule, today);
+          await cubit.endRule(rule, today.plusDays(1));
+          await cubit.endRule(rule, today);
+        },
+        verify: (_) => expect(distinctOpIds(), 3),
+      );
+
+      blocTest<CohortRulesCubit, CohortRulesState>(
+        'ending a rule again on the same day after the list was read again',
+        build: () {
+          loseEveryAnswerTo('/v1/cohorts/cohort-1/rules/rule-1/end');
+          server.reply('/v1/cohorts/cohort-1/rules', [
+            const FakeCoreReply(200, {
+              'items': <Object>[],
+              'offered': <Object>[],
+            }),
+          ]);
+
+          return CohortRulesCubit(
+            cohort: cohort,
+            groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+            featureFlags: flags,
+          );
+        },
+        seed: () => const CohortRulesLoaded(
+          rules: [rule],
+          offered: [],
+          today: today,
+          canSetRule: true,
+        ),
+        act: (cubit) async {
+          await cubit.endRule(rule, today);
+          await cubit.load();
+          await cubit.endRule(rule, today);
+        },
+        verify: (_) => expect({
+          for (final request in server.requestsTo(
+            '/v1/cohorts/cohort-1/rules/rule-1/end',
+          ))
+            (request.data as Map<String, dynamic>)['op_id'],
+        }, hasLength(2)),
+      );
+
+      blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+        'saving an edited rule from a day, from another, then from the first again',
+        build: () {
+          loseEveryAnswerTo('/v1/cohorts/cohort-1/rules/rule-1');
+
+          return withClock(
+            noon,
+            () => GroupRuleEditorCubit(
+              cohort: cohort,
+              offered: const [],
+              rule: rule,
+              groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+            ),
+          );
+        },
+        act: (cubit) => withClock(noon, () async {
+          cubit.addItem(
+            const NewReadingItem(
+              book: BibleBook(
+                code: 'ACT',
+                name: 'أعمال الرسل',
+                chapters: 28,
+                testament: BibleTestament.newTestament,
+              ),
+              fromChapter: 1,
+              toChapter: 28,
+              chaptersPerDay: 1,
+            ),
+          );
+          await cubit.save();
+          cubit.chooseStart(today.plusDays(1));
+          await cubit.save();
+          cubit.chooseStart(today);
+          await cubit.save();
+        }),
+        verify: (_) => expect(distinctOpIds(), 3),
+      );
+
+      const memberRule = ServantMemberRuleLoaded(
+        today: CairoDay(year: 2026, month: 12, day: 22),
+        rule: RuleView(
+          source: RuleSource.program,
+          setByKind: 'program',
+          weekdays: [],
+          offeredItems: [],
+        ),
         canSetRule: true,
-      ),
-      act: (cubit) async {
-        await cubit.endRule(rule, today);
-        await cubit.endRule(rule, today.plusDays(1));
-        await cubit.endRule(rule, today);
-      },
-      verify: (_) => expect(distinctOpIds(), 3),
-    );
+      );
 
+      ServantMemberRuleCubit buildMemberRuleCubit() => ServantMemberRuleCubit(
+        personRef: 'person-1',
+        cohort: cohort,
+        supervisionApi: supervisionApi(),
+        groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+        featureFlags: flags,
+        role: CoreUserRole.none,
+      );
+
+      blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+        'saving a member rule from a day, from another, then from the first again',
+        build: () {
+          loseEveryAnswerTo('/v1/people/person-1/rule');
+
+          return buildMemberRuleCubit();
+        },
+        seed: () => memberRule,
+        act: (cubit) => withClock(noon, () async {
+          await cubit.saveRule();
+          cubit.chooseStart(today.plusDays(1));
+          await cubit.saveRule();
+          cubit.chooseStart(today);
+          await cubit.saveRule();
+        }),
+        verify: (_) => expect(distinctOpIds(), 3),
+      );
+
+      const noRequests = ServantRequestsLoaded(
+        linkRequests: [],
+        editRequests: [],
+        directory: {},
+      );
+
+      ServantRequestsCubit buildRequestsCubit() => ServantRequestsCubit(
+        supervisionApi: supervisionApi(),
+        personResolver: MockPersonDirectoryResolver(),
+      );
+
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        'approving a join as one person, as another, then as the first again',
+        build: () {
+          loseEveryAnswerTo('/v1/link-requests/link-1/approve');
+
+          return buildRequestsCubit();
+        },
+        seed: () => noRequests,
+        act: (cubit) async {
+          for (final personRef in ['person-1', 'person-2', 'person-1']) {
+            await cubit.approveLink(
+              ServantRequestsFixtures.provisionalLink,
+              personRef: personRef,
+            );
+          }
+        },
+        verify: (_) => expect(distinctOpIds(), 3),
+      );
+
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        'rejecting an edit with one reason, another, then the first again',
+        build: () {
+          loseEveryAnswerTo('/v1/edit-requests/edit-1/reject');
+
+          return buildRequestsCubit();
+        },
+        seed: () => noRequests,
+        act: (cubit) async {
+          for (final reason in ['الاسم غلط', 'الرقم غلط', 'الاسم غلط']) {
+            await cubit.rejectEdit(
+              ServantRequestsFixtures.firstEdit,
+              reason: reason,
+            );
+          }
+        },
+        verify: (_) => expect(distinctOpIds(), 3),
+      );
+    },
+  );
+
+  group('A write that adds something keeps its op_id:', () {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'saving a group rule from a day, from another, then from the first again',
+      'a new group rule saved again from its first day is not created twice',
       build: () {
         loseEveryAnswerTo('/v1/cohorts/cohort-1/rules');
 
@@ -110,65 +276,11 @@ void main() {
         cubit.chooseStart(today);
         await cubit.save();
       }),
-      verify: (_) => expect(distinctOpIds(), 3),
-    );
-
-    const memberRule = ServantMemberRuleLoaded(
-      today: CairoDay(year: 2026, month: 12, day: 22),
-      rule: RuleView(
-        source: RuleSource.program,
-        setByKind: 'program',
-        weekdays: [],
-        offeredItems: [],
-      ),
-      canSetRule: true,
-    );
-
-    ServantMemberRuleCubit buildMemberRuleCubit() => ServantMemberRuleCubit(
-      personRef: 'person-1',
-      cohort: cohort,
-      supervisionApi: supervisionApi(),
-      groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
-      featureFlags: flags,
-      role: CoreUserRole.none,
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'saving a member rule from a day, from another, then from the first again',
-      build: () {
-        loseEveryAnswerTo('/v1/people/person-1/rule');
-
-        return buildMemberRuleCubit();
-      },
-      seed: () => memberRule,
-      act: (cubit) => withClock(noon, () async {
-        await cubit.saveRule();
-        cubit.chooseStart(today.plusDays(1));
-        await cubit.saveRule();
-        cubit.chooseStart(today);
-        await cubit.saveRule();
-      }),
-      verify: (_) => expect(distinctOpIds(), 3),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'setting a level, another, then the first again',
-      build: () {
-        loseEveryAnswerTo('/v1/people/person-1/level');
-
-        return buildMemberRuleCubit();
-      },
-      seed: () => memberRule,
-      act: (cubit) async {
-        await cubit.setLevel(level: 2, part: 1);
-        await cubit.setLevel(level: 3, part: 1);
-        await cubit.setLevel(level: 2, part: 1);
-      },
-      verify: (_) => expect(distinctOpIds(), 3),
+      verify: (_) => expect(distinctOpIds(), 2),
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
-      'encouraging one member with some words, others, then the first again',
+      'the same words to one member keep their op_id',
       build: () {
         loseEveryAnswerTo('/v1/cohorts/cohort-1/encourage');
 
@@ -195,12 +307,11 @@ void main() {
           );
         }
       },
-      verify: (_) => expect(distinctOpIds(), 3),
+      verify: (_) => expect(distinctOpIds(), 2),
     );
 
     blocTest<ServantCohortCubit, ServantCohortState>(
-      'encouraging all who need it with some words, others, then the first '
-      'again',
+      'the same words to all who need it keep their op_id',
       build: () {
         loseEveryAnswerTo('/v1/cohorts/cohort-1/encourage');
 
@@ -225,56 +336,7 @@ void main() {
           await cubit.encourageAllNeeding(text: text);
         }
       },
-      verify: (_) => expect(distinctOpIds(), 3),
-    );
-
-    const noRequests = ServantRequestsLoaded(
-      linkRequests: [],
-      editRequests: [],
-      directory: {},
-    );
-
-    ServantRequestsCubit buildRequestsCubit() => ServantRequestsCubit(
-      supervisionApi: supervisionApi(),
-      personResolver: MockPersonDirectoryResolver(),
-    );
-
-    blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'approving a join as one person, as another, then as the first again',
-      build: () {
-        loseEveryAnswerTo('/v1/link-requests/link-1/approve');
-
-        return buildRequestsCubit();
-      },
-      seed: () => noRequests,
-      act: (cubit) async {
-        for (final personRef in ['person-1', 'person-2', 'person-1']) {
-          await cubit.approveLink(
-            ServantRequestsFixtures.provisionalLink,
-            personRef: personRef,
-          );
-        }
-      },
-      verify: (_) => expect(distinctOpIds(), 3),
-    );
-
-    blocTest<ServantRequestsCubit, ServantRequestsState>(
-      'rejecting an edit with one reason, another, then the first again',
-      build: () {
-        loseEveryAnswerTo('/v1/edit-requests/edit-1/reject');
-
-        return buildRequestsCubit();
-      },
-      seed: () => noRequests,
-      act: (cubit) async {
-        for (final reason in ['الاسم غلط', 'الرقم غلط', 'الاسم غلط']) {
-          await cubit.rejectEdit(
-            ServantRequestsFixtures.firstEdit,
-            reason: reason,
-          );
-        }
-      },
-      verify: (_) => expect(distinctOpIds(), 3),
+      verify: (_) => expect(distinctOpIds(), 2),
     );
   });
 

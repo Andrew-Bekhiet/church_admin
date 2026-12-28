@@ -57,8 +57,6 @@ void main() {
     const loaded = ServantMemberRuleLoaded(
       today: CairoDay(year: 2026, month: 12, day: 22),
       rule: programRule,
-      level: 1,
-      part: 2,
       canSetRule: true,
     );
 
@@ -125,10 +123,20 @@ void main() {
         act: (cubit) => cubit.addItem(praying),
         verify: (cubit) {
           final added = (cubit.state as ServantMemberRuleLoaded).draft.items
-              .singleWhere((grouped) => grouped.first.title == praying.title);
+              .singleWhere(
+                (grouped) => grouped.onFirstDay.title == praying.title,
+              );
 
           expect(added.key, matches(customKey));
-          expect(added.days, {0, 1, 2, 3, 4, 5, 6});
+          expect(added.days, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.wednesday,
+            CoreWeekday.thursday,
+            CoreWeekday.friday,
+            CoreWeekday.saturday,
+          });
         },
       );
 
@@ -153,7 +161,7 @@ void main() {
           [
             for (final grouped
                 in (cubit.state as ServantMemberRuleLoaded).draft.items)
-              if (grouped.first.title == praying.title) grouped.key,
+              if (grouped.onFirstDay.title == praying.title) grouped.key,
           ],
           ['c_aaaaaaaa', 'c_bbbbbbbb'],
         ),

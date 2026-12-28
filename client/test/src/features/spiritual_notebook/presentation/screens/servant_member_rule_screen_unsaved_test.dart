@@ -134,24 +134,6 @@ void main() {
       );
     });
 
-    testWidgets(
-      'a level that fails to save is not said beside the rule button',
-      (
-        tester,
-      ) async {
-        server.reply('/v1/people/${person.personRef}/level', [
-          const FakeCoreReply.offline(),
-        ]);
-        await harness.pumpScreen(tester, level: 1, part: 1);
-        await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
-
-        await tester.tapKey(ServantLevelDialogKeys.saveButton);
-
-        expect(find.byKey(ServantMemberRuleScreenKeys.outcome), findsOneWidget);
-        expect(find.byKey(RuleSaveBarKeys.error), findsNothing);
-      },
-    );
-
     testWidgets('a refused save takes the button away and says why', (
       tester,
     ) async {

@@ -73,23 +73,4 @@ abstract final class ReadingItemFormKeys extends WidgetKeys {
     (ReadingItemFormKeys, #loadingBooks),
   );
   static const Key retryBooks = ValueKey((ReadingItemFormKeys, #retryBooks));
-  static const Key bookName = ValueKey((ReadingItemFormKeys, #bookName));
-  static const Key changeBook = ValueKey((ReadingItemFormKeys, #changeBook));
-  static const Key chapters = ValueKey((ReadingItemFormKeys, #chapters));
-  static const Key chapterRange = ValueKey(
-    (ReadingItemFormKeys, #chapterRange),
-  );
-  static const Key fromChapter = ValueKey((ReadingItemFormKeys, #fromChapter));
-  static const Key toChapter = ValueKey((ReadingItemFormKeys, #toChapter));
-  static const Key chaptersError = ValueKey(
-    (ReadingItemFormKeys, #chaptersError),
-  );
-  static const Key perDay = ValueKey((ReadingItemFormKeys, #perDay));
-  static const Key decrementPerDay = ValueKey(
-    (ReadingItemFormKeys, #decrementPerDay),
-  );
-  static const Key incrementPerDay = ValueKey(
-    (ReadingItemFormKeys, #incrementPerDay),
-  );
-  static const Key submit = ValueKey((ReadingItemFormKeys, #submit));
 }

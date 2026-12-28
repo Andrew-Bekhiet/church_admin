@@ -37,7 +37,6 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     offered: widget.offered,
   );
 
-  bool _isDialogOpen = false;
   final GlobalKey _problemKey = GlobalKey();
 
   @override
@@ -50,7 +49,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
             widget.onSaved(saved);
           }
         },
-        builder: (_, state) => UnsavedChangesGuard(
+        builder: (_, state) => UnsavedRuleChangesGuard(
           hasUnsavedChanges: state.hasUnsavedChanges,
           isSaving: state.isSaving,
           child: Scaffold(
@@ -86,8 +85,9 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     );
   }
 
-  Future<void> _openSettings() => _openOnce(
-    () => showModalBottomSheet<void>(
+  Future<void> _openSettings() async {
+    if (!context.isCurrentRoute) return;
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
       useSafeArea: true,
@@ -103,30 +103,28 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
           onEndChosen: _cubit.chooseEnd,
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _editItem(RuleEntry entry) async {
-    final edit = await _openOnce(
-      () => RuleItemSheet.show(context, entry: entry),
-    );
-    if (edit != null) _cubit.editItem(entry.item, edit);
+    if (!context.isCurrentRoute) return;
+    final edit = await RuleItemSheet.show(context, entry: entry);
+    if (edit != null) _cubit.editItem(edit);
   }
 
   Future<void> _addItem() async {
-    final item = await _openOnce(
-      () => showModalBottomSheet<NewRuleItem>(
-        context: context,
-        isScrollControlled: true,
-        showDragHandle: true,
-        builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
-          bloc: _cubit,
-          builder: (_, state) => AddRuleItemSheet(
-            programItems: state.draft.programItemsToAdd,
-            books: state.bibleBooks.books,
-            booksFailed: state.bibleBooks is BibleBooksFailed,
-            onLoadBooks: () => unawaited(_cubit.loadBooks()),
-          ),
+    if (!context.isCurrentRoute) return;
+    final item = await showModalBottomSheet<NewRuleItem>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
+        bloc: _cubit,
+        builder: (_, state) => AddRuleItemSheet(
+          programItems: state.draft.programItemsToAdd,
+          books: state.bibleBooks.books,
+          booksFailed: state.bibleBooks is BibleBooksFailed,
+          onLoadBooks: () => unawaited(_cubit.loadBooks()),
         ),
       ),
     );
@@ -134,39 +132,28 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   }
 
   Future<void> _save() async {
-    _cubit.checkBeforeSaving();
+    _cubit.showWhatStopsSaving();
     final draft = _cubit.state.draft;
     // The words stand at the top, and he may have scrolled far under them.
     if (draft.problem != null) return _problemKey.bringIntoView();
     if (!_cubit.state.acceptsEdits) return;
-    final confirmed = await _openOnce(
-      () => showDialog<bool>(
-        context: context,
-        builder: (_) => ConfirmationDialog(
-          title: draft.reachInWords(widget.cohort),
-          explanation: switch (draft) {
-            EditedGroupRuleDraft(becomesFullRule: true) =>
-              'ده هيبقى قانونهم كله.',
-            _ => null,
-          },
-          confirmLabel: 'حفظ',
-          cancelLabel: 'رجوع',
-        ),
+    if (!context.isCurrentRoute) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (_) => ConfirmationDialog(
+        title: draft.reachInWords(widget.cohort),
+        explanation: switch (draft) {
+          EditedGroupRuleDraft(becomesFullRule: true) =>
+            'ده هيبقى قانونهم كله.',
+          _ => null,
+        },
+        confirmLabel: 'حفظ',
+        cancelLabel: 'رجوع',
       ),
     );
     if (confirmed != true || !mounted) return;
 
     await _cubit.save();
-  }
-
-  Future<T?> _openOnce<T>(Future<T?> Function() open) async {
-    if (_isDialogOpen) return null;
-    _isDialogOpen = true;
-    try {
-      return await open();
-    } finally {
-      _isDialogOpen = false;
-    }
   }
 
   @override

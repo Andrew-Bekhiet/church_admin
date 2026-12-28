@@ -17,7 +17,7 @@ void main() {
         items: [bible.copyWith(target: target)],
       ),
   ]);
-  final removed = saved.withEdit(bible, const RemoveRuleItem());
+  final removed = saved.withEdit(const RemoveRuleItem(bible));
 
   setUpAll(() => initializeDateFormatting('ar_EG'));
 
@@ -29,7 +29,12 @@ void main() {
     test('opens on the days it had', () {
       final form = open();
 
-      expect(form.days.fieldValue, {0, 2, 4, 5});
+      expect(form.days.fieldValue, {
+        CoreWeekday.sunday,
+        CoreWeekday.tuesday,
+        CoreWeekday.thursday,
+        CoreWeekday.friday,
+      });
       expect(form.target.fieldValue, isEmpty);
     });
 

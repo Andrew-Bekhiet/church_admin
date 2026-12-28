@@ -47,10 +47,10 @@ void main() {
 
     test('another book is read from its own first chapter to its last', () {
       final form = formOnActs()
-        ..showChapters(from: 9, to: 12)
+        ..setChapters(from: 9, to: 12)
         ..pickBook(jude);
 
-      expect(form.typedRange, (from: 1, to: 1));
+      expect(form.validRange, (from: 1, to: 1));
     });
 
     test('a book picked after a wrong range is shown and read whole', () {
@@ -62,13 +62,13 @@ void main() {
       form.pickBook(genesis);
 
       expect(
-        (form.typedRange, form.sliderRange, form.reading?.toChapter),
+        (form.validRange, form.sliderRange, form.reading?.toChapter),
         ((from: 1, to: 50), (from: 1, to: 50), 50),
       );
     });
 
     test('chapters slid to are written in the two fields', () {
-      final form = formOnActs()..showChapters(from: 3, to: 12);
+      final form = formOnActs()..setChapters(from: 3, to: 12);
 
       expect(
         (form.fromChapter.fieldValue, form.toChapter.fieldValue),
@@ -83,7 +83,7 @@ void main() {
 
       expect(await form.validate(), isFalse);
       expect(form.toChapter.error, ReadingRangeError.outsideBook);
-      expect((form.typedRange, form.reading), (null, null));
+      expect((form.validRange, form.reading), (null, null));
     });
 
     test('the slider of a wrong range stays inside the book', () {
@@ -95,7 +95,7 @@ void main() {
     });
 
     test('a start after the end says so on both fields', () {
-      final form = formOnActs()..showChapters(from: 3, to: 12);
+      final form = formOnActs()..setChapters(from: 3, to: 12);
 
       form.fromChapter.setValue('20');
 
@@ -110,7 +110,7 @@ void main() {
     });
 
     test('a later end clears the error of the start', () {
-      final form = formOnActs()..showChapters(from: 3, to: 12);
+      final form = formOnActs()..setChapters(from: 3, to: 12);
       form.fromChapter.setValue('20');
 
       form.toChapter.setValue('25');
@@ -119,7 +119,7 @@ void main() {
     });
 
     test('an earlier start clears the error of the end', () {
-      final form = formOnActs()..showChapters(from: 9, to: 5);
+      final form = formOnActs()..setChapters(from: 9, to: 5);
 
       form.fromChapter.setValue('2');
 

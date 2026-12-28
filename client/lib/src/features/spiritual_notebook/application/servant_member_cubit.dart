@@ -13,10 +13,37 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   final FeatureFlagsRepository _featureFlags;
   @override
   final Uuid uuid;
+  final CoreCohort? _cohort;
+  final CoreUserRole? _role;
   int _loadSeq = 0;
+  int _answeredWrites = 0;
 
+  bool get _maySetLevel => switch (_cohort) {
+    final cohort? =>
+      (_role ?? CoreUserRole.of(AuthBloc.I.currentUserData)).canSetRuleOf(
+        cohort,
+      ),
+    null => false,
+  };
+
+  /// Whether the way to his rule shows on a page with or without progress.
+  bool get offersRule => switch (state) {
+    ServantMemberLoaded() ||
+    ServantMemberUnlinked() ||
+    ServantMemberLoadFailed() => true,
+    ServantMemberLoading() ||
+    ServantMemberComingSoon() ||
+    ServantMemberNotSynced() ||
+    ServantMemberFeatureDisabled() =>
+      !_featureFlags.enableSpiritualNotebookGroupRules,
+  };
+
+  /// `cohort` is the one the servant follows him through; without it no level
+  /// is offered.
   ServantMemberCubit({
     this.uuid = const Uuid(),
+    this._cohort,
+    this._role,
     CoreSupervisionApi? supervisionApi,
     FeatureFlagsRepository? featureFlags,
   }) : _supervisionApi =
@@ -25,6 +52,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
        _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
        super(const ServantMemberLoading());
 
+  /// Reads his page; one already shown stays while it is read again.
   Future<void> loadPerson(String personRef) async {
     final loadId = ++_loadSeq;
     if (!_featureFlags.enableSpiritualNotebookSupervision) {
@@ -32,26 +60,42 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
 
       return;
     }
-    emit(const ServantMemberLoading());
-    final ServantMemberState next;
+    switch (state) {
+      case ServantMemberWithoutPage():
+        emit(const ServantMemberLoading());
+      case final ServantMemberLoaded page when page.outcome is RefreshFailed:
+        emit(
+          ServantMemberLoaded.from(page, writeOnItsWay: page.writeOnItsWay),
+        );
+      case ServantMemberLoaded():
+    }
+    final answeredBefore = _answeredWrites;
+    ServantMemberState next;
     try {
       next = await _fetch(personRef);
     } on CorePersonNotSyncedException {
-      if (!isClosed && loadId == _loadSeq) emit(const ServantMemberNotSynced());
-
-      return;
+      next = const ServantMemberNotSynced();
     } on CoreFeatureDisabledException {
-      if (!isClosed && loadId == _loadSeq) {
-        emit(const ServantMemberFeatureDisabled());
-      }
-
-      return;
+      next = const ServantMemberFeatureDisabled();
     } on CoreApiException catch (error) {
-      if (!isClosed && loadId == _loadSeq) emit(ServantMemberLoadFailed(error));
-
-      return;
+      next = ServantMemberLoadFailed(error);
     }
-    if (!isClosed && loadId == _loadSeq) emit(next);
+    if (isClosed || loadId != _loadSeq) return;
+    // A write answered meanwhile overtook this read: it may hold what was
+    // there before.
+    if (_answeredWrites != answeredBefore) return loadPerson(personRef);
+    emit(switch ((state, next)) {
+      (final ServantMemberLoaded shown, final ServantMemberLoaded read) =>
+        shown.mergedWith(read),
+      (
+        final ServantMemberLoaded shown,
+        ServantMemberLoadFailed(:final error),
+      )
+          when error is! CoreForbiddenException &&
+              error is! CoreNotFoundException =>
+        shown.withRefreshError(error),
+      _ => next,
+    });
   }
 
   /// Reads his rule again, as after its screen changed it; the shown rule
@@ -88,39 +132,161 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     String? text,
   }) async {
     final current = state;
-    if (current is! ServantMemberLoaded ||
-        current is ServantMemberEncouraging) {
-      return;
-    }
-    if (!_featureFlags.enableSpiritualNotebookSupervision) {
-      emit(const ServantMemberComingSoon());
+    if (current is! ServantMemberLoaded) return;
 
-      return;
-    }
-    final loaded = ServantMemberLoaded.from(current);
-    emit(ServantMemberEncouraging.from(loaded));
-    await runCoreWrite(
-      action: (#sendEncouragement, cohortId, personRef),
-      content: text,
+    await _write<ServantMemberLoaded, EncouragementResult>(
+      current,
+      action: (#sendEncouragement, cohortId, personRef, text),
+      start: (page) => ServantMemberLoaded.from(
+        page,
+        encouragementSent: false,
+        writeOnItsWay: ServantMemberWrite.encouragement,
+      ),
       write: (opId) => _supervisionApi.encourage(
         cohortId: cohortId,
         opId: opId,
         personRefs: [personRef],
         text: text,
       ),
-      onSuccess: (result) => result.sent.contains(personRef)
-          ? ServantMemberEncouraged.from(loaded)
-          : ServantMemberEncouragementSkipped.from(
-              loaded,
-              result.skippedReasons[personRef] ?? '',
+      apply: (page, result) => result.sent.contains(personRef)
+          ? ServantMemberLoaded.from(
+              page,
+              encouragementSent: true,
+              outcome: const EncouragementSent(),
+            )
+          : ServantMemberLoaded.from(
+              page,
+              outcome: EncouragementSkipped(
+                result.skippedReasons[personRef] ?? '',
+              ),
             ),
-      onFailure: (error) => ServantMemberEncourageFailed.from(loaded, error),
+      fail: (page, error) => ServantMemberLoaded.from(
+        page,
+        outcome: EncouragementFailed(error),
+      ),
     );
+  }
+
+  /// Sets his level, from his page whether or not he has activated the app.
+  Future<void> setLevel(String personRef, LevelAndPart choice) async {
+    switch (state) {
+      case final ServantMemberLoaded current:
+        await _saveLevel<ServantMemberLoaded>(
+          current,
+          personRef,
+          choice,
+          start: (page) => ServantMemberLoaded.from(
+            page,
+            writeOnItsWay: ServantMemberWrite.level,
+          ),
+          apply: (page, result) => ServantMemberLoaded.from(
+            page,
+            summary: page.summary.copyWith(
+              level: result.level,
+              part: result.part,
+            ),
+            outcome: LevelSaved(result.levelSince),
+          ),
+          fail: (page, error) => ServantMemberLoaded.from(
+            page,
+            canSetLevel: error is CoreForbiddenException ? false : null,
+            outcome: LevelSaveFailed(error),
+          ),
+        );
+      case final ServantMemberUnlinked current:
+        await _saveLevel<ServantMemberUnlinked>(
+          current,
+          personRef,
+          choice,
+          start: (page) => ServantMemberUnlinked.from(
+            page,
+            writeOnItsWay: ServantMemberWrite.level,
+          ),
+          apply: (page, result) => ServantMemberUnlinked.from(
+            page,
+            levelAndPart: LevelAndPart(level: result.level, part: result.part),
+            outcome: LevelSaved(result.levelSince),
+          ),
+          fail: (page, error) => ServantMemberUnlinked.from(
+            page,
+            canSetLevel: error is CoreForbiddenException ? false : null,
+            outcome: LevelSaveFailed(error),
+          ),
+        );
+      case ServantMemberLoading() ||
+          ServantMemberComingSoon() ||
+          ServantMemberNotSynced() ||
+          ServantMemberFeatureDisabled() ||
+          ServantMemberLoadFailed():
+        return;
+    }
+  }
+
+  Future<void> _saveLevel<P extends ServantMemberState>(
+    P current,
+    String personRef,
+    LevelAndPart choice, {
+    required P Function(P page) start,
+    required P Function(P page, LevelUpdateResult result) apply,
+    required P Function(P page, CoreApiException error) fail,
+  }) => _write<P, LevelUpdateResult>(
+    current,
+    action: (#setLevel, personRef),
+    content: (choice.level, choice.part),
+    start: start,
+    write: (opId) => _supervisionApi.setPersonLevel(
+      personRef: personRef,
+      opId: opId,
+      level: choice.level,
+      part: choice.part,
+    ),
+    apply: apply,
+    fail: fail,
+  );
+
+  /// Sends one write; a second waits until the first is answered.
+  Future<void> _write<P extends ServantMemberState, T>(
+    P current, {
+    required Object action,
+    required P Function(P page) start,
+    required Future<T> Function(String opId) write,
+    required P Function(P page, T result) apply,
+    required P Function(P page, CoreApiException error) fail,
+    Object? content,
+  }) async {
+    if (current.writeOnItsWay != null) return;
+    if (!_featureFlags.enableSpiritualNotebookSupervision) {
+      emit(const ServantMemberComingSoon());
+
+      return;
+    }
+    emit(start(current));
+    await runCoreWrite<T>(
+      action: action,
+      content: content,
+      write: write,
+      onSuccess: (result) => _recordAnswer<P>(apply(_pageNow(current), result)),
+      onFailure: (error) => _recordAnswer<P>(fail(_pageNow(current), error)),
+    );
+  }
+
+  /// The page as it stands; [before] when it has been replaced.
+  P _pageNow<P extends ServantMemberState>(P before) => switch (state) {
+    final P page => page,
+    _ => before,
+  };
+
+  ServantMemberState _recordAnswer<P extends ServantMemberState>(P answer) {
+    _answeredWrites++;
+
+    return state is P ? answer : state.withOutcome(answer.outcome);
   }
 
   Future<ServantMemberState> _fetch(String personRef) async {
     final summary = await _supervisionApi.getPersonSummary(personRef);
-    if (!summary.linked) return const ServantMemberUnlinked();
+    if (!summary.linked) {
+      return ServantMemberUnlinked(canSetLevel: _maySetLevel);
+    }
 
     // His rule only words «قانونه الروحي», which shows with group rules on;
     // the page shows without it.
@@ -141,6 +307,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
       summary: summary,
       lastSevenDays: lastSevenDays,
       medals: medals,
+      canSetLevel: _maySetLevel,
       rule: await ruleRead,
     );
   }

@@ -23,10 +23,13 @@ class CohortRulesScreen extends StatefulWidget {
   /// Opens the editor on a rule; completes when it closes.
   final Future<void> Function(GroupRule rule, List<RuleItem> offered)? onEdit;
 
+  final Future<void> Function(GroupRule rule)? onOpen;
+
   const CohortRulesScreen({
     required this.cohort,
     this.onCreate,
     this.onEdit,
+    this.onOpen,
     super.key,
   });
 
@@ -34,10 +37,9 @@ class CohortRulesScreen extends StatefulWidget {
   State<CohortRulesScreen> createState() => _CohortRulesScreenState();
 }
 
-class _CohortRulesScreenState extends State<CohortRulesScreen> {
+class _CohortRulesScreenState extends State<CohortRulesScreen>
+    with OpensOnePageAtATime {
   late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
-
-  bool _isDialogOpen = false;
 
   @override
   void initState() {
@@ -49,6 +51,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
   Widget build(BuildContext context) {
     final onCreate = widget.onCreate;
     final onEdit = widget.onEdit;
+    final onOpen = widget.onOpen;
 
     return BlocProvider.value(
       value: _cubit,
@@ -95,7 +98,12 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
                   : (rule) => unawaited(
                       _openEditor(() => onEdit(rule, loaded.offered)),
                     ),
-              onEnd: (rule) => unawaited(_endRule(context, rule, loaded.today)),
+              onEnd: (rule) => unawaited(_endRule(rule)),
+              onOpen: onOpen == null
+                  ? null
+                  : (rule) => unawaited(
+                      openPageUnlessOneIsOpen(() => onOpen(rule)),
+                    ),
             ),
           },
         ),
@@ -118,31 +126,56 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
     );
   }
 
-  Future<void> _openEditor(Future<void> Function() open) async {
-    await open();
-    if (mounted) await _cubit.load();
+  Future<void> _openEditor(Future<void> Function() open) =>
+      openPageUnlessOneIsOpen(open, onClosed: (_) => _cubit.load());
+
+  Future<void> _endRule(GroupRule rule) async {
+    if (!context.isCurrentRoute) return;
+    if (rule.earliestLastDayOn(CairoDay.today()) == null) {
+      return _sayRuleIsOver();
+    }
+    var lastDay = await EndGroupRuleDialog.show(context, rule: rule);
+    var isDayChanged = false;
+    while (lastDay != null) {
+      if (!mounted) return;
+      final today = CairoDay.today();
+      final earliest = rule.earliestLastDayOn(today);
+      if (earliest == null) return _sayRuleIsOver();
+      // A day that has passed meanwhile gives way to today.
+      if (lastDay.daysSince(earliest) < 0) lastDay = earliest;
+      // What tells a cohort's rules apart: the kind and whom it reaches.
+      final which = [
+        rule.currentMode.label,
+        ?rule.audiences.inWords,
+      ].join('، ');
+      final words = rule.endInWords(lastDay, today: today);
+      final isConfirmed = await showDialog<bool>(
+        context: context,
+        builder: (_) => ConfirmationDialog(
+          title: 'تنهي ${rule.title}؟',
+          explanation: [
+            which,
+            if (isDayChanged) 'اليوم اتغيّر، راجع وأكّد تاني.',
+            words,
+          ].join('\n'),
+          confirmLabel: 'أنهيه',
+        ),
+      );
+      if (isConfirmed != true || !mounted) return;
+      // The question said [today]: past midnight it is asked again.
+      if (CairoDay.today() == today) return _cubit.endRule(rule, lastDay);
+      isDayChanged = true;
+    }
   }
 
-  Future<void> _endRule(
-    BuildContext context,
-    GroupRule rule,
-    CairoDay today,
-  ) async {
-    if (_isDialogOpen) return;
-    _isDialogOpen = true;
-    final CairoDay? endsOn;
-    try {
-      endsOn = await EndGroupRuleDialog.show(
-        context,
-        rule: rule,
-        today: today,
-      );
-    } finally {
-      _isDialogOpen = false;
-    }
-    if (endsOn == null || !context.mounted) return;
+  Future<void> _sayRuleIsOver() {
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text('القانون خلص', key: CohortRulesScreenKeys.outcome),
+      ),
+    );
 
-    await _cubit.endRule(rule, endsOn);
+    return _cubit.load();
   }
 
   @override
