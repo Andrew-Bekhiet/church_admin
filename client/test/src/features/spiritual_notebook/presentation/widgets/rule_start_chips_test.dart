@@ -135,6 +135,23 @@ void main() {
       expect(find.byType(DatePickerDialog), findsOneWidget);
     });
 
+    testWidgets('a day before the earliest cannot be chosen', (tester) async {
+      CairoDay? chosen;
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        RuleStartChips(
+          today: today,
+          startsOn: nextWeek,
+          earliest: tomorrow,
+          onChosen: (day) => chosen = day,
+        ),
+      );
+
+      await tester.tapKey(RuleStartChipsKeys.today);
+
+      expect(chosen, isNull);
+    });
+
     testWidgets('while a save is on its way no day can be chosen', (
       tester,
     ) async {

@@ -65,6 +65,7 @@ export 'domain/models/link_request_source.dart';
 export 'domain/models/link_request_state.dart';
 export 'domain/models/link_request_tier.dart';
 export 'domain/models/link_request_written.dart';
+export 'domain/models/listed_rule_week.dart';
 export 'domain/models/medal.dart';
 export 'domain/models/medal_category.dart';
 export 'domain/models/medal_collection.dart';

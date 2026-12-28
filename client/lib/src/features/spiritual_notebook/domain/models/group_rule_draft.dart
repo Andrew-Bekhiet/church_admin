@@ -5,8 +5,6 @@ import 'package:equatable/equatable.dart';
 /// A class's or service's rule as it is being written: its kind, who it is
 /// for, its dates and its items on each weekday.
 sealed class GroupRuleDraft extends Equatable {
-  static const int daysPerWeek = 7;
-
   final CairoDay today;
   final GroupRuleMode mode;
 
@@ -16,12 +14,7 @@ sealed class GroupRuleDraft extends Equatable {
   /// The last day; none while the rule stays open.
   final CairoDay? endsOn;
 
-  /// What the rule lists, each item once; [weekdays] says which days have
-  /// it.
-  final List<RuleItem> items;
-
-  /// The seven weekdays, Sunday first.
-  final List<RuleWeekday> weekdays;
+  final ListedRuleWeek listing;
 
   /// The program items the rule may hold: what a full rule starts from.
   final List<RuleItem> programItems;
@@ -31,8 +24,21 @@ sealed class GroupRuleDraft extends Equatable {
   /// The first day it may start.
   CairoDay get earliestStart;
 
-  /// The program items it does not list yet.
-  List<RuleItem> get programItemsToAdd => _programItemsMissingFrom(items);
+  List<RuleItem> get items => listing.items;
+
+  RuleWeek get week => listing.week;
+
+  List<RuleWeekday> get weekdays => week.weekdays;
+
+  List<RuleEntry> get entries => week.entriesAsDraftOf(
+    listing.weekAsRead,
+    offered: [...programItems, ...items.whereNot(_isProgramItem)],
+  );
+
+  List<RuleItem> get programItemsToAdd => [
+    for (final offered in programItems)
+      if (week.itemWith(offered.key) == null) offered,
+  ];
 
   /// Why it cannot be saved yet; none when it can.
   GroupRuleDraftProblem? get problem {
@@ -58,8 +64,7 @@ sealed class GroupRuleDraft extends Equatable {
     mode,
     startsOn,
     endsOn,
-    items,
-    weekdays,
+    listing,
     programItems,
   ];
 
@@ -67,11 +72,40 @@ sealed class GroupRuleDraft extends Equatable {
     required this.today,
     required this.mode,
     required this.startsOn,
-    required this.items,
-    required this.weekdays,
+    required this.listing,
     required this.programItems,
     this.endsOn,
   });
+
+  bool isChangedFrom(GroupRuleDraft opened) =>
+      (mode, startsOn, endsOn) !=
+          (opened.mode, opened.startsOn, opened.endsOn) ||
+      !const ListEquality<GroupAudience>().equals(
+        audiences,
+        opened.audiences,
+      ) ||
+      week != opened.week;
+
+  GroupRuleDraft withItemEdit(RuleItem item, RuleItemEdit edit) =>
+      copyWith(listing: listing.withEdit(item, edit));
+
+  /// An item already in the week stays as it is; one taken out returns to
+  /// the days it had.
+  GroupRuleDraft withItemAdded(RuleItem item) => week.itemWith(item.key) != null
+      ? this
+      : withItemEdit(
+          item,
+          SetRuleItemDays(
+            listing.weekAsRead.itemWith(item.key)?.days ??
+                WeekdaySet.everyDay.days,
+          ),
+        );
+
+  /// A first day that [today] has passed moves to it.
+  GroupRuleDraft onDay(CairoDay today) => copyWith(
+    today: today,
+    startsOn: startsOn.daysSince(today) < 0 ? today : startsOn,
+  );
 
   /// The same draft turned into [mode], with the items that kind starts from.
   GroupRuleDraft withMode(GroupRuleMode mode);
@@ -79,11 +113,11 @@ sealed class GroupRuleDraft extends Equatable {
   /// [endsOn] is a function so that the last day can be taken off:
   /// `endsOn: () => null`.
   GroupRuleDraft copyWith({
+    CairoDay? today,
     GroupRuleMode? mode,
     CairoDay? startsOn,
     CairoDay? Function()? endsOn,
-    List<RuleItem>? items,
-    List<RuleWeekday>? weekdays,
+    ListedRuleWeek? listing,
   });
 
   bool _isProgramItem(RuleItem item) =>
@@ -93,13 +127,11 @@ sealed class GroupRuleDraft extends Equatable {
       .whereNot((offered) => held.any((item) => item.key == offered.key))
       .toList();
 
-  /// [weekdays] with the items of each day put through [change].
-  List<RuleWeekday> _eachDay(
-    List<RuleItem> Function(List<RuleItem> items) change,
-  ) => [
-    for (final day in weekdays)
-      RuleWeekday(weekday: day.weekday, items: change(day.items)),
-  ];
+  RuleWeek _eachDay(List<RuleItem> Function(List<RuleItem> items) change) =>
+      RuleWeek.of([
+        for (final day in weekdays)
+          RuleWeekday(weekday: day.weekday, items: change(day.items)),
+      ]);
 
   /// Whether [item] is a core item: a program item the program marks core.
   /// Free items and readings never are.
@@ -128,8 +160,7 @@ final class NewGroupRuleDraft extends GroupRuleDraft {
     required super.today,
     required super.mode,
     required super.startsOn,
-    required super.items,
-    required super.weekdays,
+    required super.listing,
     required super.programItems,
     super.endsOn,
   });
@@ -143,11 +174,7 @@ final class NewGroupRuleDraft extends GroupRuleDraft {
          today: today,
          mode: GroupRuleMode.add,
          startsOn: today,
-         items: const [],
-         weekdays: [
-           for (int day = 0; day < GroupRuleDraft.daysPerWeek; day++)
-             RuleWeekday(weekday: day, items: const []),
-         ],
+         listing: ListedRuleWeek.of(RuleWeek.of(const [])),
          programItems: programItems,
          audiences: [
            if (cohort.isServantsCohort)
@@ -165,33 +192,33 @@ final class NewGroupRuleDraft extends GroupRuleDraft {
   NewGroupRuleDraft withMode(GroupRuleMode mode) => switch (mode) {
     GroupRuleMode.add => copyWith(
       mode: mode,
-      items: _ownItems(items),
-      weekdays: _eachDay(_ownItems),
+      listing: ListedRuleWeek(_eachDay(_ownItems), items: _ownItems(items)),
     ),
     GroupRuleMode.replace => copyWith(
       mode: mode,
-      items: [...programItems, ..._ownItems(items)],
-      weekdays: _eachDay((items) => [...programItems, ..._ownItems(items)]),
+      listing: ListedRuleWeek(
+        _eachDay((items) => [...programItems, ..._ownItems(items)]),
+        items: [...programItems, ..._ownItems(items)],
+      ),
     ),
   };
 
   @override
   NewGroupRuleDraft copyWith({
+    CairoDay? today,
     GroupRuleMode? mode,
     List<GroupAudience>? audiences,
     CairoDay? startsOn,
     CairoDay? Function()? endsOn,
-    List<RuleItem>? items,
-    List<RuleWeekday>? weekdays,
+    ListedRuleWeek? listing,
   }) => NewGroupRuleDraft(
-    today: today,
+    today: today ?? this.today,
     mode: mode ?? this.mode,
     audiences: audiences ?? this.audiences,
     canChooseAudience: canChooseAudience,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn == null ? this.endsOn : endsOn(),
-    items: items ?? this.items,
-    weekdays: weekdays ?? this.weekdays,
+    listing: listing ?? this.listing,
     programItems: programItems,
   );
 
@@ -233,8 +260,7 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
     required super.today,
     required super.mode,
     required super.startsOn,
-    required super.items,
-    required super.weekdays,
+    required super.listing,
     required super.programItems,
     super.endsOn,
   });
@@ -247,17 +273,6 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
     required List<RuleItem> programItems,
   }) {
     final version = rule.latestVersion;
-    final weekdays = [
-      for (int day = 0; day < GroupRuleDraft.daysPerWeek; day++)
-        RuleWeekday(
-          weekday: day,
-          items:
-              version.weekdays
-                  .firstWhereOrNull((weekday) => weekday.weekday == day)
-                  ?.items ??
-              const [],
-        ),
-    ];
 
     return EditedGroupRuleDraft(
       today: today,
@@ -269,11 +284,7 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
         ?CairoDay.tryParseWire(version.effectiveDate),
       ].reduce((latest, day) => day.daysSince(latest) > 0 ? day : latest),
       endsOn: CairoDay.tryParseWire(rule.endsOn),
-      items: EqualitySet<RuleItem>.from(
-        EqualityBy<RuleItem, String>((item) => item.key),
-        weekdays.expand((day) => day.items),
-      ).toList(),
-      weekdays: weekdays,
+      listing: ListedRuleWeek.of(RuleWeek.of(version.weekdays)),
       programItems: programItems,
     );
   }
@@ -285,29 +296,30 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
   EditedGroupRuleDraft withMode(GroupRuleMode mode) {
     switch (mode) {
       case GroupRuleMode.add:
-        final weekdays = _eachDay(
+        final raised = _eachDay(
           (items) => items.whereNot(_addsNothing).toList(),
         );
 
         return copyWith(
           mode: mode,
-          items: [
-            for (final item in items)
-              if (!_isProgramItem(item) ||
-                  weekdays.any(
-                    (day) => day.items.any((held) => held.key == item.key),
-                  ))
-                item,
-          ],
-          weekdays: weekdays,
+          listing: ListedRuleWeek(
+            raised,
+            items: [
+              for (final item in items)
+                if (!_isProgramItem(item) || raised.itemWith(item.key) != null)
+                  item,
+            ],
+          ),
         );
 
       case GroupRuleMode.replace:
         return copyWith(
           mode: mode,
-          items: [...items, ..._programItemsMissingFrom(items)],
-          weekdays: _eachDay(
-            (items) => [...items, ..._programItemsMissingFrom(items)],
+          listing: ListedRuleWeek(
+            _eachDay(
+              (items) => [...items, ..._programItemsMissingFrom(items)],
+            ),
+            items: [...items, ..._programItemsMissingFrom(items)],
           ),
         );
     }
@@ -315,19 +327,18 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
 
   @override
   EditedGroupRuleDraft copyWith({
+    CairoDay? today,
     GroupRuleMode? mode,
     CairoDay? startsOn,
     CairoDay? Function()? endsOn,
-    List<RuleItem>? items,
-    List<RuleWeekday>? weekdays,
+    ListedRuleWeek? listing,
   }) => EditedGroupRuleDraft(
-    today: today,
+    today: today ?? this.today,
     rule: rule,
     mode: mode ?? this.mode,
     startsOn: startsOn ?? this.startsOn,
     endsOn: endsOn == null ? this.endsOn : endsOn(),
-    items: items ?? this.items,
-    weekdays: weekdays ?? this.weekdays,
+    listing: listing ?? this.listing,
     programItems: programItems,
   );
 

@@ -157,10 +157,10 @@ void main() {
 
         return buildCubit(rule: datedRule);
       },
-      act: (cubit) async {
+      act: (cubit) => withClock(noon, () async {
         cubit.chooseStart(today);
         await cubit.save();
-      },
+      }),
       verify: (_) => expect(capturedEdit(), (
         today.wire,
         const KeepEndsOn(),
@@ -280,7 +280,7 @@ void main() {
           ),
         );
       },
-      act: (cubit) => cubit.save(),
+      act: (cubit) => withClock(noon, cubit.save),
       verify: (_) {
         final weekdays =
             verify(
