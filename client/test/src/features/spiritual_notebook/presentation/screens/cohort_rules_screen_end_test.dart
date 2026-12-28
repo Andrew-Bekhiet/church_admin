@@ -2,10 +2,12 @@ import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
+import '../../support/mock_spiritual_notebook_bootstrap_cubit.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
@@ -60,13 +62,35 @@ void main() {
         (tester) => withClock(Clock(() => now), () => body(tester)),
       );
 
-  Future<void> openEndDialog(WidgetTester tester) async {
+  Future<void> openEndDialog(
+    WidgetTester tester, {
+    bool questionsOn = false,
+    bool hasQuestionsFeature = true,
+  }) async {
+    final bootstrap = MockSpiritualNotebookBootstrapCubit();
+    when(() => bootstrap.state).thenReturn(
+      SpiritualNotebookBootstrapLoaded(
+        cohorts: const [cohort],
+        selectedCohort: cohort,
+        profile: CoreProfile(
+          id: 'profile-1',
+          displayName: 'مينا',
+          role: CoreProfileRole.self,
+          features: {if (hasQuestionsFeature) CoreFeature.ruleQuestions},
+          pinProtected: false,
+        ),
+      ),
+    );
     initGlobalProviderContainer([
       coreGroupRulesApiProvider.overrideWithValue(
         CoreGroupRulesApi(http: server.httpClient),
       ),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
       featureFlagsRepoProvider.overrideWithValue(
-        FakeFeatureFlagsRepo(enableSpiritualNotebookGroupRules: true),
+        FakeFeatureFlagsRepo(
+          enableSpiritualNotebookGroupRules: true,
+          enableSpiritualNotebookRuleQuestions: questionsOn,
+        ),
       ),
     ]);
     await SpiritualNotebookTestApp.pump(
@@ -94,6 +118,31 @@ void main() {
     for (final request in server.requestsTo(endPath))
       (request.data as Map)['ends_on'],
   ];
+
+  testAtClock('with the questions flag on, the question says the answers '
+      'stay', (tester) async {
+    await openEndDialog(tester, questionsOn: true);
+
+    await tester.tapKey(EndGroupRuleDialogKeys.today);
+
+    expect(
+      question(tester),
+      endsWith('الأيام اللي فاتت والإجابات بتفضل زي ما هي.'),
+    );
+  });
+
+  testAtClock('with the questions feature off for him, the question says '
+      'nothing of answers', (tester) async {
+    await openEndDialog(
+      tester,
+      questionsOn: true,
+      hasQuestionsFeature: false,
+    );
+
+    await tester.tapKey(EndGroupRuleDialogKeys.today);
+
+    expect(question(tester), isNot(contains('والإجابات')));
+  });
 
   testAtClock('ending a rule today asks first and says when it stops', (
     tester,

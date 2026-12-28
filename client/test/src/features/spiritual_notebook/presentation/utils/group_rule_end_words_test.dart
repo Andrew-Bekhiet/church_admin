@@ -39,6 +39,18 @@ void main() {
     );
   });
 
+  test('where the class answers questions, the answers stay too', () {
+    expect(
+      ruleStarting('2026-12-01').endInWords(
+        today,
+        today: today,
+        keepsAnswers: true,
+      ),
+      'القانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة. '
+      'الأيام اللي فاتت والإجابات بتفضل زي ما هي.',
+    );
+  });
+
   test('a rule that has not started says it has reached nobody yet', () {
     expect(
       ruleStarting(laterStart.wire).endInWords(

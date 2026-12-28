@@ -8,20 +8,37 @@ class RuleLockedItems extends StatelessWidget {
   /// class's or a service's.
   final List<CoreCohort> knownCohorts;
 
-  String get title => rule.groupItemsTitle(known: knownCohorts);
+  final bool _isOwn;
 
-  List<HeldRuleEntry> get entries => rule.groupEntries;
+  String get title =>
+      _isOwn ? RuleSource.own.label : rule.groupItemsTitle(known: knownCohorts);
+
+  List<HeldRuleEntry> get entries =>
+      _isOwn ? rule.ownEntries : rule.groupEntries;
+
+  bool get _namesSources =>
+      !_isOwn && rule.groupTagsDiffer(known: knownCohorts);
+
+  String get _whyLocked => _isOwn
+      ? 'هو اللي ضافها لنفسه، ومش بتتغير من هنا.'
+      : 'بتتغير من قانون الفصل أو الخدمة، مش من هنا.';
 
   const RuleLockedItems({
     required this.rule,
     required this.knownCohorts,
     super.key,
-  });
+  }) : _isOwn = false;
+
+  const RuleLockedItems.own({
+    required this.rule,
+    required this.knownCohorts,
+    super.key,
+  }) : _isOwn = true;
 
   @override
   Widget build(BuildContext context) {
     final mutedColor = ColorScheme.of(context).onSurfaceVariant;
-    final namesSources = rule.groupTagsDiffer(known: knownCohorts);
+    final namesSources = _namesSources;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -78,8 +95,8 @@ class RuleLockedItems extends StatelessWidget {
             ],
           ),
         Text(
-          'بتتغير من قانون الفصل أو الخدمة، مش من هنا.',
-          key: RuleLockedItemsKeys.whereToChange,
+          _whyLocked,
+          key: RuleLockedItemsKeys.whyLocked,
           style: TextTheme.of(
             context,
           ).bodySmall?.copyWith(color: mutedColor),
@@ -90,8 +107,8 @@ class RuleLockedItems extends StatelessWidget {
 }
 
 abstract final class RuleLockedItemsKeys extends WidgetKeys {
-  static const Key whereToChange = ValueKey(
-    (RuleLockedItemsKeys, #whereToChange),
+  static const Key whyLocked = ValueKey(
+    (RuleLockedItemsKeys, #whyLocked),
   );
 
   static Key itemFor(String itemKey) =>

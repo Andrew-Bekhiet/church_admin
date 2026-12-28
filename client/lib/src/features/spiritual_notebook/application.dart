@@ -28,6 +28,8 @@ export 'application/own_items_cubit.dart';
 export 'application/own_items_state.dart';
 export 'application/own_rule_cubit.dart';
 export 'application/own_rule_state.dart';
+export 'application/person_answers_cubit.dart';
+export 'application/person_answers_state.dart';
 export 'application/question_form_controller.dart';
 export 'application/reading_form_controller.dart';
 export 'application/rule_item_form_controller.dart';
