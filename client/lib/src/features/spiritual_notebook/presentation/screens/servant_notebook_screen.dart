@@ -34,6 +34,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                   profile: profile,
                   program: bootstrap.program,
                   isBeta: _cubit.isBeta,
+                  answersQuestions: bootstrap.hasRuleQuestions,
                   onOpenProgress: (progress) => unawaited(
                     _openProgress(context, progress, bootstrap.program),
                   ),

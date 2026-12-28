@@ -243,6 +243,25 @@ void main() {
       );
     });
 
+    test("an answer returns home, as the address holds no words", () {
+      const route = AnswerQuestionRoute(
+        profileId: 'profile-1',
+        question: QuestionToAnswer(
+          day: '2026-12-22',
+          itemKey: 'q_0a1b2c3d',
+          seen: SeenQuestion(
+            text: 'سؤال خاص',
+            visibility: AnswerVisibility.private,
+          ),
+          answerKind: AnswerKind.text,
+          isEditable: true,
+        ),
+      );
+
+      expect(const AppRouteUrlCodec().encode([route]), Uri(path: route.path));
+      expect(reopen(route), [home]);
+    });
+
     group('«فصلي»', () {
       void installFollowUp({required bool isOn}) =>
           initGlobalProviderContainer([

@@ -21,6 +21,7 @@ void main() {
     DayAnswerState state = const Unanswered(),
     AnswerVisibility visibility = AnswerVisibility.shared,
     bool canOpen = true,
+    bool isWaiting = false,
     ThemeData? theme,
   }) {
     opened = 0;
@@ -33,6 +34,7 @@ void main() {
           visibility: visibility,
           askedBy: 'من أبونا',
           answerState: state,
+          isWaiting: isWaiting,
           onOpen: canOpen ? () => opened++ : null,
         ),
       ),
@@ -126,6 +128,7 @@ void main() {
       (
         name: 'unanswered',
         state: Unanswered(),
+        isWaiting: false,
         keys: [
           DayQuestionCardKeys.question,
           DayQuestionCardKeys.visibility,
@@ -135,6 +138,7 @@ void main() {
       (
         name: 'answered',
         state: Answered(answer),
+        isWaiting: false,
         keys: [
           DayQuestionCardKeys.question,
           DayQuestionCardKeys.visibility,
@@ -146,12 +150,26 @@ void main() {
       (
         name: 'withheld',
         state: AnswerWithheld(),
+        isWaiting: false,
         keys: [
           DayQuestionCardKeys.question,
           DayQuestionCardKeys.visibility,
           DayQuestionCardKeys.withheld,
         ],
         canWrite: false,
+      ),
+      (
+        name: 'waiting',
+        state: Answered(answer),
+        isWaiting: true,
+        keys: [
+          DayQuestionCardKeys.question,
+          DayQuestionCardKeys.visibility,
+          DayQuestionCardKeys.answer,
+          DayQuestionCardKeys.verse,
+          DayQuestionCardKeys.waiting,
+        ],
+        canWrite: true,
       ),
     ];
 
@@ -174,6 +192,7 @@ void main() {
           await pump(
             tester,
             state: state.state,
+            isWaiting: state.isWaiting,
             theme: NotebookContrast.appTheme(dark: dark),
           );
 
@@ -190,6 +209,7 @@ void main() {
           await pump(
             tester,
             state: state.state,
+            isWaiting: state.isWaiting,
             theme: NotebookContrast.appTheme(dark: dark),
           );
 

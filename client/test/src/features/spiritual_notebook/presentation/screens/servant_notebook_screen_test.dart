@@ -11,6 +11,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/servant_notebook_cubit_fixture.dart';
 
@@ -25,6 +26,8 @@ void main() {
   void install({
     required SpiritualNotebookBootstrapState bootstrapState,
     bool isBeta = true,
+    bool answersQuestions = false,
+    FakeCoreServer? questionsServer,
   }) {
     notebookApi = MockCoreNotebookApi();
     bootstrap = MockSpiritualNotebookBootstrapCubit();
@@ -43,9 +46,16 @@ void main() {
       offlineMarkQueueProvider.overrideWithValue(OfflineMarkQueue()),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
       featureFlagsRepoProvider.overrideWithValue(
-        FakeFeatureFlagsRepo(isSpiritualNotebookBeta: isBeta),
+        FakeFeatureFlagsRepo(
+          isSpiritualNotebookBeta: isBeta,
+          enableSpiritualNotebookRuleQuestions: answersQuestions,
+        ),
       ),
       connectivityServiceProvider.overrideWithValue(connectivity),
+      if (questionsServer case final server?)
+        coreQuestionsApiProvider.overrideWithValue(
+          CoreQuestionsApi(http: server.httpClient),
+        ),
     ]);
   }
 
@@ -187,6 +197,98 @@ void main() {
         router.router.stack.last,
         ServantOwnMedalsRoute(profileId: profile.id),
       );
+    });
+
+    final card = find.byKey(ServantDayQuestionsKeys.cardFor('q_0a1b2c3d'));
+
+    Future<KaiselRouterConfig<AppRoute>> pumpDayWithQuestion(
+      WidgetTester tester, {
+      required bool answersQuestions,
+    }) async {
+      install(
+        bootstrapState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [],
+          profile: CoreProfile(
+            id: 'profile-1',
+            displayName: 'مينا',
+            role: CoreProfileRole.self,
+            features: {CoreFeature.notebook, CoreFeature.ruleQuestions},
+            pinProtected: false,
+          ),
+        ),
+        answersQuestions: answersQuestions,
+      );
+      when(() => notebookApi.getDay(any(), any())).thenAnswer(
+        (invocation) async => DayView.fromJson({
+          'day': invocation.positionalArguments[1],
+          'editable': true,
+          'items': [
+            {
+              'key': 'q_0a1b2c3d',
+              'type': 'check',
+              'target': 1,
+              'question': {'text': 'موقف حسّيت فيه بربنا؟'},
+            },
+          ],
+        }),
+      );
+      when(
+        () => notebookApi.getDayRange(
+          any(),
+          from: any(named: 'from'),
+          to: any(named: 'to'),
+        ),
+      ).thenAnswer((_) async => const []);
+      when(
+        () => notebookApi.getFollowers(any()),
+      ).thenAnswer((_) async => const []);
+      final router = KaiselRouterConfig<AppRoute>(
+        initial: const ServantNotebookRoute(),
+        builder: (context, route) => switch (route) {
+          ServantNotebookRoute() =>
+            BlocProvider<SpiritualNotebookBootstrapCubit>.value(
+              value: bootstrap,
+              child: const ServantNotebookScreen(),
+            ),
+          _ => const Scaffold(),
+        },
+      );
+      addTearDown(router.dispose);
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        Router(routerDelegate: router.routerDelegate),
+        disableAnimations: true,
+      );
+      await tester.pumpAndSettle();
+
+      return router;
+    }
+
+    testWidgets('a question shows while questions are on', (tester) async {
+      await pumpDayWithQuestion(tester, answersQuestions: true);
+
+      expect(card, findsOneWidget);
+    });
+
+    testWidgets('a question is hidden while questions are off', (tester) async {
+      await pumpDayWithQuestion(tester, answersQuestions: false);
+
+      expect(card, findsNothing);
+    });
+
+    testWidgets('two taps on a question open one screen', (tester) async {
+      final router = await pumpDayWithQuestion(tester, answersQuestions: true);
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
+
+      await tester.tap(card);
+      await tester.tap(card);
+      await tester.pumpAndSettle();
+
+      expect(router.router.stack, [
+        const ServantNotebookRoute(),
+        isA<AnswerQuestionRoute>(),
+      ]);
     });
   });
 }

@@ -18,6 +18,7 @@ void main() {
     WidgetTester tester, {
     required bool hasUnsavedChanges,
     bool isSaving = false,
+    LeavingWords? words,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -27,9 +28,10 @@ void main() {
             onPressed: () => results.add(
               Navigator.of(context).push<Object?>(
                 MaterialPageRoute<Object?>(
-                  builder: (context) => UnsavedRuleChangesGuard(
+                  builder: (context) => UnsavedChangesGuard(
                     hasUnsavedChanges: hasUnsavedChanges,
                     isSaving: isSaving,
+                    words: words ?? LeavingWords.ruleEditor(isSaving: isSaving),
                     child: const Scaffold(key: editor),
                   ),
                 ),
@@ -60,7 +62,7 @@ void main() {
 
   tearDown(defaultTearDown);
 
-  group('UnsavedRuleChangesGuard', () {
+  group('UnsavedChangesGuard', () {
     testWidgets('with nothing changed back closes the editor at once', (
       tester,
     ) async {
@@ -160,9 +162,10 @@ void main() {
         MaterialApp(
           home: ValueListenableBuilder<bool>(
             valueListenable: isSaving,
-            builder: (context, saving, _) => UnsavedRuleChangesGuard(
+            builder: (context, saving, _) => UnsavedChangesGuard(
               hasUnsavedChanges: true,
               isSaving: saving,
+              words: LeavingWords.ruleEditor(isSaving: saving),
               child: const Scaffold(key: editor),
             ),
           ),
@@ -193,6 +196,30 @@ void main() {
       tester,
     ) async {
       await openEditor(tester, hasUnsavedChanges: true, isSaving: true);
+      await goBack(tester);
+
+      expect(
+        tester
+            .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
+            .isDestructive,
+        isFalse,
+      );
+    });
+
+    testWidgets('a save left from another screen destroys nothing either', (
+      tester,
+    ) async {
+      await openEditor(
+        tester,
+        hasUnsavedChanges: true,
+        isSaving: true,
+        words: const LeavingWords(
+          title: 'الإجابة بتتحفظ',
+          explanation: 'لو خرجت دلوقتي مش هتعرف اتحفظت ولا لأ.',
+          confirmLabel: 'اخرج',
+          cancelLabel: 'استنى',
+        ),
+      );
       await goBack(tester);
 
       expect(

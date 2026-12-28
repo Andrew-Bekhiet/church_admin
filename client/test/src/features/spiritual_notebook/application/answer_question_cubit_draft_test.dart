@@ -71,6 +71,44 @@ void main() {
     );
 
     blocTest<AnswerQuestionCubit, AnswerQuestionState>(
+      'with a verse of another shape read as none, and he can write',
+      setUp: () async {
+        await drafts.write(
+          id,
+          const StoredAnswerDraft(
+            draft: AnswerDraft(
+              text: 'في القداس',
+              verse: AnswerVerse(
+                book: 'JHN',
+                bookName: 'يوحنا',
+                chapter: 3,
+                verse: 16,
+              ),
+            ),
+            seen: SeenQuestion(
+              text: asked,
+              visibility: AnswerVisibility.shared,
+            ),
+          ),
+        );
+        final preferences = await SharedPreferences.getInstance();
+        final key = preferences.getKeys().single;
+        await preferences.setString(
+          key,
+          preferences
+              .getString(key)!
+              .replaceFirst('"chapter":3', '"chapter":"3"'),
+        );
+      },
+      build: build,
+      act: (cubit) => cubit.load(),
+      verify: (cubit) {
+        expect(cubit.state, isA<AnswerQuestionEditing>());
+        expect(cubit.state.page.draft, AnswerDraft.empty);
+      },
+    );
+
+    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
       'come back when he does',
       setUp: () => drafts.write(id, stored),
       build: build,

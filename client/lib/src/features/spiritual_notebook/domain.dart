@@ -6,6 +6,7 @@ export 'domain/models/answer_counts.dart';
 export 'domain/models/answer_draft.dart';
 export 'domain/models/answer_draft_id.dart';
 export 'domain/models/answer_kind.dart';
+export 'domain/models/answer_text_error.dart';
 export 'domain/models/answer_verse.dart';
 export 'domain/models/answer_visibility.dart';
 export 'domain/models/approved_link_requests.dart';

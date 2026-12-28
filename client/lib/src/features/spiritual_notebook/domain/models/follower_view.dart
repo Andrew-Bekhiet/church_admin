@@ -41,6 +41,9 @@ class FollowerView with _$FollowerView {
 
   String get roleLabel => role.label;
 
+  bool get readsSharedAnswers =>
+      permissions.contains(CoreServantPermission.view);
+
   /// What he may do with the notebook, in words.
   String get permissionsLabel => [
     for (final permission in permissions)
