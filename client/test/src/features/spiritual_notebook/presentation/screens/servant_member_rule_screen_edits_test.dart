@@ -154,7 +154,7 @@ void main() {
     ) async {
       final answer = Completer<FakeCoreReply>();
       server.reply(rulePath, [rule, answer.future]);
-      await harness.pumpScreen(tester);
+      await harness.pumpScreen(tester, groupRulesOn: true);
       await tester.tap(find.byKey(RuleSaveBarKeys.save));
       await tester.pump();
 
@@ -162,6 +162,20 @@ void main() {
       await tester.pump(const Duration(seconds: 1));
 
       expect(find.byKey(RuleItemSheetKeys.self), findsNothing);
+      expect(
+        tester
+            .widget<NotebookChoiceChip>(find.byKey(RuleStartChipsKeys.today))
+            .onSelected,
+        isNull,
+      );
+      expect(
+        tester
+            .widget<RuleAddItemButton>(
+              find.byKey(ServantMemberRuleScreenKeys.addItem),
+            )
+            .onPressed,
+        isNull,
+      );
       answer.complete(rule);
       await tester.pumpAndSettle();
     });

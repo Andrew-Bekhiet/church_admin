@@ -85,7 +85,13 @@ void main() {
 
       await pumpScreen(tester);
 
-      expect(find.byKey(ServantNotebookScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantNotebookScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('«نوتتي» holds its place while the day is read', (
@@ -111,7 +117,13 @@ void main() {
       await pumpScreen(tester);
       await tester.pump();
 
-      expect(find.byKey(ServantNotebookScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantNotebookScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a profile without the notebook is told it is off, not that '

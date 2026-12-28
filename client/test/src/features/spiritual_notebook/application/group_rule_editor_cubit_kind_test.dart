@@ -154,6 +154,27 @@ void main() {
         [freeItem, reading],
       ),
     );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'turned into «زوّد بنود» and back, it has the week that was read and '
+      'nothing unsaved',
+      build: () => buildCubit(rule: fullRule),
+      act: (cubit) => cubit
+        ..chooseMode(GroupRuleMode.add)
+        ..chooseMode(GroupRuleMode.replace),
+      verify: (cubit) {
+        final state = cubit.state as GroupRuleEditorEditing;
+
+        expect(
+          state.draft.week,
+          RuleWeek.of(fullRule.latestVersion.weekdays),
+        );
+        expect(
+          state.draft.isChangedFrom(buildCubit(rule: fullRule).state.draft),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('GroupRuleEditorCubit, a new rule that changes its kind', () {
@@ -182,8 +203,8 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..chooseMode(GroupRuleMode.replace)
-        ..editItem(bible, const SetRuleItemDays({0, 1, 2, 4, 5, 6}))
-        ..editItem(prime, const SetRuleItemDays({0, 1, 2, 4, 5, 6}))
+        ..editItem(bible, const SetRuleItem({0, 1, 2, 4, 5, 6}))
+        ..editItem(prime, const SetRuleItem({0, 1, 2, 4, 5, 6}))
         ..addItem(praying),
       verify: (cubit) => expect(
         cubit.state.draft.problem,

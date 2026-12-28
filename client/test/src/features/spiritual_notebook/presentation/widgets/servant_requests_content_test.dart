@@ -12,6 +12,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantRequestsContent(
+          listsAllClasses: true,
           invite: const SizedBox.shrink(),
           section: ServantRequestsSection.join,
           joinCount: 3,
@@ -55,6 +56,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantRequestsContent(
+          listsAllClasses: true,
           invite: const SizedBox.shrink(),
           section: ServantRequestsSection.join,
           joinCount: 0,

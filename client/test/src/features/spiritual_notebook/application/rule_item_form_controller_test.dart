@@ -34,7 +34,7 @@ void main() {
 
       expect(
         await form.validatedEdit(),
-        const SetRuleItemDays({0, 5}, target: 20),
+        const SetRuleItem(null, target: 20),
       );
     });
 
@@ -45,7 +45,7 @@ void main() {
         ..setValue('20')
         ..setValue('');
 
-      expect(await form.validatedEdit(), const SetRuleItemDays({0, 5}));
+      expect(await form.validatedEdit(), const SetRuleItem(null));
     });
 
     test('the same number typed in Latin digits is no new target', () async {
@@ -55,7 +55,7 @@ void main() {
 
       form.target.setValue('50');
 
-      expect(await form.validatedEdit(), const SetRuleItemDays({0}));
+      expect(await form.validatedEdit(), const SetRuleItem(null));
     });
 
     test('a word typed where the days differ gives no edit', () async {
@@ -73,7 +73,7 @@ void main() {
 
       expect(
         await form.validatedEdit(),
-        SetRuleItemDays(WeekdaySet.everyDay.days, target: 1000),
+        SetRuleItem(WeekdaySet.everyDay.days, target: 1000),
       );
     });
 
@@ -94,7 +94,7 @@ void main() {
 
       form.target.setValue('5');
 
-      expect(await form.validatedEdit(), const SetRuleItemDays({0}));
+      expect(await form.validatedEdit(), const SetRuleItem(null));
     });
 
     for (final typed in ['0', '1001', '2.5', '']) {
@@ -124,7 +124,7 @@ void main() {
 
       expect(
         await form.validatedEdit(),
-        const SetRuleItemDays({0, 5}, target: 51),
+        const SetRuleItem(null, target: 51),
       );
     });
 

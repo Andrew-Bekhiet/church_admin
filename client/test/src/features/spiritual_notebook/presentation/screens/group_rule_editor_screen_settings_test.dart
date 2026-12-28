@@ -140,6 +140,44 @@ void main() {
     );
   });
 
+  testWidgets('the chip of a last day in another year names the year', (
+    tester,
+  ) async {
+    await withClock(noon, () async {
+      await pumpEditor(
+        tester,
+        rule: GroupRule.fromJson({...ruleJson, 'ends_on': '2028-12-10'}),
+      );
+      await tester.tapKey(GroupRuleSettingsCardKeys.change);
+    });
+
+    expect(
+      find.descendant(
+        of: find.byKey(GroupRuleSettingsSheetKeys.endOnDay),
+        matching: find.text('١٠ ديسمبر ٢٠٢٨'),
+      ),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('the calendar of the last day starts at the first day', (
+    tester,
+  ) async {
+    await withClock(noon, () async {
+      await pumpEditor(
+        tester,
+        rule: GroupRule.fromJson({...ruleJson, 'starts_on': '2026-12-20'}),
+      );
+      await tester.tapKey(GroupRuleSettingsCardKeys.change);
+      await tester.tapKey(GroupRuleSettingsSheetKeys.endOnDay);
+    });
+
+    expect(
+      tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).firstDate,
+      DateTime(2026, 12, 20),
+    );
+  });
+
   testWidgets('a second activation of the last day opens no second calendar', (
     tester,
   ) async {

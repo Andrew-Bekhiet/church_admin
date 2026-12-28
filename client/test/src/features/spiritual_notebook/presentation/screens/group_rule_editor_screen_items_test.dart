@@ -91,8 +91,6 @@ void main() {
       await tester.tapKey(RuleItemSheetKeys.remove);
       expect(find.byKey(RuleEntryTileKeys.tileFor(bible.key)), findsOneWidget);
       await tester.chooseKind(GroupRuleMode.replace);
-      await tester.tapKey(RuleEntryTileKeys.tileFor(bible.key));
-      await tester.tapKey(RuleItemSheetKeys.remove);
       await tester.saveAndConfirm();
     });
 

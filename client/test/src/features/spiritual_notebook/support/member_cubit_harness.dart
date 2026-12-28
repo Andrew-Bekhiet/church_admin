@@ -58,7 +58,7 @@ class MemberCubitHarness {
   );
   static const ruleSetter = CoreUserRole(
     isPriest: true,
-    churchWide: {},
+    churchWide: {CoreServantPermission.setRule},
     byCohortRef: {},
   );
 
@@ -95,14 +95,19 @@ class MemberCubitHarness {
   Future<void> encourage(ServantMemberCubit cubit) =>
       cubit.sendEncouragement(cohortId: 'cohort-1', personRef: 'person-1');
 
-  /// The page reads as [loaded] does, with [streak] days in a row.
-  void answerPage({int streak = 8, Future<void>? after}) {
+  /// The page reads as [loaded] does, with [streak] days in a row and, once
+  /// one is saved, [level].
+  void answerPage({int streak = 8, Future<void>? after, LevelChoice? level}) {
     when(() => supervisionApi.getPersonSummary('person-1')).thenAnswer((
       _,
     ) async {
       await after;
 
-      return summary.copyWith(streak: streak);
+      return summary.copyWith(
+        streak: streak,
+        level: level?.level ?? summary.level,
+        part: level?.part ?? summary.part,
+      );
     });
     when(
       () => supervisionApi.getPersonDayRange(

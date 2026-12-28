@@ -61,6 +61,12 @@ void main() {
       ),
     );
 
-    expect(find.byKey(ServantMemberLookupScreenKeys.loading), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ServantMemberLookupScreenKeys.loading),
+        matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+      ),
+      findsOneWidget,
+    );
   });
 }
