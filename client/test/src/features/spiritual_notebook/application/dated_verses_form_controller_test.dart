@@ -66,6 +66,13 @@ void main() {
       );
     });
 
+    test('runs to the last day of 2099 when the rule has no end', () {
+      expect(
+        DatedVersesWindow.of(today: today, startsOn: today).last,
+        const CairoDay(year: 2099, month: 12, day: 31),
+      );
+    });
+
     test('never passes the last day of 2099', () {
       expect(
         DatedVersesWindow.of(
@@ -166,6 +173,14 @@ void main() {
 
       expect(await form.validatedPassage(), isNull);
       expect(form.date.error, DatedVersesError.dateTaken);
+    });
+
+    test('an edited passage keeps its message', () async {
+      form.dispose();
+      form = open(editing: sunday.copyWith(message: 'اقرأها بهدوء'));
+      form.toVerse.setValue('9');
+
+      expect((await form.validatedPassage())?.message, 'اقرأها بهدوء');
     });
 
     test('an edited passage keeps its own date', () async {

@@ -1,0 +1,237 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+class DatedPassageSheet extends StatefulWidget {
+  static Future<DatedPassage?> show(
+    BuildContext context, {
+    required BibleBooksCubit books,
+    required DatedVersesWindow window,
+    required Set<String> takenDates,
+    bool isOwn = false,
+    DatedPassage? editing,
+  }) => showModalBottomSheet<DatedPassage>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    isDismissible: false,
+    enableDrag: false,
+    builder: (context) => DatedPassageSheet(
+      books: books,
+      window: window,
+      takenDates: takenDates,
+      editing: editing,
+      isOwn: isOwn,
+    ),
+  );
+
+  final BibleBooksCubit books;
+  final DatedVersesWindow window;
+  final Set<String> takenDates;
+  final DatedPassage? editing;
+  final bool isOwn;
+
+  const DatedPassageSheet({
+    required this.books,
+    required this.window,
+    required this.takenDates,
+    this.isOwn = false,
+    this.editing,
+    super.key,
+  });
+
+  @override
+  State<DatedPassageSheet> createState() => _DatedPassageSheetState();
+}
+
+class _DatedPassageSheetState extends State<DatedPassageSheet> {
+  final _counts = VerseCountsCubit();
+  final PassageSections _sections = (
+    date: GlobalKey(),
+    book: GlobalKey(),
+    chapter: GlobalKey(),
+    from: GlobalKey(),
+    to: GlobalKey(),
+    message: GlobalKey(),
+  );
+  late final _form = DatedPassageFormController(
+    window: widget.window,
+    takenDates: widget.takenDates,
+    editing: widget.editing,
+    editingBook: widget.books.state.books?.firstWhereOrNull(
+      (book) => book.code == widget.editing?.book,
+    ),
+    isOwn: widget.isOwn,
+    readCounts: () => switch (_counts.state) {
+      VerseCountsLoaded(:final counts) => counts,
+      _ => const [],
+    },
+  );
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_counts.load());
+    unawaited(widget.books.load());
+  }
+
+  @override
+  Widget build(BuildContext context) => ValueListenableBuilder(
+    valueListenable: _form,
+    builder: (context, form, child) => UnsavedChangesGuard(
+      hasUnsavedChanges: form.wasModified,
+      isSaving: false,
+      words: LeavingWords.ruleEditor(isSaving: false),
+      child: child ?? const SizedBox.shrink(),
+    ),
+    child: Padding(
+      padding: EdgeInsetsDirectional.only(
+        bottom: MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: SingleChildScrollView(
+        padding: const EdgeInsetsDirectional.only(
+          start: 20,
+          top: 12,
+          end: 20,
+          bottom: 24,
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    widget.editing == null ? 'ضيف يوم' : 'عدّل اليوم',
+                    style: TextTheme.of(context).titleLarge,
+                  ),
+                ),
+                IconButton(
+                  key: DatedPassageSheetKeys.close,
+                  tooltip: 'إغلاق',
+                  icon: const Icon(Symbols.close),
+                  onPressed: () {
+                    if (context.isCurrentRoute) Navigator.maybePop(context);
+                  },
+                ),
+              ],
+            ),
+            BlocBuilder<BibleBooksCubit, BibleBooksState>(
+              bloc: widget.books,
+              builder: (context, books) => DatedPassageFields(
+                form: _form,
+                books: books,
+                onRetryBooks: () => unawaited(widget.books.load()),
+                onPickDate: () => unawaited(_pickDate()),
+                sections: _sections,
+              ),
+            ),
+            BlocBuilder<VerseCountsCubit, VerseCountsState>(
+              bloc: _counts,
+              builder: (context, counts) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 8,
+                children: [
+                  switch (counts) {
+                    VerseCountsNotAsked() ||
+                    VerseCountsLoading() => const Center(
+                      child: ServantInlineProgress(
+                        progressKey: DatedPassageSheetKeys.countsLoading,
+                        dimension: 24,
+                      ),
+                    ),
+                    VerseCountsFailed(:final error) => Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        AnnouncedErrorText(
+                          error.userMessage,
+                          textKey: DatedPassageSheetKeys.countsError,
+                        ),
+                        TextButton(
+                          key: DatedPassageSheetKeys.countsRetry,
+                          style: TextButton.styleFrom(
+                            foregroundColor: ColorScheme.of(context).onSurface,
+                          ),
+                          onPressed: () => unawaited(_counts.load()),
+                          child: const Text('جرّب تاني'),
+                        ),
+                      ],
+                    ),
+                    VerseCountsLoaded() => const SizedBox.shrink(),
+                  },
+                  FilledButton(
+                    key: DatedPassageSheetKeys.submit,
+                    style: SpiritualNotebookColors.of(context)
+                        .submitButtonStyle,
+                    onPressed: counts is VerseCountsLoaded
+                        ? () => unawaited(_submit())
+                        : null,
+                    child: Text(
+                      widget.editing == null ? 'ضيف اليوم' : 'تمام',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+      ),
+    ),
+  );
+
+  Future<void> _pickDate() async {
+    if (!context.isCurrentRoute) return;
+    final window = widget.window;
+    final day = await CairoDayPicker.show(
+      context,
+      first: window.first,
+      initial: window.clamp(_form.date.fieldValue ?? window.first),
+      last: window.last,
+    );
+    if (day != null && mounted) _form.date.setValue(day);
+  }
+
+  Future<void> _submit() async {
+    final passage = await _form.validatedPassage();
+    if (!mounted) return;
+    if (passage != null) {
+      return context.popIfCurrent<DatedPassage?>(passage);
+    }
+    await [
+      (_form.date.error, _sections.date),
+      (_form.book.error, _sections.book),
+      (_form.chapter.error, _sections.chapter),
+      (_form.fromVerse.error, _sections.from),
+      (_form.toVerse.error, _sections.to),
+      (_form.message.error, _sections.message),
+    ].firstWhereOrNull((field) => field.$1 != null)?.$2.bringIntoView();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_counts.close());
+    _form.dispose();
+
+    super.dispose();
+  }
+}
+
+abstract final class DatedPassageSheetKeys extends WidgetKeys {
+  static const Key close = ValueKey((DatedPassageSheetKeys, #close));
+  static const Key submit = ValueKey((DatedPassageSheetKeys, #submit));
+  static const Key countsLoading = ValueKey(
+    (DatedPassageSheetKeys, #countsLoading),
+  );
+  static const Key countsError = ValueKey(
+    (DatedPassageSheetKeys, #countsError),
+  );
+  static const Key countsRetry = ValueKey(
+    (DatedPassageSheetKeys, #countsRetry),
+  );
+}

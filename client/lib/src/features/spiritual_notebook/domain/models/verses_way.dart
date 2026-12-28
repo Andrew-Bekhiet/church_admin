@@ -1,5 +1,6 @@
 enum VersesWay {
-  split('قسّم إصحاح');
+  split('قسّم إصحاح'),
+  byDay('أحدد كل يوم');
 
   final String label;
 
