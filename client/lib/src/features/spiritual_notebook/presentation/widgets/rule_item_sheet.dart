@@ -50,7 +50,11 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            Text(item.name, style: TextTheme.of(context).titleLarge),
+            Text(
+              item.nameInRule,
+              key: RuleItemSheetKeys.name,
+              style: TextTheme.of(context).titleLarge,
+            ),
             AdvancedFieldBuilder<Set<CoreWeekday>, RuleItemError>(
               key: _daysSection,
               field: _form.days,
@@ -108,6 +112,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
 abstract final class RuleItemSheetKeys extends WidgetKeys {
   static const Key self = ValueKey((RuleItemSheetKeys, #self));
+  static const Key name = ValueKey((RuleItemSheetKeys, #name));
   static const Key done = ValueKey((RuleItemSheetKeys, #done));
   static const Key remove = ValueKey((RuleItemSheetKeys, #remove));
 }

@@ -197,6 +197,10 @@ _Avoid_: default question
 What was written for a rule question on one day, private to its writer or shared with his followers, as the question said when it was first written.
 _Avoid_: reply
 
+**Verses**:
+A few verses a rule asks for and a notebook ticks as read: a chapter **split** over its days, or a passage chosen **by day** for each date.
+_Avoid_: reading (for verses)
+
 **Own items**:
 What a servant adds for himself on top of his rule; his followers see them and never write them.
 _Avoid_: own rule (for these items alone)

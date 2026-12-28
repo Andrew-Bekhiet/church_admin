@@ -61,6 +61,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
         Text('دوسة تضيف أو تعدّل الأيام', style: mutedStyle),
         RuleSectionsView(
           entries: state.entries,
+          today: state.today,
           knownCohorts: knownCohorts,
           locksQuestions: !asksQuestions,
           onStandingQuestions: onStandingQuestions,
@@ -79,6 +80,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: ServantMemberRuleScreenKeys.groupItems,
             rule: rule,
             knownCohorts: knownCohorts,
+            today: state.today,
           ),
       ],
     );

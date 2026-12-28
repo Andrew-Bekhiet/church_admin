@@ -3,7 +3,7 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The marks of one day: its water, the counted items as rings, its
-/// questions, the other items as buttons, then communion and, on today,
+/// questions, its verses, the other items as buttons, then communion and, on today,
 /// confession. A free item
 /// shows its title, a reading the day's chapters, and an item a rule from
 /// above put in the day who put it there.
@@ -45,6 +45,7 @@ class ServantNotebookDaySection extends StatelessWidget {
     final counters = dayView.counterItems;
     final checks = dayView.checkItems;
     final questions = dayView.questionItems;
+    final verses = dayView.verseItems;
     final editable = dayView.editable;
     final doneChecks = {
       for (final item in checks)
@@ -104,6 +105,15 @@ class ServantNotebookDaySection extends StatelessWidget {
             canWrite: editable,
             waiting: waitingQuestions,
           ),
+        if (verses.isNotEmpty)
+          ServantDayVerses(
+            key: ServantNotebookDaySectionKeys.verses,
+            items: verses,
+            dayName: dayName,
+            onToggle: editable
+                ? (item) => onMarkItem(item.key, item.isCompleted ? 0 : 1)
+                : null,
+          ),
         if (checks.isNotEmpty)
           ServantPrayerButtons(
             key: ServantNotebookDaySectionKeys.prayers,
@@ -152,6 +162,7 @@ class ServantNotebookDaySection extends StatelessWidget {
 
 abstract final class ServantNotebookDaySectionKeys extends WidgetKeys {
   static const Key water = ValueKey((ServantNotebookDaySectionKeys, #water));
+  static const Key verses = ValueKey((ServantNotebookDaySectionKeys, #verses));
   static const Key prayers = ValueKey(
     (ServantNotebookDaySectionKeys, #prayers),
   );

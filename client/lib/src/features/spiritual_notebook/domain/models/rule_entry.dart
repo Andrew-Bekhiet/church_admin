@@ -45,7 +45,7 @@ final class HeldRuleEntry extends RuleEntry {
   final String? daysInWords;
 
   @override
-  RuleItem get item => held.onFirstDay;
+  RuleItem get item => held.whole;
 
   @override
   bool get isInRule => true;
@@ -189,5 +189,5 @@ final class RemovedRuleEntry extends OfferedRuleEntry {
   @override
   List<Object?> get props => [lastHeld];
 
-  RemovedRuleEntry(this.lastHeld) : super(lastHeld.onFirstDay);
+  RemovedRuleEntry(this.lastHeld) : super(lastHeld.whole);
 }

@@ -38,6 +38,8 @@ mixin _$RuleItem {
                 other.reading == _this.reading) &&
             (identical(other.question, _this.question) ||
                 other.question == _this.question) &&
+            (identical(other.verses, _this.verses) ||
+                other.verses == _this.verses) &&
             (identical(other.source, _this.source) ||
                 other.source == _this.source) &&
             (identical(other.ownTarget, _this.ownTarget) ||
@@ -59,6 +61,7 @@ mixin _$RuleItem {
       _this.title,
       _this.reading,
       _this.question,
+      _this.verses,
       _this.source,
       _this.ownTarget,
       _this.raisedBy,
@@ -68,7 +71,7 @@ mixin _$RuleItem {
   @override
   String toString() {
     final _this = this as RuleItem;
-    return 'RuleItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, question: ${_this.question}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
+    return 'RuleItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, question: ${_this.question}, verses: ${_this.verses}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
   }
 }
 
@@ -88,6 +91,7 @@ abstract mixin class $RuleItemCopyWith<$Res> {
     int? ownTarget,
     ItemSource? raisedBy,
     RuleQuestion? question,
+    RuleVerses? verses,
   });
 
   $ReadingSpecCopyWith<$Res>? get reading;
@@ -116,6 +120,7 @@ class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
     Object? ownTarget = freezed,
     Object? raisedBy = freezed,
     Object? question = freezed,
+    Object? verses = freezed,
   }) {
     return _then(
       RuleItem(
@@ -159,6 +164,10 @@ class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
             ? _self.question
             : question // ignore: cast_nullable_to_non_nullable
                   as RuleQuestion?,
+        verses: freezed == verses
+            ? _self.verses
+            : verses // ignore: cast_nullable_to_non_nullable
+                  as RuleVerses?,
       ),
     );
   }

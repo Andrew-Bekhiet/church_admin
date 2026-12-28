@@ -67,6 +67,7 @@ class GroupRuleEditorView extends StatelessWidget {
             ),
           RuleSectionsView(
             entries: state.draft.entries,
+            today: state.draft.today,
             onTap: isSaving ? null : onEditItem,
             locksQuestions: !asksQuestions,
             onStandingQuestions: onStandingQuestions,

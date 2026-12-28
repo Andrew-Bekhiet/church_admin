@@ -15,11 +15,14 @@ class ServantRuleReadOnlyView extends StatefulWidget {
   /// Whether the reader is the one whose rule it is.
   final bool isReadersOwn;
 
+  final CairoDay? today;
+
   const ServantRuleReadOnlyView({
     required this.weekdays,
     this.knownCohorts = const [],
     this.hidesOwnItems = false,
     this.isReadersOwn = false,
+    this.today,
     super.key,
   });
 
@@ -69,6 +72,7 @@ class _ServantRuleReadOnlyViewState extends State<ServantRuleReadOnlyView> {
             entries: entries,
             knownCohorts: widget.knownCohorts,
             isReadersOwn: widget.isReadersOwn,
+            today: widget.today,
           ),
       ],
     );

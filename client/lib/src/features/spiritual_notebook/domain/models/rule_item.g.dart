@@ -50,6 +50,13 @@ RuleItem _$RuleItemFromJson(Map json) => RuleItem(
             CoreJson.objectOrNull(json, 'question') as Map,
           ),
         ),
+  verses: CoreJson.objectOrNull(json, 'verses') == null
+      ? null
+      : RuleVerses.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'verses') as Map,
+          ),
+        ),
 );
 
 Map<String, dynamic> _$RuleItemToJson(RuleItem instance) => <String, dynamic>{

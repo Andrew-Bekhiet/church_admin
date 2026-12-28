@@ -13,12 +13,15 @@ class RuleEntryTile extends StatelessWidget {
   /// Whether the reader is the one whose rule it is.
   final bool isReadersOwn;
 
+  final CairoDay? today;
+
   const RuleEntryTile({
     required this.entry,
     required this.isReadOnly,
     this.knownCohorts = const [],
     this.isReadersOwn = false,
     this.onTap,
+    this.today,
     super.key,
   });
 
@@ -77,6 +80,14 @@ class RuleEntryTile extends StatelessWidget {
               style: muted,
               textAlign: TextAlign.center,
             ),
+          if (item.verses?.detailFrom(today ?? CairoDay.today())
+              case final verses?)
+            Text(
+              verses,
+              key: RuleEntryTileKeys.versesFor(item.key),
+              style: muted,
+              textAlign: TextAlign.center,
+            ),
           if (entry.daysInWords case final days?)
             Text(
               days,
@@ -116,6 +127,8 @@ abstract final class RuleEntryTileKeys extends WidgetKeys {
       ValueKey((RuleEntryTileKeys, #nameFor, itemKey));
   static Key readingFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #readingFor, itemKey));
+  static Key versesFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #versesFor, itemKey));
   static Key daysFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #daysFor, itemKey));
   static Key raisedFor(String itemKey, [int index = 0]) =>

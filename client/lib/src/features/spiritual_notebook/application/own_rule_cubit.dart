@@ -78,6 +78,11 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
           _asOwnQuestion(question),
           days,
         ),
+      SetRuleVerses(:final item, :final verses, :final days) => SetRuleVerses(
+        item,
+        verses.withoutMessage(),
+        days: days,
+      ),
       SetRuleItem() || RemoveRuleItem() => edit,
     });
   }
@@ -96,7 +101,9 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     final held = await _readBeforeSaving(current);
     if (held == null) return;
     final (rule, there) = held;
-    final draft = current.draft.withNewReadingsStartingOn(today);
+    final draft = current.draft
+        .withNewReadingsStartingOn(today)
+        .withSplitsStartingOn(today);
     final sent = draft.withoutItemsHeldBy(rule.weekdaysHeldFrom(today));
     final thereWeek = RuleWeek.of(there.weekdays);
     final isOwnWrite = [sent, ?current.unsettled].any(thereWeek.writesSameAs);
@@ -222,11 +229,15 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     ),
   );
 
-  /// His own questions are read by him alone and earn nothing.
-  RuleItem _asOwnItem(RuleItem item) => switch (item.question) {
-    final question? => item.copyWith(question: _asOwnQuestion(question)),
-    null => item,
-  };
+  /// His own questions are read by him alone and earn nothing, and his own
+  /// verses carry no message to himself.
+  RuleItem _asOwnItem(RuleItem item) => item.copyWith(
+    question: switch (item.question) {
+      final question? => _asOwnQuestion(question),
+      null => null,
+    },
+    verses: item.verses?.withoutMessage(),
+  );
 
   RuleQuestion _asOwnQuestion(RuleQuestion question) => question.copyWith(
     visibility: AnswerVisibility.private,

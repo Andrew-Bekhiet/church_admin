@@ -143,6 +143,7 @@ export 'presentation/widgets/servant_cohort_header.dart';
 export 'presentation/widgets/servant_cohort_members_card.dart';
 export 'presentation/widgets/servant_coming_soon_card.dart';
 export 'presentation/widgets/servant_day_questions.dart';
+export 'presentation/widgets/servant_day_verses.dart';
 export 'presentation/widgets/servant_edit_request_card.dart';
 export 'presentation/widgets/servant_edit_requests_list.dart';
 export 'presentation/widgets/servant_followers_card.dart';

@@ -58,6 +58,11 @@ DayItem _$DayItemFromJson(Map json) => DayItem(
             CoreJson.objectOrNull(json, 'answer') as Map,
           ),
         ),
+  verses: DayVerses.readFrom(json, 'verses') == null
+      ? null
+      : DayVerses.fromJson(
+          Map<String, dynamic>.from(DayVerses.readFrom(json, 'verses') as Map),
+        ),
 );
 
 const _$CoreItemTypeEnumMap = {

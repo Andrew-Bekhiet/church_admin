@@ -44,9 +44,7 @@ sealed class GroupRuleDraft extends Equatable {
 
   /// Each item once, those taken out of the week included.
   List<RuleItem> get listedItems {
-    final held = [
-      for (final grouped in _startingWeek.items) grouped.onFirstDay,
-    ];
+    final held = [for (final grouped in _startingWeek.items) grouped.whole];
 
     return [
       ...held,
