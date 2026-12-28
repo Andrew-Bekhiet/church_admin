@@ -113,6 +113,7 @@ class SpiritualNotebookBootstrapCubit
     required String inboxItemId,
   }) => runCoreWrite(
     action: (#markInboxItemOpened, inboxItemId),
+    content: null,
     write: (opId) => _notebookApi.markInboxItemRead(
       profileId: profileId,
       itemId: inboxItemId,

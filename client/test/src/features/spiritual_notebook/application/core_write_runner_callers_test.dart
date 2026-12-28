@@ -1,0 +1,310 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import '../../../fakes/fake_feature_flags_repo.dart';
+import '../support/fake_core_server.dart';
+import '../support/servant_requests_fixtures.dart';
+
+void main() {
+  const today = CairoDay(year: 2026, month: 12, day: 10);
+  final noon = Clock.fixed(DateTime.utc(2026, 12, 10, 10));
+  final flags = FakeFeatureFlagsRepo(
+    enableSpiritualNotebookSupervision: true,
+    enableSpiritualNotebookGroupRules: true,
+  );
+  const cohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+    canSetRule: true,
+  );
+
+  late FakeCoreServer server;
+
+  CoreSupervisionApi supervisionApi() =>
+      CoreSupervisionApi(http: server.httpClient);
+
+  int distinctOpIds() => {
+    for (final request in server.requests)
+      (request.data as Map<String, dynamic>)['op_id'],
+  }.length;
+
+  void loseEveryAnswerTo(String path) =>
+      server.reply(path, [const FakeCoreReply.offline()]);
+
+  setUp(() => server = FakeCoreServer());
+
+  group('A write sent again after other content was tried takes a new op_id:', () {
+    const rule = GroupRule(
+      id: 'rule-1',
+      cohortId: 'cohort-1',
+      cohortName: 'فصل رابعة',
+      audiences: [GroupAudience.members],
+      mode: GroupRuleMode.add,
+      startsOn: '2026-12-01',
+      canEdit: true,
+      reaches: 28,
+      current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
+    );
+
+    blocTest<CohortRulesCubit, CohortRulesState>(
+      'ending a rule on a day, on another, then on the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/cohorts/cohort-1/rules/rule-1/end');
+
+        return CohortRulesCubit(
+          cohort: cohort,
+          groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+          featureFlags: flags,
+        );
+      },
+      seed: () => const CohortRulesLoaded(
+        rules: [rule],
+        offered: [],
+        today: today,
+        canSetRule: true,
+      ),
+      act: (cubit) async {
+        await cubit.endRule(rule, today);
+        await cubit.endRule(rule, today.plusDays(1));
+        await cubit.endRule(rule, today);
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'saving a group rule from a day, from another, then from the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/cohorts/cohort-1/rules');
+
+        return withClock(
+          noon,
+          () => GroupRuleEditorCubit(
+            cohort: cohort,
+            offered: const [],
+            groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+          ),
+        );
+      },
+      act: (cubit) => withClock(noon, () async {
+        cubit.addItem(
+          const NewReadingItem(
+            book: BibleBook(
+              code: 'ACT',
+              name: 'أعمال الرسل',
+              chapters: 28,
+              testament: BibleTestament.newTestament,
+            ),
+            fromChapter: 1,
+            toChapter: 28,
+            chaptersPerDay: 1,
+          ),
+        );
+        await cubit.save();
+        cubit.chooseStart(today.plusDays(1));
+        await cubit.save();
+        cubit.chooseStart(today);
+        await cubit.save();
+      }),
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    const memberRule = ServantMemberRuleLoaded(
+      rule: RuleView(
+        source: RuleSource.program,
+        setByKind: 'program',
+        weekdays: [],
+        offeredItems: [],
+      ),
+      canSetRule: true,
+    );
+
+    ServantMemberRuleCubit buildMemberRuleCubit() => ServantMemberRuleCubit(
+      personRef: 'person-1',
+      cohort: cohort,
+      supervisionApi: supervisionApi(),
+      groupRulesApi: CoreGroupRulesApi(http: server.httpClient),
+      featureFlags: flags,
+      role: CoreUserRole.none,
+    );
+
+    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+      'saving a member rule from a day, from another, then from the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/people/person-1/rule');
+
+        return buildMemberRuleCubit();
+      },
+      seed: () => memberRule,
+      act: (cubit) async {
+        await cubit.saveRule(effectiveDate: today, weekdays: const []);
+        await cubit.saveRule(
+          effectiveDate: today.plusDays(1),
+          weekdays: const [],
+        );
+        await cubit.saveRule(effectiveDate: today, weekdays: const []);
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+      'setting a level, another, then the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/people/person-1/level');
+
+        return buildMemberRuleCubit();
+      },
+      seed: () => memberRule,
+      act: (cubit) async {
+        await cubit.setLevel(level: 2, part: 1);
+        await cubit.setLevel(level: 3, part: 1);
+        await cubit.setLevel(level: 2, part: 1);
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'encouraging one member with some words, others, then the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/cohorts/cohort-1/encourage');
+
+        return ServantMemberCubit(
+          supervisionApi: supervisionApi(),
+          featureFlags: flags,
+        );
+      },
+      seed: () => const ServantMemberLoaded(
+        summary: PersonSummary(
+          personRef: 'person-1',
+          linked: true,
+          needsEncouragement: true,
+        ),
+        lastSevenDays: [],
+        medals: MedalCollection(earned: [], locked: []),
+      ),
+      act: (cubit) async {
+        for (final text in ['وحشتنا', 'مستنيينك', 'وحشتنا']) {
+          await cubit.sendEncouragement(
+            cohortId: 'cohort-1',
+            personRef: 'person-1',
+            text: text,
+          );
+        }
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    blocTest<ServantCohortCubit, ServantCohortState>(
+      'encouraging all who need it with some words, others, then the first '
+      'again',
+      build: () {
+        loseEveryAnswerTo('/v1/cohorts/cohort-1/encourage');
+
+        return ServantCohortCubit(
+          supervisionApi: supervisionApi(),
+          featureFlags: flags,
+          personResolver: MockPersonDirectoryResolver(),
+        );
+      },
+      seed: () => const ServantCohortLoaded(
+        cohortId: 'cohort-1',
+        summary: CohortSummary(
+          cohortId: 'cohort-1',
+          day: '2026-12-10',
+          items: [],
+        ),
+        directory: {},
+        filter: ServantCohortFilter.all,
+      ),
+      act: (cubit) async {
+        for (final text in ['وحشتونا', 'مستنيينكم', 'وحشتونا']) {
+          await cubit.encourageAllNeeding(text: text);
+        }
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    const noRequests = ServantRequestsLoaded(
+      linkRequests: [],
+      editRequests: [],
+      directory: {},
+    );
+
+    ServantRequestsCubit buildRequestsCubit() => ServantRequestsCubit(
+      supervisionApi: supervisionApi(),
+      personResolver: MockPersonDirectoryResolver(),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approving a join as one person, as another, then as the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/link-requests/link-1/approve');
+
+        return buildRequestsCubit();
+      },
+      seed: () => noRequests,
+      act: (cubit) async {
+        for (final personRef in ['person-1', 'person-2', 'person-1']) {
+          await cubit.approveLink(
+            ServantRequestsFixtures.provisionalLink,
+            personRef: personRef,
+          );
+        }
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'rejecting an edit with one reason, another, then the first again',
+      build: () {
+        loseEveryAnswerTo('/v1/edit-requests/edit-1/reject');
+
+        return buildRequestsCubit();
+      },
+      seed: () => noRequests,
+      act: (cubit) async {
+        for (final reason in ['الاسم غلط', 'الرقم غلط', 'الاسم غلط']) {
+          await cubit.rejectEdit(
+            ServantRequestsFixtures.firstEdit,
+            reason: reason,
+          );
+        }
+      },
+      verify: (_) => expect(distinctOpIds(), 3),
+    );
+  });
+
+  blocTest<ServantLibraryCubit, ServantLibraryState>(
+    'a book added again after another was tried keeps its op_id, so it is not '
+    'added twice',
+    build: () {
+      loseEveryAnswerTo('/v1/library/books');
+
+      return ServantLibraryCubit(
+        supervisionApi: supervisionApi(),
+        role: const CoreUserRole(
+          isPriest: true,
+          churchWide: {},
+          byCohortRef: {},
+        ),
+      );
+    },
+    seed: () => const ServantLibraryLoaded(books: [], canManageBooks: true),
+    act: (cubit) async {
+      for (final url in [
+        'https://a.test',
+        'https://b.test',
+        'https://a.test',
+      ]) {
+        await cubit.addBook(
+          AddBookSheetResult(title: 'كتاب', driveUrl: url, notify: false),
+        );
+      }
+    },
+    verify: (_) => expect(distinctOpIds(), 2),
+  );
+}

@@ -154,16 +154,14 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     ).withReadingsStartingOn(draft.startsOn).weekdays;
     emit(state.copyWith(isSaving: true));
     await runCoreWrite<GroupRule>(
-      action: (
-        #save,
-        jsonEncode({
-          'mode': draft.mode.wireName,
-          'audiences': [for (final a in draft.audiences) a.wireName],
-          'starts_on': draft.startsOn.wire,
-          'ends_on': draft.endsOn?.wire,
-          'weekdays': [for (final day in weekdays) day.toWriteJson()],
-        }),
-      ),
+      action: #save,
+      content: jsonEncode({
+        'mode': draft.mode.wireName,
+        'audiences': [for (final a in draft.audiences) a.wireName],
+        'starts_on': draft.startsOn.wire,
+        'ends_on': draft.endsOn?.wire,
+        'weekdays': [for (final day in weekdays) day.toWriteJson()],
+      }),
       write: (opId) => switch (draft) {
         NewGroupRuleDraft() => _groupRulesApi.createCohortRule(
           cohortId: _cohort.id,

@@ -55,7 +55,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   }
 
   Future<void> approveLink(LinkRequest request, {String? personRef}) => _decide(
-    action: (#approveLink, request.id, personRef),
+    action: (#approveLink, request.id),
+    content: personRef,
     write: (opId) => _supervisionApi.approveLinkRequest(
       requestId: request.id,
       opId: opId,
@@ -69,6 +70,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
 
   Future<void> rejectLink(LinkRequest request) => _decide(
     action: (#rejectLink, request.id),
+    content: null,
     write: (opId) =>
         _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
     apply: (loaded, _) => ServantRequestsActionDone.from(
@@ -81,6 +83,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// ([LinkRequest.joinedByLink]); the Core stops listing him.
   Future<void> keepJoined(LinkRequest request) => _decide(
     action: (#keepJoined, request.id),
+    content: null,
     write: (opId) =>
         _supervisionApi.approveLinkRequest(requestId: request.id, opId: opId),
     apply: (loaded, _) => ServantRequestsActionDone.from(
@@ -93,6 +96,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// the class, with the marks he made since.
   Future<void> removeJoined(LinkRequest request) => _decide(
     action: (#removeJoined, request.id),
+    content: null,
     write: (opId) =>
         _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
     apply: (loaded, _) => ServantRequestsActionDone.from(
@@ -103,6 +107,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
 
   Future<void> approveEdit(EditRequest request) => _decide<EditRequest>(
     action: (#approveEdit, request.id),
+    content: null,
     write: (opId) =>
         _supervisionApi.approveEditRequest(requestId: request.id, opId: opId),
     apply: (loaded, approved) => ServantRequestsActionDone.from(
@@ -115,7 +120,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   );
 
   Future<void> rejectEdit(EditRequest request, {String? reason}) => _decide(
-    action: (#rejectEdit, request.id, reason),
+    action: (#rejectEdit, request.id),
+    content: reason,
     write: (opId) => _supervisionApi.rejectEditRequest(
       requestId: request.id,
       opId: opId,
@@ -162,6 +168,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// Makes a new invite link for [cohort]; it shows on the list's state.
   Future<void> createInvite(CoreCohort cohort) => _decide<CohortInvite>(
     action: (#createInvite, cohort.id),
+    content: null,
     write: (opId) =>
         _supervisionApi.createCohortInvite(cohortId: cohort.id, opId: opId),
     apply: (loaded, invite) {
@@ -205,6 +212,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     for (final cohort in cohorts) {
       await runCoreWrite<int>(
         action: (#approveAllLinks, cohort.id),
+        content: null,
         write: (opId) => _supervisionApi.approveAllLinkRequests(
           cohortId: cohort.id,
           opId: opId,
@@ -231,6 +239,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// meanwhile) or a 404 lists the requests again.
   Future<T?> _decide<T>({
     required Object action,
+    required Object? content,
     required Future<T> Function(String opId) write,
     required ServantRequestsLoaded? Function(
       ServantRequestsLoaded loaded,
@@ -250,6 +259,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     bool shouldReload = false;
     await runCoreWrite<T>(
       action: action,
+      content: content,
       write: write,
       onSuccess: (result) {
         if (!_isSubmittingOn(loadId)) return null;

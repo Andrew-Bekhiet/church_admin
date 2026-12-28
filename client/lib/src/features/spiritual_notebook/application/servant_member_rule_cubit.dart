@@ -132,8 +132,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     ];
 
     return _save(
-      action: (
-        #saveRule,
+      action: #saveRule,
+      content: (
         effectiveDate,
         jsonEncode([for (final day in sent) day.toWriteJson()]),
       ),
@@ -151,7 +151,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   }
 
   Future<void> setLevel({required int level, required int part}) => _save(
-    action: (#setLevel, level, part),
+    action: #setLevel,
+    content: (level, part),
     write: (opId) => _supervisionApi.setPersonLevel(
       personRef: _personRef,
       opId: opId,
@@ -168,6 +169,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   /// the editing away.
   Future<void> _save<T>({
     required Object action,
+    required Object content,
     required Future<T> Function(String opId) write,
     required ServantMemberRuleLoaded Function(
       ServantMemberRuleLoaded loaded,
@@ -189,6 +191,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     emit(ServantMemberRuleSaving.from(current));
     await runCoreWrite<T>(
       action: action,
+      content: content,
       write: write,
       onSuccess: (result) => apply(_loadedNow(current), result),
       onFailure: (error) {

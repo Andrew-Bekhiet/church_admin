@@ -105,7 +105,8 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     }
     emit(current.copyWith(isEnding: true));
     await runCoreWrite<GroupRule>(
-      action: (#endRule, rule.id, endsOn),
+      action: (#endRule, rule.id),
+      content: endsOn,
       write: (opId) => _groupRulesApi.endCohortRule(
         cohortId: _cohort.id,
         ruleId: rule.id,

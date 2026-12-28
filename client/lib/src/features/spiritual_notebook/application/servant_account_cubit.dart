@@ -97,6 +97,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
 
     await runCoreWrite(
       action: #generateClaimCode,
+      content: null,
       write: (opId) =>
           _notebookApi.createClaimCode(profileId: profileId, opId: opId),
       onSuccess: (code) =>
@@ -120,6 +121,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     try {
       await runCoreWrite(
         action: (#markInboxRead, item.id),
+        content: null,
         write: (opId) => _notebookApi.markInboxItemRead(
           profileId: profileId,
           itemId: item.id,
@@ -192,7 +194,8 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     if (profileId == null) return;
 
     await runCoreWrite(
-      action: (#setPrefEnabled, pref.kind, enabled),
+      action: (#setPrefEnabled, pref.kind),
+      content: enabled,
       write: (opId) => _notebookApi.updateNotificationPrefs(
         profileId: profileId,
         opId: opId,
@@ -226,7 +229,8 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     if (profileId == null) return;
 
     await runCoreWrite(
-      action: (#setItemReminderEnabled, reminder.key, enabled),
+      action: (#setItemReminderEnabled, reminder.key),
+      content: enabled,
       write: (opId) => _notebookApi.updateItemReminders(
         profileId: profileId,
         opId: opId,
