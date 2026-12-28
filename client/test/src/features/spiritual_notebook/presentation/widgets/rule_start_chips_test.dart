@@ -69,6 +69,26 @@ void main() {
       expect((chip.isSelected, chip.label), (true, nextWeek.dayAndMonth));
     });
 
+    testWidgets('a day of another year names its year', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        RuleStartChips(
+          today: today,
+          startsOn: const CairoDay(year: 2027, month: 1, day: 3),
+          onChosen: (_) {},
+        ),
+      );
+
+      expect(
+        tester
+            .widget<NotebookChoiceChip>(
+              find.byKey(RuleStartChipsKeys.otherDay),
+            )
+            .label,
+        '٣ يناير ٢٠٢٧',
+      );
+    });
+
     for (final (name, key, day) in [
       ('today', RuleStartChipsKeys.today, today),
       ('tomorrow', RuleStartChipsKeys.tomorrow, tomorrow),

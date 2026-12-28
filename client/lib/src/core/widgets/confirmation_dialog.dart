@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,9 +10,11 @@ class ConfirmationDialog extends StatelessWidget {
   final String cancelLabel;
   final bool isDestructive;
 
-  /// What stands under the explanation, and what confirming gives back in
-  /// place of true. A null answer keeps the dialog open.
-  final (Widget, Future<Object?> Function())? form;
+  /// Stands under the explanation.
+  final Widget? field;
+
+  /// Closes the dialog with its own answer; null answers true.
+  final VoidCallback? onConfirm;
 
   const ConfirmationDialog({
     required this.title,
@@ -22,7 +22,8 @@ class ConfirmationDialog extends StatelessWidget {
     this.cancelLabel = defaultCancelLabel,
     this.isDestructive = false,
     this.explanation,
-    this.form,
+    this.field,
+    this.onConfirm,
     super.key,
   });
 
@@ -33,7 +34,7 @@ class ConfirmationDialog extends StatelessWidget {
     return AlertDialog(
       scrollable: true,
       title: Text(title, key: ConfirmationDialogKeys.title),
-      content: switch ((explanation, form)) {
+      content: switch ((explanation, field)) {
         (null, null) => null,
         _ => Column(
           mainAxisSize: MainAxisSize.min,
@@ -42,14 +43,14 @@ class ConfirmationDialog extends StatelessWidget {
           children: [
             if (explanation case final explanation?)
               Text(explanation, key: ConfirmationDialogKeys.explanation),
-            if (form case (final field, _)) field,
+            ?field,
           ],
         ),
       },
       actions: [
         TextButton(
           key: ConfirmationDialogKeys.cancelButton,
-          onPressed: () => context.popIfCurrent(false),
+          onPressed: () => context.popIfCurrent(null),
           child: Text(cancelLabel),
         ),
         FilledButton(
@@ -60,19 +61,11 @@ class ConfirmationDialog extends StatelessWidget {
                   foregroundColor: colorScheme.onError,
                 )
               : null,
-          onPressed: () => unawaited(_confirm(context)),
+          onPressed: onConfirm ?? () => context.popIfCurrent(true),
           child: Text(confirmLabel),
         ),
       ],
     );
-  }
-
-  Future<void> _confirm(BuildContext context) async {
-    final answer = switch (form) {
-      (_, final read) => await read(),
-      null => true,
-    };
-    if (answer != null && context.mounted) context.popIfCurrent(answer);
   }
 }
 

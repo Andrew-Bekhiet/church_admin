@@ -130,7 +130,7 @@ void main() {
       'an item taken off some days is an unsaved change on those days alone',
       build: build,
       seed: () => loaded,
-      act: (cubit) => cubit.editItem(prime, const SetRuleItemDays({0, 1})),
+      act: (cubit) => cubit.editItem(prime, const SetRuleItem({0, 1})),
       verify: (cubit) => expect(
         [
           loadedOf(cubit).hasUnsavedChanges,
@@ -161,7 +161,7 @@ void main() {
       },
       seed: () => loaded,
       act: (cubit) async {
-        cubit.editItem(prime, const SetRuleItemDays({0, 1}));
+        cubit.editItem(prime, const SetRuleItem({0, 1}));
         await withClock(noon, cubit.saveRule);
       },
       verify: (_) {

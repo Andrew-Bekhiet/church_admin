@@ -20,6 +20,21 @@ void main() {
     deleted: false,
   );
 
+  const serviceCohort = CoreCohort(
+    id: 'cohort-3',
+    ref: 'svc:service-1',
+    name: 'خدمة ابتدائي',
+    kind: CoreCohortKind.service,
+    deleted: false,
+  );
+  const servantsCohort = CoreCohort(
+    id: 'cohort-4',
+    ref: 'svc:service-1:servants',
+    name: 'خدام خدمة ابتدائي',
+    kind: CoreCohortKind.servants,
+    deleted: false,
+  );
+
   String kindLineOf(WidgetTester tester) =>
       tester.widget<Text>(find.byKey(ServantCohortHeaderKeys.kindLine)).data ??
       '';
@@ -89,7 +104,39 @@ void main() {
 
       expect(find.byKey(ServantCohortHeaderKeys.rulesButton), findsNothing);
     });
-    testWidgets('on a 360dp phone a long class name keeps room beside both '
+    testWidgets('on a 390dp phone the count arriving does not move the '
+        'buttons', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<double> heightWith(int? memberCount) async {
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ServantCohortHeader(
+            // Short enough that the buttons fit beside it until the count
+            // widens the line under it.
+            cohort: const CoreCohort(
+              id: 'cohort-1',
+              ref: 'cls:class-1',
+              name: 'رابعة',
+              kind: CoreCohortKind.classCohort,
+              deleted: false,
+            ),
+            memberCount: memberCount,
+            onOpenRules: () {},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        return tester.getSize(find.byType(ServantCohortHeader)).height;
+      }
+
+      final before = await heightWith(null);
+
+      expect(await heightWith(12), before);
+    });
+
+    testWidgets('on a 360dp phone a long class name stands above both '
         'buttons', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
@@ -113,6 +160,12 @@ void main() {
         tester.getSize(find.byKey(ServantCohortHeaderKeys.name)).width,
         greaterThanOrEqualTo(360 / 3),
       );
+      expect(
+        tester.getRect(find.byKey(ServantCohortHeaderKeys.kindLine)).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(ServantCohortHeaderKeys.rulesButton)).top,
+        ),
+      );
     });
 
     for (final (count, words) in const [
@@ -130,6 +183,33 @@ void main() {
         expect(kindLineOf(tester), words);
       });
     }
+
+    for (final (count, words) in const [
+      (1, 'متابعة الخدام، ١ خادم'),
+      (2, 'متابعة الخدام، ٢ خادمين'),
+      (3, 'متابعة الخدام، ٣ خدام'),
+      (11, 'متابعة الخدام، ١١ خادم'),
+    ]) {
+      testWidgets('counts the $count of a servants cohort as «$words»', (
+        tester,
+      ) async {
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ServantCohortHeader(cohort: servantsCohort, memberCount: count),
+        );
+
+        expect(kindLineOf(tester), words);
+      });
+    }
+
+    testWidgets('a service still counts «مخدومين»', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantCohortHeader(cohort: serviceCohort, memberCount: 3),
+      );
+
+      expect(kindLineOf(tester), 'خدمة، ٣ مخدومين');
+    });
 
     testWidgets('on a 320dp phone with large text, both buttons keep their '
         'words', (tester) async {

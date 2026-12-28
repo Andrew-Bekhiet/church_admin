@@ -60,7 +60,13 @@ void main() {
 
       await harness.pumpScreen(tester, disableAnimations: true);
 
-      expect(find.byKey(ServantMemberRuleScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantMemberRuleScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a saved level says from which day it starts, left to right', (

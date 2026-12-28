@@ -194,7 +194,7 @@ void main() {
             ..editItem(item, const RemoveRuleItem())
             ..editItem(
               item.copyWith(source: null),
-              const SetRuleItemDays(weekdaysHeld),
+              const SetRuleItem(weekdaysHeld),
             );
         }
         await withClock(noon, cubit.saveRule);
@@ -208,7 +208,7 @@ void main() {
       seed: () => loaded(rule),
       act: (cubit) => cubit.editItem(
         reading,
-        const SetRuleItemDays({0, 1, 2, 3, 4, 5}, target: 3),
+        const SetRuleItem({0, 1, 2, 3, 4, 5}, target: 3),
       ),
       verify: (cubit) => expect(loadedOf(cubit).hasUnsavedChanges, isTrue),
     );
@@ -283,7 +283,7 @@ void main() {
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'a change from a day after the coming rule starts is built on it',
+      'a change from the day the coming rule starts is built on it',
       build: () {
         answerRuleSaves((_) async => rule);
 
@@ -293,7 +293,7 @@ void main() {
       act: (cubit) => withClock(noon, () {
         cubit
           ..editItem(prime, const RemoveRuleItem())
-          ..chooseStart(comingDate.plusDays(5));
+          ..chooseStart(comingDate);
 
         return cubit.saveRule();
       }),

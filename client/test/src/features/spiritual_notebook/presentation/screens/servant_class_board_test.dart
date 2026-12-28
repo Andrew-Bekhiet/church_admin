@@ -20,6 +20,7 @@ void main() {
     name: 'فصل رابعة',
     kind: CoreCohortKind.classCohort,
     deleted: false,
+    studyYear: 4,
   );
 
   late FakeCoreServer server;
@@ -41,11 +42,15 @@ void main() {
       ])
       ..reply('/v1/cohorts/cohort-1/link-requests', [
         const FakeCoreReply(200, {'items': <Object>[]}),
+      ])
+      ..reply('/v1/cohorts/cohort-1/edit-requests', [
+        const FakeCoreReply(200, {'items': <Object>[]}),
       ]);
     bootstrap = MockSpiritualNotebookBootstrapCubit();
     when(
       () => bootstrap.load(force: any(named: 'force')),
     ).thenAnswer((_) async {});
+    when(() => bootstrap.requestCohorts).thenReturn(const [classCohort]);
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
@@ -151,6 +156,66 @@ void main() {
         ServantClassRoute(),
         ServantLeaderboardRoute(cohort: classCohort),
       ]);
+    });
+
+    testWidgets('the board is first asked for the year of the class', (
+      tester,
+    ) async {
+      server.reply('/v1/leaderboard', [boardOn]);
+      await pumpClass(tester);
+
+      await tester.tapKey(ServantCohortContentKeys.leaderboardCard);
+
+      expect(
+        server.requestsTo('/v1/leaderboard').first.uri.queryParameters,
+        containsPair('study_year', '${classCohort.studyYear}'),
+      );
+    });
+
+    testWidgets('another year whose board is off keeps the board and the '
+        'card', (tester) async {
+      server.reply('/v1/leaderboard', [
+        const FakeCoreReply(200, {
+          'period': 'year',
+          'study_years': [4, 5],
+          'items': <Object>[],
+        }),
+        FakeCoreReply.error(403, 'feature_disabled'),
+      ]);
+      final router = await pumpClass(tester);
+      await tester.tapKey(ServantCohortContentKeys.leaderboardCard);
+
+      await tester.tapKey(ServantLeaderboardFiltersKeys.studyYearFor(5));
+
+      expect(router.stack.last, isA<ServantLeaderboardRoute>());
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(
+        find.byKey(ServantCohortContentKeys.leaderboardCard),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('two taps on a member open one page', (tester) async {
+      server.reply('/v1/cohorts/cohort-1/summary', [
+        const FakeCoreReply(200, {
+          'cohort_id': 'cohort-1',
+          'day': '2026-12-01',
+          'items': [
+            {'person_ref': 'person-1', 'linked': true},
+          ],
+        }),
+      ]);
+      final router = await pumpClass(tester);
+      final tile = find.byKey(ServantMemberTileKeys.selfFor('person-1'));
+      await tester.ensureVisible(tile);
+      await tester.pumpAndSettle();
+
+      await tester.tap(tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+
+      expect(router.stack.whereType<ServantMemberRoute>(), hasLength(1));
     });
 
     testWidgets('a board closing after «فصلي» is gone touches nothing', (

@@ -15,6 +15,7 @@ class ServantLibraryRoute extends HomeChildRoute {
     return Scaffold(
       appBar: AppBar(title: const Text('المكتبة')),
       body: CoreSessionGate(
+        loadingShape: NotebookSkeletonShape.library,
         child: ServantLibraryScreen(
           onFeatureDisabled: () => unawaited(context.router<AppRoute>().pop()),
         ),

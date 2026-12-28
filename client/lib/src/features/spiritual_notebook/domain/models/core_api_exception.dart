@@ -12,6 +12,9 @@ sealed class CoreApiException implements Exception {
   /// as it is, it is turned down again.
   bool get isRefusal => false;
 
+  /// Whether the Core may have done what was asked, its answer being lost.
+  bool get isAnswerLost => false;
+
   const CoreApiException({
     required this.code,
     required this.message,
@@ -129,6 +132,9 @@ final class CoreServerException extends CoreApiException {
   @override
   bool get isTransient => true;
 
+  @override
+  bool get isAnswerLost => true;
+
   const CoreServerException({
     required super.code,
     required super.message,
@@ -146,6 +152,9 @@ final class CoreServerException extends CoreApiException {
 final class CoreNetworkException extends CoreApiException {
   @override
   bool get isTransient => true;
+
+  @override
+  bool get isAnswerLost => true;
 
   const CoreNetworkException({
     required super.message,

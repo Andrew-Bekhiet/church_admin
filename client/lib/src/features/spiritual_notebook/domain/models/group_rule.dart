@@ -63,12 +63,6 @@ class GroupRule with _$GroupRule {
 
   String get title => cohortName.isEmpty ? 'القانون' : 'قانون $cohortName';
 
-  String? get audiencesInWords => switch (audiences) {
-    [] => null,
-    [final only] => only.label,
-    _ => 'الاتنين',
-  };
-
   /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
   String get datesInWords => [
     'من ${startsOn.leftToRightDate}',
@@ -118,4 +112,12 @@ class GroupRule with _$GroupRule {
 
     return GroupRuleStatus.active;
   }
+
+  /// The earliest day that may be its last: [today], or its first day when
+  /// that is later. None once the rule is over.
+  CairoDay? earliestLastDayOn(CairoDay today) => switch (statusOn(today)) {
+    GroupRuleStatus.ended => null,
+    GroupRuleStatus.upcoming => CairoDay.tryParseWire(startsOn),
+    GroupRuleStatus.active => today,
+  };
 }

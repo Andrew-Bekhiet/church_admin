@@ -62,6 +62,12 @@ class UnsavedChangesGuard extends StatelessWidget {
         cancelLabel: 'استنى',
       ),
     );
-    if ((leaves ?? false) && context.mounted) context.popIfCurrent(result);
+    if (!(leaves ?? false) || !context.mounted) return;
+    // The save may have failed while the question stood.
+    final guard = context.widget as UnsavedChangesGuard;
+    if (!guard.isSaving && guard.hasUnsavedChanges) {
+      return _confirmDiscarding(context, result);
+    }
+    context.popIfCurrent(result);
   }
 }

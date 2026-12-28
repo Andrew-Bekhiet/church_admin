@@ -163,7 +163,7 @@ void main() {
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       'editing one item leaves the others at their targets, day by day',
       build: build,
-      act: (cubit) => cubit.editItem(visit, const SetRuleItemDays({6})),
+      act: (cubit) => cubit.editItem(visit, const SetRuleItem({6})),
       verify: (cubit) =>
           expect(targetsOf(cubit, bible.key), [2, 2, 2, 2, 2, 4, 2]),
     );
@@ -222,7 +222,7 @@ void main() {
       build: build,
       act: (cubit) => cubit
         ..editItem(metanoia, const RemoveRuleItem())
-        ..editItem(metanoia, const SetRuleItemDays({2, 4})),
+        ..editItem(metanoia, const SetRuleItem({2, 4})),
       verify: (cubit) => expect(
         [cubit.state.draft.weekdays, cubit.state.hasUnsavedChanges],
         [rule.current.weekdays, false],

@@ -142,7 +142,13 @@ void main() {
       disableAnimations: true,
     );
 
-    expect(find.byKey(ServantMemberScreenKeys.loading), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ServantMemberScreenKeys.loading),
+        matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+      ),
+      findsOneWidget,
+    );
     await tester.pumpAndSettle();
   });
 

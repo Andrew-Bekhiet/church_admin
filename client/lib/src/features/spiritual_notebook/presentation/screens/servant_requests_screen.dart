@@ -29,7 +29,17 @@ class _ServantRequestsScreenState extends State<ServantRequestsScreen> {
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
-      child: const ServantRequestsView(),
+      child: BlocListener<ServantRequestsCubit, ServantRequestsState>(
+        listener: (context, state) {
+          if (state is! ServantRequestsLoaded) return;
+          context
+              .read<SpiritualNotebookBootstrapCubit>()
+              .setPendingRequestsCount(state.totalCount);
+        },
+        child: const ServantRequestsOutcomeListener(
+          child: ServantRequestsView(),
+        ),
+      ),
     );
   }
 
