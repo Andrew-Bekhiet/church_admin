@@ -136,6 +136,20 @@ void main() {
       expect(form.discipline.fieldValue, isNull);
     });
 
+    test('is not chosen for a college the person has graduated from', () {
+      const collegeDiscipline = Discipline(
+        id: 'civil',
+        name: 'مدني',
+        college: engineering,
+      );
+      final form = formOf(universityStudent.copyWith(discipline: null))
+        ..workStatus.setValue(WorkStatus.employed)
+        ..chooseQualificationAndMaybeClearDiscipline(bachelor)
+        ..chooseCreatedDisciplineIfStillLinked(collegeDiscipline);
+
+      expect(form.discipline.fieldValue, isNull);
+    });
+
     test('is chosen while its qualification is still held', () {
       final form = formOf(graduate.copyWith(discipline: null))
         ..chooseCreatedDisciplineIfStillLinked(bachelorDiscipline);
