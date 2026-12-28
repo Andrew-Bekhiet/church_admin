@@ -39,6 +39,12 @@ sealed class GroupRuleDraft extends Equatable {
   /// kind changes [week], so that does not say.
   RuleWeek get savedWeek;
 
+  /// The last day the rule already has; none while it is open or not saved.
+  CairoDay? get savedEndsOn => null;
+
+  /// Whether its first or last day is no longer the one it was opened with.
+  bool get movesDates => false;
+
   /// The kind [weekAsRead] is of.
   GroupRuleMode get readMode;
 
@@ -64,11 +70,17 @@ sealed class GroupRuleDraft extends Equatable {
 
   List<RuleWeekday> get weekdays => week.weekdays;
 
-  List<RuleEntry> get entries => week.entriesAsDraftOf(
-    _startingWeek,
-    offered: [...programItems, ...listedItems.whereNot(programItems.offers)],
-    savedWeek: savedWeek,
-  );
+  List<RuleEntry> get entries {
+    final listed = week.entriesAsDraftOf(
+      _startingWeek,
+      offered: [...programItems, ...listedItems.whereNot(programItems.offers)],
+      savedWeek: savedWeek,
+    );
+
+    return movesDates
+        ? [for (final entry in listed) entry.withoutOldLastDay(endsOn)]
+        : listed;
+  }
 
   /// Why it cannot be saved yet; none when it can.
   GroupRuleDraftProblem? get problem {
@@ -85,9 +97,19 @@ sealed class GroupRuleDraft extends Equatable {
     if (endsOn case final end? when startsOn.daysSince(end) > 0) {
       return GroupRuleDraftProblem.endsBeforeStart;
     }
+    if (versesOutsideDates != null) {
+      return GroupRuleDraftProblem.versesOutsideDates;
+    }
 
     return null;
   }
+
+  VersesOutsideDates? get versesOutsideDates => week.firstVersesOutside(
+    saved: savedWeek,
+    startsOn: startsOn,
+    endsOn: endsOn,
+    savedEndsOn: savedEndsOn,
+  );
 
   RuleWeek get weekBeforeChange => savedWeekOn(
     startsOn.daysSince(today) > 0 ? startsOn.plusDays(-1) : today,
@@ -303,6 +325,13 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
   int get reaches => rule.reaches;
 
   @override
+  CairoDay? get savedEndsOn => CairoDay.tryParseWire(rule.endsOn);
+
+  @override
+  bool get movesDates =>
+      startsOn != rule.editsStartOn(today) || endsOn != savedEndsOn;
+
+  @override
   RuleWeek get savedWeek => RuleWeek.of(rule.latestVersion.weekdays);
 
   @override
@@ -351,11 +380,7 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
       today: today,
       rule: rule,
       mode: rule.latestMode,
-      startsOn: [
-        today,
-        ?CairoDay.tryParseWire(rule.startsOn),
-        ?CairoDay.tryParseWire(version.effectiveDate),
-      ].reduce((latest, day) => day.daysSince(latest) > 0 ? day : latest),
+      startsOn: rule.editsStartOn(today),
       endsOn: CairoDay.tryParseWire(rule.endsOn),
       weekAsRead: RuleWeek.of(version.weekdays),
       programItems: programItems,

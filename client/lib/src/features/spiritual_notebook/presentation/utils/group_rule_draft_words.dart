@@ -4,6 +4,16 @@ extension GroupRuleDraftWords on GroupRuleDraft {
   String get kindAndAudiencesInWords =>
       '${mode.choiceLabel}، ${audiences.inWords}';
 
+  String problemInWords(GroupRuleDraftProblem problem) => switch (problem) {
+    GroupRuleDraftProblem.versesOutsideDates =>
+      versesOutsideDates?.inWordsFrom(
+            today,
+            isNewRule: this is NewGroupRuleDraft,
+          ) ??
+          problem.message,
+    _ => problem.message,
+  };
+
   String get datesInWords {
     final start = 'من ${startsOn.inWordsFrom(today)}';
 

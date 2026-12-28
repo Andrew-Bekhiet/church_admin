@@ -76,6 +76,11 @@ class RuleItemByDay extends Equatable {
       day: item.copyWith(verses: item.verses?.withoutLastDay()),
   });
 
+  RuleItemByDay withoutLastDayUpTo(CairoDay? end) => RuleItemByDay({
+    for (final MapEntry(key: day, value: item) in itemByDay.entries)
+      day: item.copyWith(verses: item.verses?.withoutLastDayUpTo(end)),
+  });
+
   /// One part for each answer of [valueOf], leaving out the days it has none
   /// for.
   List<RuleItemByDay> splitByNonNull(

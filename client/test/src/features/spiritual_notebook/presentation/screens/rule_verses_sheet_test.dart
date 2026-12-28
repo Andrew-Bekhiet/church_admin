@@ -1,5 +1,7 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../contrast_ratio.dart';
@@ -10,6 +12,7 @@ import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
 void main() {
+  final noon = Clock.fixed(DateTime.utc(2026, 12, 27, 10));
   const openSheet = ValueKey(#openSheet);
   const booksPath = '/v1/bible/books';
   const splitPath = '/v1/bible/split';
@@ -28,6 +31,7 @@ void main() {
   late FakeCoreServer server;
   late List<NewVersesItem?> closedWith;
 
+  setUpAll(() => initializeDateFormatting('ar_EG'));
   setUp(() {
     server = FakeCoreServer()
       ..reply(booksPath, [books])
@@ -44,6 +48,7 @@ void main() {
   Future<void> open(
     WidgetTester tester, {
     bool isOwn = false,
+    CairoDay? endsOn,
     ThemeData? theme,
   }) async {
     await SpiritualNotebookTestApp.pump(
@@ -56,6 +61,7 @@ void main() {
               context,
               isOwn: isOwn,
               startsOn: startsOn,
+              endsOn: endsOn,
             ),
           ),
           child: const Text('+'),
@@ -105,12 +111,14 @@ void main() {
   });
 
   testWidgets('says the verses and the last day after a pause', (tester) async {
-    await open(tester);
-    await fill(tester);
-    expect(find.byKey(VerseSplitPreviewKeys.asking), findsOneWidget);
-    expect(server.requestsTo(splitPath), isEmpty);
+    await withClock(noon, () async {
+      await open(tester);
+      await fill(tester);
+      expect(find.byKey(VerseSplitPreviewKeys.asking), findsOneWidget);
+      expect(server.requestsTo(splitPath), isEmpty);
 
-    await pause(tester);
+      await pause(tester);
+    });
 
     expect(
       textOf(tester, VerseSplitPreviewKeys.verseCount),
@@ -118,7 +126,7 @@ void main() {
     );
     expect(
       textOf(tester, VerseSplitPreviewKeys.lastDay),
-      'هيخلص يوم ٦ يناير',
+      'هيخلص يوم ٦ يناير ٢٠٢٧',
     );
     expect(server.requestsTo(splitPath).single.uri.queryParameters, {
       'book': 'MAT',
@@ -128,6 +136,37 @@ void main() {
       'weekdays': '0,1,2,3,4,5,6',
     });
   });
+
+  testWidgets('adds a split the rule ends before', (tester) async {
+    await withClock(noon, () async {
+      await open(
+        tester,
+        endsOn: const CairoDay(year: 2027, month: 1, day: 5),
+      );
+      await fill(tester);
+      await pause(tester);
+      await submit(tester);
+    });
+
+    expect(closedWith.single?.verses, isA<SplitVerses>());
+  });
+
+  for (final (day, words) in const [
+    (5, 'القانون هيخلص يوم ٥ يناير ٢٠٢٧، قبل ما الإصحاح يخلص'),
+    (6, 'هيخلص يوم ٦ يناير ٢٠٢٧'),
+  ]) {
+    testWidgets('of a rule ending on $day January says $words', (
+      tester,
+    ) async {
+      await withClock(noon, () async {
+        await open(tester, endsOn: CairoDay(year: 2027, month: 1, day: day));
+        await fill(tester);
+        await pause(tester);
+      });
+
+      expect(textOf(tester, VerseSplitPreviewKeys.lastDay), words);
+    });
+  }
 
   testWidgets('the chapter is spelled as the rest of the sheet spells it', (
     tester,

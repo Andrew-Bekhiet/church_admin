@@ -10,6 +10,7 @@ class RuleEntryGrid extends StatelessWidget {
   final bool isReadersOwn;
   final bool locksVerses;
   final CairoDay? today;
+  final CairoDay? endsOn;
 
   const RuleEntryGrid({
     required this.columns,
@@ -20,6 +21,7 @@ class RuleEntryGrid extends StatelessWidget {
     this.locksVerses = false,
     this.onTap,
     this.today,
+    this.endsOn,
     super.key,
   });
 
@@ -37,6 +39,7 @@ class RuleEntryGrid extends StatelessWidget {
             knownCohorts: knownCohorts,
             isReadersOwn: isReadersOwn,
             today: today,
+            endsOn: endsOn,
             onTap:
                 onTap == null ||
                     entry.item.verses is UnknownVerses ||

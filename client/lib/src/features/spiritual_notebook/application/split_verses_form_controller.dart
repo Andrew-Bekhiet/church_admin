@@ -67,10 +67,8 @@ class SplitVersesFormController extends AdvancedFormController {
         : null;
   }
 
-  String? get writtenMessage => switch (message.fieldValue.asCoreKeeps) {
-    final written when written.isNotEmpty && !isOwn => written,
-    _ => null,
-  };
+  String? get writtenMessage =>
+      VersesMessage(message.fieldValue, isOwn: isOwn).written;
 
   SplitVersesFormController({this.isOwn = false, this._held, this._saved})
     : super(
@@ -134,22 +132,15 @@ class SplitVersesFormController extends AdvancedFormController {
           .firstOrNull;
 
   int? _chapterIn(String typed) =>
-      _wholeWithin(typed, book.fieldValue?.chapters ?? 0);
+      typed.asTypedWholeNumberUpTo(book.fieldValue?.chapters ?? 0);
 
   int? _perDayIn(String typed) =>
-      _wholeWithin(typed, SplitVersesError.maxPerDay);
+      typed.asTypedWholeNumberUpTo(SplitVersesError.maxPerDay);
 
-  int? _wholeWithin(String typed, int last) =>
-      switch (typed.asTypedWholeNumber) {
-        final number? when number >= 1 && number <= last => number,
+  SplitVersesError? _validateMessage(String typed) =>
+      switch (VersesMessage(typed, isOwn: isOwn)) {
+        VersesMessage(isTooLong: true) => SplitVersesError.messageTooLong,
+        VersesMessage(isUnreadable: true) => SplitVersesError.messageUnreadable,
         _ => null,
       };
-
-  SplitVersesError? _validateMessage(String typed) => switch (typed) {
-    _ when isOwn => null,
-    _ when typed.coreLength > SplitVersesError.maxMessageLength =>
-      SplitVersesError.messageTooLong,
-    _ when !typed.isPlainText => SplitVersesError.messageUnreadable,
-    _ => null,
-  };
 }

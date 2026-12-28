@@ -8,9 +8,13 @@ class VerseSplitPreview extends StatelessWidget {
   final VerseSplitState state;
   final VoidCallback onRetry;
 
+  /// The last day of the rule that holds the split, when it has one.
+  final CairoDay? endsOn;
+
   const VerseSplitPreview({
     required this.state,
     required this.onRetry,
+    this.endsOn,
     super.key,
   });
 
@@ -32,29 +36,24 @@ class VerseSplitPreview extends StatelessWidget {
         ),
         if (CairoDay.tryParseWire(split.lastDay) case final last?)
           Text(
-            'هيخلص يوم ${last.dayAndMonth}',
+            switch (endsOn) {
+              final end? when last.daysSince(end) > 0 =>
+                end.ruleEndBeforeChapterFrom(CairoDay.today()),
+              _ => 'هيخلص يوم ${last.dayInWordsFrom(CairoDay.today())}',
+            },
             key: VerseSplitPreviewKeys.lastDay,
           ),
       ],
     ),
-    VerseSplitFailed(:final error) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        AnnouncedErrorText(switch (error) {
-          CoreValidationException() =>
-            'مش هينفع تتقسم كده. غيّر الإصحاح أو عدد الآيات أو الأيام.',
-          _ => error.userMessage,
-        }, textKey: VerseSplitPreviewKeys.error),
-        if (!error.isRefusal)
-          TextButton(
-            key: VerseSplitPreviewKeys.retry,
-            style: TextButton.styleFrom(
-              foregroundColor: ColorScheme.of(context).onSurface,
-            ),
-            onPressed: onRetry,
-            child: const Text('جرّب تاني'),
-          ),
-      ],
+    VerseSplitFailed(:final error) => RetryableErrorText(
+      message: switch (error) {
+        CoreValidationException() =>
+          'مش هينفع تتقسم كده. غيّر الإصحاح أو عدد الآيات أو الأيام.',
+        _ => error.userMessage,
+      },
+      textKey: VerseSplitPreviewKeys.error,
+      retryKey: VerseSplitPreviewKeys.retry,
+      onRetry: error.isRefusal ? null : onRetry,
     ),
   };
 

@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -33,10 +34,16 @@ void main() {
 
   setUpAll(() => initializeDateFormatting('ar_EG'));
 
-  String? wordsFor(String problem, {String field = 'weekdays'}) =>
-      VersesRefusal.firstIn([
-        CoreFieldError(field: field, problems: [problem]),
-      ])?.inWords(week, where: 'في فصل رابعة');
+  String? wordsFor(
+    String problem, {
+    String field = 'weekdays',
+    int todayIn = 2027,
+  }) => withClock(
+    Clock.fixed(DateTime.utc(todayIn, 1, 1, 10)),
+    () => VersesRefusal.firstIn([
+      CoreFieldError(field: field, problems: [problem]),
+    ])?.inWords(week, where: 'في فصل رابعة'),
+  );
 
   const cases = {
     'weekday 0: $key 2027-01-03: there is no verse 16 in LEV 14':
@@ -68,6 +75,18 @@ void main() {
       expect(wordsFor(problem), words);
     });
   }
+
+  test('a date and a first day of another year are said with it', () {
+    expect(
+      wordsFor(
+        'weekday 0: $key 2027-01-03 is before the rule, which starts on '
+        '2027-01-10',
+        todayIn: 2026,
+      ),
+      'اللاويين ١٤، يوم الأحد ٣ يناير ٢٠٢٧: اليوم ده قبل أول يوم في القانون '
+      '(١٠ يناير ٢٠٢٧). غيّر تاريخه أو شيله.',
+    );
+  });
 
   test('a problem about another item is not one about verses', () {
     expect(

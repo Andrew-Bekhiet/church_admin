@@ -82,11 +82,22 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
 
   RuleWeek get draft => changes.edits.applyTo(savedWeek);
 
+  VersesOutsideDates? get versesOutsideDates =>
+      draft.firstVersesOutside(saved: savedWeek, startsOn: firstDay);
+
   bool get hasUnsavedChanges =>
       changes.startsOn != changes.savedStartsOn || draft != savedWeek;
 
-  List<RuleEntry> get entries =>
-      draft.entriesAsDraftOf(savedWeek, offered: ruleOnFirstDay.offeredItems);
+  List<RuleEntry> get entries {
+    final listed = draft.entriesAsDraftOf(
+      savedWeek,
+      offered: ruleOnFirstDay.offeredItems,
+    );
+
+    return changes.startsOn == changes.savedStartsOn
+        ? listed
+        : [for (final entry in listed) entry.withoutOldLastDay(null)];
+  }
 
   List<RuleItem> get programItemsToAdd => [
     for (final item in ruleOnFirstDay.offeredItems)
@@ -182,6 +193,14 @@ final class ServantMemberRuleSaving extends ServantMemberRuleWriting {
 
 final class ServantMemberRuleSaved extends ServantMemberRuleLoaded {
   ServantMemberRuleSaved.from(super.loaded) : super.from();
+}
+
+final class ServantMemberRuleSaveBlocked extends ServantMemberRuleLoaded {
+  ServantMemberRuleSaveBlocked.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberRuleSaveBlocked withBooks(BibleBooksState books) =>
+      ServantMemberRuleSaveBlocked.from(copyWith(bibleBooks: books));
 }
 
 final class ServantMemberRuleSaveFailed extends ServantMemberRuleLoaded {

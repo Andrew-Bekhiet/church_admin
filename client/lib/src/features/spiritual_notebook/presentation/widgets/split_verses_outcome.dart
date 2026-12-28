@@ -10,6 +10,7 @@ class SplitVersesOutcome extends StatelessWidget {
   final String? bookName;
   final String? message;
   final bool isOwn;
+  final CairoDay? endsOn;
 
   const SplitVersesOutcome({
     required this.state,
@@ -18,6 +19,7 @@ class SplitVersesOutcome extends StatelessWidget {
     this.recountedFrom,
     this.bookName,
     this.message,
+    this.endsOn,
     super.key,
   });
 
@@ -29,11 +31,11 @@ class SplitVersesOutcome extends StatelessWidget {
     children: [
       if (recountedFrom case final from?)
         Text(
-          'الآيات هتتعد من تاني من يوم ${from.dayAndMonth} '
+          'الآيات هتتعد من تاني من يوم ${from.dayInWordsFrom(CairoDay.today())} '
           'بالعدد والأيام دول.',
           key: RuleVersesSheetKeys.recounted,
         ),
-      VerseSplitPreview(state: state, onRetry: onRetry),
+      VerseSplitPreview(state: state, onRetry: onRetry, endsOn: endsOn),
       if (state case VerseSplitCounted(:final choice, :final split))
         if (split.days.firstOrNull case final day?)
           VersesDayPreview(

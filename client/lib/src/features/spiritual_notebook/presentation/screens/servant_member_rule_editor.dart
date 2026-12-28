@@ -15,6 +15,8 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   final bool locksVerses;
 
+  final Key? problemKey;
+
   bool get asksQuestions => onStandingQuestions != null;
 
   const ServantMemberRuleEditor({
@@ -23,6 +25,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
     required this.canAddItems,
     this.locksVerses = false,
     this.onStandingQuestions,
+    this.problemKey,
     super.key,
   });
 
@@ -60,6 +63,12 @@ class ServantMemberRuleEditor extends StatelessWidget {
               key: ServantMemberRuleScreenKeys.comingRule,
               style: mutedStyle,
             ),
+          ),
+        if (state case ServantMemberRuleSaveBlocked(:final versesOutsideDates?))
+          AnnouncedErrorText(
+            versesOutsideDates.inWordsFrom(state.today, isNewRule: false),
+            key: problemKey,
+            textKey: ServantMemberRuleScreenKeys.versesOutsideDates,
           ),
         Text('دوسة تضيف أو تعدّل الأيام', style: mutedStyle),
         RuleSectionsView(
@@ -140,7 +149,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             booksFailed: loaded?.bibleBooks is BibleBooksFailed,
             onLoadBooks: () => unawaited(cubit.loadBooks()),
             offersQuestions: asksQuestions,
-            offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+            offersVerses: !locksVerses,
           );
         },
       ),

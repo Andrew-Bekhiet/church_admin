@@ -50,7 +50,7 @@ class GroupRuleEditorView extends StatelessWidget {
           ),
           if (state.itemsProblem case final problem?)
             AnnouncedErrorText(
-              problem.message,
+              state.draft.problemInWords(problem),
               key: problemKey,
               textKey: GroupRuleEditorViewKeys.itemsProblem,
             ),
@@ -71,6 +71,7 @@ class GroupRuleEditorView extends StatelessWidget {
           RuleSectionsView(
             entries: state.draft.entries,
             today: state.draft.today,
+            endsOn: state.draft.endsOn,
             onTap: isSaving ? null : onEditItem,
             locksQuestions: !asksQuestions,
             locksVerses: locksVerses,

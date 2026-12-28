@@ -31,6 +31,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   RuleQuestionsCubit? _questions;
 
   bool _isOnStandingQuestions = false;
+  final GlobalKey _problemKey = GlobalKey();
 
   List<CoreCohort> get _knownCohorts => [
     widget.cohort,
@@ -84,7 +85,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                     where: 'عند المخدوم ده',
                     week: loaded.draft,
                   ),
-                  onSave: () => unawaited(_cubit.saveRule()),
+                  onSave: () => unawaited(_save()),
                 ),
               _ => null,
             },
@@ -118,6 +119,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                       .enableSpiritualNotebookGroupRules,
                   locksVerses:
                       !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+                  problemKey: _problemKey,
                   onStandingQuestions: _questions == null
                       ? null
                       : () => unawaited(_openStandingQuestions(loaded)),
@@ -148,6 +150,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
         content: Text(message, key: ServantMemberRuleScreenKeys.outcome),
       ),
     );
+  }
+
+  Future<void> _save() async {
+    await _cubit.saveRule();
+    if (_cubit.state is ServantMemberRuleSaveBlocked) {
+      await _problemKey.bringIntoView();
+    }
   }
 
   Future<void> _openStandingQuestions(ServantMemberRuleLoaded loaded) async {
@@ -210,6 +219,9 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   ));
   static const Key readOnlyRule = ValueKey(
     (ServantMemberRuleScreenKeys, #readOnlyRule),
+  );
+  static const Key versesOutsideDates = ValueKey(
+    (ServantMemberRuleScreenKeys, #versesOutsideDates),
   );
   static const Key outcome = ValueKey((ServantMemberRuleScreenKeys, #outcome));
 }

@@ -3,13 +3,14 @@ import 'package:church_admin/church_admin.dart';
 extension VersesRefusalInWords on VersesRefusal {
   String inWords(RuleWeek week, {required String where}) {
     final name = week.itemWith(itemKey)?.whole.nameInRule ?? 'الآيات';
+    final today = CairoDay.today();
     final lead = switch (date) {
-      final date? => '$name، يوم ${date.dayNameAndMonth}',
+      final date? => '$name، يوم ${date.dayNameAndMonthFrom(today)}',
       null => name,
     };
     final number = verse?.inArabicDigits ?? '';
     final instead = verseInstead?.inArabicDigits ?? '';
-    final start = ruleStart?.dayAndMonth ?? '';
+    final start = ruleStart?.dayInWordsFrom(today) ?? '';
 
     return switch (reason) {
       .missingVerse =>

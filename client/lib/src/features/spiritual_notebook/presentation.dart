@@ -124,6 +124,7 @@ export 'presentation/widgets/question_text_field.dart';
 export 'presentation/widgets/reading_chapters_form.dart';
 export 'presentation/widgets/reading_item_form.dart';
 export 'presentation/widgets/remove_rule_item_button.dart';
+export 'presentation/widgets/retryable_error_text.dart';
 export 'presentation/widgets/rule_add_item_button.dart';
 export 'presentation/widgets/rule_day_strip.dart';
 export 'presentation/widgets/rule_entry_grid.dart';
