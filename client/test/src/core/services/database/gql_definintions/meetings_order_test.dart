@@ -362,4 +362,36 @@ void main() {
       );
     },
   );
+
+  test(
+    'the attendance of a person in a meeting that can no longer be read stays '
+    'listed, with no held days and after the readable ones',
+    () async {
+      final kg = createService('خدمة KG', studyYears: (-4, 0));
+      final unreadableMeeting = createServiceMeeting('أ مدارس أحد', kg);
+      final readableMeeting = createGroupMeeting(
+        'ب كورال',
+        createGroup('كورال'),
+      );
+
+      final analyses =
+          await createMeetingsDao(
+            meetings: [readableMeeting],
+            rosterRows: [
+              for (final meeting in [unreadableMeeting, readableMeeting])
+                (personId: personId, meeting: meeting, asServant: true),
+            ],
+          ).getPersonAttendanceAnalysis(
+            personId: personId,
+            range: range,
+            meetings: [unreadableMeeting, readableMeeting],
+          );
+
+      expect(
+        [for (final analysis in analyses) analysis.meeting.name],
+        [readableMeeting.name, unreadableMeeting.name],
+      );
+      expect(analyses.last.heldDays, isEmpty);
+    },
+  );
 }
