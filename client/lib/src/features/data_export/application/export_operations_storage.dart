@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:dio/dio.dart';
 import 'package:file/file.dart';
@@ -37,6 +39,7 @@ class ExportOperationsStorage {
   }) async {
     final downloadUri = Uri.parse(downloadUrl);
     final deletionsCountBefore = _deletionsCount;
+    final File savedFile;
 
     final exportsDir = await _maybeCreateExportsDirectory();
     final downloadDir = await exportsDir.createTemp('.unfinished');
@@ -52,16 +55,15 @@ class ExportOperationsStorage {
           onProgress(count / total);
         },
       );
-      if (_deletionsCount != deletionsCountBefore) {
-        throw const SavedExportsDeletedException();
-      }
+      _throwIfDeletedSince(deletionsCountBefore);
 
-      return DataExportFile.fromFile(
-        download.renameSync(_findUnusedPathIn(exportsDir, fileName)),
-      );
+      savedFile = download.renameSync(_findUnusedPathIn(exportsDir, fileName));
     } finally {
-      if (await downloadDir.exists()) await downloadDir.delete(recursive: true);
+      await _tryDeleteDownloadDirectory(downloadDir);
     }
+    _throwIfDeletedSince(deletionsCountBefore);
+
+    return DataExportFile.fromFile(savedFile);
   }
 
   Future<List<DataExportFile>> listSavedFiles() async {
@@ -82,6 +84,28 @@ class ExportOperationsStorage {
     final exportsDir = await getExportsDirectory();
 
     if (await exportsDir.exists()) await exportsDir.delete(recursive: true);
+  }
+
+  void _throwIfDeletedSince(int deletionsCountBefore) {
+    if (_deletionsCount != deletionsCountBefore) {
+      throw const SavedExportsDeletedException();
+    }
+  }
+
+  Future<void> _tryDeleteDownloadDirectory(Directory downloadDir) async {
+    try {
+      if (await downloadDir.exists()) await downloadDir.delete(recursive: true);
+    } on FileSystemException catch (error, stackTrace) {
+      unawaited(
+        LoggingService.I.exception(
+          LogRecord(
+            moduleName: '$ExportOperationsStorage',
+            error: error,
+            stackTrace: stackTrace,
+          ),
+        ),
+      );
+    }
   }
 
   String _findUnusedPathIn(Directory directory, String fileName) {
