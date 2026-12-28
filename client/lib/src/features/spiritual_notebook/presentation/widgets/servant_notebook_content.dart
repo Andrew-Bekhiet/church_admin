@@ -25,6 +25,9 @@ class ServantNotebookContent extends StatelessWidget {
   final ValueChanged<DayItem>? onOpenQuestion;
   final Set<String> waitingQuestions;
 
+  /// The sacrament being recorded, if one is.
+  final SacramentKind? recording;
+
   const ServantNotebookContent({
     required this.state,
     required this.tree,
@@ -35,6 +38,7 @@ class ServantNotebookContent extends StatelessWidget {
     this.waitingQuestions = const {},
     this.onOpenProgress,
     this.onOpenQuestion,
+    this.recording,
     super.key,
   });
 
@@ -77,6 +81,11 @@ class ServantNotebookContent extends StatelessWidget {
                     key: ServantNotebookContentKeys.weekStrip,
                     days: state.weekDays,
                     selectedDay: state.selectedDay,
+                    busyDay:
+                        state is ServantNotebookReloading &&
+                            !state.showsPickedDay
+                        ? state.selectedDay
+                        : null,
                     daySemanticHint: 'اضغط لاختيار اليوم',
                     onDaySelected: (day) => unawaited(onLoadDay(day)),
                   ),
@@ -104,6 +113,7 @@ class ServantNotebookContent extends StatelessWidget {
                     : null,
                 onOpenQuestion: onOpenQuestion,
                 waitingQuestions: waitingQuestions,
+                recording: recording,
               ),
             ),
           ),

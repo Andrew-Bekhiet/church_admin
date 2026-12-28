@@ -13,6 +13,11 @@ class ServantAccountContent extends StatelessWidget {
   final void Function(ItemReminder reminder, bool enabled)
   onSetItemReminderEnabled;
 
+  /// What is on its way for one inbox item or one setting.
+  final Set<String> readingInboxIds;
+  final Set<String> savingPrefKinds;
+  final Set<String> savingReminderKeys;
+
   const ServantAccountContent({
     required this.profile,
     required this.showsWhoReadsAnswers,
@@ -23,6 +28,9 @@ class ServantAccountContent extends StatelessWidget {
     required this.onLoadMoreInbox,
     required this.onSetPrefEnabled,
     required this.onSetItemReminderEnabled,
+    this.readingInboxIds = const {},
+    this.savingPrefKinds = const {},
+    this.savingReminderKeys = const {},
     super.key,
   });
 
@@ -67,16 +75,19 @@ class ServantAccountContent extends StatelessWidget {
               isLoadingMore: state.isLoadingMoreInbox,
               onItemTap: onInboxItemTap,
               onLoadMore: onLoadMoreInbox,
+              readingIds: readingInboxIds,
             ),
             if (state.prefs.isNotEmpty)
               ServantPrefsCard(
                 prefs: state.prefs,
                 onSetPrefEnabled: onSetPrefEnabled,
+                savingKinds: savingPrefKinds,
               ),
             if (state.itemReminders.isNotEmpty)
               ServantItemRemindersCard(
                 itemReminders: state.itemReminders,
                 onSetItemReminderEnabled: onSetItemReminderEnabled,
+                savingKeys: savingReminderKeys,
               ),
           ],
         ),

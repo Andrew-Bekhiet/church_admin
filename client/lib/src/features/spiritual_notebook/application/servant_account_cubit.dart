@@ -74,6 +74,8 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
           prefs: prefs,
           itemReminders: itemReminders,
           claimCode: _loaded?.claimCode,
+          isGeneratingClaimCode: _loaded?.isGeneratingClaimCode ?? false,
+          isLoadingMoreInbox: _loaded?.isLoadingMoreInbox ?? false,
         ),
       );
     } on CoreApiException catch (error) {

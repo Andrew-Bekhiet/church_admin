@@ -17,10 +17,14 @@ class CohortRulesView extends StatelessWidget {
 
   final ValueChanged<GroupRule>? onOpen;
 
+  /// The rules being ended, by id.
+  final Set<String> endingRuleIds;
+
   const CohortRulesView({
     required this.cohort,
     required this.state,
     required this.onEnd,
+    this.endingRuleIds = const {},
     this.onEdit,
     this.onOpen,
     super.key,
@@ -78,6 +82,7 @@ class CohortRulesView extends StatelessWidget {
                       ? () => onEnd(rule)
                       : null,
                   onOpen: _editOf(rule) == null ? _openOf(rule) : null,
+                  isEnding: endingRuleIds.contains(rule.id),
                 ),
             ],
           ExpansionTile(

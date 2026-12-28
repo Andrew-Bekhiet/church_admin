@@ -32,6 +32,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
         FeatureFlagsRepository.I.enableSpiritualNotebookSupervision &&
         SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
   );
+  final _openingDay = PendingActionsCubit();
   bool _isSheetOpen = false;
 
   @override
@@ -104,46 +105,53 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                 BlocConsumer<PersonAnswersCubit, PersonAnswersState>(
                   bloc: _answers,
                   listener: _sayAnswersNotReloaded,
-                  builder: (context, answers) => ServantMemberContent(
-                    key: ServantMemberScreenKeys.content,
-                    person: widget.person,
-                    summary: loaded.summary,
-                    treeStages: treeStages,
-                    lastSevenDays: loaded.lastSevenDays,
-                    medals: loaded.medals,
-                    isSendingEncouragement:
-                        loaded.writeOnItsWay ==
-                        ServantMemberWrite.encouragement,
-                    encouragementSent: loaded.encouragementSent,
-                    ruleSummary: loaded.rule?.summaryInWords(
-                      known: knownCohorts,
-                    ),
-                    answers: answers,
-                    onRetryAnswers: () => unawaited(_answers.load()),
-                    onOpenAnswers: () => unawaited(_openAnswers()),
-                    onRefresh: () => (
-                      _cubit.loadPerson(widget.person.personRef),
-                      _answers.reload(),
-                    ).wait,
-                    onSendEncouragement: widget.cohort.isServantsCohort
-                        ? null
-                        : () => unawaited(_sendEncouragement(context)),
-                    onOpenMedals: () => unawaited(_openMedals(loaded.medals)),
-                    onOpenRule: () => unawaited(_openRule()),
-                    levelName: bootstrap.program?.levels.nameForLevel(
-                      loaded.summary.levelAndPart.level,
-                    ),
-                    isSavingLevel:
-                        loaded.writeOnItsWay == ServantMemberWrite.level,
-                    onEditLevel: loaded.canSetLevel
-                        ? () =>
-                              unawaited(_editLevel(loaded.summary.levelAndPart))
-                        : null,
-                    onDaySelected: (day) =>
-                        unawaited(_openDayDetails(day, knownCohorts)),
-                    onCall: (phone) =>
-                        unawaited(LauncherService.I.launchCall(phone)),
-                  ),
+                  builder: (context, answers) =>
+                      BlocBuilder<PendingActionsCubit, Set<Object>>(
+                        bloc: _openingDay,
+                        builder: (context, opening) => ServantMemberContent(
+                          openingDay: opening.whereType<String>().firstOrNull,
+                          key: ServantMemberScreenKeys.content,
+                          person: widget.person,
+                          summary: loaded.summary,
+                          treeStages: treeStages,
+                          lastSevenDays: loaded.lastSevenDays,
+                          medals: loaded.medals,
+                          isSendingEncouragement:
+                              loaded.writeOnItsWay ==
+                              ServantMemberWrite.encouragement,
+                          encouragementSent: loaded.encouragementSent,
+                          ruleSummary: loaded.rule?.summaryInWords(
+                            known: knownCohorts,
+                          ),
+                          answers: answers,
+                          onRetryAnswers: () => unawaited(_answers.load()),
+                          onOpenAnswers: () => unawaited(_openAnswers()),
+                          onRefresh: () => (
+                            _cubit.loadPerson(widget.person.personRef),
+                            _answers.reload(),
+                          ).wait,
+                          onSendEncouragement: widget.cohort.isServantsCohort
+                              ? null
+                              : () => unawaited(_sendEncouragement(context)),
+                          onOpenMedals: () =>
+                              unawaited(_openMedals(loaded.medals)),
+                          onOpenRule: () => unawaited(_openRule()),
+                          levelName: bootstrap.program?.levels.nameForLevel(
+                            loaded.summary.levelAndPart.level,
+                          ),
+                          isSavingLevel:
+                              loaded.writeOnItsWay == ServantMemberWrite.level,
+                          onEditLevel: loaded.canSetLevel
+                              ? () => unawaited(
+                                  _editLevel(loaded.summary.levelAndPart),
+                                )
+                              : null,
+                          onDaySelected: (day) =>
+                              unawaited(_openDayDetails(day, knownCohorts)),
+                          onCall: (phone) =>
+                              unawaited(LauncherService.I.launchCall(phone)),
+                        ),
+                      ),
                 ),
             },
           ),
@@ -289,16 +297,17 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
-      final dayView = await _cubit.tryFetchPersonDay(
-        widget.person.personRef,
-        day,
-      );
+      DayView? dayView;
+      await _openingDay.run(day, () async {
+        dayView = await _cubit.tryFetchPersonDay(widget.person.personRef, day);
+      });
       if (!mounted ||
           !context.isCurrentRoute ||
           _cubit.state is! ServantMemberLoaded) {
         return;
       }
-      if (dayView == null) {
+      final read = dayView;
+      if (read == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تعذر تحميل علامات اليوم')),
         );
@@ -308,7 +317,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
 
       await MemberDayAnswersView.show(
         context,
-        day: dayView,
+        day: read,
         knownCohorts: knownCohorts,
         answers: _answers,
       );
@@ -321,6 +330,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
   void dispose() {
     unawaited(_cubit.close());
     unawaited(_answers.close());
+    unawaited(_openingDay.close());
 
     super.dispose();
   }

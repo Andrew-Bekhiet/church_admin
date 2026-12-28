@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 /// «المتابعة»: the members of the cohort and what needs the servant, or
 /// «قريبا» while follow-up is off.
 class ServantCohortContent extends StatelessWidget {
+  /// The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final CoreCohort cohort;
   final ServantCohortState state;
   final Future<void> Function() onRefresh;
@@ -99,7 +102,13 @@ class ServantCohortContent extends StatelessWidget {
                 onPressed: state is ServantCohortEncouraging
                     ? null
                     : encourageAll,
-                icon: const Icon(Symbols.favorite),
+                icon: state is ServantCohortEncouraging
+                    ? const ServantInlineProgress(
+                        progressKey:
+                            ServantCohortContentKeys.encourageAllProgress,
+                        dimension: _iconSize,
+                      )
+                    : const Icon(Symbols.favorite),
                 label: Text(
                   'شجّع المحتاجين '
                   '(${(summary?.needsEncouragementCount ?? 0).inArabicDigits})',
@@ -215,6 +224,9 @@ abstract final class ServantCohortContentKeys extends WidgetKeys {
   );
   static const Key encourageAllButton = ValueKey(
     (ServantCohortContentKeys, #encourageAllButton),
+  );
+  static const Key encourageAllProgress = ValueKey(
+    (ServantCohortContentKeys, #encourageAllProgress),
   );
   static const Key leaderboardCard = ValueKey(
     (ServantCohortContentKeys, #leaderboardCard),

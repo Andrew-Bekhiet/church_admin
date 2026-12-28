@@ -90,6 +90,9 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
                       : () => unawaited(
                           _cubit.createInvite(inviteClass),
                         ),
+                  isCreating:
+                      _runningActionOf(loaded) ==
+                      (ServantRequestsActionKind.createInvite, inviteClass.id),
                   onCopy: (link) => unawaited(_copyInvite(link)),
                   onShare: (link) => _shareInvite(inviteClass, link),
                 ),
@@ -105,6 +108,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
                   requests: loaded.linkRequests,
                   isSubmitting: loaded is ServantRequestsSubmitting,
                   busyJoined: _busyJoined,
+                  runningAction: _runningActionOf(loaded),
                   onApproveAll: () => unawaited(_cubit.approveAllLinks()),
                   onApprove: (request) => unawaited(_approveLink(request)),
                   onReject: (request) => unawaited(_confirmRejectLink(request)),
@@ -116,6 +120,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
                   requests: loaded.editRequests,
                   directory: loaded.directory,
                   isSubmitting: loaded is ServantRequestsSubmitting,
+                  runningAction: _runningActionOf(loaded),
                   onApprove: (request) =>
                       unawaited(_cubit.approveEdit(request)),
                   onReject: (request) => unawaited(_confirmRejectEdit(request)),
@@ -138,6 +143,12 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
       },
     );
   }
+
+  ServantRequestsAction? _runningActionOf(ServantRequestsLoaded loaded) =>
+      switch (loaded) {
+        ServantRequestsSubmitting(:final action) => action,
+        _ => null,
+      };
 
   Future<void> _approveLink(LinkRequest request) async {
     if (!request.needsCandidateSelection) {
