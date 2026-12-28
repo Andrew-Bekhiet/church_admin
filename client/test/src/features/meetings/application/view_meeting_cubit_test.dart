@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -78,28 +79,39 @@ void main() {
   );
 
   blocTest<ViewMeetingCubit, ViewMeetingState>(
-    'a lost connection keeps the meeting that is already shown',
+    'a lost connection keeps the meeting that is already shown, and its next '
+    'change still arrives',
     build: () => cubit(openedFrom: meeting),
-    act: (_) => serverControllers.single.addError(offline),
-    verify: (cubit) => expect(cubit.state, const ViewMeetingShown(meeting)),
+    act: (_) => serverControllers.single
+      ..addError(offline)
+      ..add(renamed),
+    expect: () => [ViewMeetingShown(renamed)],
   );
 
-  blocTest<ViewMeetingCubit, ViewMeetingState>(
-    'retrying a failed load shows the meeting once the server answers',
-    build: cubit,
-    act: (cubit) async {
+  test('retrying a failed load shows the meeting once the server answers', () {
+    fakeAsync((async) {
+      final retried = cubit();
+      final states = <ViewMeetingState>[];
+      final subscription = retried.stream.listen(states.add);
+
       serverControllers.single.addError(offline);
-      await pumpEventQueue();
-      cubit.retryFailedLoad();
+      async.flushMicrotasks();
+      retried.retryFailedLoad();
       final [_, afterRetry] = serverControllers;
       afterRetry.add(meeting);
-    },
-    expect: () => [
-      const ViewMeetingLoadFailed(),
-      const ViewMeetingLoading(),
-      const ViewMeetingShown(meeting),
-    ],
-  );
+      async.flushMicrotasks();
+
+      expect(states, const [
+        ViewMeetingLoadFailed(),
+        ViewMeetingLoading(),
+        ViewMeetingShown(meeting),
+      ]);
+
+      unawaited(subscription.cancel());
+      unawaited(retried.close());
+      async.flushMicrotasks();
+    });
+  });
 
   blocTest<ViewMeetingCubit, ViewMeetingState>(
     'stops listening to the server when closed',

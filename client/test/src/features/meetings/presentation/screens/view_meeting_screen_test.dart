@@ -52,18 +52,24 @@ void main() {
     }),
   );
 
-  late StreamController<Meeting?> server;
+  late List<StreamController<Meeting?>> servers;
   late User currentUser;
 
   setUp(() {
-    server = StreamController.broadcast();
+    servers = [];
     currentUser = const User(uid: 'user-1', name: 'خادم');
     final authBloc = MockAuthBloc();
     when(() => authBloc.currentUserData).thenAnswer((_) => currentUser);
     final meetings = MockMeetingsDAO();
     when(
       () => meetings.streamSingleById(id: sundaySchool.id),
-    ).thenAnswer((_) => server.stream);
+    ).thenAnswer((_) {
+      final server = StreamController<Meeting?>();
+      servers.add(server);
+      addTearDown(server.close);
+
+      return server.stream;
+    });
     final database = MockDatabaseService();
     when(() => database.meetings).thenReturn(meetings);
     when(() => database.services).thenReturn(FakeServicesDAO());
@@ -77,12 +83,12 @@ void main() {
       ),
     ]);
   });
-  tearDown(() async {
-    await server.close();
-    defaultTearDown();
-  });
+  tearDown(defaultTearDown);
 
-  Future<void> pump(WidgetTester tester, {Meeting? openedFrom}) async {
+  Future<void> pumpViewMeetingScreenAtTestSize(
+    WidgetTester tester, {
+    Meeting? openedFrom,
+  }) async {
     tester.view
       ..physicalSize = const Size(1080, 4000)
       ..devicePixelRatio = 2;
@@ -120,9 +126,9 @@ void main() {
     tester,
   ) async {
     final renamed = sundaySchool.copyWith(name: 'اجتماع الجمعة');
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
 
-    server.add(renamed);
+    servers.single.add(renamed);
     await tester.pumpAndSettle();
 
     expect(textOf(tester, ViewMeetingDetailsKeys.name), renamed.name);
@@ -131,21 +137,22 @@ void main() {
   testWidgets('a meeting the server does not return is reported missing', (
     tester,
   ) async {
-    await pump(tester);
+    await pumpViewMeetingScreenAtTestSize(tester);
 
-    server.add(null);
+    servers.single.add(null);
     await tester.pumpAndSettle();
 
     expect(find.byKey(ViewMeetingScreenKeys.notFound), findsOneWidget);
   });
 
   testWidgets('retrying after a failed load shows the meeting', (tester) async {
-    await pump(tester);
-    server.addError(StateError('offline'));
+    await pumpViewMeetingScreenAtTestSize(tester);
+    servers.single.addError(StateError('offline'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.byKey(LoadFailedViewKeys.retryButton));
-    server.add(sundaySchool);
+    final [_, afterRetry] = servers;
+    afterRetry.add(sundaySchool);
     await tester.pumpAndSettle();
 
     expect(textOf(tester, ViewMeetingDetailsKeys.name), sundaySchool.name);
@@ -154,7 +161,7 @@ void main() {
   testWidgets('someone who may not edit the meeting is not offered to', (
     tester,
   ) async {
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
 
     expect(find.byKey(ViewMeetingDetailsKeys.name), findsOneWidget);
     expect(find.byKey(ViewMeetingScreenKeys.editButton), findsNothing);
@@ -165,10 +172,10 @@ void main() {
   ) async {
     final editButton = find.byKey(ViewMeetingScreenKeys.editButton);
     currentUser = editor;
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
     expect(editButton, findsOneWidget);
 
-    server.add(sundaySchool.copyWith(isArchived: true));
+    servers.single.add(sundaySchool.copyWith(isArchived: true));
     await tester.pumpAndSettle();
     expect(editButton, findsNothing);
   });
@@ -195,10 +202,10 @@ void main() {
 
   testWidgets('a page says the meeting is archived once it is', (tester) async {
     final archivedNotice = find.byKey(ViewMeetingDetailsKeys.archivedNotice);
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
     expect(archivedNotice, findsNothing);
 
-    server.add(sundaySchool.copyWith(isArchived: true));
+    servers.single.add(sundaySchool.copyWith(isArchived: true));
     await tester.pumpAndSettle();
 
     expect(archivedNotice, findsOneWidget);
@@ -208,10 +215,10 @@ void main() {
     tester,
   ) async {
     final badge = find.byKey(ViewMeetingDetailsKeys.defaultBadge);
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
     expect(badge, findsOneWidget);
 
-    server.add(
+    servers.single.add(
       sundaySchool.copyWith(
         service: primary.copyWith(defaultMeetingId: 'meeting-2'),
       ),
@@ -224,7 +231,7 @@ void main() {
   testWidgets("a service's meeting shows its service and who attends it", (
     tester,
   ) async {
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
 
     expect(
       (
@@ -242,7 +249,7 @@ void main() {
       studyYear: StudyYear(order: 4, name: 'رابعة ابتدائي'),
       serviceGender: Gender.female,
     );
-    await pump(tester, openedFrom: fourthGradeGirls);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: fourthGradeGirls);
 
     expect(
       (
@@ -255,7 +262,7 @@ void main() {
 
   testWidgets("a group's meeting shows its group and who attends it, and has "
       'no year or gender to show', (tester) async {
-    await pump(tester, openedFrom: rehearsal);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: rehearsal);
 
     expect(
       (
@@ -271,9 +278,9 @@ void main() {
   testWidgets("a meeting whose group was deleted is still a group's meeting", (
     tester,
   ) async {
-    await pump(tester, openedFrom: rehearsal);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: rehearsal);
 
-    server.add(
+    servers.single.add(
       Meeting(
         id: rehearsal.id,
         name: rehearsal.name,
@@ -296,7 +303,7 @@ void main() {
       rowOf(tester, MeetingRecordingCardKeys.showsCommunionCheckbox),
       rowOf(tester, MeetingRecordingCardKeys.recordsServants),
     );
-    await pump(
+    await pumpViewMeetingScreenAtTestSize(
       tester,
       openedFrom: onFridayMorning.copyWith(
         showKodasCheckbox: true,
@@ -305,7 +312,7 @@ void main() {
     );
     expect(communionAndServants(), ('نعم', 'لا'));
 
-    server.add(
+    servers.single.add(
       onFridayMorning.copyWith(
         showKodasCheckbox: false,
         autoAttendanceRecordsServants: true,
@@ -319,13 +326,14 @@ void main() {
   testWidgets('a meeting without a schedule shows no punch windows', (
     tester,
   ) async {
-    await pump(tester, openedFrom: sundaySchool);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
 
     expect(
-      find.byKey(MeetingRecordingCardKeys.autoAttendance),
-      findsOneWidget,
+      rowOf(tester, MeetingRecordingCardKeys.autoAttendance),
+      'غير مفعّل',
     );
     expect(find.byKey(MeetingRecordingCardKeys.attendanceWindow), findsNothing);
+    expect(find.byKey(MeetingRecordingCardKeys.communionWindow), findsNothing);
   });
 
   testWidgets('a scheduled meeting shows its weekday and punch windows', (
@@ -335,7 +343,7 @@ void main() {
       autoCommunionStartTime: const TimeOfDay(hour: 7, minute: 0),
       autoCommunionEndTime: const TimeOfDay(hour: 8, minute: 45),
     );
-    await pump(tester, openedFrom: scheduled);
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: scheduled);
 
     expect(
       rowOf(tester, MeetingRecordingCardKeys.autoAttendance),
@@ -356,10 +364,13 @@ void main() {
       final recordsServants = find.byKey(
         MeetingRecordingCardKeys.recordsServants,
       );
-      await pump(tester, openedFrom: onFridayMorning);
+      await pumpViewMeetingScreenAtTestSize(
+        tester,
+        openedFrom: onFridayMorning,
+      );
       expect(recordsServants, findsOneWidget);
 
-      server.add(
+      servers.single.add(
         onFridayMorning.copyWith(audience: MeetingAudience.onlyPersons),
       );
       await tester.pumpAndSettle();
@@ -373,7 +384,7 @@ void main() {
   ) async {
     const longName =
         'الشهيد العظيم مار جرجس لإعداد شمامسة المرحلة الابتدائية والكورال';
-    await pump(
+    await pumpViewMeetingScreenAtTestSize(
       tester,
       openedFrom: onFridayMorning.copyWith(
         name: 'اجتماع $longName',
