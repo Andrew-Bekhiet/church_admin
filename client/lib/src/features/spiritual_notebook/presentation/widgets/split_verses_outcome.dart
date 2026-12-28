@@ -1,0 +1,52 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:material_ui/material_ui.dart';
+
+class SplitVersesOutcome extends StatelessWidget {
+  final VerseSplitState state;
+  final VoidCallback onRetry;
+
+  final CairoDay? recountedFrom;
+  final String? bookName;
+  final String? message;
+  final bool isOwn;
+
+  const SplitVersesOutcome({
+    required this.state,
+    required this.onRetry,
+    this.isOwn = false,
+    this.recountedFrom,
+    this.bookName,
+    this.message,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    mainAxisSize: MainAxisSize.min,
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 14,
+    children: [
+      if (recountedFrom case final from?)
+        Text(
+          'الآيات هتتعد من تاني من يوم ${from.dayAndMonth} '
+          'بالعدد والأيام دول.',
+          key: RuleVersesSheetKeys.recounted,
+        ),
+      VerseSplitPreview(state: state, onRetry: onRetry),
+      if (state case VerseSplitCounted(:final choice, :final split))
+        if (split.days.firstOrNull case final day?)
+          VersesDayPreview(
+            words: DayVerses(
+              book: choice.book,
+              bookName: bookName,
+              chapter: choice.chapter,
+              fromVerse: day.fromVerse,
+              toVerse: day.toVerse,
+            ).inWords,
+            message: message,
+            isOwn: isOwn,
+          ),
+    ],
+  );
+}

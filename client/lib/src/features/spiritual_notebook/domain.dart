@@ -153,6 +153,7 @@ export 'domain/models/tree_thirst.dart';
 export 'domain/models/tree_thirst_state.dart';
 export 'domain/models/verse_number_error.dart';
 export 'domain/models/verse_split.dart';
+export 'domain/models/verses_refusal.dart';
 export 'domain/models/verses_way.dart';
 export 'domain/models/waiting_requests.dart';
 export 'domain/models/weekday_set.dart';

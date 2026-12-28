@@ -1,14 +1,16 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 
 typedef HeldSplit = ({
   SplitVerses split,
-  BibleBook book,
+  BibleBook? book,
   Set<CoreWeekday> days,
 });
 
 class SplitVersesFormController extends AdvancedFormController {
   final HeldSplit? _held;
+  final RuleItemByDay? _saved;
 
   final bool isOwn;
 
@@ -45,12 +47,32 @@ class SplitVersesFormController extends AdvancedFormController {
   late final AdvancedFieldController<String?, SplitVersesError> remindAt =
       AdvancedFieldController(initialValue: _held?.split.remindAt);
 
-  String? get _writtenMessage => switch (message.fieldValue.asCoreKeeps) {
+  CairoDay? get recountedFrom {
+    final saved = _saved;
+    final split = saved?.whole.verses;
+    if (saved == null || split is! SplitVerses) return null;
+    final isSameChapter =
+        split.book == book.fieldValue?.code &&
+        split.chapter == _chapterIn(chapter.fieldValue);
+    final isOtherPace = switch (_perDayIn(perDay.fieldValue)) {
+      final pace? => pace != split.perDay,
+      null => false,
+    };
+    final isOtherDays =
+        days.fieldValue.isNotEmpty &&
+        !const SetEquality<CoreWeekday>().equals(saved.days, days.fieldValue);
+
+    return isSameChapter && (isOtherPace || isOtherDays)
+        ? CairoDay.tryParseWire(split.startDate)
+        : null;
+  }
+
+  String? get writtenMessage => switch (message.fieldValue.asCoreKeeps) {
     final written when written.isNotEmpty && !isOwn => written,
     _ => null,
   };
 
-  SplitVersesFormController({this.isOwn = false, this._held})
+  SplitVersesFormController({this.isOwn = false, this._held, this._saved})
     : super(
         debugName: 'split verses',
         validationMode: ValidationMode.onUserInteraction,
@@ -91,7 +113,7 @@ class SplitVersesFormController extends AdvancedFormController {
           chapter: chapterNumber,
           perDay: pace,
           startDate: _keptStart(picked, chapterNumber),
-          message: _writtenMessage,
+          message: writtenMessage,
           remindAt: remindAt.fieldValue,
         ),
         chosenDays: {...days.fieldValue},
@@ -100,12 +122,16 @@ class SplitVersesFormController extends AdvancedFormController {
     };
   }
 
-  String? _keptStart(BibleBook picked, int chapterNumber) => switch (_held) {
-    (:final split, book: _, days: _)
-        when split.book == picked.code && split.chapter == chapterNumber =>
-      split.startDate,
-    _ => null,
-  };
+  String? _keptStart(BibleBook picked, int chapterNumber) =>
+      [_held?.split, _saved?.whole.verses]
+          .whereType<SplitVerses>()
+          .where(
+            (split) =>
+                split.book == picked.code && split.chapter == chapterNumber,
+          )
+          .map((split) => split.startDate)
+          .nonNulls
+          .firstOrNull;
 
   int? _chapterIn(String typed) =>
       _wholeWithin(typed, book.fieldValue?.chapters ?? 0);

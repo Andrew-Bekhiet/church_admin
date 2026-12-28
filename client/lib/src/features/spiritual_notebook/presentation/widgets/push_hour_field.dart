@@ -6,7 +6,18 @@ import 'package:material_ui/material_ui.dart';
 class PushHourField<E extends Object> extends StatelessWidget {
   final AdvancedFieldController<String?, E> field;
 
+  List<String> get _hours => [
+    for (int hour = 0; hour < TimeOfDay.hoursPerDay; hour++)
+      '${hour.toString().padLeft(2, '0')}:00',
+  ];
+
   const PushHourField(this.field, {super.key});
+
+  String _inWords(String wire) =>
+      switch (DateTime.tryParse('2000-01-01T${wire}Z')) {
+        final time? => DateFormat.jm('ar_EG').format(time),
+        null => wire,
+      };
 
   @override
   Widget build(
@@ -23,19 +34,22 @@ class PushHourField<E extends Object> extends StatelessWidget {
           itemHeight: null,
           value: state.value,
           items: [
+            // An hour not offered here still shows as held.
+            if (state.value case final held? when !_hours.contains(held))
+              DropdownMenuItem(
+                key: PushHourFieldKeys.hourFor(held),
+                value: held,
+                child: Text(_inWords(held)),
+              ),
             DropdownMenuItem(
               key: PushHourFieldKeys.hourFor(null),
               child: const Text('من غير إشعار'),
             ),
-            for (int hour = 0; hour < TimeOfDay.hoursPerDay; hour++)
+            for (final wire in _hours)
               DropdownMenuItem(
-                key: PushHourFieldKeys.hourFor(_wireOf(hour)),
-                value: _wireOf(hour),
-                child: Text(
-                  DateFormat.jm(
-                    'ar_EG',
-                  ).format(DateTime.utc(2000, 1, 1, hour)),
-                ),
+                key: PushHourFieldKeys.hourFor(wire),
+                value: wire,
+                child: Text(_inWords(wire)),
               ),
           ],
           onChanged: field.setValue,
@@ -43,8 +57,6 @@ class PushHourField<E extends Object> extends StatelessWidget {
       ),
     ),
   );
-
-  String _wireOf(int hour) => '${hour.toString().padLeft(2, '0')}:00';
 }
 
 abstract final class PushHourFieldKeys extends WidgetKeys {

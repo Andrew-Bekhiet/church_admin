@@ -107,6 +107,8 @@ class DatedPassageFormController extends AdvancedFormController {
 
   DatedVersesError? _validateDate(CairoDay? day) => switch (day) {
     null => DatedVersesError.noDate,
+    // A date already held may be past, as the Core takes it.
+    _ when day.wire == editing?.date => null,
     _ when day.daysSince(window.first) < 0 => DatedVersesError.beforeFirstDay,
     _ when day.daysSince(window.last) > 0 => DatedVersesError.afterLastDay,
     _ when takenDates.contains(day.wire) => DatedVersesError.dateTaken,

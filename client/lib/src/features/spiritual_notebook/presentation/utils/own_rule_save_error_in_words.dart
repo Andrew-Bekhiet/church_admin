@@ -14,7 +14,8 @@ extension OwnRuleSaveErrorInWords on OwnRuleNotSaved {
     OwnRuleSaveFailed(
       error: final CoreValidationException error,
     ) =>
-      '${error.userMessage}\n${error.message}',
+      VersesRefusal.firstIn(error.fields)?.inWords(draft, where: 'عندك') ??
+          '${error.userMessage}\n${error.message}',
     OwnRuleSaveFailed(:final error) => error.userMessage,
   };
 }

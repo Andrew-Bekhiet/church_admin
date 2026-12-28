@@ -82,6 +82,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                       loaded.savedWeek,
                     ),
                     where: 'عند المخدوم ده',
+                    week: loaded.draft,
                   ),
                   onSave: () => unawaited(_cubit.saveRule()),
                 ),
@@ -115,6 +116,8 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                   canAddItems: FeatureFlagsRepository
                       .I
                       .enableSpiritualNotebookGroupRules,
+                  locksVerses:
+                      !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
                   onStandingQuestions: _questions == null
                       ? null
                       : () => unawaited(_openStandingQuestions(loaded)),

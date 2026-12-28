@@ -186,8 +186,8 @@ class _DatedPassageSheetState extends State<DatedPassageSheet> {
   );
 
   Future<void> _pickDate() async {
-    if (!context.isCurrentRoute) return;
     final window = widget.window;
+    if (!context.isCurrentRoute || window.isEmpty) return;
     final day = await CairoDayPicker.show(
       context,
       first: window.first,

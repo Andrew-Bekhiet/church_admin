@@ -13,12 +13,15 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   final VoidCallback? onStandingQuestions;
 
+  final bool locksVerses;
+
   bool get asksQuestions => onStandingQuestions != null;
 
   const ServantMemberRuleEditor({
     required this.state,
     required this.knownCohorts,
     required this.canAddItems,
+    this.locksVerses = false,
     this.onStandingQuestions,
     super.key,
   });
@@ -64,6 +67,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
           today: state.today,
           knownCohorts: knownCohorts,
           locksQuestions: !asksQuestions,
+          locksVerses: locksVerses,
           onStandingQuestions: onStandingQuestions,
           onTap: isSaving
               ? null
@@ -92,18 +96,25 @@ class ServantMemberRuleEditor extends StatelessWidget {
   Future<void> _editItem(BuildContext context, RuleEntry entry) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final edit = entry.item.question == null
-        ? await RuleItemSheet.show(context, entry: entry)
-        : await QuestionSheet.show(
-            context,
-            entry: entry,
-            oldAnswers: OldAnswersNotes(
-              weekBeforeChange: state.weekBeforeChange,
-              from: state.firstDay,
-              today: state.today,
-            ).of(entry.item.key),
-            suggestions: _suggestions(context),
-          );
+    final edit = await switch (entry.item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        oldAnswers: OldAnswersNotes(
+          weekBeforeChange: state.weekBeforeChange,
+          from: state.firstDay,
+          today: state.today,
+        ).of(entry.item.key),
+        suggestions: _suggestions(context),
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: state.savedWeek.itemWith(entry.item.key),
+        startsOn: state.firstDay,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
     if (edit != null) cubit.editItem(edit);
   }
 

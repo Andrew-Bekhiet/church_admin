@@ -13,6 +13,8 @@ class GroupRuleEditorView extends StatelessWidget {
 
   final VoidCallback? onStandingQuestions;
 
+  final bool locksVerses;
+
   bool get asksQuestions => onStandingQuestions != null;
 
   const GroupRuleEditorView({
@@ -21,6 +23,7 @@ class GroupRuleEditorView extends StatelessWidget {
     required this.onEditItem,
     required this.onOpenSettings,
     required this.onAddItem,
+    this.locksVerses = false,
     this.onStandingQuestions,
     this.problemKey,
     super.key,
@@ -70,6 +73,7 @@ class GroupRuleEditorView extends StatelessWidget {
             today: state.draft.today,
             onTap: isSaving ? null : onEditItem,
             locksQuestions: !asksQuestions,
+            locksVerses: locksVerses,
             onStandingQuestions: onStandingQuestions,
           ),
           RuleAddItemButton(
