@@ -34,7 +34,7 @@ async function saveScopesAsTheAppDoes(servant: string, { removed = [], added }: 
   return errors?.map(({ message }) => message).join() ?? null;
 }
 
-async function studyYearsServedBy(servant: string) {
+async function loadServantScopeStudyYears(servant: string) {
   const scopes = await rowsWhere("auth.users_admin_on", `uid = '${servant}'`);
 
   return scopes.map((scope) => scope.service_study_year).sort();
@@ -52,7 +52,7 @@ describe("a servant's scopes in one service", () => {
     });
 
     assert.match(error ?? "", /users_admin_on_whole_service_excludes_its_study_years/);
-    assert.deepEqual(await studyYearsServedBy(servant), [null]);
+    assert.deepEqual(await loadServantScopeStudyYears(servant), [null]);
   });
 
   it("can go from the whole service to two of its study years in one save, and back", async () => {
@@ -69,7 +69,7 @@ describe("a servant's scopes in one service", () => {
       }),
       null,
     );
-    assert.deepEqual(await studyYearsServedBy(servant), [5, 6]);
+    assert.deepEqual(await loadServantScopeStudyYears(servant), [5, 6]);
 
     const studyYearScopes = await rowsWhere("auth.users_admin_on", `uid = '${servant}'`);
     assert.equal(
@@ -79,7 +79,7 @@ describe("a servant's scopes in one service", () => {
       }),
       null,
     );
-    assert.deepEqual(await studyYearsServedBy(servant), [null]);
+    assert.deepEqual(await loadServantScopeStudyYears(servant), [null]);
   });
 
   it("can hold a whole service next to a study year of another one", async () => {
