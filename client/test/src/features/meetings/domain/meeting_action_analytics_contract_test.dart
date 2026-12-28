@@ -43,4 +43,16 @@ void main() {
       'service_id': 'service-1',
     });
   });
+
+  test('an undo that failed is reported as a failed undo', () {
+    final event = MeetingActionAttempt(
+      meeting,
+      action: MeetingAction.archive,
+      isUndo: true,
+      isSuccess: false,
+    );
+
+    expect(event.properties, containsPair('is_undo', true));
+    expect(event.properties, containsPair('is_success', false));
+  });
 }

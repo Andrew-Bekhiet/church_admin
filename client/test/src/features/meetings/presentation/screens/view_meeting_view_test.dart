@@ -194,16 +194,18 @@ void main() {
     });
   }
 
-  testWidgets('the message offering an undo leaves on its own', (tester) async {
+  testWidgets('an undo is offered for ten seconds', (tester) async {
     await pumpMeetingViewWithPermissions(
       tester,
       fridayMeeting,
       permissions: recorder,
     );
     await archiveAndConfirm(tester);
+
+    await tester.pump(const Duration(seconds: 9));
     expect(undoButton, findsOneWidget);
 
-    await tester.pump(const Duration(minutes: 1));
+    await tester.pump(const Duration(seconds: 2));
     await tester.pumpAndSettle();
 
     expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
@@ -262,6 +264,23 @@ void main() {
     expect(services.defaultMeetingIdByServiceId, {
       primary.id: sundaySchool.id,
     });
+  });
+
+  testWidgets('an undo that restores the meeting but not its default says it '
+      'failed', (tester) async {
+    await pumpMeetingViewWithPermissions(
+      tester,
+      sundaySchool,
+      permissions: recorderAndServiceEditor,
+    );
+    await archiveAndConfirm(tester);
+    services.defaultMeetingError = Exception('no connection');
+
+    await tester.tap(undoButton);
+    await tester.pumpAndSettle();
+
+    expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
+    expect(find.byKey(ViewMeetingViewKeys.undoFailedMessage), findsOneWidget);
   });
 
   testWidgets('archiving the default meeting cannot be undone by someone who '

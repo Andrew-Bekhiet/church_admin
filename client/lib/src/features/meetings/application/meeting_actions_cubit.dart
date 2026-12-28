@@ -21,7 +21,7 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
        super(null);
 
   Future<bool> tryArchive(Meeting meeting, {bool isUndo = false}) =>
-      _tryRunAndTrack(
+      _tryRunAndTrackUnlessBusy(
         MeetingAction.archive,
         meeting,
         () => _changeArchived(meeting, isArchived: true),
@@ -32,12 +32,12 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
     Meeting archived, {
     bool asDefault = false,
     bool isUndo = false,
-  }) => _tryRunAndTrack(MeetingAction.restore, archived, () async {
+  }) => _tryRunAndTrackUnlessBusy(MeetingAction.restore, archived, () async {
     await _changeArchived(archived, isArchived: false);
     if (asDefault) await _makeDefaultOfOwner(archived, archived.id);
   }, isUndo: isUndo);
 
-  Future<bool> trySetDefault(Meeting meeting) => _tryRunAndTrack(
+  Future<bool> trySetDefault(Meeting meeting) => _tryRunAndTrackUnlessBusy(
     MeetingAction.setDefault,
     meeting,
     () => _makeDefaultOfOwner(meeting, meeting.id),
@@ -45,14 +45,14 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
   );
 
   Future<bool> tryReturnDefaultTo(String previousDefaultId, Meeting meeting) =>
-      _tryRunAndTrack(
+      _tryRunAndTrackUnlessBusy(
         MeetingAction.returnDefault,
         meeting,
         () => _makeDefaultOfOwner(meeting, previousDefaultId),
         isUndo: true,
       );
 
-  Future<bool> _tryRunAndTrack(
+  Future<bool> _tryRunAndTrackUnlessBusy(
     MeetingAction action,
     Meeting meeting,
     Future<void> Function() change, {
