@@ -2,8 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The marks of one day: its water, the counted items as rings, the other
-/// items as buttons, then communion and, on today, confession. A free item
+/// The marks of one day: its water, the counted items as rings, its
+/// questions, the other items as buttons, then communion and, on today,
+/// confession. A free item
 /// shows its title, a reading the day's chapters, and an item a rule from
 /// above put in the day who put it there.
 class ServantNotebookDaySection extends StatelessWidget {
@@ -19,12 +20,16 @@ class ServantNotebookDaySection extends StatelessWidget {
   /// Records confession; without it «الاعتراف» is not offered.
   final VoidCallback? onRecordConfession;
 
+  /// Without it no question shows.
+  final ValueChanged<DayItem>? onOpenQuestion;
+
   const ServantNotebookDaySection({
     required this.dayView,
     required this.dayName,
     required this.onMarkItem,
     required this.onRecordCommunion,
     this.onRecordConfession,
+    this.onOpenQuestion,
     super.key,
   });
 
@@ -33,6 +38,7 @@ class ServantNotebookDaySection extends StatelessWidget {
     final water = dayView.waterItems;
     final counters = dayView.counterItems;
     final checks = dayView.checkItems;
+    final questions = dayView.questionItems;
     final editable = dayView.editable;
     final doneChecks = {
       for (final item in checks)
@@ -83,6 +89,12 @@ class ServantNotebookDaySection extends StatelessWidget {
                 ),
               if (row.length < _countersPerRow) const Spacer(),
             ],
+          ),
+        if (onOpenQuestion case final open? when questions.isNotEmpty)
+          ServantDayQuestions(
+            questions: questions,
+            dayName: dayName,
+            onOpen: editable ? open : null,
           ),
         if (checks.isNotEmpty)
           ServantPrayerButtons(
