@@ -193,19 +193,21 @@ void main() {
         }),
       )
       ..install();
-    final save = harness.meetingsDAO.saveGate = Completer();
+    final save = Completer<void>();
+    harness.meetingsDAO.saveGate = save;
     await harness.open(tester, editScheduleOfEveryone);
     final recordsServants = find.byKey(
       AutoAttendanceScheduleFieldsKeys.recordsServants,
     );
     await harness.scrollTo(tester, recordsServants);
-    bool canBeSwitched() =>
-        tester.widget<SwitchListTile>(recordsServants).onChanged != null;
-    expect(canBeSwitched(), isTrue);
+    expect(
+      tester.widget<SwitchListTile>(recordsServants).onChanged,
+      isNotNull,
+    );
 
     await harness.tapSave(tester);
     await tester.pump();
-    expect(canBeSwitched(), isFalse);
+    expect(tester.widget<SwitchListTile>(recordsServants).onChanged, isNull);
 
     save.complete();
     await tester.pumpAndSettle();
