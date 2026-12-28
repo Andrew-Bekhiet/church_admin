@@ -88,6 +88,7 @@ export 'domain/models/queued_mark.dart';
 export 'domain/models/reaching_group_rule.dart';
 export 'domain/models/reading_spec.dart';
 export 'domain/models/resolved_person_info.dart';
+export 'domain/models/rule_entry.dart';
 export 'domain/models/rule_item.dart';
 export 'domain/models/rule_item_edit.dart';
 export 'domain/models/rule_item_section.dart';

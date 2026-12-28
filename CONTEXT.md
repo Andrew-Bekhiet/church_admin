@@ -173,3 +173,14 @@ _Avoid_: class (for a cohort that is not a class)
 **Cohort member**:
 A person in a cohort: a مخدوم in a class, service or group, or a servant in the servants of a service.
 _Avoid_: child, follower
+
+**Rule item**:
+One thing a spiritual rule asks for, such as a prayer or a number of chapters, as one weekday has it: with that day's target, source and raise.
+_Avoid_: task, habit
+
+**Grouped item**:
+A rule item over the whole week: the weekdays that have it, each with the item as it is on that day.
+
+**Rule entry**:
+One place on a rule's screen: a **held** entry is an item the rule has, an **offered** one an item it does not have and may take.
+_Avoid_: enabled, disabled item

@@ -1,0 +1,78 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:equatable/equatable.dart';
+
+/// One place on a rule's screen.
+sealed class RuleEntry extends Equatable {
+  RuleItem get item;
+
+  String get tileName;
+
+  RuleItemSection get section => item.section;
+
+  const RuleEntry();
+}
+
+/// An item the rule has.
+final class HeldRuleEntry extends RuleEntry {
+  /// Of the whole week, or of the one day picked.
+  final GroupedRuleItem held;
+
+  /// None once a day is picked: every entry is of that day.
+  final String? daysInWords;
+
+  @override
+  RuleItem get item => held.first;
+
+  /// None for an item that is only done or not done.
+  String? get numberInWords => item.isCheck ? null : held.targetInWords;
+
+  /// Under a number, what the number counts.
+  @override
+  String get tileName =>
+      (item.isCheck ? null : held.unitInWords) ?? item.tileName;
+
+  @override
+  List<Object?> get props => [held, daysInWords];
+
+  HeldRuleEntry(this.held) : daysInWords = held.daysInWords;
+
+  HeldRuleEntry.onDay(int day, RuleItem item)
+    : held = GroupedRuleItem({day: item}),
+      daysInWords = null;
+
+  String? sourceInWords({Iterable<CoreCohort> known = const []}) =>
+      item.source?.tagInWords(known: known);
+
+  /// Each raise once, with its days when others have none or another one.
+  List<String> raisesInWords({Iterable<CoreCohort> known = const []}) => [
+    for (final raised in held.splitBy(
+      (item) => switch (item.raisedBy) {
+        final rule? => (rule, item.target),
+        null => null,
+      },
+    ))
+      if (raised.first.raisedInWords(known: known) case final words?)
+        switch (_daysOf(raised)) {
+          final days? => '$words: $days',
+          null => words,
+        },
+  ];
+
+  /// None when [part] is on all its days.
+  String? _daysOf(GroupedRuleItem part) =>
+      part.days.length == held.days.length ? null : part.daysInWords;
+}
+
+/// An item the rule does not have and may take.
+final class OfferedRuleEntry extends RuleEntry {
+  @override
+  final RuleItem item;
+
+  @override
+  String get tileName => item.tileName;
+
+  @override
+  List<Object?> get props => [item];
+
+  const OfferedRuleEntry(this.item);
+}
