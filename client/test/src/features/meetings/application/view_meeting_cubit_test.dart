@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
-import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -88,30 +87,26 @@ void main() {
     expect: () => [ViewMeetingShown(renamed)],
   );
 
-  test('retrying a failed load shows the meeting once the server answers', () {
-    fakeAsync((async) {
-      final retried = cubit();
-      final states = <ViewMeetingState>[];
-      final subscription = retried.stream.listen(states.add);
-
+  blocTest<ViewMeetingCubit, ViewMeetingState>(
+    'retrying a failed load shows the meeting once the server answers',
+    build: cubit,
+    act: (cubit) async {
+      final loadFailed = cubit.stream.firstWhere(
+        (state) => state is ViewMeetingLoadFailed,
+      );
       serverControllers.single.addError(offline);
-      async.flushMicrotasks();
-      retried.retryFailedLoad();
+      await loadFailed;
+
+      cubit.retryFailedLoad();
       final [_, afterRetry] = serverControllers;
       afterRetry.add(meeting);
-      async.flushMicrotasks();
-
-      expect(states, const [
-        ViewMeetingLoadFailed(),
-        ViewMeetingLoading(),
-        ViewMeetingShown(meeting),
-      ]);
-
-      unawaited(subscription.cancel());
-      unawaited(retried.close());
-      async.flushMicrotasks();
-    });
-  });
+    },
+    expect: () => const [
+      ViewMeetingLoadFailed(),
+      ViewMeetingLoading(),
+      ViewMeetingShown(meeting),
+    ],
+  );
 
   blocTest<ViewMeetingCubit, ViewMeetingState>(
     'stops listening to the server when closed',
