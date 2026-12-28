@@ -36,9 +36,6 @@ class GroupRuleEditorScreen extends StatefulWidget {
 class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   static const String _locale = 'ar_EG';
 
-  /// How far ahead a first or last day may be picked.
-  static const int _horizonDays = 730;
-
   late final GroupRuleEditorCubit _cubit = GroupRuleEditorCubit(
     cohort: widget.cohort,
     rule: widget.rule,
@@ -98,7 +95,8 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
       );
 
   Future<void> _pickStart(GroupRuleDraft draft) async {
-    final picked = await _pickDay(
+    final picked = await CairoDayPicker.show(
+      context,
       first: draft.earliestStart,
       initial: draft.startsOn,
     );
@@ -106,34 +104,12 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   }
 
   Future<void> _pickEnd(GroupRuleDraft draft) async {
-    final picked = await _pickDay(
+    final picked = await CairoDayPicker.show(
+      context,
       first: draft.startsOn,
       initial: draft.endsOn ?? draft.startsOn,
     );
     if (picked != null) _cubit.chooseEnd(picked);
-  }
-
-  Future<CairoDay?> _pickDay({
-    required CairoDay first,
-    required CairoDay initial,
-  }) async {
-    final last = first.plusDays(_horizonDays);
-    final start = initial.daysSince(first) < 0 ? first : initial;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(start.year, start.month, start.day),
-      firstDate: DateTime(first.year, first.month, first.day),
-      lastDate: DateTime(last.year, last.month, last.day),
-    );
-
-    return switch (picked) {
-      final picked? => CairoDay(
-        year: picked.year,
-        month: picked.month,
-        day: picked.day,
-      ),
-      null => null,
-    };
   }
 
   Future<void> _addItem() async {

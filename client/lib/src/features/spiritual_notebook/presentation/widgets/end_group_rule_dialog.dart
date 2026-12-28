@@ -5,9 +5,6 @@ import 'package:material_ui/material_ui.dart';
 /// Asks for the last day of a class's or service's rule: today, or a day
 /// picked from today on (from its first day when it has not started).
 class EndGroupRuleDialog extends StatelessWidget {
-  /// How far ahead an open rule's last day may be picked.
-  static const int _horizonDays = 730;
-
   static Future<CairoDay?> show(
     BuildContext context, {
     required GroupRule rule,
@@ -70,20 +67,17 @@ class EndGroupRuleDialog extends StatelessWidget {
 
   Future<void> _pickDay(BuildContext context) async {
     final first = _firstDay;
-    final last = switch (CairoDay.tryParseWire(rule.endsOn)) {
-      final end? when end.daysSince(first) >= 0 => end,
-      _ => first.plusDays(_horizonDays),
-    };
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(first.year, first.month, first.day),
-      firstDate: DateTime(first.year, first.month, first.day),
-      lastDate: DateTime(last.year, last.month, last.day),
+    final picked = await CairoDayPicker.show(
+      context,
+      first: first,
+      initial: first,
+      last: switch (CairoDay.tryParseWire(rule.endsOn)) {
+        final end? when end.daysSince(first) >= 0 => end,
+        _ => null,
+      },
     );
     if (picked == null || !context.mounted) return;
-    Navigator.of(
-      context,
-    ).pop(CairoDay(year: picked.year, month: picked.month, day: picked.day));
+    Navigator.of(context).pop(picked);
   }
 }
 
