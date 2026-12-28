@@ -387,23 +387,24 @@ void main() {
       );
     }
 
-    testWidgets('is retried with the same options', (tester) async {
+    testWidgets('is retried with the options that were chosen', (tester) async {
       stubFailedExport();
       await openScreen(tester);
+      await tapKey(
+        tester,
+        AttendanceExportOptionsViewKeys.studyYearFor(fifthYear),
+      );
+      final chosenRequest = allOfOctober
+          .copyWith(studyYears: {fifthYear.order})
+          .createRequestFor(meetingOfEveryone);
       await tester.tap(startButton);
       await tester.pumpAndSettle();
-      expect(
-        verifyAndCaptureExportRequest(),
-        allOfOctober.createRequestFor(meetingOfEveryone),
-      );
+      expect(verifyAndCaptureExportRequest(), chosenRequest);
 
       stubExport(() async => downloadUrl);
       await tapKey(tester, AttendanceExportFailedViewKeys.retry);
 
-      expect(
-        verifyAndCaptureExportRequest(),
-        allOfOctober.createRequestFor(meetingOfEveryone),
-      );
+      expect(verifyAndCaptureExportRequest(), chosenRequest);
       expect(
         find.byKey(AttendanceExportCompletedViewKeys.open),
         findsOneWidget,
