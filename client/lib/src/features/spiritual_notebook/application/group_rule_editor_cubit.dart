@@ -150,16 +150,9 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   Future<void> save() async {
     final draft = state.draft;
     if (state.isSaving || draft.problem != null) return;
-    final weekdays = [
-      for (final day in draft.weekdays)
-        RuleWeekday(
-          weekday: day.weekday,
-          items: [
-            for (final item in day.items)
-              item.withReadingStart(draft.startsOn.wire),
-          ],
-        ),
-    ];
+    final weekdays = RuleWeek.of(
+      draft.weekdays,
+    ).withReadingsStartingOn(draft.startsOn).weekdays;
     emit(state.copyWith(isSaving: true));
     await runCoreWrite<GroupRule>(
       action: (
