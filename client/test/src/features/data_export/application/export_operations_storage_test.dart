@@ -64,6 +64,7 @@ void main() {
     int capturedProgressIndex = 0;
     final file = await unit.saveFile(
       downloadUrl: downloadUrl,
+      deletionsCountBeforeRequest: unit.deletionsCount,
       onProgress: (progress) {
         expect(
           progress,
@@ -104,6 +105,7 @@ void main() {
     for (final folder in ['a', 'b', 'c']) {
       await unit.saveFile(
         downloadUrl: Uri.https('example.com', '$folder/حضور.xlsx').toString(),
+        deletionsCountBeforeRequest: unit.deletionsCount,
         onProgress: (_) {},
       );
     }
@@ -147,6 +149,7 @@ void main() {
       for (final folder in ['a', 'b'])
         unit.saveFile(
           downloadUrl: Uri.https('example.com', '$folder/حضور.xlsx').toString(),
+          deletionsCountBeforeRequest: unit.deletionsCount,
           onProgress: (_) {},
         ),
     ];
@@ -159,6 +162,45 @@ void main() {
     expect(mockFileSystem.file(second.path).readAsStringSync(), 'b');
     expect(await unit.listSavedFiles(), unorderedEquals([first, second]));
   });
+
+  test(
+    'a file requested before the saved files were deleted is not kept',
+    () async {
+      final mockDio = MockDio();
+      final mockFileSystem = MemoryFileSystem();
+      final unit = ExportOperationsStorage(
+        dioClient: mockDio,
+        fileSystem: mockFileSystem,
+        userDataWiper: MockUserDataWiper(),
+      );
+      when(
+        () => mockDio.downloadUri(
+          any(),
+          any(),
+          onReceiveProgress: any(named: 'onReceiveProgress'),
+        ),
+      ).thenAnswer((invocation) async {
+        mockFileSystem
+            .file(invocation.positionalArguments[1] as String)
+            .createSync(recursive: true);
+
+        return MockResponse();
+      });
+      final deletionsCountBeforeRequest = unit.deletionsCount;
+      await unit.deleteSavedFiles();
+
+      await expectLater(
+        unit.saveFile(
+          downloadUrl: 'https://example.com/attendance.xlsx',
+          deletionsCountBeforeRequest: deletionsCountBeforeRequest,
+          onProgress: (_) {},
+        ),
+        throwsA(isA<SavedExportsDeletedException>()),
+      );
+
+      expect(await unit.listSavedFiles(), isEmpty);
+    },
+  );
 
   test('a file whose download ends after the saved files were deleted is not '
       'kept', () async {
@@ -187,6 +229,7 @@ void main() {
     await expectLater(
       unit.saveFile(
         downloadUrl: 'https://example.com/attendance.xlsx',
+        deletionsCountBeforeRequest: unit.deletionsCount,
         onProgress: (_) {},
       ),
       throwsA(isA<SavedExportsDeletedException>()),
@@ -228,6 +271,7 @@ void main() {
     await expectLater(
       unit.saveFile(
         downloadUrl: 'https://example.com/attendance.xlsx',
+        deletionsCountBeforeRequest: unit.deletionsCount,
         onProgress: (_) {},
       ),
       throwsA(isA<SavedExportsDeletedException>()),
@@ -269,6 +313,7 @@ void main() {
 
       final file = await unit.saveFile(
         downloadUrl: 'https://example.com/attendance.xlsx',
+        deletionsCountBeforeRequest: unit.deletionsCount,
         onProgress: (_) {},
       );
 

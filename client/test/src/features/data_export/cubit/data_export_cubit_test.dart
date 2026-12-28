@@ -102,6 +102,9 @@ void main() {
         when(
           () => fixture.exportOperationsStorage.saveFile(
             downloadUrl: downloadUrl,
+            deletionsCountBeforeRequest: any(
+              named: 'deletionsCountBeforeRequest',
+            ),
             onProgress: any(named: 'onProgress'),
           ),
         ).thenAnswer((invocation) async {
@@ -142,6 +145,47 @@ void main() {
           ),
         );
       },
+    );
+
+    blocTest<DataExportCubit, DataExportState>(
+      'a file is saved only while no saved files were deleted since the export '
+      'started',
+      setUp: () {
+        when(
+          () => fixture.functionsService.exportData(
+            areasIds: any(named: 'areasIds'),
+            servicesIds: any(named: 'servicesIds'),
+            classesIds: any(named: 'classesIds'),
+            groupsIds: any(named: 'groupsIds'),
+          ),
+        ).thenAnswer((_) async {
+          fixture.savedFilesDeletionsCount = 1;
+
+          return downloadUrl;
+        });
+        when(
+          () => fixture.exportOperationsStorage.saveFile(
+            downloadUrl: any(named: 'downloadUrl'),
+            deletionsCountBeforeRequest: any(
+              named: 'deletionsCountBeforeRequest',
+            ),
+            onProgress: any(named: 'onProgress'),
+          ),
+        ).thenAnswer((_) async => exportedFile);
+      },
+      build: () => fixture.createCubit(),
+      act: (cubit) async {
+        await cubit.stream.whereType<DataExportSelectingObjects>().first;
+
+        await cubit.startExport(areasIds: [area.id]);
+      },
+      verify: (_) => verify(
+        () => fixture.exportOperationsStorage.saveFile(
+          downloadUrl: downloadUrl,
+          deletionsCountBeforeRequest: 0,
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1),
     );
 
     blocTest<DataExportCubit, DataExportState>(
@@ -253,6 +297,7 @@ final class _DataExportCubitFixture {
   final analytics = RecordingAnalyticsProvider();
 
   List<DataExportFile> savedFiles = const [];
+  int savedFilesDeletionsCount = 0;
 
   _DataExportCubitFixture() {
     when(() => authBloc.currentUserData).thenReturn(
@@ -273,6 +318,9 @@ final class _DataExportCubitFixture {
     when(
       exportOperationsStorage.listSavedFiles,
     ).thenAnswer((_) async => savedFiles);
+    when(
+      () => exportOperationsStorage.deletionsCount,
+    ).thenAnswer((_) => savedFilesDeletionsCount);
 
     when(() => databaseService.areas).thenReturn(areasDao);
     when(() => databaseService.services).thenReturn(servicesDao);

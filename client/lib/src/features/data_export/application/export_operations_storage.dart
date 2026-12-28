@@ -25,6 +25,8 @@ class ExportOperationsStorage {
 
   int _deletionsCount = 0;
 
+  int get deletionsCount => _deletionsCount;
+
   ExportOperationsStorage({
     required this._dioClient,
     required this._fileSystem,
@@ -35,10 +37,12 @@ class ExportOperationsStorage {
 
   Future<DataExportFile> saveFile({
     required String downloadUrl,
+    required int deletionsCountBeforeRequest,
     required void Function(double) onProgress,
   }) async {
+    _throwIfDeletedSince(deletionsCountBeforeRequest);
+
     final downloadUri = Uri.parse(downloadUrl);
-    final deletionsCountBefore = _deletionsCount;
     final File savedFile;
 
     final exportsDir = await _maybeCreateExportsDirectory();
@@ -55,13 +59,13 @@ class ExportOperationsStorage {
           onProgress(count / total);
         },
       );
-      _throwIfDeletedSince(deletionsCountBefore);
+      _throwIfDeletedSince(deletionsCountBeforeRequest);
 
       savedFile = download.renameSync(_findUnusedPathIn(exportsDir, fileName));
     } finally {
       await _tryDeleteDownloadDirectory(downloadDir);
     }
-    _throwIfDeletedSince(deletionsCountBefore);
+    _throwIfDeletedSince(deletionsCountBeforeRequest);
 
     return DataExportFile.fromFile(savedFile);
   }

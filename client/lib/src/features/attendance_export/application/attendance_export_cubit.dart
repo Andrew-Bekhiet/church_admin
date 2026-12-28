@@ -103,6 +103,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     final options = _options;
     final startedAt = clock.now();
     final exporterUid = _readCurrentUser()?.uid;
+    final deletionsCountBeforeRequest = _exportOperationsStorage.deletionsCount;
     _analyticsService.track(AttendanceExportStart(meeting, options));
     emit(AttendanceExportInProgress(options: options));
 
@@ -115,6 +116,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
 
       final file = await _exportOperationsStorage.saveFile(
         downloadUrl: downloadUrl,
+        deletionsCountBeforeRequest: deletionsCountBeforeRequest,
         onProgress: (progress) {
           if (isClosed) return;
 
