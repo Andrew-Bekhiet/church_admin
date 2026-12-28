@@ -94,6 +94,11 @@ final class HeldRuleEntry extends RuleEntry {
     : held = RuleItemByDay({day: item}),
       daysInWords = null;
 
+  String lockedInWords({Iterable<CoreCohort> known = const []}) => [
+    for (final source in sources(known: known)) source.label,
+    'بيتغير من هناك',
+  ].join('. ');
+
   /// Each rule it comes from once. Where its days differ in it, only the
   /// classes' and services' rules, each with its days.
   @override

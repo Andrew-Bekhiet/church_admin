@@ -122,13 +122,10 @@ class _QuestionSheetState extends State<QuestionSheet> {
               title: 'الإجابة توصل للخدام؟',
               field: _form.visibility,
               choices: [
-                for (final (visibility, label) in const [
-                  (AnswerVisibility.private, 'لأ، خاصة'),
-                  (AnswerVisibility.shared, 'أيوه'),
-                ])
+                for (final visibility in AnswerVisibility.values)
                   (
                     QuestionSheetKeys.visibilityFor(visibility),
-                    label,
+                    visibility.choiceLabel,
                     visibility,
                   ),
               ],

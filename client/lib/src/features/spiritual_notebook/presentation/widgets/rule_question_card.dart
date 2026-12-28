@@ -22,22 +22,34 @@ class RuleQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final entry = this.entry;
     final item = entry.item;
+    final itemKey = item.key;
     final isInRule = entry.isInRule;
+    final bodyStyle = TextTheme.of(context).bodyLarge;
     final tags = [
-      if (entry.daysInWords case final days?) RuleTag(label: days),
+      if (entry.daysInWords case final days?)
+        RuleTag(
+          key: RuleQuestionListKeys.daysFor(itemKey),
+          label: days,
+        ),
       for (final source in entry.sources(known: knownCohorts))
         RuleTag(label: source.label),
-      if (item.question case final question? when showsAnswerReader)
+      if (item.question case final question? when isInRule && showsAnswerReader)
         RuleTag(
-          key: RuleQuestionCardKeys.answerReaderFor(item.key),
+          key: RuleQuestionCardKeys.answerReaderFor(itemKey),
           label: question.visibility.followerLabel,
           isLocked: question.visibility == AnswerVisibility.private,
+        ),
+      if (entry.isRemoved)
+        RuleTag(
+          key: RuleQuestionListKeys.removedFor(itemKey),
+          label: 'اتشال',
         ),
     ];
 
     return RuleTile(
-      key: RuleQuestionCardKeys.selfFor(item.key),
+      key: RuleQuestionCardKeys.selfFor(itemKey),
       isInRule: isInRule,
       isReadOnly: isReadOnly,
       onTap: onTap,
@@ -66,8 +78,12 @@ class RuleQuestionCard extends StatelessWidget {
             children: [
               Text(
                 item.name,
-                key: RuleQuestionCardKeys.textFor(item.key),
-                style: TextTheme.of(context).bodyLarge,
+                key: RuleQuestionCardKeys.textFor(itemKey),
+                style: entry.isRemoved
+                    ? bodyStyle?.copyWith(
+                        color: ColorScheme.of(context).onSurfaceVariant,
+                      )
+                    : bodyStyle,
               ),
               if (tags.isNotEmpty)
                 Wrap(spacing: 6, runSpacing: 6, children: tags),

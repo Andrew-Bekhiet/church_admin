@@ -35,6 +35,10 @@ sealed class GroupRuleDraft extends Equatable {
   /// The first day it may start.
   CairoDay get earliestStart;
 
+  /// The week the Core holds; empty for a rule not on it yet. A change of
+  /// kind changes [week], so that does not say.
+  RuleWeek get savedWeek;
+
   /// The kind [weekAsRead] is of.
   GroupRuleMode get readMode;
 
@@ -65,12 +69,8 @@ sealed class GroupRuleDraft extends Equatable {
   List<RuleEntry> get entries => week.entriesAsDraftOf(
     _startingWeek,
     offered: [...programItems, ...listedItems.whereNot(programItems.offers)],
+    savedWeek: savedWeek,
   );
-
-  List<RuleItem> get programItemsToAdd => [
-    for (final offered in programItems)
-      if (week.itemWith(offered.key) == null) offered,
-  ];
 
   /// Why it cannot be saved yet; none when it can.
   GroupRuleDraftProblem? get problem {
@@ -90,6 +90,15 @@ sealed class GroupRuleDraft extends Equatable {
 
     return null;
   }
+
+  RuleWeek get weekBeforeChange => savedWeekOn(
+    startsOn.daysSince(today) > 0 ? startsOn.plusDays(-1) : today,
+  );
+
+  List<RuleItem> get programItemsToAdd => [
+    for (final offered in programItems)
+      if (week.itemWith(offered.key) == null) offered,
+  ];
 
   @override
   List<Object?> get props => [
@@ -113,6 +122,8 @@ sealed class GroupRuleDraft extends Equatable {
     this.addedItems = const [],
     this.endsOn,
   });
+
+  RuleWeek savedWeekOn(CairoDay day);
 
   bool isChangedFrom(GroupRuleDraft opened) =>
       (mode, startsOn, endsOn) !=
@@ -141,11 +152,22 @@ sealed class GroupRuleDraft extends Equatable {
   );
 
   /// An item already in the week stays as it is; one taken out returns to
-  /// the days it had.
-  GroupRuleDraft withItemAdded(RuleItem item) => week.itemWith(item.key) != null
+  /// the days it had, and a new one takes [days].
+  GroupRuleDraft withItemAdded(RuleItem item, {Set<CoreWeekday>? days}) =>
+      week.itemWith(item.key) != null
       ? this
       : copyWith(
-          edits: edits.withItemAdded(item, savedWeek: _startingWeek),
+          edits: edits.withEdit(
+            SetRuleItem(
+              item,
+              (_startingWeek.itemWith(item.key) ??
+                          weekAsRead.itemWith(item.key))
+                      ?.days ??
+                  days ??
+                  WeekdaySet.everyDay.days,
+            ),
+            savedWeek: _startingWeek,
+          ),
           addedItems: _listing(item),
         );
 
@@ -194,6 +216,9 @@ final class NewGroupRuleDraft extends GroupRuleDraft {
   CairoDay get earliestStart => today;
 
   @override
+  RuleWeek get savedWeek => RuleWeek.of(const []);
+
+  @override
   GroupRuleMode get readMode => GroupRuleMode.add;
 
   @override
@@ -227,6 +252,9 @@ final class NewGroupRuleDraft extends GroupRuleDraft {
          canChooseAudience:
              cohort.kind == CoreCohortKind.service && cohort.canSetServantsRule,
        );
+
+  @override
+  RuleWeek savedWeekOn(CairoDay day) => savedWeek;
 
   /// One audience always stays.
   @override
@@ -275,6 +303,9 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
 
   @override
   int get reaches => rule.reaches;
+
+  @override
+  RuleWeek get savedWeek => RuleWeek.of(rule.latestVersion.weekdays);
 
   @override
   GroupRuleMode get readMode => rule.latestMode;
@@ -332,6 +363,9 @@ final class EditedGroupRuleDraft extends GroupRuleDraft {
       programItems: programItems,
     );
   }
+
+  @override
+  RuleWeek savedWeekOn(CairoDay day) => rule.weekOn(day);
 
   @override
   EditedGroupRuleDraft copyWith({

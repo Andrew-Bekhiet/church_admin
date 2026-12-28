@@ -30,6 +30,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   /// None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
 
+  bool _isOnStandingQuestions = false;
+
+  List<CoreCohort> get _knownCohorts => [
+    widget.cohort,
+    ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
+  ];
+
   @override
   void initState() {
     super.initState();
@@ -101,14 +108,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                   key: ServantMemberRuleScreenKeys.content,
                   state: loaded,
                   displayName: widget.person.displayName,
-                  knownCohorts: [
-                    widget.cohort,
-                    ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
-                  ],
+                  knownCohorts: _knownCohorts,
                   canAddItems: FeatureFlagsRepository
                       .I
                       .enableSpiritualNotebookGroupRules,
-                  asksQuestions: _questions != null,
+                  onStandingQuestions: _questions == null
+                      ? null
+                      : () => unawaited(_openStandingQuestions(loaded)),
                 ),
               },
             ),
@@ -136,6 +142,28 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
         content: Text(message, key: ServantMemberRuleScreenKeys.outcome),
       ),
     );
+  }
+
+  Future<void> _openStandingQuestions(ServantMemberRuleLoaded loaded) async {
+    // A pushed route is not seen in the same frame, so a flag holds it.
+    if (_isOnStandingQuestions || !context.isCurrentRoute) return;
+    _isOnStandingQuestions = true;
+    try {
+      final changes = await StandingQuestionsRoute(
+        saved: loaded.savedWeek,
+        week: loaded.draft,
+        locked: loaded.rule.groupEntries,
+        knownCohorts: _knownCohorts,
+        oldAnswers: OldAnswersNotes(
+          weekBeforeChange: loaded.weekBeforeChange,
+          from: loaded.firstDay,
+          today: loaded.today,
+        ),
+      ).pushForResult<StandingQuestionsChanges>(context);
+      if (changes != null) _cubit.takeQuestions(changes);
+    } finally {
+      _isOnStandingQuestions = false;
+    }
   }
 
   @override

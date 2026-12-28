@@ -93,7 +93,6 @@ void main() {
     );
     await tester.tapKey(QuestionSheetKeys.suggestionFor(0));
     await tester.tapKey(QuestionSheetKeys.submit);
-
     await tester.tapKey(RuleSaveBarKeys.save);
 
     final sent = server.requestsTo(harness.rulePath).last.data as Json;
@@ -118,9 +117,14 @@ void main() {
       find.byKey(RuleQuestionCardKeys.answerReaderFor('q_0a1b2c3d')),
       findsNothing,
     );
+    expect(
+      find.byKey(RuleQuestionListKeys.daysFor('q_0a1b2c3d')),
+      findsOneWidget,
+    );
     await tester.tapKey(ServantMemberRuleScreenKeys.addItem);
 
     expect(questionChoice, findsNothing);
+    expect(find.byKey(RuleSectionsViewKeys.standingQuestions), findsNothing);
     expect(server.requestsTo('/v1/rule-questions'), isEmpty);
   });
 
@@ -302,5 +306,19 @@ void main() {
 
     expect(questionChoice, findsNothing);
     expect(server.requestsTo('/v1/rule-questions'), isEmpty);
+  });
+
+  testWidgets('«الأسئلة الثابتة» is offered with no question in the rule', (
+    tester,
+  ) async {
+    server.reply(harness.rulePath, const [
+      FakeCoreReply(200, {'source': 'personal', 'weekdays': <Object>[]}),
+    ]);
+    await pumpAsking(tester);
+
+    expect(
+      find.byKey(RuleSectionsViewKeys.standingQuestions),
+      findsOneWidget,
+    );
   });
 }

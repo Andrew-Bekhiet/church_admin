@@ -16,5 +16,11 @@ enum AnswerVisibility {
     AnswerVisibility.shared => 'توصل للخدام',
   };
 
+  /// The answer to whether it reaches the servants.
+  String get choiceLabel => switch (this) {
+    AnswerVisibility.private => 'لأ، خاصة',
+    AnswerVisibility.shared => 'أيوه',
+  };
+
   const AnswerVisibility(this.wireName, this.label);
 }

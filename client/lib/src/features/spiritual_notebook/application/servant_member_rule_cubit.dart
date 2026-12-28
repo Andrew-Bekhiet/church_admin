@@ -64,9 +64,22 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   void editItem(RuleItemEdit edit) =>
       _changeDraft((loaded) => _edited(loaded, edit));
 
-  /// Puts [newItem] on its days; one taken out goes back on the days it had.
-  /// A new one takes its key now, one no item of his rules has, and keeps it.
-  void addItem(NewRuleItem newItem) => _changeDraft((loaded) {
+  /// Puts [newItem] on its days. One that is new takes its key now, one no
+  /// item of his rules has, and keeps it.
+  void addItem(NewRuleItem newItem) =>
+      _changeDraft((loaded) => _added(loaded, newItem));
+
+  void takeQuestions(StandingQuestionsChanges changes) => _changeDraft(
+    (loaded) => changes.written.fold(
+      changes.edits.fold(loaded, _edited),
+      _added,
+    ),
+  );
+
+  ServantMemberRuleLoaded _added(
+    ServantMemberRuleLoaded loaded,
+    NewRuleItem newItem,
+  ) {
     final item = newItem.toRuleItemAmong(
       [
         ...loaded.rule.offeredItems,
@@ -84,7 +97,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
         loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
       ),
     };
-  });
+  }
 
   void chooseStart(CairoDay day) => _changeDraft((loaded) {
     final today = CairoDay.today();

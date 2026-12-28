@@ -17,6 +17,15 @@ void main() {
     countsInPoints: true,
   );
 
+  const item = RuleItem(
+    key: 'q_0a1b2c3d',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+    title: 'موقف حسّيت فيه بربنا؟',
+    question: private,
+  );
+
   late FakeCoreServer server;
 
   setUp(() => server = FakeCoreServer());
@@ -92,5 +101,46 @@ void main() {
       expect(added.onFirstDay.question, private);
       expect(added.onFirstDay.isStandingQuestion, isFalse);
     },
+  );
+
+  blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+    'an edit and two written questions from the standing ones arrive in one '
+    'state, each with its own key',
+    build: build,
+    act: (cubit) => onTheDay(() async {
+      await cubit.loadRule();
+      cubit.takeQuestions(
+        const StandingQuestionsChanges(
+          edits: [RemoveRuleItem(item)],
+          written: [
+            NewQuestionItem(private, days: {CoreWeekday.monday}),
+            NewQuestionItem(
+              private,
+              days: {CoreWeekday.tuesday, CoreWeekday.wednesday},
+            ),
+          ],
+        ),
+      );
+    }),
+    expect: () => [
+      isA<ServantMemberRuleLoading>(),
+      isA<ServantMemberRuleLoaded>(),
+      isA<ServantMemberRuleLoaded>()
+          .having(
+            (state) => state.draft.items.map((grouped) => grouped.days),
+            'days',
+            [
+              {CoreWeekday.monday},
+              {CoreWeekday.tuesday, CoreWeekday.wednesday},
+            ],
+          )
+          .having(
+            (state) => {
+              for (final grouped in state.draft.items) grouped.key,
+            }.difference({item.key}),
+            'keys',
+            hasLength(2),
+          ),
+    ],
   );
 }

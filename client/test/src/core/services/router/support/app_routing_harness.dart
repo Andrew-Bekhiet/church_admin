@@ -34,6 +34,9 @@ class AppRoutingHarness {
 
   /// Laid over the harness's own before it pumps.
   List<Override> extraOverrides = const [];
+
+  /// Off where [extraOverrides] puts its own Core behind the screens.
+  bool withHomeCore = true;
   bool withUrls = false;
   final List<String> reportedAddresses = [];
   AuthState _authState = const AuthUnauthenticated();
@@ -224,7 +227,7 @@ class AppRoutingHarness {
         ScreenDependencyStubs.databaseService(),
       ),
       homeCubitProvider.overrideWithValue(ScreenDependencyStubs.homeCubit()),
-      ...HomeCoreFixture().install(),
+      if (withHomeCore) ...HomeCoreFixture().install(),
       ...extraOverrides,
       viewableObjectServiceProvider.overrideWith(
         (_) => ViewableObjectService(router: router.router),
