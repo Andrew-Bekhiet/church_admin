@@ -46,9 +46,12 @@ part 'package:church_admin/src/features/spiritual_notebook/presentation/navigati
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/group_rule_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_account_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_class_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_leaderboard_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_library_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_member_lookup_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_member_medals_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_member_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_member_rule_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_notebook_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_medals_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_rule_route.dart';

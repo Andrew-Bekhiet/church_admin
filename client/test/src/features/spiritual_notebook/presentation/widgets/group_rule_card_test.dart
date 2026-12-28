@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../contrast_ratio.dart';
@@ -291,6 +292,21 @@ void main() {
       expect(rect.left, greaterThanOrEqualTo(card.left), reason: '$part');
       expect(rect.right, lessThanOrEqualTo(card.right), reason: '$part');
     }
+  });
+
+  testWidgets("a service's rule is shown locked on a class", (tester) async {
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      GroupRuleCard(rule: ruleWith(), inheritedFrom: 'خدمة ثانوي'),
+    );
+
+    expect(
+      find.descendant(
+        of: find.byKey(GroupRuleTagsKeys.inheritedFor(ruleId)),
+        matching: find.byIcon(Symbols.lock),
+      ),
+      findsOneWidget,
+    );
   });
 
   for (final dark in [false, true]) {

@@ -155,9 +155,13 @@ void main() {
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
       'books that failed are read again when asked',
       build: () {
+        final answers = <Future<List<BibleBook>> Function()>[
+          () async => throw const CoreNetworkException(message: 'offline'),
+          () async => [acts],
+        ].iterator;
         when(
           groupRulesApi.getBibleBooks,
-        ).thenThrow(const CoreNetworkException(message: 'offline'));
+        ).thenAnswer((_) => (answers..moveNext()).current());
 
         return buildCubit();
       },
@@ -166,7 +170,10 @@ void main() {
         await cubit.loadBooks();
         await cubit.loadBooks();
       },
-      verify: (_) => verify(groupRulesApi.getBibleBooks).called(2),
+      verify: (cubit) => expect(
+        (cubit.state as ServantMemberRuleLoaded).bibleBooks,
+        isA<BibleBooksLoaded>().having((read) => read.books, 'books', [acts]),
+      ),
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(

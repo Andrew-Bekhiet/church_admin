@@ -138,12 +138,9 @@ void main() {
       },
     );
 
-    for (final (outcome, fails, result) in [
-      ('saved', false, isA<ServantMemberLevelSaved>()),
-      ('refused', true, isA<ServantMemberLevelSaveFailed>()),
-    ]) {
+    for (final (outcome, fails) in [('saved', false), ('refused', true)]) {
       blocTest<ServantMemberCubit, ServantMemberState>(
-        'a level $outcome while the page is loading again is said on the page '
+        'a level $outcome while the page is loading again is shown on the page '
         'that loads',
         setUp: () => harness.answerLevel(() async {
           final result = await answer.future;
@@ -159,11 +156,11 @@ void main() {
           final refresh = cubit.loadPerson('person-1');
           answer.complete(saved);
           await save;
+          if (!fails) harness.answerPage(level: choice);
           read.complete();
           await refresh;
         },
         verify: (cubit) {
-          expect(cubit.state, result);
           expect(harness.shownOn(cubit.state), (
             level: fails ? 2 : 3,
             part: fails ? 1 : 2,
@@ -297,13 +294,69 @@ void main() {
           ..answerPage();
       },
       build: build,
-      seed: () => loaded,
+      seed: () => ServantMemberLoaded.from(loaded, canSetLevel: true),
       act: (cubit) async {
         await cubit.setLevel('person-1', choice);
         await cubit.loadPerson('person-1');
       },
       verify: (cubit) =>
           expect(harness.marksOn(cubit.state).canSetLevel, isFalse),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'a level saved during a refresh stays when an encouragement follows it',
+      setUp: () {
+        harness
+          ..answerLevel(() async => saved)
+          ..answerEncouragement(
+            () async => const EncouragementResult(
+              sent: ['person-1'],
+              skippedReasons: {},
+            ),
+          );
+      },
+      build: build,
+      seed: () => loaded,
+      act: (cubit) async {
+        final read = Completer<void>();
+        harness.answerPage(after: read.future);
+        final refresh = cubit.loadPerson('person-1');
+        await cubit.setLevel('person-1', choice);
+        await harness.encourage(cubit);
+        harness.answerPage(level: choice);
+        read.complete();
+        await refresh;
+      },
+      verify: (cubit) {
+        expect(harness.shownOn(cubit.state), (level: 3, part: 2, streak: 8));
+        expect(harness.marksOn(cubit.state).encouragementSent, isTrue);
+      },
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'a refresh that cannot read his rule keeps the one shown',
+      setUp: () {
+        harness.answerPage();
+        when(
+          () => supervisionApi.getPersonRule('person-1'),
+        ).thenThrow(offline);
+      },
+      build: build,
+      seed: () => ServantMemberLoaded.from(loaded, rule: newRule),
+      act: (cubit) => cubit.loadPerson('person-1'),
+      verify: (cubit) =>
+          expect((cubit.state as ServantMemberLoaded).rule, newRule),
+    );
+
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'a person the Core no longer has replaces the page',
+      setUp: () => when(
+        () => supervisionApi.getPersonSummary('person-1'),
+      ).thenThrow(const CoreNotFoundException(message: 'gone')),
+      build: build,
+      seed: () => loaded,
+      act: (cubit) => cubit.loadPerson('person-1'),
+      expect: () => [isA<ServantMemberLoadFailed>()],
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(

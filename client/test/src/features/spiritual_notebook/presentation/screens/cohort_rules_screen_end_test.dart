@@ -104,7 +104,7 @@ void main() {
 
     expect(
       question(tester),
-      startsWith('القانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة.'),
+      contains('\nالقانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة.'),
     );
     expect(sentDays(), isEmpty);
   });
@@ -170,8 +170,8 @@ void main() {
     final second = question(tester);
     await confirm(tester);
 
-    expect(first, isNot(startsWith(dayChanged)));
-    expect(second, startsWith(dayChanged));
+    expect(first, isNot(contains(dayChanged)));
+    expect(second, contains(dayChanged));
     expect(beforeSecondConfirm, isEmpty);
     expect(sentDays(), ['2026-12-11']);
   });
@@ -187,9 +187,44 @@ void main() {
 
     expect(
       question(tester),
-      startsWith('$dayChanged\nالقانون هيخلص النهارده بالليل'),
+      contains('$dayChanged\nالقانون هيخلص النهارده بالليل'),
     );
     expect(sentDays(), isEmpty);
+  });
+
+  testAtClock('a rule that midnight ended is not ended on a later day', (
+    tester,
+  ) async {
+    server.reply(rulesPath, [
+      FakeCoreReply(200, {
+        'items': [
+          {...activeRule, 'ends_on': '2026-12-10'},
+        ],
+      }),
+    ]);
+    await openEndDialog(tester);
+    now = afterMidnight;
+
+    await tester.tapKey(EndGroupRuleDialogKeys.today);
+
+    expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsNothing);
+    expect(find.byKey(CohortRulesScreenKeys.outcome), findsOneWidget);
+    expect(sentDays(), isEmpty);
+  });
+
+  testAtClock('the question says whom the rule reaches and of what kind', (
+    tester,
+  ) async {
+    await openEndDialog(tester);
+
+    await tester.tapKey(EndGroupRuleDialogKeys.today);
+
+    expect(
+      question(tester),
+      startsWith(
+        '${GroupRuleMode.add.label}، ${GroupAudience.members.label}\n',
+      ),
+    );
   });
 
   testAtClock('an end the Core refuses as off says the feature is not there '

@@ -6,6 +6,8 @@ import 'package:material_ui/material_ui.dart';
 /// it has, the button to its rules («قانون الفصل») and the button to switch
 /// to another.
 class ServantCohortHeader extends StatelessWidget {
+  static const double _besideNameFrom = 600;
+
   final CoreCohort cohort;
 
   /// How many members the Core follows in [cohort]; null until known.
@@ -30,59 +32,51 @@ class ServantCohortHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
 
-    return Row(
-      spacing: 12,
+    final rules = switch ((onOpenRules, cohort.kind.rulesLabel)) {
+      (final openRules?, final rulesLabel?) => (openRules, rulesLabel),
+      _ => null,
+    };
+
+    final title = Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 2,
       children: [
-        Expanded(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: 2,
-            children: [
-              Text(
-                cohort.name,
-                key: ServantCohortHeaderKeys.name,
-                style: textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+        Text(
+          cohort.name,
+          key: ServantCohortHeaderKeys.name,
+          style: textTheme.titleLarge?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        Text(
+          [
+            cohort.kind.label,
+            if (memberCount case final count?)
+              count.peopleInWords(
+                members: !cohort.isServantsCohort,
+                servants: cohort.isServantsCohort,
               ),
-              Text(
-                [
-                  cohort.kind.label,
-                  if (memberCount case final count?)
-                    '${count.inArabicDigits} مخدوم',
-                ].join('، '),
-                key: ServantCohortHeaderKeys.kindLine,
-                style: textTheme.bodyMedium?.copyWith(
-                  color: ColorScheme.of(context).onSurfaceVariant,
-                ),
-              ),
-            ],
+          ].join('، '),
+          key: ServantCohortHeaderKeys.kindLine,
+          style: textTheme.bodyMedium?.copyWith(
+            color: ColorScheme.of(context).onSurfaceVariant,
           ),
         ),
-        // Beside «تغيير» the label leaves the name no room on a phone: the
-        // button then keeps its icon and says its label as a tooltip.
-        if ((onOpenRules, cohort.kind.rulesLabel, onPickCohort) case (
-          final openRules?,
-          final rulesLabel?,
-          null,
-        ))
-          TextButton.icon(
+      ],
+    );
+    final buttons = Wrap(
+      spacing: 8,
+      runSpacing: 8,
+      children: [
+        if (rules case (final openRules, final rulesLabel))
+          OutlinedButton.icon(
             key: ServantCohortHeaderKeys.rulesButton,
             onPressed: openRules,
             icon: const Icon(Symbols.rule, size: 18),
             label: Text(rulesLabel),
-          )
-        else if ((onOpenRules, cohort.kind.rulesLabel) case (
-          final openRules?,
-          final rulesLabel?,
-        ))
-          IconButton(
-            key: ServantCohortHeaderKeys.rulesButton,
-            tooltip: rulesLabel,
-            onPressed: openRules,
-            icon: const Icon(Symbols.rule),
           ),
         if (onPickCohort case final pickCohort?)
           FilledButton.tonalIcon(
@@ -91,6 +85,24 @@ class ServantCohortHeader extends StatelessWidget {
             icon: const Icon(Symbols.swap_horiz, size: 18),
             label: const Text('تغيير'),
           ),
+      ],
+    );
+
+    // By the screen's width, not the text's: the count arriving widens the
+    // text, and must not move the buttons.
+    if (MediaQuery.sizeOf(context).width < _besideNameFrom) {
+      return Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 8,
+        children: [title, buttons],
+      );
+    }
+
+    return Row(
+      spacing: 12,
+      children: [
+        Expanded(child: title),
+        buttons,
       ],
     );
   }

@@ -43,7 +43,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
           child: switch (state) {
             ServantLibraryLoading() => const NotebookSkeleton.page(
               key: ServantLibraryScreenKeys.loading,
-              shape: NotebookSkeletonShape.grid,
+              shape: NotebookSkeletonShape.library,
             ),
             ServantLibraryFeatureDisabled() => const SizedBox.shrink(
               key: ServantLibraryScreenKeys.featureDisabled,
