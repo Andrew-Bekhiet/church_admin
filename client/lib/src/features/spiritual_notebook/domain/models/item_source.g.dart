@@ -27,4 +27,5 @@ const _$RuleSourceEnumMap = {
   RuleSource.program: 'program',
   RuleSource.personal: 'personal',
   RuleSource.cohort: 'cohort',
+  RuleSource.own: 'own',
 };

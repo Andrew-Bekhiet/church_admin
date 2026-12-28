@@ -36,6 +36,15 @@ class RuleView with _$RuleView {
   @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleItem>[])
   final List<RuleItem> offeredItems;
 
+  /// What the person added for himself, as a follower gets it: read only,
+  /// never part of [weekdays] nor written back.
+  @JsonKey(
+    name: 'own_weekdays',
+    readValue: CoreJson.objects,
+    defaultValue: <RuleWeekday>[],
+  )
+  final List<RuleWeekday> ownItemsWeekdays;
+
   @JsonKey(readValue: CoreJson.objectOrNull)
   final RuleView? upcoming;
 
@@ -98,7 +107,9 @@ class RuleView with _$RuleView {
                 weekday: day.weekday,
                 items: [
                   for (final item in day.items)
-                    if (!item.isFromGroupRule) item.own,
+                    if (!item.isFromGroupRule &&
+                        item.source?.kind != RuleSource.own)
+                      item.own,
                 ],
               ),
           ],
@@ -136,6 +147,7 @@ class RuleView with _$RuleView {
     required this.weekdays,
     required this.offeredItems,
     this.groupRules = const [],
+    this.ownItemsWeekdays = const [],
     this.setByName,
     this.effectiveDate,
     this.upcoming,
@@ -164,6 +176,7 @@ class RuleView with _$RuleView {
               effectiveDate: next.effectiveDate,
               weekdays: next.weekdays,
               offeredItems: offeredItems,
+              ownItemsWeekdays: next.ownItemsWeekdays,
               upcoming: next.upcoming,
               fullRuleSource: next.fullRuleSource,
               groupRules: next.groupRules,

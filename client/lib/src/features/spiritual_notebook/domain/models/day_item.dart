@@ -34,6 +34,13 @@ class DayItem with _$DayItem {
   @JsonKey(readValue: CoreJson.objectOrNull)
   final ReadingSpec? reading;
 
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final RuleQuestion? question;
+
+  /// The signed-in servant's own; a follower's day never carries it.
+  @JsonKey(readValue: CoreJson.objectOrNull)
+  final DayAnswer? answer;
+
   /// Who put the item in the day's rule; none from a Core that does not say.
   @JsonKey(readValue: CoreJson.objectOrNull)
   final ItemSource? source;
@@ -51,7 +58,28 @@ class DayItem with _$DayItem {
 
   bool get isCompleted => value >= target && target > 0;
 
+  bool get isQuestion => key.startsWith(RuleItem.questionKeyPrefix);
+
   bool get isPrayer => key.startsWith(RuleItem.prayerKeyPrefix);
+
+  RuleItemSection get section => RuleItem(
+    key: key,
+    type: type,
+    target: target,
+    core: core,
+  ).section;
+
+  DayAnswerState get answerState => switch (answer) {
+    final answer? => Answered(answer),
+    null when isCompleted => const AnswerWithheld(),
+    null => const Unanswered(),
+  };
+
+  /// What stands above the answer and is sent back as `seen_question`.
+  String get seenQuestion => answer?.questionText ?? question?.text ?? '';
+
+  AnswerVisibility get seenVisibility =>
+      answer?.visibility ?? question?.visibility ?? AnswerVisibility.private;
 
   /// What it is called: a free item's title, a reading's book and the day's
   /// chapters («أعمال الرسل ٣»), else the program's name for it.
@@ -80,6 +108,8 @@ class DayItem with _$DayItem {
     this.source,
     this.ownTarget,
     this.raisedBy,
+    this.question,
+    this.answer,
   });
 
   factory DayItem.fromJson(Json json) => _$DayItemFromJson(json);

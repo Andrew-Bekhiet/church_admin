@@ -95,14 +95,46 @@ class RuleWeek extends Equatable {
       (day) =>
           (days?.contains(CoreWeekday.values[day.weekday]) ??
               day.items.any((held) => held.key == item.key))
-          ? _withItem(day.items, item.own, target)
+          ? _withItem(day.items, _askingAsHeld(item).own, target)
           : _without(day.items, item.key),
     ),
 
     RemoveRuleItem(:final item) => _eachDay(
       (day) => _without(day.items, item.key),
     ),
+
+    SetRuleQuestion(:final item, :final question, :final days) => withEdit(
+      SetRuleItem(item, days),
+    ).withQuestion(item.key, question),
   };
+
+  /// The same on every day: the Core refuses a key that asks two things.
+  RuleWeek withQuestion(String key, RuleQuestion question) => _eachDay(
+    (day) => [
+      for (final item in day.items)
+        if (item.key == key)
+          item.copyWith(question: question, title: question.text)
+        else
+          item,
+    ],
+  );
+
+  /// Without what [ruleWeekdays] holds on the same day, other than his own
+  /// items: the Core refuses the whole of an own part that repeats one.
+  RuleWeek withoutItemsHeldBy(List<RuleWeekday> ruleWeekdays) {
+    final held = {
+      for (final day in ruleWeekdays)
+        for (final item in day.items)
+          if (item.source?.kind != RuleSource.own) (day.weekday, item.key),
+    };
+
+    return _eachDay(
+      (day) => [
+        for (final item in day.items)
+          if (!held.contains((day.weekday, item.key))) item,
+      ],
+    );
+  }
 
   /// A reading that has started keeps its first day.
   RuleWeek withNewReadingsStartingOn(CairoDay day) => _eachDay(
@@ -116,6 +148,16 @@ class RuleWeek extends Equatable {
         for (final day in weekdays)
           RuleWeekday(weekday: day.weekday, items: itemsOf(day)),
       ]);
+
+  /// A key asks one thing all week, or the Core refuses the rule.
+  RuleItem _askingAsHeld(RuleItem item) =>
+      switch (itemWith(item.key)?.onFirstDay) {
+        RuleItem(:final question?, :final title) => item.copyWith(
+          question: question,
+          title: title,
+        ),
+        _ => item,
+      };
 
   List<RuleItem> _withItem(List<RuleItem> items, RuleItem item, int? target) {
     if (items.none((held) => held.key == item.key)) {

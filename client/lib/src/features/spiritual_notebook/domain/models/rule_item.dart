@@ -22,6 +22,9 @@ class RuleItem with _$RuleItem {
 
   static const String prayerKeyPrefix = 'prayer_';
 
+  /// Keys below `q_00000100` are the Core's own questions.
+  static const String standingQuestionPrefix = 'q_000000';
+
   static const String _locale = 'ar_EG';
 
   static const int maxDailyTarget = 1000;
@@ -51,6 +54,9 @@ class RuleItem with _$RuleItem {
 
   @JsonKey(readValue: CoreJson.objectOrNull, includeToJson: false)
   final ReadingSpec? reading;
+
+  @JsonKey(readValue: CoreJson.objectOrNull, includeToJson: false)
+  final RuleQuestion? question;
 
   /// Who put the item in the rule; none from a Core that does not say.
   @JsonKey(readValue: CoreJson.objectOrNull, includeToJson: false)
@@ -84,6 +90,8 @@ class RuleItem with _$RuleItem {
 
     return isPrayer ? RuleItemSection.prayers : RuleItemSection.others;
   }
+
+  bool get isStandingQuestion => key.startsWith(standingQuestionPrefix);
 
   /// The most of it the Core takes for a day.
   int get maxTarget =>
@@ -148,6 +156,7 @@ class RuleItem with _$RuleItem {
     this.source,
     this.ownTarget,
     this.raisedBy,
+    this.question,
   });
 
   factory RuleItem.fromJson(Json json) => _$RuleItemFromJson(json);
@@ -166,6 +175,8 @@ class RuleItem with _$RuleItem {
       'custom': {'title': title, 'type': type.wireName},
     if (reading case final reading? when key.startsWith(readingKeyPrefix))
       'reading': reading.toWriteJson(),
+    if (question case final question? when key.startsWith(questionKeyPrefix))
+      'question': question.toWriteJson(isStanding: isStandingQuestion),
   };
 
   /// The item with a reading that starts on [day] (`YYYY-MM-DD`) unless it

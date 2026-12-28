@@ -6,7 +6,9 @@ import 'package:church_admin/church_admin.dart';
 @coreEnum
 enum CoreFeature {
   notebook('notebook'),
-  library('library');
+  library('library'),
+  ruleQuestions('rule_questions'),
+  ownRule('own_rule');
 
   final String wireName;
 

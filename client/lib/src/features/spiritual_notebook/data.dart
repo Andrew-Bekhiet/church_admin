@@ -5,6 +5,7 @@ export 'data/core_group_rules_api.dart';
 export 'data/core_http_client.dart';
 export 'data/core_logging_interceptor.dart';
 export 'data/core_notebook_api.dart';
+export 'data/core_questions_api.dart';
 export 'data/core_session_manager.dart';
 export 'data/core_session_storage.dart';
 export 'data/core_supervision_api.dart';

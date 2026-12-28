@@ -14,6 +14,11 @@ sealed class RuleItemEdit extends Equatable {
       target: target,
     ),
     RemoveRuleItem() => RemoveRuleItem(item),
+    SetRuleQuestion(:final question, :final days) => SetRuleQuestion(
+      item,
+      question,
+      days,
+    ),
   };
 }
 
@@ -34,4 +39,14 @@ final class RemoveRuleItem extends RuleItemEdit {
   List<Object?> get props => [item];
 
   const RemoveRuleItem(super.item);
+}
+
+final class SetRuleQuestion extends RuleItemEdit {
+  final RuleQuestion question;
+  final Set<CoreWeekday> days;
+
+  @override
+  List<Object?> get props => [item, question, days];
+
+  const SetRuleQuestion(super.item, this.question, this.days);
 }
