@@ -52,6 +52,7 @@ void main() {
     WidgetTester tester,
     List<HeldRuleEntry> entries, {
     bool namesSources = true,
+    List<CoreCohort> knownCohorts = const [],
   }) => SpiritualNotebookTestApp.pump(
     tester,
     SingleChildScrollView(
@@ -59,6 +60,7 @@ void main() {
         title: 'العنوان',
         entries: entries,
         namesSources: namesSources,
+        knownCohorts: knownCohorts,
       ),
     ),
   );
@@ -157,6 +159,102 @@ void main() {
       expect(
         find.byKey(RuleLockedItemsKeys.sourceFor(prayer.key)),
         findsNothing,
+      );
+    });
+
+    testWidgets('the name of an item is shown locked', (tester) async {
+      await pump(tester, entriesOf(everyDay));
+
+      expect(
+        tester
+            .widget<RuleTag>(
+              find.byKey(RuleLockedItemsKeys.nameFor(prayer.key)),
+            )
+            .isLocked,
+        isTrue,
+      );
+    });
+
+    testWidgets('a reading keeps its chapters', (tester) async {
+      const reading = RuleItem(
+        key: 'r_0000abcd',
+        type: CoreItemType.count,
+        target: 1,
+        core: false,
+        source: classSource,
+        reading: ReadingSpec(book: 'ACT', fromChapter: 1, toChapter: 28),
+      );
+
+      await pump(
+        tester,
+        entriesOf(const {
+          0: [reading],
+        }),
+      );
+
+      expect(
+        find.byKey(RuleLockedItemsKeys.readingFor(reading.key)),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('a tag says whether the rule is of a class or a service', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        entriesOf(everyDay),
+        knownCohorts: const [
+          CoreCohort(
+            id: 'cohort-1',
+            ref: 'cls:class-1',
+            name: 'رابعة',
+            kind: CoreCohortKind.classCohort,
+            deleted: false,
+          ),
+          CoreCohort(
+            id: 'cohort-2',
+            ref: 'svc:service-1',
+            name: 'ابتدائي',
+            kind: CoreCohortKind.service,
+            deleted: false,
+          ),
+        ],
+      );
+
+      expect(
+        [
+          labelOf(tester, RuleLockedItemsKeys.sourceFor(prayer.key)),
+          labelOf(tester, RuleLockedItemsKeys.sourceFor(bible.key)),
+        ],
+        ['من قانون الفصل', 'من قانون الخدمة'],
+      );
+    });
+
+    testWidgets('an item of different rules on different days keeps both', (
+      tester,
+    ) async {
+      await pump(
+        tester,
+        entriesOf({
+          0: const [prayer],
+          2: [prayer.copyWith(source: serviceSource)],
+        }),
+        namesSources: false,
+      );
+
+      expect(
+        [
+          for (final index in [0, 1])
+            labelOf(
+              tester,
+              RuleLockedItemsKeys.sourceFor(prayer.key, index),
+            ),
+        ],
+        [
+          '${classSource.tagInWords()}: أحد',
+          '${serviceSource.tagInWords()}: تلات',
+        ],
       );
     });
 

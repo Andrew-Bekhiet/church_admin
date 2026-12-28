@@ -104,7 +104,39 @@ void main() {
 
       expect(find.byKey(ServantCohortHeaderKeys.rulesButton), findsNothing);
     });
-    testWidgets('on a 360dp phone a long class name keeps room beside both '
+    testWidgets('on a 390dp phone the count arriving does not move the '
+        'buttons', (tester) async {
+      tester.view.physicalSize = const Size(390, 844);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<double> heightWith(int? memberCount) async {
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          ServantCohortHeader(
+            // Short enough that the buttons fit beside it until the count
+            // widens the line under it.
+            cohort: const CoreCohort(
+              id: 'cohort-1',
+              ref: 'cls:class-1',
+              name: 'رابعة',
+              kind: CoreCohortKind.classCohort,
+              deleted: false,
+            ),
+            memberCount: memberCount,
+            onOpenRules: () {},
+          ),
+        );
+        await tester.pumpAndSettle();
+
+        return tester.getSize(find.byType(ServantCohortHeader)).height;
+      }
+
+      final before = await heightWith(null);
+
+      expect(await heightWith(12), before);
+    });
+
+    testWidgets('on a 360dp phone a long class name stands above both '
         'buttons', (tester) async {
       tester.view.physicalSize = const Size(360, 640);
       tester.view.devicePixelRatio = 1;
@@ -127,6 +159,12 @@ void main() {
       expect(
         tester.getSize(find.byKey(ServantCohortHeaderKeys.name)).width,
         greaterThanOrEqualTo(360 / 3),
+      );
+      expect(
+        tester.getRect(find.byKey(ServantCohortHeaderKeys.kindLine)).bottom,
+        lessThanOrEqualTo(
+          tester.getRect(find.byKey(ServantCohortHeaderKeys.rulesButton)).top,
+        ),
       );
     });
 

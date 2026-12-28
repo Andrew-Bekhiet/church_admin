@@ -58,7 +58,7 @@ void main() {
 
     for (final (name, button, answer) in [
       ('confirm', ConfirmationDialogKeys.confirmButton, true),
-      ('cancel', ConfirmationDialogKeys.cancelButton, false),
+      ('cancel', ConfirmationDialogKeys.cancelButton, null),
     ]) {
       testWidgets('a second tap on $name leaves the screen under it open', (
         tester,
@@ -116,26 +116,23 @@ void main() {
       expect(tester.getTopLeft(explanationText).dy, lessThan(top));
     });
 
-    testWidgets('confirming a form gives its answer, and no answer keeps the '
-        'dialog open', (tester) async {
+    testWidgets('with its own confirm, cancelling answers null to a caller '
+        'of any type', (tester) async {
       const field = ValueKey('the field');
-      final given = <Object?>[];
-      Object? next;
+      final given = <int?>[];
       await tester.pumpWidget(
         MaterialUiTestApp.withThemeAndLocale(
           child: Builder(
             builder: (context) => TextButton(
               key: openDialog,
               onPressed: () async => given.add(
-                await showDialog<Object>(
+                await showDialog<int>(
                   context: context,
                   builder: (context) => ConfirmationDialog(
                     title: 'ترفض التعديل؟',
                     confirmLabel: 'ارفض',
-                    form: (
-                      const SizedBox.square(key: field, dimension: 48),
-                      () async => next,
-                    ),
+                    field: const SizedBox.square(key: field, dimension: 48),
+                    onConfirm: () => context.popIfCurrent(1),
                   ),
                 ),
               ),
@@ -146,23 +143,12 @@ void main() {
       );
       await tester.tap(find.byKey(openDialog));
       await tester.pumpAndSettle();
-
-      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
-      await tester.pumpAndSettle();
-
       expect(find.byKey(field), findsOneWidget);
-      expect(given, isEmpty);
 
-      next = 'السبب';
-      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
-      await tester.tap(
-        find.byKey(ConfirmationDialogKeys.confirmButton),
-        warnIfMissed: false,
-      );
+      await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
       await tester.pumpAndSettle();
 
-      expect(given, ['السبب']);
-      expect(find.byKey(openDialog), findsOneWidget);
+      expect(given, [null]);
     });
   });
 }

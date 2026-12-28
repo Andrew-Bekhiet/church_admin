@@ -12,18 +12,22 @@ void main() {
   final beforeMidnight = DateTime.utc(2026, 12, 10, 21, 59);
   final afterMidnight = DateTime.utc(2026, 12, 10, 22, 1);
   const open = Key('open');
-  GroupRule ruleEnding(String? endsOn) => GroupRule(
-    id: 'rule-1',
-    endsOn: endsOn,
-    cohortId: 'cohort-1',
-    cohortName: 'إعدادي وثانوي بنين وبنات مار مرقس',
-    audiences: const [GroupAudience.members],
-    mode: GroupRuleMode.add,
-    startsOn: '2026-12-01',
-    canEdit: true,
-    reaches: 28,
-    current: const GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
-  );
+  GroupRule ruleEnding(String? endsOn, {String startsOn = '2026-12-01'}) =>
+      GroupRule(
+        id: 'rule-1',
+        endsOn: endsOn,
+        cohortId: 'cohort-1',
+        cohortName: 'إعدادي وثانوي بنين وبنات مار مرقس',
+        audiences: const [GroupAudience.members],
+        mode: GroupRuleMode.add,
+        startsOn: startsOn,
+        canEdit: true,
+        reaches: 28,
+        current: const GroupRuleVersion(
+          effectiveDate: '2026-12-01',
+          weekdays: [],
+        ),
+      );
 
   late List<CairoDay?> answers;
   late DateTime now;
@@ -39,7 +43,11 @@ void main() {
         (tester) => withClock(Clock(() => now), () => body(tester)),
       );
 
-  Future<void> openDialog(WidgetTester tester, {String? endsOn}) async {
+  Future<void> openDialog(
+    WidgetTester tester, {
+    String? endsOn,
+    String startsOn = '2026-12-01',
+  }) async {
     await SpiritualNotebookTestApp.pump(
       tester,
       Builder(
@@ -48,7 +56,7 @@ void main() {
           onPressed: () async => answers.add(
             await EndGroupRuleDialog.show(
               context,
-              rule: ruleEnding(endsOn),
+              rule: ruleEnding(endsOn, startsOn: startsOn),
             ),
           ),
           child: const SizedBox.square(dimension: 48),
@@ -166,5 +174,18 @@ void main() {
 
     expect(tester.takeException(), isNull);
     expect(answers, [today]);
+  });
+  testAtClock('a rule not started yet is not offered today, and its calendar '
+      'begins on its first day', (tester) async {
+    await openDialog(tester, startsOn: '2026-12-20');
+    final offersToday = find.byKey(EndGroupRuleDialogKeys.today);
+    expect(offersToday, findsNothing);
+
+    await tester.tapKey(EndGroupRuleDialogKeys.otherDay);
+
+    expect(
+      tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).firstDate,
+      DateTime(2026, 12, 20),
+    );
   });
 }

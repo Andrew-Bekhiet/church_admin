@@ -19,14 +19,16 @@ void main() {
   );
 
   late SpiritualNotebookBootstrapCubit cubit;
+  late List<CoreCohort> cohorts;
 
   setUp(() {
+    cohorts = const [firstClass, secondClass, servants];
     final supervisionApi = MockCoreSupervisionApi();
     final notebookApi = MockCoreNotebookApi();
     when(notebookApi.getProfiles).thenAnswer((_) async => const []);
     when(
       supervisionApi.getCohorts,
-    ).thenAnswer((_) async => const [firstClass, secondClass, servants]);
+    ).thenAnswer((_) async => cohorts);
     cubit = SpiritualNotebookBootstrapCubit(
       notebookApi: notebookApi,
       supervisionApi: supervisionApi,
@@ -36,6 +38,20 @@ void main() {
   });
 
   group('The class of a servant once the servants are selected', () {
+    blocTest(
+      'is selected again when the servants cohort goes away',
+      build: () => cubit,
+      act: (cubit) async {
+        await cubit.load();
+        cubit
+          ..selectCohort(secondClass)
+          ..selectCohort(servants);
+        cohorts = const [firstClass, secondClass];
+        await cubit.load(force: true);
+      },
+      verify: (cubit) => expect(cubit.state.selectedCohort, secondClass),
+    );
+
     for (final (name, then, shown)
         in <
           (

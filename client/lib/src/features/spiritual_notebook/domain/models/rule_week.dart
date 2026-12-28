@@ -93,8 +93,10 @@ class RuleWeek extends Equatable {
 
   /// A day that has [item] keeps it in its place.
   RuleWeek withEdit(RuleItem item, RuleItemEdit edit) => switch (edit) {
-    SetRuleItemDays(:final days, :final target) => _eachDay(
-      (day) => days.contains(day.weekday)
+    SetRuleItem(:final days, :final target) => _eachDay(
+      (day) =>
+          (days?.contains(day.weekday) ??
+              day.items.any((held) => held.key == item.key))
           ? _withItem(day.items, item.own, target)
           : _without(day.items, item.key),
     ),

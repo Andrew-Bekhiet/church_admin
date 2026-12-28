@@ -146,6 +146,28 @@ void main() {
       });
     }
 
+    testWidgets('keeps the servants cohort that is selected', (tester) async {
+      await pump(
+        tester,
+        role: const CoreUserRole(
+          isPriest: false,
+          churchWide: {},
+          byCohortRef: {
+            'svc:service-1': {CoreServantPermission.followServants},
+            'svc:service-2': {CoreServantPermission.followServants},
+          },
+        ),
+        state: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [servants, otherServants],
+          selectedCohort: otherServants,
+        ),
+      );
+
+      await tester.tap(row);
+
+      expect(selected, [otherServants]);
+    });
+
     testWidgets('takes the first of several servants cohorts he follows', (
       tester,
     ) async {

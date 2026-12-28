@@ -36,9 +36,9 @@ void main() {
 
     expect(tester.takeException(), isNull);
     await tester.ensureVisible(
-      find.byKey(RejectEditRequestDialogKeys.confirmButton),
+      find.byKey(ConfirmationDialogKeys.confirmButton),
     );
-    await tester.tap(find.byKey(RejectEditRequestDialogKeys.confirmButton));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
     expect(answers, [const EditRequestRejection()]);

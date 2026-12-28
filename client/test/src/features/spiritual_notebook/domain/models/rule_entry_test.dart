@@ -9,6 +9,13 @@ void main() {
     kind: CoreCohortKind.classCohort,
     deleted: false,
   );
+  const servantsCohort = CoreCohort(
+    id: 'cohort-4',
+    ref: 'srv:service-1',
+    name: 'الخدام',
+    kind: CoreCohortKind.servants,
+    deleted: false,
+  );
   const serviceCohort = CoreCohort(
     id: 'cohort-2',
     ref: 'svc:service-1',
@@ -53,6 +60,15 @@ void main() {
         'من قانون الخدمة',
       ),
       (
+        "the servants'",
+        ItemSource(
+          kind: RuleSource.cohort,
+          cohortId: 'cohort-4',
+          cohortName: 'الخدام',
+        ),
+        'من قانون الخدام',
+      ),
+      (
         "an unknown cohort's",
         ItemSource(
           kind: RuleSource.cohort,
@@ -64,7 +80,9 @@ void main() {
     ]) {
       test('an item that is $name is tagged by where it came from', () {
         expect(
-          source.tagInWords(known: const [classCohort, serviceCohort]),
+          source.tagInWords(
+            known: const [classCohort, serviceCohort, servantsCohort],
+          ),
           tag,
         );
       });
@@ -184,6 +202,21 @@ void main() {
         ],
         ['أحد، تلات', null],
       );
+    });
+
+    test('a unit that differs by day is said of the most', () {
+      const chapters = RuleItem(
+        key: 'bible',
+        type: CoreItemType.count,
+        target: 1,
+        core: false,
+      );
+      final week = RuleWeek.of([
+        const RuleWeekday(weekday: 0, items: [chapters]),
+        RuleWeekday(weekday: 2, items: [chapters.copyWith(target: 3)]),
+      ]);
+
+      expect(week.entries.single.tileName, 'إصحاحات');
     });
 
     test('under a number it says what the number counts', () {

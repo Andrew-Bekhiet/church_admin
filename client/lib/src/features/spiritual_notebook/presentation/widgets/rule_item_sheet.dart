@@ -34,7 +34,10 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
     return Padding(
       padding: EdgeInsetsDirectional.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+        // With the keyboard up the navigation bar's padding is none.
+        bottom:
+            MediaQuery.viewInsetsOf(context).bottom +
+            MediaQuery.paddingOf(context).bottom,
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsetsDirectional.only(
@@ -89,8 +92,10 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
       return;
     }
-    await (_form.days.error != null ? _daysSection : _targetSection)
-        .bringIntoView();
+    // The target's error is above the lines of its days.
+    await (_form.days.error != null
+        ? _daysSection.bringIntoView()
+        : _targetSection.bringIntoView(alignment: 0));
   }
 
   @override

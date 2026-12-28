@@ -87,7 +87,13 @@ void main() {
         ),
       );
 
-      expect(find.byKey(ServantOwnRuleScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantOwnRuleScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('his rule says from which day it applies, left to right', (

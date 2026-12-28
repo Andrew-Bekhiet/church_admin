@@ -170,6 +170,31 @@ void main() {
       expect(harness.bootstrap.state.pendingRequestsCount, 2);
     });
 
+    testWidgets('a decision still on its way when the tab is opened again is '
+        'kept', (tester) async {
+      final answer = Completer<LinkRequest>();
+      when(
+        () => harness.supervisionApi.approveLinkRequest(
+          requestId: joinedLink.id,
+          opId: any(named: 'opId'),
+          personRef: any(named: 'personRef'),
+        ),
+      ).thenAnswer((_) => answer.future);
+      await harness.pumpScreen(tester);
+      await harness.openTab(tester, ServantClassTab.requests);
+      await harness.tapByKey(
+        tester,
+        ServantJoinedByLinkCardKeys.keepButtonFor(joinedLink.id),
+      );
+      await harness.openTab(tester, ServantClassTab.people);
+      await harness.openTab(tester, ServantClassTab.requests);
+
+      answer.complete(joinedLink);
+      await harness.settle(tester);
+
+      expect(harness.requestCard(joinedLink), findsNothing);
+    });
+
     testWidgets('an answer for the class he left changes nothing in the class '
         'he picked', (tester) async {
       final answer = Completer<LinkRequest>();

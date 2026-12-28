@@ -21,9 +21,9 @@ void main() {
   group('RuleEdits', () {
     test('forgetting one that changes nothing keeps the others', () {
       final edits = const RuleEdits()
-          .withEdit(bible, const SetRuleItemDays({1}), saved: saved)
+          .withEdit(bible, const SetRuleItem({1}), saved: saved)
           .withEdit(prime, const RemoveRuleItem(), saved: saved)
-          .withEdit(prime, const SetRuleItemDays({0}), saved: saved);
+          .withEdit(prime, const SetRuleItem({0}), saved: saved);
 
       expect(edits.items, [bible]);
     });
@@ -32,7 +32,7 @@ void main() {
       expect(
         const RuleEdits().withEdit(
           prime,
-          const SetRuleItemDays({0}),
+          const SetRuleItem({0}),
           saved: saved,
         ),
         const RuleEdits(),
@@ -41,10 +41,10 @@ void main() {
 
     test('a later edit adds the item as it was first edited', () {
       final draft = const RuleEdits()
-          .withEdit(bible, const SetRuleItemDays({1}), saved: saved)
+          .withEdit(bible, const SetRuleItem({1}), saved: saved)
           .withEdit(
             bible.copyWith(target: 9),
-            const SetRuleItemDays({1, 2}),
+            const SetRuleItem({1, 2}),
             saved: saved,
           )
           .applyTo(saved);
@@ -57,10 +57,10 @@ void main() {
       final draft = const RuleEdits()
           .withEdit(
             bible,
-            const SetRuleItemDays({0, 1}, target: 7),
+            const SetRuleItem({0, 1}, target: 7),
             saved: saved,
           )
-          .withEdit(bible, const SetRuleItemDays({2}), saved: saved)
+          .withEdit(bible, const SetRuleItem({2}), saved: saved)
           .applyTo(saved);
 
       expect(draft.itemWith(bible.key)?.days, {2});

@@ -24,14 +24,14 @@ class ServantCohortFollowUpView extends StatefulWidget {
       _ServantCohortFollowUpViewState();
 }
 
-class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView> {
+class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView>
+    with OpensOnePageAtATime {
   late final ServantCohortCubit _cubit = ServantCohortCubit();
 
   /// Cohorts whose points board answered 403 `feature_disabled`: their board
   /// card is hidden.
   final Set<String> _cohortsWithBoardOff = {};
   bool _isSheetOpen = false;
-  bool _isBoardOpen = false;
 
   @override
   void initState() {
@@ -55,7 +55,12 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView> {
           onRefresh: () => _cubit.loadCohort(cohort),
           onFilterSelected: _cubit.setFilter,
           onMemberTap: (person) => unawaited(
-            ServantMemberRoute(cohort: cohort, person: person).push(context),
+            openPageUnlessOneIsOpen(
+              () => ServantMemberRoute(
+                cohort: cohort,
+                person: person,
+              ).pushForResult<void>(context),
+            ),
           ),
           onEncourageAll: _mayEncourageAll(state)
               ? () => unawaited(_encourageAll(context))
@@ -119,22 +124,15 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView> {
     await _cubit.encourageAllNeeding(text: text);
   }
 
-  Future<void> _openLeaderboard(CoreCohort cohort) async {
-    if (_isBoardOpen) return;
-    _isBoardOpen = true;
-    final ServantLeaderboardOutcome? outcome;
-    try {
-      outcome = await ServantLeaderboardRoute(
-        cohort: cohort,
-      ).pushForResult<ServantLeaderboardOutcome>(context);
-    } finally {
-      _isBoardOpen = false;
-    }
-    if (!mounted || outcome != ServantLeaderboardOutcome.featureDisabled) {
-      return;
-    }
-    setState(() => _cohortsWithBoardOff.add(cohort.id));
-  }
+  Future<void> _openLeaderboard(CoreCohort cohort) => openPageUnlessOneIsOpen(
+    () => ServantLeaderboardRoute(
+      cohort: cohort,
+    ).pushForResult<ServantLeaderboardOutcome>(context),
+    onClosed: (outcome) async {
+      if (outcome != ServantLeaderboardOutcome.featureDisabled) return;
+      setState(() => _cohortsWithBoardOff.add(cohort.id));
+    },
+  );
 
   @override
   void dispose() {

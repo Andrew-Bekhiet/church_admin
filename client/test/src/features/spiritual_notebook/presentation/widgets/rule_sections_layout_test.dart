@@ -65,6 +65,43 @@ void main() {
       );
     });
 
+    testWidgets('three counted items stand in a row', (tester) async {
+      const keys = ['c_00000001', 'c_00000002', 'c_00000003', 'c_00000004'];
+      tester.view
+        ..physicalSize = const Size(360, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final week = RuleWeek.of([
+        RuleWeekday(
+          weekday: 0,
+          items: [
+            for (final key in keys)
+              RuleItem(
+                key: key,
+                type: CoreItemType.count,
+                target: 2,
+                core: false,
+                title: 'بند',
+              ),
+          ],
+        ),
+      ]);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        SingleChildScrollView(
+          child: RuleSectionsView.read(entries: week.entries),
+        ),
+      );
+
+      final first = tileOf(tester, keys.first);
+      expect(
+        [for (final key in keys.take(3)) tileOf(tester, key).top],
+        everyElement(first.top),
+      );
+      expect(tileOf(tester, keys.last).top, greaterThan(first.bottom));
+    });
+
     testWidgets('tiles of a row are of one height', (tester) async {
       await pumpPrayers(tester, textScale: 1);
 

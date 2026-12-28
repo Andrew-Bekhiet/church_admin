@@ -19,7 +19,7 @@ class GroupRuleTags extends StatelessWidget {
           // The kind in force today: a later version's may differ.
           label: (rule.current.mode ?? rule.mode).label,
         ),
-        if (rule.audiencesInWords case final audiences?)
+        if (rule.audiences.inWords case final audiences?)
           RuleTag(
             key: GroupRuleTagsKeys.audienceFor(rule.id),
             label: audiences,

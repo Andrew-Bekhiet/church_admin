@@ -67,9 +67,12 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
       next = ServantMemberLoadFailed(error);
     }
     if (isClosed || loadId != _loadSeq) return;
+    // A write answered meanwhile overtook this read: it may hold what was
+    // there before.
+    if (_answeredWrites != answeredBefore) return loadPerson(personRef);
     emit(switch ((state, next)) {
       (final ServantMemberLoaded shown, final ServantMemberLoaded read) =>
-        shown.readAgain(read, isAnswered: _answeredWrites != answeredBefore),
+        shown.readAgain(read),
       (
         final ServantMemberLoaded shown,
         ServantMemberLoadFailed(:final error),
@@ -114,8 +117,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     required String personRef,
     String? text,
   }) => _write(
-    action: (#sendEncouragement, cohortId, personRef),
-    content: text,
+    action: (#sendEncouragement, cohortId, personRef, text),
     start: ServantMemberEncouraging.from,
     write: (opId) => _supervisionApi.encourage(
       cohortId: cohortId,
