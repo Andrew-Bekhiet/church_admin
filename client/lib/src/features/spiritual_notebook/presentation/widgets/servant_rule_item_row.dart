@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// One item of a rule as it reads: its name (a free item's title, a
 /// reading's book), what its name leaves out, where it comes from when a
-/// class's or service's rule put it there or raised its target, and its
-/// daily target. An item of the program, with nothing under its name, lays
-/// out as it did before group rules.
+/// class's or service's rule put it there, and its daily target. An item of
+/// the program, with nothing under its name, lays out as it did before group
+/// rules.
 ///
 /// It sits on a [ServantRuleItemsCard], which the theme paints in
 /// `primaryContainer`, so its lines take that card's on-colour.
@@ -16,14 +16,9 @@ class ServantRuleItemRow extends StatelessWidget {
   /// Where it comes from; none when the rule's header already says it.
   final String? source;
 
-  /// Which rule raised its target («زوّده قانون فصل رابعة لـ ٩»); none when
-  /// no rule did.
-  final String? raised;
-
   const ServantRuleItemRow({
     required this.item,
     this.source,
-    this.raised,
     super.key,
   });
 
@@ -48,14 +43,6 @@ class ServantRuleItemRow extends StatelessWidget {
           source,
           key: ServantRuleItemRowKeys.sourceFor(item.key),
           style: secondaryStyle?.copyWith(fontWeight: FontWeight.w600),
-        ),
-      if (raised case final raised?)
-        Text(
-          raised,
-          key: ServantRuleItemRowKeys.raisedFor(item.key),
-          style: secondaryStyle?.copyWith(fontWeight: FontWeight.w600),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
         ),
     ];
     final linesUnderName = lines.isEmpty
@@ -104,6 +91,4 @@ abstract final class ServantRuleItemRowKeys extends WidgetKeys {
       ValueKey((ServantRuleItemRowKeys, #nameFor, itemKey));
   static Key sourceFor(String itemKey) =>
       ValueKey((ServantRuleItemRowKeys, #sourceFor, itemKey));
-  static Key raisedFor(String itemKey) =>
-      ValueKey((ServantRuleItemRowKeys, #raisedFor, itemKey));
 }

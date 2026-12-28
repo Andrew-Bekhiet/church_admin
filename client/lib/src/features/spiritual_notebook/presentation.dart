@@ -111,7 +111,6 @@ export 'presentation/widgets/servant_rule_item_row.dart';
 export 'presentation/widgets/servant_rule_item_tile.dart';
 export 'presentation/widgets/servant_rule_items_card.dart';
 export 'presentation/widgets/servant_rule_read_only_view.dart';
-export 'presentation/widgets/servant_rule_weekday_card.dart';
 export 'presentation/widgets/servant_sacrament_buttons.dart';
 export 'presentation/widgets/servant_seven_day_strip.dart';
 export 'presentation/widgets/servant_stat_card.dart';

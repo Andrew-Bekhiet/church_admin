@@ -132,6 +132,98 @@ void main() {
       expect(label.didExceedMaxLines, isTrue);
     });
 
+    for (final (name, isRead) in [
+      ('that is read is written whole', true),
+      ('of an editor stops at two lines, a save on its way or not', false),
+    ]) {
+      testWidgets('a long title on a tile $name', (tester) async {
+        tester.view
+          ..physicalSize = const Size(360, 2400)
+          ..devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final entries = RuleWeek.of(const [
+          RuleWeekday(
+            weekday: 0,
+            items: [
+              RuleItem(
+                key: 'c_0000abcd',
+                type: CoreItemType.check,
+                target: 1,
+                core: false,
+                title: 'أزور جدتي وأساعدها في البيت وأقرالها من الأجبية',
+              ),
+            ],
+          ),
+        ]).entries;
+
+        await SpiritualNotebookTestApp.pump(
+          tester,
+          SingleChildScrollView(
+            padding: const EdgeInsetsDirectional.all(16),
+            child: isRead
+                ? RuleSectionsView.read(entries: entries)
+                : RuleSectionsView(entries: entries, onTap: null),
+          ),
+        );
+
+        final title = tester.renderObject<RenderParagraph>(
+          find.descendant(
+            of: find.byKey(RuleEntryTileKeys.nameFor('c_0000abcd')),
+            matching: find.byType(RichText),
+          ),
+        );
+        expect(title.didExceedMaxLines, !isRead);
+      });
+    }
+
+    testWidgets('a tag that names the days of a class is written whole', (
+      tester,
+    ) async {
+      tester.view
+        ..physicalSize = const Size(360, 2400)
+        ..devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      const prime = RuleItem(
+        key: 'prayer_prime',
+        type: CoreItemType.check,
+        target: 1,
+        core: false,
+      );
+      final week = RuleWeek.of([
+        const RuleWeekday(weekday: 0, items: [prime]),
+        RuleWeekday(
+          weekday: 5,
+          items: [
+            prime.copyWith(
+              source: const ItemSource(
+                kind: RuleSource.cohort,
+                cohortName: 'رابعة',
+              ),
+            ),
+          ],
+        ),
+      ]);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.all(16),
+          child: RuleSectionsView.read(entries: week.entries),
+        ),
+      );
+
+      final label = tester.renderObject<RenderParagraph>(
+        find.descendant(
+          of: find.descendant(
+            of: find.byKey(RuleEntryTileKeys.tagFor(prime.key)),
+            matching: find.byKey(SpiritualNotebookTagKeys.label),
+          ),
+          matching: find.byType(RichText),
+        ),
+      );
+      expect(label.didExceedMaxLines, isFalse);
+    });
+
     testWidgets('large text takes fewer tiles a row and overflows nothing', (
       tester,
     ) async {

@@ -33,11 +33,7 @@ class ResolvedPersonInfo extends Equatable {
     return trimmed.split(RegExp(r'\s+')).first;
   }
 
-  String get initial {
-    final trimmed = displayName.trim();
-
-    return trimmed.isEmpty ? '؟' : trimmed.substring(0, 1);
-  }
+  String get initial => displayName.firstLetter ?? '؟';
 
   @override
   List<Object?> get props => [

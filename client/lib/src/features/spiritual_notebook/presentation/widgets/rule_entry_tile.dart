@@ -3,6 +3,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleEntryTile extends StatelessWidget {
+  static const int _nameLines = 2;
   static const int _tagLines = 3;
 
   final RuleEntry entry;
@@ -69,12 +70,13 @@ class RuleEntryTile extends StatelessWidget {
               color: colorScheme.onSurface,
             ),
             textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
+            maxLines: isRead ? null : _nameLines,
+            overflow: isRead ? null : TextOverflow.ellipsis,
           ),
-          if (item.reading case final reading?)
+          if (entry.readingInWords case final reading?)
             Text(
-              reading.chaptersInWords,
+              reading,
+              key: RuleEntryTileKeys.readingFor(item.key),
               style: muted,
               textAlign: TextAlign.center,
             ),
@@ -94,11 +96,13 @@ class RuleEntryTile extends StatelessWidget {
               style: muted,
               textAlign: TextAlign.center,
             ),
-          if (held?.sourceInWords(known: knownCohorts) case final source?)
+          for (final (index, source) in [
+            ...?held?.sources(known: knownCohorts),
+          ].indexed)
             RuleTag(
-              key: RuleEntryTileKeys.tagFor(item.key),
-              label: source,
-              maxLines: _tagLines,
+              key: RuleEntryTileKeys.tagFor(item.key, index),
+              label: source.label,
+              maxLines: source.namesDays ? null : _tagLines,
             ),
         ],
       ),
@@ -113,10 +117,12 @@ abstract final class RuleEntryTileKeys extends WidgetKeys {
       ValueKey((RuleEntryTileKeys, #numberFor, itemKey));
   static Key nameFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #nameFor, itemKey));
+  static Key readingFor(String itemKey) =>
+      ValueKey((RuleEntryTileKeys, #readingFor, itemKey));
   static Key daysFor(String itemKey) =>
       ValueKey((RuleEntryTileKeys, #daysFor, itemKey));
   static Key raisedFor(String itemKey, [int index = 0]) =>
       ValueKey((RuleEntryTileKeys, #raisedFor, itemKey, index));
-  static Key tagFor(String itemKey) =>
-      ValueKey((RuleEntryTileKeys, #tagFor, itemKey));
+  static Key tagFor(String itemKey, [int index = 0]) =>
+      ValueKey((RuleEntryTileKeys, #tagFor, itemKey, index));
 }

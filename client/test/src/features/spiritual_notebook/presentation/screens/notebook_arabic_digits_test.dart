@@ -96,15 +96,22 @@ void main() {
                 ),
                 ownRule: true,
               ),
-              ServantRuleWeekdayCard(
-                weekday: RuleWeekday(
-                  weekday: 0,
-                  items: [
-                    RuleItem(
-                      key: 'jesus_prayer',
-                      type: CoreItemType.count,
-                      target: 50,
-                      core: false,
+              ServantRuleReadOnlyView(
+                rule: RuleView(
+                  source: RuleSource.personal,
+                  setByKind: 'account',
+                  offeredItems: [],
+                  weekdays: [
+                    RuleWeekday(
+                      weekday: 0,
+                      items: [
+                        RuleItem(
+                          key: 'jesus_prayer',
+                          type: CoreItemType.count,
+                          target: 50,
+                          core: false,
+                        ),
+                      ],
                     ),
                   ],
                 ),
