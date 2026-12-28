@@ -161,9 +161,13 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
   Future<void> _addItem() async {
     if (!context.isCurrentRoute) return;
-    final item = await AddRuleItemSheet.pickItemOrQuestion(
+    final item = await AddRuleItemSheet.pickNewItem(
       context,
       suggestions: _suggestions,
+      writeVerses: () => RuleVersesSheet.showNew(
+        context,
+        startsOn: _cubit.state.draft.startsOn,
+      ),
       sheet: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
         builder: (_, state) => AddRuleItemSheet(
@@ -172,6 +176,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
           booksFailed: state.bibleBooks is BibleBooksFailed,
           onLoadBooks: () => unawaited(_cubit.loadBooks()),
           offersQuestions: _questions != null,
+          offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
         ),
       ),
     );

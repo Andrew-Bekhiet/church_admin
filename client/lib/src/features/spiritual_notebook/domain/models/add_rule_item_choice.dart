@@ -9,7 +9,10 @@ enum AddRuleItemChoice {
   reading('قراية من الكتاب'),
 
   /// A question answered in writing.
-  question('سؤال تأمل');
+  question('سؤال تأمل'),
+
+  /// Verses of a chapter, a few a day.
+  verses('آيات');
 
   final String label;
 

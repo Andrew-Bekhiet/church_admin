@@ -155,10 +155,15 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
 
   Future<void> _addItem() async {
     if (!_isOpenToTaps) return;
-    final item = await AddRuleItemSheet.pickItemOrQuestion(
+    final item = await AddRuleItemSheet.pickNewItem(
       context,
       isOwn: true,
       suggestions: _suggestions,
+      writeVerses: () => RuleVersesSheet.showNew(
+        context,
+        isOwn: true,
+        startsOn: CairoDay.today(),
+      ),
       sheet: (_) => BlocBuilder<OwnRuleCubit, OwnRuleState>(
         bloc: _cubit,
         builder: (context, state) {
@@ -175,6 +180,8 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
               booksFailed: books is BibleBooksFailed,
               onLoadBooks: () => unawaited(_books.load()),
               offersQuestions: _questions != null,
+              offersVerses:
+                  SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
             ),
           );
         },
