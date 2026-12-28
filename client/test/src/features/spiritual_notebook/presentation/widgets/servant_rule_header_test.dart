@@ -113,6 +113,35 @@ void main() {
       );
     });
 
+    for (final (name, setter, line) in [
+      ('is credited to who set it', 'بيشوي سمير', 'حطّه بيشوي سمير'),
+      ('that names no one is not credited to the program', null, null),
+    ]) {
+      testWidgets("a member's class rule $name", (tester) async {
+        await pump(
+          tester,
+          RuleView(
+            source: RuleSource.program,
+            setByKind: 'program',
+            fullRuleSource: ItemSource(
+              kind: RuleSource.cohort,
+              cohortName: 'رابعة',
+              setByName: setter,
+            ),
+            weekdays: const [],
+            offeredItems: const [],
+          ),
+          ownRule: false,
+        );
+
+        final setBy = find.byKey(ServantRuleHeaderKeys.setBy);
+        expect(
+          [for (final text in tester.widgetList<Text>(setBy)) text.data],
+          [?line],
+        );
+      });
+    }
+
     testWidgets('a setter with a blank name is not named', (tester) async {
       await pump(
         tester,

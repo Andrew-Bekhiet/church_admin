@@ -20,7 +20,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final rule = state.rule;
+    final rule = state.ruleOnFirstDay;
     final isSaving = state is ServantMemberRuleWriting;
     final mutedStyle = TextTheme.of(context).bodyMedium?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
@@ -41,6 +41,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
         RuleStartChips(
           today: state.today,
           startsOn: state.firstDay,
+          latest: state.latestStart,
           onChosen: isSaving ? null : (day) => _chooseStart(context, day),
         ),
         if (state.comingRuleSince case final since?)

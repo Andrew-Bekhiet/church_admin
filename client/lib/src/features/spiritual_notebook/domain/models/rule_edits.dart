@@ -30,13 +30,13 @@ class RuleEdits extends Equatable {
     required RuleWeek saved,
   }) {
     final before = _byKey[item.key];
-    // Days chosen with no target keep the target typed before them.
+    // What an edit leaves out keeps what was chosen before it.
     final merged = switch ((before?.edit, edit)) {
       (
-        SetRuleItemDays(:final target?),
-        SetRuleItemDays(:final days, target: null),
+        SetRuleItem(days: final daysBefore, target: final targetBefore),
+        SetRuleItem(:final days, :final target),
       ) =>
-        SetRuleItemDays(days, target: target),
+        SetRuleItem(days ?? daysBefore, target: target ?? targetBefore),
       _ => edit,
     };
     final change = (item: before?.item ?? item, edit: merged);
@@ -46,4 +46,13 @@ class RuleEdits extends Equatable {
 
     return RuleEdits._({..._byKey, item.key: change});
   }
+
+  /// [item] on the days [saved] has it, else on every day.
+  RuleEdits withItemAdded(RuleItem item, {required RuleWeek saved}) => withEdit(
+    item,
+    SetRuleItem(
+      saved.itemWith(item.key)?.days ?? WeekdaySet.everyDay.days,
+    ),
+    saved: saved,
+  );
 }

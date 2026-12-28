@@ -135,5 +135,18 @@ void main() {
         lessThan(320),
       );
     });
+
+    testWidgets('are titled as following servants while a servants cohort is '
+        'shown, «فصلي» otherwise', (tester) async {
+      String? title() =>
+          tester.widget<Text>(find.byKey(ServantClassScreenKeys.title)).data;
+      await harness.pumpScreen(tester, cohorts: const [servants, firstClass]);
+
+      expect(title(), CoreCohortKind.servants.label);
+
+      await harness.pick(tester, firstClass);
+
+      expect(title(), 'فصلي');
+    });
   });
 }

@@ -27,6 +27,7 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(widget.person.displayName)),
       body: CoreSessionGate(
+        loadingShape: NotebookSkeletonShape.person,
         child:
             BlocBuilder<
               SpiritualNotebookBootstrapCubit,

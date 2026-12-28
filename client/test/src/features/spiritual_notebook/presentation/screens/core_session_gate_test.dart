@@ -86,6 +86,29 @@ void main() {
       expect(find.byKey(childKey), findsNothing);
     });
 
+    testWidgets('holds the place of a page that gives its shape while the '
+        'session loads', (tester) async {
+      final restore = Completer<CoreSessionTokens?>();
+      when(() => sessionManager.restoreOrEndStoredSession())
+          .thenAnswer((_) => restore.future);
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const CoreSessionGate(
+          loadingShape: NotebookSkeletonShape.cards,
+          child: SizedBox(key: childKey),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(CoreSessionGateKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+    });
+
     testWidgets('tells a user the Core has not synced that his account is '
         'being prepared', (tester) async {
       when(() => sessionManager.exchange()).thenThrow(

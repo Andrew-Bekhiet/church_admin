@@ -68,8 +68,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
         final inviteClass =
             classes.firstWhereOrNull(
               (cohort) =>
-                  cohort.id ==
-                  (_inviteCohortId ?? bootstrap.selectedCohort?.id),
+                  cohort.id == (_inviteCohortId ?? bootstrap.myClass?.id),
             ) ??
             classes.firstOrNull;
 

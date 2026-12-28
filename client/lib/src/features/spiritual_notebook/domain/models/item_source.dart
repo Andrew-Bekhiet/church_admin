@@ -77,10 +77,9 @@ class ItemSource with _$ItemSource {
 
     RuleSource.personal => _fromSetterInWords,
 
-    RuleSource.cohort => switch (_cohortKindIn(known)) {
-      CoreCohortKind.classCohort => 'من قانون الفصل',
-      CoreCohortKind.service || CoreCohortKind.servants => 'من قانون الخدمة',
-      CoreCohortKind.group || null => origin(known: known),
+    RuleSource.cohort => switch (_cohortKindIn(known)?.rulesLabel) {
+      final label? => 'من $label',
+      null => origin(known: known),
     },
   };
 

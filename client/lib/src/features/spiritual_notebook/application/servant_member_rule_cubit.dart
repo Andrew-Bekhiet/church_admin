@@ -64,7 +64,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   void editItem(RuleItem item, RuleItemEdit edit) =>
       _changeDraft((loaded) => _edited(loaded, item, edit));
 
-  /// Puts [newItem] on every day of the week. A free item or a reading takes
+  /// Puts [newItem] on every day of the week, or one taken out back on the
+  /// days it had. A free item or a reading takes
   /// its key now, one no item of his rules has, and keeps it.
   void addItem(NewRuleItem newItem) => _changeDraft((loaded) {
     final item = newItem.toRuleItemAmong(
@@ -77,15 +78,20 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       newKeyHex: uuid.ruleItemKeyHex,
     );
 
-    return _edited(loaded, item, SetRuleItemDays(WeekdaySet.everyDay.days));
+    return loaded.withChanges(
+      loaded.changes.withItemAdded(item, saved: loaded.savedWeek),
+    );
   });
 
   void chooseStart(CairoDay day) => _changeDraft((loaded) {
     final today = CairoDay.today();
 
-    return loaded
-        .seenOn(today)
-        .withChanges(loaded.changes.startingOn(day, today: today));
+    final seen = loaded.seenOn(today);
+    if (seen.latestStart case final latest? when day.daysSince(latest) > 0) {
+      return seen;
+    }
+
+    return seen.withChanges(loaded.changes.startingOn(day, today: today));
   });
 
   /// Reads the books «قراية من الكتاب» picks from, once.

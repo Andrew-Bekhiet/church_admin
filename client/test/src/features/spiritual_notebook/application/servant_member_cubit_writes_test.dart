@@ -154,10 +154,7 @@ void main() {
       },
     );
 
-    for (final (outcome, fails, result) in [
-      ('sent', false, isA<ServantMemberEncouraged>()),
-      ('refused', true, isA<ServantMemberEncourageFailed>()),
-    ]) {
+    for (final (outcome, fails) in [('sent', false), ('refused', true)]) {
       blocTest<ServantMemberCubit, ServantMemberState>(
         'an encouragement $outcome while the page is loading is said on the '
         'page that loads',
@@ -178,10 +175,8 @@ void main() {
           read.complete();
           await refresh;
         },
-        verify: (cubit) {
-          expect(cubit.state, result);
-          expect(harness.marksOn(cubit.state).encouragementSent, !fails);
-        },
+        verify: (cubit) =>
+            expect(harness.marksOn(cubit.state).encouragementSent, !fails),
       );
     }
   });

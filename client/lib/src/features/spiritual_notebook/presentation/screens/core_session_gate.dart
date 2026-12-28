@@ -15,18 +15,27 @@ class CoreSessionGate extends StatefulWidget {
   /// with this title, and [child] brings its own once ready.
   final String? title;
 
+  /// The shape of a page that holds its place while the session loads; a
+  /// spinner otherwise.
+  final NotebookSkeletonShape? loadingShape;
+
   /// Whether the states before ready show: a loader, or why the notebook is
   /// out of reach and a way to retry.
   final bool _showsStatus;
 
-  const CoreSessionGate({required this.child, this.title, super.key})
-    : _showsStatus = true;
+  const CoreSessionGate({
+    required this.child,
+    this.title,
+    this.loadingShape,
+    super.key,
+  }) : _showsStatus = true;
 
   /// Shows nothing until the session is ready, for a part of a page that is
   /// not the notebook's own (the home's cards): the Core loading, or out of
   /// reach, is not that page's business.
   const CoreSessionGate.quiet({required this.child, super.key})
     : title = null,
+      loadingShape = null,
       _showsStatus = false;
 
   @override
@@ -71,10 +80,17 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
         },
         builder: (context, sessionState) {
           final status = switch (sessionState) {
-            CoreSessionInitial() || CoreSessionLoading() => const Center(
-              key: CoreSessionGateKeys.loading,
-              child: CircularProgressIndicator(),
-            ),
+            CoreSessionInitial() ||
+            CoreSessionLoading() => switch (widget.loadingShape) {
+              final shape? => NotebookSkeleton.page(
+                key: CoreSessionGateKeys.loading,
+                shape: shape,
+              ),
+              null => const Center(
+                key: CoreSessionGateKeys.loading,
+                child: CircularProgressIndicator(),
+              ),
+            },
             CoreSessionNotProvisioned() => CoreStatusView(
               key: CoreSessionGateKeys.notProvisioned,
               icon: Symbols.hourglass_top,
