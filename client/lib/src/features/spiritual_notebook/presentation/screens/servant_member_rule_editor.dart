@@ -11,10 +11,14 @@ class ServantMemberRuleEditor extends StatelessWidget {
   final List<CoreCohort> knownCohorts;
   final bool canAddItems;
 
+  /// Whether questions can be written; a [RuleQuestionsCubit] is then above.
+  final bool asksQuestions;
+
   const ServantMemberRuleEditor({
     required this.state,
     required this.knownCohorts,
     required this.canAddItems,
+    this.asksQuestions = false,
     super.key,
   });
 
@@ -57,6 +61,8 @@ class ServantMemberRuleEditor extends StatelessWidget {
         RuleSectionsView(
           entries: state.entries,
           knownCohorts: knownCohorts,
+          showsAnswerReader: asksQuestions,
+          locksQuestions: !asksQuestions,
           onTap: isSaving
               ? null
               : (entry) => unawaited(_editItem(context, entry)),
@@ -64,6 +70,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
         if (canAddItems)
           RuleAddItemButton(
             key: ServantMemberRuleScreenKeys.addItem,
+            offersQuestions: asksQuestions,
             onPressed: isSaving ? null : () => unawaited(_addItem(context)),
           ),
         if (rule.groupEntries.isNotEmpty)
@@ -82,14 +89,31 @@ class ServantMemberRuleEditor extends StatelessWidget {
   Future<void> _editItem(BuildContext context, RuleEntry entry) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final edit = await RuleItemSheet.show(context, entry: entry);
+    final edit = entry.item.question == null
+        ? await RuleItemSheet.show(context, entry: entry)
+        : await QuestionSheet.show(
+            context,
+            entry: entry,
+            oldAnswers: switch (state.weekBeforeChange
+                .itemWith(entry.item.key)
+                ?.onFirstDay
+                .question) {
+              final before? => OldAnswersNote(
+                before: before,
+                from: state.firstDay,
+                today: state.today,
+              ),
+              null => null,
+            },
+            suggestions: _suggestions(context),
+          );
     if (edit != null) cubit.editItem(edit);
   }
 
   Future<void> _addItem(BuildContext context) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final item = await showModalBottomSheet<NewRuleItem>(
+    final result = await showModalBottomSheet<AddRuleItemResult>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -107,10 +131,31 @@ class ServantMemberRuleEditor extends StatelessWidget {
                 books: loaded?.bibleBooks.books,
                 booksFailed: loaded?.bibleBooks is BibleBooksFailed,
                 onLoadBooks: () => unawaited(cubit.loadBooks()),
+                offersQuestions: asksQuestions,
               );
             },
           ),
     );
-    if (item != null) cubit.addItem(item);
+    switch (result) {
+      case AddNewItem(:final item):
+        cubit.addItem(item);
+      case WriteQuestion() when context.mounted:
+        final written = await QuestionSheet.showNew(
+          context,
+          suggestions: _suggestions(context),
+        );
+        if (written != null) cubit.addItem(written);
+      case WriteQuestion() || null:
+        break;
+    }
+  }
+
+  Widget Function(ValueChanged<String> onChosen) _suggestions(
+    BuildContext context,
+  ) {
+    final questions = context.read<RuleQuestionsCubit>();
+
+    return (onChosen) =>
+        RuleSuggestions(questions: questions, onChosen: onChosen);
   }
 }

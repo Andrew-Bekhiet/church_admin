@@ -1,4 +1,3 @@
-/// The three kinds of item «+ بند» offers.
 enum AddRuleItemChoice {
   /// An item of the stage's program not in the list yet.
   program('بند من القانون'),
@@ -7,7 +6,10 @@ enum AddRuleItemChoice {
   custom('بند حر'),
 
   /// A book of the Bible, from chapter to chapter.
-  reading('قراية من الكتاب');
+  reading('قراية من الكتاب'),
+
+  /// A question answered in writing.
+  question('سؤال تأمل');
 
   final String label;
 

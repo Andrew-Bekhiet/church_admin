@@ -9,6 +9,12 @@ extension CairoDayInWords on CairoDay {
   String get dayAndMonth =>
       DateFormat(_pattern, _locale).format(DateTime.utc(year, month, day));
 
+  String inWordsFrom(CairoDay today) => switch (daysSince(today)) {
+    0 => 'النهارده',
+    1 => 'بكرة',
+    _ => dayInWordsFrom(today),
+  };
+
   /// «٣ ديسمبر», with its year when that is not [today]'s.
   String dayInWordsFrom(CairoDay today) => year == today.year
       ? dayAndMonth

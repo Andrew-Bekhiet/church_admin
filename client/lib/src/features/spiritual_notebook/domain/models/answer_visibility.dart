@@ -10,5 +10,11 @@ enum AnswerVisibility {
   /// What the writer of the answer is told.
   final String label;
 
+  /// What a follower who writes the question is told.
+  String get followerLabel => switch (this) {
+    AnswerVisibility.private => label,
+    AnswerVisibility.shared => 'توصل للخدام',
+  };
+
   const AnswerVisibility(this.wireName, this.label);
 }

@@ -1,18 +1,21 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
+/// Filled when the rule has its question, dashed when it does not.
 class RuleQuestionCard extends StatelessWidget {
   static const double _edgeWidth = 4;
 
   final RuleEntry entry;
   final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
+  final bool showsAnswerReader;
   final VoidCallback? onTap;
 
   const RuleQuestionCard({
     required this.entry,
     required this.isReadOnly,
     this.knownCohorts = const [],
+    this.showsAnswerReader = false,
     this.onTap,
     super.key,
   });
@@ -25,6 +28,12 @@ class RuleQuestionCard extends StatelessWidget {
       if (entry.daysInWords case final days?) RuleTag(label: days),
       for (final source in entry.sources(known: knownCohorts))
         RuleTag(label: source.label),
+      if (item.question case final question? when showsAnswerReader)
+        RuleTag(
+          key: RuleQuestionCardKeys.answerReaderFor(item.key),
+          label: question.visibility.followerLabel,
+          isLocked: question.visibility == AnswerVisibility.private,
+        ),
     ];
 
     return RuleTile(
@@ -71,6 +80,8 @@ class RuleQuestionCard extends StatelessWidget {
 }
 
 abstract final class RuleQuestionCardKeys extends WidgetKeys {
+  static Key answerReaderFor(String itemKey) =>
+      ValueKey((RuleQuestionCardKeys, #answerReaderFor, itemKey));
   static Key selfFor(String itemKey) =>
       ValueKey((RuleQuestionCardKeys, #selfFor, itemKey));
   static Key textFor(String itemKey) =>

@@ -114,7 +114,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
   Future<void> _addItem() async {
     if (!context.isCurrentRoute) return;
-    final item = await showModalBottomSheet<NewRuleItem>(
+    final result = await showModalBottomSheet<AddRuleItemResult>(
       context: context,
       isScrollControlled: true,
       showDragHandle: true,
@@ -128,7 +128,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
         ),
       ),
     );
-    if (item != null) _cubit.addItem(item);
+    if (result case AddNewItem(:final item)) _cubit.addItem(item);
   }
 
   Future<void> _save() async {

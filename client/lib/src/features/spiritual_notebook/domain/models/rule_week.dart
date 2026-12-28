@@ -42,6 +42,13 @@ class RuleWeek extends Equatable {
           RuleWeekday(weekday: day.number, items: const []),
   ]);
 
+  /// Whether it asks a question [saved] has no item for.
+  bool addsQuestionTo(RuleWeek saved) => items.any(
+    (grouped) =>
+        grouped.onFirstDay.question != null &&
+        saved.itemWith(grouped.key) == null,
+  );
+
   RuleItemByDay? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
 

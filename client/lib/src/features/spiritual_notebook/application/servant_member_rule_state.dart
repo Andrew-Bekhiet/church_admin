@@ -76,6 +76,10 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   /// and services' rules add is not in it.
   RuleWeek get savedWeek => ruleOnFirstDay.ownPart;
 
+  /// What answers were last written under once the change takes over.
+  RuleWeek get weekBeforeChange =>
+      rule.ruleFrom(firstDay == today ? today : firstDay.plusDays(-1)).ownPart;
+
   RuleWeek get draft => changes.edits.applyTo(savedWeek);
 
   bool get hasUnsavedChanges =>

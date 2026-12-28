@@ -5,7 +5,13 @@ import 'package:material_ui/material_ui.dart';
 class RuleAddItemButton extends StatelessWidget {
   final VoidCallback? onPressed;
 
-  const RuleAddItemButton({required this.onPressed, super.key});
+  final bool offersQuestions;
+
+  const RuleAddItemButton({
+    required this.onPressed,
+    this.offersQuestions = false,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) => OutlinedButton(
@@ -13,6 +19,6 @@ class RuleAddItemButton extends StatelessWidget {
       foregroundColor: ColorScheme.of(context).onSurface,
     ),
     onPressed: onPressed,
-    child: const Text('ضيف بند'),
+    child: Text(offersQuestions ? 'ضيف بند أو سؤال' : 'ضيف بند'),
   );
 }

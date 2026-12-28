@@ -27,10 +27,17 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     cohort: widget.cohort,
   );
 
+  /// None while questions are off, so nothing is asked of the Core.
+  RuleQuestionsCubit? _questions;
+
   @override
   void initState() {
     super.initState();
     unawaited(_cubit.loadRule());
+    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+      final questions = _questions = RuleQuestionsCubit();
+      unawaited(questions.load());
+    }
   }
 
   @override
@@ -39,8 +46,12 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
         ? Duration.zero
         : Durations.medium2;
 
-    return BlocProvider.value(
-      value: _cubit,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _cubit),
+        if (_questions case final questions?)
+          BlocProvider.value(value: questions),
+      ],
       child: BlocConsumer<ServantMemberRuleCubit, ServantMemberRuleState>(
         listener: _reportOutcome,
         builder: (context, state) => UnsavedRuleChangesGuard(
@@ -56,7 +67,12 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                 RuleSaveBar(
                   label: 'حفظ القانون الروحي',
                   isSaving: loaded is ServantMemberRuleSaving,
-                  error: loaded.ruleSaveError?.userMessage,
+                  error: loaded.ruleSaveError?.inRuleSaveWords(
+                    addsQuestion: loaded.draft.addsQuestionTo(
+                      loaded.savedWeek,
+                    ),
+                    where: 'عند المخدوم ده',
+                  ),
                   onSave: () => unawaited(_cubit.saveRule()),
                 ),
               _ => null,
@@ -92,6 +108,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                   canAddItems: FeatureFlagsRepository
                       .I
                       .enableSpiritualNotebookGroupRules,
+                  asksQuestions: _questions != null,
                 ),
               },
             ),
@@ -124,6 +141,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_questions?.close());
 
     super.dispose();
   }

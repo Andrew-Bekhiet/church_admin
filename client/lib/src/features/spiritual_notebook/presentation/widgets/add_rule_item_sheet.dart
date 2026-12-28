@@ -2,9 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «+ بند»: «بند من القانون» while a program item is left to add, «بند حر»
-/// or «قراية من الكتاب». It closes with the item to add, or nothing when the
-/// servant goes back.
 class AddRuleItemSheet extends StatefulWidget {
   /// The program items not in the rule yet.
   final List<RuleItem> programItems;
@@ -13,14 +10,16 @@ class AddRuleItemSheet extends StatefulWidget {
   final List<BibleBook>? books;
   final bool booksFailed;
 
-  /// Reads the books; called when «قراية من الكتاب» opens, and on a retry.
   final VoidCallback onLoadBooks;
+
+  final bool offersQuestions;
 
   const AddRuleItemSheet({
     required this.programItems,
     required this.books,
     required this.booksFailed,
     required this.onLoadBooks,
+    this.offersQuestions = false,
     super.key,
   });
 
@@ -62,24 +61,6 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
             ],
           ),
           switch (choice) {
-            null => Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                for (final offered in AddRuleItemChoice.values)
-                  if (offered != AddRuleItemChoice.program ||
-                      widget.programItems.isNotEmpty)
-                    ListTile(
-                      key: AddRuleItemSheetKeys.choiceFor(offered),
-                      leading: Icon(switch (offered) {
-                        AddRuleItemChoice.program => Symbols.checklist,
-                        AddRuleItemChoice.custom => Symbols.edit_note,
-                        AddRuleItemChoice.reading => Symbols.menu_book,
-                      }),
-                      title: Text(offered.label),
-                      onTap: () => _choose(offered),
-                    ),
-              ],
-            ),
             AddRuleItemChoice.program => Column(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -99,6 +80,29 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
               onRetryBooks: widget.onLoadBooks,
               onSubmit: _add,
             ),
+            _ => Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final offered in AddRuleItemChoice.values)
+                  if (switch (offered) {
+                    AddRuleItemChoice.program => widget.programItems.isNotEmpty,
+                    AddRuleItemChoice.question => widget.offersQuestions,
+                    AddRuleItemChoice.custom ||
+                    AddRuleItemChoice.reading => true,
+                  })
+                    ListTile(
+                      key: AddRuleItemSheetKeys.choiceFor(offered),
+                      leading: Icon(switch (offered) {
+                        AddRuleItemChoice.program => Symbols.checklist,
+                        AddRuleItemChoice.custom => Symbols.edit_note,
+                        AddRuleItemChoice.reading => Symbols.menu_book,
+                        AddRuleItemChoice.question => Symbols.psychology_alt,
+                      }),
+                      title: Text(offered.label),
+                      onTap: () => _choose(offered),
+                    ),
+              ],
+            ),
           },
         ],
       ),
@@ -106,11 +110,17 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
   }
 
   void _choose(AddRuleItemChoice choice) {
+    if (choice == AddRuleItemChoice.question) {
+      context.popIfCurrent<AddRuleItemResult?>(const WriteQuestion());
+
+      return;
+    }
     if (choice == AddRuleItemChoice.reading) widget.onLoadBooks();
     setState(() => _choice = choice);
   }
 
-  void _add(NewRuleItem item) => context.popIfCurrent(item);
+  void _add(NewRuleItem item) =>
+      context.popIfCurrent<AddRuleItemResult?>(AddNewItem(item));
 }
 
 abstract final class AddRuleItemSheetKeys extends WidgetKeys {
