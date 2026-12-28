@@ -271,6 +271,43 @@ void main() {
     },
   );
 
+  for (final (name, answer, said) in [
+    (
+      'with a saved answer says it is kept',
+      const DayAnswer(text: 'سلام', visibility: AnswerVisibility.shared),
+      'اليوم ده اتقفل، وإجابتك محفوظة',
+    ),
+    ('with no answer says only that', null, 'اليوم ده اتقفل'),
+  ]) {
+    testWidgets('of a closed day $name, without an error', (tester) async {
+      await pump(tester, answer: answer, isEditable: false);
+
+      expect(find.byKey(RuleSaveBarKeys.error), findsNothing);
+      expect(textOf(tester, RuleSaveBarKeys.note), said);
+      expect(canSave(tester), isFalse);
+    });
+  }
+
+  testWidgets('says a saved question went without calling its answer lost', (
+    tester,
+  ) async {
+    server
+      ..reply(answerPath, [notAQuestion])
+      ..reply(dayPath, [FakeCoreReply(200, dayJson(isGone: true))]);
+    await pump(
+      tester,
+      answer: const DayAnswer(
+        text: 'سلام',
+        visibility: AnswerVisibility.shared,
+      ),
+    );
+
+    await tester.tapKey(RuleSaveBarKeys.save);
+
+    expect(find.byKey(RuleSaveBarKeys.error), findsNothing);
+    expect(textOf(tester, RuleSaveBarKeys.note), 'السؤال ده اتشال من يومك');
+  });
+
   testWidgets('asks for the readers again', (tester) async {
     server.reply(followersPath, [
       const FakeCoreReply.offline(),

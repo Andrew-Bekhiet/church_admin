@@ -15,6 +15,9 @@ extension CairoDayInWords on CairoDay {
     _ => dayInWordsFrom(today),
   };
 
+  String get monthAndYear =>
+      DateFormat('MMMM y', _locale).format(DateTime.utc(year, month, day));
+
   /// «٣ ديسمبر», with its year when that is not [today]'s.
   String dayInWordsFrom(CairoDay today) => year == today.year
       ? dayAndMonth

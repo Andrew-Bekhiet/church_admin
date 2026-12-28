@@ -180,6 +180,7 @@ void main() {
     for (final ownPage in const <AppRoute>[
       ServantOwnMedalsRoute(profileId: 'profile-1'),
       ServantOwnRuleRoute(profileId: 'profile-1', displayName: 'مينا'),
+      OwnAnswersRoute(profileId: 'profile-1'),
     ]) {
       test("the servant's ${ownPage.path} opens his notebook", () {
         expect(reopen(ownPage), [home, const ServantNotebookRoute()]);
