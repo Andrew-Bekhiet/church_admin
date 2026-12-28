@@ -7,6 +7,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../utils.dart';
 import 'class_screen_fixtures.dart';
+import 'fake_core_server.dart';
 import 'pump_spiritual_notebook.dart';
 import 'servant_requests_fixtures.dart'
     show MockCoreSupervisionApi, ServantRequestsFixtures;
@@ -28,6 +29,10 @@ class ClassRequestsHarness {
   );
 
   final MockCoreSupervisionApi supervisionApi = MockCoreSupervisionApi();
+  final MockCoreNotebookApi notebookApi = MockCoreNotebookApi();
+
+  /// Answers the classes' questions of a servant who has them.
+  final FakeCoreServer questionsServer = FakeCoreServer();
   late SpiritualNotebookBootstrapCubit bootstrap;
 
   ClassRequestsHarness() {
@@ -50,6 +55,20 @@ class ClassRequestsHarness {
     registerFallbackValue(<String>[]);
     registerFallbackValue(Person(id: '', name: ''));
   }
+
+  /// His own profile, with or without the Core's questions feature.
+  void stubProfile({required bool hasCoreQuestions}) =>
+      when(notebookApi.getProfiles).thenAnswer(
+        (_) async => [
+          CoreProfile(
+            id: 'profile-1',
+            displayName: 'مينا',
+            role: CoreProfileRole.self,
+            features: {if (hasCoreQuestions) CoreFeature.ruleQuestions},
+            pinProtected: false,
+          ),
+        ],
+      );
 
   Future<void> close() async {
     await bootstrap.close();
@@ -83,6 +102,8 @@ class ClassRequestsHarness {
   Future<void> pumpScreen(
     WidgetTester tester, {
     bool followUpOn = true,
+    bool isQuestionsFlagOn = false,
+    bool hasCoreQuestions = false,
     List<CoreCohort> cohorts = const [firstClass, secondClass],
     CoreUserRole role = const CoreUserRole(
       isPriest: false,
@@ -90,8 +111,7 @@ class ClassRequestsHarness {
       byCohortRef: {},
     ),
   }) async {
-    final notebookApi = MockCoreNotebookApi();
-    when(notebookApi.getProfiles).thenAnswer((_) async => const []);
+    stubProfile(hasCoreQuestions: hasCoreQuestions);
     when(supervisionApi.getCohorts).thenAnswer((_) async => cohorts);
     bootstrap = SpiritualNotebookBootstrapCubit(
       notebookApi: notebookApi,
@@ -103,6 +123,8 @@ class ClassRequestsHarness {
       bootstrap: bootstrap,
       supervisionApi: supervisionApi,
       followUpOn: followUpOn,
+      isQuestionsFlagOn: isQuestionsFlagOn,
+      questionsApi: CoreQuestionsApi(http: questionsServer.httpClient),
     );
     await bootstrap.load();
     bootstrap.selectCohort(cohorts.first);

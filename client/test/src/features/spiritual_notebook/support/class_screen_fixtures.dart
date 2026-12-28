@@ -28,6 +28,8 @@ abstract final class ClassScreenFixtures {
     CoreSupervisionApi? supervisionApi,
     required bool followUpOn,
     bool groupRulesOn = false,
+    bool isQuestionsFlagOn = false,
+    CoreQuestionsApi? questionsApi,
   }) {
     final resolver = MockPersonDirectoryResolver();
     when(() => resolver.resolveAll(any())).thenAnswer((_) async => const {});
@@ -84,8 +86,11 @@ abstract final class ClassScreenFixtures {
         FakeFeatureFlagsRepo(
           enableSpiritualNotebookSupervision: followUpOn,
           enableSpiritualNotebookGroupRules: groupRulesOn,
+          enableSpiritualNotebookRuleQuestions: isQuestionsFlagOn,
         ),
       ),
+      if (questionsApi != null)
+        coreQuestionsApiProvider.overrideWithValue(questionsApi),
       databaseServiceProvider.overrideWithValue(database),
       viewableObjectServiceProvider.overrideWithValue(viewableObjects),
       imageUrlCacheServiceProvider.overrideWithValue(

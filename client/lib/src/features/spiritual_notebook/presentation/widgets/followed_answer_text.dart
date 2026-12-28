@@ -1,0 +1,56 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// One answer as somebody who follows its writer reads it.
+class FollowedAnswerText extends StatelessWidget {
+  final FollowedAnswer answer;
+
+  /// The question this answer stands under on the screen.
+  final String questionShown;
+
+  const FollowedAnswerText({
+    required this.answer,
+    required this.questionShown,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final questionThen = answer.questionText;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: 4,
+      children: [
+        if (questionThen.isNotEmpty && questionThen != questionShown)
+          Text(
+            'السؤال وقتها: $questionThen',
+            key: FollowedAnswerTextKeys.questionThen,
+            style: textTheme.labelMedium,
+          ),
+        if (answer.verse case final verse?)
+          Text(
+            verse.inWords,
+            key: FollowedAnswerTextKeys.verse,
+            style: textTheme.labelLarge,
+          ),
+        if (answer.text case final text?)
+          Text(text, key: FollowedAnswerTextKeys.words)
+        else if (answer.verse == null)
+          const Text(
+            'جاوب، وكلام الإجابة مش ظاهر ليك',
+            key: FollowedAnswerTextKeys.words,
+          ),
+      ],
+    );
+  }
+}
+
+abstract final class FollowedAnswerTextKeys extends WidgetKeys {
+  static const Key questionThen = ValueKey(
+    (FollowedAnswerTextKeys, #questionThen),
+  );
+  static const Key verse = ValueKey((FollowedAnswerTextKeys, #verse));
+  static const Key words = ValueKey((FollowedAnswerTextKeys, #words));
+}
