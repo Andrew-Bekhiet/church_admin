@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/screens/attendance_export_completed_view.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/screens/attendance_export_failed_view.dart';
+import 'package:church_admin/src/features/attendance_export/presentation/screens/attendance_export_options_view.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_in_progress_body.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/services.dart';
@@ -11,12 +12,14 @@ import 'package:material_ui/material_ui.dart';
 import 'package:open_file_platform_interface/open_file_platform_interface.dart';
 
 import '../../../../utils.dart';
+import '../../support/attendance_export_fixture.dart';
 import '../../support/attendance_export_screen_harness.dart';
 
 void main() {
   const meetingOfEveryone = AttendanceExportScreenHarness.meetingOfEveryone;
   final allOfOctober = AttendanceExportScreenHarness.allOfOctober;
   final startButton = AttendanceExportScreenHarness.startButton;
+  final fifthYear = AttendanceExportFixture.fifthYear;
   const downloadUrl = AttendanceExportScreenHarness.downloadUrl;
   final savedFile = AttendanceExportScreenHarness.savedFile;
   late AttendanceExportScreenHarness harness;
@@ -138,23 +141,24 @@ void main() {
       );
     }
 
-    testWidgets('is retried with the same options', (tester) async {
+    testWidgets('is retried with the options that were chosen', (tester) async {
       harness.stubFailedExport();
       await harness.open(tester);
+      await harness.tapKey(
+        tester,
+        AttendanceExportOptionsViewKeys.studyYearFor(fifthYear),
+      );
+      final chosenRequest = allOfOctober
+          .copyWith(studyYears: {fifthYear.order})
+          .createRequestFor(meetingOfEveryone);
       await tester.tap(startButton);
       await tester.pumpAndSettle();
-      expect(
-        harness.verifyAndCaptureExportRequest(),
-        allOfOctober.createRequestFor(meetingOfEveryone),
-      );
+      expect(harness.verifyAndCaptureExportRequest(), chosenRequest);
 
       harness.stubExport(() async => downloadUrl);
       await harness.tapKey(tester, AttendanceExportFailedViewKeys.retry);
 
-      expect(
-        harness.verifyAndCaptureExportRequest(),
-        allOfOctober.createRequestFor(meetingOfEveryone),
-      );
+      expect(harness.verifyAndCaptureExportRequest(), chosenRequest);
       expect(
         find.byKey(AttendanceExportCompletedViewKeys.open),
         findsOneWidget,
