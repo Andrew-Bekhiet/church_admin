@@ -134,6 +134,17 @@ void main() {
   });
   tearDown(defaultTearDown);
 
+  testWidgets('his page holds its place while it is read', (tester) async {
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      const ServantMemberScreen(cohort: classCohort, person: person),
+      disableAnimations: true,
+    );
+
+    expect(find.byKey(ServantMemberScreenKeys.loading), findsOneWidget);
+    await tester.pumpAndSettle();
+  });
+
   testWidgets("a day's marks are titled with its date, left to right", (
     tester,
   ) async {

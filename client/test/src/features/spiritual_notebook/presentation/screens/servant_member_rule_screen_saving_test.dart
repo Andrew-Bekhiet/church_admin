@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -41,6 +43,7 @@ void main() {
     bool groupRulesOn = false,
     int? level,
     int? part,
+    bool disableAnimations = false,
   }) async {
     final authBloc = MockAuthBloc();
     when(() => authBloc.currentUserData).thenReturn(
@@ -92,6 +95,7 @@ void main() {
         level: level,
         part: part,
       ),
+      disableAnimations: disableAnimations,
     );
     await tester.pumpAndSettle();
   }
@@ -115,6 +119,14 @@ void main() {
   tearDown(defaultTearDown);
 
   group('ServantMemberRuleScreen', () {
+    testWidgets('his rule holds its place while it is read', (tester) async {
+      server.reply(rulePath, [Completer<FakeCoreReply>().future]);
+
+      await pumpScreen(tester, disableAnimations: true);
+
+      expect(find.byKey(ServantMemberRuleScreenKeys.loading), findsOneWidget);
+    });
+
     testWidgets('a saved level says from which day it starts, left to right', (
       tester,
     ) async {

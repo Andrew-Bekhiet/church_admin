@@ -87,6 +87,25 @@ void main() {
   });
   tearDown(defaultTearDown);
 
+  testWidgets('«فصلي» holds its place while the classes are read', (
+    tester,
+  ) async {
+    whenListen(
+      bootstrap,
+      const Stream<SpiritualNotebookBootstrapState>.empty(),
+      initialState: const SpiritualNotebookBootstrapLoading(),
+    );
+    _ClassScreenFixtures.overrideProviders(
+      server: server,
+      bootstrap: bootstrap,
+      followUpOn: true,
+    );
+
+    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
+
+    expect(find.byKey(ServantClassScreenKeys.loading), findsOneWidget);
+  });
+
   testWidgets('while follow-up is on, «فصلي» opens on «المتابعة» with each '
       "member's tree and last seven days", (tester) async {
     _ClassScreenFixtures.overrideProviders(

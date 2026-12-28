@@ -160,10 +160,9 @@ class ServantCohortContent extends StatelessWidget {
                   ),
                 ),
               ),
-              ServantCohortLoading() => const Padding(
+              ServantCohortLoading() => const NotebookSkeleton(
                 key: ServantCohortContentKeys.loading,
-                padding: EdgeInsetsDirectional.all(32),
-                child: Center(child: CircularProgressIndicator()),
+                shape: NotebookSkeletonShape.rows,
               ),
               ServantCohortLoadFailed(:final error) =>
                 CoreStatusView.retryableError(

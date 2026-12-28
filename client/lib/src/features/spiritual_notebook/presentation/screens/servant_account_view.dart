@@ -25,9 +25,9 @@ class ServantAccountView extends StatelessWidget {
         }
       },
       builder: (context, state) => switch (state) {
-        ServantAccountLoading() => const Center(
+        ServantAccountLoading() => const NotebookSkeleton.page(
           key: ServantAccountScreenKeys.loading,
-          child: CircularProgressIndicator(),
+          shape: NotebookSkeletonShape.cards,
         ),
         ServantAccountLoadFailed(:final error) => CoreStatusView.retryableError(
           key: ServantAccountScreenKeys.loadFailed,

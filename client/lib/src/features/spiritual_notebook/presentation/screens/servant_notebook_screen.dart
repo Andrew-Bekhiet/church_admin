@@ -61,10 +61,11 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                     subtitle: 'أول ما تتفتح لحسابك هتلاقيها هنا.',
                   ),
                   SpiritualNotebookBootstrapInitial() ||
-                  SpiritualNotebookBootstrapLoading() => const Center(
-                    key: ServantNotebookScreenKeys.loading,
-                    child: CircularProgressIndicator(),
-                  ),
+                  SpiritualNotebookBootstrapLoading() =>
+                    const NotebookSkeleton.page(
+                      key: ServantNotebookScreenKeys.loading,
+                      shape: NotebookSkeletonShape.notebook,
+                    ),
                 },
               ),
             },

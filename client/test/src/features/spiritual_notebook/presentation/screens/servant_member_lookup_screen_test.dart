@@ -1,0 +1,66 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../support/pump_spiritual_notebook.dart';
+import '../../support/servant_notebook_cubit_fixture.dart';
+
+class MockCoreSessionCubit extends MockCubit<CoreSessionState>
+    implements CoreSessionCubit {}
+
+void main() {
+  testWidgets("a member's page holds its place while the classes are read", (
+    tester,
+  ) async {
+    final session = MockCoreSessionCubit();
+    when(session.ensureSession).thenAnswer((_) async {});
+    whenListen(
+      session,
+      const Stream<CoreSessionState>.empty(),
+      initialState: CoreSessionReady(
+        tokens: CoreSessionTokens(
+          accessToken: 'access-1',
+          refreshToken: 'refresh-1',
+          expiresAt: DateTime.utc(2026, 12, 7, 12),
+          accountId: 'account-1',
+          firebaseUid: 'uid-servant-a',
+        ),
+      ),
+    );
+    final bootstrap = MockSpiritualNotebookBootstrapCubit();
+    when(
+      () => bootstrap.load(force: any(named: 'force')),
+    ).thenAnswer((_) async {});
+    whenListen(
+      bootstrap,
+      const Stream<SpiritualNotebookBootstrapState>.empty(),
+      initialState: const SpiritualNotebookBootstrapLoading(),
+    );
+    initGlobalProviderContainer([
+      coreSessionCubitProvider.overrideWithValue(session),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      featureFlagsRepoProvider.overrideWithValue(
+        FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: true),
+      ),
+    ]);
+    addTearDown(resetGlobalProviderContainer);
+
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      BlocProvider<SpiritualNotebookBootstrapCubit>.value(
+        value: bootstrap,
+        child: const ServantMemberLookupScreen(
+          person: ResolvedPersonInfo(
+            personRef: 'person-1',
+            displayName: 'ماركو مينا',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.byKey(ServantMemberLookupScreenKeys.loading), findsOneWidget);
+  });
+}

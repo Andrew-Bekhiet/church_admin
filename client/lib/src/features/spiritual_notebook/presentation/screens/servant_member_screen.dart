@@ -101,9 +101,9 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
             child: switch (state) {
-              ServantMemberLoading() => const Center(
+              ServantMemberLoading() => const NotebookSkeleton.page(
                 key: ServantMemberScreenKeys.loading,
-                child: CircularProgressIndicator(),
+                shape: NotebookSkeletonShape.person,
               ),
               ServantMemberComingSoon() => CoreStatusView.followUpComingSoon(
                 key: ServantMemberScreenKeys.comingSoon,

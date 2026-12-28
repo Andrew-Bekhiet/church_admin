@@ -78,6 +78,42 @@ void main() {
       });
     }
 
+    testWidgets('«نوتتي» holds its place while the account is read', (
+      tester,
+    ) async {
+      install(bootstrapState: const SpiritualNotebookBootstrapLoading());
+
+      await pumpScreen(tester);
+
+      expect(find.byKey(ServantNotebookScreenKeys.loading), findsOneWidget);
+    });
+
+    testWidgets('«نوتتي» holds its place while the day is read', (
+      tester,
+    ) async {
+      install(
+        bootstrapState: const SpiritualNotebookBootstrapLoaded(
+          cohorts: [],
+          profile: profile,
+        ),
+      );
+      when(
+        () => notebookApi.getDay(profile.id, any()),
+      ).thenAnswer((_) => Completer<Never>().future);
+      when(
+        () => notebookApi.getDayRange(
+          profile.id,
+          from: any(named: 'from'),
+          to: any(named: 'to'),
+        ),
+      ).thenAnswer((_) => Completer<Never>().future);
+
+      await pumpScreen(tester);
+      await tester.pump();
+
+      expect(find.byKey(ServantNotebookScreenKeys.loading), findsOneWidget);
+    });
+
     testWidgets('a profile without the notebook is told it is off, not that '
         'it failed', (tester) async {
       install(

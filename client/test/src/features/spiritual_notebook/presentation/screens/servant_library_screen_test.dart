@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -43,6 +45,24 @@ void main() {
   tearDown(() async {
     await bootstrapCubit.close();
     defaultTearDown();
+  });
+
+  testWidgets('the library holds its place while its books are read', (
+    tester,
+  ) async {
+    when(
+      () => supervisionApi.getLibraryBooks(),
+    ).thenAnswer((_) => Completer<Never>().future);
+
+    await SpiritualNotebookTestApp.pump(
+      tester,
+      BlocProvider.value(
+        value: bootstrapCubit,
+        child: const ServantLibraryScreen(),
+      ),
+    );
+
+    expect(find.byKey(ServantLibraryScreenKeys.loading), findsOneWidget);
   });
 
   testWidgets('a library that is off for the servant hides itself', (
