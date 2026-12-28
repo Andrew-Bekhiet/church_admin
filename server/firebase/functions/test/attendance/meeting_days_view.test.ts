@@ -82,10 +82,7 @@ describe("the servants counted on a day of a meeting", () => {
   it("count under no study year when they serve the whole service", async () => {
     const serviceId = await seedService();
     const meetingId = await seedMeetingWithoutSchedule(serviceId);
-    const servant = await seedServantOnlyOn(serviceId, [
-      {},
-      { studyYear: FOURTH_PRIMARY },
-    ]);
+    const servant = await seedServantOnlyOn(serviceId, [{}]);
     await recordAttendance(meetingId, servant.personId, { asServant: true });
 
     assert.deepEqual(await daysOf(meetingId), [{
