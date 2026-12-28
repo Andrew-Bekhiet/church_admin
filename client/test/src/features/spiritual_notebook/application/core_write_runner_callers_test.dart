@@ -114,6 +114,7 @@ void main() {
     );
 
     const memberRule = ServantMemberRuleLoaded(
+      today: CairoDay(year: 2026, month: 12, day: 22),
       rule: RuleView(
         source: RuleSource.program,
         setByKind: 'program',
@@ -140,14 +141,13 @@ void main() {
         return buildMemberRuleCubit();
       },
       seed: () => memberRule,
-      act: (cubit) async {
-        await cubit.saveRule(effectiveDate: today, weekdays: const []);
-        await cubit.saveRule(
-          effectiveDate: today.plusDays(1),
-          weekdays: const [],
-        );
-        await cubit.saveRule(effectiveDate: today, weekdays: const []);
-      },
+      act: (cubit) => withClock(noon, () async {
+        await cubit.saveRule();
+        cubit.chooseStart(today.plusDays(1));
+        await cubit.saveRule();
+        cubit.chooseStart(today);
+        await cubit.saveRule();
+      }),
       verify: (_) => expect(distinctOpIds(), 3),
     );
 

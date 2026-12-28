@@ -182,5 +182,5 @@ _Avoid_: task, habit
 A rule item over the whole week: the weekdays that have it, each with the item as it is on that day.
 
 **Rule entry**:
-One place on a rule's screen: a **held** entry is an item the rule has, an **offered** one an item it does not have and may take.
+One place on a rule's screen: a **held** entry is an item the rule has, an **offered** one an item it does not have and may take. A **removed** entry is an offered one the rule had when it was read.
 _Avoid_: enabled, disabled item

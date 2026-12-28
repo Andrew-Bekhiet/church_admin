@@ -176,6 +176,7 @@ void main() {
           tester,
           ServantMemberRuleView(
             state: ServantMemberRuleLoaded(
+              today: const CairoDay(year: 2026, month: 12, day: 1),
               rule: RuleView(
                 source: RuleSource.personal,
                 setByKind: 'account',

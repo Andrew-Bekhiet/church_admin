@@ -73,7 +73,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
                 style: TextButton.styleFrom(
                   foregroundColor: ColorScheme.of(context).error,
                 ),
-                onPressed: () => _close(const RemoveRuleItem()),
+                onPressed: () => context.popIfCurrent(const RemoveRuleItem()),
                 child: const Text('شيل البند'),
               ),
           ],
@@ -84,23 +84,13 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
   Future<void> _submit() async {
     final edit = await _form.validatedEdit();
-    if (edit != null) return _close(edit);
-    await _revealFirstError();
-  }
+    if (edit != null) {
+      if (mounted) context.popIfCurrent(edit);
 
-  /// Focus would not do it: only a text field scrolls to itself.
-  Future<void> _revealFirstError() async {
-    await WidgetsBinding.instance.endOfFrame;
-    if (!mounted) return;
-    final section = _form.days.error != null ? _daysSection : _targetSection;
-    if (section.currentContext case final shown? when shown.mounted) {
-      await Scrollable.ensureVisible(shown, alignment: 1);
+      return;
     }
-  }
-
-  /// Once only: a second tap would close the screen behind the sheet.
-  void _close(RuleItemEdit edit) {
-    if (mounted) context.popIfCurrent(edit);
+    await (_form.days.error != null ? _daysSection : _targetSection)
+        .bringIntoView();
   }
 
   @override

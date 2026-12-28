@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:uuid/uuid.dart';
@@ -54,6 +55,7 @@ void main() {
       offeredItems: [prayer],
     );
     const loaded = ServantMemberRuleLoaded(
+      today: CairoDay(year: 2026, month: 12, day: 22),
       rule: programRule,
       level: 1,
       part: 2,
@@ -70,7 +72,7 @@ void main() {
       ).thenAnswer((_) async => programRule);
     });
 
-    group('«+ بند» on his own rule', () {
+    group('«ضيف بند» on his own rule', () {
       final customKey = RegExp(r'^c_[0-9a-f]{8}$');
       const praying = NewCustomItem(
         title: 'صلاة للفصل',
@@ -84,6 +86,7 @@ void main() {
         testament: BibleTestament.newTestament,
       );
       const effectiveDate = CairoDay(year: 2026, month: 12, day: 8);
+      final today = Clock.fixed(DateTime.utc(2026, 12, 1, 10));
       List<RuleWeekday>? sentWeekdays;
 
       ServantMemberRuleCubit buildCubit({Uuid uuid = const Uuid()}) =>
@@ -116,16 +119,17 @@ void main() {
       setUp(() => sentWeekdays = null);
 
       blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-        'a free item is listed with a key of its own',
+        'a free item is put on every day with a key of its own',
         build: buildCubit,
         seed: () => loaded,
         act: (cubit) => cubit.addItem(praying),
-        verify: (cubit) => expect(
-          (cubit.state as ServantMemberRuleLoaded).addedItems.single,
-          isA<RuleItem>()
-              .having((item) => item.key, 'key', matches(customKey))
-              .having((item) => item.title, 'title', praying.title),
-        ),
+        verify: (cubit) {
+          final added = (cubit.state as ServantMemberRuleLoaded).draft.items
+              .singleWhere((grouped) => grouped.first.title == praying.title);
+
+          expect(added.key, matches(customKey));
+          expect(added.days, {0, 1, 2, 3, 4, 5, 6});
+        },
       );
 
       blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
@@ -146,12 +150,12 @@ void main() {
           ..addItem(praying)
           ..addItem(praying),
         verify: (cubit) => expect(
-          {
-            for (final item
-                in (cubit.state as ServantMemberRuleLoaded).addedItems)
-              item.key,
-          },
-          hasLength(2),
+          [
+            for (final grouped
+                in (cubit.state as ServantMemberRuleLoaded).draft.items)
+              if (grouped.first.title == praying.title) grouped.key,
+          ],
+          ['c_aaaaaaaa', 'c_bbbbbbbb'],
         ),
       );
 
@@ -165,7 +169,7 @@ void main() {
         seed: () => loaded,
         act: (cubit) => cubit.loadBooks(),
         verify: (cubit) => expect(
-          (cubit.state as ServantMemberRuleLoaded).books,
+          (cubit.state as ServantMemberRuleLoaded).bibleBooks.books,
           [acts],
         ),
       );
@@ -179,24 +183,22 @@ void main() {
           return buildCubit();
         },
         seed: () => loaded,
-        act: (cubit) {
-          const reading = NewReadingItem(
-            book: acts,
-            fromChapter: 1,
-            toChapter: 28,
-            chaptersPerDay: 1,
-          );
-          final item = reading.toRuleItem(newKeyHex: () => '0000abcd');
+        act: (cubit) => withClock(today, () {
+          cubit
+            ..addItem(
+              const NewReadingItem(
+                book: acts,
+                fromChapter: 1,
+                toChapter: 28,
+                chaptersPerDay: 1,
+              ),
+            )
+            ..chooseStart(effectiveDate);
 
-          return cubit.saveRule(
-            effectiveDate: effectiveDate,
-            weekdays: [
-              RuleWeekday(weekday: 0, items: [item]),
-            ],
-          );
-        },
+          return cubit.saveRule();
+        }),
         verify: (_) => expect(
-          sentWeekdays?.single.items.single.reading?.startDate,
+          sentWeekdays?.first.items.last.reading?.startDate,
           effectiveDate.wire,
         ),
       );
@@ -209,20 +211,17 @@ void main() {
           return buildCubit();
         },
         seed: () => loaded,
-        act: (cubit) => cubit.saveRule(
-          effectiveDate: effectiveDate,
-          weekdays: [
-            RuleWeekday(
-              weekday: 0,
-              items: [praying.toRuleItem(newKeyHex: () => '0000abcd')],
-            ),
-          ],
-        ),
+        act: (cubit) {
+          cubit.addItem(praying);
+
+          return cubit.saveRule();
+        },
         verify: (_) => expect(
-          sentWeekdays?.single.toWriteJson()['items'],
+          sentWeekdays?.first.toWriteJson()['items'],
           [
+            {'key': 'prayer_prime', 'target': 1},
             {
-              'key': 'c_0000abcd',
+              'key': matches(customKey),
               'target': praying.target,
               'custom': {
                 'title': praying.title,
@@ -234,20 +233,62 @@ void main() {
       );
 
       blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-        'what «+ بند» added is cleared once the rule is saved',
+        'what was added is no unsaved change once the rule is saved',
         build: () {
           answerSave();
 
           return buildCubit();
         },
         seed: () => loaded,
-        act: (cubit) async {
+        act: (cubit) {
           cubit.addItem(praying);
-          await cubit.saveRule(effectiveDate: effectiveDate, weekdays: []);
+
+          return cubit.saveRule();
         },
         verify: (cubit) => expect(
-          (cubit.state as ServantMemberRuleLoaded).addedItems,
-          isEmpty,
+          (cubit.state as ServantMemberRuleLoaded).hasUnsavedChanges,
+          isFalse,
+        ),
+      );
+
+      blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+        "a new item takes no key of the coming rule's",
+        build: () {
+          final uuid = MockUuid();
+          final drawn = [
+            'aaaaaaaa-0000-4000-8000-000000000000',
+            'bbbbbbbb-0000-4000-8000-000000000000',
+          ].iterator;
+          when(uuid.v4).thenAnswer((_) => (drawn..moveNext()).current);
+
+          return buildCubit(uuid: uuid);
+        },
+        seed: () => ServantMemberRuleLoaded(
+          today: const CairoDay(year: 2026, month: 12, day: 22),
+          canSetRule: true,
+          rule: RuleView(
+            source: RuleSource.personal,
+            setByKind: 'account',
+            weekdays: const [],
+            offeredItems: const [prayer],
+            upcoming: RuleView(
+              source: RuleSource.personal,
+              setByKind: 'account',
+              effectiveDate: '2027-01-10',
+              weekdays: [
+                RuleWeekday(
+                  weekday: 0,
+                  items: [prayer.copyWith(key: 'c_aaaaaaaa')],
+                ),
+              ],
+              offeredItems: const [],
+            ),
+          ),
+        ),
+        act: (cubit) => cubit.addItem(praying),
+        verify: (cubit) => expect(
+          (cubit.state as ServantMemberRuleLoaded).draft.items.single.key,
+          'c_bbbbbbbb',
         ),
       );
     });

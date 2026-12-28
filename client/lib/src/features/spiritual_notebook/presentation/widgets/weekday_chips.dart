@@ -47,16 +47,7 @@ class WeekdayChips extends StatelessWidget {
           ],
         ),
         if (error case final error?)
-          Semantics(
-            liveRegion: true,
-            child: Text(
-              error,
-              key: WeekdayChipsKeys.error,
-              style: textTheme.bodySmall?.copyWith(
-                color: ColorScheme.of(context).error,
-              ),
-            ),
-          ),
+          AnnouncedErrorText(error, textKey: WeekdayChipsKeys.error),
       ],
     );
   }

@@ -36,8 +36,6 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     part: widget.part,
   );
 
-  bool _isDialogOpen = false;
-
   @override
   void initState() {
     super.initState();
@@ -54,56 +52,72 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
       value: _cubit,
       child: BlocConsumer<ServantMemberRuleCubit, ServantMemberRuleState>(
         listener: _reportOutcome,
-        builder: (context, state) => Scaffold(
-          appBar: AppBar(
-            title: Text('قانون ${widget.person.firstName}'),
-            actions: [
-              if (state case final ServantMemberRuleLoaded loaded
-                  when loaded.canSetRule)
-                IconButton(
-                  key: ServantMemberRuleScreenKeys.levelButton,
-                  tooltip: 'تعديل المستوى',
-                  icon: const Icon(Symbols.stairs),
-                  onPressed: loaded is ServantMemberRuleSaving
+        builder: (context, state) => UnsavedChangesGuard(
+          hasUnsavedChanges:
+              state is ServantMemberRuleLoaded && state.hasUnsavedChanges,
+          isSaving: state is ServantMemberRuleSaving,
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text('قانون ${widget.person.firstName}'),
+              actions: [
+                if (state case final ServantMemberRuleLoaded loaded
+                    when loaded.canSetRule)
+                  IconButton(
+                    key: ServantMemberRuleScreenKeys.levelButton,
+                    tooltip: 'تعديل المستوى',
+                    icon: const Icon(Symbols.stairs),
+                    onPressed: loaded is ServantMemberSaving
+                        ? null
+                        : () => unawaited(_openLevelDialog(loaded)),
+                  ),
+              ],
+            ),
+            bottomNavigationBar: switch (state) {
+              final ServantMemberRuleLoaded loaded when loaded.canSetRule =>
+                RuleSaveBar(
+                  label: 'حفظ القانون الروحي',
+                  isSaving: loaded is ServantMemberRuleSaving,
+                  error: loaded.ruleSaveError?.userMessage,
+                  onSave: loaded is ServantMemberRuleLevelSaving
                       ? null
-                      : () => unawaited(_openLevelDialog(context, loaded)),
+                      : () => unawaited(_cubit.saveRule()),
                 ),
-            ],
-          ),
-          body: AnimatedSwitcher(
-            duration: switchDuration,
-            switchInCurve: Easing.standard,
-            switchOutCurve: Easing.standard,
-            child: switch (state) {
-              ServantMemberRuleLoading() => const NotebookSkeleton.page(
-                key: ServantMemberRuleScreenKeys.loading,
-                shape: NotebookSkeletonShape.rule,
-              ),
-              ServantMemberRuleComingSoon() =>
-                CoreStatusView.followUpComingSoon(
-                  key: ServantMemberRuleScreenKeys.comingSoon,
-                ),
-              ServantMemberRuleLoadFailed(:final error) =>
-                CoreStatusView.retryableError(
-                  key: ServantMemberRuleScreenKeys.loadFailed,
-                  title: 'تعذر تحميل القانون',
-                  message: error.userMessage,
-                  onRetry: () => unawaited(_cubit.loadRule()),
-                ),
-              final ServantMemberRuleLoaded loaded => ServantMemberRuleView(
-                key: ServantMemberRuleScreenKeys.content,
-                state: loaded,
-                displayName: widget.person.displayName,
-                knownCohorts: [
-                  widget.cohort,
-                  ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
-                ],
-                onAddItem:
-                    FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules
-                    ? () => unawaited(_addItem(context))
-                    : null,
-              ),
+              _ => null,
             },
+            body: AnimatedSwitcher(
+              duration: switchDuration,
+              switchInCurve: Easing.standard,
+              switchOutCurve: Easing.standard,
+              child: switch (state) {
+                ServantMemberRuleLoading() => const NotebookSkeleton.page(
+                  key: ServantMemberRuleScreenKeys.loading,
+                  shape: NotebookSkeletonShape.rule,
+                ),
+                ServantMemberRuleComingSoon() =>
+                  CoreStatusView.followUpComingSoon(
+                    key: ServantMemberRuleScreenKeys.comingSoon,
+                  ),
+                ServantMemberRuleLoadFailed(:final error) =>
+                  CoreStatusView.retryableError(
+                    key: ServantMemberRuleScreenKeys.loadFailed,
+                    title: 'تعذر تحميل القانون',
+                    message: error.userMessage,
+                    onRetry: () => unawaited(_cubit.loadRule()),
+                  ),
+                final ServantMemberRuleLoaded loaded => ServantMemberRuleView(
+                  key: ServantMemberRuleScreenKeys.content,
+                  state: loaded,
+                  displayName: widget.person.displayName,
+                  knownCohorts: [
+                    widget.cohort,
+                    ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
+                  ],
+                  canAddItems: FeatureFlagsRepository
+                      .I
+                      .enableSpiritualNotebookGroupRules,
+                ),
+              },
+            ),
           ),
         ),
       ),
@@ -113,18 +127,14 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   void _reportOutcome(BuildContext context, ServantMemberRuleState state) {
     final message = switch (state) {
       ServantMemberRuleSaved() => 'تم حفظ القانون الروحي',
-      ServantMemberLevelSaved(:final levelSince) =>
+      ServantMemberRuleLevelSaved(:final levelSince) =>
         'تم تحديث المستوى ويبدأ من ${levelSince.leftToRightDate}',
-      ServantMemberRuleSaveFailed(error: CoreForbiddenException()) =>
-        'ليست لديك صلاحية تعديل القانون والمستوى',
-      ServantMemberRuleSaveFailed(:final error) => error.userMessage,
+      ServantMemberRuleLoadFailed() => null,
+      _ when state.isRefused => 'ليست لديك صلاحية تعديل القانون والمستوى',
+      ServantMemberRuleLevelSaveFailed(:final error) => error.userMessage,
       _ => null,
     };
-    if (state
-        case ServantMemberRuleSaveFailed(
-              error: CoreForbiddenException(),
-            ) ||
-            ServantMemberRuleLoadFailed(error: CoreForbiddenException())) {
+    if (state.isRefused) {
       unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
     }
     if (message == null) return;
@@ -135,54 +145,16 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     );
   }
 
-  /// «+ بند» on his own rule: a free item or a reading. Every program item
-  /// already shows in his editor, on or off, so «بند من القانون» has none
-  /// to add.
-  Future<void> _addItem(BuildContext context) async {
-    final item = await showModalBottomSheet<NewRuleItem>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) =>
-          BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
-            bloc: _cubit,
-            builder: (context, state) => AddRuleItemSheet(
-              programItems: const [],
-              books: switch (state) {
-                ServantMemberRuleLoaded(:final books) => books,
-                _ => null,
-              },
-              booksFailed: switch (state) {
-                ServantMemberRuleLoaded(:final booksError) =>
-                  booksError != null,
-                _ => false,
-              },
-              onLoadBooks: () => unawaited(_cubit.loadBooks()),
-            ),
-          ),
+  Future<void> _openLevelDialog(ServantMemberRuleLoaded loaded) async {
+    if (!context.isCurrentRoute) return;
+    final choice = await ServantLevelDialog.show(
+      context,
+      levels:
+          SpiritualNotebookBootstrapCubit.I.state.program?.levels ??
+          ProgramLevelsDef.fromJson(const {}),
+      current: LevelChoice(level: loaded.level ?? 1, part: loaded.part ?? 1),
     );
-    if (item != null) _cubit.addItem(item);
-  }
-
-  Future<void> _openLevelDialog(
-    BuildContext context,
-    ServantMemberRuleLoaded loaded,
-  ) async {
-    if (_isDialogOpen) return;
-    _isDialogOpen = true;
-    final LevelChoice? choice;
-    try {
-      choice = await ServantLevelDialog.show(
-        context,
-        levels:
-            SpiritualNotebookBootstrapCubit.I.state.program?.levels ??
-            ProgramLevelsDef.fromJson(const {}),
-        current: LevelChoice(level: loaded.level ?? 1, part: loaded.part ?? 1),
-      );
-    } finally {
-      _isDialogOpen = false;
-    }
-    if (choice == null || !context.mounted) return;
+    if (choice == null || !mounted) return;
 
     await _cubit.setLevel(level: choice.level, part: choice.part);
   }
@@ -211,10 +183,16 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   static const Key groupItems = ValueKey(
     (ServantMemberRuleScreenKeys, #groupItems),
   );
+  static const Key comingRule = ValueKey(
+    (ServantMemberRuleScreenKeys, #comingRule),
+  );
   static const Key ownRuleTakesOver = ValueKey(
     (ServantMemberRuleScreenKeys, #ownRuleTakesOver),
   );
   static const Key editor = ValueKey((ServantMemberRuleScreenKeys, #editor));
+  static const Key addItem = ValueKey(
+    (ServantMemberRuleScreenKeys, #addItem),
+  );
   static const Key readOnlyRule = ValueKey(
     (ServantMemberRuleScreenKeys, #readOnlyRule),
   );

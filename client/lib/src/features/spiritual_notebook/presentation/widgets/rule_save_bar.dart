@@ -6,7 +6,8 @@ import 'package:material_ui/material_ui.dart';
 class RuleSaveBar extends StatelessWidget {
   final String label;
   final bool isSaving;
-  final VoidCallback onSave;
+
+  final VoidCallback? onSave;
   final String? note;
   final String? error;
 
@@ -40,16 +41,10 @@ class RuleSaveBar extends StatelessWidget {
             spacing: 8,
             children: [
               if (error case final error?)
-                Semantics(
-                  liveRegion: true,
-                  child: Text(
-                    error,
-                    key: RuleSaveBarKeys.error,
-                    style: textTheme.bodyMedium?.copyWith(
-                      color: colorScheme.error,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
+                AnnouncedErrorText(
+                  error,
+                  textKey: RuleSaveBarKeys.error,
+                  textAlign: TextAlign.center,
                 ),
               if (note case final note?)
                 Text(
@@ -66,6 +61,7 @@ class RuleSaveBar extends StatelessWidget {
                 onPressed: isSaving ? null : onSave,
                 child: ServantProgressButtonLabel(
                   label: label,
+                  maxLines: null,
                   isInProgress: isSaving,
                   progressKey: RuleSaveBarKeys.progress,
                   progressColor: colors.onNeutralContainer,

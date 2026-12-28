@@ -73,6 +73,24 @@ class RuleWeek extends Equatable {
     ];
   }
 
+  /// What an editor shows for this draft of [saved]: what [saved] holds
+  /// stays listed when the draft removes it, so it can be brought back.
+  List<RuleEntry> entriesAsDraftOf(
+    RuleWeek saved, {
+    required Iterable<RuleItem> offered,
+  }) => [
+    for (final entry in entriesWith(
+      {
+        for (final item in offered) item.key: item,
+        for (final held in saved.items) held.key: held.first,
+      }.values,
+    ))
+      switch ((entry, saved.itemWith(entry.item.key))) {
+        (OfferedRuleEntry(), final wasHeld?) => RemovedRuleEntry(wasHeld),
+        _ => entry,
+      },
+  ];
+
   /// A day that has [item] keeps it in its place.
   RuleWeek withEdit(RuleItem item, RuleItemEdit edit) => switch (edit) {
     SetRuleItemDays(:final days, :final target) => _eachDay(

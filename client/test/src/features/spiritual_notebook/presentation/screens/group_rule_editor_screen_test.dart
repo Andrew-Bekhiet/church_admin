@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
+import '../../support/tap_key.dart';
 
 /// «قانون جديد» / «تعديل القانون» against a fake Core: the kind, «لمين؟»,
 /// «+ بند», and saving after «هيوصل لـ …». The clock is fixed on 10
@@ -92,26 +93,18 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  Future<void> tapKey(WidgetTester tester, Key key) async {
-    await tester.ensureVisible(find.byKey(key));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(key));
-    await tester.pumpAndSettle();
-  }
-
   Future<void> addFreeItem(WidgetTester tester, String title) async {
-    await tapKey(tester, GroupRuleEditorViewKeys.addItem);
-    await tapKey(
-      tester,
+    await tester.tapKey(GroupRuleEditorViewKeys.addItem);
+    await tester.tapKey(
       AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.custom),
     );
     await tester.enterText(find.byKey(CustomItemFormKeys.title), title);
-    await tapKey(tester, CustomItemFormKeys.submit);
+    await tester.tapKey(CustomItemFormKeys.submit);
   }
 
   Future<void> saveAndConfirm(WidgetTester tester) async {
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
-    await tapKey(tester, ConfirmationDialogKeys.confirmButton);
+    await tester.tapKey(GroupRuleEditorViewKeys.save);
+    await tester.tapKey(ConfirmationDialogKeys.confirmButton);
   }
 
   String? confirmationTitle(WidgetTester tester) =>
@@ -134,8 +127,7 @@ void main() {
     tester,
   ) async {
     await withClock(noon, () => pumpEditor(tester));
-    await tapKey(
-      tester,
+    await tester.tapKey(
       GroupRuleEditorViewKeys.modeFor(GroupRuleMode.replace),
     );
 
@@ -178,7 +170,7 @@ void main() {
 
   testWidgets('saving with no item says so and asks nothing', (tester) async {
     await withClock(noon, () => pumpEditor(tester));
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(GroupRuleEditorViewKeys.save);
 
     expect(
       tester.widget<Text>(find.byKey(GroupRuleEditorScreenKeys.outcome)).data,
@@ -192,7 +184,7 @@ void main() {
   ) async {
     await withClock(noon, () => pumpEditor(tester));
     await addFreeItem(tester, 'صلاة للفصل');
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(GroupRuleEditorViewKeys.save);
 
     expect(confirmationTitle(tester), 'هيوصل للفصل كله');
     expect(server.requestsTo(rulesPath), isEmpty);
@@ -220,7 +212,7 @@ void main() {
       noon,
       () => pumpEditor(tester, rule: GroupRule.fromJson(ruleJson)),
     );
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(GroupRuleEditorViewKeys.save);
 
     expect(confirmationTitle(tester), 'هيوصل لـ ٢٨ مخدوم');
   });
@@ -282,11 +274,10 @@ void main() {
       noon,
       () => pumpEditor(tester, rule: GroupRule.fromJson(ruleJson)),
     );
-    await tapKey(
-      tester,
+    await tester.tapKey(
       GroupRuleEditorViewKeys.modeFor(GroupRuleMode.replace),
     );
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(GroupRuleEditorViewKeys.save);
 
     expect(
       tester
@@ -305,8 +296,8 @@ void main() {
         rule: GroupRule.fromJson({...ruleJson, 'mode': 'replace'}),
       ),
     );
-    await tapKey(tester, GroupRuleEditorViewKeys.modeFor(GroupRuleMode.add));
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(GroupRuleEditorViewKeys.modeFor(GroupRuleMode.add));
+    await tester.tapKey(GroupRuleEditorViewKeys.save);
 
     expect(
       tester
@@ -330,7 +321,7 @@ void main() {
         }),
       ),
     );
-    await tapKey(tester, GroupRuleEditorViewKeys.startOtherDay);
+    await tester.tapKey(GroupRuleEditorViewKeys.startOtherDay);
 
     expect(
       tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).firstDate,

@@ -64,6 +64,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
           level: _level,
           part: _part,
           canSetRule: _mayUserSetRule,
+          today: CairoDay.today(),
         ),
       );
     } on CoreApiException catch (error) {
@@ -71,71 +72,71 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     }
   }
 
-  /// «+ بند»: lists [newItem] for the editor, which puts it on every day of
-  /// the week. A free item or a reading takes its key now, one no item of
-  /// his rule has, and keeps it.
-  void addItem(NewRuleItem newItem) {
-    final current = state;
-    if (current is! ServantMemberRuleLoaded ||
-        current is ServantMemberRuleSaving) {
-      return;
-    }
-    final listed = [
-      ...current.rule.offeredItems,
-      ...current.rule.weekdays.expand((day) => day.items),
-      ...current.addedItems,
-    ];
+  void editItem(RuleItem item, RuleItemEdit edit) =>
+      _changeDraft((loaded) => _edited(loaded, item, edit));
+
+  /// Puts [newItem] on every day of the week. A free item or a reading takes
+  /// its key now, one no item of his rules has, and keeps it.
+  void addItem(NewRuleItem newItem) => _changeDraft((loaded) {
     final item = newItem.toRuleItemAmong(
-      listed,
+      [
+        ...loaded.rule.offeredItems,
+        ...loaded.rule.weekdays.expand((day) => day.items),
+        ...?loaded.rule.upcoming?.weekdays.expand((day) => day.items),
+        ...loaded.changes.edits.items,
+      ],
       newKeyHex: uuid.ruleItemKeyHex,
     );
-    if (listed.any((held) => held.key == item.key)) return;
-    emit(current.copyWith(addedItems: [...current.addedItems, item]));
-  }
+
+    return _edited(loaded, item, SetRuleItemDays(WeekdaySet.everyDay.days));
+  });
+
+  void chooseStart(CairoDay day) => _changeDraft((loaded) {
+    final today = CairoDay.today();
+
+    return loaded
+        .seenOn(today)
+        .withChanges(loaded.changes.startingOn(day, today: today));
+  });
 
   /// Reads the books «قراية من الكتاب» picks from, once.
   Future<void> loadBooks() async {
     final current = state;
     if (current is! ServantMemberRuleLoaded ||
-        current.books != null ||
-        current.isLoadingBooks) {
+        !current.bibleBooks.needsLoading) {
       return;
     }
-    emit(current.withBooks(isLoading: true));
+    emit(current.withBooks(const BibleBooksLoading()));
+    BibleBooksState read;
     try {
-      final books = await _groupRulesApi.getBibleBooks();
-      if (state case final ServantMemberRuleLoaded loaded when !isClosed) {
-        emit(loaded.withBooks(books: books));
-      }
+      read = BibleBooksLoaded(await _groupRulesApi.getBibleBooks());
     } on CoreApiException catch (error) {
-      if (state case final ServantMemberRuleLoaded loaded when !isClosed) {
-        emit(loaded.withBooks(error: error));
-      }
+      read = BibleBooksFailed(error);
+    }
+    if (state case final ServantMemberRuleLoaded loaded when !isClosed) {
+      emit(loaded.withBooks(read));
     }
   }
 
-  /// Sends his rule from [effectiveDate] on. A reading new to it counts its
-  /// chapters from that day; one already in it keeps its first day.
-  Future<void> saveRule({
-    required CairoDay effectiveDate,
-    required List<RuleWeekday> weekdays,
-  }) {
-    final sent = [
-      for (final day in weekdays)
-        RuleWeekday(
-          weekday: day.weekday,
-          items: [
-            for (final item in day.items)
-              item.withReadingStart(effectiveDate.wire),
-          ],
-        ),
-    ];
+  Future<void> saveRule() async {
+    final current = state;
+    if (current is! ServantMemberRuleLoaded) return;
+    final today = CairoDay.today();
+    final effectiveDate = current.changes.firstDayFrom(today);
+    final sent = current
+        .seenOn(today)
+        .draft
+        .withReadingsStartingOn(effectiveDate)
+        .weekdays;
 
-    return _save(
+    await _save(
       action: #saveRule,
       content: (
         effectiveDate,
         jsonEncode([for (final day in sent) day.toWriteJson()]),
+      ),
+      start: (loaded) => ServantMemberRuleSaving.from(
+        loaded.seenOn(today).withoutSaveError(),
       ),
       write: (opId) => _supervisionApi.setPersonRule(
         personRef: _personRef,
@@ -143,43 +144,71 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
         effectiveDate: effectiveDate.wire,
         weekdays: sent,
       ),
-      // What «+ بند» added is in the saved rule now.
-      apply: (loaded, rule) => ServantMemberRuleSaved.from(
-        loaded.copyWith(rule: rule, addedItems: const []),
-      ),
+      apply: (loaded, rule) =>
+          ServantMemberRuleSaved.from(loaded.withSavedRule(rule)),
+      fail: ServantMemberRuleSaveFailed.from,
     );
   }
 
   Future<void> setLevel({required int level, required int part}) => _save(
     action: #setLevel,
     content: (level, part),
+    start: ServantMemberRuleLevelSaving.from,
     write: (opId) => _supervisionApi.setPersonLevel(
       personRef: _personRef,
       opId: opId,
       level: level,
       part: part,
     ),
-    apply: (loaded, result) => ServantMemberLevelSaved.from(
+    apply: (loaded, result) => ServantMemberRuleLevelSaved.from(
       loaded.copyWith(level: result.level, part: result.part),
       result.levelSince,
     ),
+    fail: ServantMemberRuleLevelSaveFailed.from,
   );
+
+  ServantMemberRuleLoaded _edited(
+    ServantMemberRuleLoaded loaded,
+    RuleItem item,
+    RuleItemEdit edit,
+  ) => loaded.withChanges(
+    loaded.changes.withEdit(item, edit, saved: loaded.savedWeek),
+  );
+
+  void _changeDraft(
+    ServantMemberRuleLoaded Function(ServantMemberRuleLoaded loaded) change,
+  ) {
+    final current = state;
+    if (isClosed ||
+        current is! ServantMemberRuleLoaded ||
+        current is ServantMemberSaving ||
+        !current.canSetRule) {
+      return;
+    }
+    emit(change(current));
+  }
 
   /// Sends one change; a second waits until the first is answered. A 403 takes
   /// the editing away.
   Future<void> _save<T>({
     required Object action,
     required Object content,
+    required ServantMemberSaving Function(ServantMemberRuleLoaded loaded) start,
     required Future<T> Function(String opId) write,
-    required ServantMemberRuleLoaded Function(
+    required ServantMemberRuleState Function(
       ServantMemberRuleLoaded loaded,
       T result,
     )
     apply,
+    required ServantMemberRuleState Function(
+      ServantMemberRuleLoaded loaded,
+      CoreApiException error,
+    )
+    fail,
   }) async {
     final current = state;
     if (current is! ServantMemberRuleLoaded ||
-        current is ServantMemberRuleSaving ||
+        current is ServantMemberSaving ||
         !current.canSetRule) {
       return;
     }
@@ -188,7 +217,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
 
       return;
     }
-    emit(ServantMemberRuleSaving.from(current));
+    emit(start(current));
     await runCoreWrite<T>(
       action: action,
       content: content,
@@ -197,10 +226,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       onFailure: (error) {
         final loaded = _loadedNow(current);
 
-        return ServantMemberRuleSaveFailed.from(
-          error is CoreForbiddenException
-              ? loaded.copyWith(canSetRule: false)
-              : loaded,
+        return fail(
+          error is CoreForbiddenException ? loaded.withoutEditing() : loaded,
           error,
         );
       },
