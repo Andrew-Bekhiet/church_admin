@@ -114,7 +114,8 @@ void main() {
         ]),
       ),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(cubit.state.draft.items, [raisedBible, prime]),
+      verify: (cubit) =>
+          expect(cubit.state.draft.listedItems, [raisedBible, prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -203,8 +204,26 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..chooseMode(GroupRuleMode.replace)
-        ..editItem(bible, const SetRuleItem({0, 1, 2, 4, 5, 6}))
-        ..editItem(prime, const SetRuleItem({0, 1, 2, 4, 5, 6}))
+        ..editItem(
+          const SetRuleItem(bible, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.thursday,
+            CoreWeekday.friday,
+            CoreWeekday.saturday,
+          }),
+        )
+        ..editItem(
+          const SetRuleItem(prime, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.thursday,
+            CoreWeekday.friday,
+            CoreWeekday.saturday,
+          }),
+        )
         ..addItem(praying),
       verify: (cubit) => expect(
         cubit.state.draft.problem,

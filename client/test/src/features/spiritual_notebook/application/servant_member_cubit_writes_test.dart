@@ -70,7 +70,8 @@ void main() {
           personRef: 'person-1',
         );
       },
-      verify: (cubit) => expect(cubit.state, isA<ServantMemberLevelSaving>()),
+      verify: (cubit) =>
+          expect(cubit.state.writeOnItsWay, ServantMemberWrite.level),
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
@@ -104,7 +105,7 @@ void main() {
         await send;
       },
       verify: (cubit) {
-        expect(cubit.state, isA<ServantMemberEncouraged>());
+        expect(cubit.state.outcome, const EncouragementSent());
         expect(harness.shownOn(cubit.state).streak, 8);
       },
     );
@@ -123,7 +124,7 @@ void main() {
         await cubit.setLevel('person-1', choice);
       },
       verify: (cubit) {
-        expect(cubit.state, isA<ServantMemberLevelSaved>());
+        expect(cubit.state.outcome, isA<LevelSaved>());
         expect(harness.marksOn(cubit.state).encouragementSent, isTrue);
       },
     );
@@ -149,7 +150,7 @@ void main() {
         await cubit.setLevel('person-1', choice);
       },
       verify: (cubit) {
-        expect(cubit.state, isA<ServantMemberEncouraging>());
+        expect(cubit.state.writeOnItsWay, ServantMemberWrite.encouragement);
         expect(opIds, isEmpty);
       },
     );

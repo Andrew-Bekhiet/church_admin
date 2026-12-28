@@ -138,7 +138,7 @@ void main() {
       'opens with its latest version, from the day that version starts',
       build: () => buildCubit(rule: datedRule),
       verify: (cubit) {
-        expect(cubit.state.draft.items, [metanoia]);
+        expect(cubit.state.draft.listedItems, [metanoia]);
         expect(
           (cubit.state.draft.startsOn, cubit.state.draft.endsOn),
           (
@@ -210,7 +210,7 @@ void main() {
       'changing the kind keeps the items of the version',
       build: () => buildCubit(rule: datedRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(cubit.state.draft.items, [metanoia]),
+      verify: (cubit) => expect(cubit.state.draft.listedItems, [metanoia]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(

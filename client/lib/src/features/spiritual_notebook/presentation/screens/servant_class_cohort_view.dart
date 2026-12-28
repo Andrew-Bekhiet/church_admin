@@ -32,15 +32,12 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
   late final SpiritualNotebookBootstrapCubit _bootstrap = context
       .read<SpiritualNotebookBootstrapCubit>();
   late final ServantRequestsCubit _requests = ServantRequestsCubit(
-    onDecided: (decided) => switch (decided) {
-      final decided? => _bootstrap.lowerPendingRequestsCount(decided),
-      null => unawaited(_bootstrap.recountPendingRequests()),
-    },
+    onDecided: _bootstrap.lowerOrRecountPendingRequests,
+    onDecidedCountUnknown: () => unawaited(_bootstrap.recountPendingRequests()),
   );
   bool _isFollowingRequests = false;
 
-  /// The cohort whose requests tab was last left.
-  String? _requestsLeftFor;
+  String? _lastLeftRequestsCohortId;
 
   /// The last summary «المتابعة» loaded, for the header's member count.
   CohortSummary? _followedSummary;
@@ -106,7 +103,9 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
                   initial: cohort.isServantsCohort || _isFollowUpOn
                       ? ServantClassTab.followUp
                       : ServantClassTab.people,
-                  isFollowUpOn: _isFollowUpOn,
+                  closedTabs: {
+                    if (!_isFollowUpOn) ServantClassTab.followUp,
+                  },
                   requestsCount: switch (requests) {
                     final ServantRequestsLoaded loaded => loaded.totalCount,
                     _ => 0,
@@ -124,10 +123,12 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
   /// The list is read once for a cohort; opening its tab again after leaving it
   /// reads it again.
   void _onTabOpened(ServantClassTab tab, {required ServantClassTab from}) {
-    if (from == ServantClassTab.requests) _requestsLeftFor = widget.cohort.id;
+    if (from == ServantClassTab.requests) {
+      _lastLeftRequestsCohortId = widget.cohort.id;
+    }
     if (tab != ServantClassTab.requests) return;
     _followRequests();
-    if (_requestsLeftFor == widget.cohort.id &&
+    if (_lastLeftRequestsCohortId == widget.cohort.id &&
         _requests.state is ServantRequestsLoaded) {
       unawaited(_requests.refresh());
     }

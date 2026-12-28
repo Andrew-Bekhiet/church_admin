@@ -36,7 +36,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
       _ => false,
     };
     if (state is! CohortRulesLoaded) emit(const CohortRulesLoading());
-    await _read(
+    await _readAndEmit(
       includeEnded: includeEnded,
       onRead: (read) {
         forgetPendingWrites();
@@ -64,7 +64,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
       return;
     }
     emit(current.copyWith(isLoadingEnded: true));
-    await _read(
+    await _readAndEmit(
       includeEnded: true,
       onRead: (read) => switch (state) {
         final CohortRulesLoaded latest => latest.copyWith(
@@ -126,13 +126,11 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     }
   }
 
-  /// The list on screen is out of date once the Core refuses an end. It stays
-  /// when it cannot be read, as the refusal is already said, and a newer read
-  /// wins over this one.
+  /// A failed read is silent, as the refusal is already said.
   Future<void> _readAgainAfterRefusal() async {
     final before = state;
     if (isClosed || before is! CohortRulesLoaded) return;
-    await _read(
+    await _readAndEmit(
       includeEnded: before.hasEnded,
       onRead: (read) => switch (state) {
         final CohortRulesLoaded latest
@@ -150,7 +148,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
 
   /// One read of the list; [onRead] and [onError] give the state it leaves,
   /// or none to keep what is shown.
-  Future<void> _read({
+  Future<void> _readAndEmit({
     required bool includeEnded,
     required CohortRulesState? Function(CohortRules read) onRead,
     required CohortRulesState? Function(CoreApiException error) onError,

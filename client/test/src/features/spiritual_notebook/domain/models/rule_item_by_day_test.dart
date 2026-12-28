@@ -9,42 +9,72 @@ void main() {
     core: false,
   );
 
-  GroupedRuleItem on(Set<int> days) =>
-      GroupedRuleItem({for (final day in days) day: jesusPrayer});
+  RuleItemByDay on(Set<CoreWeekday> days) =>
+      RuleItemByDay({for (final day in days) day: jesusPrayer});
 
-  group('GroupedRuleItem', () {
+  group('RuleItemByDay', () {
     for (final (days, words) in [
-      ({0, 1, 2, 3, 4, 5, 6}, 'كل يوم'),
-      ({0, 1, 2, 3, 4}, 'أيام الأسبوع'),
-      ({5, 6}, 'الويك إند'),
-      ({0, 3}, 'أحد، أربع'),
+      (
+        {
+          CoreWeekday.sunday,
+          CoreWeekday.monday,
+          CoreWeekday.tuesday,
+          CoreWeekday.wednesday,
+          CoreWeekday.thursday,
+          CoreWeekday.friday,
+          CoreWeekday.saturday,
+        },
+        'كل يوم',
+      ),
+      (
+        {
+          CoreWeekday.sunday,
+          CoreWeekday.monday,
+          CoreWeekday.tuesday,
+          CoreWeekday.wednesday,
+          CoreWeekday.thursday,
+        },
+        'أيام الأسبوع',
+      ),
+      ({CoreWeekday.friday, CoreWeekday.saturday}, 'الويك إند'),
+      ({CoreWeekday.sunday, CoreWeekday.wednesday}, 'أحد، أربع'),
     ]) {
       test('$days reads «$words»', () => expect(on(days).daysInWords, words));
     }
 
     test('days held out of order read Sunday first', () {
-      const grouped = GroupedRuleItem({3: jesusPrayer, 0: jesusPrayer});
+      const grouped = RuleItemByDay({
+        CoreWeekday.wednesday: jesusPrayer,
+        CoreWeekday.sunday: jesusPrayer,
+      });
 
       expect(grouped.daysInWords, 'أحد، أربع');
     });
 
     test('one target every day reads as that number', () {
-      expect(on({0, 1}).targetInWords, '٥٠');
+      expect(on({CoreWeekday.sunday, CoreWeekday.monday}).targetInWords, '٥٠');
     });
 
     test('a target that differs by day reads from the least to the most', () {
-      final grouped = GroupedRuleItem({
-        0: jesusPrayer.copyWith(target: 100),
-        1: jesusPrayer,
+      final grouped = RuleItemByDay({
+        CoreWeekday.sunday: jesusPrayer.copyWith(target: 100),
+        CoreWeekday.monday: jesusPrayer,
       });
 
       expect(grouped.targetInWords, '٥٠ لـ ١٠٠');
     });
 
     test('each target is said once, with its days', () {
-      final grouped = GroupedRuleItem({
-        for (final day in [0, 1, 2, 3, 4]) day: jesusPrayer,
-        5: jesusPrayer.copyWith(target: 9),
+      final grouped = RuleItemByDay({
+        for (final day in [
+          CoreWeekday.sunday,
+          CoreWeekday.monday,
+          CoreWeekday.tuesday,
+          CoreWeekday.wednesday,
+          CoreWeekday.thursday,
+        ])
+          day: jesusPrayer,
+        CoreWeekday.friday: jesusPrayer.copyWith(target: 9),
       });
 
       expect(grouped.targetsWithDaysInWords, [

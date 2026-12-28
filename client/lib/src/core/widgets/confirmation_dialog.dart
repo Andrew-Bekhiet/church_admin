@@ -50,7 +50,7 @@ class ConfirmationDialog extends StatelessWidget {
       actions: [
         TextButton(
           key: ConfirmationDialogKeys.cancelButton,
-          onPressed: () => context.popIfCurrent(null),
+          onPressed: () => context.popIfCurrent(),
           child: Text(cancelLabel),
         ),
         FilledButton(

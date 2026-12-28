@@ -57,28 +57,31 @@ void main() {
       expect(find.byKey(ServantLevelCardKeys.saving), findsOneWidget);
     });
 
-    for (final (busy, isSaving, isLocked) in [
-      ('a level is being saved', true, false),
-      ('something else is on its way', false, true),
-    ]) {
-      testWidgets('«تعديل» does nothing while $busy', (tester) async {
-        int edits = 0;
+    testWidgets('«تعديل» does nothing while it is off', (tester) async {
+      int edits = 0;
 
-        await SpiritualNotebookTestApp.pump(
-          tester,
-          ServantLevelCard(
-            level: 3,
-            part: 2,
-            isSaving: isSaving,
-            isLocked: isLocked,
-            onEdit: () => edits++,
-          ),
-        );
-        await tester.tap(find.byKey(ServantLevelCardKeys.edit));
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantLevelCard(
+          level: 3,
+          part: 2,
+          isEditEnabled: false,
+          onEdit: () => edits++,
+        ),
+      );
+      await tester.tap(find.byKey(ServantLevelCardKeys.edit));
 
-        expect(edits, 0);
-      });
-    }
+      expect(edits, 0);
+    });
+
+    testWidgets('shows no level while none is known', (tester) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        const ServantLevelCard(level: null, part: null),
+      );
+
+      expect(find.byKey(ServantLevelCardKeys.value), findsNothing);
+    });
 
     for (final dark in [false, true]) {
       final theme = dark ? 'dark' : 'light';

@@ -16,6 +16,11 @@ void main() {
   const forbidden = MemberCubitHarness.forbidden;
   const offline = MemberCubitHarness.offline;
 
+  final saving = ServantMemberLoaded.from(
+    loaded,
+    writeOnItsWay: ServantMemberWrite.level,
+  );
+
   late MemberCubitHarness harness;
   late MockCoreSupervisionApi supervisionApi;
   late Completer<LevelUpdateResult> answer;
@@ -38,14 +43,7 @@ void main() {
       seed: () => loaded,
       act: (cubit) => cubit.setLevel('person-1', choice),
       verify: (cubit) {
-        expect(
-          cubit.state,
-          isA<ServantMemberLevelSaved>().having(
-            (state) => state.levelSince,
-            'levelSince',
-            '2026-12-22',
-          ),
-        );
+        expect(cubit.state.outcome, const LevelSaved('2026-12-22'));
         expect(harness.shownOn(cubit.state), (level: 3, part: 2, streak: 5));
         verify(
           () => supervisionApi.setPersonLevel(
@@ -65,8 +63,12 @@ void main() {
       seed: () => loaded,
       act: (cubit) => cubit.setLevel('person-1', choice),
       expect: () => [
-        ServantMemberLevelSaving.from(loaded),
-        ServantMemberLevelSaveFailed.from(loaded, forbidden),
+        saving,
+        ServantMemberLoaded.from(
+          loaded,
+          canSetLevel: false,
+          outcome: const LevelSaveFailed(forbidden),
+        ),
       ],
     );
 
@@ -133,7 +135,7 @@ void main() {
         unawaited(cubit.setLevel('person-1', choice));
       },
       verify: (cubit) {
-        expect(cubit.state, isA<ServantMemberLevelSaving>());
+        expect(cubit.state.writeOnItsWay, ServantMemberWrite.level);
         expect(opIds, hasLength(1));
       },
     );
@@ -177,7 +179,7 @@ void main() {
       seed: () => loaded,
       act: (cubit) async {
         unawaited(cubit.setLevel('person-1', choice));
-        await cubit.setLevel('person-1', const LevelChoice(level: 4, part: 1));
+        await cubit.setLevel('person-1', const LevelAndPart(level: 4, part: 1));
       },
       verify: (cubit) => expect(opIds, hasLength(1)),
     );
@@ -193,7 +195,7 @@ void main() {
         answer.complete(saved);
         await save;
       },
-      expect: () => [ServantMemberLevelSaving.from(loaded)],
+      expect: () => [saving],
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
@@ -202,9 +204,9 @@ void main() {
       build: build,
       seed: () => loaded,
       act: (cubit) async {
-        await cubit.setLevel('person-1', const LevelChoice(level: 2, part: 2));
-        await cubit.setLevel('person-1', const LevelChoice(level: 3, part: 2));
-        await cubit.setLevel('person-1', const LevelChoice(level: 2, part: 2));
+        await cubit.setLevel('person-1', const LevelAndPart(level: 2, part: 2));
+        await cubit.setLevel('person-1', const LevelAndPart(level: 3, part: 2));
+        await cubit.setLevel('person-1', const LevelAndPart(level: 2, part: 2));
       },
       verify: (cubit) => expect(opIds.toSet(), hasLength(3)),
     );
@@ -257,14 +259,10 @@ void main() {
         answer.complete(saved);
         await save;
       },
-      verify: (cubit) => expect(
-        cubit.state,
-        isA<ServantMemberLoadFailed>().having(
-          (state) => state.answered,
-          'answered',
-          isA<ServantMemberLevelSaveFailed>(),
-        ),
-      ),
+      verify: (cubit) {
+        expect(cubit.state, isA<ServantMemberLoadFailed>());
+        expect(cubit.state.outcome, const LevelSaveFailed(forbidden));
+      },
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
@@ -380,9 +378,15 @@ void main() {
         await cubit.loadPerson('person-1');
       },
       expect: () => [
-        ServantMemberLoaded.from(loaded, refreshError: offline),
+        ServantMemberLoaded.from(
+          loaded,
+          outcome: const RefreshFailed(offline),
+        ),
         loaded,
-        ServantMemberLoaded.from(loaded, refreshError: offline),
+        ServantMemberLoaded.from(
+          loaded,
+          outcome: const RefreshFailed(offline),
+        ),
       ],
     );
 
@@ -400,7 +404,7 @@ void main() {
         unawaited(cubit.setLevel('person-1', choice));
         await cubit.loadPerson('person-1');
       },
-      expect: () => [ServantMemberLevelSaving.from(loaded)],
+      expect: () => [saving],
     );
   });
 }

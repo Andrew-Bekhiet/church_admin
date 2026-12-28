@@ -43,7 +43,7 @@ class EndGroupRuleDialog extends StatelessWidget {
     actions: [
       TextButton(
         key: EndGroupRuleDialogKeys.cancel,
-        onPressed: () => context.popIfCurrent(null),
+        onPressed: () => context.popIfCurrent(),
         child: const Text('إلغاء'),
       ),
     ],

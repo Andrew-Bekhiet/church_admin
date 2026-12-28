@@ -45,13 +45,15 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
           );
         }
         final requestCohorts = switch (widget.cohort) {
-          final cohort? => bootstrapCubit.requestCohortsOnly(cohort.id),
+          final cohort? => [
+            ?bootstrapCubit.reviewableCohortWithId(cohort.id),
+          ],
           null => bootstrapCubit.requestCohorts,
         };
         if (bootstrap is SpiritualNotebookBootstrapLoaded &&
             requestCohorts.isEmpty) {
           return CoreStatusView(
-            key: ServantRequestsViewKeys.noClasses,
+            key: ServantRequestsViewKeys.nothingToReview,
             icon: Symbols.fact_check,
             title: 'مفيش طلبات هنا',
             subtitle: widget.cohort == null
@@ -255,8 +257,8 @@ abstract final class ServantRequestsViewKeys extends WidgetKeys {
   static const Key classesFailed = ValueKey(
     (ServantRequestsViewKeys, #classesFailed),
   );
-  static const Key noClasses = ValueKey(
-    (ServantRequestsViewKeys, #noClasses),
+  static const Key nothingToReview = ValueKey(
+    (ServantRequestsViewKeys, #nothingToReview),
   );
   static const Key loading = ValueKey((ServantRequestsViewKeys, #loading));
   static const Key loadFailed = ValueKey(

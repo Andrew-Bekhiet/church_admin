@@ -66,12 +66,10 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: ServantMemberRuleScreenKeys.addItem,
             onPressed: isSaving ? null : () => unawaited(_addItem(context)),
           ),
-        if (rule.groupEntries case final entries when entries.isNotEmpty)
+        if (rule.groupEntries.isNotEmpty)
           RuleLockedItems(
             key: ServantMemberRuleScreenKeys.groupItems,
-            title: rule.groupItemsTitle(known: knownCohorts),
-            entries: entries,
-            namesSources: rule.groupRulesDiffer(known: knownCohorts),
+            rule: rule,
             knownCohorts: knownCohorts,
           ),
       ],
@@ -85,7 +83,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
     final edit = await RuleItemSheet.show(context, entry: entry);
-    if (edit != null) cubit.editItem(entry.item, edit);
+    if (edit != null) cubit.editItem(edit);
   }
 
   Future<void> _addItem(BuildContext context) async {

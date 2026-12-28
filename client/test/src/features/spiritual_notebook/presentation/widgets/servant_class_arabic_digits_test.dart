@@ -261,7 +261,7 @@ void main() {
                 daysPerPart: 120,
                 names: [],
               ),
-              current: const LevelChoice(level: 3, part: 2),
+              current: const LevelAndPart(level: 3, part: 2),
             ),
             child: const Text('open'),
           ),

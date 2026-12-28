@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A cohort member's rule, «القانون». Only a servant with `set_rule` on
@@ -11,13 +10,9 @@ class ServantMemberRuleScreen extends StatefulWidget {
   final ResolvedPersonInfo person;
   final CoreCohort cohort;
 
-  /// He has not activated the app, so his level is set here.
-  final bool isUnlinked;
-
   const ServantMemberRuleScreen({
     required this.person,
     required this.cohort,
-    this.isUnlinked = false,
     super.key,
   });
 
@@ -48,33 +43,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
       value: _cubit,
       child: BlocConsumer<ServantMemberRuleCubit, ServantMemberRuleState>(
         listener: _reportOutcome,
-        builder: (context, state) => UnsavedChangesGuard(
+        builder: (context, state) => UnsavedRuleChangesGuard(
           hasUnsavedChanges:
               state is ServantMemberRuleLoaded && state.hasUnsavedChanges,
           isSaving: state is ServantMemberRuleSaving,
           child: Scaffold(
             appBar: AppBar(
               title: Text('قانون ${widget.person.firstName}'),
-              actions: [
-                if (state case final ServantMemberRuleLoaded loaded
-                    when widget.isUnlinked && loaded.canSetRule)
-                  IconButton(
-                    key: ServantMemberRuleScreenKeys.levelButton,
-                    tooltip: 'تعديل المستوى',
-                    icon: loaded is ServantMemberRuleLevelSaving
-                        ? const SizedBox.square(
-                            dimension: 24,
-                            child: CircularProgressIndicator(
-                              key: ServantMemberRuleScreenKeys.savingLevel,
-                              semanticsLabel: 'جاري حفظ المستوى',
-                            ),
-                          )
-                        : const Icon(Symbols.stairs),
-                    onPressed: loaded is ServantMemberRuleWriting
-                        ? null
-                        : () => unawaited(_openLevelDialog(loaded)),
-                  ),
-              ],
             ),
             bottomNavigationBar: switch (state) {
               final ServantMemberRuleLoaded loaded when loaded.canSetRule =>
@@ -82,9 +57,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                   label: 'حفظ القانون الروحي',
                   isSaving: loaded is ServantMemberRuleSaving,
                   error: loaded.ruleSaveError?.userMessage,
-                  onSave: loaded is ServantMemberRuleLevelSaving
-                      ? null
-                      : () => unawaited(_cubit.saveRule()),
+                  onSave: () => unawaited(_cubit.saveRule()),
                 ),
               _ => null,
             },
@@ -131,13 +104,9 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   void _reportOutcome(BuildContext context, ServantMemberRuleState state) {
     final message = switch (state) {
       ServantMemberRuleSaved() => 'تم حفظ القانون الروحي',
-      ServantMemberRuleLevelSaved(:final levelSince) =>
-        levelSince.levelSavedFromDayInWords,
       ServantMemberRuleSaveFailed(
         ruleSaveError: final CoreForbiddenException error,
       ) =>
-        error.ruleOrLevelSaveErrorInWords,
-      ServantMemberRuleLevelSaveFailed(:final error) =>
         error.ruleOrLevelSaveErrorInWords,
       _ => null,
     };
@@ -152,18 +121,6 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     );
   }
 
-  Future<void> _openLevelDialog(ServantMemberRuleLoaded loaded) async {
-    if (!context.isCurrentRoute) return;
-    final choice = await ServantLevelDialog.show(
-      context,
-      levels: SpiritualNotebookBootstrapCubit.I.state.program?.levels,
-      current: loaded.levelChoice,
-    );
-    if (choice == null || !mounted) return;
-
-    await _cubit.setLevel(level: choice.level, part: choice.part);
-  }
-
   @override
   void dispose() {
     unawaited(_cubit.close());
@@ -173,12 +130,6 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
 }
 
 abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
-  static const Key levelButton = ValueKey(
-    (ServantMemberRuleScreenKeys, #levelButton),
-  );
-  static const Key savingLevel = ValueKey(
-    (ServantMemberRuleScreenKeys, #savingLevel),
-  );
   static const Key loading = ValueKey((ServantMemberRuleScreenKeys, #loading));
   static const Key comingSoon = ValueKey(
     (ServantMemberRuleScreenKeys, #comingSoon),

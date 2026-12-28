@@ -87,7 +87,7 @@ class ServantNotebookDaySection extends StatelessWidget {
         if (checks.isNotEmpty)
           ServantPrayerButtons(
             key: ServantNotebookDaySectionKeys.prayers,
-            title: checks.every((item) => item.key.startsWith('prayer_'))
+            title: checks.every((item) => item.isPrayer)
                 ? 'باقي الصلوات'
                 : 'باقي القانون',
             prayers: [

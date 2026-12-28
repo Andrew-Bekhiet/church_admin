@@ -34,12 +34,15 @@ void main() {
     source: serviceSource,
   );
 
-  /// The entries of a week with these items on [weekdays].
-  List<HeldRuleEntry> entriesOf(Map<int, List<RuleItem>> weekdays) =>
-      RuleWeek.of([
-        for (final MapEntry(key: weekday, value: items) in weekdays.entries)
-          RuleWeekday(weekday: weekday, items: items),
-      ]).entries;
+  RuleView ruleOf(Map<int, List<RuleItem>> weekdays) => RuleView(
+    source: RuleSource.personal,
+    setByKind: 'account',
+    offeredItems: const [],
+    weekdays: [
+      for (final MapEntry(key: weekday, value: items) in weekdays.entries)
+        RuleWeekday(weekday: weekday, items: items),
+    ],
+  );
 
   final everyDay = {
     for (int day = 0; day < 7; day++) day: const [prayer, bible],
@@ -50,16 +53,13 @@ void main() {
 
   Future<void> pump(
     WidgetTester tester,
-    List<HeldRuleEntry> entries, {
-    bool namesSources = true,
+    Map<int, List<RuleItem>> weekdays, {
     List<CoreCohort> knownCohorts = const [],
   }) => SpiritualNotebookTestApp.pump(
     tester,
     SingleChildScrollView(
       child: RuleLockedItems(
-        title: 'العنوان',
-        entries: entries,
-        namesSources: namesSources,
+        rule: ruleOf(weekdays),
         knownCohorts: knownCohorts,
       ),
     ),
@@ -69,7 +69,7 @@ void main() {
 
   group('RuleLockedItems', () {
     testWidgets('an item keeps its number beside its name', (tester) async {
-      await pump(tester, entriesOf(everyDay));
+      await pump(tester, everyDay);
 
       expect(
         labelOf(tester, RuleLockedItemsKeys.nameFor(prayer.key)),
@@ -84,10 +84,10 @@ void main() {
     testWidgets('an item of some days says which', (tester) async {
       await pump(
         tester,
-        entriesOf(const {
+        const {
           0: [bible],
           2: [bible],
-        }),
+        },
       );
 
       expect(
@@ -101,10 +101,10 @@ void main() {
     ) async {
       await pump(
         tester,
-        entriesOf({
+        {
           0: const [bible],
           2: [bible.copyWith(target: 7)],
-        }),
+        },
       );
 
       expect(
@@ -121,10 +121,10 @@ void main() {
     ) async {
       await pump(
         tester,
-        entriesOf({
+        {
           0: const [bible],
           2: [bible.copyWith(target: 7)],
-        }),
+        },
       );
 
       expect(
@@ -135,7 +135,7 @@ void main() {
 
     testWidgets('where the rules differ each item names its own, and who '
         'raised it', (tester) async {
-      await pump(tester, entriesOf(everyDay));
+      await pump(tester, everyDay);
 
       expect(
         [
@@ -154,7 +154,12 @@ void main() {
     testWidgets('where the title names the one rule no item repeats it', (
       tester,
     ) async {
-      await pump(tester, entriesOf(everyDay), namesSources: false);
+      await pump(
+        tester,
+        const {
+          0: [prayer],
+        },
+      );
 
       expect(
         find.byKey(RuleLockedItemsKeys.sourceFor(prayer.key)),
@@ -163,7 +168,7 @@ void main() {
     });
 
     testWidgets('the name of an item is shown locked', (tester) async {
-      await pump(tester, entriesOf(everyDay));
+      await pump(tester, everyDay);
 
       expect(
         tester
@@ -187,9 +192,9 @@ void main() {
 
       await pump(
         tester,
-        entriesOf(const {
+        const {
           0: [reading],
-        }),
+        },
       );
 
       expect(
@@ -203,7 +208,7 @@ void main() {
     ) async {
       await pump(
         tester,
-        entriesOf(everyDay),
+        everyDay,
         knownCohorts: const [
           CoreCohort(
             id: 'cohort-1',
@@ -234,13 +239,36 @@ void main() {
     testWidgets('an item of different rules on different days keeps both', (
       tester,
     ) async {
+      const otherClassSource = ItemSource(
+        kind: RuleSource.cohort,
+        cohortId: 'cohort-3',
+        cohortName: 'خامسة',
+        ruleId: 'rule-3',
+      );
+      const twoClasses = [
+        CoreCohort(
+          id: 'cohort-1',
+          ref: 'cls:class-1',
+          name: 'رابعة',
+          kind: CoreCohortKind.classCohort,
+          deleted: false,
+        ),
+        CoreCohort(
+          id: 'cohort-3',
+          ref: 'cls:class-3',
+          name: 'خامسة',
+          kind: CoreCohortKind.classCohort,
+          deleted: false,
+        ),
+      ];
+
       await pump(
         tester,
-        entriesOf({
+        {
           0: const [prayer],
-          2: [prayer.copyWith(source: serviceSource)],
-        }),
-        namesSources: false,
+          2: [prayer.copyWith(source: otherClassSource)],
+        },
+        knownCohorts: twoClasses,
       );
 
       expect(
@@ -251,10 +279,7 @@ void main() {
               RuleLockedItemsKeys.sourceFor(prayer.key, index),
             ),
         ],
-        [
-          '${classSource.tagInWords()}: أحد',
-          '${serviceSource.tagInWords()}: تلات',
-        ],
+        ['من قانون الفصل: أحد', 'من قانون الفصل: تلات'],
       );
     });
 
@@ -269,18 +294,18 @@ void main() {
 
       await pump(
         tester,
-        entriesOf({
+        {
           0: const [prayer, bible],
           2: [prayer, bible.copyWith(target: 7)],
           4: const [prayer],
-        }),
+        },
       );
 
       expect(tester.takeException(), isNull);
     });
 
     testWidgets('they say where they are changed', (tester) async {
-      await pump(tester, entriesOf(everyDay));
+      await pump(tester, everyDay);
 
       expect(
         tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whereToChange)).data,

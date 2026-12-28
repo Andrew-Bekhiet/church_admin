@@ -3,9 +3,9 @@ import 'package:material_ui/material_ui.dart';
 
 class GroupRuleTags extends StatelessWidget {
   final GroupRule rule;
-  final String? inheritedFrom;
+  final String? inheritedInWords;
 
-  const GroupRuleTags({required this.rule, this.inheritedFrom, super.key});
+  const GroupRuleTags({required this.rule, this.inheritedInWords, super.key});
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -16,22 +16,18 @@ class GroupRuleTags extends StatelessWidget {
       children: [
         RuleTag(
           key: GroupRuleTagsKeys.modeFor(rule.id),
-          // The kind in force today: a later version's may differ.
-          label: (rule.current.mode ?? rule.mode).label,
+          label: rule.currentMode.label,
         ),
         if (rule.audiences.inWords case final audiences?)
           RuleTag(
             key: GroupRuleTagsKeys.audienceFor(rule.id),
             label: audiences,
           ),
-        if (inheritedFrom case final service?)
+        if (inheritedInWords case final inherited?)
           RuleTag(
             key: GroupRuleTagsKeys.inheritedFor(rule.id),
             isLocked: true,
-            label: switch (service) {
-              '' => 'من الخدمة',
-              _ => 'من ${ItemSource.serviceInWords(service)}',
-            },
+            label: inherited,
           ),
       ],
     ),

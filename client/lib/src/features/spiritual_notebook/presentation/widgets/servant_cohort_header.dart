@@ -55,10 +55,7 @@ class ServantCohortHeader extends StatelessWidget {
           [
             cohort.kind.label,
             if (memberCount case final count?)
-              count.peopleInWords(
-                members: !cohort.isServantsCohort,
-                servants: cohort.isServantsCohort,
-              ),
+              count.peopleInWords([cohort.ownAudience]),
           ].join('، '),
           key: ServantCohortHeaderKeys.kindLine,
           style: textTheme.bodyMedium?.copyWith(

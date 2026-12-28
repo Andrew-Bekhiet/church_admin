@@ -4,7 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
-/// Reads and changes a cohort member's rule and level, as opposed to
+/// Reads and changes a cohort member's rule, as opposed to
 /// [ServantOwnRuleCubit], the servant's own rule. Nothing reaches the Core
 /// while follow-up is off (`spiritual_notebook_supervision`).
 class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
@@ -61,8 +61,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     }
   }
 
-  void editItem(RuleItem item, RuleItemEdit edit) =>
-      _changeDraft((loaded) => _edited(loaded, item, edit));
+  void editItem(RuleItemEdit edit) =>
+      _changeDraft((loaded) => _edited(loaded, edit));
 
   /// Puts [newItem] on every day of the week, or one taken out back on the
   /// days it had. A free item or a reading takes
@@ -79,14 +79,14 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     );
 
     return loaded.withChanges(
-      loaded.changes.withItemAdded(item, saved: loaded.savedWeek),
+      loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
     );
   });
 
   void chooseStart(CairoDay day) => _changeDraft((loaded) {
     final today = CairoDay.today();
 
-    final seen = loaded.seenOn(today);
+    final seen = loaded.withToday(today);
     if (seen.latestStart case final latest? when day.daysSince(latest) > 0) {
       return seen;
     }
@@ -119,9 +119,9 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     final today = CairoDay.today();
     final effectiveDate = current.changes.firstDayFrom(today);
     final sent = current
-        .seenOn(today)
+        .withToday(today)
         .draft
-        .withReadingsStartingOn(effectiveDate)
+        .withNewReadingsStartingOn(effectiveDate)
         .weekdays;
 
     await _save(
@@ -131,7 +131,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
         jsonEncode([for (final day in sent) day.toWriteJson()]),
       ),
       start: (loaded) => ServantMemberRuleSaving.from(
-        loaded.seenOn(today).withoutSaveError(),
+        loaded.withToday(today).withoutSaveError(),
       ),
       write: (opId) => _supervisionApi.setPersonRule(
         personRef: _personRef,
@@ -145,29 +145,11 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     );
   }
 
-  Future<void> setLevel({required int level, required int part}) => _save(
-    action: #setLevel,
-    content: (level, part),
-    start: ServantMemberRuleLevelSaving.from,
-    write: (opId) => _supervisionApi.setPersonLevel(
-      personRef: _personRef,
-      opId: opId,
-      level: level,
-      part: part,
-    ),
-    apply: (loaded, result) => ServantMemberRuleLevelSaved.from(
-      loaded.copyWith(level: result.level, part: result.part),
-      result.levelSince,
-    ),
-    fail: ServantMemberRuleLevelSaveFailed.from,
-  );
-
   ServantMemberRuleLoaded _edited(
     ServantMemberRuleLoaded loaded,
-    RuleItem item,
     RuleItemEdit edit,
   ) => loaded.withChanges(
-    loaded.changes.withEdit(item, edit, saved: loaded.savedWeek),
+    loaded.changes.withEdit(edit, savedWeek: loaded.savedWeek),
   );
 
   void _changeDraft(

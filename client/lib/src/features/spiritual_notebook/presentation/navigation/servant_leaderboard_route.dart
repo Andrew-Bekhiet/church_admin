@@ -20,7 +20,7 @@ class ServantLeaderboardRoute extends HomeChildRoute {
   Widget build(BuildContext context) {
     return ServantLeaderboardScreen(
       cohort: cohort,
-      onFeatureDisabled: () {
+      onOwnYearDisabled: () {
         final router = context.router<AppRoute>();
         if (router.stack.last == this) {
           unawaited(router.pop(ServantLeaderboardOutcome.featureDisabled));

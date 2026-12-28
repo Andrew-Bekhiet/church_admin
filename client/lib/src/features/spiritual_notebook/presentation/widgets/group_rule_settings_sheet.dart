@@ -29,10 +29,6 @@ class GroupRuleSettingsSheet extends StatelessWidget {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final endsOn = draft.endsOn;
-    final canChooseAudience = switch (draft) {
-      NewGroupRuleDraft(:final canChooseAudience) => canChooseAudience,
-      EditedGroupRuleDraft() => false,
-    };
 
     return SingleChildScrollView(
       padding: EdgeInsetsDirectional.only(
@@ -66,7 +62,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             ),
           ),
           Text('لمين؟', style: textTheme.titleSmall),
-          if (canChooseAudience)
+          if (draft.canChooseAudience)
             Wrap(
               spacing: 8,
               runSpacing: 8,
@@ -119,8 +115,8 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             ),
           FilledButton(
             key: GroupRuleSettingsSheetKeys.done,
-            style: SpiritualNotebookColors.of(context).doneButtonStyle,
-            onPressed: () => context.popIfCurrent(null),
+            style: SpiritualNotebookColors.of(context).submitButtonStyle,
+            onPressed: () => context.popIfCurrent(),
             child: const Text('تمام'),
           ),
         ],

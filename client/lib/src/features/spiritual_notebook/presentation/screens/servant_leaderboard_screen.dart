@@ -10,12 +10,11 @@ class ServantLeaderboardScreen extends StatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
   final CoreCohort cohort;
 
-  /// Told when the board of [cohort]'s school year is off.
-  final VoidCallback onFeatureDisabled;
+  final VoidCallback onOwnYearDisabled;
 
   const ServantLeaderboardScreen({
     required this.cohort,
-    required this.onFeatureDisabled,
+    required this.onOwnYearDisabled,
     super.key,
   });
 
@@ -32,7 +31,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   @override
   void initState() {
     super.initState();
-    unawaited(_loadReportingBoardOff());
+    unawaited(_cubit.load());
   }
 
   @override
@@ -43,7 +42,11 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
 
     return BlocProvider.value(
       value: _cubit,
-      child: BlocBuilder<ServantLeaderboardCubit, ServantLeaderboardState>(
+      child: BlocConsumer<ServantLeaderboardCubit, ServantLeaderboardState>(
+        listenWhen: (_, current) =>
+            current is ServantLeaderboardFeatureDisabled &&
+            current.studyYear == widget.cohort.studyYear,
+        listener: (_, _) => widget.onOwnYearDisabled(),
         builder: (context, state) => Scaffold(
           appBar: AppBar(
             title: const Text('الترتيب'),
@@ -60,7 +63,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
             ],
           ),
           body: RefreshIndicator(
-            onRefresh: _loadReportingBoardOff,
+            onRefresh: _cubit.load,
             child: ListView(
               padding: const EdgeInsetsDirectional.only(
                 start: 16,
@@ -74,9 +77,9 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                   studyYear: state.studyYear,
                   period: state.period,
                   onStudyYearSelected: (year) =>
-                      unawaited(_loadReportingBoardOff(studyYear: year)),
+                      unawaited(_cubit.load(studyYear: year)),
                   onPeriodSelected: (period) =>
-                      unawaited(_loadReportingBoardOff(period: period)),
+                      unawaited(_cubit.load(period: period)),
                 ),
                 const SizedBox(height: 16),
                 AnimatedSwitcher(
@@ -103,7 +106,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                         key: ServantLeaderboardScreenKeys.loadFailed,
                         title: 'تعذر تحميل الترتيب',
                         message: error.userMessage,
-                        onRetry: () => unawaited(_loadReportingBoardOff()),
+                        onRetry: () => unawaited(_cubit.load()),
                       ),
                     ServantLeaderboardLoaded(:final data)
                         when data.items.isEmpty =>
@@ -128,20 +131,6 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
         ),
       ),
     );
-  }
-
-  Future<void> _loadReportingBoardOff({
-    LeaderboardPeriod? period,
-    int? studyYear,
-  }) async {
-    await _cubit.load(period: period, studyYear: studyYear);
-    final state = _cubit.state;
-    if (!mounted ||
-        state is! ServantLeaderboardFeatureDisabled ||
-        state.studyYear != widget.cohort.studyYear) {
-      return;
-    }
-    widget.onFeatureDisabled();
   }
 
   void _showRulesSheet(BuildContext context, LeaderboardRules rules) {

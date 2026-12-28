@@ -222,14 +222,5 @@ void main() {
       );
       semantics.dispose();
     });
-
-    test('in a weekday the Core numbers past Saturday', () {
-      const unknownWeekday = 7;
-
-      expect(
-        NotebookItemCatalog.weekdayLabel(unknownWeekday),
-        unknownWeekday.inArabicDigits,
-      );
-    });
   });
 }

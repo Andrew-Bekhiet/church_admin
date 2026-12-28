@@ -93,7 +93,7 @@ void main() {
             .widget<Text>(
               find.descendant(
                 of: find.byKey(ServantMemberRuleScreenKeys.header),
-                matching: find.byKey(ServantRuleHeaderKeys.name),
+                matching: find.byKey(ServantRuleHeaderKeys.heading),
               ),
             )
             .data,
@@ -121,7 +121,7 @@ void main() {
         'comes from', (tester) async {
       await pumpView(tester, canSetRule: false);
 
-      await tester.tap(find.byKey(RuleDayStripKeys.dayFor(saturday.weekday)));
+      await tester.tap(find.byKey(RuleDayStripKeys.dayFor(CoreWeekday.sunday)));
       await tester.pumpAndSettle();
 
       expect(

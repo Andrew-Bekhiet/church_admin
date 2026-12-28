@@ -52,7 +52,7 @@ class GroupRuleEditorView extends StatelessWidget {
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          if (state.draft.items.isEmpty)
+          if (state.draft.listedItems.isEmpty)
             Text(
               'لسه مفيش بنود. دوس «ضيف بند» وضيف أول بند.',
               key: GroupRuleEditorViewKeys.noItemsYet,

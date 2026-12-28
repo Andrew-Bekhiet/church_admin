@@ -5,16 +5,16 @@ import 'package:material_ui/material_ui.dart';
 class GroupRuleCard extends StatelessWidget {
   final GroupRule rule;
 
-  /// The service the rule comes from when it is not the cohort's own; such
-  /// a rule is read-only here.
-  final String? inheritedFrom;
+  /// Where the rule comes from when it is not the cohort's own; such a rule
+  /// is read-only here.
+  final String? inheritedInWords;
   final VoidCallback? onEdit;
   final VoidCallback? onEnd;
   final VoidCallback? onOpen;
 
   const GroupRuleCard({
     required this.rule,
-    this.inheritedFrom,
+    this.inheritedInWords,
     this.onEdit,
     this.onEnd,
     this.onOpen,
@@ -94,7 +94,7 @@ class GroupRuleCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                GroupRuleTags(rule: rule, inheritedFrom: inheritedFrom),
+                GroupRuleTags(rule: rule, inheritedInWords: inheritedInWords),
                 Text(
                   rule.datesInWords,
                   key: GroupRuleCardKeys.datesFor(rule.id),

@@ -106,7 +106,7 @@ void main() {
       build: () => buildCubit(rule: savedRule),
       act: (cubit) => onClock(() async {
         now = DateTime.utc(2026, 12, 10, 22, 5);
-        cubit.checkBeforeSaving();
+        cubit.showWhatStopsSaving();
       }),
       verify: (cubit) => expect(
         (cubit.state.draft.startsOn, cubit.state.hasUnsavedChanges),
@@ -138,7 +138,7 @@ void main() {
         return withAnItem();
       },
       act: (cubit) => onClock(() async {
-        cubit.checkBeforeSaving();
+        cubit.showWhatStopsSaving();
         now = DateTime.utc(2026, 12, 10, 22, 5);
         await cubit.save();
       }),
@@ -150,7 +150,7 @@ void main() {
       build: () => withAnItem()..chooseEnd(today),
       act: (cubit) => onClock(() async {
         now = DateTime.utc(2026, 12, 10, 22, 5);
-        cubit.checkBeforeSaving();
+        cubit.showWhatStopsSaving();
         await cubit.save();
       }),
       verify: (cubit) {
@@ -212,7 +212,7 @@ void main() {
       act: (cubit) => onClock(() async {
         await cubit.loadBooks();
         cubit
-          ..checkBeforeSaving()
+          ..showWhatStopsSaving()
           ..chooseEnd(tomorrow);
       }),
       verify: (cubit) => expect(

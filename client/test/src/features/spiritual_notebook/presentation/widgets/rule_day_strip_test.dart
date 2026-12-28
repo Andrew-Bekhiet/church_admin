@@ -6,16 +6,16 @@ import '../../support/pump_spiritual_notebook.dart';
 void main() {
   group('RuleDayStrip', () {
     testWidgets('a day picks that day, «الكل» picks the week', (tester) async {
-      final picked = <int?>[];
+      final picked = <CoreWeekday?>[];
       await SpiritualNotebookTestApp.pump(
         tester,
-        RuleDayStrip(selected: 3, onSelected: picked.add),
+        RuleDayStrip(selected: CoreWeekday.wednesday, onSelected: picked.add),
       );
 
-      await tester.tap(find.byKey(RuleDayStripKeys.dayFor(0)));
+      await tester.tap(find.byKey(RuleDayStripKeys.dayFor(CoreWeekday.sunday)));
       await tester.tap(find.byKey(RuleDayStripKeys.all));
 
-      expect(picked, [0, null]);
+      expect(picked, [CoreWeekday.sunday, null]);
     });
   });
 }

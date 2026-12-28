@@ -2,28 +2,26 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleLockedItems extends StatelessWidget {
-  final String title;
-  final List<HeldRuleEntry> entries;
-
-  /// Whether each item says which rule it is from; the title does when they
-  /// are all from rules named alike.
-  final bool namesSources;
+  final RuleView rule;
 
   /// They say whether the rule an item is from, or that raised it, is a
   /// class's or a service's.
   final List<CoreCohort> knownCohorts;
 
+  String get title => rule.groupItemsTitle(known: knownCohorts);
+
+  List<HeldRuleEntry> get entries => rule.groupEntries;
+
   const RuleLockedItems({
-    required this.title,
-    required this.entries,
-    required this.namesSources,
-    this.knownCohorts = const [],
+    required this.rule,
+    required this.knownCohorts,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
     final mutedColor = ColorScheme.of(context).onSurfaceVariant;
+    final namesSources = rule.groupTagsDiffer(known: knownCohorts);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -59,9 +57,7 @@ class RuleLockedItems extends StatelessWidget {
                   key: RuleLockedItemsKeys.targetFor(entry.item.key, index),
                   label: target,
                 ),
-              // Numbers that differ by day already name the days.
-              if (entry.daysInWords case final days?
-                  when entry.held.target != null)
+              if (entry.daysBesideTargetsInWords case final days?)
                 RuleTag(
                   key: RuleLockedItemsKeys.daysFor(entry.item.key),
                   label: days,

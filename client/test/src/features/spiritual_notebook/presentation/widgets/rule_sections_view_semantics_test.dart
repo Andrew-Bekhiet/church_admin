@@ -125,7 +125,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         SingleChildScrollView(
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 

@@ -8,7 +8,7 @@ class RuleSectionsView extends StatelessWidget {
   static const int _tilesPerRow = 3;
 
   final List<RuleEntry> entries;
-  final bool isRead;
+  final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
 
   /// None on a rule that is read, and while an edited one waits for a save.
@@ -19,13 +19,13 @@ class RuleSectionsView extends StatelessWidget {
     required this.onTap,
     this.knownCohorts = const [],
     super.key,
-  }) : isRead = false;
+  }) : isReadOnly = false;
 
-  const RuleSectionsView.read({
+  const RuleSectionsView.readOnly({
     required this.entries,
     this.knownCohorts = const [],
     super.key,
-  }) : isRead = true,
+  }) : isReadOnly = true,
        onTap = null;
 
   @override
@@ -48,7 +48,7 @@ class RuleSectionsView extends StatelessWidget {
                 if (section == RuleItemSection.questions)
                   RuleQuestionList(
                     entries: entries,
-                    isRead: isRead,
+                    isReadOnly: isReadOnly,
                     knownCohorts: knownCohorts,
                     onTap: onTap,
                   )
@@ -58,7 +58,7 @@ class RuleSectionsView extends StatelessWidget {
                         ? _prayersPerRow
                         : _tilesPerRow,
                     entries: entries,
-                    isRead: isRead,
+                    isReadOnly: isReadOnly,
                     knownCohorts: knownCohorts,
                     onTap: onTap,
                   ),

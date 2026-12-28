@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -88,38 +86,6 @@ void main() {
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'another level after a lost answer is a new write',
-      build: () {
-        when(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: any(named: 'opId'),
-            level: any(named: 'level'),
-            part: any(named: 'part'),
-          ),
-        ).thenThrow(const CoreNetworkException(message: 'offline'));
-
-        return buildCubit();
-      },
-      seed: () => loaded,
-      act: (cubit) async {
-        await cubit.setLevel(level: 2, part: 1);
-        await cubit.setLevel(level: 3, part: 1);
-      },
-      verify: (_) => expect(
-        verify(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: captureAny(named: 'opId'),
-            level: any(named: 'level'),
-            part: any(named: 'part'),
-          ),
-        ).captured.toSet(),
-        hasLength(2),
-      ),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
       'the same days from another first day are a new write',
       build: () {
         when(
@@ -186,30 +152,6 @@ void main() {
       seed: () => loaded,
       act: (cubit) => Future.wait([cubit.loadBooks(), cubit.loadBooks()]),
       verify: (_) => verify(groupRulesApi.getBibleBooks).called(1),
-    );
-
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      'books that arrive do not end a level save',
-      build: () {
-        when(
-          () => supervisionApi.setPersonLevel(
-            personRef: 'person-1',
-            opId: any(named: 'opId'),
-            level: any(named: 'level'),
-            part: any(named: 'part'),
-          ),
-        ).thenAnswer((_) => Completer<LevelUpdateResult>().future);
-        when(groupRulesApi.getBibleBooks).thenAnswer((_) async => [acts]);
-
-        return buildCubit();
-      },
-      seed: () => loaded,
-      act: (cubit) async {
-        unawaited(cubit.setLevel(level: 2, part: 1));
-        await cubit.loadBooks();
-      },
-      verify: (cubit) =>
-          expect(cubit.state, isA<ServantMemberRuleLevelSaving>()),
     );
   });
 }

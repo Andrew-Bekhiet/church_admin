@@ -52,7 +52,7 @@ void main() {
       await harness.pick(tester, service);
 
       expect(
-        find.byKey(ServantRequestsViewKeys.noClasses),
+        find.byKey(ServantRequestsViewKeys.nothingToReview),
         findsNothing,
       );
       expect(

@@ -256,7 +256,11 @@ void main() {
 
     for (final (name, day, words) in const [
       ('names no one number over the week', null, 'إصحاحات في اليوم'),
-      ('names the number of the day picked', 1, '٣ إصحاحات في اليوم'),
+      (
+        'names the number of the day picked',
+        CoreWeekday.monday,
+        '٣ إصحاحات في اليوم',
+      ),
     ]) {
       testWidgets('a reading whose chapters a day differ $name', (
         tester,
@@ -289,7 +293,7 @@ void main() {
     testWidgets('a question of one day is not tagged with its days', (
       tester,
     ) async {
-      await pump(tester, entries: week.entriesOn(0));
+      await pump(tester, entries: week.entriesOn(CoreWeekday.sunday));
 
       expect(
         tagsUnder(tester, RuleQuestionCardKeys.selfFor(question.key)),

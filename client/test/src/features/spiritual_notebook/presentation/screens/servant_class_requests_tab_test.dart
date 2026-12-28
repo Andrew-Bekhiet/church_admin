@@ -24,6 +24,7 @@ void main() {
     testWidgets('counts the shown class alone while the bell counts them all', (
       tester,
     ) async {
+      harness.stubWaitingRequests();
       await harness.pumpScreen(tester);
 
       expect(harness.requestsTab(tester), 'الطلبات (١)');
@@ -33,6 +34,7 @@ void main() {
     testWidgets('reads a picked class once, for its count and its list', (
       tester,
     ) async {
+      harness.stubWaitingRequests();
       await harness.pumpScreen(tester);
 
       await harness.openTab(tester, ServantClassTab.requests);
@@ -52,6 +54,7 @@ void main() {
     testWidgets("lists the shown class's requests and invites to it alone", (
       tester,
     ) async {
+      harness.stubWaitingRequests();
       await harness.pumpScreen(tester);
 
       await harness.openTab(tester, ServantClassTab.requests);
@@ -117,6 +120,7 @@ void main() {
 
     testWidgets('a decision lowers the count at once, and the bell by one '
         'without reading again', (tester) async {
+      harness.stubWaitingRequests();
       final answer = Completer<LinkRequest>();
       when(
         () => harness.supervisionApi.approveLinkRequest(
@@ -147,6 +151,7 @@ void main() {
 
     testWidgets('a decision answered after its tab is left still lowers '
         'the bell', (tester) async {
+      harness.stubWaitingRequests();
       final answer = Completer<LinkRequest>();
       when(
         () => harness.supervisionApi.approveLinkRequest(
@@ -172,6 +177,7 @@ void main() {
 
     testWidgets('a decision still on its way when the tab is opened again is '
         'kept', (tester) async {
+      harness.stubWaitingRequests();
       final answer = Completer<LinkRequest>();
       when(
         () => harness.supervisionApi.approveLinkRequest(
@@ -197,6 +203,7 @@ void main() {
 
     testWidgets('an answer for the class he left changes nothing in the class '
         'he picked', (tester) async {
+      harness.stubWaitingRequests();
       final answer = Completer<LinkRequest>();
       when(
         () => harness.supervisionApi.approveLinkRequest(
@@ -228,6 +235,7 @@ void main() {
 
     testWidgets('a list answered late for the class he left does not show in '
         'the class he picked', (tester) async {
+      harness.stubWaitingRequests();
       final answer = Completer<List<LinkRequest>>();
       when(
         () => harness.supervisionApi.getLinkRequests(firstClass.id),
@@ -261,7 +269,10 @@ void main() {
 
       await harness.pick(tester, secondClass);
 
-      expect(find.byKey(ServantRequestsViewKeys.noClasses), findsOneWidget);
+      expect(
+        find.byKey(ServantRequestsViewKeys.nothingToReview),
+        findsOneWidget,
+      );
       expect(harness.requestsTab(tester), 'الطلبات');
       verifyNever(() => harness.supervisionApi.getLinkRequests(any()));
       verifyNever(() => harness.supervisionApi.getEditRequests(any()));
@@ -294,6 +305,7 @@ void main() {
     });
 
     testWidgets('reads its count as words', (tester) async {
+      harness.stubWaitingRequests();
       final semantics = tester.ensureSemantics();
       await harness.pumpScreen(tester);
 
@@ -307,6 +319,7 @@ void main() {
     testWidgets('a decision whose answer is lost has the bell counted again', (
       tester,
     ) async {
+      harness.stubWaitingRequests();
       when(
         () => harness.supervisionApi.approveLinkRequest(
           requestId: joinedLink.id,
@@ -341,6 +354,7 @@ void main() {
       ),
     ]) {
       testWidgets('a decision that fails after $name is said', (tester) async {
+        harness.stubWaitingRequests();
         final answer = Completer<LinkRequest>();
         when(
           () => harness.supervisionApi.approveLinkRequest(
@@ -387,6 +401,7 @@ void main() {
       ),
     ]) {
       testWidgets('opened again by $name, is read again', (tester) async {
+        harness.stubWaitingRequests();
         await harness.pumpScreen(tester);
         await harness.openTab(tester, ServantClassTab.requests);
         await harness.openTab(tester, ServantClassTab.people);

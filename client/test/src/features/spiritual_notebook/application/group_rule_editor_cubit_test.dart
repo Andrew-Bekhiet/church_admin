@@ -107,7 +107,7 @@ void main() {
             cubit.state.draft.mode,
             cubit.state.draft.startsOn,
             cubit.state.draft.endsOn,
-            cubit.state.draft.items.length,
+            cubit.state.draft.listedItems.length,
           ),
           (GroupRuleMode.add, today, null, 0),
         );
@@ -138,7 +138,7 @@ void main() {
         ..addItem(praying)
         ..chooseMode(GroupRuleMode.add),
       verify: (cubit) =>
-          expect(cubit.state.draft.items.map((item) => item.title), [
+          expect(cubit.state.draft.listedItems.map((item) => item.title), [
             praying.title,
           ]),
     );
@@ -148,12 +148,12 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..chooseMode(GroupRuleMode.replace)
-        ..editItem(bible, SetRuleItem(null, target: bible.target + 1))
+        ..editItem(SetRuleItem(bible, null, target: bible.target + 1))
         ..chooseMode(GroupRuleMode.add),
       verify: (cubit) {
         final held = cubit.state.draft.week.items.single;
         expect(
-          (held.first.key, held.target),
+          (held.onFirstDay.key, held.commonTarget),
           (bible.key, bible.target + 1),
         );
         expect(held.days, WeekdaySet.everyDay.days);
@@ -165,7 +165,7 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.addItem(praying),
       verify: (cubit) =>
-          expect(cubit.state.draft.items.single.key, matches(customKey)),
+          expect(cubit.state.draft.listedItems.single.key, matches(customKey)),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -174,8 +174,9 @@ void main() {
       act: (cubit) {
         cubit.addItem(praying);
         cubit.editItem(
-          cubit.state.draft.items.single,
-          const SetRuleItem({3}, target: 5),
+          SetRuleItem(cubit.state.draft.listedItems.single, const {
+            CoreWeekday.wednesday,
+          }, target: 5),
         );
       },
       verify: (cubit) => expect(
@@ -184,7 +185,7 @@ void main() {
             .having(
               (item) => item.key,
               'key',
-              cubit.state.draft.items.single.key,
+              cubit.state.draft.listedItems.single.key,
             )
             .having((item) => item.target, 'target', 5),
       ),
@@ -205,8 +206,9 @@ void main() {
       act: (cubit) {
         cubit.addItem(readingActs);
         cubit.editItem(
-          cubit.state.draft.items.single,
-          const SetRuleItem({0}, target: 14),
+          SetRuleItem(cubit.state.draft.listedItems.single, const {
+            CoreWeekday.sunday,
+          }, target: 14),
         );
       },
       verify: (cubit) => expect(
@@ -221,8 +223,9 @@ void main() {
       act: (cubit) {
         cubit.addItem(praying);
         cubit.editItem(
-          cubit.state.draft.items.single,
-          const SetRuleItem({0}, target: 1001),
+          SetRuleItem(cubit.state.draft.listedItems.single, const {
+            CoreWeekday.sunday,
+          }, target: 1001),
         );
       },
       verify: (cubit) =>
@@ -241,7 +244,16 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..addItem(const NewProgramItem(bible))
-        ..editItem(bible, const SetRuleItem({0, 1, 2, 3, 4, 6})),
+        ..editItem(
+          const SetRuleItem(bible, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.wednesday,
+            CoreWeekday.thursday,
+            CoreWeekday.saturday,
+          }),
+        ),
       verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final day in weekdays) [if (day != 5) bible.key],
       ]),
@@ -291,7 +303,7 @@ void main() {
         ..addItem(praying)
         ..addItem(praying),
       verify: (cubit) => expect(
-        {for (final item in cubit.state.draft.items) item.key},
+        {for (final item in cubit.state.draft.listedItems) item.key},
         hasLength(2),
       ),
     );

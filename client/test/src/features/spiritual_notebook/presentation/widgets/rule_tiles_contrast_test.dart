@@ -48,7 +48,7 @@ void main() {
     ) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        RuleEntryTile(entry: week.entries.first, isRead: false),
+        RuleEntryTile(entry: week.entries.first, isReadOnly: false),
         theme: NotebookContrast.appTheme(dark: dark),
       );
       final surface = NotebookContrast.surfaceUnder(
@@ -75,7 +75,7 @@ void main() {
     ) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        RuleEntryTile(entry: week.entries.last, isRead: false),
+        RuleEntryTile(entry: week.entries.last, isReadOnly: false),
         theme: NotebookContrast.appTheme(dark: dark),
       );
       final surface = NotebookContrast.surfaceUnder(
@@ -98,7 +98,10 @@ void main() {
       final appTheme = NotebookContrast.appTheme(dark: dark);
       await SpiritualNotebookTestApp.pump(
         tester,
-        const RuleEntryTile(entry: OfferedRuleEntry(metanoia), isRead: false),
+        const RuleEntryTile(
+          entry: OfferedRuleEntry(metanoia),
+          isReadOnly: false,
+        ),
         theme: appTheme,
       );
       final border = tester.widget<CustomPaint>(

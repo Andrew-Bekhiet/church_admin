@@ -46,7 +46,7 @@ class ServantWeekStripDay extends StatelessWidget {
       selected: isSelected,
       label: switch (cairoDay) {
         final cairoDay? =>
-          'يوم ${NotebookItemCatalog.weekdayLabel(cairoDay.weekday)} '
+          'يوم ${cairoDay.weekday.label} '
               '${cairoDay.day.inArabicDigits}: $status',
         null => 'يوم ${day.day.leftToRightDate}: $status',
       },

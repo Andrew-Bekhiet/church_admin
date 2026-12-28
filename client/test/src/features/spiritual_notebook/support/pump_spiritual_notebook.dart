@@ -18,21 +18,8 @@ abstract final class SpiritualNotebookTestApp {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('ar', 'EG')],
       locale: const Locale('ar', 'EG'),
-      theme:
-          theme ??
-          ThemeData(
-            brightness: brightness,
-            extensions: [SpiritualNotebookColors.forBrightness(brightness)],
-          ),
-      builder: (context, appChild) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(disableAnimations: disableAnimations),
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: appChild ?? const SizedBox.shrink(),
-        ),
-      ),
+      theme: theme ?? _themeOf(brightness),
+      builder: _rtlBuilder(disableAnimations: disableAnimations),
       home: Scaffold(body: child),
     ),
   );
@@ -53,21 +40,27 @@ abstract final class SpiritualNotebookTestApp {
         localizationsDelegates: GlobalMaterialLocalizations.delegates,
         supportedLocales: const [Locale('ar', 'EG')],
         locale: const Locale('ar', 'EG'),
-        theme: ThemeData(
-          extensions: [SpiritualNotebookColors.forBrightness(Brightness.light)],
-        ),
-        builder: (context, appChild) => MediaQuery(
-          data: MediaQuery.of(
-            context,
-          ).copyWith(disableAnimations: disableAnimations),
-          child: Directionality(
-            textDirection: TextDirection.rtl,
-            child: appChild ?? const SizedBox.shrink(),
-          ),
-        ),
+        theme: _themeOf(Brightness.light),
+        builder: _rtlBuilder(disableAnimations: disableAnimations),
       ),
     );
 
     return config.router;
   }
+
+  static ThemeData _themeOf(Brightness brightness) => ThemeData(
+    brightness: brightness,
+    extensions: [SpiritualNotebookColors.forBrightness(brightness)],
+  );
+
+  static TransitionBuilder _rtlBuilder({required bool disableAnimations}) =>
+      (context, appChild) => MediaQuery(
+        data: MediaQuery.of(
+          context,
+        ).copyWith(disableAnimations: disableAnimations),
+        child: Directionality(
+          textDirection: TextDirection.rtl,
+          child: appChild ?? const SizedBox.shrink(),
+        ),
+      );
 }

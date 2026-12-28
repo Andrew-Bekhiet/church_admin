@@ -23,7 +23,7 @@ class CohortRulesScreen extends StatefulWidget {
   /// Opens the editor on a rule; completes when it closes.
   final Future<void> Function(GroupRule rule, List<RuleItem> offered)? onEdit;
 
-  final Future<void> Function(GroupRule rule, String? inheritedFrom)? onOpen;
+  final Future<void> Function(GroupRule rule)? onOpen;
 
   const CohortRulesScreen({
     required this.cohort,
@@ -101,10 +101,8 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
               onEnd: (rule) => unawaited(_endRule(rule)),
               onOpen: onOpen == null
                   ? null
-                  : (rule, inheritedFrom) => unawaited(
-                      openPageUnlessOneIsOpen(
-                        () => onOpen(rule, inheritedFrom),
-                      ),
+                  : (rule) => unawaited(
+                      openPageUnlessOneIsOpen(() => onOpen(rule)),
                     ),
             ),
           },
@@ -147,7 +145,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       if (lastDay.daysSince(earliest) < 0) lastDay = earliest;
       // What tells a cohort's rules apart: the kind and whom it reaches.
       final which = [
-        (rule.current.mode ?? rule.mode).label,
+        rule.currentMode.label,
         ?rule.audiences.inWords,
       ].join('، ');
       final words = rule.endInWords(lastDay, today: today);

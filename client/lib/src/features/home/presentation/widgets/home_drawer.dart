@@ -157,7 +157,7 @@ class HomeDrawer extends StatelessWidget {
                             when role.isServant) ...[
                           SessionReplayUnmask(
                             child: ServantLibraryDrawerEntry(
-                              onOpen: () => _open(
+                              onOpen: () => _openUnlessOnTop(
                                 context,
                                 HomeDrawerDestination.library,
                                 const ServantLibraryRoute(),
@@ -167,7 +167,7 @@ class HomeDrawer extends StatelessWidget {
                           SessionReplayUnmask(
                             child: FollowServantsDrawerEntry(
                               role: role,
-                              onOpen: () => _open(
+                              onOpen: () => _openUnlessOnTop(
                                 context,
                                 HomeDrawerDestination.followServants,
                                 const ServantClassRoute(),
@@ -227,8 +227,7 @@ class HomeDrawer extends StatelessWidget {
     destination.onTap();
   }
 
-  /// Closes the drawer and opens [route], once however often it is asked.
-  void _open(
+  void _openUnlessOnTop(
     BuildContext context,
     HomeDrawerDestination destination,
     AppRoute route,

@@ -5,14 +5,14 @@ class RuleQuestionCard extends StatelessWidget {
   static const double _edgeWidth = 4;
 
   final RuleEntry entry;
-  final List<RuleTag> tags;
-  final bool isRead;
+  final bool isReadOnly;
+  final List<CoreCohort> knownCohorts;
   final VoidCallback? onTap;
 
   const RuleQuestionCard({
     required this.entry,
-    required this.tags,
-    required this.isRead,
+    required this.isReadOnly,
+    this.knownCohorts = const [],
     this.onTap,
     super.key,
   });
@@ -20,12 +20,17 @@ class RuleQuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = entry.item;
-    final isInRule = entry is HeldRuleEntry;
+    final isInRule = entry.isInRule;
+    final tags = [
+      if (entry.daysInWords case final days?) RuleTag(label: days),
+      for (final source in entry.sources(known: knownCohorts))
+        RuleTag(label: source.label),
+    ];
 
     return RuleTile(
       key: RuleQuestionCardKeys.selfFor(item.key),
       isInRule: isInRule,
-      isRead: isRead,
+      isReadOnly: isReadOnly,
       onTap: onTap,
       padding: EdgeInsets.zero,
       child: DecoratedBox(
@@ -33,7 +38,7 @@ class RuleQuestionCard extends StatelessWidget {
           border: isInRule
               ? BorderDirectional(
                   start: BorderSide(
-                    color: SpiritualNotebookColors.of(context).warning,
+                    color: SpiritualNotebookColors.of(context).accent,
                     width: _edgeWidth,
                   ),
                 )

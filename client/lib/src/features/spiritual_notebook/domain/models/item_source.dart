@@ -10,15 +10,6 @@ part 'item_source.g.dart';
 @coreModel
 @coreFromJson
 class ItemSource with _$ItemSource {
-  static const String _classWord = 'فصل';
-  static const String _serviceWord = 'خدمة';
-
-  /// A service by its [name], after «خدمة» unless the name starts with it.
-  static String serviceInWords(String name) => _named(_serviceWord, name);
-
-  static String _named(String word, String name) =>
-      name.startsWith(word) ? name : '$word $name';
-
   /// A source this version does not know is the program's.
   @JsonKey(
     defaultValue: RuleSource.program,
@@ -91,13 +82,14 @@ class ItemSource with _$ItemSource {
     final name = cohortName ?? '';
     if (kind != RuleSource.cohort) return null;
     if (name.isEmpty) return 'القانون الجماعي';
-    final word = switch (_cohortKindIn(known)) {
-      CoreCohortKind.classCohort => _classWord,
-      CoreCohortKind.service || CoreCohortKind.servants => _serviceWord,
+    final namedKind = switch (_cohortKindIn(known)) {
+      CoreCohortKind.classCohort => CoreCohortKind.classCohort,
+      CoreCohortKind.service ||
+      CoreCohortKind.servants => CoreCohortKind.service,
       _ => null,
     };
 
-    return 'قانون ${word == null ? name : _named(word, name)}';
+    return 'قانون ${namedKind?.named(name) ?? name}';
   }
 
   CoreCohortKind? _cohortKindIn(Iterable<CoreCohort> known) =>

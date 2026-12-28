@@ -77,7 +77,7 @@ void main() {
       tester,
       ServantLeaderboardScreen(
         cohort: classCohort,
-        onFeatureDisabled: () {},
+        onOwnYearDisabled: () {},
       ),
     );
 
@@ -97,7 +97,7 @@ void main() {
         tester,
         ServantLeaderboardScreen(
           cohort: classCohort,
-          onFeatureDisabled: () {},
+          onOwnYearDisabled: () {},
         ),
       );
       await tester.pumpAndSettle();
@@ -113,7 +113,7 @@ void main() {
         tester,
         ServantLeaderboardScreen(
           cohort: classCohort,
-          onFeatureDisabled: () {},
+          onOwnYearDisabled: () {},
         ),
       );
       await tester.pumpAndSettle();

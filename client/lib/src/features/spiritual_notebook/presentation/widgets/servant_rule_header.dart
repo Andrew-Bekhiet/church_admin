@@ -28,7 +28,7 @@ class ServantRuleHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
-    final setter = ownRule ? rule.namedSetter : null;
+    final setter = ownRule ? rule.setterName : null;
     final detail = setter == null
         ? rule.setByInWords(ownRule: ownRule)
         : rule.sinceInWords;
@@ -68,7 +68,7 @@ class ServantRuleHeader extends StatelessWidget {
                     children: [
                       Text(
                         setter == null ? displayName : 'قانونك من $setter',
-                        key: ServantRuleHeaderKeys.name,
+                        key: ServantRuleHeaderKeys.heading,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -120,7 +120,7 @@ class ServantRuleHeader extends StatelessWidget {
 }
 
 abstract final class ServantRuleHeaderKeys extends WidgetKeys {
-  static const Key name = ValueKey((ServantRuleHeaderKeys, #name));
+  static const Key heading = ValueKey((ServantRuleHeaderKeys, #heading));
   static const Key avatar = ValueKey((ServantRuleHeaderKeys, #avatar));
   static const Key letter = ValueKey((ServantRuleHeaderKeys, #letter));
   static const Key sourceTag = ValueKey((ServantRuleHeaderKeys, #sourceTag));

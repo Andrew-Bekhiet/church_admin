@@ -203,6 +203,26 @@ void main() {
       await harness.unmount(tester);
     });
 
+    testWidgets('«المكتبة» opens once however fast it is tapped', (
+      tester,
+    ) async {
+      await openOnSecondClass(tester, profile: libraryProfile);
+
+      await tester.tap(find.byKey(ServantLibraryDrawerEntryKeys.self));
+      await tester.tap(
+        find.byKey(ServantLibraryDrawerEntryKeys.self),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(harness.router.router.stack, const [
+        HomeScreenRoute(),
+        ServantLibraryRoute(),
+      ]);
+
+      await harness.unmount(tester);
+    });
+
     testWidgets("leaves the home's class card on the class it showed", (
       tester,
     ) async {

@@ -36,15 +36,11 @@ final class ServantMemberRuleLoadFailed extends ServantMemberRuleState {
   const ServantMemberRuleLoadFailed(this.error);
 }
 
-/// A member's rule and level.
+/// A member's rule.
 class ServantMemberRuleLoaded extends ServantMemberRuleState {
   final RuleView rule;
 
-  /// The level and part saved on this screen; reading the rule gives none.
-  final int? level;
-  final int? part;
-
-  /// Whether the servant may change the rule and the level (`set_rule`).
+  /// Whether the servant may change the rule (`set_rule`).
   final bool canSetRule;
 
   final MemberRuleChanges changes;
@@ -57,11 +53,6 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
 
   /// Why the last save of the rule failed, until the next edit or try.
   final CoreApiException? ruleSaveError;
-
-  LevelChoice? get levelChoice => switch ((level, part)) {
-    (final level?, final part?) => LevelChoice(level: level, part: part),
-    _ => null,
-  };
 
   /// The chosen first day, else today.
   CairoDay get firstDay => changes.firstDayFrom(today);
@@ -101,8 +92,6 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   @override
   List<Object?> get props => [
     rule,
-    level,
-    part,
     canSetRule,
     changes,
     bibleBooks,
@@ -117,8 +106,6 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
     this.changes = const MemberRuleChanges(),
     this.bibleBooks = const BibleBooksNotAsked(),
     this.ruleSaveError,
-    this.level,
-    this.part,
   });
 
   ServantMemberRuleLoaded.from(
@@ -126,8 +113,6 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
     CoreApiException? ruleSaveError,
   }) : this(
          rule: loaded.rule,
-         level: loaded.level,
-         part: loaded.part,
          canSetRule: loaded.canSetRule,
          changes: loaded.changes,
          bibleBooks: loaded.bibleBooks,
@@ -137,15 +122,11 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
 
   ServantMemberRuleLoaded copyWith({
     RuleView? rule,
-    int? level,
-    int? part,
     bool? canSetRule,
     BibleBooksState? bibleBooks,
     CairoDay? today,
   }) => ServantMemberRuleLoaded(
     rule: rule ?? this.rule,
-    level: level ?? this.level,
-    part: part ?? this.part,
     canSetRule: canSetRule ?? this.canSetRule,
     changes: changes,
     bibleBooks: bibleBooks ?? this.bibleBooks,
@@ -154,7 +135,7 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   );
 
   ServantMemberRuleLoaded withSavedRule(RuleView rule) =>
-      copyWith(rule: rule).withChanges(changes.saved());
+      copyWith(rule: rule).withChanges(changes.afterSave());
 
   ServantMemberRuleLoaded withoutSaveError() => withChanges(changes);
 
@@ -162,8 +143,6 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   ServantMemberRuleLoaded withChanges(MemberRuleChanges changes) =>
       ServantMemberRuleLoaded(
         rule: rule,
-        level: level,
-        part: part,
         canSetRule: canSetRule,
         changes: changes,
         bibleBooks: bibleBooks,
@@ -171,7 +150,7 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
       );
 
   /// The same state on [day], read now.
-  ServantMemberRuleLoaded seenOn(CairoDay day) => copyWith(today: day);
+  ServantMemberRuleLoaded withToday(CairoDay day) => copyWith(today: day);
 
   ServantMemberRuleLoaded withoutEditing() =>
       withChanges(const MemberRuleChanges()).copyWith(canSetRule: false);
@@ -197,27 +176,8 @@ final class ServantMemberRuleSaving extends ServantMemberRuleWriting {
       ServantMemberRuleSaving.from(copyWith(bibleBooks: books));
 }
 
-final class ServantMemberRuleLevelSaving extends ServantMemberRuleWriting {
-  ServantMemberRuleLevelSaving.from(super.loaded) : super.from();
-
-  @override
-  ServantMemberRuleLevelSaving withBooks(BibleBooksState books) =>
-      ServantMemberRuleLevelSaving.from(copyWith(bibleBooks: books));
-}
-
 final class ServantMemberRuleSaved extends ServantMemberRuleLoaded {
   ServantMemberRuleSaved.from(super.loaded) : super.from();
-}
-
-/// The new level and part start on [levelSince].
-final class ServantMemberRuleLevelSaved extends ServantMemberRuleLoaded {
-  final String levelSince;
-
-  @override
-  List<Object?> get props => [...super.props, levelSince];
-
-  ServantMemberRuleLevelSaved.from(super.loaded, this.levelSince)
-    : super.from();
 }
 
 final class ServantMemberRuleSaveFailed extends ServantMemberRuleLoaded {
@@ -226,17 +186,4 @@ final class ServantMemberRuleSaveFailed extends ServantMemberRuleLoaded {
 
   ServantMemberRuleSaveFailed.from(super.loaded, CoreApiException error)
     : super.from(ruleSaveError: error);
-}
-
-final class ServantMemberRuleLevelSaveFailed extends ServantMemberRuleLoaded {
-  final CoreApiException error;
-
-  @override
-  bool get isRefused => error is CoreForbiddenException;
-
-  @override
-  List<Object?> get props => [...super.props, error];
-
-  ServantMemberRuleLevelSaveFailed.from(super.loaded, this.error)
-    : super.from();
 }

@@ -38,7 +38,8 @@ class PersonSummary with _$PersonSummary {
   @JsonKey(readValue: CoreJson.objectOrNull)
   final PersonContact? contact;
 
-  LevelChoice get levelChoice => LevelChoice.orFirst(level: level, part: part);
+  LevelAndPart get levelAndPart =>
+      LevelAndPart.orFirst(level: level, part: part);
 
   const PersonSummary({
     required this.personRef,

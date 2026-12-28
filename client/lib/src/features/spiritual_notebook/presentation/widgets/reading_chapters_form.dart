@@ -36,21 +36,21 @@ class ReadingChaptersForm extends StatelessWidget {
           ListTile(
             contentPadding: EdgeInsetsDirectional.zero,
             leading: const Icon(Symbols.menu_book),
-            title: Text(book.name, key: ReadingItemFormKeys.bookName),
+            title: Text(book.name, key: ReadingChaptersFormKeys.bookName),
             trailing: TextButton(
-              key: ReadingItemFormKeys.changeBook,
+              key: ReadingChaptersFormKeys.changeBook,
               onPressed: () => form.book.setValue(null),
               child: const Text('تغيير'),
             ),
           ),
-          if (form.typedRange case final typed?)
+          if (form.validRange case final typed?)
             Text(
               ReadingSpec(
                 book: book.code,
                 fromChapter: typed.from,
                 toChapter: typed.to,
               ).chaptersInWords,
-              key: ReadingItemFormKeys.chapters,
+              key: ReadingChaptersFormKeys.chapters,
               style: textTheme.bodyLarge,
             ),
           Row(
@@ -59,7 +59,7 @@ class ReadingChaptersForm extends StatelessWidget {
             children: [
               Expanded(
                 child: AdvancedTextInput<ReadingRangeError>(
-                  key: ReadingItemFormKeys.fromChapter,
+                  key: ReadingChaptersFormKeys.fromChapter,
                   field: form.fromChapter,
                   translateError: (_) => '',
                   labelText: 'من إصحاح',
@@ -68,7 +68,7 @@ class ReadingChaptersForm extends StatelessWidget {
               ),
               Expanded(
                 child: AdvancedTextInput<ReadingRangeError>(
-                  key: ReadingItemFormKeys.toChapter,
+                  key: ReadingChaptersFormKeys.toChapter,
                   field: form.toChapter,
                   translateError: (_) => '',
                   labelText: 'لحد إصحاح',
@@ -81,17 +81,17 @@ class ReadingChaptersForm extends StatelessWidget {
           if (form.rangeError case final error?)
             AnnouncedErrorText(
               error.messageFor(book),
-              textKey: ReadingItemFormKeys.chaptersError,
+              textKey: ReadingChaptersFormKeys.chaptersError,
             ),
           if (book.chapters > 1)
             RangeSlider(
-              key: ReadingItemFormKeys.chapterRange,
+              key: ReadingChaptersFormKeys.chapterRange,
               values: RangeValues(from.toDouble(), to.toDouble()),
               min: 1,
               max: book.chapters.toDouble(),
               divisions: book.chapters - 1,
               labels: RangeLabels(from.inArabicDigits, to.inArabicDigits),
-              onChanged: (range) => form.showChapters(
+              onChanged: (range) => form.setChapters(
                 from: range.start.round(),
                 to: range.end.round(),
               ),
@@ -102,30 +102,28 @@ class ReadingChaptersForm extends StatelessWidget {
               Expanded(
                 child: Text('إصحاحات في اليوم', style: textTheme.bodyMedium),
               ),
-              IconButton(
-                key: ReadingItemFormKeys.decrementPerDay,
-                tooltip: 'أقل',
-                icon: const Icon(Symbols.remove),
-                onPressed: perDay <= 1 ? null : () => form.stepPerDay(-1),
-              ),
-              Text(
-                perDay.inArabicDigits,
-                key: ReadingItemFormKeys.perDay,
-                style: textTheme.titleMedium,
-              ),
-              IconButton(
-                key: ReadingItemFormKeys.incrementPerDay,
-                tooltip: 'أكتر',
-                icon: const Icon(Symbols.add),
-                onPressed: perDay >= ReadingSpec.maxChaptersPerDay
-                    ? null
-                    : () => form.stepPerDay(1),
+              NotebookStepper(
+                decrementKey: ReadingChaptersFormKeys.decrementPerDay,
+                incrementKey: ReadingChaptersFormKeys.incrementPerDay,
+                decrementTooltip: 'أقل',
+                incrementTooltip: 'أكتر',
+                onDecrement: form.canStepPerDay(-1)
+                    ? () => form.stepPerDay(-1)
+                    : null,
+                onIncrement: form.canStepPerDay(1)
+                    ? () => form.stepPerDay(1)
+                    : null,
+                child: Text(
+                  perDay.inArabicDigits,
+                  key: ReadingChaptersFormKeys.perDay,
+                  style: textTheme.titleMedium,
+                ),
               ),
             ],
           ),
           FilledButton(
-            key: ReadingItemFormKeys.submit,
-            style: SpiritualNotebookColors.of(context).doneButtonStyle,
+            key: ReadingChaptersFormKeys.submit,
+            style: SpiritualNotebookColors.of(context).submitButtonStyle,
             onPressed: reading == null ? null : () => onSubmit(reading),
             child: const Text('ضيف القراية'),
           ),
@@ -133,4 +131,32 @@ class ReadingChaptersForm extends StatelessWidget {
       );
     },
   );
+}
+
+abstract final class ReadingChaptersFormKeys extends WidgetKeys {
+  static const Key bookName = ValueKey((ReadingChaptersFormKeys, #bookName));
+  static const Key changeBook = ValueKey((
+    ReadingChaptersFormKeys,
+    #changeBook,
+  ));
+  static const Key chapters = ValueKey((ReadingChaptersFormKeys, #chapters));
+  static const Key chapterRange = ValueKey(
+    (ReadingChaptersFormKeys, #chapterRange),
+  );
+  static const Key fromChapter = ValueKey((
+    ReadingChaptersFormKeys,
+    #fromChapter,
+  ));
+  static const Key toChapter = ValueKey((ReadingChaptersFormKeys, #toChapter));
+  static const Key chaptersError = ValueKey(
+    (ReadingChaptersFormKeys, #chaptersError),
+  );
+  static const Key perDay = ValueKey((ReadingChaptersFormKeys, #perDay));
+  static const Key decrementPerDay = ValueKey(
+    (ReadingChaptersFormKeys, #decrementPerDay),
+  );
+  static const Key incrementPerDay = ValueKey(
+    (ReadingChaptersFormKeys, #incrementPerDay),
+  );
+  static const Key submit = ValueKey((ReadingChaptersFormKeys, #submit));
 }

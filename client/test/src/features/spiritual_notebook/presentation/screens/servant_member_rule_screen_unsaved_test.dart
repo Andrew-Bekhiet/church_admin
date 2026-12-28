@@ -5,7 +5,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
-import '../../support/choose_first_level.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_rule_screen_harness.dart';
 import '../../support/tap_key.dart';
@@ -134,25 +133,6 @@ void main() {
         findsNothing,
       );
     });
-
-    testWidgets(
-      'a level that fails to save is not said beside the rule button',
-      (
-        tester,
-      ) async {
-        server.reply('/v1/people/${person.personRef}/level', [
-          const FakeCoreReply.offline(),
-        ]);
-        await harness.pumpScreen(tester, isUnlinked: true);
-        await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
-        await tester.chooseFirstLevel();
-
-        await tester.tapKey(ServantLevelDialogKeys.saveButton);
-
-        expect(find.byKey(ServantMemberRuleScreenKeys.outcome), findsOneWidget);
-        expect(find.byKey(RuleSaveBarKeys.error), findsNothing);
-      },
-    );
 
     testWidgets('a refused save takes the button away and says why', (
       tester,

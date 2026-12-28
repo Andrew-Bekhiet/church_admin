@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../utils.dart';
+import '../../support/choose_first_level.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_screen_harness.dart';
 import '../../support/tap_key.dart';
@@ -131,44 +132,96 @@ void main() {
       expect(find.byKey(ServantLevelCardKeys.edit), findsNothing);
     });
 
-    testWidgets('a person with a page has no level button on his rule screen', (
+    void useUnlinked() => harness.server.reply(harness.summaryPath, [
+      FakeCoreReply(200, {'person_ref': person.personRef, 'linked': false}),
+    ]);
+
+    Future<void> openUnlinkedDialog(WidgetTester tester) async {
+      useUnlinked();
+      await openDialog(tester);
+    }
+
+    testWidgets('one not activated has «تعديل» on his page, with no level '
+        'known', (tester) async {
+      useUnlinked();
+
+      await harness.pumpPage(tester);
+
+      expect(find.byKey(ServantLevelCardKeys.edit), findsOneWidget);
+      expect(find.byKey(ServantLevelCardKeys.value), findsNothing);
+    });
+
+    testWidgets('one not activated is offered no «تعديل» without the '
+        'permission', (tester) async {
+      harness.signIn(const {});
+      useUnlinked();
+
+      await harness.pumpPage(tester);
+
+      expect(find.byKey(ServantLevelCardKeys.self), findsOneWidget);
+      expect(find.byKey(ServantLevelCardKeys.edit), findsNothing);
+    });
+
+    testWidgets('a person whose level is not known gets a level dialog with '
+        'nothing chosen', (tester) async {
+      await openUnlinkedDialog(tester);
+
+      expect(
+        tester
+            .widget<ButtonStyleButton>(
+              find.byKey(ServantLevelDialogKeys.saveButton),
+            )
+            .onPressed,
+        isNull,
+      );
+    });
+
+    testWidgets('while the level of one not activated is saved the card says '
+        'so', (tester) async {
+      final answer = Completer<FakeCoreReply>();
+      harness.server.reply(harness.levelPath, [answer.future]);
+      await openUnlinkedDialog(tester);
+      await tester.chooseFirstLevel();
+
+      await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ServantLevelCardKeys.saving), findsOneWidget);
+      answer.complete(const FakeCoreReply.offline());
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('the level saved for one not activated shows and says from '
+        'which day it starts', (tester) async {
+      harness.server.reply(harness.levelPath, [savedLevel]);
+      await openUnlinkedDialog(tester);
+      await tester.chooseFirstLevel();
+
+      await tester.tapKey(ServantLevelDialogKeys.saveButton);
+
+      expect(find.byKey(ServantLevelCardKeys.value), findsOneWidget);
+      expect(
+        snackBarText(tester),
+        'تم تحديث المستوى ويبدأ من ${levelSince.leftToRightDate}',
+      );
+    });
+
+    testWidgets('a refused level of one not activated says why', (
       tester,
     ) async {
-      await harness.pumpPage(tester);
-      await tester.tapKey(ServantMemberRuleCardKeys.self);
-
-      expect(
-        find.byKey(ServantMemberRuleScreenKeys.levelButton),
-        findsNothing,
-      );
-    });
-
-    testWidgets('a page that failed to load offers no level button on his rule '
-        'screen', (tester) async {
-      harness.server.reply(harness.summaryPath, [
-        const FakeCoreReply(500, {'error': 'internal'}),
+      harness.server.reply(harness.levelPath, [
+        FakeCoreReply.error(403, 'forbidden'),
       ]);
-      await harness.pumpPage(tester);
-      await tester.tapKey(ServantMemberRuleCardKeys.self);
+      await openUnlinkedDialog(tester);
+      await tester.chooseFirstLevel();
+
+      await tester.tapKey(ServantLevelDialogKeys.saveButton);
 
       expect(
-        find.byKey(ServantMemberRuleScreenKeys.levelButton),
-        findsNothing,
+        snackBarText(tester),
+        'ليست لديك صلاحية تعديل القانون والمستوى',
       );
-    });
-
-    testWidgets('a person who has not activated the app keeps the level button '
-        'on his rule screen', (tester) async {
-      harness.server.reply(harness.summaryPath, [
-        FakeCoreReply(200, {'person_ref': person.personRef, 'linked': false}),
-      ]);
-      await harness.pumpPage(tester);
-      await tester.tapKey(ServantMemberRuleCardKeys.self);
-
-      expect(
-        find.byKey(ServantMemberRuleScreenKeys.levelButton),
-        findsOneWidget,
-      );
+      expect(find.byKey(ServantLevelCardKeys.edit), findsNothing);
     });
 
     testWidgets('after the Core forbids it the card offers no «تعديل»', (

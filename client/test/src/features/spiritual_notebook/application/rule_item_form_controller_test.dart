@@ -23,7 +23,10 @@ void main() {
   }
 
   RuleEntry differingByDay() => HeldRuleEntry(
-    GroupedRuleItem({0: jesusPrayer, 5: jesusPrayer.copyWith(target: 9)}),
+    RuleItemByDay({
+      CoreWeekday.sunday: jesusPrayer,
+      CoreWeekday.friday: jesusPrayer.copyWith(target: 9),
+    }),
   );
 
   group('RuleItemFormController', () {
@@ -34,7 +37,7 @@ void main() {
 
       expect(
         await form.validatedEdit(),
-        const SetRuleItem(null, target: 20),
+        const SetRuleItem(jesusPrayer, null, target: 20),
       );
     });
 
@@ -45,17 +48,17 @@ void main() {
         ..setValue('20')
         ..setValue('');
 
-      expect(await form.validatedEdit(), const SetRuleItem(null));
+      expect(await form.validatedEdit(), const SetRuleItem(jesusPrayer, null));
     });
 
     test('the same number typed in Latin digits is no new target', () async {
       final form = formOn(
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
       form.target.setValue('50');
 
-      expect(await form.validatedEdit(), const SetRuleItem(null));
+      expect(await form.validatedEdit(), const SetRuleItem(jesusPrayer, null));
     });
 
     test('a word typed where the days differ gives no edit', () async {
@@ -73,7 +76,7 @@ void main() {
 
       expect(
         await form.validatedEdit(),
-        SetRuleItem(WeekdaySet.everyDay.days, target: 1000),
+        SetRuleItem(jesusPrayer, WeekdaySet.everyDay.days, target: 1000),
       );
     });
 
@@ -90,17 +93,19 @@ void main() {
     });
 
     test('a done-or-not item never sends a target', () async {
-      final form = formOn(HeldRuleEntry(const GroupedRuleItem({0: prime})));
+      final form = formOn(
+        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
+      );
 
       form.target.setValue('5');
 
-      expect(await form.validatedEdit(), const SetRuleItem(null));
+      expect(await form.validatedEdit(), const SetRuleItem(prime, null));
     });
 
     for (final typed in ['0', '1001', '2.5', '']) {
       test('the target «$typed» gives no edit', () async {
         final form = formOn(
-          HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+          HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
         );
 
         form.target.setValue(typed);
@@ -124,7 +129,7 @@ void main() {
 
       expect(
         await form.validatedEdit(),
-        const SetRuleItem(null, target: 51),
+        const SetRuleItem(jesusPrayer, null, target: 51),
       );
     });
 

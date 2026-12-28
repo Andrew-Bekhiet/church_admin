@@ -4,6 +4,14 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
 
 void main() {
+  const classCohort = CoreCohort(
+    id: 'cohort-1',
+    ref: 'cls:class-1',
+    name: 'فصل رابعة',
+    kind: CoreCohortKind.classCohort,
+    deleted: false,
+  );
+
   const codec = AppRouteUrlCodec();
   final person = Person(id: 'person-id', name: 'مينا');
   const area = Area(id: 'area-id', name: 'منطقة');
@@ -186,27 +194,11 @@ void main() {
 
     test("a class's rules return home, as the address does not name the "
         'class', () {
-      const classCohort = CoreCohort(
-        id: 'cohort-1',
-        ref: 'cls:class-1',
-        name: 'فصل رابعة',
-        kind: CoreCohortKind.classCohort,
-        deleted: false,
-      );
-
       expect(reopen(const CohortRulesRoute(cohort: classCohort)), [home]);
     });
 
     test("a class's rule editor returns home, as the address does not name "
         'the class', () {
-      const classCohort = CoreCohort(
-        id: 'cohort-1',
-        ref: 'cls:class-1',
-        name: 'فصل رابعة',
-        kind: CoreCohortKind.classCohort,
-        deleted: false,
-      );
-
       expect(
         reopen(const GroupRuleEditorRoute(cohort: classCohort, offered: [])),
         [home],
@@ -226,7 +218,9 @@ void main() {
         current: GroupRuleVersion(effectiveDate: '2026-12-01', weekdays: []),
       );
 
-      expect(reopen(const GroupRuleRoute(rule: rule)), [home]);
+      expect(reopen(const GroupRuleRoute(cohort: classCohort, rule: rule)), [
+        home,
+      ]);
     });
 
     group('«فصلي»', () {

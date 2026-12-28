@@ -178,7 +178,7 @@ void main() {
     );
 
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-      "a member's rule and level are not changed",
+      "a member's rule is not changed",
       build: () => ServantMemberRuleCubit(
         personRef: personRef,
         cohort: classCohort,
@@ -188,27 +188,25 @@ void main() {
         featureFlags: followUpOff,
       ),
       seed: () => loadedRule,
-      act: (cubit) async {
-        await cubit.saveRule();
-        await cubit.setLevel(level: 2, part: 1);
-      },
+      act: (cubit) => cubit.saveRule(),
       verify: (_) => expect(server.requests, isEmpty),
     );
 
-    blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+    blocTest<ServantMemberCubit, ServantMemberState>(
       "changing a member's level says «قريبا» and sends nothing",
-      build: () => ServantMemberRuleCubit(
-        personRef: personRef,
+      build: () => ServantMemberCubit(
         cohort: classCohort,
-        supervisionApi: supervisionApi,
-        groupRulesApi: groupRulesApi,
         role: ruleSetter,
+        supervisionApi: supervisionApi,
         featureFlags: followUpOff,
       ),
-      seed: () => loadedRule,
-      act: (cubit) => cubit.setLevel(level: 2, part: 1),
+      seed: () => const ServantMemberUnlinked(canSetLevel: true),
+      act: (cubit) => cubit.setLevel(
+        personRef,
+        const LevelAndPart(level: 2, part: 1),
+      ),
       verify: (cubit) {
-        expect(cubit.state, const ServantMemberRuleComingSoon());
+        expect(cubit.state, const ServantMemberComingSoon());
         expect(server.requests, isEmpty);
       },
     );

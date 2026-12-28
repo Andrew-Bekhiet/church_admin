@@ -27,7 +27,7 @@ void main() {
             onPressed: () => results.add(
               Navigator.of(context).push<Object?>(
                 MaterialPageRoute<Object?>(
-                  builder: (context) => UnsavedChangesGuard(
+                  builder: (context) => UnsavedRuleChangesGuard(
                     hasUnsavedChanges: hasUnsavedChanges,
                     isSaving: isSaving,
                     child: const Scaffold(key: editor),
@@ -60,7 +60,7 @@ void main() {
 
   tearDown(defaultTearDown);
 
-  group('UnsavedChangesGuard', () {
+  group('UnsavedRuleChangesGuard', () {
     testWidgets('with nothing changed back closes the editor at once', (
       tester,
     ) async {
@@ -160,7 +160,7 @@ void main() {
         MaterialApp(
           home: ValueListenableBuilder<bool>(
             valueListenable: isSaving,
-            builder: (context, saving, _) => UnsavedChangesGuard(
+            builder: (context, saving, _) => UnsavedRuleChangesGuard(
               hasUnsavedChanges: true,
               isSaving: saving,
               child: const Scaffold(key: editor),

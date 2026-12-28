@@ -21,21 +21,22 @@ class MemberRuleChanges extends Equatable {
   });
 
   MemberRuleChanges withEdit(
-    RuleItem item,
     RuleItemEdit edit, {
-    required RuleWeek saved,
+    required RuleWeek savedWeek,
   }) => MemberRuleChanges(
-    edits: edits.withEdit(item, edit, saved: saved),
+    edits: edits.withEdit(edit, savedWeek: savedWeek),
     startsOn: startsOn,
     savedStartsOn: savedStartsOn,
   );
 
-  MemberRuleChanges withItemAdded(RuleItem item, {required RuleWeek saved}) =>
-      MemberRuleChanges(
-        edits: edits.withItemAdded(item, saved: saved),
-        startsOn: startsOn,
-        savedStartsOn: savedStartsOn,
-      );
+  MemberRuleChanges withItemAdded(
+    RuleItem item, {
+    required RuleWeek savedWeek,
+  }) => MemberRuleChanges(
+    edits: edits.withItemAdded(item, savedWeek: savedWeek),
+    startsOn: startsOn,
+    savedStartsOn: savedStartsOn,
+  );
 
   MemberRuleChanges startingOn(CairoDay day, {required CairoDay today}) =>
       MemberRuleChanges(
@@ -45,7 +46,7 @@ class MemberRuleChanges extends Equatable {
       );
 
   /// The edits are in the rule now; the chosen first day stays.
-  MemberRuleChanges saved() =>
+  MemberRuleChanges afterSave() =>
       MemberRuleChanges(startsOn: startsOn, savedStartsOn: startsOn);
 
   CairoDay firstDayFrom(CairoDay today) => switch (startsOn) {

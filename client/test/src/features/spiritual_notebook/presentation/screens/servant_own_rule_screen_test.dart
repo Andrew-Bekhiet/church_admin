@@ -201,7 +201,7 @@ void main() {
           'من قانون الخدمة',
         );
         expect(
-          tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.name)).data,
+          tester.widget<Text>(find.byKey(ServantRuleHeaderKeys.heading)).data,
           'قانونك من أبونا يوحنا',
         );
       });

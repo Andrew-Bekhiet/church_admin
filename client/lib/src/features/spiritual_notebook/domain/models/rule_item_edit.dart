@@ -1,25 +1,37 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 /// A change to one item of a rule.
 sealed class RuleItemEdit extends Equatable {
-  const RuleItemEdit();
+  final RuleItem item;
+
+  const RuleItemEdit(this.item);
+
+  RuleItemEdit withItem(RuleItem item) => switch (this) {
+    SetRuleItem(:final days, :final target) => SetRuleItem(
+      item,
+      days,
+      target: target,
+    ),
+    RemoveRuleItem() => RemoveRuleItem(item),
+  };
 }
 
-/// Puts the item on [days] and on no other; without them it stays on the days
+/// Puts [item] on [days] and on no other; without them it stays on the days
 /// that have it. Without a [target] each day that had it keeps its own.
 final class SetRuleItem extends RuleItemEdit {
-  final Set<int>? days;
+  final Set<CoreWeekday>? days;
   final int? target;
 
   @override
-  List<Object?> get props => [days, target];
+  List<Object?> get props => [item, days, target];
 
-  const SetRuleItem(this.days, {this.target});
+  const SetRuleItem(super.item, this.days, {this.target});
 }
 
 final class RemoveRuleItem extends RuleItemEdit {
   @override
-  List<Object?> get props => const [];
+  List<Object?> get props => [item];
 
-  const RemoveRuleItem();
+  const RemoveRuleItem(super.item);
 }

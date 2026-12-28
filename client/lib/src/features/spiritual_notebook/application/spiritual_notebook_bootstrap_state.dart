@@ -62,6 +62,8 @@ final class SpiritualNotebookBootstrapLoaded
   @override
   final CoreCohort? selectedCohort;
   @override
+  /// The class to go back to from a servants cohort; null until a cohort is
+  /// picked by hand.
   final String? lastClassId;
   @override
   final ProgramCatalog? program;

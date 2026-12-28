@@ -67,7 +67,7 @@ void main() {
         await cubit.load();
         await pumpEventQueue();
         clearInteractions(supervisionApi);
-        cubit.lowerPendingRequestsCount(1);
+        cubit.lowerOrRecountPendingRequests(1);
       },
       verify: (cubit) {
         expect(cubit.state.pendingRequestsCount, 0);
@@ -90,7 +90,7 @@ void main() {
             ServantRequestsFixtures.joinedLink,
           ],
         );
-        cubit.lowerPendingRequestsCount(1);
+        cubit.lowerOrRecountPendingRequests(1);
         await pumpEventQueue();
         answer.complete(const []);
       },

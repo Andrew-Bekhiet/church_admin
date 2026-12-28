@@ -4,11 +4,11 @@ import 'package:material_ui/material_ui.dart';
 /// Picks a person's level and part among what the program has, starting from
 /// his current ones; with those unknown nothing is chosen to begin with.
 class ServantLevelDialog extends StatefulWidget {
-  static Future<LevelChoice?> show(
+  static Future<LevelAndPart?> show(
     BuildContext context, {
-    required LevelChoice? current,
+    required LevelAndPart? current,
     ProgramLevelsDef? levels,
-  }) => showDialog<LevelChoice>(
+  }) => showDialog<LevelAndPart>(
     context: context,
     builder: (context) => ServantLevelDialog(
       levels: levels ?? ProgramLevelsDef.fromJson(const {}),
@@ -17,7 +17,7 @@ class ServantLevelDialog extends StatefulWidget {
   );
 
   final ProgramLevelsDef levels;
-  final LevelChoice? current;
+  final LevelAndPart? current;
 
   const ServantLevelDialog({
     required this.levels,
@@ -95,7 +95,7 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
           key: ServantLevelDialogKeys.saveButton,
           onPressed: switch ((_level, _part)) {
             (final level?, final part?) => () => _close(
-              LevelChoice(level: level, part: part),
+              LevelAndPart(level: level, part: part),
             ),
             _ => null,
           },
@@ -105,7 +105,7 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
     );
   }
 
-  void _close([LevelChoice? choice]) => context.popIfCurrent(choice);
+  void _close([LevelAndPart? choice]) => context.popIfCurrent(choice);
 }
 
 abstract final class ServantLevelDialogKeys extends WidgetKeys {

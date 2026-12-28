@@ -99,7 +99,7 @@ class SpiritualNotebookBootstrapCubit
 
   /// Takes [decided] requests off the bell's number. While a count is on its
   /// way the number shown may be old, so they are counted again instead.
-  void lowerPendingRequestsCount(int decided) {
+  void lowerOrRecountPendingRequests(int decided) {
     if (_isCounting) {
       unawaited(recountPendingRequests());
 

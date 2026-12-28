@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -20,12 +21,13 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   Map<String, CohortInvite> _invites = const {};
   int _loadSeq = 0;
 
-  /// Told how many requests a decision took off the list, or null when that
-  /// cannot be known.
-  final void Function(int? decided)? _onDecided;
+  /// Told how many requests a decision took off the list.
+  final void Function(int count)? _onDecided;
 
-  /// A failure not yet said.
-  CoreApiException? _unsaid;
+  /// Told when how many a decision took off cannot be known.
+  final VoidCallback? _onDecidedCountUnknown;
+
+  CoreApiException? _unreportedFailure;
   StreamSubscription<List<CoreCohort>>? _cohortsSubscription;
 
   ServantRequestsCubit({
@@ -33,6 +35,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     CoreSupervisionApi? supervisionApi,
     PersonDirectoryResolver? personResolver,
     this._onDecided,
+    this._onDecidedCountUnknown,
   }) : _supervisionApi =
            supervisionApi ??
            globalProviderContainer.read(coreSupervisionApiProvider),
@@ -162,8 +165,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     );
     _tellDecided(approved, isCountUnknown: isCountUnknown);
     if (!_isSubmittingOn(loadId)) {
-      _unsaid = failure;
-      _sayUnsaid();
+      _unreportedFailure = failure;
+      _reportFailureIfListReady();
 
       return;
     }
@@ -217,7 +220,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       next = ServantRequestsLoadFailed(error);
     }
     if (!isClosed && loadId == _loadSeq) emit(next);
-    _sayUnsaid();
+    _reportFailureIfListReady();
   }
 
   /// Sends approve-all to each class, each with its own `op_id`, and adds
@@ -329,7 +332,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
           _isSubmittingOn(loadId) ? apply(loaded, result) : null,
       onFailure: (error) {
         if (!_isSubmittingOn(loadId)) {
-          _unsaid = error;
+          _unreportedFailure = error;
 
           return null;
         }
@@ -340,15 +343,13 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       },
     );
     if (shouldReload) await _reload();
-    _sayUnsaid();
+    _reportFailureIfListReady();
 
     return (failure: failure);
   }
 
-  /// Says, on the list shown now, that an action on a list since replaced
-  /// failed; while that list is not ready it waits.
-  void _sayUnsaid() {
-    final error = _unsaid;
+  void _reportFailureIfListReady() {
+    final error = _unreportedFailure;
     final current = state;
     if (error == null ||
         isClosed ||
@@ -356,7 +357,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
         current is ServantRequestsSubmitting) {
       return;
     }
-    _unsaid = null;
+    _unreportedFailure = null;
     emit(ServantRequestsActionFailed.from(current, error));
   }
 
@@ -369,7 +370,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
 
   void _tellDecided(int decided, {required bool isCountUnknown}) {
     if (isCountUnknown) {
-      _onDecided?.call(null);
+      _onDecidedCountUnknown?.call();
     } else if (decided > 0) {
       _onDecided?.call(decided);
     }

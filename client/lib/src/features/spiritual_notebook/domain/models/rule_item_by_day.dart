@@ -6,18 +6,19 @@ import 'package:equatable/equatable.dart';
 
 /// One item of a rule with the weekdays that have it. The item may differ by
 /// day, in its target or in what raised it.
-class GroupedRuleItem extends Equatable {
+class RuleItemByDay extends Equatable {
   /// Never empty.
-  final Map<int, RuleItem> itemByDay;
+  final Map<CoreWeekday, RuleItem> itemByDay;
 
-  RuleItem get first => itemByDay.values.first;
+  RuleItem get onFirstDay => itemByDay.values.first;
 
-  String get key => first.key;
+  String get key => onFirstDay.key;
 
-  Set<int> get days => itemByDay.keys.sorted((a, b) => a.compareTo(b)).toSet();
+  Set<CoreWeekday> get days =>
+      itemByDay.keys.sortedBy<num>((day) => day.index).toSet();
 
   /// None when it differs by day.
-  int? get target {
+  int? get commonTarget {
     final targets = _targets;
 
     return targets.length == 1 ? targets.first : null;
@@ -26,13 +27,13 @@ class GroupedRuleItem extends Equatable {
   String get daysInWords =>
       WeekdaySet.values
           .firstWhereOrNull(
-            (set) => const SetEquality<int>().equals(days, set.days),
+            (set) => const SetEquality<CoreWeekday>().equals(days, set.days),
           )
           ?.label ??
-      days.map(NotebookItemCatalog.shortWeekdayLabel).join('، ');
+      days.map((day) => day.shortLabel).join('، ');
 
   /// One number, or the least and the most when it differs by day.
-  String get targetInWords => switch (target) {
+  String get targetInWords => switch (commonTarget) {
     final target? => target.inArabicDigits,
     null =>
       '${_targets.reduce(min).inArabicDigits} لـ '
@@ -41,7 +42,7 @@ class GroupedRuleItem extends Equatable {
 
   /// Each of its targets with the days that have it.
   List<String> get targetsWithDaysInWords => [
-    for (final part in splitBy((item) => item.target))
+    for (final part in splitByNonNull((item) => item.target))
       '${part.targetInWords}: ${part.daysInWords}',
   ];
 
@@ -54,13 +55,15 @@ class GroupedRuleItem extends Equatable {
   @override
   List<Object?> get props => [itemByDay];
 
-  const GroupedRuleItem(this.itemByDay);
+  const RuleItemByDay(this.itemByDay);
 
   /// One part for each answer of [valueOf], leaving out the days it has none
   /// for.
-  List<GroupedRuleItem> splitBy(Object? Function(RuleItem item) valueOf) => [
+  List<RuleItemByDay> splitByNonNull(
+    Object? Function(RuleItem item) valueOf,
+  ) => [
     for (final MapEntry(key: value, value: days)
         in itemByDay.entries.groupListsBy((day) => valueOf(day.value)).entries)
-      if (value != null) GroupedRuleItem(Map.fromEntries(days)),
+      if (value != null) RuleItemByDay(Map.fromEntries(days)),
   ];
 }

@@ -187,6 +187,7 @@ class HomeCoreFixture {
 
       return Future.value(classSummary);
     });
+    when(_supervisionApi.getLibraryBooks).thenAnswer((_) async => const []);
     when(
       () => _supervisionApi.getLinkRequests(any()),
     ).thenAnswer((_) async => const []);

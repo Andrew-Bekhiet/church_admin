@@ -35,7 +35,6 @@ class MemberRuleScreenHarness {
   Future<void> pumpScreen(
     WidgetTester tester, {
     bool groupRulesOn = false,
-    bool isUnlinked = false,
     ThemeData? theme,
     bool disableAnimations = false,
   }) async {
@@ -83,7 +82,6 @@ class MemberRuleScreenHarness {
       ServantMemberRuleScreen(
         person: person,
         cohort: cohort,
-        isUnlinked: isUnlinked,
       ),
       theme: theme,
       disableAnimations: disableAnimations,

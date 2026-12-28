@@ -3,10 +3,8 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
-import '../../support/choose_first_level.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_rule_screen_harness.dart';
 import '../../support/tap_key.dart';
@@ -24,7 +22,6 @@ void main() {
     displayName: 'ماركو مينا',
   );
   const effectiveDate = '2026-11-21';
-  const levelSince = '2026-12-09';
   const ownPrayerKey = 'prayer_prime';
   const classReadingKey = 'r_0000abcd';
   final rulePath = '/v1/people/${person.personRef}/rule';
@@ -66,36 +63,6 @@ void main() {
           matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
         ),
         findsOneWidget,
-      );
-    });
-
-    testWidgets('a saved level says from which day it starts, left to right', (
-      tester,
-    ) async {
-      server
-        ..reply(rulePath, [
-          const FakeCoreReply(200, {
-            'source': 'personal',
-            'effective_date': effectiveDate,
-          }),
-        ])
-        ..reply('/v1/people/${person.personRef}/level', [
-          const FakeCoreReply(200, {
-            'level': 1,
-            'part': 1,
-            'level_since': levelSince,
-          }),
-        ]);
-      await harness.pumpScreen(tester, isUnlinked: true);
-      await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
-      await tester.chooseFirstLevel();
-      await tester.tapKey(ServantLevelDialogKeys.saveButton);
-
-      expect(
-        tester
-            .widget<Text>(find.byKey(ServantMemberRuleScreenKeys.outcome))
-            .data,
-        'تم تحديث المستوى ويبدأ من ${levelSince.leftToRightDate}',
       );
     });
 

@@ -5,12 +5,12 @@ import 'package:collection/collection.dart';
 class RuleItemFormController extends AdvancedFormController {
   final RuleEntry entry;
 
-  late final AdvancedMultiSelectFieldController<int, RuleItemError> days =
-      AdvancedMultiSelectFieldController(
-        initialValue: entry.lastHeld?.days ?? WeekdaySet.everyDay.days,
-        options: [...WeekdaySet.everyDay.days],
-        validator: (days) => days.isEmpty ? RuleItemError.noDay : null,
-      );
+  late final AdvancedMultiSelectFieldController<CoreWeekday, RuleItemError>
+  days = AdvancedMultiSelectFieldController(
+    initialValue: entry.lastHeld?.days ?? WeekdaySet.everyDay.days,
+    options: [...WeekdaySet.everyDay.days],
+    validator: (days) => days.isEmpty ? RuleItemError.noDay : null,
+  );
 
   late final AdvancedTextFieldController<RuleItemError> target =
       AdvancedTextFieldController(
@@ -19,7 +19,7 @@ class RuleItemFormController extends AdvancedFormController {
       );
 
   String get _initialTarget => switch (entry.lastHeld) {
-    final from? => from.target?.inArabicDigits ?? '',
+    final from? => from.commonTarget?.inArabicDigits ?? '',
     null => entry.item.target.inArabicDigits,
   };
 
@@ -49,7 +49,7 @@ class RuleItemFormController extends AdvancedFormController {
 
     // Left as they were, the days stay those of whichever rule the edit lands on.
     final isOnItsDays = switch (entry) {
-      HeldRuleEntry(:final held) => const SetEquality<int>().equals(
+      HeldRuleEntry(:final held) => const SetEquality<CoreWeekday>().equals(
         days.fieldValue,
         held.days,
       ),
@@ -57,6 +57,7 @@ class RuleItemFormController extends AdvancedFormController {
     };
 
     return SetRuleItem(
+      entry.item,
       isOnItsDays ? null : days.fieldValue,
       target: entry.item.isCheck || _isAsOpened(target.fieldValue)
           ? null

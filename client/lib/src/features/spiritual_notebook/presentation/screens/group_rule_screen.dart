@@ -2,10 +2,10 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GroupRuleScreen extends StatelessWidget {
+  final CoreCohort cohort;
   final GroupRule rule;
-  final String? inheritedFrom;
 
-  const GroupRuleScreen({required this.rule, this.inheritedFrom, super.key});
+  const GroupRuleScreen({required this.cohort, required this.rule, super.key});
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -19,7 +19,10 @@ class GroupRuleScreen extends StatelessWidget {
         bottom: 24,
       ),
       children: [
-        GroupRuleCard(rule: rule, inheritedFrom: inheritedFrom),
+        GroupRuleCard(
+          rule: rule,
+          inheritedInWords: rule.inheritedInWords(cohort),
+        ),
         Padding(
           padding: const EdgeInsetsDirectional.only(top: 12),
           child: ServantRuleReadOnlyView(weekdays: rule.current.weekdays),

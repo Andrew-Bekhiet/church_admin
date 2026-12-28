@@ -81,8 +81,8 @@ void main() {
           ),
         );
 
-        expect(role.canFollowServantsOf(servantsOfService), follows);
-        expect(role.canFollowServantsOf(serviceCohort), isFalse);
+        expect(role.canFollowServantsCohort(servantsOfService), follows);
+        expect(role.canFollowServantsCohort(serviceCohort), isFalse);
       });
     }
 

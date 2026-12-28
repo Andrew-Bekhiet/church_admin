@@ -273,7 +273,7 @@ void main() {
       SingleChildScrollView(
         child: GroupRuleCard(
           rule: ruleWith(cohortName: 'إعدادي وثانوي بنين وبنات مار مرقس'),
-          inheritedFrom: 'خدمة إعدادي وثانوي بنين وبنات مار مرقس',
+          inheritedInWords: 'من خدمة إعدادي وثانوي بنين وبنات مار مرقس',
           onEnd: () {},
         ),
       ),
@@ -297,7 +297,7 @@ void main() {
   testWidgets("a service's rule is shown locked on a class", (tester) async {
     await SpiritualNotebookTestApp.pump(
       tester,
-      GroupRuleCard(rule: ruleWith(), inheritedFrom: 'خدمة ثانوي'),
+      GroupRuleCard(rule: ruleWith(), inheritedInWords: 'من خدمة ثانوي'),
     );
 
     expect(
@@ -316,7 +316,7 @@ void main() {
       final rule = ruleWith(next: nextOfMode(GroupRuleMode.replace));
       await SpiritualNotebookTestApp.pump(
         tester,
-        GroupRuleCard(rule: rule, inheritedFrom: 'خدمة ثانوي'),
+        GroupRuleCard(rule: rule, inheritedInWords: 'من خدمة ثانوي'),
         theme: NotebookContrast.appTheme(dark: dark),
       );
 

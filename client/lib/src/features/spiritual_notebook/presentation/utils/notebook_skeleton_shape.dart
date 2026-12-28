@@ -1,62 +1,62 @@
 enum NotebookSkeletonShape {
   notebook([
-    (count: 1, height: 200),
-    (count: 7, height: 44),
-    (count: 3, height: 96),
-    (count: 1, height: 56),
-    (count: 1, height: 56),
-    (count: 1, height: 56),
+    (columns: 1, height: 200),
+    (columns: 7, height: 44),
+    (columns: 3, height: 96),
+    (columns: 1, height: 56),
+    (columns: 1, height: 56),
+    (columns: 1, height: 56),
   ]),
 
   rule([
-    (count: 1, height: 72),
-    (count: 4, height: 84),
-    (count: 4, height: 84),
-    (count: 2, height: 84),
-    (count: 1, height: 72),
+    (columns: 1, height: 72),
+    (columns: 4, height: 84),
+    (columns: 4, height: 84),
+    (columns: 2, height: 84),
+    (columns: 1, height: 72),
   ]),
 
-  person([
-    (count: 1, height: 132),
-    (count: 3, height: 72),
-    (count: 1, height: 112),
-    (count: 1, height: 72),
-    (count: 1, height: 72),
+  member([
+    (columns: 1, height: 132),
+    (columns: 3, height: 72),
+    (columns: 1, height: 112),
+    (columns: 1, height: 72),
+    (columns: 1, height: 72),
   ]),
 
   library([
-    (count: 3, height: 72),
-    (count: 1, height: 72),
-    (count: 1, height: 72),
-    (count: 1, height: 72),
-    (count: 1, height: 72),
+    (columns: 3, height: 72),
+    (columns: 1, height: 72),
+    (columns: 1, height: 72),
+    (columns: 1, height: 72),
+    (columns: 1, height: 72),
   ]),
 
-  figures([(count: 3, height: 96)]),
+  figures([(columns: 3, height: 96)]),
 
   cards([
-    (count: 1, height: 112),
-    (count: 1, height: 112),
-    (count: 1, height: 112),
-    (count: 1, height: 112),
+    (columns: 1, height: 112),
+    (columns: 1, height: 112),
+    (columns: 1, height: 112),
+    (columns: 1, height: 112),
   ]),
 
   rows([
-    (count: 1, height: 60),
-    (count: 1, height: 60),
-    (count: 1, height: 60),
-    (count: 1, height: 60),
-    (count: 1, height: 60),
-    (count: 1, height: 60),
+    (columns: 1, height: 60),
+    (columns: 1, height: 60),
+    (columns: 1, height: 60),
+    (columns: 1, height: 60),
+    (columns: 1, height: 60),
+    (columns: 1, height: 60),
   ]),
 
   grid([
-    (count: 3, height: 112),
-    (count: 3, height: 112),
-    (count: 3, height: 112),
+    (columns: 3, height: 112),
+    (columns: 3, height: 112),
+    (columns: 3, height: 112),
   ]);
 
-  final List<({int count, double height})> blockRows;
+  final List<({int columns, double height})> blockRows;
 
   const NotebookSkeletonShape(this.blockRows);
 }

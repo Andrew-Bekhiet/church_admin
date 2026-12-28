@@ -31,9 +31,9 @@ class CohortRulesRoute extends HomeChildRoute {
         rule: rule,
         offered: offered,
       ).pushForResult<GroupRule>(context),
-      onOpen: (rule, inheritedFrom) => GroupRuleRoute(
+      onOpen: (rule) => GroupRuleRoute(
+        cohort: cohort,
         rule: rule,
-        inheritedFrom: inheritedFrom,
       ).pushForResult<void>(context),
     );
   }

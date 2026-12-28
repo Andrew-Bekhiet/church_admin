@@ -22,17 +22,8 @@ extension GroupRuleDraftWords on GroupRuleDraft {
   String reachInWords(CoreCohort cohort) {
     final servants = audiences.contains(GroupAudience.servants);
     final members = audiences.contains(GroupAudience.members);
-    final reaches = switch (this) {
-      NewGroupRuleDraft() => 0,
-      EditedGroupRuleDraft(:final rule) => rule.reaches,
-    };
-    if (reaches > 0) {
-      final people = reaches.peopleInWords(
-        members: members,
-        servants: servants,
-      );
-
-      return 'هيوصل لـ $people';
+    if (reaches case final count? when count > 0) {
+      return 'هيوصل لـ ${count.peopleInWords(audiences)}';
     }
 
     return switch ((members, servants, cohort.kind)) {

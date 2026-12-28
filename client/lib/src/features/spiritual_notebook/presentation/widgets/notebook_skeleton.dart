@@ -54,12 +54,12 @@ class _NotebookSkeletonState extends State<NotebookSkeleton>
           mainAxisSize: MainAxisSize.min,
           spacing: _gap,
           children: [
-            for (final (row, (:count, :height))
+            for (final (row, (:columns, :height))
                 in widget.shape.blockRows.indexed)
               Row(
                 spacing: _gap,
                 children: [
-                  for (int column = 0; column < count; column++)
+                  for (int column = 0; column < columns; column++)
                     Expanded(
                       child: SizedBox(
                         height: height,

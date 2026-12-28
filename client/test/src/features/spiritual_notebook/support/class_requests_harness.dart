@@ -34,16 +34,9 @@ class ClassRequestsHarness {
     when(
       () => supervisionApi.getCohortSummary(any()),
     ).thenAnswer((_) => Completer<CohortSummary>().future);
-    stubRequestsIn(
-      firstClass,
-      linkRequests: [ServantRequestsFixtures.joinedLink],
-    );
-    stubRequestsIn(
-      secondClass,
-      linkRequests: [ServantRequestsFixtures.pendingLink],
-      editRequests: [ServantRequestsFixtures.firstEdit],
-    );
-    stubRequestsIn(service);
+    for (final cohort in [firstClass, secondClass, service]) {
+      stubRequestsIn(cohort);
+    }
     when(
       () => supervisionApi.approveLinkRequest(
         requestId: any(named: 'requestId'),
@@ -73,6 +66,19 @@ class ClassRequestsHarness {
     linkRequests: linkRequests,
     editRequests: editRequests,
   );
+
+  /// One request waits in the first class and two in the second.
+  void stubWaitingRequests() {
+    stubRequestsIn(
+      firstClass,
+      linkRequests: [ServantRequestsFixtures.joinedLink],
+    );
+    stubRequestsIn(
+      secondClass,
+      linkRequests: [ServantRequestsFixtures.pendingLink],
+      editRequests: [ServantRequestsFixtures.firstEdit],
+    );
+  }
 
   Future<void> pumpScreen(
     WidgetTester tester, {

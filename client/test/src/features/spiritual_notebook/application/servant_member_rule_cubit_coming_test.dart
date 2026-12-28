@@ -36,7 +36,7 @@ void main() {
   final noon = Clock.fixed(DateTime.utc(2026, 12, 22, 10));
 
   List<RuleWeekday> weekOf(List<RuleItem> Function(int day) itemsOf) => [
-    for (int day = 0; day < RuleWeek.daysPerWeek; day++)
+    for (int day = 0; day < DateTime.daysPerWeek; day++)
       RuleWeekday(weekday: day, items: itemsOf(day)),
   ];
 
@@ -75,7 +75,7 @@ void main() {
   ServantMemberRuleLoaded loadedOf(ServantMemberRuleCubit cubit) =>
       cubit.state as ServantMemberRuleLoaded;
 
-  Set<int>? daysOf(ServantMemberRuleCubit cubit, RuleItem item) =>
+  Set<CoreWeekday>? daysOf(ServantMemberRuleCubit cubit, RuleItem item) =>
       loadedOf(cubit).draft.itemWith(item.key)?.days;
 
   group('ServantMemberRuleCubit and the coming rule', () {
@@ -89,7 +89,7 @@ void main() {
         final edit = await form.validatedEdit();
         form.dispose();
         if (edit == null) return;
-        cubit.editItem(bible, edit);
+        cubit.editItem(edit);
         withClock(noon, () => cubit.chooseStart(comingDate));
       },
       verify: (cubit) =>
@@ -133,9 +133,9 @@ void main() {
       build: build,
       seed: () => loaded(ownComing),
       act: (cubit) => cubit
-        ..editItem(bible, const RemoveRuleItem())
+        ..editItem(const RemoveRuleItem(bible))
         ..addItem(const NewProgramItem(bible)),
-      verify: (cubit) => expect(daysOf(cubit, bible), {5}),
+      verify: (cubit) => expect(daysOf(cubit, bible), {CoreWeekday.friday}),
     );
   });
 }

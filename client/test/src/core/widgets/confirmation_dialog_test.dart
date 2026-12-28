@@ -9,6 +9,7 @@ import '../../material_ui_test_app.dart';
 void main() {
   group('ConfirmationDialog', () {
     const screenUnder = ValueKey('screen under the dialog');
+    const openScreen = ValueKey('open the screen');
     const openDialog = ValueKey('open the dialog');
 
     late List<bool?> answers;
@@ -23,7 +24,7 @@ void main() {
         MaterialUiTestApp.withThemeAndLocale(
           child: Builder(
             builder: (context) => TextButton(
-              key: openDialog,
+              key: openScreen,
               onPressed: () => Navigator.of(context).push(
                 MaterialPageRoute<void>(
                   builder: (context) => Scaffold(
@@ -50,7 +51,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.byKey(openDialog));
+      await tester.tap(find.byKey(openScreen));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(openDialog));
       await tester.pumpAndSettle();

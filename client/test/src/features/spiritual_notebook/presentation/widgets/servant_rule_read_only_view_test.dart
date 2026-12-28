@@ -24,7 +24,7 @@ void main() {
     setByKind: 'account',
     offeredItems: const [],
     weekdays: [
-      for (int day = 0; day < RuleWeek.daysPerWeek; day++)
+      for (int day = 0; day < DateTime.daysPerWeek; day++)
         RuleWeekday(weekday: day, items: [prime, if (day == 3) metanoia]),
     ],
   );
@@ -75,7 +75,7 @@ void main() {
     ) async {
       await pump(tester, rule);
 
-      await pick(tester, RuleDayStripKeys.dayFor(0));
+      await pick(tester, RuleDayStripKeys.dayFor(CoreWeekday.sunday));
 
       expect(find.byKey(RuleEntryTileKeys.tileFor(prime.key)), findsOneWidget);
       expect(find.byKey(RuleEntryTileKeys.tileFor(metanoia.key)), findsNothing);
@@ -85,7 +85,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, rule);
-      await pick(tester, RuleDayStripKeys.dayFor(0));
+      await pick(tester, RuleDayStripKeys.dayFor(CoreWeekday.sunday));
 
       await pick(tester, RuleDayStripKeys.all);
 
@@ -104,7 +104,7 @@ void main() {
     testWidgets('a day with no item says so', (tester) async {
       await pump(tester, wednesdayOnly);
 
-      await pick(tester, RuleDayStripKeys.dayFor(0));
+      await pick(tester, RuleDayStripKeys.dayFor(CoreWeekday.sunday));
 
       expect(find.byKey(ServantRuleReadOnlyViewKeys.empty), findsOneWidget);
     });
@@ -112,7 +112,7 @@ void main() {
     testWidgets('another rule arriving shows its whole week, not the day '
         'picked in the old one', (tester) async {
       await pump(tester, rule);
-      await pick(tester, RuleDayStripKeys.dayFor(0));
+      await pick(tester, RuleDayStripKeys.dayFor(CoreWeekday.sunday));
 
       await pump(tester, wednesdayOnly);
 
@@ -126,7 +126,7 @@ void main() {
       tester,
     ) async {
       await pump(tester, rule);
-      await pick(tester, RuleDayStripKeys.dayFor(0));
+      await pick(tester, RuleDayStripKeys.dayFor(CoreWeekday.sunday));
 
       await pump(
         tester,

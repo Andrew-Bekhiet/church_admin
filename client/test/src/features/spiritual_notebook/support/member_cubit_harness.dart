@@ -28,7 +28,7 @@ class MemberCubitHarness {
     weekdays: [],
     offeredItems: [],
   );
-  static const choice = LevelChoice(level: 3, part: 2);
+  static const choice = LevelAndPart(level: 3, part: 2);
   static const saved = LevelUpdateResult(
     level: 3,
     part: 2,
@@ -97,7 +97,7 @@ class MemberCubitHarness {
 
   /// The page reads as [loaded] does, with [streak] days in a row and, once
   /// one is saved, [level].
-  void answerPage({int streak = 8, Future<void>? after, LevelChoice? level}) {
+  void answerPage({int streak = 8, Future<void>? after, LevelAndPart? level}) {
     when(() => supervisionApi.getPersonSummary('person-1')).thenAnswer((
       _,
     ) async {

@@ -5,7 +5,6 @@ class ServantMemberRuleRoute extends HomeChildRoute {
 
   final CoreCohort cohort;
   final ResolvedPersonInfo person;
-  final bool isUnlinked;
 
   @override
   String get path => routePath;
@@ -14,12 +13,11 @@ class ServantMemberRuleRoute extends HomeChildRoute {
   Json get analyticsProperties => {'cohort_kind': cohort.kind.name};
 
   @override
-  List<Object?> get props => [cohort, person, isUnlinked];
+  List<Object?> get props => [cohort, person];
 
   const ServantMemberRuleRoute({
     required this.cohort,
     required this.person,
-    this.isUnlinked = false,
   });
 
   @override
@@ -27,7 +25,6 @@ class ServantMemberRuleRoute extends HomeChildRoute {
     return ServantMemberRuleScreen(
       cohort: cohort,
       person: person,
-      isUnlinked: isUnlinked,
     );
   }
 }

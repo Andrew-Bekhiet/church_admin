@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -22,6 +23,7 @@ void main() {
     supervisionApi: supervisionApi,
     personResolver: personResolver,
     onDecided: decided.add,
+    onDecidedCountUnknown: () => decided.add(null),
   );
 
   setUpAll(() => registerFallbackValue(<String>[]));
@@ -90,48 +92,58 @@ void main() {
           ('rejecting an edit', (cubit) => cubit.rejectEdit(firstEdit)),
           ('approving all', (cubit) => cubit.approveAllLinks()),
         ]) {
-      test('once $name is answered', () async {
-        final cubit = buildCubit();
-        addTearDown(cubit.close);
-        await cubit.load([firstClass]);
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        'once $name is answered',
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.load([firstClass]);
 
-        await decide(cubit);
+          await decide(cubit);
 
-        // Approve-all takes off as many as the Core says it confirmed.
-        expect(decided, [if (name == 'approving all') 3 else 1]);
-      });
+          // Approve-all takes off as many as the Core says it confirmed.
+        },
+        verify: (cubit) {
+          expect(decided, [if (name == 'approving all') 3 else 1]);
+        },
+      );
     }
 
-    test('not when an invite link is made', () async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      await cubit.load([firstClass]);
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'not when an invite link is made',
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load([firstClass]);
 
-      await cubit.createInvite(firstClass);
+        await cubit.createInvite(firstClass);
+      },
+      verify: (cubit) {
+        expect(decided, isEmpty);
+      },
+    );
 
-      expect(decided, isEmpty);
-    });
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'even when the list was loaded again before the answer',
+      build: buildCubit,
+      act: (cubit) async {
+        final answer = Completer<LinkRequest>();
+        when(
+          () => supervisionApi.rejectLinkRequest(
+            requestId: pendingLink.id,
+            opId: any(named: 'opId'),
+          ),
+        ).thenAnswer((_) => answer.future);
+        await cubit.load([firstClass]);
 
-    test('even when the list was loaded again before the answer', () async {
-      final answer = Completer<LinkRequest>();
-      when(
-        () => supervisionApi.rejectLinkRequest(
-          requestId: pendingLink.id,
-          opId: any(named: 'opId'),
-        ),
-      ).thenAnswer((_) => answer.future);
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      await cubit.load([firstClass]);
-
-      final deciding = cubit.rejectLink(pendingLink);
-      await cubit.load([]);
-      expect(decided, isEmpty);
-      answer.complete(pendingLink);
-      await deciding;
-
-      expect(decided, [1]);
-    });
+        final deciding = cubit.rejectLink(pendingLink);
+        await cubit.load([]);
+        expect(decided, isEmpty);
+        answer.complete(pendingLink);
+        await deciding;
+      },
+      verify: (cubit) {
+        expect(decided, [1]);
+      },
+    );
 
     for (final (name, error, told) in <(String, CoreApiException, List<int?>)>[
       (
@@ -160,21 +172,26 @@ void main() {
         [],
       ),
     ]) {
-      test(name, () async {
-        when(
-          () => supervisionApi.rejectLinkRequest(
-            requestId: pendingLink.id,
-            opId: any(named: 'opId'),
-          ),
-        ).thenAnswer((_) async => throw error);
-        final cubit = buildCubit();
-        addTearDown(cubit.close);
-        await cubit.load([firstClass]);
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        name,
+        setUp: () {
+          when(
+            () => supervisionApi.rejectLinkRequest(
+              requestId: pendingLink.id,
+              opId: any(named: 'opId'),
+            ),
+          ).thenAnswer((_) async => throw error);
+        },
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.load([firstClass]);
 
-        await cubit.rejectLink(pendingLink);
-
-        expect(decided, told);
-      });
+          await cubit.rejectLink(pendingLink);
+        },
+        verify: (cubit) {
+          expect(decided, told);
+        },
+      );
     }
   });
 
@@ -183,7 +200,8 @@ void main() {
     late Completer<LinkRequest> rejection;
     late Completer<int> approval;
 
-    setUp(() {
+    // Made inside the test's zone: an error does not cross into another.
+    void holdAnswers() {
       rejection = Completer();
       approval = Completer();
       when(
@@ -198,52 +216,62 @@ void main() {
           opId: any(named: 'opId'),
         ),
       ).thenAnswer((_) => approval.future);
-    });
-
-    Future<ServantRequestsCubit> loadedCubit() async {
-      final cubit = buildCubit();
-      addTearDown(cubit.close);
-      await cubit.load([firstClass]);
-
-      return cubit;
     }
 
     for (final (name, error, told) in <(String, CoreApiException, List<int?>)>[
       ('a lost answer', lost, [null]),
       ('a refusal', const CoreForbiddenException(message: 'No'), []),
     ]) {
-      test('$name that comes after the page is left', () async {
-        final cubit = await loadedCubit();
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        '$name that comes after the page is left',
+        setUp: holdAnswers,
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.load([firstClass]);
 
-        final deciding = cubit.rejectLink(pendingLink);
-        await cubit.close();
-        rejection.completeError(error);
-        await deciding;
-
-        expect(decided, told);
-      });
+          final deciding = cubit.rejectLink(pendingLink);
+          await cubit.close();
+          rejection.completeError(error);
+          await deciding;
+        },
+        verify: (cubit) {
+          expect(decided, told);
+        },
+      );
     }
 
-    test('approve-all answered after the page is left', () async {
-      final cubit = await loadedCubit();
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approve-all answered after the page is left',
+      setUp: holdAnswers,
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load([firstClass]);
 
-      final deciding = cubit.approveAllLinks();
-      await cubit.close();
-      approval.complete(3);
-      await deciding;
+        final deciding = cubit.approveAllLinks();
+        await cubit.close();
+        approval.complete(3);
+        await deciding;
+      },
+      verify: (cubit) {
+        expect(decided, [3]);
+      },
+    );
 
-      expect(decided, [3]);
-    });
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approve-all whose answer is lost',
+      setUp: holdAnswers,
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load([firstClass]);
 
-    test('approve-all whose answer is lost', () async {
-      final cubit = await loadedCubit();
-
-      final deciding = cubit.approveAllLinks();
-      approval.completeError(lost);
-      await deciding;
-
-      expect(decided, [null]);
-    });
+        final deciding = cubit.approveAllLinks();
+        approval.completeError(lost);
+        await deciding;
+      },
+      verify: (cubit) {
+        expect(decided, [null]);
+      },
+    );
 
     for (final (name, decide, fail)
         in <
@@ -260,82 +288,105 @@ void main() {
             () => approval.completeError(lost),
           ),
         ]) {
-      test('$name that fails while the next class loads is said once its list '
-          'is there', () async {
-        final links = Completer<List<LinkRequest>>();
-        ServantRequestsFixtures.stubRequestsIn(supervisionApi, secondClass);
-        when(
-          () => supervisionApi.getLinkRequests(secondClass.id),
-        ).thenAnswer((_) => links.future);
-        final cubit = await loadedCubit();
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        '$name that fails while the next class loads is said once its list '
+        'is there',
+        setUp: holdAnswers,
+        build: buildCubit,
+        act: (cubit) async {
+          final links = Completer<List<LinkRequest>>();
+          ServantRequestsFixtures.stubRequestsIn(supervisionApi, secondClass);
+          when(
+            () => supervisionApi.getLinkRequests(secondClass.id),
+          ).thenAnswer((_) => links.future);
+          await cubit.load([firstClass]);
 
-        final deciding = decide(cubit);
-        final loading = cubit.load([secondClass]);
-        fail();
-        await deciding;
-        links.complete(const []);
-        await loading;
-
-        expect(cubit.state, isA<ServantRequestsActionFailed>());
-      });
+          final deciding = decide(cubit);
+          final loading = cubit.load([secondClass]);
+          fail();
+          await deciding;
+          links.complete(const []);
+          await loading;
+        },
+        verify: (cubit) {
+          expect(cubit.state, isA<ServantRequestsActionFailed>());
+        },
+      );
     }
 
     for (final (name, read) in [
       ('already on its way', true),
       ('asked for meanwhile', false),
     ]) {
-      test('a decision is kept over a read $name', () async {
-        final cubit = await loadedCubit();
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        'a decision is kept over a read $name',
+        setUp: holdAnswers,
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.load([firstClass]);
 
-        final earlier = read ? cubit.refresh() : null;
-        final deciding = cubit.rejectLink(pendingLink);
-        await (earlier ?? cubit.refresh());
-        rejection.complete(pendingLink);
-        await deciding;
+          final earlier = read ? cubit.refresh() : null;
+          final deciding = cubit.rejectLink(pendingLink);
+          await (earlier ?? cubit.refresh());
+          rejection.complete(pendingLink);
+          await deciding;
+        },
+        verify: (cubit) {
+          expect(cubit.state, isA<ServantRequestsActionDone>());
+        },
+      );
 
-        expect(cubit.state, isA<ServantRequestsActionDone>());
-      });
+      blocTest<ServantRequestsCubit, ServantRequestsState>(
+        'approve-all is kept over a read $name',
+        setUp: holdAnswers,
+        build: buildCubit,
+        act: (cubit) async {
+          await cubit.load([firstClass]);
 
-      test('approve-all is kept over a read $name', () async {
-        final cubit = await loadedCubit();
-
-        final earlier = read ? cubit.refresh() : null;
-        final deciding = cubit.approveAllLinks();
-        await (earlier ?? cubit.refresh());
-        approval.complete(3);
-        await deciding;
-
-        expect(cubit.state, isA<ServantRequestsActionDone>());
-      });
+          final earlier = read ? cubit.refresh() : null;
+          final deciding = cubit.approveAllLinks();
+          await (earlier ?? cubit.refresh());
+          approval.complete(3);
+          await deciding;
+        },
+        verify: (cubit) {
+          expect(cubit.state, isA<ServantRequestsActionDone>());
+        },
+      );
     }
   });
 
-  test('a rejection sent again with its first reason, after another was tried, '
-      'takes a new op_id', () async {
-    when(
-      () => supervisionApi.rejectEditRequest(
-        requestId: firstEdit.id,
-        opId: any(named: 'opId'),
-        reason: any(named: 'reason'),
-      ),
-    ).thenAnswer(
-      (_) async => throw const CoreNetworkException(message: 'Offline'),
-    );
-    final cubit = buildCubit();
-    addTearDown(cubit.close);
-    await cubit.load([firstClass]);
+  blocTest<ServantRequestsCubit, ServantRequestsState>(
+    'a rejection sent again with its first reason, after another was tried, '
+    'takes a new op_id',
+    setUp: () {
+      when(
+        () => supervisionApi.rejectEditRequest(
+          requestId: firstEdit.id,
+          opId: any(named: 'opId'),
+          reason: any(named: 'reason'),
+        ),
+      ).thenAnswer(
+        (_) async => throw const CoreNetworkException(message: 'Offline'),
+      );
+    },
+    build: buildCubit,
+    act: (cubit) async {
+      await cubit.load([firstClass]);
 
-    for (final reason in ['الأول', 'التاني', 'الأول']) {
-      await cubit.rejectEdit(firstEdit, reason: reason);
-    }
-
-    final opIds = verify(
-      () => supervisionApi.rejectEditRequest(
-        requestId: firstEdit.id,
-        opId: captureAny(named: 'opId'),
-        reason: any(named: 'reason'),
-      ),
-    ).captured;
-    expect(opIds.toSet(), hasLength(3));
-  });
+      for (final reason in ['الأول', 'التاني', 'الأول']) {
+        await cubit.rejectEdit(firstEdit, reason: reason);
+      }
+    },
+    verify: (cubit) {
+      final opIds = verify(
+        () => supervisionApi.rejectEditRequest(
+          requestId: firstEdit.id,
+          opId: captureAny(named: 'opId'),
+          reason: any(named: 'reason'),
+        ),
+      ).captured;
+      expect(opIds.toSet(), hasLength(3));
+    },
+  );
 }

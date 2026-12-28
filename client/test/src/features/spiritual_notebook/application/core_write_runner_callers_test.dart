@@ -190,22 +190,6 @@ void main() {
         verify: (_) => expect(distinctOpIds(), 3),
       );
 
-      blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
-        'setting a level, another, then the first again',
-        build: () {
-          loseEveryAnswerTo('/v1/people/person-1/level');
-
-          return buildMemberRuleCubit();
-        },
-        seed: () => memberRule,
-        act: (cubit) async {
-          await cubit.setLevel(level: 2, part: 1);
-          await cubit.setLevel(level: 3, part: 1);
-          await cubit.setLevel(level: 2, part: 1);
-        },
-        verify: (_) => expect(distinctOpIds(), 3),
-      );
-
       const noRequests = ServantRequestsLoaded(
         linkRequests: [],
         editRequests: [],

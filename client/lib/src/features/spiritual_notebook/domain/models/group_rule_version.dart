@@ -28,7 +28,7 @@ class GroupRuleVersion with _$GroupRuleVersion {
   String? get countsInWords {
     final counted = RuleWeek.of(weekdays).items;
     final questions = counted
-        .where((item) => item.first.section == RuleItemSection.questions)
+        .where((item) => item.onFirstDay.isQuestion)
         .length;
     final items = counted.length - questions;
     final parts = [

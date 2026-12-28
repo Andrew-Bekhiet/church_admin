@@ -5,10 +5,10 @@ import 'package:equatable/equatable.dart';
 /// They are no copy of a week, so they can be shown on whichever rule the
 /// chosen first day finds.
 class RuleEdits extends Equatable {
-  /// Each edit with the item it was made on.
-  final Map<String, ({RuleItem item, RuleItemEdit edit})> _byKey;
+  /// Each edit by its item's key.
+  final Map<String, RuleItemEdit> _byKey;
 
-  Iterable<RuleItem> get items => _byKey.values.map((change) => change.item);
+  Iterable<RuleItem> get items => _byKey.values.map((edit) => edit.item);
 
   @override
   List<Object?> get props => [_byKey];
@@ -19,40 +19,40 @@ class RuleEdits extends Equatable {
 
   RuleWeek applyTo(RuleWeek week) => _byKey.values.fold(
     week,
-    (draft, change) => draft.withEdit(change.item, change.edit),
+    (draft, edit) => draft.withEdit(edit),
   );
 
-  /// With [edit] of [item] merged into what was already done to it. An edit
-  /// that leaves [saved] as it is, is forgotten.
+  /// With [edit] merged into what was already done to its item. An edit that
+  /// leaves [savedWeek] as it is, is forgotten.
   RuleEdits withEdit(
-    RuleItem item,
     RuleItemEdit edit, {
-    required RuleWeek saved,
+    required RuleWeek savedWeek,
   }) {
-    final before = _byKey[item.key];
+    final before = _byKey[edit.item.key];
+    final item = before?.item ?? edit.item;
     // What an edit leaves out keeps what was chosen before it.
-    final merged = switch ((before?.edit, edit)) {
+    final merged = switch ((before, edit)) {
       (
         SetRuleItem(days: final daysBefore, target: final targetBefore),
         SetRuleItem(:final days, :final target),
       ) =>
-        SetRuleItem(days ?? daysBefore, target: target ?? targetBefore),
-      _ => edit,
+        SetRuleItem(item, days ?? daysBefore, target: target ?? targetBefore),
+      _ => edit.withItem(item),
     };
-    final change = (item: before?.item ?? item, edit: merged);
-    if (saved.withEdit(change.item, change.edit) == saved) {
+    if (savedWeek.withEdit(merged) == savedWeek) {
       return RuleEdits._({..._byKey}..remove(item.key));
     }
 
-    return RuleEdits._({..._byKey, item.key: change});
+    return RuleEdits._({..._byKey, item.key: merged});
   }
 
-  /// [item] on the days [saved] has it, else on every day.
-  RuleEdits withItemAdded(RuleItem item, {required RuleWeek saved}) => withEdit(
-    item,
-    SetRuleItem(
-      saved.itemWith(item.key)?.days ?? WeekdaySet.everyDay.days,
-    ),
-    saved: saved,
-  );
+  /// [item] on the days [savedWeek] has it, else on every day.
+  RuleEdits withItemAdded(RuleItem item, {required RuleWeek savedWeek}) =>
+      withEdit(
+        SetRuleItem(
+          item,
+          savedWeek.itemWith(item.key)?.days ?? WeekdaySet.everyDay.days,
+        ),
+        savedWeek: savedWeek,
+      );
 }

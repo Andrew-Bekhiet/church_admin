@@ -43,7 +43,7 @@ void main() {
       tester,
       SingleChildScrollView(
         padding: const EdgeInsetsDirectional.all(16),
-        child: RuleSectionsView.read(entries: week.entries),
+        child: RuleSectionsView.readOnly(entries: week.entries),
       ),
     );
   }
@@ -90,7 +90,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         SingleChildScrollView(
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 
@@ -153,7 +153,7 @@ void main() {
         tester,
         SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(16),
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 
@@ -169,7 +169,7 @@ void main() {
       expect(label.didExceedMaxLines, isTrue);
     });
 
-    for (final (name, isRead) in [
+    for (final (name, isReadOnly) in [
       ('that is read is written whole', true),
       ('of an editor stops at two lines, a save on its way or not', false),
     ]) {
@@ -197,8 +197,8 @@ void main() {
           tester,
           SingleChildScrollView(
             padding: const EdgeInsetsDirectional.all(16),
-            child: isRead
-                ? RuleSectionsView.read(entries: entries)
+            child: isReadOnly
+                ? RuleSectionsView.readOnly(entries: entries)
                 : RuleSectionsView(entries: entries, onTap: null),
           ),
         );
@@ -209,7 +209,7 @@ void main() {
             matching: find.byType(RichText),
           ),
         );
-        expect(title.didExceedMaxLines, !isRead);
+        expect(title.didExceedMaxLines, !isReadOnly);
       });
     }
 
@@ -245,7 +245,7 @@ void main() {
         tester,
         SingleChildScrollView(
           padding: const EdgeInsetsDirectional.all(16),
-          child: RuleSectionsView.read(entries: week.entries),
+          child: RuleSectionsView.readOnly(entries: week.entries),
         ),
       );
 

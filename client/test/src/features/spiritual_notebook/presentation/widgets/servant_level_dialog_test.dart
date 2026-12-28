@@ -12,7 +12,7 @@ void main() {
     testWidgets('saving untouched keeps his current level and part', (
       tester,
     ) async {
-      LevelChoice? choice;
+      LevelAndPart? choice;
       await SpiritualNotebookTestApp.pump(
         tester,
         Builder(
@@ -26,7 +26,7 @@ void main() {
                   daysPerPart: 120,
                   names: [],
                 ),
-                current: const LevelChoice(level: 3, part: 2),
+                current: const LevelAndPart(level: 3, part: 2),
               );
             },
             child: const Text('open'),
@@ -39,13 +39,13 @@ void main() {
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pumpAndSettle();
 
-      expect(choice, const LevelChoice(level: 3, part: 2));
+      expect(choice, const LevelAndPart(level: 3, part: 2));
     });
 
     testWidgets('it offers the last level the program has, and no more', (
       tester,
     ) async {
-      LevelChoice? choice;
+      LevelAndPart? choice;
       await SpiritualNotebookTestApp.pump(
         tester,
         Builder(
@@ -59,7 +59,7 @@ void main() {
                   daysPerPart: 120,
                   names: [],
                 ),
-                current: const LevelChoice(level: 1, part: 1),
+                current: const LevelAndPart(level: 1, part: 1),
               );
             },
             child: const Text('open'),
@@ -82,7 +82,7 @@ void main() {
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pumpAndSettle();
 
-      expect(choice, const LevelChoice(level: 4, part: 1));
+      expect(choice, const LevelAndPart(level: 4, part: 1));
     });
 
     testWidgets('a second activation of «حفظ» leaves the page under it', (
@@ -100,7 +100,7 @@ void main() {
                     onPressed: () => unawaited(
                       ServantLevelDialog.show(
                         context,
-                        current: const LevelChoice(level: 1, part: 1),
+                        current: const LevelAndPart(level: 1, part: 1),
                       ),
                     ),
                     child: const Text('open'),

@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The tabs of the class page. The open tab stays open when the tabs change and it is
-/// still among them. While follow-up is off its tab does not open, and no tab
+/// still among them. A closed tab does not open, and while one is closed no tab
 /// is swiped to. A single tab shows without a bar.
 class ServantClassTabs extends StatefulWidget {
   /// What each tab shows, in the order the tabs show.
@@ -11,7 +11,9 @@ class ServantClassTabs extends StatefulWidget {
 
   /// Opened first, and whenever the open tab goes away.
   final ServantClassTab initial;
-  final bool isFollowUpOn;
+
+  /// Shown as coming soon; they do not open.
+  final Set<ServantClassTab> closedTabs;
   final int requestsCount;
 
   /// A tab the servant opened, by tap or by swipe, and the one he left.
@@ -21,7 +23,7 @@ class ServantClassTabs extends StatefulWidget {
   const ServantClassTabs({
     required this.views,
     required this.initial,
-    required this.isFollowUpOn,
+    required this.closedTabs,
     required this.requestsCount,
     required this.onOpened,
     super.key,
@@ -56,9 +58,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
     final tabs = widget.views.keys.toList();
     if (listEquals(tabs, _tabs)) return;
     final open = _tabs[_controller.index];
-    final canStay =
-        tabs.contains(open) &&
-        (open != ServantClassTab.followUp || widget.isFollowUpOn);
+    final canStay = tabs.contains(open) && !widget.closedTabs.contains(open);
     _controller.dispose();
     _tabs = tabs;
     _open = canStay ? open : widget.initial;
@@ -78,10 +78,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
   void _tellOpened() {
     if (_controller.indexIsChanging) return;
     final tab = _tabs[_controller.index];
-    if (tab == _open ||
-        (tab == ServantClassTab.followUp && !widget.isFollowUpOn)) {
-      return;
-    }
+    if (tab == _open || widget.closedTabs.contains(tab)) return;
     final from = _open;
     _open = tab;
     widget.onOpened(tab, from: from);
@@ -97,7 +94,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
         TabBar(
           key: ServantClassTabsKeys.bar,
           controller: _controller,
-          onTap: _keepFollowUpClosed,
+          onTap: _goBackFromClosedTab,
           isScrollable: hasLargeText,
           tabAlignment: hasLargeText ? TabAlignment.start : null,
           tabs: [
@@ -107,7 +104,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
                 child: ServantClassTabLabel(
                   isShrunkToFit: !hasLargeText,
                   child: switch (tab) {
-                    ServantClassTab.followUp when !widget.isFollowUpOn => Row(
+                    _ when widget.closedTabs.contains(tab) => Row(
                       key: ServantClassTabsKeys.labelFor(tab),
                       mainAxisSize: MainAxisSize.min,
                       spacing: 6,
@@ -133,7 +130,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
         Expanded(
           child: TabBarView(
             controller: _controller,
-            physics: widget.isFollowUpOn
+            physics: widget.closedTabs.isEmpty
                 ? null
                 : const NeverScrollableScrollPhysics(),
             children: widget.views.values.toList(),
@@ -143,8 +140,8 @@ class _ServantClassTabsState extends State<ServantClassTabs>
     );
   }
 
-  void _keepFollowUpClosed(int index) {
-    if (_tabs[index] == ServantClassTab.followUp && !widget.isFollowUpOn) {
+  void _goBackFromClosedTab(int index) {
+    if (widget.closedTabs.contains(_tabs[index])) {
       _controller.index = _controller.previousIndex;
     }
   }

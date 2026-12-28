@@ -64,26 +64,35 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
           ),
         ),
         body: BlocConsumer<ServantMemberCubit, ServantMemberState>(
-          // His rule read again keeps the state's kind: what it reports was
-          // already reported.
+          // His rule read again keeps the outcome, already said by then.
           listenWhen: (previous, current) =>
               previous.runtimeType != current.runtimeType ||
-              current.news != null && previous.news != current.news,
+              current.outcome != null && previous.outcome != current.outcome,
           listener: _reportOutcome,
           builder: (context, state) => AnimatedSwitcher(
             duration: switchDuration,
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
             child: switch (state) {
-              final ServantMemberAway away => ServantMemberAwayView(
-                key: ValueKey(away.runtimeType),
-                state: away,
-                onRetry: () =>
-                    unawaited(_cubit.loadPerson(widget.person.personRef)),
-                onOpenRule: () => unawaited(_openRule()),
-                onOpenUnlinkedRule: () =>
-                    unawaited(_openRule(isUnlinked: true)),
-              ),
+              final ServantMemberWithoutPage page =>
+                ServantMemberWithoutPageView(
+                  key: ValueKey(page.runtimeType),
+                  state: page,
+                  onRetry: () =>
+                      unawaited(_cubit.loadPerson(widget.person.personRef)),
+                  onOpenRule: _cubit.offersRule
+                      ? () => unawaited(_openRule())
+                      : null,
+                  levels: bootstrap.program?.levels,
+                  onEditLevel: switch (page) {
+                    ServantMemberUnlinked(
+                      canSetLevel: true,
+                      :final levelAndPart,
+                    ) =>
+                      () => unawaited(_editLevel(levelAndPart)),
+                    _ => null,
+                  },
+                ),
               final ServantMemberLoaded loaded => ServantMemberContent(
                 key: ServantMemberScreenKeys.content,
                 person: widget.person,
@@ -91,7 +100,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                 treeStages: treeStages,
                 lastSevenDays: loaded.lastSevenDays,
                 medals: loaded.medals,
-                isSendingEncouragement: loaded is ServantMemberEncouraging,
+                isSendingEncouragement:
+                    loaded.writeOnItsWay == ServantMemberWrite.encouragement,
                 encouragementSent: loaded.encouragementSent,
                 ruleSummary: loaded.rule?.summaryInWords(known: knownCohorts),
                 onRefresh: () => _cubit.loadPerson(widget.person.personRef),
@@ -101,11 +111,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                 onOpenMedals: () => unawaited(_openMedals(loaded.medals)),
                 onOpenRule: () => unawaited(_openRule()),
                 levelName: bootstrap.program?.levels.nameForLevel(
-                  loaded.summary.levelChoice.level,
+                  loaded.summary.levelAndPart.level,
                 ),
-                isSavingLevel: loaded is ServantMemberLevelSaving,
+                isSavingLevel: loaded.writeOnItsWay == ServantMemberWrite.level,
                 onEditLevel: loaded.canSetLevel
-                    ? () => unawaited(_editLevel(loaded.summary.levelChoice))
+                    ? () => unawaited(_editLevel(loaded.summary.levelAndPart))
                     : null,
                 onDaySelected: (day) =>
                     unawaited(_openDayDetails(day, knownCohorts)),
@@ -122,30 +132,31 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
   /// Says what became of an encouragement or a level, and reloads the cohorts
   /// when the Core no longer lets him follow this person.
   void _reportOutcome(BuildContext context, ServantMemberState state) {
-    // A write answered after its page was replaced is still said.
-    final said = switch (state) {
-      ServantMemberAway(:final answered?) => answered,
-      _ => state,
+    // A write answered after its page was replaced is said too.
+    final outcome = state.outcome;
+    final isRefused = switch (outcome) {
+      null => switch (state) {
+        ServantMemberLoadFailed(error: CoreForbiddenException()) => true,
+        _ => false,
+      },
+      EncouragementFailed(error: CoreForbiddenException()) ||
+      LevelSaveFailed(error: CoreForbiddenException()) => true,
+      _ => false,
     };
-    if (said
-        case ServantMemberLoadFailed(error: CoreForbiddenException()) ||
-            ServantMemberEncourageFailed(error: CoreForbiddenException()) ||
-            ServantMemberLevelSaveFailed(error: CoreForbiddenException())) {
+    if (isRefused) {
       unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
     }
-    final message = switch (said) {
-      ServantMemberLoaded(refreshError: _?) => 'تعذر تحميل بيانات المخدوم',
-      ServantMemberEncouragementSkipped(reason: 'not_linked') =>
+    final message = switch (outcome) {
+      RefreshFailed() => 'تعذر تحميل بيانات المخدوم',
+      EncouragementSkipped(reason: 'not_linked') =>
         'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش',
-      ServantMemberEncouragementSkipped() => 'تعذر إرسال التشجيع',
-      ServantMemberEncourageFailed(error: CoreRateLimitedException()) =>
+      EncouragementSkipped() => 'تعذر إرسال التشجيع',
+      EncouragementFailed(error: CoreRateLimitedException()) =>
         'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)',
-      ServantMemberEncourageFailed(:final error) => error.userMessage,
-      ServantMemberLevelSaved(:final levelSince) =>
-        levelSince.levelSavedFromDayInWords,
-      ServantMemberLevelSaveFailed(:final error) =>
-        error.ruleOrLevelSaveErrorInWords,
-      _ => null,
+      EncouragementFailed(:final error) => error.userMessage,
+      LevelSaved(:final levelSince) => levelSince.levelSavedFromDayInWords,
+      LevelSaveFailed(:final error) => error.ruleOrLevelSaveErrorInWords,
+      EncouragementSent() || null => null,
     };
     if (message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
@@ -175,11 +186,10 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
   }
 
   /// Reads his rule again when its screen closes, as it may have changed.
-  Future<void> _openRule({bool isUnlinked = false}) => openPageUnlessOneIsOpen(
+  Future<void> _openRule() => openPageUnlessOneIsOpen(
     () => ServantMemberRuleRoute(
       cohort: widget.cohort,
       person: widget.person,
-      isUnlinked: isUnlinked,
     ).pushForResult<void>(context),
     onClosed: (_) async {
       if (_cubit.isClosed) return;
@@ -188,10 +198,10 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     },
   );
 
-  Future<void> _editLevel(LevelChoice current) async {
+  Future<void> _editLevel(LevelAndPart? current) async {
     if (_isSheetOpen) return;
     _isSheetOpen = true;
-    final LevelChoice? choice;
+    final LevelAndPart? choice;
     try {
       choice = await ServantLevelDialog.show(
         context,

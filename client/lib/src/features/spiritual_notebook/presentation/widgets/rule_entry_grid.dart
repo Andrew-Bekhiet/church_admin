@@ -4,14 +4,14 @@ import 'package:material_ui/material_ui.dart';
 class RuleEntryGrid extends StatelessWidget {
   final int columns;
   final List<RuleEntry> entries;
-  final bool isRead;
+  final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
   final ValueChanged<RuleEntry>? onTap;
 
   const RuleEntryGrid({
     required this.columns,
     required this.entries,
-    required this.isRead,
+    required this.isReadOnly,
     this.knownCohorts = const [],
     this.onTap,
     super.key,
@@ -27,7 +27,7 @@ class RuleEntryGrid extends StatelessWidget {
         for (final entry in entries)
           RuleEntryTile(
             entry: entry,
-            isRead: isRead,
+            isReadOnly: isReadOnly,
             knownCohorts: knownCohorts,
             onTap: onTap == null ? null : () => onTap(entry),
           ),

@@ -91,8 +91,8 @@ class ServantMemberContent extends StatelessWidget {
                 label: 'سلسلة الأيام',
               ),
               ServantStatCard(
-                value: summary.levelChoice.level.inArabicDigits,
-                label: 'المستوى (ج${summary.levelChoice.part.inArabicDigits})',
+                value: summary.levelAndPart.level.inArabicDigits,
+                label: 'المستوى (ج${summary.levelAndPart.part.inArabicDigits})',
               ),
               ServantStatCard(
                 value: (summary.medals ?? 0).inArabicDigits,
@@ -189,11 +189,11 @@ class ServantMemberContent extends StatelessWidget {
           ServantMemberRuleCard(summary: ruleSummary, onTap: onOpenRule),
           const SizedBox(height: 12),
           ServantLevelCard(
-            level: summary.levelChoice.level,
-            part: summary.levelChoice.part,
+            level: summary.levelAndPart.level,
+            part: summary.levelAndPart.part,
             levelName: levelName,
             isSaving: isSavingLevel,
-            isLocked: isSendingEncouragement,
+            isEditEnabled: !isSendingEncouragement && !isSavingLevel,
             onEdit: onEditLevel,
           ),
           const SizedBox(height: 12),

@@ -251,7 +251,7 @@ void main() {
         ],
         [
           ['prayer_prime'],
-          ...List.filled(RuleWeek.daysPerWeek - 1, <String>[]),
+          ...List.filled(DateTime.daysPerWeek - 1, <String>[]),
         ],
       );
     });

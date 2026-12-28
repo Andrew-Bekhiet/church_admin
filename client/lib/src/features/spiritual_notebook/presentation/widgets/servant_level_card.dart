@@ -3,13 +3,13 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantLevelCard extends StatelessWidget {
-  final int level;
-  final int part;
+  /// None, with [part], while his level is not known.
+  final int? level;
+  final int? part;
   final String? levelName;
   final bool isSaving;
 
-  /// Something else is on its way, so the level waits.
-  final bool isLocked;
+  final bool isEditEnabled;
 
   /// Null hides the button.
   final VoidCallback? onEdit;
@@ -18,7 +18,7 @@ class ServantLevelCard extends StatelessWidget {
     required this.level,
     required this.part,
     this.isSaving = false,
-    this.isLocked = false,
+    this.isEditEnabled = true,
     this.levelName,
     this.onEdit,
     super.key,
@@ -35,13 +35,14 @@ class ServantLevelCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(
-            [
-              levelName ?? 'المستوى ${level.inArabicDigits}',
-              'الجزء ${part.inArabicDigits}',
-            ].join('، '),
-            key: ServantLevelCardKeys.value,
-          ),
+          if ((level, part) case (final level?, final part?))
+            Text(
+              [
+                levelName ?? 'المستوى ${level.inArabicDigits}',
+                'الجزء ${part.inArabicDigits}',
+              ].join('، '),
+              key: ServantLevelCardKeys.value,
+            ),
           if (isSaving)
             Semantics(
               liveRegion: true,
@@ -59,7 +60,7 @@ class ServantLevelCard extends StatelessWidget {
                   foregroundColor: SpiritualNotebookColors.of(context).warning,
                   minimumSize: const Size.square(48),
                 ),
-                onPressed: isSaving || isLocked ? null : edit,
+                onPressed: isEditEnabled ? edit : null,
                 child: const Text(
                   'تعديل',
                   key: ServantLevelCardKeys.editLabel,

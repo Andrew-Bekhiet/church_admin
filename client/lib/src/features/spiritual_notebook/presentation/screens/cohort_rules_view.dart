@@ -15,7 +15,7 @@ class CohortRulesView extends StatelessWidget {
   final ValueChanged<GroupRule>? onEdit;
   final ValueChanged<GroupRule> onEnd;
 
-  final void Function(GroupRule rule, String? inheritedFrom)? onOpen;
+  final ValueChanged<GroupRule>? onOpen;
 
   const CohortRulesView({
     required this.cohort,
@@ -72,7 +72,7 @@ class CohortRulesView extends StatelessWidget {
               for (final rule in rules)
                 GroupRuleCard(
                   rule: rule,
-                  inheritedFrom: _inheritedFrom(rule),
+                  inheritedInWords: rule.inheritedInWords(cohort),
                   onEdit: _editOf(rule),
                   onEnd: _mayChange(rule) && !state.isEnding
                       ? () => onEnd(rule)
@@ -120,7 +120,7 @@ class CohortRulesView extends StatelessWidget {
                 for (final rule in ended)
                   GroupRuleCard(
                     rule: rule,
-                    inheritedFrom: _inheritedFrom(rule),
+                    inheritedInWords: rule.inheritedInWords(cohort),
                     onOpen: _openOf(rule),
                   ),
             ],
@@ -130,15 +130,8 @@ class CohortRulesView extends StatelessWidget {
     );
   }
 
-  /// The service a rule comes from when it is not the cohort's own. A
-  /// servants cohort's rules are its service's own.
-  String? _inheritedFrom(GroupRule rule) =>
-      !cohort.isServantsCohort && rule.cohortId != cohort.id
-      ? rule.cohortName
-      : null;
-
   bool _mayChange(GroupRule rule) =>
-      rule.canEdit && _inheritedFrom(rule) == null;
+      rule.canEdit && rule.inheritedInWords(cohort) == null;
 
   VoidCallback? _editOf(GroupRule rule) => switch (onEdit) {
     final edit? when _mayChange(rule) => () => edit(rule),
@@ -146,7 +139,7 @@ class CohortRulesView extends StatelessWidget {
   };
 
   VoidCallback? _openOf(GroupRule rule) => switch (onOpen) {
-    final open? => () => open(rule, _inheritedFrom(rule)),
+    final open? => () => open(rule),
     null => null,
   };
 }

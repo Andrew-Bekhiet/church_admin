@@ -41,7 +41,7 @@ void main() {
       await pump(tester, setByPriest, ownRule: true);
 
       expect(
-        textOf(tester, ServantRuleHeaderKeys.name),
+        textOf(tester, ServantRuleHeaderKeys.heading),
         'قانونك من أبونا أنطونيوس',
       );
     });
@@ -77,7 +77,7 @@ void main() {
     testWidgets("a member's rule is headed by his name", (tester) async {
       await pump(tester, setByPriest, ownRule: false);
 
-      expect(textOf(tester, ServantRuleHeaderKeys.name), 'مينا فوزي');
+      expect(textOf(tester, ServantRuleHeaderKeys.heading), 'مينا فوزي');
     });
 
     testWidgets("a member's rule still says who set it", (tester) async {
@@ -108,7 +108,7 @@ void main() {
       );
 
       expect(
-        textOf(tester, ServantRuleHeaderKeys.name),
+        textOf(tester, ServantRuleHeaderKeys.heading),
         'قانونك من بيشوي سمير',
       );
     });
@@ -155,7 +155,7 @@ void main() {
         ownRule: true,
       );
 
-      expect(textOf(tester, ServantRuleHeaderKeys.name), 'مينا فوزي');
+      expect(textOf(tester, ServantRuleHeaderKeys.heading), 'مينا فوزي');
       expect(textOf(tester, ServantRuleHeaderKeys.setBy), 'شخصي');
     });
 
@@ -237,7 +237,7 @@ void main() {
             greaterThanOrEqualTo(ContrastRatio.readableTextRatio),
           );
           for (final line in [
-            ServantRuleHeaderKeys.name,
+            ServantRuleHeaderKeys.heading,
             ServantRuleHeaderKeys.setBy,
             ServantRuleHeaderKeys.upcomingStart,
           ]) {

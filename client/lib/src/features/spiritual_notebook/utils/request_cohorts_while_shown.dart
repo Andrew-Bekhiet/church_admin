@@ -3,11 +3,8 @@ import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 
 extension RequestCohortsWhileShown on SpiritualNotebookBootstrapCubit {
-  /// The cohort [cohortId] names, when he may review its requests.
-  List<CoreCohort> requestCohortsOnly(String? cohortId) => [
-    for (final cohort in requestCohorts)
-      if (cohort.id == cohortId) cohort,
-  ];
+  CoreCohort? reviewableCohortWithId(String? id) =>
+      requestCohorts.firstWhereOrNull((cohort) => cohort.id == id);
 
   /// The classes whose requests a screen lists while it listens: once the
   /// cohorts are loaded, then whenever they change, never twice in a row for
@@ -24,6 +21,10 @@ extension RequestCohortsWhileShown on SpiritualNotebookBootstrapCubit {
   Stream<List<CoreCohort>> get selectedRequestCohortWhileShown => stream
       .startWith(state)
       .whereType<SpiritualNotebookBootstrapLoaded>()
-      .map((bootstrap) => requestCohortsOnly(bootstrap.selectedCohort?.id))
+      .map(
+        (bootstrap) => [
+          ?reviewableCohortWithId(bootstrap.selectedCohort?.id),
+        ],
+      )
       .distinct(const ListEquality<CoreCohort>().equals);
 }
