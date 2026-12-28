@@ -3,12 +3,15 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:dio/dio.dart';
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+import '../../../fakes/fake_logging_service.dart';
 
 void main() {
   setUp(() {
@@ -191,6 +194,87 @@ void main() {
 
     expect(await unit.listSavedFiles(), isEmpty);
   });
+
+  test('a file deleted while its download folder is being removed is not '
+      'reported as saved', () async {
+    final mockDio = MockDio();
+    late final ExportOperationsStorage unit;
+    final mockFileSystem = MemoryFileSystem(
+      opHandle: (path, operation) {
+        final isRemovingDownloadFolder =
+            operation == FileSystemOp.delete && path.contains('.unfinished');
+        if (isRemovingDownloadFolder) unawaited(unit.deleteSavedFiles());
+      },
+    );
+    unit = ExportOperationsStorage(
+      dioClient: mockDio,
+      fileSystem: mockFileSystem,
+      userDataWiper: MockUserDataWiper(),
+    );
+    when(
+      () => mockDio.downloadUri(
+        any(),
+        any(),
+        onReceiveProgress: any(named: 'onReceiveProgress'),
+      ),
+    ).thenAnswer((invocation) async {
+      mockFileSystem
+          .file(invocation.positionalArguments[1] as String)
+          .createSync();
+
+      return MockResponse();
+    });
+
+    await expectLater(
+      unit.saveFile(
+        downloadUrl: 'https://example.com/attendance.xlsx',
+        onProgress: (_) {},
+      ),
+      throwsA(isA<SavedExportsDeletedException>()),
+    );
+  });
+
+  test(
+    'a file is saved even when its download folder cannot be removed',
+    () async {
+      initGlobalProviderContainer([
+        loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      ]);
+      final mockDio = MockDio();
+      final mockFileSystem = MemoryFileSystem(
+        opHandle: (path, operation) {
+          if (operation == FileSystemOp.delete) {
+            throw FileSystemException('Cannot delete', path);
+          }
+        },
+      );
+      final unit = ExportOperationsStorage(
+        dioClient: mockDio,
+        fileSystem: mockFileSystem,
+        userDataWiper: MockUserDataWiper(),
+      );
+      when(
+        () => mockDio.downloadUri(
+          any(),
+          any(),
+          onReceiveProgress: any(named: 'onReceiveProgress'),
+        ),
+      ).thenAnswer((invocation) async {
+        mockFileSystem
+            .file(invocation.positionalArguments[1] as String)
+            .createSync();
+
+        return MockResponse();
+      });
+
+      final file = await unit.saveFile(
+        downloadUrl: 'https://example.com/attendance.xlsx',
+        onProgress: (_) {},
+      );
+
+      expect(await unit.listSavedFiles(), [file]);
+    },
+  );
 
   test('listSavedFiles returns the saved files', () async {
     final mockDio = MockDio();
