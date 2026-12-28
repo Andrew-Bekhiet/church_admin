@@ -30,6 +30,11 @@ class RuleWeek extends Equatable {
     for (final grouped in items) HeldRuleEntry(grouped),
   ];
 
+  List<Map<String, Json>> get _writesByDay => [
+    for (final day in weekdays)
+      {for (final item in day.items) item.key: item.toWriteJson()},
+  ];
+
   @override
   List<Object?> get props => [weekdays];
 
@@ -48,6 +53,17 @@ class RuleWeek extends Equatable {
         grouped.onFirstDay.question != null &&
         saved.itemWith(grouped.key) == null,
   );
+
+  /// Whether a save of each writes the same, in whatever order a day has it.
+  bool writesSameAs(RuleWeek other) =>
+      const DeepCollectionEquality().equals(_writesByDay, other._writesByDay);
+
+  /// The names of the items [sent] has on fewer days than this week.
+  List<String> namesLeftOutOf(RuleWeek sent) => [
+    for (final grouped in items)
+      if (sent.itemWith(grouped.key)?.days.length != grouped.days.length)
+        grouped.onFirstDay.name,
+  ];
 
   RuleItemByDay? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
@@ -139,7 +155,7 @@ class RuleWeek extends Equatable {
     final held = {
       for (final day in ruleWeekdays)
         for (final item in day.items)
-          if (item.source?.kind != RuleSource.own) (day.weekday, item.key),
+          if (!item.isOwn) (day.weekday, item.key),
     };
 
     return _eachDay(
@@ -149,6 +165,13 @@ class RuleWeek extends Equatable {
       ],
     );
   }
+
+  RuleWeek withoutOwnItems() => _eachDay(
+    (day) => [
+      for (final item in day.items)
+        if (!item.isOwn) item,
+    ],
+  );
 
   /// A reading that has started keeps its first day.
   RuleWeek withNewReadingsStartingOn(CairoDay day) => _eachDay(
