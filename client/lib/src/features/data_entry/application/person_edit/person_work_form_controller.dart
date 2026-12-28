@@ -95,7 +95,7 @@ class PersonWorkFormController extends AdvancedFormController
   }
 
   void chooseCreatedDisciplineIfStillLinked(Discipline created) {
-    if (asksForDiscipline && heldLinks.matches(created)) {
+    if (linksForNewDiscipline.matches(created)) {
       discipline.setValue(created);
     }
   }
