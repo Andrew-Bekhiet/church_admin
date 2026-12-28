@@ -308,21 +308,27 @@ class MeetingsDAO extends DAOBase<Meeting>
       meetingIds: meetings.map((e) => e.id.toUuid()).toList(),
     );
 
+    final heldDaysByMeetingId = {
+      for (final meeting in result.historyMeetings)
+        meeting.id.uuid: meeting.days.map((d) => d.day).nonNulls.toList(),
+    };
     final rosterRowsByMeetingId = result.historyMeetingRoster.groupListsBy(
-      (row) => row.meetingId,
+      (row) => row.meetingId?.uuid,
     );
+    final meetingIdsReadableFirst = {
+      ...heldDaysByMeetingId.keys,
+      ...meetingsById.keys,
+    };
 
     return [
-      for (final Query_attendanceAnalysis_historyMeetings(:id, :days)
-          in result.historyMeetings)
-        if (meetingsById[id.uuid] case final meeting?)
-          if (rosterRowsByMeetingId[id] case final rows?)
-            for (final row in rows)
-              PersonMeetingAttendanceAnalysis.fromQueryResult(
-                row,
-                meeting,
-                days.map((d) => d.day).nonNulls.toList(),
-              ),
+      for (final meetingId in meetingIdsReadableFirst)
+        if (meetingsById[meetingId] case final meeting?)
+          for (final row in rosterRowsByMeetingId[meetingId] ?? const [])
+            PersonMeetingAttendanceAnalysis.fromQueryResult(
+              row,
+              meeting,
+              heldDaysByMeetingId[meetingId] ?? const [],
+            ),
     ];
   }
 
