@@ -108,41 +108,28 @@ class ServantMemberRuleEditor extends StatelessWidget {
   Future<void> _addItem(BuildContext context) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final result = await showModalBottomSheet<AddRuleItemResult>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) =>
-          BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
-            bloc: cubit,
-            builder: (context, state) {
-              final loaded = switch (state) {
-                final ServantMemberRuleLoaded loaded => loaded,
-                _ => null,
-              };
+    final item = await AddRuleItemSheet.pickItemOrQuestion(
+      context,
+      suggestions: () => _suggestions(context),
+      sheet: (_) => BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
+        bloc: cubit,
+        builder: (context, state) {
+          final loaded = switch (state) {
+            final ServantMemberRuleLoaded loaded => loaded,
+            _ => null,
+          };
 
-              return AddRuleItemSheet(
-                programItems: loaded?.programItemsToAdd ?? const [],
-                books: loaded?.bibleBooks.books,
-                booksFailed: loaded?.bibleBooks is BibleBooksFailed,
-                onLoadBooks: () => unawaited(cubit.loadBooks()),
-                offersQuestions: asksQuestions,
-              );
-            },
-          ),
+          return AddRuleItemSheet(
+            programItems: loaded?.programItemsToAdd ?? const [],
+            books: loaded?.bibleBooks.books,
+            booksFailed: loaded?.bibleBooks is BibleBooksFailed,
+            onLoadBooks: () => unawaited(cubit.loadBooks()),
+            offersQuestions: asksQuestions,
+          );
+        },
+      ),
     );
-    switch (result) {
-      case AddNewItem(:final item):
-        cubit.addItem(item);
-      case WriteQuestion() when context.mounted:
-        final written = await QuestionSheet.showNew(
-          context,
-          suggestions: _suggestions(context),
-        );
-        if (written != null) cubit.addItem(written);
-      case WriteQuestion() || null:
-        break;
-    }
+    if (item != null) cubit.addItem(item);
   }
 
   Widget Function(ValueChanged<String> onChosen) _suggestions(

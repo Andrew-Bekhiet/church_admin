@@ -9,6 +9,7 @@ class RuleQuestionCard extends StatelessWidget {
   final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
   final bool showsAnswerReader;
+  final String? removedLabel;
   final VoidCallback? onTap;
 
   const RuleQuestionCard({
@@ -16,6 +17,7 @@ class RuleQuestionCard extends StatelessWidget {
     required this.isReadOnly,
     this.knownCohorts = const [],
     this.showsAnswerReader = false,
+    this.removedLabel,
     this.onTap,
     super.key,
   });
@@ -44,7 +46,7 @@ class RuleQuestionCard extends StatelessWidget {
       if (entry.isRemoved)
         RuleTag(
           key: RuleQuestionListKeys.removedFor(itemKey),
-          label: 'اتشال',
+          label: removedLabel ?? 'اتشال',
         ),
     ];
 

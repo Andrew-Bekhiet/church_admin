@@ -9,11 +9,15 @@ class RuleQuestionList extends StatelessWidget {
 
   final bool showsAnswerReader;
 
+  /// What a question taken out says of itself.
+  final String? removedLabel;
+
   const RuleQuestionList({
     required this.entries,
     required this.isReadOnly,
     this.knownCohorts = const [],
     this.showsAnswerReader = false,
+    this.removedLabel,
     this.onTap,
     super.key,
   });
@@ -32,6 +36,7 @@ class RuleQuestionList extends StatelessWidget {
             isReadOnly: isReadOnly,
             knownCohorts: knownCohorts,
             showsAnswerReader: showsAnswerReader,
+            removedLabel: removedLabel,
             onTap: onTap == null ? null : () => onTap(entry),
           ),
       ],

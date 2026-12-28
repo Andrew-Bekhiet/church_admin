@@ -5,9 +5,11 @@ import 'package:material_ui/material_ui.dart';
 class QuestionChangePreview extends StatelessWidget {
   final RuleQuestion question;
   final OldAnswersNote? oldAnswers;
+  final bool isOwn;
 
   const QuestionChangePreview({
     required this.question,
+    this.isOwn = false,
     this.oldAnswers,
     super.key,
   });
@@ -26,7 +28,10 @@ class QuestionChangePreview extends StatelessWidget {
           ),
         ),
       if (question.text.isNotEmpty) ...[
-        Text('هيظهر للمخدوم كده', style: TextTheme.of(context).titleSmall),
+        Text(
+          isOwn ? 'هيظهر لك كده' : 'هيظهر للمخدوم كده',
+          style: TextTheme.of(context).titleSmall,
+        ),
         DayQuestionCard(
           key: QuestionSheetKeys.preview,
           question: question.text,

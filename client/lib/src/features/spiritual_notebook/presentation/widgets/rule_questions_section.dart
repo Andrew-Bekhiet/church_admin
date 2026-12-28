@@ -15,6 +15,8 @@ class RuleQuestionsSection extends StatelessWidget {
   /// Closed while [onTap] is none.
   final VoidCallback? onStandingQuestions;
 
+  final String? removedLabel;
+
   const RuleQuestionsSection({
     required this.entries,
     required this.knownCohorts,
@@ -22,6 +24,7 @@ class RuleQuestionsSection extends StatelessWidget {
     required this.locksQuestions,
     required this.isReadOnly,
     required this.onStandingQuestions,
+    this.removedLabel,
     super.key,
   });
 
@@ -49,6 +52,7 @@ class RuleQuestionsSection extends StatelessWidget {
         onTap: locksQuestions ? null : onTap,
         showsAnswerReader: onStandingQuestions != null,
         isReadOnly: isReadOnly,
+        removedLabel: removedLabel,
       ),
     ],
   );

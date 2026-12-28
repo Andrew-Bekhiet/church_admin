@@ -3,6 +3,33 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddRuleItemSheet extends StatefulWidget {
+  /// The item or the question to add, a question being written on its own
+  /// sheet; none when he goes back.
+  static Future<NewRuleItem?> pickItemOrQuestion(
+    BuildContext context, {
+    required WidgetBuilder sheet,
+    required Widget Function(ValueChanged<String> onChosen)? Function()
+    suggestions,
+    bool isOwn = false,
+  }) async {
+    final result = await showModalBottomSheet<AddRuleItemResult>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: sheet,
+    );
+
+    return switch (result) {
+      AddNewItem(:final item) => item,
+      WriteQuestion() when context.mounted => QuestionSheet.showNew(
+        context,
+        isOwn: isOwn,
+        suggestions: suggestions(),
+      ),
+      WriteQuestion() || null => null,
+    };
+  }
+
   /// The program items not in the rule yet.
   final List<RuleItem> programItems;
 

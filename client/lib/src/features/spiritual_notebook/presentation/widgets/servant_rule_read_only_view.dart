@@ -9,9 +9,13 @@ class ServantRuleReadOnlyView extends StatefulWidget {
   /// from is a class or a service.
   final List<CoreCohort> knownCohorts;
 
+  /// Whether the items he added stand elsewhere, out of the whole week.
+  final bool hidesOwnItems;
+
   const ServantRuleReadOnlyView({
     required this.weekdays,
     this.knownCohorts = const [],
+    this.hidesOwnItems = false,
     super.key,
   });
 
@@ -31,7 +35,12 @@ class _ServantRuleReadOnlyViewState extends State<ServantRuleReadOnlyView> {
 
   @override
   Widget build(BuildContext context) {
-    final entries = RuleWeek.of(widget.weekdays).entriesOn(_pickedDay);
+    final week = RuleWeek.of(widget.weekdays);
+    final entries =
+        (widget.hidesOwnItems && _pickedDay == null
+                ? week.withoutOwnItems()
+                : week)
+            .entriesOn(_pickedDay);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,

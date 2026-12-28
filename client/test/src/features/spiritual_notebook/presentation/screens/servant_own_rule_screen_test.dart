@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/servant_notebook_cubit_fixture.dart';
 
@@ -57,6 +58,7 @@ void main() {
     initGlobalProviderContainer([
       coreNotebookApiProvider.overrideWithValue(notebookApi),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
     ]);
   });
 
