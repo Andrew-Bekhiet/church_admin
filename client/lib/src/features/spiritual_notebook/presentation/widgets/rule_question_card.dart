@@ -6,11 +6,13 @@ class RuleQuestionCard extends StatelessWidget {
 
   final RuleEntry entry;
   final List<RuleTag> tags;
+  final bool isRead;
   final VoidCallback? onTap;
 
   const RuleQuestionCard({
     required this.entry,
     required this.tags,
+    required this.isRead,
     this.onTap,
     super.key,
   });
@@ -18,46 +20,44 @@ class RuleQuestionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final item = entry.item;
+    final isInRule = entry is HeldRuleEntry;
 
-    return Card.outlined(
+    return RuleTile(
       key: RuleQuestionCardKeys.selfFor(item.key),
-      margin: EdgeInsets.zero,
-      color: ColorScheme.of(context).surfaceContainerLowest,
-      clipBehavior: Clip.antiAlias,
-      child: Semantics(
-        button: onTap != null,
-        child: InkWell(
-          onTap: onTap,
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              border: BorderDirectional(
-                start: BorderSide(
-                  color: SpiritualNotebookColors.of(context).warning,
-                  width: _edgeWidth,
-                ),
-              ),
-            ),
-            child: Padding(
-              padding: const EdgeInsetsDirectional.only(
-                start: 16,
-                top: 12,
-                end: 12,
-                bottom: 12,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 8,
-                children: [
-                  Text(
-                    item.name,
-                    key: RuleQuestionCardKeys.textFor(item.key),
-                    style: TextTheme.of(context).bodyLarge,
+      isInRule: isInRule,
+      isRead: isRead,
+      onTap: onTap,
+      padding: EdgeInsets.zero,
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          border: isInRule
+              ? BorderDirectional(
+                  start: BorderSide(
+                    color: SpiritualNotebookColors.of(context).warning,
+                    width: _edgeWidth,
                   ),
-                  if (tags.isNotEmpty)
-                    Wrap(spacing: 6, runSpacing: 6, children: tags),
-                ],
+                )
+              : null,
+        ),
+        child: Padding(
+          padding: const EdgeInsetsDirectional.only(
+            start: 16,
+            top: 12,
+            end: 12,
+            bottom: 12,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 8,
+            children: [
+              Text(
+                item.name,
+                key: RuleQuestionCardKeys.textFor(item.key),
+                style: TextTheme.of(context).bodyLarge,
               ),
-            ),
+              if (tags.isNotEmpty)
+                Wrap(spacing: 6, runSpacing: 6, children: tags),
+            ],
           ),
         ),
       ),

@@ -69,9 +69,21 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   /// The day the coming rule starts, when the draft stands on it.
   CairoDay? get comingRuleSince => rule.comingRuleSince(firstDay);
 
+  /// The rule in force on the chosen first day.
+  RuleView get ruleOnFirstDay => rule.ruleFrom(firstDay);
+
+  /// The latest first day that may be chosen: the coming rule's. None when no
+  /// rule is coming. A day past it could overwrite a rule the Core does not
+  /// send.
+  CairoDay? get latestStart =>
+      switch (CairoDay.tryParseWire(rule.upcoming?.effectiveDate)) {
+        final day? when day.daysSince(today) > 0 => day,
+        _ => null,
+      };
+
   /// His own rule as the Core has it from the chosen first day: what classes'
   /// and services' rules add is not in it.
-  RuleWeek get savedWeek => rule.ownWeekFrom(firstDay);
+  RuleWeek get savedWeek => ruleOnFirstDay.ownPart;
 
   RuleWeek get draft => changes.edits.applyTo(savedWeek);
 
@@ -79,10 +91,10 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
       changes.startsOn != changes.savedStartsOn || draft != savedWeek;
 
   List<RuleEntry> get entries =>
-      draft.entriesAsDraftOf(savedWeek, offered: rule.offeredItems);
+      draft.entriesAsDraftOf(savedWeek, offered: ruleOnFirstDay.offeredItems);
 
   List<RuleItem> get programItemsToAdd => [
-    for (final item in rule.offeredItems)
+    for (final item in ruleOnFirstDay.offeredItems)
       if (draft.itemWith(item.key) == null) item,
   ];
 

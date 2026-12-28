@@ -143,4 +143,25 @@ void main() {
       });
     }
   }
+
+  testWidgets('the last control of the sheet ends above the navigation bar', (
+    tester,
+  ) async {
+    const navigationBar = 48.0;
+    const phone = Size(360, 500);
+    tester.view
+      ..physicalSize = phone
+      ..devicePixelRatio = 1
+      ..padding = const FakeViewPadding(bottom: navigationBar);
+    addTearDown(tester.view.reset);
+    await SpiritualNotebookTestApp.pump(tester, sheet());
+
+    await tester.ensureVisible(find.byKey(GroupRuleSettingsSheetKeys.done));
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.getRect(find.byKey(GroupRuleSettingsSheetKeys.done)).bottom,
+      lessThanOrEqualTo(phone.height - navigationBar),
+    );
+  });
 }

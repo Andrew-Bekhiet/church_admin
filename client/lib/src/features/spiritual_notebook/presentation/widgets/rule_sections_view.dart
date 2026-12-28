@@ -48,6 +48,7 @@ class RuleSectionsView extends StatelessWidget {
                 if (section == RuleItemSection.questions)
                   RuleQuestionList(
                     entries: entries,
+                    isRead: isRead,
                     knownCohorts: knownCohorts,
                     onTap: onTap,
                   )

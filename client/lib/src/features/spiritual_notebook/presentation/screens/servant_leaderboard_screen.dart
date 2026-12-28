@@ -8,14 +8,14 @@ import 'package:material_ui/material_ui.dart';
 /// «الترتيب»: the points board of a school year.
 class ServantLeaderboardScreen extends StatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
-  final CoreCohort? cohort;
+  final CoreCohort cohort;
 
   /// Told when the board of [cohort]'s school year is off.
-  final VoidCallback? onFeatureDisabled;
+  final VoidCallback onFeatureDisabled;
 
   const ServantLeaderboardScreen({
-    this.cohort,
-    this.onFeatureDisabled,
+    required this.cohort,
+    required this.onFeatureDisabled,
     super.key,
   });
 
@@ -26,7 +26,7 @@ class ServantLeaderboardScreen extends StatefulWidget {
 
 class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
-    studyYear: widget.cohort?.studyYear,
+    studyYear: widget.cohort.studyYear,
   );
 
   @override
@@ -138,10 +138,10 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
     final state = _cubit.state;
     if (!mounted ||
         state is! ServantLeaderboardFeatureDisabled ||
-        state.studyYear != widget.cohort?.studyYear) {
+        state.studyYear != widget.cohort.studyYear) {
       return;
     }
-    widget.onFeatureDisabled?.call();
+    widget.onFeatureDisabled();
   }
 
   void _showRulesSheet(BuildContext context, LeaderboardRules rules) {

@@ -140,6 +140,31 @@ void main() {
     );
 
     blocTest<CohortRulesCubit, CohortRulesState>(
+      'a refused end keeps the ended rules that were read',
+      build: () {
+        answerEnd(
+          () => Future.error(
+            const CoreValidationException(fields: [], message: ''),
+          ),
+        );
+
+        return buildCubit();
+      },
+      seed: () => const CohortRulesLoaded(
+        rules: [activeRule, upcomingRule, endedRule],
+        offered: [],
+        today: today,
+        canSetRule: true,
+        hasEnded: true,
+      ),
+      act: (cubit) => cubit.endRule(activeRule, today),
+      verify: (cubit) => expect(
+        (cubit.state as CohortRulesLoaded).rules,
+        contains(endedRule),
+      ),
+    );
+
+    blocTest<CohortRulesCubit, CohortRulesState>(
       'a list that cannot be read again after a refused end stays',
       build: () {
         const refused = CoreValidationException(fields: [], message: '');

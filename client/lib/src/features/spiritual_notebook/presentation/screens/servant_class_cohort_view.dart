@@ -127,10 +127,8 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
     if (from == ServantClassTab.requests) _requestsLeftFor = widget.cohort.id;
     if (tab != ServantClassTab.requests) return;
     _followRequests();
-    final state = _requests.state;
     if (_requestsLeftFor == widget.cohort.id &&
-        state is ServantRequestsLoaded &&
-        state is! ServantRequestsSubmitting) {
+        _requests.state is ServantRequestsLoaded) {
       unawaited(_requests.refresh());
     }
   }

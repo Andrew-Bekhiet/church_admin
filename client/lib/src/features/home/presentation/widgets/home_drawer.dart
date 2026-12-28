@@ -32,7 +32,13 @@ class HomeDrawer extends StatelessWidget {
           (
             destination: NavigationDrawerDestination(
               icon: Icon(state.mode.other.icon),
-              label: _ModeSwitchLabel(state.mode.other),
+              label: Flexible(
+                child: Text(
+                  'تبديل إلى ${state.mode.other.label}',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
             ),
             analyticsDestination: null,
             onTap: () => unawaited(
@@ -141,46 +147,36 @@ class HomeDrawer extends StatelessWidget {
                       unawaited(const MyAccountRoute().push(context));
                     },
                   ),
-                if (CoreUserRole.of(state.account) case final role
-                    when role.isServant) ...[
-                  SessionReplayUnmask(
-                    child: ServantLibraryDrawerEntry(
-                      onOpen: () => _open(
-                        context,
-                        HomeDrawerDestination.library,
-                        const ServantLibraryRoute(),
-                      ),
-                    ),
-                  ),
-                  SessionReplayUnmask(
-                    child: FollowServantsDrawerEntry(
-                      role: role,
-                      onOpen: () => _open(
-                        context,
-                        HomeDrawerDestination.followServants,
-                        const ServantClassRoute(),
-                      ),
-                    ),
-                  ),
-                ],
                 Expanded(
                   child: SessionReplayUnmask(
                     child: NavigationDrawer(
-                      onDestinationSelected: (i) {
-                        Scaffold.of(context).openEndDrawer();
-
-                        final destination = destinations[i];
-                        if (destination.analyticsDestination
-                            case final analyticsDestination?) {
-                          AnalyticsService.I.track(
-                            DrawerDestinationOpen(analyticsDestination),
-                          );
-                        }
-                        destination.onTap();
-                      },
-                      children: destinations
-                          .map((entry) => entry.destination)
-                          .toList(),
+                      onDestinationSelected: (i) =>
+                          _select(context, destinations[i]),
+                      children: [
+                        if (CoreUserRole.of(state.account) case final role
+                            when role.isServant) ...[
+                          SessionReplayUnmask(
+                            child: ServantLibraryDrawerEntry(
+                              onOpen: () => _open(
+                                context,
+                                HomeDrawerDestination.library,
+                                const ServantLibraryRoute(),
+                              ),
+                            ),
+                          ),
+                          SessionReplayUnmask(
+                            child: FollowServantsDrawerEntry(
+                              role: role,
+                              onOpen: () => _open(
+                                context,
+                                HomeDrawerDestination.followServants,
+                                const ServantClassRoute(),
+                              ),
+                            ),
+                          ),
+                        ],
+                        for (final entry in destinations) entry.destination,
+                      ],
                     ),
                   ),
                 ),
@@ -222,6 +218,15 @@ class HomeDrawer extends StatelessWidget {
     );
   }
 
+  void _select(BuildContext context, _DrawerEntry destination) {
+    Scaffold.of(context).openEndDrawer();
+
+    if (destination.analyticsDestination case final analyticsDestination?) {
+      AnalyticsService.I.track(DrawerDestinationOpen(analyticsDestination));
+    }
+    destination.onTap();
+  }
+
   /// Closes the drawer and opens [route], once however often it is asked.
   void _open(
     BuildContext context,
@@ -249,21 +254,6 @@ class HomeDrawer extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ModeSwitchLabel extends StatelessWidget {
-  final HomeMode mode;
-
-  const _ModeSwitchLabel(this.mode);
-
-  @override
-  Widget build(BuildContext context) => Flexible(
-    child: Text(
-      'تبديل إلى ${mode.label}',
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-    ),
-  );
 }
 
 abstract final class HomeDrawerKeys extends WidgetKeys {
