@@ -90,6 +90,8 @@ export 'domain/models/new_rule_item.dart';
 export 'domain/models/notebook_item_catalog.dart';
 export 'domain/models/notification_pref.dart';
 export 'domain/models/own_answer.dart';
+export 'domain/models/own_answers_empty_reason.dart';
+export 'domain/models/own_answers_filter.dart';
 export 'domain/models/own_answers_page.dart';
 export 'domain/models/own_items.dart';
 export 'domain/models/person_answers_page.dart';
