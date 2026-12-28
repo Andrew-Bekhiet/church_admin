@@ -65,6 +65,9 @@ void main() {
         when(
           () => fixture.exportOperationsStorage.saveFile(
             downloadUrl: downloadUrl,
+            deletionsCountBeforeRequest: any(
+              named: 'deletionsCountBeforeRequest',
+            ),
             onProgress: any(named: 'onProgress'),
           ),
         ).thenAnswer((invocation) async {
@@ -355,9 +358,38 @@ void main() {
       verify: (_) => verifyNever(
         () => fixture.exportOperationsStorage.saveFile(
           downloadUrl: any(named: 'downloadUrl'),
+          deletionsCountBeforeRequest: any(
+            named: 'deletionsCountBeforeRequest',
+          ),
           onProgress: any(named: 'onProgress'),
         ),
       ),
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'a file is saved only while no saved files were deleted since the export '
+      'started',
+      setUp: () {
+        fixture.heldDays = heldDays;
+        stubExport(() async {
+          fixture.savedFilesDeletionsCount = 1;
+
+          return downloadUrl;
+        });
+        stubSavingFile();
+      },
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        await cubit.startExport();
+      },
+      verify: (_) => verify(
+        () => fixture.exportOperationsStorage.saveFile(
+          downloadUrl: downloadUrl,
+          deletionsCountBeforeRequest: 0,
+          onProgress: any(named: 'onProgress'),
+        ),
+      ).called(1),
     );
 
     late Completer<String> url;

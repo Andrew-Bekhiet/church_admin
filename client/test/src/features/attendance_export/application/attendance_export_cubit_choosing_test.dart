@@ -203,6 +203,9 @@ void main() {
         when(
           () => fixture.exportOperationsStorage.saveFile(
             downloadUrl: any(named: 'downloadUrl'),
+            deletionsCountBeforeRequest: any(
+              named: 'deletionsCountBeforeRequest',
+            ),
             onProgress: any(named: 'onProgress'),
           ),
         ).thenAnswer((_) async => savedFile);

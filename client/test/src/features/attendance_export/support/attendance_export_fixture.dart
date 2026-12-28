@@ -102,6 +102,7 @@ class AttendanceExportFixture {
   List<AttendeeDemographicDay> attendeeDemographicDays = [];
   List<MeetingRosterEntry> roster = [];
   bool isConnected = true;
+  int savedFilesDeletionsCount = 0;
 
   User? currentUser;
 
@@ -133,6 +134,9 @@ class AttendanceExportFixture {
     when(
       () => meetingsDao.getAttendeeDemographicDays(any()),
     ).thenAnswer((_) async => attendeeDemographicDays);
+    when(
+      () => exportOperationsStorage.deletionsCount,
+    ).thenAnswer((_) => savedFilesDeletionsCount);
     when(
       connectivityService.isConnected,
     ).thenAnswer((_) async => isConnected);
