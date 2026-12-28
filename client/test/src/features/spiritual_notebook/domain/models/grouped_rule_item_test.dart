@@ -40,6 +40,18 @@ void main() {
 
       expect(grouped.targetInWords, '٥٠ لـ ١٠٠');
     });
+
+    test('each target is said once, with its days', () {
+      final grouped = GroupedRuleItem({
+        for (final day in [0, 1, 2, 3, 4]) day: jesusPrayer,
+        5: jesusPrayer.copyWith(target: 9),
+      });
+
+      expect(grouped.targetsWithDaysInWords, [
+        '٥٠: أيام الأسبوع',
+        '٩: جمعة',
+      ]);
+    });
   });
 
   group('RuleItemSection', () {

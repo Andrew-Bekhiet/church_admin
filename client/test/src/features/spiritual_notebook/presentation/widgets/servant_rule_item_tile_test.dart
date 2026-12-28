@@ -77,6 +77,28 @@ void main() {
     );
   });
 
+  testWidgets('a counted item at 1000 a day cannot ask more', (tester) async {
+    const jesusPrayer = RuleItem(
+      key: 'jesus_prayer',
+      type: CoreItemType.count,
+      target: 1000,
+      core: false,
+    );
+
+    await pumpTile(tester, jesusPrayer);
+
+    expect(
+      tester
+          .widget<IconButton>(
+            find.byKey(
+              ServantRuleItemTileKeys.incrementTargetFor(jesusPrayer.key),
+            ),
+          )
+          .onPressed,
+      isNull,
+    );
+  });
+
   testWidgets('a switch that is on does not look like one that is off', (
     tester,
   ) async {

@@ -95,15 +95,14 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   /// The daily target of [item] on [weekday], from 1 up to its highest.
   void setTarget(int weekday, RuleItem item, int target) {
     if (target < 1) return;
-    final bounded = switch (item.maxTarget) {
-      final max? when target > max => max,
-      _ => target,
-    };
     _changeDay(
       weekday,
       (items) => [
         for (final held in items)
-          if (held.key == item.key) held.copyWith(target: bounded) else held,
+          if (held.key == item.key)
+            held.withTargetWithinLimits(target)
+          else
+            held,
       ],
     );
   }

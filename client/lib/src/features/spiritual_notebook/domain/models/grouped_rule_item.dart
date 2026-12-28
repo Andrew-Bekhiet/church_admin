@@ -39,6 +39,12 @@ class GroupedRuleItem extends Equatable {
           '${_targets.reduce(max).inArabicDigits}',
   };
 
+  /// Each of its targets with the days that have it.
+  List<String> get targetsWithDaysInWords => [
+    for (final part in splitBy((item) => item.target))
+      '${part.targetInWords}: ${part.daysInWords}',
+  ];
+
   /// What its target counts, said of the most when it differs by day.
   String? get unitInWords =>
       NotebookItemCatalog.unitFor(key, count: _targets.reduce(max));

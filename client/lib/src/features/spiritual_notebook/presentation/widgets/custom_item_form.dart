@@ -91,6 +91,7 @@ class _CustomItemFormState extends State<CustomItemForm> {
           ),
         FilledButton(
           key: CustomItemFormKeys.submit,
+          style: SpiritualNotebookColors.of(context).doneButtonStyle,
           onPressed: _submit,
           child: const Text('ضيف البند'),
         ),

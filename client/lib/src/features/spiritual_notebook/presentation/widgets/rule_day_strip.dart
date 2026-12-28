@@ -15,10 +15,6 @@ class RuleDayStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = SpiritualNotebookColors.of(context);
-    final labelStyle = TextTheme.of(context).titleMedium;
-    final onPage = ColorScheme.of(context).onSurface;
-
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -33,17 +29,10 @@ class RuleDayStrip extends StatelessWidget {
                 day,
               ),
           ])
-            ChoiceChip(
+            NotebookChoiceChip(
               key: key,
-              label: Text(label),
-              selected: selected == day,
-              color: selected == day
-                  ? WidgetStatePropertyAll(colors.warning)
-                  : null,
-              labelStyle: labelStyle?.copyWith(
-                color: selected == day ? colors.onWarning : onPage,
-              ),
-              checkmarkColor: colors.onWarning,
+              label: label,
+              isSelected: selected == day,
               onSelected: (_) => onSelected(day),
             ),
         ],

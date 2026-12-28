@@ -239,6 +239,15 @@ void main() {
       );
     });
 
+    test('a counted item never asks for more than the Core takes', () {
+      final edited = RuleWeek.of(const []).withEdit(
+        jesusPrayer,
+        const SetRuleItemDays({0}, target: 5000),
+      );
+
+      expect(edited.itemWith(jesusPrayer.key)?.target, 1000);
+    });
+
     test('a target is never less than one', () {
       final edited = RuleWeek.of(
         mixed,

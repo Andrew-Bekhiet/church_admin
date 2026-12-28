@@ -193,6 +193,17 @@ void main() {
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'a counted item asks at most 1000 a day',
+      build: buildCubit,
+      act: (cubit) {
+        cubit.addItem(praying);
+        cubit.setTarget(0, cubit.state.draft.items.single, 1001);
+      },
+      verify: (cubit) =>
+          expect(cubit.state.draft.weekdays[0].items.single.target, 1000),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
       '«بند من القانون» offers only the program items not in the list yet',
       build: buildCubit,
       act: (cubit) => cubit.addItem(const NewProgramItem(bible)),
