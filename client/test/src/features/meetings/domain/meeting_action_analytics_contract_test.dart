@@ -31,4 +31,14 @@ void main() {
       });
     });
   }
+
+  test('an action that failed is reported as failed', () {
+    final event = MeetingActionAttempt(
+      meeting,
+      action: MeetingAction.archive,
+      isSuccess: false,
+    );
+
+    expect(event.properties, containsPair('is_success', false));
+  });
 }
