@@ -14,10 +14,12 @@ typedef OrderingMeetingsRosterRow = ({
 class OrderingMeetingsLink extends Link {
   final List<Meeting> meetings;
   final List<OrderingMeetingsRosterRow> rosterRows;
+  final Map<String, List<DateTime>> heldDaysByMeetingId;
 
   OrderingMeetingsLink({
     this.meetings = const [],
     this.rosterRows = const [],
+    this.heldDaysByMeetingId = const {},
   });
 
   @override
@@ -28,7 +30,17 @@ class OrderingMeetingsLink extends Link {
           'historyMeetings': _sortRowsByClauses(
             [
               for (final meeting in meetings)
-                {..._buildMeetingResponseRow(meeting), 'days': <Json>[]},
+                {
+                  ..._buildMeetingResponseRow(meeting),
+                  'days': [
+                    for (final day
+                        in heldDaysByMeetingId[meeting.id] ?? const [])
+                      {
+                        '__typename': 'HistoryMeetingDays',
+                        'day': dateToString(day),
+                      },
+                  ],
+                },
             ],
             _readOrderByClauses('historyMeetings', request),
           ),
