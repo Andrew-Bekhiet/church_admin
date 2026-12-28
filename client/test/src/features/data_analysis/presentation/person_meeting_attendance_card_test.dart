@@ -10,11 +10,19 @@ void main() {
   final thirdFriday = DateTime(2026, 7, 17);
   final fourthFriday = DateTime(2026, 7, 24);
 
+  const meeting = Meeting(
+    id: 'meeting',
+    name: 'مدارس الأحد',
+    audience: MeetingAudience.onlyPersons,
+    isArchived: false,
+  );
+
   setUpAll(() => initializeDateFormatting('ar'));
 
-  String inArabic(DateTime day) => DateFormat('yyyy/M/d', 'ar').format(day);
+  String formatArabicDate(DateTime day) =>
+      DateFormat('yyyy/M/d', 'ar').format(day);
 
-  AttendanceKpiTile tileFor(WidgetTester tester, Key key) =>
+  AttendanceKpiTile readAttendanceKpiTile(WidgetTester tester, Key key) =>
       tester.widget<AttendanceKpiTile>(find.byKey(key));
 
   Future<void> pumpCardOf(
@@ -36,12 +44,7 @@ void main() {
               range: DateTimeRange(start: firstFriday, end: fourthFriday),
               analysis: PersonMeetingAttendanceAnalysis(
                 personId: 'person',
-                meeting: const Meeting(
-                  id: 'meeting',
-                  name: 'مدارس الأحد',
-                  audience: MeetingAudience.onlyPersons,
-                  isArchived: false,
-                ),
+                meeting: meeting,
                 asServant: false,
                 heldDays: heldDays,
                 attendedDays: attendedDays,
@@ -62,7 +65,7 @@ void main() {
         attendedDays: {firstFriday, thirdFriday, fourthFriday},
       );
 
-      final attendanceRate = tileFor(
+      final attendanceRate = readAttendanceKpiTile(
         tester,
         PersonMeetingAttendanceCardKeys.attendanceRate,
       );
@@ -79,12 +82,12 @@ void main() {
         attendedDays: {firstFriday, secondFriday},
       );
 
-      final absenceStreak = tileFor(
+      final absenceStreak = readAttendanceKpiTile(
         tester,
         PersonMeetingAttendanceCardKeys.absenceStreak,
       );
       expect(absenceStreak.value, '2');
-      expect(absenceStreak.caption, contains(inArabic(thirdFriday)));
+      expect(absenceStreak.caption, contains(formatArabicDate(thirdFriday)));
       expect(
         find.byKey(PersonMeetingAttendanceCardKeys.attendanceStreak),
         findsNothing,
@@ -101,19 +104,47 @@ void main() {
         attendedDays: {firstFriday, thirdFriday, fourthFriday},
       );
 
-      final attendanceStreak = tileFor(
+      final attendanceStreak = readAttendanceKpiTile(
         tester,
         PersonMeetingAttendanceCardKeys.attendanceStreak,
       );
       expect(attendanceStreak.value, '2');
       expect(
         attendanceStreak.caption,
-        stringContainsInOrder([inArabic(thirdFriday), inArabic(fourthFriday)]),
+        stringContainsInOrder([
+          formatArabicDate(thirdFriday),
+          formatArabicDate(fourthFriday),
+        ]),
       );
       expect(
         find.byKey(PersonMeetingAttendanceCardKeys.absenceStreak),
         findsNothing,
       );
+    },
+  );
+
+  testWidgets(
+    "the meeting's stripe runs down the whole card, from the attendance rate "
+    'to the calendar',
+    (tester) async {
+      await pumpCardOf(
+        tester,
+        heldDays: [firstFriday, secondFriday],
+        attendedDays: {firstFriday},
+      );
+
+      final stripe = tester.getRect(
+        find.byKey(MeetingColorStripeKeys.selfFor(meeting.id)),
+      );
+      final attendanceRate = tester.getRect(
+        find.byKey(PersonMeetingAttendanceCardKeys.attendanceRate),
+      );
+      final calendar = tester.getRect(
+        find.byType(PersonMeetingAttendanceCalendar),
+      );
+
+      expect(stripe.top, lessThanOrEqualTo(attendanceRate.top));
+      expect(stripe.bottom, greaterThanOrEqualTo(calendar.bottom));
     },
   );
 }
