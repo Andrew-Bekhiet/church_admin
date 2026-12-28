@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 class ServantAccountContent extends StatelessWidget {
   final CoreProfile profile;
+  final bool showsWhoReadsAnswers;
   final ServantAccountLoaded state;
   final Future<void> Function() onRefresh;
   final VoidCallback onGenerateClaimCode;
@@ -14,6 +15,7 @@ class ServantAccountContent extends StatelessWidget {
 
   const ServantAccountContent({
     required this.profile,
+    required this.showsWhoReadsAnswers,
     required this.state,
     required this.onRefresh,
     required this.onGenerateClaimCode,
@@ -51,7 +53,10 @@ class ServantAccountContent extends StatelessWidget {
               onGenerate: onGenerateClaimCode,
             ),
             Text('مين بيتابعني', style: sectionTitleStyle),
-            ServantFollowersCard(followers: state.followers),
+            ServantFollowersCard(
+              followers: state.followers,
+              showsWhoReadsAnswers: showsWhoReadsAnswers,
+            ),
             Text(
               'الإشعارات (${state.inbox.unreadCount.inArabicDigits} غير مقروء)',
               style: sectionTitleStyle,

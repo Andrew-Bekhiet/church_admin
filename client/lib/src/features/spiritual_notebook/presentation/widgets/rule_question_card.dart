@@ -9,6 +9,7 @@ class RuleQuestionCard extends StatelessWidget {
   final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
   final bool showsAnswerReader;
+  final bool isReadersOwn;
   final String? removedLabel;
   final VoidCallback? onTap;
 
@@ -17,6 +18,7 @@ class RuleQuestionCard extends StatelessWidget {
     required this.isReadOnly,
     this.knownCohorts = const [],
     this.showsAnswerReader = false,
+    this.isReadersOwn = false,
     this.removedLabel,
     this.onTap,
     super.key,
@@ -35,7 +37,10 @@ class RuleQuestionCard extends StatelessWidget {
           key: RuleQuestionListKeys.daysFor(itemKey),
           label: days,
         ),
-      for (final source in entry.sources(known: knownCohorts))
+      for (final source in entry.sources(
+        known: knownCohorts,
+        toItsWriter: isReadersOwn,
+      ))
         RuleTag(label: source.label),
       if (item.question case final question? when isInRule && showsAnswerReader)
         RuleTag(

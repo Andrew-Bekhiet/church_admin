@@ -193,7 +193,8 @@ class ServantMemberContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
-          if (answers.isShownOnPage) ...[
+          // While they are read, their card's shape holds the place.
+          if (answers is! PersonAnswersHidden) ...[
             PersonAnswersCard(
               state: answers,
               onRetry: onRetryAnswers,

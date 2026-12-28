@@ -7,12 +7,14 @@ class RuleEntryGrid extends StatelessWidget {
   final bool isReadOnly;
   final List<CoreCohort> knownCohorts;
   final ValueChanged<RuleEntry>? onTap;
+  final bool isReadersOwn;
 
   const RuleEntryGrid({
     required this.columns,
     required this.entries,
     required this.isReadOnly,
     this.knownCohorts = const [],
+    this.isReadersOwn = false,
     this.onTap,
     super.key,
   });
@@ -29,6 +31,7 @@ class RuleEntryGrid extends StatelessWidget {
             entry: entry,
             isReadOnly: isReadOnly,
             knownCohorts: knownCohorts,
+            isReadersOwn: isReadersOwn,
             onTap: onTap == null ? null : () => onTap(entry),
           ),
       ],

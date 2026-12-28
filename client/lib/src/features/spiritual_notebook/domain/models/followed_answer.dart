@@ -7,6 +7,14 @@ part 'followed_answer.g.dart';
 @Freezed(copyWith: false, toStringOverride: false)
 @coreFromJson
 class FollowedAnswer with _$FollowedAnswer {
+  /// Words the Core does not mark as shared never enter the app, whatever it
+  /// sends with them.
+  static Object? _sharedText(Map<dynamic, dynamic> json, String key) =>
+      json['shared'] == true ? json[key] : null;
+
+  static Object? _sharedVerse(Map<dynamic, dynamic> json, String key) =>
+      json['shared'] == true ? CoreJson.objectOrNull(json, key) : null;
+
   /// Empty in one person's list.
   @JsonKey(defaultValue: '')
   final String personRef;
@@ -27,9 +35,10 @@ class FollowedAnswer with _$FollowedAnswer {
   final bool isShared;
 
   /// None when its words are not shown to this reader.
+  @JsonKey(readValue: _sharedText)
   final String? text;
 
-  @JsonKey(readValue: CoreJson.objectOrNull)
+  @JsonKey(readValue: _sharedVerse)
   final AnswerVerse? verse;
 
   const FollowedAnswer({

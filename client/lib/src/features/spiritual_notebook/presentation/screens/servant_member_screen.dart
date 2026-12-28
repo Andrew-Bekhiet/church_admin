@@ -293,7 +293,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
         widget.person.personRef,
         day,
       );
-      if (!mounted) return;
+      if (!mounted ||
+          !context.isCurrentRoute ||
+          _cubit.state is! ServantMemberLoaded) {
+        return;
+      }
       if (dayView == null) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('تعذر تحميل علامات اليوم')),
@@ -302,13 +306,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
         return;
       }
 
-      await showModalBottomSheet<void>(
-        context: context,
-        showDragHandle: true,
-        builder: (context) => ServantMemberDayMarksView(
-          dayView: dayView,
-          knownCohorts: knownCohorts,
-        ),
+      await MemberDayAnswersView.show(
+        context,
+        day: dayView,
+        knownCohorts: knownCohorts,
+        answers: _answers,
       );
     } finally {
       _isSheetOpen = false;

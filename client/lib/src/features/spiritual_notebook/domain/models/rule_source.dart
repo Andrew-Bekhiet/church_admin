@@ -20,4 +20,7 @@ enum RuleSource {
   final String label;
 
   const RuleSource(this.wireName, this.label);
+
+  /// [label] as said to the person whose rule it is.
+  String get labelToItsWriter => this == own ? 'ضفته لنفسك' : label;
 }

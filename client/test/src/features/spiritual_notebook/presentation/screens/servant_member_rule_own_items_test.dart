@@ -97,6 +97,13 @@ void main() {
         ),
       );
       expect(
+        find.descendant(
+          of: find.byKey(ServantMemberRuleScreenKeys.ownItems),
+          matching: find.text('ضافه لنفسه'),
+        ),
+        findsOneWidget,
+      );
+      expect(
         tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whyLocked)).data,
         'هو اللي ضافها لنفسه، ومش بتتغير من هنا.',
       );

@@ -1,8 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The last answers of a member on his page. Takes no room until there is
-/// something to say, as only the Core knows whether he has questions.
+/// The last answers of a member on his page: their shape while they are read,
+/// and no room at all while questions are off.
 class PersonAnswersCard extends StatelessWidget {
   final PersonAnswersState state;
   final VoidCallback onRetry;
@@ -76,12 +76,17 @@ class PersonAnswersCard extends StatelessWidget {
         ),
       ),
     ),
-    PersonAnswersLoading() || PersonAnswersHidden() => const SizedBox.shrink(),
+    PersonAnswersLoading() => const NotebookSkeleton(
+      key: PersonAnswersCardKeys.loading,
+      shape: NotebookSkeletonShape.answers,
+    ),
+    PersonAnswersHidden() => const SizedBox.shrink(),
   };
 }
 
 abstract final class PersonAnswersCardKeys extends WidgetKeys {
   static const Key self = ValueKey((PersonAnswersCardKeys, #self));
+  static const Key loading = ValueKey((PersonAnswersCardKeys, #loading));
   static const Key all = ValueKey((PersonAnswersCardKeys, #all));
   static const Key note = ValueKey((PersonAnswersCardKeys, #note));
   static const Key retry = ValueKey((PersonAnswersCardKeys, #retry));

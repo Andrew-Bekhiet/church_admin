@@ -68,6 +68,27 @@ void main() {
       );
     });
 
+    testWidgets('on one day they are tagged in words said to him', (
+      tester,
+    ) async {
+      await pumpScreen(tester);
+
+      await tester.tapKey(RuleDayStripKeys.dayFor(CoreWeekday.sunday));
+      await tester.pumpAndSettle();
+
+      expect(
+        tester
+            .widget<RuleTag>(
+              find.descendant(
+                of: find.byKey(ServantOwnRuleScreenKeys.dayView),
+                matching: find.byKey(RuleEntryTileKeys.tagFor('c_0a1b2c3d')),
+              ),
+            )
+            .label,
+        'ضفته لنفسك',
+      );
+    });
+
     testWidgets('with none yet he is invited to add', (tester) async {
       harness.server.reply(OwnRuleReplies.ownRulePath, [
         OwnRuleReplies.ownRule((_) => []),
