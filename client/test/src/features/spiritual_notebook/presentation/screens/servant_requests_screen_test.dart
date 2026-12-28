@@ -122,7 +122,13 @@ void main() {
         ),
       );
 
-      expect(find.byKey(ServantRequestsViewKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantRequestsViewKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('lists the join requests of all his classes, each with its '

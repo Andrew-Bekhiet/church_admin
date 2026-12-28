@@ -110,7 +110,7 @@ void main() {
     test('the kind is followed by who it is for', () {
       expect(
         editReaching(3).kindAndAudiencesInWords,
-        'زوّد بنود، المخدومين، الخدام',
+        'زوّد بنود، المخدومين والخدام',
       );
     });
 
@@ -118,7 +118,12 @@ void main() {
       (today, null, 'من النهارده، مفتوح'),
       (today.plusDays(1), null, 'من بكرة، مفتوح'),
       (today.plusDays(5), null, 'من ١٥ ديسمبر، مفتوح'),
-      (today, today.plusDays(27), 'من النهارده لحد ٦ يناير'),
+      (today, today.plusDays(27), 'من النهارده لحد ٦ يناير ٢٠٢٧'),
+      (
+        today,
+        const CairoDay(year: 2028, month: 12, day: 10),
+        'من النهارده لحد ١٠ ديسمبر ٢٠٢٨',
+      ),
     ]) {
       test('the dates read «$words»', () {
         expect(

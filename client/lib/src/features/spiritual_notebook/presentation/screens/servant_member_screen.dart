@@ -20,12 +20,12 @@ class ServantMemberScreen extends StatefulWidget {
   State<ServantMemberScreen> createState() => _ServantMemberScreenState();
 }
 
-class _ServantMemberScreenState extends State<ServantMemberScreen> {
+class _ServantMemberScreenState extends State<ServantMemberScreen>
+    with OpensOnePageAtATime {
   late final ServantMemberCubit _cubit = ServantMemberCubit(
     cohort: widget.cohort,
   );
   bool _isSheetOpen = false;
-  bool _isPageOpen = false;
 
   @override
   void initState() {
@@ -175,22 +175,18 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
   }
 
   /// Reads his rule again when its screen closes, as it may have changed.
-  Future<void> _openRule({bool isUnlinked = false}) async {
-    if (_isPageOpen) return;
-    _isPageOpen = true;
-    try {
-      await ServantMemberRuleRoute(
-        cohort: widget.cohort,
-        person: widget.person,
-        isUnlinked: isUnlinked,
-      ).pushForResult<void>(context);
-    } finally {
-      _isPageOpen = false;
-    }
-    if (!mounted || _cubit.isClosed) return;
+  Future<void> _openRule({bool isUnlinked = false}) => openPageUnlessOneIsOpen(
+    () => ServantMemberRuleRoute(
+      cohort: widget.cohort,
+      person: widget.person,
+      isUnlinked: isUnlinked,
+    ).pushForResult<void>(context),
+    onClosed: (_) async {
+      if (_cubit.isClosed) return;
 
-    await _cubit.reloadRule(widget.person.personRef);
-  }
+      await _cubit.reloadRule(widget.person.personRef);
+    },
+  );
 
   Future<void> _editLevel(LevelChoice current) async {
     if (_isSheetOpen) return;
@@ -210,18 +206,12 @@ class _ServantMemberScreenState extends State<ServantMemberScreen> {
     await _cubit.setLevel(widget.person.personRef, choice);
   }
 
-  Future<void> _openMedals(MedalCollection medals) async {
-    if (_isPageOpen) return;
-    _isPageOpen = true;
-    try {
-      await ServantMemberMedalsRoute(
-        title: 'أوسمة ${widget.person.firstName}',
-        medals: medals,
-      ).pushForResult<void>(context);
-    } finally {
-      _isPageOpen = false;
-    }
-  }
+  Future<void> _openMedals(MedalCollection medals) => openPageUnlessOneIsOpen(
+    () => ServantMemberMedalsRoute(
+      title: 'أوسمة ${widget.person.firstName}',
+      medals: medals,
+    ).pushForResult<void>(context),
+  );
 
   /// His marks on [day]; [knownCohorts] say whether a rule that raised a
   /// target is a class's or a service's.

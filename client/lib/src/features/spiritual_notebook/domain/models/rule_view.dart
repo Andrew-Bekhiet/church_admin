@@ -191,14 +191,14 @@ class RuleView with _$RuleView {
   };
 
   /// Who set it and from which day («حطّه أبونا مينا · من يوم: …»). A rule of
-  /// the program reads «من البرنامج». An account the Core cannot name names
+  /// the program reads «من البرنامج», never a class's or service's rule. An account the Core cannot name names
   /// no one: his own rule ([ownRule]) then reads «شخصي», as the own-profile
   /// route never names the account in `set_by`; a member's rule shows only
   /// the day.
   String setByInWords({required bool ownRule}) => [
     ?switch (this) {
-      RuleView(setByName: final name?) when name.trim().isNotEmpty =>
-        'حطّه $name',
+      RuleView(namedSetter: final name?) => 'حطّه $name',
+      RuleView(isGroupRuleFull: true) => null,
       RuleView(setByKind: 'program') => 'من البرنامج',
       _ when ownRule => 'شخصي',
       _ => null,

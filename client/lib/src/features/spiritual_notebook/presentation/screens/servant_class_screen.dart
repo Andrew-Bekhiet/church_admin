@@ -29,6 +29,7 @@ class ServantClassScreen extends StatelessWidget {
             ),
       ),
       body: CoreSessionGate(
+        loadingShape: NotebookSkeletonShape.rows,
         child:
             BlocBuilder<
               SpiritualNotebookBootstrapCubit,

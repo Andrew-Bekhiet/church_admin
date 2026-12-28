@@ -46,7 +46,13 @@ void main() {
         ),
       );
 
-      expect(find.byKey(ServantCohortContentKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('no figure stands as a real one while it is read', (
@@ -64,7 +70,10 @@ void main() {
       );
 
       expect(
-        find.byKey(ServantCohortContentKeys.figuresLoading),
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.figuresLoading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
         findsOneWidget,
       );
       for (final figure in [
@@ -74,6 +83,28 @@ void main() {
       ]) {
         expect(find.byKey(figure), findsNothing);
       }
+    });
+
+    testWidgets('a screen reader hears that it is loading once', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.semantics.byLabel(NotebookSkeleton.semanticLabel),
+        findsOne,
+      );
+      semantics.dispose();
     });
 
     testWidgets('a class shows its board and «شجّع المحتاجين»', (tester) async {
@@ -369,6 +400,13 @@ void main() {
       );
 
       expect(find.byKey(ServantCohortContentKeys.loadFailed), findsOneWidget);
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
     });
   });
 }

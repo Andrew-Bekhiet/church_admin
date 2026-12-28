@@ -30,9 +30,10 @@ class FollowServantsDrawerEntry extends StatelessWidget {
       CoreCohort?
     >(
       bloc: SpiritualNotebookBootstrapCubit.I,
-      selector: (bootstrap) => bootstrap.cohorts.firstWhereOrNull(
-        (cohort) => !cohort.deleted && role.canFollowServantsOf(cohort),
-      ),
+      selector: (bootstrap) =>
+          [?bootstrap.selectedCohort, ...bootstrap.cohorts].firstWhereOrNull(
+            (cohort) => !cohort.deleted && role.canFollowServantsOf(cohort),
+          ),
       builder: (context, servants) => switch (servants) {
         final servants? => ListTile(
           key: FollowServantsDrawerEntryKeys.self,

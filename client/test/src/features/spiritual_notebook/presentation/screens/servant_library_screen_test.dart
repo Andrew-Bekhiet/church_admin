@@ -62,7 +62,16 @@ void main() {
       ),
     );
 
-    expect(find.byKey(ServantLibraryScreenKeys.loading), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(ServantLibraryScreenKeys.loading),
+        matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+      ),
+      findsOneWidget,
+    );
+    // One book a row under the counters, as the books are listed.
+    expect(find.byKey(NotebookSkeletonKeys.blockFor(1, 0)), findsOneWidget);
+    expect(find.byKey(NotebookSkeletonKeys.blockFor(1, 1)), findsNothing);
   });
 
   testWidgets('a library that is off for the servant hides itself', (

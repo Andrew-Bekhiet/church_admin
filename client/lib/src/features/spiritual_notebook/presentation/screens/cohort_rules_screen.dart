@@ -37,10 +37,9 @@ class CohortRulesScreen extends StatefulWidget {
   State<CohortRulesScreen> createState() => _CohortRulesScreenState();
 }
 
-class _CohortRulesScreenState extends State<CohortRulesScreen> {
+class _CohortRulesScreenState extends State<CohortRulesScreen>
+    with OpensOnePageAtATime {
   late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
-
-  bool _isPageOpen = false;
 
   @override
   void initState() {
@@ -103,7 +102,9 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
               onOpen: onOpen == null
                   ? null
                   : (rule, inheritedFrom) => unawaited(
-                      _openPageOnce(() => onOpen(rule, inheritedFrom)),
+                      openPageUnlessOneIsOpen(
+                        () => onOpen(rule, inheritedFrom),
+                      ),
                     ),
             ),
           },
@@ -127,22 +128,8 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
     );
   }
 
-  Future<void> _openEditor(Future<void> Function() open) async {
-    if (await _openPageOnce(open) && mounted) await _cubit.load();
-  }
-
-  /// Whether [open] ran: nothing is opened over a page on its way.
-  Future<bool> _openPageOnce(Future<void> Function() open) async {
-    if (_isPageOpen) return false;
-    _isPageOpen = true;
-    try {
-      await open();
-    } finally {
-      _isPageOpen = false;
-    }
-
-    return true;
-  }
+  Future<void> _openEditor(Future<void> Function() open) =>
+      openPageUnlessOneIsOpen(open, onClosed: (_) => _cubit.load());
 
   Future<void> _endRule(GroupRule rule) async {
     if (!context.isCurrentRoute) return;
@@ -161,7 +148,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen> {
       // What tells a cohort's rules apart: the kind and whom it reaches.
       final which = [
         (rule.current.mode ?? rule.mode).label,
-        ?rule.audiencesInWords,
+        ?rule.audiences.inWords,
       ].join('، ');
       final words = rule.endInWords(lastDay, today: today);
       final isConfirmed = await showDialog<bool>(

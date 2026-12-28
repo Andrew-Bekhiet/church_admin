@@ -1,22 +1,18 @@
 import 'package:church_admin/church_admin.dart';
 
 extension GroupRuleDraftWords on GroupRuleDraft {
-  String get audiencesInWords => [
-    for (final audience in audiences) audience.label,
-  ].join('، ');
-
   String get kindAndAudiencesInWords =>
-      '${mode.choiceLabel}، $audiencesInWords';
+      '${mode.choiceLabel}، ${audiences.inWords}';
 
   String get datesInWords {
     final start = switch (startsOn.daysSince(today)) {
       0 => 'من النهارده',
       1 => 'من بكرة',
-      _ => 'من ${startsOn.dayAndMonth}',
+      _ => 'من ${startsOn.dayInWordsFrom(today)}',
     };
 
     return switch (endsOn) {
-      final end? => '$start لحد ${end.dayAndMonth}',
+      final end? => '$start لحد ${end.dayInWordsFrom(today)}',
       null => '$start، مفتوح',
     };
   }

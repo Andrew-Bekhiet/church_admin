@@ -53,28 +53,19 @@ class ServantCohortContent extends StatelessWidget {
         ),
         children: [
           if (!isComingSoon) ...[
-            if (state is ServantCohortLoading)
-              // The list's skeleton below already says it is loading.
-              const ExcludeSemantics(
-                child: NotebookSkeleton(
-                  key: ServantCohortContentKeys.figuresLoading,
-                  shape: NotebookSkeletonShape.figures,
-                ),
-              )
-            else
+            if (state case ServantCohortLoaded(:final summary))
               ServantStatCardRow(
                 cards: [
                   ServantStatCard(
                     key: ServantCohortContentKeys.statCompletedToday,
                     value:
-                        '${(summary?.completedTodayCount ?? 0).inArabicDigits} '
-                        'من ${(summary?.linkedCount ?? 0).inArabicDigits}',
+                        '${summary.completedTodayCount.inArabicDigits} '
+                        'من ${summary.linkedCount.inArabicDigits}',
                     label: 'كمّلوا النهارده',
                   ),
                   ServantStatCard(
                     key: ServantCohortContentKeys.statNeedsFollowUp,
-                    value:
-                        (summary?.needsEncouragementCount ?? 0).inArabicDigits,
+                    value: summary.needsEncouragementCount.inArabicDigits,
                     label: 'محتاجين متابعة',
                     semanticHint: 'اضغط لعرض المحتاجين متابعة',
                     onTap: () =>
@@ -82,12 +73,20 @@ class ServantCohortContent extends StatelessWidget {
                   ),
                   ServantStatCard(
                     key: ServantCohortContentKeys.statThirsty,
-                    value: (summary?.thirstyCount ?? 0).inArabicDigits,
+                    value: summary.thirstyCount.inArabicDigits,
                     label: 'شجرتهم عطشانة',
                     semanticHint: 'اضغط لعرض اللي شجرتهم عطشانة',
                     onTap: () => onFilterSelected(ServantCohortFilter.thirsty),
                   ),
                 ],
+              )
+            else if (state is ServantCohortLoading)
+              // The list's skeleton below already says it is loading.
+              const ExcludeSemantics(
+                child: NotebookSkeleton(
+                  key: ServantCohortContentKeys.figuresLoading,
+                  shape: NotebookSkeletonShape.figures,
+                ),
               ),
             if (onEncourageAll case final encourageAll?) ...[
               const SizedBox(height: 12),

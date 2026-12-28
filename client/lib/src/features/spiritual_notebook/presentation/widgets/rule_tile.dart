@@ -10,12 +10,17 @@ class RuleTile extends StatelessWidget {
   /// Whether every tile beside it is in the rule too, so none has to say so.
   final bool isRead;
   final VoidCallback? onTap;
+  final EdgeInsetsGeometry padding;
   final Widget child;
 
   const RuleTile({
     required this.isInRule,
     required this.isRead,
     required this.child,
+    this.padding = const EdgeInsetsDirectional.symmetric(
+      horizontal: 6,
+      vertical: 10,
+    ),
     this.onTap,
     super.key,
   });
@@ -54,10 +59,7 @@ class RuleTile extends StatelessWidget {
           child: InkWell(
             onTap: onTap,
             child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 6,
-                vertical: 10,
-              ),
+              padding: padding,
               child: child,
             ),
           ),

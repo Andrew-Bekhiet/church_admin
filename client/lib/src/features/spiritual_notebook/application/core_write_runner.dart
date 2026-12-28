@@ -37,7 +37,7 @@ mixin CoreWriteRunner<S> on Cubit<S> {
       if (isClosed) return;
       next = onSuccess(result);
     } on CoreApiException catch (error) {
-      if (error is! CoreNetworkException && error is! CoreServerException) {
+      if (!error.isAnswerLost) {
         _forgetUnlessReplaced(action, opId);
       }
       if (isClosed) return;
