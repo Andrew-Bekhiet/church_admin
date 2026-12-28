@@ -39,6 +39,7 @@ export 'presentation/screens/servant_requests_screen.dart';
 export 'presentation/screens/servant_requests_view.dart';
 export 'presentation/screens/standing_questions_screen.dart';
 export 'presentation/screens/standing_questions_view.dart';
+export 'presentation/screens/verse_picker_sheet.dart';
 export 'presentation/theme/medal_art_colors.dart';
 export 'presentation/theme/spiritual_notebook_colors.dart';
 export 'presentation/utils/bring_into_view.dart';
