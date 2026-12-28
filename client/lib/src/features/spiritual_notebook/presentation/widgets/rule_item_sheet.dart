@@ -100,8 +100,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
   /// Once only: a second tap would close the screen behind the sheet.
   void _close(RuleItemEdit edit) {
-    if (!mounted || !(ModalRoute.isCurrentOf(context) ?? false)) return;
-    Navigator.of(context).pop(edit);
+    if (mounted) context.popIfCurrent(edit);
   }
 
   @override
