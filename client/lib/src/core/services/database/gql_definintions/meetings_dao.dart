@@ -11,7 +11,7 @@ import 'package:graphql/client.dart';
 class MeetingsDAO extends DAOBase<Meeting>
     with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
   static const int _listedMeetingsLimit = 500;
-  static final DateTime _beforeAnyAttendance = DateTime(2019);
+  static final DateTime _beforeAnyAttendance = DateTime(2000);
 
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
