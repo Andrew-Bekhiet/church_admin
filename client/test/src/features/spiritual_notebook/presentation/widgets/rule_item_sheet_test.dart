@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -73,7 +75,7 @@ void main() {
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({0, 1}, target: 51),
+        const SetRuleItem({0, 1}, target: 51),
       ]);
     });
 
@@ -87,7 +89,7 @@ void main() {
       await tap(tester, RuleItemSheetKeys.done);
 
       expect(results, [
-        const SetRuleItemDays({5, 6}),
+        const SetRuleItem({5, 6}),
       ]);
     });
 
@@ -146,9 +148,10 @@ void main() {
       ('done', RuleItemSheetKeys.done),
       ('remove', RuleItemSheetKeys.remove),
     ]) {
-      testWidgets('a second tap on $name leaves the screen behind it', (
+      testWidgets('a second activation of $name leaves the screen behind it', (
         tester,
       ) async {
+        final semantics = tester.ensureSemantics();
         final results = await openSheet(
           tester,
           HeldRuleEntry(const GroupedRuleItem({0: prime})),
@@ -156,12 +159,18 @@ void main() {
 
         await tester.ensureVisible(find.byKey(key));
         await tester.pumpAndSettle();
-        await tester.tap(find.byKey(key));
-        await tester.tap(find.byKey(key));
+        final node = tester.getSemantics(find.byKey(key)).id;
+        for (int activation = 0; activation < 2; activation++) {
+          tester.binding.renderViews.first.owner?.semanticsOwner?.performAction(
+            node,
+            SemanticsAction.tap,
+          );
+        }
         await tester.pumpAndSettle();
 
         expect(results, hasLength(1));
         expect(find.byKey(open), findsOneWidget);
+        semantics.dispose();
       });
     }
 
@@ -302,16 +311,40 @@ void main() {
       useLargeTextOnASmallPhone(tester);
       await openSheet(
         tester,
-        HeldRuleEntry(const GroupedRuleItem({0: jesusPrayer})),
+        HeldRuleEntry(
+          GroupedRuleItem({
+            0: jesusPrayer,
+            5: jesusPrayer.copyWith(target: 9),
+          }),
+        ),
         size: smallPhone,
       );
       await tester.enterText(find.byKey(RuleItemSheetKeys.target), '0');
+      await tester.pumpAndSettle();
 
       await tap(tester, RuleItemSheetKeys.done);
 
+      final field = tester.getRect(find.byKey(RuleItemSheetKeys.target));
+      expect(field.top, greaterThanOrEqualTo(topOfSheet));
+      expect(field.bottom, lessThanOrEqualTo(topOfKeyboard));
+    });
+
+    testWidgets('the remove button ends above the navigation bar', (
+      tester,
+    ) async {
+      const navigationBar = 48.0;
+      const phone = Size(400, 900);
+      tester.view
+        ..padding = const FakeViewPadding(bottom: navigationBar)
+        ..viewPadding = const FakeViewPadding(bottom: navigationBar);
+      await openSheet(
+        tester,
+        HeldRuleEntry(const GroupedRuleItem({0: prime})),
+      );
+
       expect(
-        tester.getRect(find.byKey(RuleItemSheetKeys.target)).bottom,
-        lessThanOrEqualTo(topOfKeyboard),
+        tester.getRect(find.byKey(RuleItemSheetKeys.remove)).bottom,
+        lessThanOrEqualTo(phone.height - navigationBar),
       );
     });
 

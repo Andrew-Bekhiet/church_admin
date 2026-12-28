@@ -30,6 +30,13 @@ class MemberRuleChanges extends Equatable {
     savedStartsOn: savedStartsOn,
   );
 
+  MemberRuleChanges withItemAdded(RuleItem item, {required RuleWeek saved}) =>
+      MemberRuleChanges(
+        edits: edits.withItemAdded(item, saved: saved),
+        startsOn: startsOn,
+        savedStartsOn: savedStartsOn,
+      );
+
   MemberRuleChanges startingOn(CairoDay day, {required CairoDay today}) =>
       MemberRuleChanges(
         edits: edits,

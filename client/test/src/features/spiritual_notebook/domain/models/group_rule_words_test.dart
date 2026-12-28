@@ -24,11 +24,14 @@ void main() {
   for (final (audiences, words) in [
     (const [GroupAudience.members], 'المخدومين'),
     (const [GroupAudience.servants], 'الخدام'),
-    (const [GroupAudience.members, GroupAudience.servants], 'الاتنين'),
+    (
+      const [GroupAudience.members, GroupAudience.servants],
+      'المخدومين والخدام',
+    ),
     (const <GroupAudience>[], null),
   ]) {
     test('a rule for $audiences reaches «$words»', () {
-      expect(ruleFor(audiences).audiencesInWords, words);
+      expect(ruleFor(audiences).audiences.inWords, words);
     });
   }
 

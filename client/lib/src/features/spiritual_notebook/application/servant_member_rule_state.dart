@@ -40,7 +40,7 @@ final class ServantMemberRuleLoadFailed extends ServantMemberRuleState {
 class ServantMemberRuleLoaded extends ServantMemberRuleState {
   final RuleView rule;
 
-  /// His level and part as last known; null when not known.
+  /// The level and part saved on this screen; reading the rule gives none.
   final int? level;
   final int? part;
 
@@ -58,15 +58,32 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
   /// Why the last save of the rule failed, until the next edit or try.
   final CoreApiException? ruleSaveError;
 
+  LevelChoice? get levelChoice => switch ((level, part)) {
+    (final level?, final part?) => LevelChoice(level: level, part: part),
+    _ => null,
+  };
+
   /// The chosen first day, else today.
   CairoDay get firstDay => changes.firstDayFrom(today);
 
   /// The day the coming rule starts, when the draft stands on it.
   CairoDay? get comingRuleSince => rule.comingRuleSince(firstDay);
 
+  /// The rule in force on the chosen first day.
+  RuleView get ruleOnFirstDay => rule.ruleFrom(firstDay);
+
+  /// The latest first day that may be chosen: the coming rule's. None when no
+  /// rule is coming. A day past it could overwrite a rule the Core does not
+  /// send.
+  CairoDay? get latestStart =>
+      switch (CairoDay.tryParseWire(rule.upcoming?.effectiveDate)) {
+        final day? when day.daysSince(today) > 0 => day,
+        _ => null,
+      };
+
   /// His own rule as the Core has it from the chosen first day: what classes'
   /// and services' rules add is not in it.
-  RuleWeek get savedWeek => rule.ownWeekFrom(firstDay);
+  RuleWeek get savedWeek => ruleOnFirstDay.ownPart;
 
   RuleWeek get draft => changes.edits.applyTo(savedWeek);
 
@@ -74,10 +91,10 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
       changes.startsOn != changes.savedStartsOn || draft != savedWeek;
 
   List<RuleEntry> get entries =>
-      draft.entriesAsDraftOf(savedWeek, offered: rule.offeredItems);
+      draft.entriesAsDraftOf(savedWeek, offered: ruleOnFirstDay.offeredItems);
 
   List<RuleItem> get programItemsToAdd => [
-    for (final item in rule.offeredItems)
+    for (final item in ruleOnFirstDay.offeredItems)
       if (draft.itemWith(item.key) == null) item,
   ];
 
@@ -164,15 +181,15 @@ class ServantMemberRuleLoaded extends ServantMemberRuleState {
 }
 
 /// A save is on its way: every change waits for it.
-sealed class ServantMemberSaving extends ServantMemberRuleLoaded {
-  ServantMemberSaving.from(super.loaded) : super.from();
+sealed class ServantMemberRuleWriting extends ServantMemberRuleLoaded {
+  ServantMemberRuleWriting.from(super.loaded) : super.from();
 
   /// Still on its way: books that arrive meanwhile do not end it.
   @override
-  ServantMemberSaving withBooks(BibleBooksState books);
+  ServantMemberRuleWriting withBooks(BibleBooksState books);
 }
 
-final class ServantMemberRuleSaving extends ServantMemberSaving {
+final class ServantMemberRuleSaving extends ServantMemberRuleWriting {
   ServantMemberRuleSaving.from(super.loaded) : super.from();
 
   @override
@@ -180,7 +197,7 @@ final class ServantMemberRuleSaving extends ServantMemberSaving {
       ServantMemberRuleSaving.from(copyWith(bibleBooks: books));
 }
 
-final class ServantMemberRuleLevelSaving extends ServantMemberSaving {
+final class ServantMemberRuleLevelSaving extends ServantMemberRuleWriting {
   ServantMemberRuleLevelSaving.from(super.loaded) : super.from();
 
   @override

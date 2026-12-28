@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
+import '../../support/choose_first_level.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_rule_screen_harness.dart';
 import '../../support/tap_key.dart';
@@ -59,7 +60,13 @@ void main() {
 
       await harness.pumpScreen(tester, disableAnimations: true);
 
-      expect(find.byKey(ServantMemberRuleScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantMemberRuleScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a saved level says from which day it starts, left to right', (
@@ -79,8 +86,9 @@ void main() {
             'level_since': levelSince,
           }),
         ]);
-      await harness.pumpScreen(tester, level: 1, part: 1);
+      await harness.pumpScreen(tester, isUnlinked: true);
       await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+      await tester.chooseFirstLevel();
       await tester.tapKey(ServantLevelDialogKeys.saveButton);
 
       expect(

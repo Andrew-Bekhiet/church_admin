@@ -143,7 +143,13 @@ void main() {
 
     await pumpRules(tester, disableAnimations: true);
 
-    expect(find.byKey(CohortRulesScreenKeys.loading), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(CohortRulesScreenKeys.loading),
+        matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('a coming rule shows under «جاي», below the running ones', (

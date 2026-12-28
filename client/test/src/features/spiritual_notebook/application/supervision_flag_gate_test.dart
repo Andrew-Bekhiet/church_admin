@@ -48,8 +48,6 @@ void main() {
     today: const CairoDay(year: 2026, month: 12, day: 22),
     rule: RuleView.fromJson(const {}),
     canSetRule: true,
-    level: 1,
-    part: 1,
   );
   const ruleSetter = CoreUserRole(
     isPriest: true,

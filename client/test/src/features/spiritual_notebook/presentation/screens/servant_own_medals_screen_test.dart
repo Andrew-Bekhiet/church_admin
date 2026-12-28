@@ -43,7 +43,13 @@ void main() {
         ServantOwnMedalsScreen(profileId: profile.id),
       );
 
-      expect(find.byKey(ServantOwnMedalsScreenKeys.loading), findsOneWidget);
+      expect(
+        find.descendant(
+          of: find.byKey(ServantOwnMedalsScreenKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('reads «أوسمتي» while his medals load', (tester) async {

@@ -1,5 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 
 class RuleItemFormController extends AdvancedFormController {
   final RuleEntry entry;
@@ -46,8 +47,17 @@ class RuleItemFormController extends AdvancedFormController {
   Future<RuleItemEdit?> validatedEdit() async {
     if (!await validate()) return null;
 
-    return SetRuleItemDays(
-      days.fieldValue,
+    // Left as they were, the days stay those of whichever rule the edit lands on.
+    final isOnItsDays = switch (entry) {
+      HeldRuleEntry(:final held) => const SetEquality<int>().equals(
+        days.fieldValue,
+        held.days,
+      ),
+      OfferedRuleEntry() => false,
+    };
+
+    return SetRuleItem(
+      isOnItsDays ? null : days.fieldValue,
       target: entry.item.isCheck || _isAsOpened(target.fieldValue)
           ? null
           : target.fieldValue.asTypedWholeNumber,

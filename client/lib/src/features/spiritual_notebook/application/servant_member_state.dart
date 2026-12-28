@@ -2,44 +2,84 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class ServantMemberState extends Equatable {
-  @override
-  List<Object?> get props => [];
+  /// What is to be said once, beyond the kind of the state.
+  Object? get news => null;
 
   const ServantMemberState();
 }
 
-final class ServantMemberLoading extends ServantMemberState {
-  const ServantMemberLoading();
+/// A state with no progress of his to show.
+sealed class ServantMemberAway extends ServantMemberState {
+  /// A write answered after its page was replaced.
+  final ServantMemberLoaded? answered;
+
+  @override
+  Object? get news => answered;
+
+  @override
+  List<Object?> get props => [answered];
+
+  const ServantMemberAway({this.answered});
+
+  ServantMemberAway withAnswered(ServantMemberLoaded answered);
+}
+
+final class ServantMemberLoading extends ServantMemberAway {
+  const ServantMemberLoading({super.answered});
+
+  @override
+  ServantMemberLoading withAnswered(ServantMemberLoaded answered) =>
+      ServantMemberLoading(answered: answered);
 }
 
 /// Follow-up is off (`spiritual_notebook_supervision`): «قريبا», and nothing
 /// was asked of the Core.
-final class ServantMemberComingSoon extends ServantMemberState {
-  const ServantMemberComingSoon();
+final class ServantMemberComingSoon extends ServantMemberAway {
+  const ServantMemberComingSoon({super.answered});
+
+  @override
+  ServantMemberComingSoon withAnswered(ServantMemberLoaded answered) =>
+      ServantMemberComingSoon(answered: answered);
 }
 
 /// 404 `person_not_synced`: he has not reached the Core yet.
-final class ServantMemberNotSynced extends ServantMemberState {
-  const ServantMemberNotSynced();
+final class ServantMemberNotSynced extends ServantMemberAway {
+  const ServantMemberNotSynced({super.answered});
+
+  @override
+  ServantMemberNotSynced withAnswered(ServantMemberLoaded answered) =>
+      ServantMemberNotSynced(answered: answered);
 }
 
 /// 403 `feature_disabled`: his notebook is off.
-final class ServantMemberFeatureDisabled extends ServantMemberState {
-  const ServantMemberFeatureDisabled();
+final class ServantMemberFeatureDisabled extends ServantMemberAway {
+  const ServantMemberFeatureDisabled({super.answered});
+
+  @override
+  ServantMemberFeatureDisabled withAnswered(ServantMemberLoaded answered) =>
+      ServantMemberFeatureDisabled(answered: answered);
 }
 
-final class ServantMemberLoadFailed extends ServantMemberState {
+final class ServantMemberLoadFailed extends ServantMemberAway {
   final CoreApiException error;
 
   @override
-  List<Object?> get props => [error];
+  List<Object?> get props => [...super.props, error];
 
-  const ServantMemberLoadFailed(this.error);
+  const ServantMemberLoadFailed(this.error, {super.answered});
+
+  @override
+  ServantMemberLoadFailed withAnswered(ServantMemberLoaded answered) =>
+      ServantMemberLoadFailed(error, answered: answered);
 }
 
 /// `linked: false`: he has not activated the app, so there is no progress.
-final class ServantMemberUnlinked extends ServantMemberState {
-  const ServantMemberUnlinked();
+final class ServantMemberUnlinked extends ServantMemberAway {
+  const ServantMemberUnlinked({super.answered});
+
+  @override
+  ServantMemberUnlinked withAnswered(ServantMemberLoaded answered) =>
+      ServantMemberUnlinked(answered: answered);
 }
 
 /// His progress.
@@ -53,45 +93,125 @@ class ServantMemberLoaded extends ServantMemberState {
   /// His rule, for «قانونه الروحي»; none when it could not be read.
   final RuleView? rule;
 
+  final bool encouragementSent;
+
+  /// The servant has `set_rule` and the Core has not refused him the level.
+  final bool canSetLevel;
+
+  /// Why the page shown could not be read again.
+  final CoreApiException? refreshError;
+
   @override
-  List<Object?> get props => [summary, lastSevenDays, medals, rule];
+  Object? get news => refreshError;
+
+  @override
+  List<Object?> get props => [
+    summary,
+    lastSevenDays,
+    medals,
+    rule,
+    encouragementSent,
+    canSetLevel,
+    refreshError,
+  ];
 
   const ServantMemberLoaded({
     required this.summary,
     required this.lastSevenDays,
     required this.medals,
+    this.encouragementSent = false,
+    this.canSetLevel = false,
     this.rule,
+    this.refreshError,
   });
 
-  ServantMemberLoaded.from(ServantMemberLoaded loaded)
-    : this(
-        summary: loaded.summary,
-        lastSevenDays: loaded.lastSevenDays,
-        medals: loaded.medals,
-        rule: loaded.rule,
-      );
+  ServantMemberLoaded.from(
+    ServantMemberLoaded loaded, {
+    PersonSummary? summary,
+    RuleView? rule,
+    bool? encouragementSent,
+    bool? canSetLevel,
+    CoreApiException? refreshError,
+  }) : this(
+         summary: summary ?? loaded.summary,
+         lastSevenDays: loaded.lastSevenDays,
+         medals: loaded.medals,
+         rule: rule ?? loaded.rule,
+         encouragementSent: encouragementSent ?? loaded.encouragementSent,
+         canSetLevel: canSetLevel ?? loaded.canSetLevel,
+         refreshError: refreshError,
+       );
 
-  /// His page with [rule] read again, in the same state: an encouragement
-  /// shown as sent stays so.
-  ServantMemberLoaded withRule(RuleView rule) => ServantMemberLoaded(
-    summary: summary,
-    lastSevenDays: lastSevenDays,
-    medals: medals,
-    rule: rule,
-  );
+  /// His page with [rule] read again, in the same state.
+  ServantMemberLoaded withRule(RuleView rule) =>
+      ServantMemberLoaded.from(this, rule: rule);
+
+  /// The page as [read] has it now.
+  ServantMemberLoaded readAgain(ServantMemberLoaded read) => _taking(read);
+
+  ServantMemberLoaded withRefreshError(CoreApiException error) =>
+      ServantMemberLoaded.from(this, refreshError: error);
+
+  /// [read], keeping a level the Core has refused him, a sent encouragement
+  /// and a rule that [read] could not get.
+  ServantMemberLoaded _taking(ServantMemberLoaded read) =>
+      ServantMemberLoaded.from(
+        read,
+        rule: read.rule ?? rule,
+        encouragementSent: encouragementSent,
+        canSetLevel: canSetLevel && read.canSetLevel,
+      );
+}
+
+/// A write is on its way: the next one waits for it.
+sealed class ServantMemberWriting extends ServantMemberLoaded {
+  ServantMemberWriting.from(super.loaded, {super.encouragementSent})
+    : super.from();
+
+  @override
+  ServantMemberWriting withRule(RuleView rule);
+
+  @override
+  ServantMemberWriting readAgain(ServantMemberLoaded read);
+
+  /// Still on its way: its own answer speaks.
+  @override
+  ServantMemberWriting withRefreshError(CoreApiException error) => this;
 }
 
 /// An encouragement is on its way.
-final class ServantMemberEncouraging extends ServantMemberLoaded {
-  ServantMemberEncouraging.from(super.loaded) : super.from();
+final class ServantMemberEncouraging extends ServantMemberWriting {
+  ServantMemberEncouraging.from(super.loaded)
+    : super.from(encouragementSent: false);
 
   @override
   ServantMemberEncouraging withRule(RuleView rule) =>
-      ServantMemberEncouraging.from(super.withRule(rule));
+      ServantMemberEncouraging.from(
+        ServantMemberLoaded.from(this, rule: rule),
+      );
+
+  @override
+  ServantMemberEncouraging readAgain(ServantMemberLoaded read) =>
+      ServantMemberEncouraging.from(_taking(read));
+}
+
+final class ServantMemberLevelSaving extends ServantMemberWriting {
+  ServantMemberLevelSaving.from(super.loaded) : super.from();
+
+  @override
+  ServantMemberLevelSaving withRule(RuleView rule) =>
+      ServantMemberLevelSaving.from(
+        ServantMemberLoaded.from(this, rule: rule),
+      );
+
+  @override
+  ServantMemberLevelSaving readAgain(ServantMemberLoaded read) =>
+      ServantMemberLevelSaving.from(_taking(read));
 }
 
 final class ServantMemberEncouraged extends ServantMemberLoaded {
-  ServantMemberEncouraged.from(super.loaded) : super.from();
+  ServantMemberEncouraged.from(super.loaded)
+    : super.from(encouragementSent: true);
 
   @override
   ServantMemberEncouraged withRule(RuleView rule) =>
@@ -125,4 +245,34 @@ final class ServantMemberEncourageFailed extends ServantMemberLoaded {
   @override
   ServantMemberEncourageFailed withRule(RuleView rule) =>
       ServantMemberEncourageFailed.from(super.withRule(rule), error);
+}
+
+final class ServantMemberLevelSaved extends ServantMemberLoaded {
+  /// The day the level counts from (`YYYY-MM-DD`).
+  final String levelSince;
+
+  @override
+  List<Object?> get props => [...super.props, levelSince];
+
+  ServantMemberLevelSaved.from(super.loaded, this.levelSince) : super.from();
+
+  @override
+  ServantMemberLevelSaved withRule(RuleView rule) =>
+      ServantMemberLevelSaved.from(super.withRule(rule), levelSince);
+}
+
+final class ServantMemberLevelSaveFailed extends ServantMemberLoaded {
+  final CoreApiException error;
+
+  @override
+  List<Object?> get props => [...super.props, error];
+
+  ServantMemberLevelSaveFailed.from(super.loaded, this.error)
+    : super.from(
+        canSetLevel: error is CoreForbiddenException ? false : null,
+      );
+
+  @override
+  ServantMemberLevelSaveFailed withRule(RuleView rule) =>
+      ServantMemberLevelSaveFailed.from(super.withRule(rule), error);
 }

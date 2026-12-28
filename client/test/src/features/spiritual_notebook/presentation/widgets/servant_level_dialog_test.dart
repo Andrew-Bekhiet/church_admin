@@ -1,8 +1,11 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/pump_spiritual_notebook.dart';
+import '../../support/tap_key.dart';
 
 void main() {
   group('ServantLevelDialog', () {
@@ -80,6 +83,49 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(choice, const LevelChoice(level: 4, part: 1));
+    });
+
+    testWidgets('a second activation of «حفظ» leaves the page under it', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => Scaffold(
+                  body: FilledButton(
+                    key: const Key('under'),
+                    onPressed: () => unawaited(
+                      ServantLevelDialog.show(
+                        context,
+                        current: const LevelChoice(level: 1, part: 1),
+                      ),
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('page'),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      await tester.tapKey(const Key('under'));
+      final save = tester
+          .widget<ButtonStyleButton>(
+            find.byKey(ServantLevelDialogKeys.saveButton),
+          )
+          .onPressed;
+
+      save?.call();
+      save?.call();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const Key('under')), findsOneWidget);
     });
   });
 }

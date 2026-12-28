@@ -4,7 +4,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 part 'person_summary.freezed.dart';
 part 'person_summary.g.dart';
 
-@coreModel
+@freezed
 @coreFromJson
 class PersonSummary with _$PersonSummary {
   @JsonKey(defaultValue: '')
@@ -37,6 +37,8 @@ class PersonSummary with _$PersonSummary {
 
   @JsonKey(readValue: CoreJson.objectOrNull)
   final PersonContact? contact;
+
+  LevelChoice get levelChoice => LevelChoice.orFirst(level: level, part: part);
 
   const PersonSummary({
     required this.personRef,

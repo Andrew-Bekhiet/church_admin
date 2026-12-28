@@ -38,13 +38,17 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     if (state is! CohortRulesLoaded) emit(const CohortRulesLoading());
     await _read(
       includeEnded: includeEnded,
-      onRead: (read) => CohortRulesLoaded(
-        rules: read.rules,
-        offered: read.offered,
-        today: CairoDay.today(),
-        canSetRule: _cohort.canSetGroupRule,
-        hasEnded: includeEnded,
-      ),
+      onRead: (read) {
+        forgetPendingWrites();
+
+        return CohortRulesLoaded(
+          rules: read.rules,
+          offered: read.offered,
+          today: CairoDay.today(),
+          canSetRule: _cohort.canSetGroupRule,
+          hasEnded: includeEnded,
+        );
+      },
       onError: (error) => error is CoreFeatureDisabledException
           ? const CohortRulesFeatureDisabled()
           : CohortRulesLoadFailed(error),

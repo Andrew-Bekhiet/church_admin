@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
+import '../../support/choose_first_level.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_rule_screen_harness.dart';
 import '../../support/tap_key.dart';
@@ -142,8 +143,9 @@ void main() {
         server.reply('/v1/people/${person.personRef}/level', [
           const FakeCoreReply.offline(),
         ]);
-        await harness.pumpScreen(tester, level: 1, part: 1);
+        await harness.pumpScreen(tester, isUnlinked: true);
         await tester.tapKey(ServantMemberRuleScreenKeys.levelButton);
+        await tester.chooseFirstLevel();
 
         await tester.tapKey(ServantLevelDialogKeys.saveButton);
 
