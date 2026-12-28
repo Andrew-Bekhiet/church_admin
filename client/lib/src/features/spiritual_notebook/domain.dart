@@ -132,6 +132,7 @@ export 'domain/models/servant_message_error.dart';
 export 'domain/models/servant_prayer.dart';
 export 'domain/models/servant_water_drop.dart';
 export 'domain/models/standing_question.dart';
+export 'domain/models/standing_questions_changes.dart';
 export 'domain/models/tree_snapshot.dart';
 export 'domain/models/tree_thirst.dart';
 export 'domain/models/tree_thirst_state.dart';
