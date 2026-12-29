@@ -222,7 +222,9 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
       ),
       bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(
-          (c) => texts.meetingDetails.personsCount(count: '$c'),
+          (count) => count == null
+              ? null
+              : texts.meetingDetails.personsCount(count: count),
         ),
       ),
       floatingActionButtonBuilder: (context, _, group) => FloatingActionButton(

@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/value_listenable_as_stream.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/total_count_label.dart';
@@ -24,7 +25,9 @@ class TabbedTotalCountLabel extends StatelessWidget {
         final animation? => animation.asStream().switchMap((index) {
           final MapEntry(key: controller, value: unit) = tabs[index.round()];
 
-          return controller.totalCountStream.map((count) => '$count $unit');
+          return controller.totalCountStream.map(
+            (count) => count == null ? null : '${count.inArabicDigits} $unit',
+          );
         }),
         null => const Stream.empty(),
       },

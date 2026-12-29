@@ -6,6 +6,7 @@ import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/utils/save_error_dialog.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/update_user_data/presentation/widgets/spirit_data_date_field.dart';
@@ -119,7 +120,7 @@ class _UpdateUserSpiritDataState
       scaffoldMessenger?.hideCurrentSnackBar();
 
       if (mounted) {
-        await LoggingService.I.showErrorDialogAndReport(
+        await LoggingService.I.showSaveErrorDialogAndReport(
           context,
           LogRecord(
             moduleName: '$UpdateUserSpiritDataScreen',

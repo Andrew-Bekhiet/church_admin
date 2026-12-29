@@ -6,7 +6,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/people_counted_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/verses_outside_dates_in_words.dart';
 
 extension GroupRuleDraftWords on GroupRuleDraft {
@@ -46,9 +45,11 @@ extension GroupRuleDraftWords on GroupRuleDraft {
     final servants = audiences.contains(GroupAudience.servants);
     final members = audiences.contains(GroupAudience.members);
     if (reaches case final count? when count > 0) {
-      return t.notebookRules.reach.people(
-        people: count.peopleInWords(audiences),
-      );
+      return switch ((members, servants)) {
+        (true, true) => t.notebookRules.reach.everyone(count: count),
+        (false, true) => t.notebookRules.reach.servants(count: count),
+        _ => t.notebookRules.reach.members(count: count),
+      };
     }
 
     return switch ((members, servants, cohort.kind)) {

@@ -8,16 +8,12 @@ import '../../../../shown_texts.dart';
 import '../../support/home_widget_pump.dart';
 
 void main() {
-  const total = HomeListHeaderPump.total;
   const label = HomeListHeaderPump.label;
 
-  testWidgets('shows the total and the label', (tester) async {
+  testWidgets('shows the total in Arabic digits and the label', (tester) async {
     await HomeListHeaderPump.pump(tester);
 
-    expect(
-      tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-      '$total $label',
-    );
+    expect(tester.textIn(find.byKey(HomeListHeaderKeys.title)), '٧ $label');
   });
 
   testWidgets('without a total shows no count', (tester) async {

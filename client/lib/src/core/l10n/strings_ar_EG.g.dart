@@ -37,6 +37,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
              ordinalResolver: ordinalResolver,
              types: {
                'wholeNumber': ValueFormatter(() => NumberFormat('#', 'ar_EG')),
+               'decimalNumber': ValueFormatter(
+                 () => NumberFormat('#.##', 'ar_EG'),
+               ),
              },
            );
 
@@ -1043,8 +1046,16 @@ class Translations$notebook$ar_EG {
   String level({required num level}) =>
       'المستوى ${_root.$meta.types['wholeNumber']!.format(level)}';
 
-  late final Translations$notebook$streak$ar_EG streak =
-      Translations$notebook$streak$ar_EG._(_root);
+  /// ar-EG: '(zero) {${days: wholeNumber} أيام ورا بعض} (one) {أول يوم} (two) {يومين ورا بعض} (few) {${days: wholeNumber} أيام ورا بعض} (other) {${days: wholeNumber} يوم ورا بعض}'
+  String streak({required num days}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        days,
+        zero: '${_root.$meta.types['wholeNumber']!.format(days)} أيام ورا بعض',
+        one: 'أول يوم',
+        two: 'يومين ورا بعض',
+        few: '${_root.$meta.types['wholeNumber']!.format(days)} أيام ورا بعض',
+        other: '${_root.$meta.types['wholeNumber']!.format(days)} يوم ورا بعض',
+      );
 
   /// ar-EG: 'بند في قانونك'
   String get unknownItem => 'بند في قانونك';
@@ -2221,9 +2232,9 @@ class Translations$advancedSearch$results$ar_EG {
   /// ar-EG: 'النتائج'
   String get title => 'النتائج';
 
-  /// ar-EG: '${totalCount: int} من ${typeLabel: String}'
-  String count({required int totalCount, required String typeLabel}) =>
-      '${totalCount} من ${typeLabel}';
+  /// ar-EG: '${totalCount: wholeNumber} من ${typeLabel: String}'
+  String count({required num totalCount, required String typeLabel}) =>
+      '${_root.$meta.types['wholeNumber']!.format(totalCount)} من ${typeLabel}';
 }
 
 // Path: advancedSearch.limit
@@ -2369,8 +2380,9 @@ class Translations$advancedSearch$operator$ar_EG {
   /// ar-EG: 'ليس'
   String get not => 'ليس';
 
-  /// ar-EG: 'على بعد ${meters: double} متر من'
-  String withinDistance({required double meters}) => 'على بعد ${meters} متر من';
+  /// ar-EG: 'على بعد ${meters: decimalNumber} متر من'
+  String withinDistance({required num meters}) =>
+      'على بعد ${_root.$meta.types['decimalNumber']!.format(meters)} متر من';
 }
 
 // Path: advancedSearch.filters
@@ -2616,8 +2628,9 @@ class Translations$attendance$overflowMenu$ar_EG {
   /// ar-EG: 'فترة المواظبة وتاريخ آخر الحضور'
   String get streakWindow => 'فترة المواظبة وتاريخ آخر الحضور';
 
-  /// ar-EG: '${days: int} يوم'
-  String days({required int days}) => '${days} يوم';
+  /// ar-EG: '${days: wholeNumber} يوم'
+  String days({required num days}) =>
+      '${_root.$meta.types['wholeNumber']!.format(days)} يوم';
 
   /// ar-EG: 'احصائيات الحضور'
   String get analysis => 'احصائيات الحضور';
@@ -2676,12 +2689,13 @@ class Translations$attendance$groupHeader$ar_EG {
 
   // Translations
 
-  /// ar-EG: '${present: int} حاضر | ${absent: int} غائب | ${total: int} الكل'
+  /// ar-EG: '${present: wholeNumber} حاضر | ${absent: wholeNumber} غائب | ${total: wholeNumber} الكل'
   String counts({
-    required int present,
-    required int absent,
-    required int total,
-  }) => '${present} حاضر | ${absent} غائب | ${total} الكل';
+    required num present,
+    required num absent,
+    required num total,
+  }) =>
+      '${_root.$meta.types['wholeNumber']!.format(present)} حاضر | ${_root.$meta.types['wholeNumber']!.format(absent)} غائب | ${_root.$meta.types['wholeNumber']!.format(total)} الكل';
 }
 
 // Path: attendance.personCard
@@ -2707,8 +2721,9 @@ class Translations$attendance$trackRecord$ar_EG {
 
   // Translations
 
-  /// ar-EG: 'غياب ${count: int} مرة'
-  String absence({required int count}) => 'غياب ${count} مرة';
+  /// ar-EG: 'غياب ${count: wholeNumber} مرة'
+  String absence({required num count}) =>
+      'غياب ${_root.$meta.types['wholeNumber']!.format(count)} مرة';
 
   /// ar-EG: 'اليوم'
   String get today => 'اليوم';
@@ -2716,11 +2731,13 @@ class Translations$attendance$trackRecord$ar_EG {
   /// ar-EG: 'أمس'
   String get yesterday => 'أمس';
 
-  /// ar-EG: 'منذ ${days: int} يوم'
-  String daysAgo({required int days}) => 'منذ ${days} يوم';
+  /// ar-EG: 'منذ ${days: wholeNumber} يوم'
+  String daysAgo({required num days}) =>
+      'منذ ${_root.$meta.types['wholeNumber']!.format(days)} يوم';
 
-  /// ar-EG: 'منذ ${weeks: int} أسبوع'
-  String weeksAgo({required int weeks}) => 'منذ ${weeks} أسبوع';
+  /// ar-EG: 'منذ ${weeks: wholeNumber} أسبوع'
+  String weeksAgo({required num weeks}) =>
+      'منذ ${_root.$meta.types['wholeNumber']!.format(weeks)} أسبوع';
 }
 
 // Path: auth.loading
@@ -2861,8 +2878,9 @@ class Translations$auth$newPassword$ar_EG {
   /// ar-EG: 'تحتوي على حروف صغيرة (a-z)'
   String get lowercase => 'تحتوي على حروف صغيرة (a-z)';
 
-  /// ar-EG: 'تتكون من على الأقل ${count: int} حروف'
-  String minLength({required int count}) => 'تتكون من على الأقل ${count} حروف';
+  /// ar-EG: 'تتكون من على الأقل ${count: wholeNumber} حروف'
+  String minLength({required num count}) =>
+      'تتكون من على الأقل ${_root.$meta.types['wholeNumber']!.format(count)} حروف';
 
   /// ar-EG: 'قوية'
   String get strong => 'قوية';
@@ -2975,9 +2993,9 @@ class Translations$auth$unapproved$ar_EG {
   /// ar-EG: 'أو قم بإدخال كود الدعوة لتفعيل حسابك'
   String get orInvitation => 'أو قم بإدخال كود الدعوة لتفعيل حسابك';
 
-  /// ar-EG: 'يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤلين في البرنامج'
+  /// ar-EG: 'يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤولين في البرنامج'
   String get explanation =>
-      'يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤلين في البرنامج';
+      'يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤولين في البرنامج';
 }
 
 // Path: auth.invitationCode
@@ -3747,6 +3765,10 @@ class Translations$core$error$ar_EG {
 
   /// ar-EG: 'حسنًا'
   String get dismiss => 'حسنًا';
+
+  /// ar-EG: 'تعذر حفظ التغيير، ربما حُذفت هذه البيانات أو لم تعد لديك صلاحية تعديلها كود الخطأ: ${code: String}'
+  String changeRefused({required String code}) =>
+      'تعذر حفظ التغيير، ربما حُذفت هذه البيانات أو لم تعد لديك صلاحية تعديلها\nكود الخطأ: ${code}';
 }
 
 // Path: core.splash
@@ -3807,9 +3829,6 @@ class Translations$core$about$ar_EG {
 
   /// ar-EG: 'كنيسة السيدة العذراء مريم'
   String get appName => 'كنيسة السيدة العذراء مريم';
-
-  /// ar-EG: 'جميع الحقوق محفوظة © 2022-2025'
-  String get rights => 'جميع الحقوق محفوظة © 2022-2025';
 
   /// ar-EG: 'التطبيق مفتوح المصدر ومتاح على ${sourceLink(GitHub)} تحت ترخيص Apache License 2.0'
   TextSpan openSource({required InlineSpanBuilder sourceLink}) => TextSpan(
@@ -4079,9 +4098,9 @@ class Translations$dataAnalysis$meetingsFilter$ar_EG {
 
   // Translations
 
-  /// ar-EG: 'الاجتماعات (${selected: int}/${total: int})'
-  String chip({required int selected, required int total}) =>
-      'الاجتماعات (${selected}/${total})';
+  /// ar-EG: 'الاجتماعات (${selected: wholeNumber}/${total: wholeNumber})'
+  String chip({required num selected, required num total}) =>
+      'الاجتماعات (${_root.$meta.types['wholeNumber']!.format(selected)}/${_root.$meta.types['wholeNumber']!.format(total)})';
 
   /// ar-EG: 'الاجتماعات'
   String get title => 'الاجتماعات';
@@ -4161,9 +4180,9 @@ class Translations$dataAnalysis$attendanceCard$ar_EG {
   /// ar-EG: 'نسبة الحضور'
   String get rate => 'نسبة الحضور';
 
-  /// ar-EG: 'حضر ${attended: int} من ${held: int} يوم'
-  String attended({required int attended, required int held}) =>
-      'حضر ${attended} من ${held} يوم';
+  /// ar-EG: 'حضر ${attended: wholeNumber} من ${held: wholeNumber} يوم'
+  String attended({required num attended, required num held}) =>
+      'حضر ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(held)} يوم';
 
   /// ar-EG: 'غياب متواصل'
   String get absenceStreak => 'غياب متواصل';
@@ -4202,8 +4221,9 @@ class Translations$dataAnalysis$singleDayKpis$ar_EG {
   /// ar-EG: 'إجمالي الحضور'
   String get total => 'إجمالي الحضور';
 
-  /// ar-EG: 'من أصل ${count: int}'
-  String outOf({required int count}) => 'من أصل ${count}';
+  /// ar-EG: 'من أصل ${count: wholeNumber}'
+  String outOf({required num count}) =>
+      'من أصل ${_root.$meta.types['wholeNumber']!.format(count)}';
 
   /// ar-EG: 'أعلى فصل حضورًا'
   String get topClass => 'أعلى فصل حضورًا';
@@ -4250,8 +4270,9 @@ class Translations$dataChecks$completeness$ar_EG {
 
   // Translations
 
-  /// ar-EG: 'اكتمال البيانات: ${percent: int}٪'
-  String incomplete({required int percent}) => 'اكتمال البيانات: ${percent}٪';
+  /// ar-EG: 'اكتمال البيانات: ${percent: wholeNumber}٪'
+  String incomplete({required num percent}) =>
+      'اكتمال البيانات: ${_root.$meta.types['wholeNumber']!.format(percent)}٪';
 }
 
 // Path: dataChecks.overrideErrors
@@ -4331,9 +4352,9 @@ class Translations$dataChecks$reportHeader$ar_EG {
   /// ar-EG: 'تم تعديلها يدويًا'
   String get manualSource => 'تم تعديلها يدويًا';
 
-  /// ar-EG: 'اجتاز ${passed: int} من ${total: int} فحوصات'
-  String passedSummary({required int passed, required int total}) =>
-      'اجتاز ${passed} من ${total} فحوصات';
+  /// ar-EG: 'اجتاز ${passed: wholeNumber} من ${total: wholeNumber} فحوصات'
+  String passedSummary({required num passed, required num total}) =>
+      'اجتاز ${_root.$meta.types['wholeNumber']!.format(passed)} من ${_root.$meta.types['wholeNumber']!.format(total)} فحوصات';
 }
 
 // Path: dataExport.savedFiles
@@ -5880,8 +5901,9 @@ class Translations$meetings$meetingDetails$ar_EG {
   /// ar-EG: 'تسجيل الحضور ل${name: String}'
   String recordAttendance({required String name}) => 'تسجيل الحضور ل${name}';
 
-  /// ar-EG: '${count: String} مخدوم'
-  String personsCount({required String count}) => '${count} مخدوم';
+  /// ar-EG: '${count: wholeNumber} مخدوم'
+  String personsCount({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم';
 }
 
 // Path: meetings.meetingTabs
@@ -6252,29 +6274,6 @@ class Translations$notebook$day$ar_EG {
 
   /// ar-EG: 'يوم ${weekday: String}'
   String onWeekday({required String weekday}) => 'يوم ${weekday}';
-}
-
-// Path: notebook.streak
-class Translations$notebook$streak$ar_EG {
-  Translations$notebook$streak$ar_EG._(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-
-  /// ar-EG: 'أول يوم'
-  String get first => 'أول يوم';
-
-  /// ar-EG: 'يومين ورا بعض'
-  String get two => 'يومين ورا بعض';
-
-  /// ar-EG: '${days: wholeNumber} أيام ورا بعض'
-  String few({required num days}) =>
-      '${_root.$meta.types['wholeNumber']!.format(days)} أيام ورا بعض';
-
-  /// ar-EG: '${days: wholeNumber} يوم ورا بعض'
-  String many({required num days}) =>
-      '${_root.$meta.types['wholeNumber']!.format(days)} يوم ورا بعض';
 }
 
 // Path: notebook.itemShort
@@ -7435,17 +7434,23 @@ class Translations$notebookClass$leaderboard$ar_EG {
     }
   }
 
-  /// ar-EG: '${points: wholeNumber} نقطة'
+  /// ar-EG: '(one) {نقطة واحدة} (two) {نقطتين} (few) {${points: wholeNumber} نقط} (other) {${points: wholeNumber} نقطة}'
   String points({required num points}) =>
-      '${_root.$meta.types['wholeNumber']!.format(points)} نقطة';
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        points,
+        one: 'نقطة واحدة',
+        two: 'نقطتين',
+        few: '${_root.$meta.types['wholeNumber']!.format(points)} نقط',
+        other: '${_root.$meta.types['wholeNumber']!.format(points)} نقطة',
+      );
 
-  /// ar-EG: 'المركز ${rank: wholeNumber}، ${name: String}، ${points: wholeNumber} نقطة'
+  /// ar-EG: 'المركز ${rank: wholeNumber}، ${name: String}، ${points: String}'
   String entrySemantics({
     required num rank,
     required String name,
-    required num points,
+    required String points,
   }) =>
-      'المركز ${_root.$meta.types['wholeNumber']!.format(rank)}، ${name}، ${_root.$meta.types['wholeNumber']!.format(points)} نقطة';
+      'المركز ${_root.$meta.types['wholeNumber']!.format(rank)}، ${name}، ${points}';
 }
 
 // Path: notebookClass.requestsTab
@@ -7521,17 +7526,31 @@ class Translations$notebookDay$notice$ar_EG {
     }
   }
 
-  /// ar-EG: 'علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.'
-  String get markRefused =>
-      'علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.';
+  /// ar-EG: '(one) {علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.} (two) {علامتين كانوا محفوظين من غير نت متسجلوش: النوتة رفضتهم.} (few) {${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.} (other) {${count: wholeNumber} علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.}'
+  String marksRefused({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one: 'علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.',
+    two: 'علامتين كانوا محفوظين من غير نت متسجلوش: النوتة رفضتهم.',
+    few:
+        '${_root.$meta.types['wholeNumber']!.format(count)} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.',
+    other:
+        '${_root.$meta.types['wholeNumber']!.format(count)} علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.',
+  );
 
-  /// ar-EG: '${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.'
-  String marksRefused({required num count}) =>
-      '${_root.$meta.types['wholeNumber']!.format(count)} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.';
-
-  /// ar-EG: 'مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل'
-  String streakMilestone({required num days}) =>
-      'مبروك! وصلت لسلسلة ${_root.$meta.types['wholeNumber']!.format(days)} يوم متواصل';
+  /// ar-EG: '(one) {مبروك! وصلت لسلسلة يوم واحد} (two) {مبروك! وصلت لسلسلة يومين متواصلين} (few) {مبروك! وصلت لسلسلة ${days: wholeNumber} أيام متواصلة} (other) {مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل}'
+  String streakMilestone({
+    required num days,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    days,
+    one: 'مبروك! وصلت لسلسلة يوم واحد',
+    two: 'مبروك! وصلت لسلسلة يومين متواصلين',
+    few:
+        'مبروك! وصلت لسلسلة ${_root.$meta.types['wholeNumber']!.format(days)} أيام متواصلة',
+    other:
+        'مبروك! وصلت لسلسلة ${_root.$meta.types['wholeNumber']!.format(days)} يوم متواصل',
+  );
 }
 
 // Path: notebookDay.offlineBanner
@@ -7542,9 +7561,18 @@ class Translations$notebookDay$offlineBanner$ar_EG {
 
   // Translations
 
-  /// ar-EG: 'فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع'
-  String queuedMarks({required num count}) =>
-      'فيه ${_root.$meta.types['wholeNumber']!.format(count)} علامة محفوظة وهتتبعت أول ما النت يرجع';
+  /// ar-EG: '(one) {فيه علامة محفوظة وهتتبعت أول ما النت يرجع} (two) {فيه علامتين محفوظين وهيتبعتوا أول ما النت يرجع} (few) {فيه ${count: wholeNumber} علامات محفوظة وهتتبعت أول ما النت يرجع} (other) {فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع}'
+  String queuedMarks({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one: 'فيه علامة محفوظة وهتتبعت أول ما النت يرجع',
+    two: 'فيه علامتين محفوظين وهيتبعتوا أول ما النت يرجع',
+    few:
+        'فيه ${_root.$meta.types['wholeNumber']!.format(count)} علامات محفوظة وهتتبعت أول ما النت يرجع',
+    other:
+        'فيه ${_root.$meta.types['wholeNumber']!.format(count)} علامة محفوظة وهتتبعت أول ما النت يرجع',
+  );
 }
 
 // Path: notebookDay.header
@@ -7756,9 +7784,18 @@ class Translations$notebookDay$progressSheet$ar_EG {
   String levelProgressSemantics({required num done, required num needed}) =>
       'تقدم المستوى: ${_root.$meta.types['wholeNumber']!.format(done)} من ${_root.$meta.types['wholeNumber']!.format(needed)} يوم مكتمل';
 
-  /// ar-EG: 'الهدف الجاي: سلسلة ${days: wholeNumber} يوم'
-  String nextMilestone({required num days}) =>
-      'الهدف الجاي: سلسلة ${_root.$meta.types['wholeNumber']!.format(days)} يوم';
+  /// ar-EG: '(one) {الهدف الجاي: سلسلة يوم واحد} (two) {الهدف الجاي: سلسلة يومين} (few) {الهدف الجاي: سلسلة ${days: wholeNumber} أيام} (other) {الهدف الجاي: سلسلة ${days: wholeNumber} يوم}'
+  String nextMilestone({
+    required num days,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    days,
+    one: 'الهدف الجاي: سلسلة يوم واحد',
+    two: 'الهدف الجاي: سلسلة يومين',
+    few:
+        'الهدف الجاي: سلسلة ${_root.$meta.types['wholeNumber']!.format(days)} أيام',
+    other:
+        'الهدف الجاي: سلسلة ${_root.$meta.types['wholeNumber']!.format(days)} يوم',
+  );
 }
 
 // Path: notebookLibrary.stats
@@ -7835,9 +7872,15 @@ class Translations$notebookLibrary$book$ar_EG {
   /// ar-EG: 'مسح الكتاب'
   String get delete => 'مسح الكتاب';
 
-  /// ar-EG: '${count: wholeNumber} صفحة'
+  /// ar-EG: '(one) {صفحة واحدة} (two) {صفحتين} (few) {${count: wholeNumber} صفحات} (other) {${count: wholeNumber} صفحة}'
   String pages({required num count}) =>
-      '${_root.$meta.types['wholeNumber']!.format(count)} صفحة';
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'صفحة واحدة',
+        two: 'صفحتين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} صفحات',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} صفحة',
+      );
 }
 
 // Path: notebookLibrary.form
@@ -8108,9 +8151,15 @@ class Translations$notebookRequests$bell$ar_EG {
 
   // Translations
 
-  /// ar-EG: 'الطلبات، ${count: wholeNumber} جديدة'
+  /// ar-EG: '(one) {الطلبات، طلب جديد} (two) {الطلبات، طلبين جداد} (other) {الطلبات، ${count: wholeNumber} جديدة}'
   String newRequests({required num count}) =>
-      'الطلبات، ${_root.$meta.types['wholeNumber']!.format(count)} جديدة';
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'الطلبات، طلب جديد',
+        two: 'الطلبات، طلبين جداد',
+        other:
+            'الطلبات، ${_root.$meta.types['wholeNumber']!.format(count)} جديدة',
+      );
 }
 
 // Path: notebookRequests.outcome
@@ -8148,11 +8197,17 @@ class Translations$notebookRequests$outcome$ar_EG {
   String get alreadyDecided =>
       'الطلب ده اتحسم قبل كده بشكل تاني، حدّثنا القائمة';
 
-  /// ar-EG: 'مفيش طلبات اتأكدت'
-  String get noLinksApproved => 'مفيش طلبات اتأكدت';
-
-  /// ar-EG: 'تم تأكيد ${requests: String}'
-  String linksApproved({required String requests}) => 'تم تأكيد ${requests}';
+  /// ar-EG: '(zero) {مفيش طلبات اتأكدت} (one) {تم تأكيد طلب واحد} (two) {تم تأكيد طلبين} (few) {تم تأكيد ${count: wholeNumber} طلبات} (other) {تم تأكيد ${count: wholeNumber} طلب}'
+  String linksApproved({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    zero: 'مفيش طلبات اتأكدت',
+    one: 'تم تأكيد طلب واحد',
+    two: 'تم تأكيد طلبين',
+    few: 'تم تأكيد ${_root.$meta.types['wholeNumber']!.format(count)} طلبات',
+    other: 'تم تأكيد ${_root.$meta.types['wholeNumber']!.format(count)} طلب',
+  );
 }
 
 // Path: notebookRequests.link
@@ -9127,26 +9182,6 @@ class Translations$notebookRules$people$ar_EG {
 
   // Translations
 
-  /// ar-EG: '(one) {${count: wholeNumber} مخدوم} (two) {${count: wholeNumber} مخدومين} (few) {${count: wholeNumber} مخدومين} (other) {${count: wholeNumber} مخدوم}'
-  String members({required num count}) =>
-      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
-        count,
-        one: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
-        two: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
-        few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
-        other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
-      );
-
-  /// ar-EG: '(one) {${count: wholeNumber} خادم} (two) {${count: wholeNumber} خادمين} (few) {${count: wholeNumber} خدام} (other) {${count: wholeNumber} خادم}'
-  String servants({required num count}) =>
-      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
-        count,
-        one: '${_root.$meta.types['wholeNumber']!.format(count)} خادم',
-        two: '${_root.$meta.types['wholeNumber']!.format(count)} خادمين',
-        few: '${_root.$meta.types['wholeNumber']!.format(count)} خدام',
-        other: '${_root.$meta.types['wholeNumber']!.format(count)} خادم',
-      );
-
   /// ar-EG: '(one) {${count: wholeNumber} مخدوم وخادم} (two) {${count: wholeNumber} مخدومين وخدام} (few) {${count: wholeNumber} مخدومين وخدام} (other) {${count: wholeNumber} مخدوم وخادم}'
   String everyone({required num count}) =>
       (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
@@ -9155,6 +9190,26 @@ class Translations$notebookRules$people$ar_EG {
         two: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين وخدام',
         few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين وخدام',
         other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم وخادم',
+      );
+
+  /// ar-EG: '(one) {مخدوم واحد} (two) {مخدومين} (few) {${count: wholeNumber} مخدومين} (other) {${count: wholeNumber} مخدوم}'
+  String members({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'مخدوم واحد',
+        two: 'مخدومين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
+      );
+
+  /// ar-EG: '(one) {خادم واحد} (two) {خادمين} (few) {${count: wholeNumber} خدام} (other) {${count: wholeNumber} خادم}'
+  String servants({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'خادم واحد',
+        two: 'خادمين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} خدام',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} خادم',
       );
 }
 
@@ -9165,9 +9220,6 @@ class Translations$notebookRules$reach$ar_EG {
   final Translations _root; // ignore: unused_field
 
   // Translations
-
-  /// ar-EG: 'هيوصل لـ ${people: String}'
-  String people({required String people}) => 'هيوصل لـ ${people}';
 
   /// ar-EG: 'هيوصل للمخدومين والخدام'
   String get allMembersAndServants => 'هيوصل للمخدومين والخدام';
@@ -9180,6 +9232,43 @@ class Translations$notebookRules$reach$ar_EG {
 
   /// ar-EG: 'هيوصل للفصل كله'
   String get wholeClass => 'هيوصل للفصل كله';
+
+  /// ar-EG: '(one) {هيوصل لمخدوم واحد} (two) {هيوصل لمخدومين اتنين} (few) {هيوصل لـ ${count: wholeNumber} مخدومين} (other) {هيوصل لـ ${count: wholeNumber} مخدوم}'
+  String members({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one: 'هيوصل لمخدوم واحد',
+    two: 'هيوصل لمخدومين اتنين',
+    few: 'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+    other: 'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
+  );
+
+  /// ar-EG: '(one) {هيوصل لخادم واحد} (two) {هيوصل لخادمين اتنين} (few) {هيوصل لـ ${count: wholeNumber} خدام} (other) {هيوصل لـ ${count: wholeNumber} خادم}'
+  String servants({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'هيوصل لخادم واحد',
+        two: 'هيوصل لخادمين اتنين',
+        few: 'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} خدام',
+        other:
+            'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} خادم',
+      );
+
+  /// ar-EG: '(one) {هيوصل لـ ${count: wholeNumber} مخدوم وخادم} (two) {هيوصل لـ ${count: wholeNumber} مخدومين وخدام} (few) {هيوصل لـ ${count: wholeNumber} مخدومين وخدام} (other) {هيوصل لـ ${count: wholeNumber} مخدوم وخادم}'
+  String everyone({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one:
+        'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} مخدوم وخادم',
+    two:
+        'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} مخدومين وخدام',
+    few:
+        'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} مخدومين وخدام',
+    other:
+        'هيوصل لـ ${_root.$meta.types['wholeNumber']!.format(count)} مخدوم وخادم',
+  );
 }
 
 // Path: notebookRules.levelCard
@@ -10772,11 +10861,13 @@ class Translations$places$addressText$ar_EG {
   /// ar-EG: 'الدور الأرضي'
   String get groundFloor => 'الدور الأرضي';
 
-  /// ar-EG: 'الدور ${number: int}'
-  String storey({required int number}) => 'الدور ${number}';
+  /// ar-EG: 'الدور ${number: wholeNumber}'
+  String storey({required num number}) =>
+      'الدور ${_root.$meta.types['wholeNumber']!.format(number)}';
 
-  /// ar-EG: 'شقة ${number: int}'
-  String apartment({required int number}) => 'شقة ${number}';
+  /// ar-EG: 'شقة ${number: wholeNumber}'
+  String apartment({required num number}) =>
+      'شقة ${_root.$meta.types['wholeNumber']!.format(number)}';
 }
 
 // Path: places.addressPreview
@@ -11192,8 +11283,8 @@ class Translations$userManagement$adminGroups$ar_EG {
   /// ar-EG: 'كل السنوات الدراسية'
   String get everyStudyYear => 'كل السنوات الدراسية';
 
-  /// ar-EG: 'مسؤلون'
-  String get superAdmins => 'مسؤلون';
+  /// ar-EG: 'مسؤولون'
+  String get superAdmins => 'مسؤولون';
 }
 
 // Path: userManagement.manageUsers

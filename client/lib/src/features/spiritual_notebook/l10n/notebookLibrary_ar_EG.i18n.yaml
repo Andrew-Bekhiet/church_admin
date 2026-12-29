@@ -20,7 +20,11 @@ book:
   opened: "فتحوه ${count: wholeNumber}"
   finished: "خلّصوه ${count: wholeNumber}"
   delete: مسح الكتاب
-  pages: "${count: wholeNumber} صفحة"
+  pages(plural, param=count):
+    one: صفحة واحدة
+    two: صفحتين
+    few: "${count: wholeNumber} صفحات"
+    other: "${count: wholeNumber} صفحة"
 form:
   title: ضيف كتاب للمكتبة
   driveUrl: لينك الكتاب من جوجل درايف

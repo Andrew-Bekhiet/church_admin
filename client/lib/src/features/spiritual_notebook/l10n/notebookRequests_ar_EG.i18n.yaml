@@ -7,7 +7,10 @@ sections:
   join: "انضمام (${count: wholeNumber})"
   edit: "تعديل بيانات (${count: wholeNumber})"
 bell:
-  newRequests: "الطلبات، ${count: wholeNumber} جديدة"
+  newRequests(plural, param=count):
+    one: الطلبات، طلب جديد
+    two: الطلبات، طلبين جداد
+    other: "الطلبات، ${count: wholeNumber} جديدة"
 outcome:
   linkApproved: "تم قبول طلب ${name: String}"
   linkRejected: "تم رفض طلب ${name: String}"
@@ -17,8 +20,12 @@ outcome:
   editApprovedWaits: "تمت الموافقة على تعديل ${name: String}، وهيظهر في بياناته بعد شوية"
   editRejected: "تم رفض تعديل ${name: String}"
   alreadyDecided: الطلب ده اتحسم قبل كده بشكل تاني، حدّثنا القائمة
-  noLinksApproved: مفيش طلبات اتأكدت
-  linksApproved: "تم تأكيد ${requests: String}"
+  linksApproved(plural, param=count):
+    zero: مفيش طلبات اتأكدت
+    one: تم تأكيد طلب واحد
+    two: تم تأكيد طلبين
+    few: "تم تأكيد ${count: wholeNumber} طلبات"
+    other: "تم تأكيد ${count: wholeNumber} طلب"
 link:
   tier(context=LinkRequestTier, param=tier):
     high: تطابق قوي

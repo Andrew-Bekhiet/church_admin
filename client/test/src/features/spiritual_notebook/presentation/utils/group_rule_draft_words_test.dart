@@ -91,7 +91,7 @@ void main() {
           2,
           audiences: [GroupAudience.servants],
         ).reachInWords(classCohort),
-        'هيوصل لـ ٢ خادمين',
+        'هيوصل لخادمين اتنين',
       );
     });
 

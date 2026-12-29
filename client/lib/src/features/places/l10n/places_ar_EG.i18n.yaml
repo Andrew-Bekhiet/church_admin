@@ -92,8 +92,8 @@ addressText:
   substreet: "متفرع من ${name: String}"
   district: "حي ${name: String}"
   groundFloor: الدور الأرضي
-  storey: "الدور ${number: int}"
-  apartment: "شقة ${number: int}"
+  storey: "الدور ${number: wholeNumber}"
+  apartment: "شقة ${number: wholeNumber}"
 addressPreview:
   title: معاينة العنوان
   empty: اكتب العنوان لتظهر المعاينة هنا

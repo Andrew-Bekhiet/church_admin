@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -43,7 +44,7 @@ class HomeListHeader extends StatelessWidget {
           if (total case final total?)
             Expanded(
               child: Text(
-                '$total $label',
+                '${total.inArabicDigits} $label',
                 key: HomeListHeaderKeys.title,
                 style: TextTheme.of(context).titleSmall,
               ),

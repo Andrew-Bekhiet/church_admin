@@ -35,7 +35,6 @@ class AboutAppService {
           applicationName: texts.about.appName,
           applicationVersion: version,
           children: [
-            Text(texts.about.rights),
             RichText(
               text: TextSpan(
                 style: textTheme.bodyMedium,

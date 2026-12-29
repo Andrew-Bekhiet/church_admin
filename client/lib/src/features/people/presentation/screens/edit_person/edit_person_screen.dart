@@ -13,6 +13,7 @@ import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/utils/save_error_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/delete_confirmation_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/discard_changes_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
@@ -203,7 +204,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
         :final stackTrace,
         :final attemptedPerson,
       ):
-        await LoggingService.I.showErrorDialogAndReport(
+        await LoggingService.I.showSaveErrorDialogAndReport(
           context,
           LogRecord(
             error: error,

@@ -18,6 +18,7 @@ import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_s
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_delete_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_progress_message.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/utils/save_error_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/discard_changes_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_photo_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
@@ -217,7 +218,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
         :final stackTrace,
         :final attemptedObject,
       ):
-        await LoggingService.I.showErrorDialogAndReport(
+        await LoggingService.I.showSaveErrorDialogAndReport(
           context,
           LogRecord(
             error: error,

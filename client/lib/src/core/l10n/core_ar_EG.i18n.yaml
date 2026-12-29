@@ -5,6 +5,7 @@ error:
   title: حدث خطأ
   titleWithSummary: "حدث خطأ:\n${summary: DiagnosticsNode}"
   dismiss: حسنًا
+  changeRefused: "تعذر حفظ التغيير، ربما حُذفت هذه البيانات أو لم تعد لديك صلاحية تعديلها\nكود الخطأ: ${code: String}"
 splash:
   loading: جاري التحميل...
 confirmationDialog:
@@ -15,11 +16,11 @@ elapsedTime:
   now: الآن
 about:
   appName: كنيسة السيدة العذراء مريم
-  rights: جميع الحقوق محفوظة © 2022-2025
   openSource(rich): "التطبيق مفتوح المصدر ومتاح على ${sourceLink(GitHub)} تحت ترخيص Apache License 2.0"
   legal(rich): "${termsLink(شروط الاستخدام)} • ${privacyLink(سياسة الخصوصية)}"
 "@@types":
   wholeNumber: "NumberFormat('#')"
+  decimalNumber: "NumberFormat('#.##')"
 formattedValue:
   unknown: غير محدد
   'yes': نعم

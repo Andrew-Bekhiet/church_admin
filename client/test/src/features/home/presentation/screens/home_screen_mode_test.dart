@@ -39,7 +39,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '$areaTotal المناطق',
+        '٧ المناطق',
       );
       expect(
         harness.selectedIndexOf(tester),
@@ -62,7 +62,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '$serviceTotal الخدمات',
+        '٣ الخدمات',
       );
       expect(
         harness.selectedIndexOf(tester),
@@ -86,7 +86,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '$serviceTotal الخدمات',
+        '٣ الخدمات',
       );
       expect(
         harness.selectedIndexOf(tester),

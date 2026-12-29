@@ -126,8 +126,12 @@ leaderboard:
   periodChoice(context=LeaderboardPeriod, param=period):
     year: السنة (من النيروز)
     month: الشهر ده
-  points: "${points: wholeNumber} نقطة"
-  entrySemantics: "المركز ${rank: wholeNumber}، ${name: String}، ${points: wholeNumber} نقطة"
+  points(plural, param=points):
+    one: نقطة واحدة
+    two: نقطتين
+    few: "${points: wholeNumber} نقط"
+    other: "${points: wholeNumber} نقطة"
+  entrySemantics: "المركز ${rank: wholeNumber}، ${name: String}، ${points: String}"
 tab(context=ServantClassTab, param=tab):
   followUp: المتابعة
   answers: الإجابات

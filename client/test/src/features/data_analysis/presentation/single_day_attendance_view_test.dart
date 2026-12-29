@@ -135,7 +135,7 @@ void main() {
             matching: find.byKey(AttendanceKpiTileKeys.caption),
           ),
         ),
-        'من أصل 2',
+        'من أصل ٢',
       );
       expect(find.byKey(EmptyAttendanceMessageKeys.message), findsNothing);
     },

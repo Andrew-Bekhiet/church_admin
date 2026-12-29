@@ -36,7 +36,7 @@ newPassword:
   digits: تحتوي على أرقام (0-9)
   uppercase: تحتوي على حروف كبيرة (A-Z)
   lowercase: تحتوي على حروف صغيرة (a-z)
-  minLength: "تتكون من على الأقل ${count: int} حروف"
+  minLength: "تتكون من على الأقل ${count: wholeNumber} حروف"
   strong: قوية
   medium: متوسطة
   weak: ضعيفة
@@ -66,7 +66,7 @@ forgotPassword:
 unapproved:
   title: في انتظار الموافقة
   orInvitation: أو قم بإدخال كود الدعوة لتفعيل حسابك
-  explanation: يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤلين في البرنامج
+  explanation: يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤولين في البرنامج
 invitationCode:
   label: كود الدعوة
   helper: يمكنك أن تسأل أحد المشرفين ليعطيك كود دعوة

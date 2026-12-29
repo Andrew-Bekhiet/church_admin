@@ -207,7 +207,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '${totals[Area]} المناطق',
+        '٧ المناطق',
       );
       await harness.unmount(tester);
     });
@@ -220,7 +220,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '${totals[Service]} الخدمات',
+        '٣ الخدمات',
       );
       await harness.unmount(tester);
     });
