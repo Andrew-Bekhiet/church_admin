@@ -41,10 +41,16 @@ class _EditUserScreenState extends State<EditUserScreen> {
         body: BlocConsumer<UserFormCubit, UserFormState>(
           listener: _listenToFormState,
           builder: (context, state) => SingleChildScrollView(
-            child: EditUserForm(
-              intent: widget.intent,
-              draft: state.draft,
-              caller: AuthBloc.I.currentUserData,
+            child: BlocBuilder<AuthBloc, AuthState>(
+              bloc: AuthBloc.I,
+              builder: (context, authState) => EditUserForm(
+                intent: widget.intent,
+                draft: state.draft,
+                caller: switch (authState.unwrapped) {
+                  AuthAuthenticated(:final userData) => userData,
+                  _ => null,
+                },
+              ),
             ),
           ),
         ),
