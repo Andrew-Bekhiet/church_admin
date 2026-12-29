@@ -3,8 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('the names the Core sends', () {
-    test('of notebook items', () {
-      expect(NotebookItemKey.values.map((key) => key.wireName), [
+    test('of program items', () {
+      expect(ProgramItem.values.map((item) => item.key), [
         'prayer_prime',
         'prayer_terce',
         'prayer_sext',

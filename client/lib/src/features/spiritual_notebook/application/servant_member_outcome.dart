@@ -13,10 +13,9 @@ final class EncouragementSent extends ServantMemberOutcome {
   const EncouragementSent();
 }
 
-/// The Core took the encouragement but did not send it: [reason] is
-/// `not_linked` or `outside_assignment`.
+/// The Core took the encouragement but did not send it.
 final class EncouragementSkipped extends ServantMemberOutcome {
-  final String reason;
+  final EncouragementSkipReason? reason;
 
   @override
   List<Object?> get props => [reason];
