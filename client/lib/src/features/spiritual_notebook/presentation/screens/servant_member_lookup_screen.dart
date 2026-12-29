@@ -1,6 +1,18 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/core_session_gate.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,6 +36,8 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.person.displayName)),
       body: CoreSessionGate(
@@ -39,7 +53,7 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
                 )) {
                   return CoreStatusView.retryableError(
                     key: ServantMemberLookupScreenKeys.loadFailed,
-                    title: 'تعذر تحميل الفصول',
+                    title: texts.loadFailed,
                     message: error.userMessage,
                     onRetry: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
@@ -55,11 +69,11 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
                 };
                 if (bootstrap is SpiritualNotebookBootstrapLoaded &&
                     cohort == null) {
-                  return const CoreStatusView(
+                  return CoreStatusView(
                     key: ServantMemberLookupScreenKeys.notFollowed,
                     icon: Symbols.person_off,
-                    title: 'مش من المخدومين اللي بتتابعهم',
-                    subtitle: 'النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.',
+                    title: texts.memberLookup.notFollowedTitle,
+                    subtitle: texts.memberLookup.notFollowedHint,
                   );
                 }
                 if (cohort != null) _openMemberAfterThisFrame(cohort);

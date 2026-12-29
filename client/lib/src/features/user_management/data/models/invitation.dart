@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/models/local_date_time_converter.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'invitation.freezed.dart';

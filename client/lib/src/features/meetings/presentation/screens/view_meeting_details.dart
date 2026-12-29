@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/archived_meeting_notice.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/default_meeting_badge.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_facts_card.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_recording_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewMeetingDetails extends StatelessWidget {

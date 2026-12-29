@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 
 abstract final class MeetingsListingOrder {
   static final List<Input_HistoryMeetingsOrderBy> forMeetings = [

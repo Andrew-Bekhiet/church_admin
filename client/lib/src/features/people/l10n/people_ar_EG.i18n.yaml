@@ -1,0 +1,178 @@
+collegeFields:
+  title: الكليات
+  name: الاسم
+fatherFields:
+  title: أباء الاعتراف
+  name: الاسم
+hobbyFields:
+  title: الهوايات
+  name: الاسم
+  color: اللون
+jobFields:
+  title: الوظائف
+  name: الاسم
+personFields:
+  title: المخدومين
+  name: الاسم
+  address: تفاصيل العنوان
+  birthdate: تاريخ الميلاد
+  birthday: يوم وشهر الميلاد
+  gender: النوع
+  isShammas: شماس؟
+  shammasLevel: رتبة الشموسية
+  school: المدرسة
+  college: الكلية
+  church: الكنيسة
+  father: اب الاعتراف
+  workStatus: حالة العمل
+  job: الوظيفة
+  jobDescription: تفاصيل الوظيفة
+  qualification: المؤهل
+  martialStatus: الحالة الاجتماعية
+  personType: نوع الفرد في العائلة
+  state: الحالة الروحية
+  isServant: خادم؟
+  servingChurch: الكنيسة التي يخدم بها
+  serviceType: نوع الخدمة
+  notes: ملاحظات
+  family: العائلة
+  store: المتجر
+  studyYear: السنة الدراسية
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  lastConfession: أخر اعتراف
+  lastKodas: أخر تناول
+  lastAttendance: أخر حضور
+  lastCall: أخر مكالمات
+  lastVisit: أخر افتقاد
+  lastEdit: أخر تحديث البيانات
+  dataCheck: اكتمال البيانات
+  user: بيانات الخادم
+  kodasHistory: سجل التناول
+  attendanceHistory: سجل الحضور
+  confessionHistory: سجل الاعتراف
+  callHistory: سجل المكالمات
+  visitHistory: سجل الافتقاد
+  editHistory: سجل تحديث البيانات
+  geolocation: الموقع
+  uid: معرف حساب المستخدم
+  mainPhone: رقم الهاتف
+personStateFields:
+  title: الحالات الروحية
+  name: الاسم
+  color: اللون
+qualificationFields:
+  title: المؤهلات
+  name: الاسم
+classesPersonsFields:
+  title: فصول المخدوم
+  person: بيانات المخدوم
+  kClass: الفصل
+personsGroupsFields:
+  title: مجموعات المخدوم
+  person: بيانات المخدوم
+  group: المجموعة
+personsHobbiesFields:
+  title: هوايات المخدوم
+  person: بيانات المخدوم
+  hobby: الهواية
+personsServicesFields:
+  title: خدمات المخدوم
+  person: بيانات المخدوم
+  service: الخدمة
+personsTagsFields:
+  title: شارات المخدوم
+  person: بيانات المخدوم
+  tag: الشارة
+schoolFields:
+  title: المدارس
+  name: الاسم
+shammasLevelFields:
+  title: رتب الشموسية
+  order: الترتيب
+  name: الاسم
+tagFields:
+  title: الشارات
+  name: الاسم
+  color: اللون
+workStatusFields:
+  title: حالات العمل
+editPersonScreen:
+  savedAndMoved: تم نقل المخدوم
+  saved: تم بنجاح
+  savedWithoutPhoto: تم حفظ المخدوم لكن تعذر رفع الصورة
+viewPerson:
+  editTooltip: تعديل
+  notFound: لم يتم العثور على المخدوم
+fields:
+  nationalId: الرقم القومي
+  age: السن
+  confessionFather: أب الاعتراف
+  hobbies: الهوايات
+  tags: الشارات
+  lastCall: أخر مكالمة
+  lastDataUpdate: أخر تحديث للبيانات
+answers:
+  'yes': نعم
+  'no': لا
+personDetailsList:
+  statistics: احصائيات
+personServantTiles:
+  linkedUserTooltip: عرض بيانات الخادم
+personAffiliationsSection:
+  services: الخدمات التي يوجد بها
+  classes: الفصول التي يوجد بها
+  groups: المجموعات التي يشارك بها
+personContactSection:
+  addressAndLocation: العنوان والموقع
+  showOnMapTooltip: إظهار على الخريطة
+  callPromptTitle: هل تريد اجراء مكالمة الأن
+  callNow: اجراء مكالمة الأن
+  dialerOnly: نسخ في لوحة الاتصال فقط
+  saved: تم بنجاح
+  recordCallTitle: هل تريد تسجيل تاريخ هذه المكالمة؟
+  recordCall: تسجيل
+  skipRecording: تخطي
+  contactNamePrompt: "ادخل اسم جهة الاتصال:"
+  saveContact: حفظ جهة الاتصال
+personEditIdentitySection:
+  nameHint: اسم المخدوم
+personEditHouseholdSection:
+  addressAndLocation: عنوان وموقع العائلة
+personEditMembershipsSection:
+  label: الخدمات والمجموعات المشارك بها
+membershipsSummary:
+  empty: لا يوجد خدمات أو مجموعات
+personEditHobbiesTagsAndNotesSection:
+  noHobbies: لا يوجد هوايات
+  noTags: لا يوجد شارات
+editError(context=PersonEditError, param=error):
+  invalidNationalId: برجاء إدخال رقم قومي صالح
+  familyRequired: يجب تحديد العائلة
+  familyOrAddressRequired: يجب تحديد العائلة أو العنوان
+  shammasLevelRequired: برجاء اختيار رتبة الشموسية
+  cannotRemoveServicesOrGroups: ليس لديك الصلاحية لإزالة بعض الخدمات او المجموعات
+  nameRequired: برجاء إدخال الاسم
+ruleViolations:
+  addressChangeBlockedByMove: لا يمكن تعديل العنوان مع نقل المخدوم خارج نطاقك في نفس الحفظ. احفظ النقل أولاً أو تراجع عن تعديل العنوان
+  nothingPlacesThePerson: "يجب تحديد على الأقل واحد من الآتي:\n(العنوان - العائلة - خدمة أو أكثر - مجموعة أو أكثر)"
+  noServiceOrGroupToKeepPersonEditable: يجب اختيار خدمة أو مجموعة
+  servicesOutsideStudyYear: "بعض الخدمات لا تناسب السنة الدراسية للمخدوم\nيرجى تغيير السنة الدراسية او ازالة التحديد من احدى الخدمات"
+workStatus(context=WorkStatus, param=status):
+  student: طالب
+  employed: يعمل
+  unemployed: لا يعمل
+  retired: متقاعد
+edit:
+  save: حفظ
+  uploadingPhoto: جار رفع الصورة ...
+  saving: جار الحفظ ...
+  membershipsNotLoadedYet: جاري تحميل عضويات المخدوم، انتظر قليلاً ثم حاول مرة أخرى
+  membershipsFailedToLoad: تعذر تحميل عضويات المخدوم، لا يمكن الحفظ الآن
+  membershipsLoadFailed: تعذر تحميل الخدمات والمجموعات
+  delete: حذف
+  deleted: تم الحذف بنجاح
+view:
+  notebook: النوتة الروحية
+  area: المنطقة
+  street: الشارع

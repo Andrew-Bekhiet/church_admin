@@ -1,6 +1,7 @@
 import 'dart:math';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:collection/collection.dart';
 
 class GQLParser {

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:rxdart/rxdart.dart';
 
 extension SelectedCohortWhileShown on SpiritualNotebookBootstrapCubit {

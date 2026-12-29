@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_list_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,16 +8,12 @@ import '../../../../shown_texts.dart';
 import '../../support/home_widget_pump.dart';
 
 void main() {
-  const total = HomeListHeaderPump.total;
   const label = HomeListHeaderPump.label;
 
-  testWidgets('shows the total and the label', (tester) async {
+  testWidgets('shows the total in Arabic digits and the label', (tester) async {
     await HomeListHeaderPump.pump(tester);
 
-    expect(
-      tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-      '$total $label',
-    );
+    expect(tester.textIn(find.byKey(HomeListHeaderKeys.title)), '٧ $label');
   });
 
   testWidgets('without a total shows no count', (tester) async {

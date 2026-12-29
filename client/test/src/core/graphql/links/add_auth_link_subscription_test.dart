@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/links/add_auth_link.dart';
+import 'package:church_admin/src/core/graphql/links/auth_link_credentials.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';

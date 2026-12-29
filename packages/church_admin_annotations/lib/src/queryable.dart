@@ -4,7 +4,9 @@ import 'package:meta/meta_meta.dart';
 /// registers the class with the queryables registry.
 @Target({TargetKind.classType, TargetKind.enumType})
 final class Queryable {
-  final String label;
+  /// Shown to users as it is. `null` stands for the class's own text in the
+  /// l10n files of its feature, `<feature>.<class>Fields.title`.
+  final String? label;
 
   /// The GraphQL name of the `QueryableField` the cache identifies objects
   /// by. `null` uses the `id` field when there is one.
@@ -15,8 +17,8 @@ final class Queryable {
   final bool extensible;
 
   const Queryable({
-    required this.label,
     this.extensible = false,
+    this.label,
     this.keyField,
   });
 }

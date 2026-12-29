@@ -1,6 +1,20 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/core/services/user_persistence_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/auth/data/repos/firebase_auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_session_manager.dart';
 import 'package:local_auth/local_auth.dart';
 import 'package:riverpod/riverpod.dart';
 import 'package:rxdart/rxdart.dart';
@@ -30,6 +44,8 @@ final localAuthServiceProvider = Provider<LocalAuthService>((ref) {
     authRepository: ref.watch(authRepositoryProvider),
     notificationService: ref.watch(notificationsServiceProvider),
     userDataWiper: ref.watch(userDataWiperProvider),
+    loggingService: ref.watch(loggingServiceProvider),
+    currentPlatformService: ref.watch(currentPlatformServiceProvider),
   );
 
   ref.onDispose(localAuthBloc.dispose);
@@ -90,6 +106,8 @@ final authStorageProvider = Provider<AuthStorage>(
   (ref) => AuthStorage(
     secureStorage: ref.watch(secureStorageProvider),
     userDataWiper: ref.watch(userDataWiperProvider),
+    encryptionService: ref.watch(encryptionServiceProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   ),
 );
 
@@ -98,6 +116,7 @@ final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
     final wiper =
         UserDataWiper(
             userChangesStream: ref.watch(authRepositoryProvider).userChanges,
+            loggingService: ref.watch(loggingServiceProvider),
           )
           ..register(SyncKVStore.clearAllLoaded)
           ..register(

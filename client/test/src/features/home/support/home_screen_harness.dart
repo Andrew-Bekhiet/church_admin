@@ -1,7 +1,27 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/app_typography.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_bottom_navbar.dart';
+import 'package:church_admin/src/features/home/utils/home_mode_tabs.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +33,7 @@ import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_auth_bloc.dart';
 import '../../../fakes/mock_image_url_cache_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
+import '../../../test_provider_scope.dart';
 import 'fake_home_daily_data_repository.dart';
 import 'home_core_fixture.dart';
 import 'home_database_fixture.dart';
@@ -50,6 +71,7 @@ class HomeScreenHarness {
   /// The Khen Etfi Core behind the home's notebook and class cards.
   final HomeCoreFixture core = HomeCoreFixture();
 
+  late ProviderContainer container;
   FakeHomeDailyDataRepository dailyData = FakeHomeDailyDataRepository();
   HomeDatabaseFixture database = HomeDatabaseFixture();
   AuthState authState = const AuthUnauthenticated();
@@ -131,21 +153,25 @@ class HomeScreenHarness {
     await withClock(
       Clock.fixed(outsideAnySeason),
       () => tester.pumpWidget(
-        MaterialApp.router(
-          routerConfig: router,
-          scaffoldMessengerKey: scaffoldMessengerKey,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: const [Locale('ar', 'EG')],
-          theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
-          ).copyWith(platform: TargetPlatform.android),
-          debugShowCheckedModeBanner: false,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(
-              context,
-            ).copyWith(disableAnimations: reduceMotion),
-            child: child ?? const SizedBox.shrink(),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(
+              routerConfig: router,
+              scaffoldMessengerKey: scaffoldMessengerKey,
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              supportedLocales: const [Locale('ar', 'EG')],
+              theme: ThemingService.getDefault(
+                isDark: false,
+                greatFeastTheme: false,
+              ).copyWith(platform: TargetPlatform.android),
+              debugShowCheckedModeBanner: false,
+              builder: (context, child) => MediaQuery(
+                data: MediaQuery.of(
+                  context,
+                ).copyWith(disableAnimations: reduceMotion),
+                child: child ?? const SizedBox.shrink(),
+              ),
+            ),
           ),
         ),
       ),
@@ -243,7 +269,7 @@ class HomeScreenHarness {
     ).thenAnswer((_) => const Stream.empty());
     when(authRepository.signOut).thenAnswer((_) => core.sendMarksAtSignOut());
 
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       authRepositoryProvider.overrideWithValue(authRepository),
       databaseServiceProvider.overrideWithValue(database.service),

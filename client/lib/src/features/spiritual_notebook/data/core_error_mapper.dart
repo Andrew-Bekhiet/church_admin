@@ -1,6 +1,7 @@
 import 'dart:io' show HttpStatus;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_field_error.dart';
 import 'package:dio/dio.dart';
 
 typedef _CoreExceptionFactory = CoreApiException Function({

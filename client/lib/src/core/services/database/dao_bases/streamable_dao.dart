@@ -1,5 +1,19 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/shared_count_subscription.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
+import 'package:church_admin/src/core/services/database/graphql_visitors/subscription_to_query_converter.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';
@@ -39,8 +53,8 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
     final pageSize = limit ?? PaginatableStream.defaultPageSize;
     final parameters = StreamableDAOParameters<T>(
       search: searchQuery,
-      where: where?.whereEnabled(),
-      orderBy: orderBy?.whereEnabled(),
+      where: db.queryableFields.allowedFiltersOrNull(where),
+      orderBy: db.queryableFields.allowedOrderBysOrNull(orderBy),
     );
     final request = PaginatableStreamRequest<T, StreamableDAOParameters<T>?>(
       pageIndex: 0,
@@ -90,18 +104,16 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
       secondLineField ?? Stream.value(null),
       (search, where, orderBy, secondLineField) => StreamableDAOParameters<T>(
         search: search,
-        where: where?.whereEnabled(),
-        orderBy: orderBy?.whereEnabled(),
-        secondLineField: switch (secondLineField) {
-          final field? when field.isEnabled => field,
-          _ => null,
-        },
+        where: db.queryableFields.allowedFiltersOrNull(where),
+        orderBy: db.queryableFields.allowedOrderBysOrNull(orderBy),
+        secondLineField: db.queryableFields.allowedOrNull(secondLineField),
       ),
     ).shareValue();
 
     final countSubscription = switch (streamCountConfig) {
       final config? => SharedCountSubscription(
         (where) => _subscribeToCount(config, where, overrideTotalLimit),
+        loggingService: db.loggingService,
       ),
       null => null,
     };

@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/meeting_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
@@ -12,9 +19,8 @@ class MeetingSaveCubit extends Cubit<ObjectSaveProgress> {
   MeetingSaveCubit({
     required this._form,
     required this._analyticsService,
-    MeetingsDAO? meetings,
-  }) : _meetings = meetings ?? DatabaseService.I.meetings,
-       super(const NotSavingObject());
+    required this._meetings,
+  }) : super(const NotSavingObject());
 
   Future<ObjectSaveOutcome<Meeting>> submit() async {
     if (state is! NotSavingObject) return const ObjectSaveAlreadyInProgress();

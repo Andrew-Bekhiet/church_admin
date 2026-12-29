@@ -1,4 +1,19 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_entry_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_entry_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -80,7 +95,8 @@ void main() {
     ]) {
       test('an item that is $name is tagged by where it came from', () {
         expect(
-          source.tagInWords(
+          source.tagIn(
+            t,
             known: const [classCohort, serviceCohort, servantsCohort],
           ),
           tag,
@@ -155,7 +171,8 @@ void main() {
         ]);
 
         expect(
-          week.entries.single.sources(
+          week.entries.single.sourcesIn(
+            t,
             known: const [classCohort, serviceCohort, otherClass],
           ),
           sources,
@@ -177,7 +194,7 @@ void main() {
     ]);
 
     test('over the week it says the least and the most of its target', () {
-      expect(week.entries.single.numberInWords, '١٢ لـ ٤٠');
+      expect(week.entries.single.numberIn(t), '١٢ لـ ٤٠');
     });
 
     test('a day has its own items, each at the target of that day', () {
@@ -188,7 +205,7 @@ void main() {
             CoreWeekday.monday,
             CoreWeekday.tuesday,
           ])
-            [for (final entry in week.entriesOn(day)) entry.numberInWords],
+            [for (final entry in week.entriesOn(day)) entry.numberIn(t)],
         ],
         [
           ['١٢'],
@@ -201,8 +218,8 @@ void main() {
     test('the week says the days of an item, and a picked day does not', () {
       expect(
         [
-          week.entriesOn(null).single.daysInWords,
-          week.entriesOn(CoreWeekday.tuesday).single.daysInWords,
+          week.entriesOn(null).single.daysIn(t),
+          week.entriesOn(CoreWeekday.tuesday).single.daysIn(t),
         ],
         ['أحد، تلات', null],
       );
@@ -220,7 +237,7 @@ void main() {
         RuleWeekday(weekday: 2, items: [chapters.copyWith(target: 3)]),
       ]);
 
-      expect(week.entries.single.tileCaption, 'إصحاحات');
+      expect(week.entries.single.tileCaptionIn(t), 'إصحاحات');
     });
 
     test('under a number it says what the number counts', () {
@@ -233,8 +250,8 @@ void main() {
 
       expect(
         [
-          HeldRuleEntry.onDay(CoreWeekday.sunday, chapters).tileCaption,
-          const OfferedRuleEntry(chapters).tileCaption,
+          HeldRuleEntry.onDay(CoreWeekday.sunday, chapters).tileCaptionIn(t),
+          const OfferedRuleEntry(chapters).tileCaptionIn(t),
         ],
         ['إصحاحات', 'الكتاب'],
       );
@@ -263,7 +280,7 @@ void main() {
         ),
       ]);
 
-      expect(week.entriesOn(CoreWeekday.monday).single.sources(), const [
+      expect(week.entriesOn(CoreWeekday.monday).single.sourcesIn(t), const [
         RuleEntrySource('قانون المرحلة'),
       ]);
     });
@@ -308,7 +325,7 @@ void main() {
           ]);
 
           expect(
-            week.entries.single.raisesInWords(known: const [classCohort]),
+            week.entries.single.raisesIn(t, known: const [classCohort]),
             raises,
           );
         });
@@ -321,7 +338,7 @@ void main() {
         ]);
 
         expect(
-          week.entriesOn(CoreWeekday.saturday).single.raisesInWords(),
+          week.entriesOn(CoreWeekday.saturday).single.raisesIn(t),
           isEmpty,
         );
       });
@@ -354,7 +371,7 @@ void main() {
         core: false,
       );
 
-      expect(unknown.tileName, 'بند في قانونك');
+      expect(unknown.tileNameIn(t), 'بند في قانونك');
     });
 
     test('an item with an empty title and book name takes the next name it '
@@ -381,7 +398,12 @@ void main() {
       );
 
       expect(
-        [reading.name, reading.tileName, untitled.name, untitled.tileName],
+        [
+          reading.nameIn(t),
+          reading.tileNameIn(t),
+          untitled.nameIn(t),
+          untitled.tileNameIn(t),
+        ],
         ['ACT', 'ACT', 'بند في قانونك', 'بند في قانونك'],
       );
     });

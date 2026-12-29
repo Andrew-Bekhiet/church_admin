@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
 
 /// Joins the Core's `person_ref`s to Church Admin's own people, caching each
 /// person found for the session.

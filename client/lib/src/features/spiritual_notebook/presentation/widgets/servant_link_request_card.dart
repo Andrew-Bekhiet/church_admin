@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/link_request_written_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A link request with what the servant needs to decide it: what was typed or
@@ -29,6 +34,7 @@ class ServantLinkRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -65,7 +71,11 @@ class ServantLinkRequestCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                Chip(label: Text(request.state.label)),
+                Chip(
+                  label: Text(
+                    texts.notebookRequests.link.state(state: request.state),
+                  ),
+                ),
               ],
             ),
             Wrap(
@@ -74,32 +84,49 @@ class ServantLinkRequestCard extends StatelessWidget {
               children: [
                 Chip(
                   key: ServantLinkRequestCardKeys.tierFor(request.id),
-                  label: Text(request.tier.label),
+                  label: Text(
+                    texts.notebookRequests.link.tier(tier: request.tier),
+                  ),
                 ),
-                Chip(label: Text(request.source.label)),
-                if (request.twin) const Chip(label: Text('توأم')),
+                Chip(
+                  label: Text(
+                    texts.notebookRequests.link.source(source: request.source),
+                  ),
+                ),
+                if (request.twin)
+                  Chip(label: Text(texts.notebookRequests.link.twin)),
                 if (request.phoneMatches case final match?)
                   Chip(
                     key: ServantLinkRequestCardKeys.phoneMatchFor(request.id),
-                    label: Text('الموبايل المكتوب هو ${match.label}'),
+                    label: Text(
+                      texts.notebookRequests.link.typedPhoneIs(
+                        owner: texts.notebookRequests.link.phoneMatch(
+                          match: match,
+                        ),
+                      ),
+                    ),
                   ),
               ],
             ),
             if (request.typedBirthDate case final birthDate?)
               Text(
-                'تاريخ الميلاد المكتوب: ${birthDate.leftToRightDate}',
+                texts.notebookRequests.link.typedBirthDate(
+                  date: birthDate.leftToRightDate,
+                ),
                 key: ServantLinkRequestCardKeys.birthDateFor(request.id),
                 style: textTheme.bodySmall,
               ),
             if (request.written case final written?)
               Text(
                 key: ServantLinkRequestCardKeys.writtenFor(request.id),
-                written.summary,
+                written.summaryIn(texts),
                 style: textTheme.bodySmall,
               ),
             if (request.held.isNotEmpty)
               Text(
-                'المطابق في الكنيسة: ${request.held.map((c) => c.name).join(' / ')}',
+                texts.notebookRequests.link.held(
+                  names: request.held.map((c) => c.name).join(' / '),
+                ),
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.primary,
                 ),
@@ -115,7 +142,7 @@ class ServantLinkRequestCard extends StatelessWidget {
                         ? null
                         : onApprove,
                     child: ServantProgressButtonLabel.keepingSize(
-                      label: 'اقبل في الفصل',
+                      label: texts.notebookRequests.link.approve,
                       isInProgress: isApproving,
                       progressKey:
                           ServantLinkRequestCardKeys.approveProgressFor(
@@ -132,7 +159,7 @@ class ServantLinkRequestCard extends StatelessWidget {
                     ),
                     onPressed: isSubmitting ? null : onReject,
                     child: ServantProgressButtonLabel.keepingSize(
-                      label: 'ارفض',
+                      label: texts.notebook.actions.reject,
                       isInProgress: isRejecting,
                       progressKey: ServantLinkRequestCardKeys.rejectProgressFor(
                         request.id,

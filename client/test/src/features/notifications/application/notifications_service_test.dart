@@ -1,6 +1,15 @@
 import 'dart:collection';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/initialization/application/initialization_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_cache_manager/file.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -59,7 +68,7 @@ void main() {
                 PermissionHandlerPlatform.instance.requestPermissions([
                   Permission.notification,
                 ]),
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               ]);
@@ -93,7 +102,7 @@ void main() {
                 ]),
               );
               verifyNever(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               );
@@ -112,7 +121,7 @@ void main() {
               ).thenReturn(AuthorizationStatus.denied);
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               ).thenAnswer(
@@ -128,7 +137,7 @@ void main() {
                 PermissionHandlerPlatform.instance.requestPermissions([
                   Permission.notification,
                 ]),
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .requestPermission(),
               ]);
@@ -148,7 +157,7 @@ void main() {
               when(mockFile.path).thenReturn('mockFilePath');
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(baseCacheManagerProvider)
                     .getSingleFile(imageURL),
               ).thenAnswer((_) async => mockFile);
@@ -157,7 +166,11 @@ void main() {
 
           tearDown(
             () {
-              reset(globalProviderContainer.read(baseCacheManagerProvider));
+              reset(
+                NotificationsServiceFixture.container.read(
+                  baseCacheManagerProvider,
+                ),
+              );
             },
           );
 
@@ -178,6 +191,9 @@ void main() {
               final notificationDetails =
                   await NotificationsService.notificationsDetailsFor(
                     notification,
+                    getPhotoFile: NotificationsServiceFixture.container
+                        .read(baseCacheManagerProvider)
+                        .getSingleFile,
                   );
 
               expect(
@@ -214,6 +230,9 @@ void main() {
               final notificationDetails =
                   await NotificationsService.notificationsDetailsFor(
                     notification,
+                    getPhotoFile: NotificationsServiceFixture.container
+                        .read(baseCacheManagerProvider)
+                        .getSingleFile,
                   );
 
               expect(
@@ -249,7 +268,7 @@ void main() {
           );
 
           verify(
-            globalProviderContainer
+            NotificationsServiceFixture.container
                 .read(localNotificationsPluginProvider)
                 .show(
                   id: notification.hashCode,
@@ -267,7 +286,7 @@ void main() {
           );
 
           verify(
-            globalProviderContainer
+            NotificationsServiceFixture.container
                 .read(localNotificationsPluginProvider)
                 .show(
                   id: 1234,

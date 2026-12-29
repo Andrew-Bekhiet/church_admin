@@ -1,3 +1,4 @@
+import 'package:church_admin_generator/src/emitting/label_expression.dart';
 import 'package:church_admin_generator/src/model/field_metadata_spec.dart';
 import 'package:church_admin_generator/src/model/queryable_class.dart';
 import 'package:church_admin_generator/src/model/queryable_field.dart';
@@ -94,7 +95,7 @@ final class FieldsClassBuilder {
           'getValue': getValue,
           'parentType': refer(parentType),
           'name': literalString(name),
-          'label': literalString(metadata.label),
+          'label': metadata.label.expression,
           'isCodeOnly': literalBool(metadata.isCodeOnly),
           if (!metadata.isOrderable) 'isOrderable': literalFalse,
           if (_operators(metadata) case final operators?)

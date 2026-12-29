@@ -1,6 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -10,6 +14,8 @@ import 'package:rxdart/rxdart.dart';
 import 'connectivity_service_test.mocks.dart';
 
 const _hasuraServer = 'https://hasura.server.mock.com';
+
+late ProviderContainer container;
 
 @GenerateNiceMocks([
   MockSpec<Connectivity>(),
@@ -26,9 +32,7 @@ void main() {
     'Connectivity Service => internet connection => connected',
     () async {
       when(
-        globalProviderContainer
-            .read(connectivityPluginProvider)
-            .checkConnectivity(),
+        container.read(connectivityPluginProvider).checkConnectivity(),
       ).thenAnswer((_) async => [ConnectivityResult.wifi]);
 
       final unit = _getConnectivityService();
@@ -37,7 +41,7 @@ void main() {
       await expectLater(unit.isConnected(), completion(isTrue));
 
       final captured = verify(
-        (globalProviderContainer.read(dioProvider) as MockDio).get(captureAny),
+        (container.read(dioProvider) as MockDio).get(captureAny),
       ).captured;
 
       expect(captured, everyElement('$_hasuraServer/healthz'));
@@ -48,9 +52,7 @@ void main() {
     'Connectivity Service => internet connection => disconnected',
     () async {
       when(
-        globalProviderContainer
-            .read(connectivityPluginProvider)
-            .checkConnectivity(),
+        container.read(connectivityPluginProvider).checkConnectivity(),
       ).thenAnswer((_) async => [ConnectivityResult.none]);
 
       final unit = _getConnectivityService();
@@ -59,7 +61,7 @@ void main() {
       await expectLater(unit.isConnected(), completion(isFalse));
 
       verifyNever(
-        (globalProviderContainer.read(dioProvider) as MockDio).get(captureAny),
+        (container.read(dioProvider) as MockDio).get(captureAny),
       );
     },
   );
@@ -72,9 +74,7 @@ void main() {
       addTearDown(connectivityController.close);
 
       when(
-        globalProviderContainer
-            .read(connectivityPluginProvider)
-            .onConnectivityChanged,
+        container.read(connectivityPluginProvider).onConnectivityChanged,
       ).thenAnswer((_) => connectivityController);
 
       final responses = {
@@ -96,7 +96,7 @@ void main() {
 
       for (final response in responses.keys) {
         when(
-          (globalProviderContainer.read(dioProvider) as MockDio).get(any),
+          (container.read(dioProvider) as MockDio).get(any),
         ).thenAnswer(
           (_) async =>
               _createMockResponse(responses[response] ?? false ? 200 : 500),
@@ -111,12 +111,12 @@ void main() {
 
 ConnectivityService _getConnectivityService() {
   return ConnectivityService(
-    dio: globalProviderContainer.read(dioProvider),
-    connectivityPlugin: globalProviderContainer.read(
+    dio: container.read(dioProvider),
+    connectivityPlugin: container.read(
       connectivityPluginProvider,
     ),
     loggingService: MockLoggingService(),
-    secretsService: globalProviderContainer.read(secretsServiceProvider),
+    secretsService: container.read(secretsServiceProvider),
   );
 }
 
@@ -127,7 +127,7 @@ Future<void> _setUp() async {
     _setUpMockDio(),
   ];
 
-  initGlobalProviderContainer(overrides);
+  container = initGlobalProviderContainer(overrides);
 }
 
 Override _setUpMockConnectivity() {

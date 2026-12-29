@@ -1,5 +1,30 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_class_figures_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_class_figures_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_leaderboard_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_leaderboard_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_http_client.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/person_directory_resolver.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_config.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/person_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -196,7 +221,7 @@ void main() {
       "changing a member's level says «قريبا» and sends nothing",
       build: () => ServantMemberCubit(
         cohort: classCohort,
-        role: ruleSetter,
+        readRole: () => ruleSetter,
         supervisionApi: supervisionApi,
         featureFlags: followUpOff,
       ),

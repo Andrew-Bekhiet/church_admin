@@ -1,6 +1,7 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Pins that a rule read and written without a change gives the same body,

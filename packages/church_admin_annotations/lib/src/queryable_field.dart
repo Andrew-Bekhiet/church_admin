@@ -6,9 +6,12 @@ import 'package:meta/meta_meta.dart';
 /// is filtered by its element type and cannot be ordered.
 @Target({TargetKind.field, TargetKind.getter})
 final class QueryableField {
-  /// Shown to users. `null` falls back to the field name, or for
-  /// [QueryableField.manyToMany] to the label of the target field.
+  /// Shown to users as it is. `null` stands for the field's own text in the
+  /// l10n files of its feature, `<feature>.<class>Fields.<field>`, or for
+  /// [QueryableField.manyToMany] for the label of the target field.
   final String? label;
+
+  final bool isLabelledByItsName;
 
   /// The GraphQL field name when it differs from the Dart name.
   final String? graphqlName;
@@ -34,11 +37,12 @@ final class QueryableField {
   final String? select;
 
   const QueryableField({
-    required String this.label,
     this.codeOnly = false,
     this.orderable = true,
+    this.label,
     this.graphqlName,
-  }) : representsParent = false,
+  }) : isLabelledByItsName = false,
+       representsParent = false,
        usesBirthdayOperators = false,
        type = null,
        through = null,
@@ -49,7 +53,8 @@ final class QueryableField {
     String this.label = '=',
     this.codeOnly = false,
     this.orderable = true,
-  }) : graphqlName = null,
+  }) : isLabelledByItsName = false,
+       graphqlName = null,
        representsParent = true,
        usesBirthdayOperators = false,
        type = null,
@@ -57,8 +62,9 @@ final class QueryableField {
        select = null;
 
   /// The latest entry of a history, which cannot be ordered.
-  const QueryableField.history({required String this.label, this.type})
-    : graphqlName = null,
+  const QueryableField.history({this.label, this.type})
+    : isLabelledByItsName = false,
+      graphqlName = null,
       codeOnly = false,
       orderable = false,
       representsParent = false,
@@ -70,6 +76,7 @@ final class QueryableField {
   /// with the field name.
   const QueryableField.aggregate({this.type})
     : label = null,
+      isLabelledByItsName = true,
       graphqlName = null,
       codeOnly = true,
       orderable = true,
@@ -79,8 +86,9 @@ final class QueryableField {
       select = null;
 
   /// A day and month, filtered regardless of the year.
-  const QueryableField.birthday({required String this.label})
-    : graphqlName = null,
+  const QueryableField.birthday({this.label})
+    : isLabelledByItsName = false,
+      graphqlName = null,
       codeOnly = false,
       orderable = true,
       representsParent = false,
@@ -93,7 +101,8 @@ final class QueryableField {
     required Type this.through,
     this.label,
     this.select,
-  }) : graphqlName = null,
+  }) : isLabelledByItsName = false,
+       graphqlName = null,
        codeOnly = false,
        orderable = false,
        representsParent = false,

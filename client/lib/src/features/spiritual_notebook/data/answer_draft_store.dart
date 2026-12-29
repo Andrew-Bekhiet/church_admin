@@ -1,7 +1,12 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/stored_answer_draft.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 /// Answers begun and not saved. They hold private words, so nothing here
@@ -13,13 +18,16 @@ class AnswerDraftStore {
   static const int keptDays = 7;
 
   final Future<SharedPreferences> Function() _getPreferences;
+  final LoggingService _loggingService;
 
   // One after the other, so a write under way cannot bring back what was
   // removed after it.
   Future<void> _last = Future.value();
 
-  AnswerDraftStore({Future<SharedPreferences> Function()? getPreferences})
-    : _getPreferences = getPreferences ?? SharedPreferences.getInstance;
+  AnswerDraftStore({
+    required this._loggingService,
+    Future<SharedPreferences> Function()? getPreferences,
+  }) : _getPreferences = getPreferences ?? SharedPreferences.getInstance;
 
   Future<StoredAnswerDraft?> read(AnswerDraftId id) => _queued(
     (preferences) => _decoded(preferences.getString(_keyOf(id))),
@@ -78,7 +86,7 @@ class AnswerDraftStore {
   }
 
   Future<void> _log(Object error, StackTrace stackTrace) =>
-      LoggingService.I.exception(
+      _loggingService.exception(
         LogRecord(
           moduleName: '$AnswerDraftStore',
           error: error.runtimeType,

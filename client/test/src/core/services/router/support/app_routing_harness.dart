@@ -1,7 +1,35 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/app/church_admin_app.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/app_router.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
@@ -12,6 +40,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../features/home/support/home_core_fixture.dart';
+import '../../../../test_provider_scope.dart';
 import 'adjustable_feature_flags_repo.dart';
 import 'screen_dependency_stubs.dart';
 
@@ -93,7 +122,7 @@ class AppRoutingHarness {
       ..devicePixelRatio = _phonePixelRatio;
     addTearDown(tester.view.reset);
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
-    _installProviders();
+    final container = _installProviders();
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.navigation,
       (call) async {
@@ -104,10 +133,22 @@ class AppRoutingHarness {
         return null;
       },
     );
-    router = AppRouter.create(withUrls: withUrls);
+    router = AppRouter.create(
+      guardInputs: container.read(RouteGuardInputs.provider),
+      reevaluateOn: container.read(routerRefreshStreamProvider),
+      loggingService: container.read(loggingServiceProvider),
+      analyticsService: container.read(analyticsServiceProvider),
+      withUrls: withUrls,
+    );
     addTearDown(_tearDown);
 
-    await tester.pumpWidget(ChurchAdminApp(routerConfig: router));
+    await tester.pumpWidget(
+      TestProviderScope.ofApp(
+        child: TranslationProvider(
+          child: ChurchAdminApp(routerConfig: router),
+        ),
+      ),
+    );
   }
 
   Future<void> settle(WidgetTester tester) async {
@@ -166,7 +207,7 @@ class AppRoutingHarness {
     _authStates.add(state);
   }
 
-  void _installProviders() {
+  ProviderContainer _installProviders() {
     final authRepository = _MockAuthRepository();
     when(() => authRepository.isSignedIn).thenAnswer(
       (_) => _authState is AuthAuthenticated,
@@ -187,7 +228,7 @@ class AppRoutingHarness {
     });
     when(_localAuthPlugin.isDeviceSupported).thenAnswer((_) async => false);
 
-    initGlobalProviderContainer([
+    final container = initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(_authBloc()),
       authRepositoryProvider.overrideWithValue(authRepository),
       authStorageProvider.overrideWithValue(_authStorage()),
@@ -199,12 +240,16 @@ class AppRoutingHarness {
                 userDataWiper: _MockUserDataWiper(),
                 authRepository: authRepository,
                 notificationService: notificationsService,
+                loggingService: ref.watch(loggingServiceProvider),
+                currentPlatformService: const CurrentPlatformService(),
               )
             : LocalAuthService.noInitialAuth(
                 localAuthPlugin: _localAuthPlugin,
                 userDataWiper: _MockUserDataWiper(),
                 authRepository: authRepository,
                 notificationService: notificationsService,
+                loggingService: ref.watch(loggingServiceProvider),
+                currentPlatformService: const CurrentPlatformService(),
               ),
       ),
       notificationsServiceProvider.overrideWithValue(notificationsService),
@@ -242,7 +287,9 @@ class AppRoutingHarness {
         ),
       ),
     ]);
-    localAuth = LocalAuthService.I;
+    localAuth = container.read(localAuthServiceProvider);
+
+    return container;
   }
 
   AuthBloc _authBloc() {

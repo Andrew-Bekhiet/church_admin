@@ -1,6 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_action_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_outcome.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/person_directory_resolver.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_invite.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/servant_requests_reads.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -31,18 +42,12 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   StreamSubscription<List<CoreCohort>>? _cohortsSubscription;
 
   ServantRequestsCubit({
+    required this._supervisionApi,
+    required this._personResolver,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
-    PersonDirectoryResolver? personResolver,
     this._onDecided,
     this._onDecidedCountUnknown,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _personResolver =
-           personResolver ??
-           globalProviderContainer.read(personDirectoryResolverProvider),
-       super(const ServantRequestsLoading());
+  }) : super(const ServantRequestsLoading());
 
   /// Lists the requests of the classes [cohorts] gives, again each time it
   /// gives others, until closed.

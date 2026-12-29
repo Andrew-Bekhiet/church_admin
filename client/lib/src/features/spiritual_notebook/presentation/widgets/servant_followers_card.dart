@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/follower_view_in_words.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,6 +20,8 @@ class ServantFollowersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     if (followers.isEmpty) {
       return Card.outlined(
         key: ServantFollowersCardKeys.self,
@@ -24,7 +29,7 @@ class ServantFollowersCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
-            'مفيش حد بيتابع نوتتك حالياً.',
+            texts.notebookAccount.followers.empty,
             style: TextTheme.of(context).bodySmall?.copyWith(
               color: ColorScheme.of(context).onSurfaceVariant,
             ),
@@ -49,12 +54,12 @@ class ServantFollowersCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${follower.roleLabel} · ${follower.permissionsLabel}\n${follower.lastViewedLabel}',
+                    '${texts.notebookAccount.followers.role(role: follower.role)} · ${follower.permissionsIn(texts)}\n${follower.lastViewedIn(texts)}',
                     key: ServantFollowersCardKeys.followerDetailsFor(i),
                   ),
                   if (showsWhoReadsAnswers && follower.readsSharedAnswers)
                     Text(
-                      'بيقرا إجاباتك اللي بتوصل لخدامك',
+                      texts.notebookAccount.followers.readsSharedAnswers,
                       key: ServantFollowersCardKeys.readsAnswersFor(i),
                     ),
                 ],
