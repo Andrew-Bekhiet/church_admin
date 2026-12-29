@@ -47,39 +47,35 @@ abstract class ObjectForm extends AdvancedFormController {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       CopyEveryFormFieldRule(optionsLoader: optionsLoader);
 
-  Future<void> test_registeredFieldThatIsNeverCopied() => assertLintAt(
-    '''
+  Future<void> test_registeredFieldThatIsNeverCopied() =>
+      assertDiagnosticsInRanges(
+        '''
 $_forms
 class AreaForm extends ObjectForm {
   final color = AdvancedFieldController<String?>();
   AreaForm() {
-    registerFields([photo, name, color]);
+    registerFields([photo, name, [!color!]]);
   }
   @override
   Area toObject() => Area(name.fieldValue);
 }
 ''',
-    'color',
-    startingAfter: 'registerFields([photo, name',
-    messageContainsAll: ["'color'", "never read by 'toObject'"],
-  );
+        messageContainsAll: ["'color'", "never read by 'toObject'"],
+      );
 
-  Future<void> test_inheritedFieldThatIsNeverCopied() => assertLintAt(
-    '''
+  Future<void> test_inheritedFieldThatIsNeverCopied() =>
+      assertDiagnosticsInRanges('''
 $_forms
 class AreaForm extends ObjectForm {
   AreaForm() {
-    registerFields([photo, name]);
+    registerFields([photo, [!name!]]);
   }
   @override
   Area toObject() => const Area('');
 }
-''',
-    'name',
-    startingAfter: 'registerFields([photo',
-  );
+''');
 
-  Future<void> test_sectionThatIsNeverCopied() => assertLintAt(
+  Future<void> test_sectionThatIsNeverCopied() => assertDiagnosticsInRanges(
     '''
 $_forms
 class ColorSection extends AdvancedFormController {
@@ -94,22 +90,21 @@ class AreaForm extends ObjectForm {
   final shades = ColorSection();
   AreaForm() {
     registerFields([photo, name]);
-    addSubform(shades);
+    addSubform([!shades!]);
   }
   @override
   Area toObject() => Area(name.fieldValue);
 }
 ''',
-    'shades',
-    startingAfter: 'registerFields([photo, name]',
     messageContainsAll: ["'shades'"],
   );
 
-  Future<void> test_declaredFieldThatIsNeverRegistered() => assertLintAt(
-    '''
+  Future<void> test_declaredFieldThatIsNeverRegistered() =>
+      assertDiagnosticsInRanges(
+        '''
 $_forms
 class AreaForm extends ObjectForm {
-  final color = AdvancedFieldController<String?>();
+  final [!color = AdvancedFieldController<String?>()!];
   AreaForm() {
     registerFields([photo, name]);
   }
@@ -117,26 +112,46 @@ class AreaForm extends ObjectForm {
   Area toObject() => Area(name.fieldValue, color.fieldValue);
 }
 ''',
-    'color = AdvancedFieldController<String?>()',
-    messageContainsAll: ['never registered'],
-  );
+        messageContainsAll: ['never registered'],
+      );
 
   Future<void> test_inheritedFieldThatIsCopiedButNeverRegistered() =>
-      assertLintAt(
-        '''
+      assertDiagnosticsInRanges('''
 $_forms
 class AreaForm extends ObjectForm {
   AreaForm() {
     registerFields([photo]);
   }
   @override
+  Area toObject() => Area([!name!].fieldValue);
+}
+''');
+
+  Future<void> test_oneFieldNeverCopiedAndAnotherNeverRegistered() =>
+      assertDiagnosticsInRanges('''
+$_forms
+class AreaForm extends ObjectForm {
+  final color = AdvancedFieldController<String?>();
+  final /*[0*/shade = AdvancedFieldController<String?>()/*0]*/;
+  AreaForm() {
+    registerFields([photo, name, /*[1*/color/*1]*/]);
+  }
+  @override
   Area toObject() => Area(name.fieldValue);
 }
-''',
-        'name',
-        startingAfter: 'Area toObject() => Area(',
-        messageContainsAll: ['never registered'],
-      );
+''');
+
+  Future<void> test_everyFieldRegisteredAndCopied() => assertNoDiagnostics('''
+$_forms
+class AreaForm extends ObjectForm {
+  final color = AdvancedFieldController<String?>();
+  AreaForm() {
+    registerFields([photo, name, color]);
+  }
+  @override
+  Area toObject() => Area(name.fieldValue, color.fieldValue);
+}
+''');
 
   Future<void> test_fieldsCopiedThroughOtherMembers() => assertNoDiagnostics('''
 $_forms

@@ -27,63 +27,66 @@ class PreferEnumOverStringLiteralsTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       PreferEnumOverStringLiteralsRule(optionsLoader: optionsLoader);
 
-  Future<void> test_switchStatementOnString() => assertLintAt('''
+  Future<void> test_switchStatementOnString() => assertDiagnosticsInRanges(
+    '''
 int f(String kind) {
   switch (kind) {
-    case 'sms':
+    case [!'sms'!]:
       return 1;
     default:
       return 0;
   }
 }
-''', "'sms'");
+''',
+    messageContainsAll: ['stand in for a closed set'],
+  );
 
-  Future<void> test_switchExpressionOnNullableString() => assertLintAt('''
+  Future<void> test_switchExpressionOnNullableString() =>
+      assertDiagnosticsInRanges('''
 int f(String? kind) => switch (kind) {
-  'sms' => 1,
+  [!'sms'!] => 1,
+  '' => 2,
   _ => 0,
 };
-''', "'sms'");
+''');
 
-  Future<void> test_ifCase() => assertLintAt('''
+  Future<void> test_ifCase() => assertDiagnosticsInRanges('''
 bool f(String kind) {
-  if (kind case 'sms') return true;
+  if (kind case [!'sms'!]) return true;
   return false;
 }
-''', "'sms'");
+''');
 
-  Future<void> test_insideRecordPattern() => assertLintAt('''
+  Future<void> test_insideRecordPattern() => assertDiagnosticsInRanges('''
 int f(String a, int b) => switch ((a, b)) {
-  ('sms', _) => 1,
+  ([!'sms'!], _) => 1,
   _ => 0,
 };
-''', "'sms'");
+''');
 
-  Future<void> test_insideObjectPattern() => assertLintAt(
-    '''
+  Future<void> test_insideObjectPattern() => assertDiagnosticsInRanges('''
 class Field {
   final String name;
   const Field(this.name);
 }
 int f(Field field) => switch (field) {
-  Field(name: 'id') => 1,
+  Field(name: [!'id'!]) => 1,
   _ => 0,
 };
-''',
-    "'id'",
-  );
+''');
 
-  Future<void> test_equalityWithLiteral() => assertLintAt('''
-bool f(String kind) => kind == 'sms';
-''', "kind == 'sms'");
+  Future<void> test_equalityWithLiteral() => assertDiagnosticsInRanges('''
+bool f(String kind) => [!kind == 'sms'!];
+''');
 
-  Future<void> test_inequalityWithLiteralOnTheLeft() => assertLintAt('''
-bool f(String kind) => 'sms' != kind;
-''', "'sms' != kind");
+  Future<void> test_inequalityWithLiteralOnTheLeft() =>
+      assertDiagnosticsInRanges('''
+bool f(String kind) => [!'sms' != kind!];
+''');
 
-  Future<void> test_mapWithThreeLiteralKeys() => assertLintAt('''
-const labels = <String, String>{'a': 'A', 'b': 'B', 'c': 'C'};
-''', '{');
+  Future<void> test_mapWithThreeLiteralKeys() => assertDiagnosticsInRanges('''
+const labels = <String, String>[!{!]'a': 'A', 'b': 'B', 'c': 'C'};
+''');
 
   Future<void> test_emptyStringAndInterpolation() => assertNoDiagnostics(r'''
 bool f(String kind, String other) =>
@@ -117,10 +120,11 @@ String f(String a, String? b) => jsonEncode({'a': a, 'b': b, 'c': a});
 String g(String a) => json.encode({'a': a, 'b': a, 'c': a});
 ''');
 
-  Future<void> test_mapPassedToMemberOfThisPackage() => assertLintAt('''
+  Future<void> test_mapPassedToMemberOfThisPackage() =>
+      assertDiagnosticsInRanges('''
 int count(Map<String, String> labels) => labels.length;
-int f() => count({'a': 'A', 'b': 'B', 'c': 'C'});
-''', '{');
+int f() => count([!{!]'a': 'A', 'b': 'B', 'c': 'C'});
+''');
 
   Future<void> test_mapNestedInsideJsonShapedLiteral() =>
       assertNoDiagnostics('''
@@ -140,22 +144,24 @@ List<Map<String, Object?>> g(List<String> ids) => [
 const nonNullableValues = <String, Object>{'a': 1, 'b': 2, 'c': 3};
 ''');
 
-  Future<void> test_mapNestedInsideTypedLiteral() {
-    const content = '''
+  Future<void> test_mapNestedInsideTypedLiteral() =>
+      assertDiagnosticsInRanges('''
 const byKind = <String, Map<String, String>>{
-  'k': {'a': 'A', 'b': 'B', 'c': 'C'},
+  'k': [!{!]'a': 'A', 'b': 'B', 'c': 'C'},
 };
-''';
-
-    return assertDiagnostics(content, [lint(content.indexOf("{'a'"), 1)]);
-  }
+''');
 
   Future<void> test_memberOfTypeDeclaredOutsideThePackage() =>
       assertNoDiagnostics('''
 import 'package:flutter/widgets.dart';
 
-bool f(Text text) => text.data == 'https';
-int g(Text text) => switch (text.data) {
+bool ofAPackage(Text text) => text.data == 'https';
+int switchOfAPackage(Text text) => switch (text.data) {
+  'https' => 1,
+  _ => 0,
+};
+bool ofTheSdk(Uri uri) => uri.toString() == 'https';
+int switchOfTheSdk(Uri uri) => switch (uri.toString()) {
   'https' => 1,
   _ => 0,
 };
@@ -189,11 +195,9 @@ class Wire {
 ''');
 
   Future<void> test_allowedFile() async {
-    const content = '''
+    final file = newFile('$testPackageRootPath/lib/data/wire.dart', '''
 bool f(String kind) => kind == 'sms';
-''';
-    final file = newFile('$testPackageRootPath/lib/data/wire.dart', content);
-
-    await assertDiagnosticsInFile(file.path, []);
+''');
+    await assertNoDiagnosticsInFile(file.path);
   }
 }
