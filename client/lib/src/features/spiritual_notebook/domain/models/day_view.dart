@@ -27,15 +27,26 @@ class DayView with _$DayView {
 
   /// The day's water: the items the program marks `core`, which keep the
   /// streak and water the tree (باكر، الكتاب، النوم in the servant program).
-  List<DayItem> get waterItems => items.where((item) => item.core).toList();
+  List<DayItem> get waterItems =>
+      items.where((item) => item.core && !item.isQuestion).toList();
 
   /// The counted items besides the water (صلاة يسوع، الميطانيات).
-  List<DayItem> get counterItems =>
-      items.where((item) => !item.core && !item.isCheck).toList();
+  List<DayItem> get counterItems => items
+      .where(
+        (item) => !item.core && !item.isCheck && !item.isQuestion,
+      )
+      .toList();
 
   /// The items done or not besides the water: the other prayers, fasting.
-  List<DayItem> get checkItems =>
-      items.where((item) => !item.core && item.isCheck).toList();
+  /// A question is answered, never ticked.
+  List<DayItem> get checkItems => items
+      .where(
+        (item) => !item.core && item.isCheck && !item.isQuestion,
+      )
+      .toList();
+
+  List<DayItem> get questionItems =>
+      items.where((item) => item.isQuestion).toList();
 
   const DayView({
     required this.day,

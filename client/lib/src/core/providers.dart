@@ -667,6 +667,10 @@ final coreGroupRulesApiProvider = Provider<CoreGroupRulesApi>(
   (ref) => CoreGroupRulesApi(http: ref.watch(coreHttpClientProvider)),
 );
 
+final coreQuestionsApiProvider = Provider<CoreQuestionsApi>(
+  (ref) => CoreQuestionsApi(http: ref.watch(coreHttpClientProvider)),
+);
+
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
   (ref) => OfflineMarkQueue(),
 );

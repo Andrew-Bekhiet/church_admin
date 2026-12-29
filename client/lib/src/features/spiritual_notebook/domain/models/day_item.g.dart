@@ -44,6 +44,20 @@ DayItem _$DayItemFromJson(Map json) => DayItem(
             CoreJson.objectOrNull(json, 'raised_by') as Map,
           ),
         ),
+  question: CoreJson.objectOrNull(json, 'question') == null
+      ? null
+      : RuleQuestion.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'question') as Map,
+          ),
+        ),
+  answer: CoreJson.objectOrNull(json, 'answer') == null
+      ? null
+      : DayAnswer.fromJson(
+          Map<String, dynamic>.from(
+            CoreJson.objectOrNull(json, 'answer') as Map,
+          ),
+        ),
 );
 
 const _$CoreItemTypeEnumMap = {

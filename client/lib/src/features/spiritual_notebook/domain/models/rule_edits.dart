@@ -37,6 +37,12 @@ class RuleEdits extends Equatable {
         SetRuleItem(:final days, :final target),
       ) =>
         SetRuleItem(item, days ?? daysBefore, target: target ?? targetBefore),
+      // New days keep the question asked before them.
+      (
+        SetRuleQuestion(:final question, days: final daysBefore),
+        SetRuleItem(:final days),
+      ) =>
+        SetRuleQuestion(item, question, days ?? daysBefore),
       _ => edit.withItem(item),
     };
     if (savedWeek.withEdit(merged) == savedWeek) {

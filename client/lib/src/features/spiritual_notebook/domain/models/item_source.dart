@@ -66,6 +66,8 @@ class ItemSource with _$ItemSource {
   String? tagInWords({Iterable<CoreCohort> known = const []}) => switch (kind) {
     RuleSource.program => 'قانون المرحلة',
 
+    RuleSource.own => kind.label,
+
     RuleSource.personal => _fromSetterInWords,
 
     RuleSource.cohort => switch (_cohortKindIn(known)?.rulesLabel) {

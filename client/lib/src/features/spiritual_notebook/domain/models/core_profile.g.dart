@@ -37,4 +37,6 @@ const _$CoreProfileRoleEnumMap = {
 const _$CoreFeatureEnumMap = {
   CoreFeature.notebook: 'notebook',
   CoreFeature.library: 'library',
+  CoreFeature.ruleQuestions: 'rule_questions',
+  CoreFeature.ownRule: 'own_rule',
 };
