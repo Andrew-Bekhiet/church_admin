@@ -1,35 +1,33 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
-import 'package:church_admin/src/core/services/connectivity_service.dart';
-import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/app_switcher_privacy_cover.dart';
 import 'package:church_admin/src/features/local_auth/presentation/widgets/local_auth_lock.dart';
-import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/notifications/presentation/widgets/notification_details_dialog.dart';
-import 'package:church_admin/src/features/screen_capture/application/screen_capture_attempts_recorder.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/core_notification_router.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart' hide Notification;
 import 'package:phone_form_field/phone_form_field.dart';
 
-class ChurchAdminApp extends StatefulWidget {
+class ChurchAdminApp extends ConsumerStatefulWidget {
   final KaiselRouterConfig<AppRoute> routerConfig;
 
   const ChurchAdminApp({required this.routerConfig, super.key});
 
   @override
-  State<ChurchAdminApp> createState() => _ChurchAdminAppState();
+  ConsumerState<ChurchAdminApp> createState() => _ChurchAdminAppState();
 }
 
-class _ChurchAdminAppState extends State<ChurchAdminApp>
+class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
     with WidgetsBindingObserver {
   late final StreamSubscription<bool> _connectivityListener;
   late final StreamSubscription<Notification> _notificationsListener;
@@ -39,14 +37,19 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _connectivityListener = ConnectivityService.I.connectivityStream
+    _connectivityListener = ref
+        .read(connectivityServiceProvider)
+        .connectivityStream
         .distinct()
         .skip(1)
         .listen(_onConnectivityChanged);
-    _notificationsListener = NotificationsService.I.onNotificationTapStream
+    _notificationsListener = ref
+        .read(notificationsServiceProvider)
+        .onNotificationTapStream
         .listen(_onNotificationTapped);
-    if (CurrentPlatformService.I.isIOS) {
-      _screenCaptureAttemptsRecording = ScreenCaptureAttemptsRecorder.I
+    if (ref.read(currentPlatformServiceProvider).isIOS) {
+      _screenCaptureAttemptsRecording = ref
+          .read(screenCaptureAttemptsRecorderProvider)
           .recordAttemptsWhileSignedIn();
     }
   }
@@ -54,8 +57,8 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
   @override
   Widget build(BuildContext context) {
     return StreamBuilder<ThemeData>(
-      stream: ThemingService.I.stream,
-      initialData: ThemingService.I.theme,
+      stream: ref.read(themingServiceProvider).stream,
+      initialData: ref.read(themingServiceProvider).theme,
       builder: (_, themeData) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
@@ -94,7 +97,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
   void reassemble() {
     super.reassemble();
 
-    ThemingService.I.theme = ThemingService.getDefault();
+    ref.read(themingServiceProvider).theme = ThemingService.getDefault();
   }
 
   void _onConnectivityChanged(bool connected) {

@@ -1,12 +1,12 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
@@ -22,29 +22,30 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditStreetScreen extends StatefulWidget {
+class EditStreetScreen extends ConsumerStatefulWidget {
   final StreetEditIntent intent;
 
   const EditStreetScreen({required this.intent, super.key});
 
   @override
-  State<EditStreetScreen> createState() => _EditStreetScreenState();
+  ConsumerState<EditStreetScreen> createState() => _EditStreetScreenState();
 }
 
-class _EditStreetScreenState extends State<EditStreetScreen> {
-  final User? _currentUser = AuthBloc.I.currentUserData;
+class _EditStreetScreenState extends ConsumerState<EditStreetScreen> {
+  late final User? _currentUser = ref.read(authBlocProvider).currentUserData;
   late final StreetFormController _form = StreetFormController(
     intent: widget.intent,
-    areasDAO: DatabaseService.I.areas,
+    areasDAO: ref.read(databaseServiceProvider).areas,
     currentUserId: _currentUser?.uid,
   );
   late final ObjectSaveCubit<Street> _saveCubit = ObjectSaveCubit(
     form: _form,
-    dao: DatabaseService.I.streets,
-    photoUploader: FunctionsPhotoUploader(FunctionsService.I),
+    dao: ref.read(databaseServiceProvider).streets,
+    photoUploader: FunctionsPhotoUploader(ref.read(functionsServiceProvider)),
     analyticsService: AnalyticsService.I,
   );
 

@@ -1,18 +1,19 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
-import 'package:church_admin/src/features/places/application/location_parsing_service.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MapsLinkDialog extends StatefulWidget {
+class MapsLinkDialog extends ConsumerStatefulWidget {
   final ValueChanged<LocationLinkInputKind>? onClipboardLinkShow;
 
   const MapsLinkDialog({this.onClipboardLinkShow, super.key});
 
   @override
-  State<MapsLinkDialog> createState() => _MapsLinkDialogState();
+  ConsumerState<MapsLinkDialog> createState() => _MapsLinkDialogState();
 }
 
 class MapsLinkDialogResult {
@@ -25,7 +26,7 @@ class MapsLinkDialogResult {
   });
 }
 
-class _MapsLinkDialogState extends State<MapsLinkDialog> {
+class _MapsLinkDialogState extends ConsumerState<MapsLinkDialog> {
   final _controller = TextEditingController();
   bool _pastedFromClipboard = false;
 
@@ -82,13 +83,15 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
   );
 
   Future<void> _maybePasteLinkFromClipboard() async {
+    final locationParsingService = ref.read(locationParsingServiceProvider);
+
     if (!await Clipboard.hasStrings()) return;
 
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
 
     if (!mounted || _controller.text.isNotEmpty || text == null) return;
     final uri = Uri.tryParse(text);
-    if (uri == null || !LocationParsingService.I.isSupportedLocationUri(uri)) {
+    if (uri == null || !locationParsingService.isSupportedLocationUri(uri)) {
       return;
     }
 

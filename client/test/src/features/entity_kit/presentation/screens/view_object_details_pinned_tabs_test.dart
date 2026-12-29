@@ -55,6 +55,7 @@ void main() {
           'store, and the service groups and persons tabs)',
       builder: (context, objectsController) {
         final arrangementController = ListArrangementController(
+          preferences: _stubPreferences(),
           type: AdvancedQueriesMetadata().person,
           defaultOrderBy: () => [OrderBy(field: PersonFields().name)],
         );
@@ -168,13 +169,7 @@ Future<void> _collapseHeader(WidgetTester tester) async {
   await tester.pump(ViewObjectDetails.snapDuration * 2);
 }
 
-void _setUp() {
-  registerFallbackValue(
-    OrderByPreferenceKey(type: AdvancedQueriesMetadata().person),
-  );
-  registerFallbackValue(<OrderBy>[]);
-  registerFallbackValue(const FunctionsObjectImageInfo('persons', 'fallback'));
-
+MockUserPreferencesService _stubPreferences() {
   final preferences = MockUserPreferencesService();
   when(() => preferences.themeChoice).thenReturn(ThemeChoice.light);
   when(() => preferences.greatFeastTheme).thenReturn(false);
@@ -183,6 +178,16 @@ void _setUp() {
   when(
     () => preferences.setLastOrderByFor(any(), any()),
   ).thenAnswer((_) async {});
+
+  return preferences;
+}
+
+void _setUp() {
+  registerFallbackValue(
+    OrderByPreferenceKey(type: AdvancedQueriesMetadata().person),
+  );
+  registerFallbackValue(<OrderBy>[]);
+  registerFallbackValue(const FunctionsObjectImageInfo('persons', 'fallback'));
 
   final imageUrls = MockImageUrlCacheService();
   when(() => imageUrls.getImageUrl(any()))
@@ -206,7 +211,7 @@ void _setUp() {
   );
 
   initGlobalProviderContainer([
-    userPreferencesServiceProvider.overrideWithValue(preferences),
+    userPreferencesServiceProvider.overrideWithValue(_stubPreferences()),
     imageUrlCacheServiceProvider.overrideWithValue(imageUrls),
     viewableObjectServiceProvider.overrideWithValue(viewableObjects),
     authBlocProvider.overrideWithValue(authBloc),

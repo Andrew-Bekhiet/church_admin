@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:async/async.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/services/current_platform_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
@@ -20,13 +20,14 @@ import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
-class DataGeomap extends StatefulWidget {
+class DataGeomap extends ConsumerStatefulWidget {
   final Person? initialPerson;
   final ValueStream<GeomapOptions> geomapOptionsStream;
   final List<Widget> addLayers;
@@ -53,10 +54,10 @@ class DataGeomap extends StatefulWidget {
   });
 
   @override
-  State<DataGeomap> createState() => DataGeomapState();
+  ConsumerState<DataGeomap> createState() => DataGeomapState();
 }
 
-class DataGeomapState extends State<DataGeomap> {
+class DataGeomapState extends ConsumerState<DataGeomap> {
   static const double _maxZoom = 18;
   static const double _initialZoom = 14;
 
@@ -77,10 +78,8 @@ class DataGeomapState extends State<DataGeomap> {
 
   GeomapOptions get _currentMapOptions => widget.geomapOptionsStream.value;
 
-  String get packageName => globalProviderContainer
-      .read(packageInfoPluginProvider)
-      .requireValue
-      .packageName;
+  String get packageName =>
+      ref.read(packageInfoPluginProvider).requireValue.packageName;
 
   @override
   Widget build(BuildContext context) {
@@ -142,7 +141,7 @@ class DataGeomapState extends State<DataGeomap> {
               urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
               userAgentPackageName:
                   '${packageName.isEmpty ? 'com.AndroidQuartz.church_admin' : packageName}'
-                  ': ${CurrentPlatformService.I.effectiveValue.name}',
+                  ': ${ref.read(currentPlatformServiceProvider).effectiveValue.name}',
             ),
             if (_currentMapOptions.layers.contains(GeoMapLayer.areas))
               AreasLayer(areas: areas),
@@ -189,7 +188,7 @@ class DataGeomapState extends State<DataGeomap> {
               child: SimpleAttributionWidget(
                 alignment: Alignment.topLeft,
                 source: const Text('OpenStreetMap'),
-                onTap: () => globalProviderContainer
+                onTap: () => ref
                     .read(launcherServiceProvider)
                     .launchUrl(
                       Uri.parse('https://openstreetmap.org/copyright'),
@@ -265,22 +264,24 @@ class DataGeomapState extends State<DataGeomap> {
   }
 
   Stream<PersonsGeolocationsResponse?> _getObjectsLocationsStream() {
-    final personsLocations = widget.geomapOptionsStream.asyncMap(
-      _getPersonsLocations,
+    final persons = ref.read(databaseServiceProvider).persons;
+    final locations = widget.geomapOptionsStream.asyncMap(
+      (options) => _getPersonsLocations(persons, options),
     );
 
     return switch (widget.overrideResponseObjects) {
-      final overrideResponseObjects? => personsLocations.switchMap(
+      final overrideResponseObjects? => locations.switchMap(
         overrideResponseObjects,
       ),
-      null => personsLocations,
+      null => locations,
     };
   }
 
   Future<PersonsGeolocationsResponse?> _getPersonsLocations(
+    PersonsDAO persons,
     GeomapOptions options,
   ) {
-    return DatabaseService.I.persons.personsGeolocations(
+    return persons.personsGeolocations(
       personId:
           options.selectedAreas.isEmpty &&
               options.selectedStreets.isEmpty &&

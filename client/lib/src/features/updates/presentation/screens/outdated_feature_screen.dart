@@ -3,20 +3,19 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/updates/domain/models/update_prompt_source.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class OutdatedFeatureScreen extends StatelessWidget {
+class OutdatedFeatureScreen extends ConsumerWidget {
   const OutdatedFeatureScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final featureFlagsRepo = FeatureFlagsRepository.I;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final featureFlagsRepo = ref.read(featureFlagsRepoProvider);
     final downloadUrl = featureFlagsRepo.downloadUrl;
-    final currentVersion = globalProviderContainer
+    final currentVersion = ref
         .read(packageInfoPluginProvider)
         .requireValue
         .version;
@@ -47,7 +46,9 @@ class OutdatedFeatureScreen extends StatelessWidget {
                       latestVersion: latestVersion,
                     ),
                   );
-                  unawaited(LauncherService.I.launchUrl(downloadUrl));
+                  unawaited(
+                    ref.read(launcherServiceProvider).launchUrl(downloadUrl),
+                  );
                 },
                 child: const Text('تحديث الآن'),
               ),

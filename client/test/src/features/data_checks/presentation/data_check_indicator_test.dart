@@ -20,6 +20,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../material_ui_test_app.dart';
+import '../../../test_provider_scope.dart';
 import '../../../utils.dart';
 
 void main() {
@@ -65,11 +66,13 @@ void main() {
       DataCheck dataCheck, {
       bool canChangeDataCheck = true,
     }) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: DataCheckIndicator(
-            dataCheck: dataCheck,
-            canChangeDataCheck: canChangeDataCheck,
+      TestProviderScope(
+        child: MaterialApp(
+          home: Scaffold(
+            body: DataCheckIndicator(
+              dataCheck: dataCheck,
+              canChangeDataCheck: canChangeDataCheck,
+            ),
           ),
         ),
       ),

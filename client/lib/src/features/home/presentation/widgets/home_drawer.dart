@@ -4,7 +4,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
-import 'package:church_admin/src/core/services/about_app_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
@@ -18,6 +17,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_library_drawer_entry.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:graphql_cache_inspector/graphql_cache_inspector.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:kaisel/kaisel.dart';
@@ -30,11 +30,11 @@ typedef _DrawerEntry = ({
   VoidCallback onTap,
 });
 
-class HomeDrawer extends StatelessWidget {
+class HomeDrawer extends ConsumerWidget {
   const HomeDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final homeCubit = context.read<HomeCubit>();
 
     return BlocBuilder<HomeCubit, HomeState>(
@@ -118,22 +118,20 @@ class HomeDrawer extends StatelessWidget {
                 label: Text('gql cache'),
               ),
               analyticsDestination: null,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) {
-                    final gqlClient = globalProviderContainer.read(
-                      graphQLClientProvider,
-                    );
+              onTap: () {
+                final gqlClient = ref.read(graphQLClientProvider);
 
-                    return GraphqlCacheInspector(
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => GraphqlCacheInspector(
                       title: 'GraphQL Cache',
                       data: (gqlClient.cache.store as HiveStore).box.toMap(),
                       getCacheData:
                           (gqlClient.cache.store as HiveStore).box.toMap,
-                    );
-                  },
-                ),
-              ),
+                    ),
+                  ),
+                );
+              },
             ),
         ];
 
@@ -210,7 +208,11 @@ class HomeDrawer extends StatelessWidget {
                               HomeDrawerDestination.about,
                             ),
                           );
-                          unawaited(AboutAppService.I.showAboutDialog(context));
+                          unawaited(
+                            ref
+                                .read(aboutAppServiceProvider)
+                                .showAboutDialog(context),
+                          );
                         },
                       ),
                       ListTile(

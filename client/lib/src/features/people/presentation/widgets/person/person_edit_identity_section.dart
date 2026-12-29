@@ -1,5 +1,4 @@
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contacts_editor.dart';
@@ -7,9 +6,10 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_f
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_identity_form_controller.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PersonEditIdentitySection extends StatelessWidget {
+class PersonEditIdentitySection extends ConsumerWidget {
   final PersonIdentityFormController form;
   final PhoneContactsFormController phones;
   final VoidCallback onImportFromContacts;
@@ -22,7 +22,7 @@ class PersonEditIdentitySection extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -39,7 +39,7 @@ class PersonEditIdentitySection extends StatelessWidget {
             textCapitalization: TextCapitalization.words,
           ),
         ),
-        if (FeatureFlagsRepository.I.enablePersonNationalId)
+        if (ref.read(featureFlagsRepoProvider).enablePersonNationalId)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: AdvancedTextInput<PersonEditError>(
@@ -53,8 +53,8 @@ class PersonEditIdentitySection extends StatelessWidget {
         PhoneContactsEditor(
           form: phones,
           onImportFromContacts:
-              CurrentPlatformService.I.isAndroid ||
-                  CurrentPlatformService.I.isIOS
+              ref.read(currentPlatformServiceProvider).isAndroid ||
+                  ref.read(currentPlatformServiceProvider).isIOS
               ? onImportFromContacts
               : null,
         ),

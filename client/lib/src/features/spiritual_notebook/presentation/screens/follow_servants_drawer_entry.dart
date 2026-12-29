@@ -1,4 +1,5 @@
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
@@ -7,13 +8,14 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The row of home's drawer that opens following servants, for whoever follows
 /// those of a servants cohort, while follow-up is on. Tapping it selects that
 /// cohort.
-class FollowServantsDrawerEntry extends StatelessWidget {
+class FollowServantsDrawerEntry extends ConsumerWidget {
   final CoreUserRole role;
 
   final VoidCallback onOpen;
@@ -25,8 +27,10 @@ class FollowServantsDrawerEntry extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
-    if (!FeatureFlagsRepository.I.enableSpiritualNotebookSupervision) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    if (!ref
+        .read(featureFlagsRepoProvider)
+        .enableSpiritualNotebookSupervision) {
       return const SizedBox.shrink();
     }
 
@@ -35,7 +39,7 @@ class FollowServantsDrawerEntry extends StatelessWidget {
       SpiritualNotebookBootstrapState,
       CoreCohort?
     >(
-      bloc: SpiritualNotebookBootstrapCubit.I,
+      bloc: ref.read(spiritualNotebookBootstrapCubitProvider),
       selector: (bootstrap) =>
           [?bootstrap.selectedCohort, ...bootstrap.cohorts].firstWhereOrNull(
             (cohort) => !cohort.deleted && role.canFollowServantsCohort(cohort),
@@ -46,7 +50,9 @@ class FollowServantsDrawerEntry extends StatelessWidget {
           leading: const Icon(Symbols.shield_person),
           title: Text(CoreCohortKind.servants.label),
           onTap: () {
-            SpiritualNotebookBootstrapCubit.I.selectCohort(servants);
+            ref
+                .read(spiritualNotebookBootstrapCubitProvider)
+                .selectCohort(servants);
             onOpen();
           },
         ),

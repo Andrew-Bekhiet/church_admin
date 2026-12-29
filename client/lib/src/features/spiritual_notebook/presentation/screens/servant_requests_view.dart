@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/services/share_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -29,22 +29,24 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/request_cohor
 import 'package:collection/collection.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The requests of the [ServantRequestsCubit] above it: of all the servant's
 /// classes, or of [cohort] alone.
-class ServantRequestsView extends StatefulWidget {
+class ServantRequestsView extends ConsumerStatefulWidget {
   /// Null: all his classes.
   final CoreCohort? cohort;
 
   const ServantRequestsView({this.cohort, super.key});
 
   @override
-  State<ServantRequestsView> createState() => _ServantRequestsViewState();
+  ConsumerState<ServantRequestsView> createState() =>
+      _ServantRequestsViewState();
 }
 
-class _ServantRequestsViewState extends State<ServantRequestsView> {
+class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
   late final ServantRequestsCubit _cubit = context.read<ServantRequestsCubit>();
 
   ServantRequestsSection _section = ServantRequestsSection.join;
@@ -284,7 +286,8 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
   }
 
   // Shares the link; a phone with nothing to share it to leaves it as is.
-  void _shareInvite(CoreCohort cohort, String link) => ShareService.I
+  void _shareInvite(CoreCohort cohort, String link) => ref
+      .read(shareServiceProvider)
       .shareText('انضم لفصل ${cohort.name} في تطبيق خين اتفي:\n$link')
       .ignore();
 }

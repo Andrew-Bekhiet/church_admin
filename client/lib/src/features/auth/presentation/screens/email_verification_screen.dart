@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -7,14 +8,15 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
 import 'package:church_admin/src/features/auth/presentation/widgets/invitation_code_form.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EmailVerificationScreen extends StatelessWidget {
+class EmailVerificationScreen extends ConsumerWidget {
   const EmailVerificationScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final authBloc = AuthBloc.I;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final authBloc = ref.read(authBlocProvider);
     final themeData = Theme.of(context);
 
     return BlocBuilder<AuthBloc, AuthState>(

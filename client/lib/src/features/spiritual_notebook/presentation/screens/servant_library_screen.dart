@@ -1,11 +1,10 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_state.dart';
@@ -20,11 +19,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «المكتبة»: every servant reads the list; only the priest adds and removes
 /// books.
-class ServantLibraryScreen extends StatefulWidget {
+class ServantLibraryScreen extends ConsumerStatefulWidget {
   /// Leaves the library once it answers that it is off for him; the drawer
   /// stops offering it by then.
   final VoidCallback? onFeatureDisabled;
@@ -32,13 +32,14 @@ class ServantLibraryScreen extends StatefulWidget {
   const ServantLibraryScreen({this.onFeatureDisabled, super.key});
 
   @override
-  State<ServantLibraryScreen> createState() => _ServantLibraryScreenState();
+  ConsumerState<ServantLibraryScreen> createState() =>
+      _ServantLibraryScreenState();
 }
 
-class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
+class _ServantLibraryScreenState extends ConsumerState<ServantLibraryScreen> {
   late final ServantLibraryCubit _cubit = ServantLibraryCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    role: CoreUserRole.of(AuthBloc.I.currentUserData),
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    role: CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
   );
   final _pending = PendingActionsCubit();
 
@@ -148,7 +149,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   void _openBook(LibraryBook book) {
     final uri = Uri.tryParse(book.driveUrl);
     if (uri == null || !uri.isScheme('https')) return;
-    unawaited(LauncherService.I.launchUrl(uri));
+    unawaited(ref.read(launcherServiceProvider).launchUrl(uri));
   }
 
   @override

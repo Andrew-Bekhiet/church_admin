@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/share_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
 import 'package:church_admin/src/features/home/application/home_state.dart';
@@ -10,10 +10,11 @@ import 'package:church_admin/src/features/home/domain/models/home_daily_data_typ
 import 'package:church_admin/src/features/home/domain/models/home_daily_sneksar.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_daily_sneksar_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class HomeDailyTextSheet extends StatelessWidget {
+class HomeDailyTextSheet extends ConsumerWidget {
   static const double _maxHeightFraction = 0.7;
 
   static Future<void> show(BuildContext context, HomeDailyDataType type) {
@@ -39,7 +40,7 @@ class HomeDailyTextSheet extends StatelessWidget {
   const HomeDailyTextSheet({required this.type, super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final textTheme = TextTheme.of(context);
     final homeCubit = context.read<HomeCubit>();
 
@@ -91,7 +92,9 @@ class HomeDailyTextSheet extends StatelessWidget {
                       key: HomeDailyTextSheetKeys.shareButtonKey,
                       onPressed: () {
                         AnalyticsService.I.track(DailyTextShare(type));
-                        unawaited(ShareService.I.shareText(text));
+                        unawaited(
+                          ref.read(shareServiceProvider).shareText(text),
+                        );
                       },
                       icon: const Icon(Symbols.share),
                       label: const Text('مشاركة'),

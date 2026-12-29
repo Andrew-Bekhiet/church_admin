@@ -2,14 +2,12 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -26,6 +24,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,7 +35,7 @@ import 'package:material_ui/material_ui.dart';
 /// route wires, with the program items a rule on the cohort may hold (none
 /// from an older Core); the list is read again when the editor returns.
 /// Without them there is no «قانون جديد» and no «تعديل».
-class CohortRulesScreen extends StatefulWidget {
+class CohortRulesScreen extends ConsumerStatefulWidget {
   static const String featureOffMessage = 'الميزة دي لسه مش متاحة';
 
   final CoreCohort cohort;
@@ -58,15 +57,15 @@ class CohortRulesScreen extends StatefulWidget {
   });
 
   @override
-  State<CohortRulesScreen> createState() => _CohortRulesScreenState();
+  ConsumerState<CohortRulesScreen> createState() => _CohortRulesScreenState();
 }
 
-class _CohortRulesScreenState extends State<CohortRulesScreen>
+class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
     with OpensOnePageAtATime {
   late final CohortRulesCubit _cubit = CohortRulesCubit(
     cohort: widget.cohort,
-    groupRulesApi: globalProviderContainer.read(coreGroupRulesApiProvider),
-    featureFlags: FeatureFlagsRepository.I,
+    groupRulesApi: ref.read(coreGroupRulesApiProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
   final _pending = PendingActionsCubit();
@@ -169,6 +168,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
     if (rule.earliestLastDayOn(CairoDay.today()) == null) {
       return _sayRuleIsOver();
     }
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
     var lastDay = await EndGroupRuleDialog.show(context, rule: rule);
     var isDayChanged = false;
     while (lastDay != null) {
@@ -186,7 +186,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       final words = rule.endInWords(
         lastDay,
         today: today,
-        keepsAnswers: SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
+        keepsAnswers: bootstrap.state.hasRuleQuestions,
       );
       final isConfirmed = await showDialog<bool>(
         context: context,

@@ -2,15 +2,13 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
-import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/contacts/application/contacts_service.dart';
 import 'package:church_admin/src/features/contacts/domain/models/contact_call_prompt_choice.dart';
 import 'package:church_admin/src/features/contacts/domain/models/device_contact_create_outcome.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
@@ -22,12 +20,13 @@ import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
 import 'package:flutter_contacts/flutter_contacts.dart' as contacts;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
-class PersonContactSection extends StatelessWidget {
+class PersonContactSection extends ConsumerWidget {
   static const int _maxDeviceContactPhotoMebibytes = 100;
   static const int _bytesPerKibibyte = 1024;
   static const int _maxDeviceContactPhotoBytes =
@@ -38,7 +37,7 @@ class PersonContactSection extends StatelessWidget {
   const PersonContactSection({required this.person, super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final labelSmall = Theme.of(context).textTheme.labelSmall;
 
     return Column(
@@ -53,8 +52,8 @@ class PersonContactSection extends StatelessWidget {
           own: person.contacts,
           family: person.visibleFamilyContacts,
           onCall: (n, {required isFamilyNumber}) =>
-              _phoneCall(context, n, isFamilyNumber: isFamilyNumber),
-          onAddToContacts: (n) => _contactAdd(context, n, person),
+              _phoneCall(context, ref, n, isFamilyNumber: isFamilyNumber),
+          onAddToContacts: (n) => _contactAdd(context, ref, n, person),
         ),
         CopiablePropertyWidget(
           'العنوان والموقع',
@@ -104,9 +103,13 @@ class PersonContactSection extends StatelessWidget {
 
   Future<void> _phoneCall(
     BuildContext context,
+    WidgetRef ref,
     String number, {
     required bool isFamilyNumber,
   }) async {
+    final databaseService = ref.read(databaseServiceProvider);
+    final launcherService = ref.read(launcherServiceProvider);
+    final phoneNumberService = ref.read(phoneNumberServiceProvider);
     final dialogChoice = await showDialog<ContactCallPromptChoice>(
       context: context,
       builder: (context) => AlertDialog(
@@ -132,7 +135,12 @@ class PersonContactSection extends StatelessWidget {
     );
     final callPromptChoice = dialogChoice ?? ContactCallPromptChoice.cancel;
 
-    await _maybeLaunchCall(number, callPromptChoice);
+    await _maybeLaunchCall(
+      callPromptChoice,
+      () => launcherService.launchCall(
+        phoneNumberService.formatInternational(number),
+      ),
+    );
     final isRecordingAccepted =
         callPromptChoice == ContactCallPromptChoice.call && context.mounted
         ? await _askToRecordCallDate(context)
@@ -148,7 +156,7 @@ class PersonContactSection extends StatelessWidget {
     );
     if (isRecordingAccepted != true) return;
 
-    await DatabaseService.I.history.updatePersonLastCall(
+    await databaseService.history.updatePersonLastCall(
       personId: person.id,
       lastCall: DateTime.now(),
     );
@@ -157,17 +165,15 @@ class PersonContactSection extends StatelessWidget {
   }
 
   Future<void> _maybeLaunchCall(
-    String number,
     ContactCallPromptChoice callPromptChoice,
+    Future<void> Function() launchCall,
   ) async {
     if (callPromptChoice == ContactCallPromptChoice.cancel) return;
 
     if (callPromptChoice == ContactCallPromptChoice.call) {
       await Permission.phone.request();
     }
-    await LauncherService.I.launchCall(
-      PhoneNumberService.I.formatInternational(number),
-    );
+    await launchCall();
   }
 
   Future<bool> _askToRecordCallDate(BuildContext context) async {
@@ -185,9 +191,12 @@ class PersonContactSection extends StatelessWidget {
 
   Future<void> _contactAdd(
     BuildContext context,
+    WidgetRef ref,
     String phone,
     Person person,
   ) async {
+    final contactsService = ref.read(contactsServiceProvider);
+    final imageUrlCacheService = ref.read(imageUrlCacheServiceProvider);
     if (!(await Permission.contacts.request()).isGranted) {
       AnalyticsService.I.track(
         DeviceContactCreateAttempt(
@@ -237,10 +246,13 @@ class PersonContactSection extends StatelessWidget {
       return;
     }
 
-    final photo = await _maybeReadDeviceContactPhotoOf(person);
+    final photo = await _maybeReadDeviceContactPhotoOf(
+      person,
+      imageUrlCacheService,
+    );
     final hasPhoto = photo != null;
     try {
-      await ContactsService.I.insertContact(
+      await contactsService.insertContact(
         contacts.Contact(
           name: contacts.Name(first: nameController.text),
           photo: photo,
@@ -266,10 +278,13 @@ class PersonContactSection extends StatelessWidget {
     );
   }
 
-  Future<contacts.Photo?> _maybeReadDeviceContactPhotoOf(Person person) async {
+  Future<contacts.Photo?> _maybeReadDeviceContactPhotoOf(
+    Person person,
+    ImageUrlCacheService imageUrlCacheService,
+  ) async {
     if (!person.hasImage) return null;
 
-    final imageFile = await ImageUrlCacheService.I.getImageFile(
+    final imageFile = await imageUrlCacheService.getImageFile(
       person.imageInfo,
     );
     if (imageFile.lengthSync() > _maxDeviceContactPhotoBytes) return null;

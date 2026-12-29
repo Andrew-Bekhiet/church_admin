@@ -1,6 +1,8 @@
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'test_provider_scope.dart';
+
 class MaterialUiTestApp extends StatelessWidget {
   final Widget child;
   final Iterable<LocalizationsDelegate<dynamic>>? localizations;
@@ -24,11 +26,13 @@ class MaterialUiTestApp extends StatelessWidget {
       );
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    localizationsDelegates: localizations,
-    supportedLocales: supportedLocales,
-    theme: theme?.copyWith(platform: TargetPlatform.android),
-    debugShowCheckedModeBanner: false,
-    home: Material(child: child),
+  Widget build(BuildContext context) => TestProviderScope(
+    child: MaterialApp(
+      localizationsDelegates: localizations,
+      supportedLocales: supportedLocales,
+      theme: theme?.copyWith(platform: TargetPlatform.android),
+      debugShowCheckedModeBanner: false,
+      home: Material(child: child),
+    ),
   );
 }

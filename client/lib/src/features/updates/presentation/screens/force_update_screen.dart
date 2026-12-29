@@ -3,34 +3,26 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/features/updates/domain/models/update_prompt_source.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ForceUpdateScreen extends StatelessWidget {
-  final FeatureFlagsRepository _featureFlagsRepo;
-  final LauncherService _launcherService;
-
-  ForceUpdateScreen({
-    FeatureFlagsRepository? featureFlagsRepo,
-    LauncherService? launcherService,
-    super.key,
-  }) : _featureFlagsRepo = featureFlagsRepo ?? FeatureFlagsRepository.I,
-       _launcherService = launcherService ?? LauncherService.I;
+class ForceUpdateScreen extends ConsumerWidget {
+  const ForceUpdateScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final currentVersion = globalProviderContainer
+  Widget build(BuildContext context, WidgetRef ref) {
+    final featureFlagsRepo = ref.read(featureFlagsRepoProvider);
+    final currentVersion = ref
         .read(packageInfoPluginProvider)
         .requireValue
         .version;
-    final latestVersion = _featureFlagsRepo.latestVersion.toString();
-    final releaseNotesUrl = _featureFlagsRepo.releaseNotesUrl;
+    final latestVersion = featureFlagsRepo.latestVersion.toString();
+    final releaseNotesUrl = featureFlagsRepo.releaseNotesUrl;
 
-    final forceUpdateMessage = _featureFlagsRepo.forceUpdateMessage;
+    final forceUpdateMessage = featureFlagsRepo.forceUpdateMessage;
 
     return SessionReplayUnmask(
       child: Scaffold(
@@ -63,7 +55,9 @@ class ForceUpdateScreen extends StatelessWidget {
                     ),
                   );
                   unawaited(
-                    _launcherService.launchUrl(_featureFlagsRepo.downloadUrl),
+                    ref
+                        .read(launcherServiceProvider)
+                        .launchUrl(featureFlagsRepo.downloadUrl),
                   );
                 },
                 child: const Text('تحديث الآن'),
@@ -79,7 +73,11 @@ class ForceUpdateScreen extends StatelessWidget {
                         latestVersion: latestVersion,
                       ),
                     );
-                    unawaited(_launcherService.launchUrl(releaseNotesUrl));
+                    unawaited(
+                      ref
+                          .read(launcherServiceProvider)
+                          .launchUrl(releaseNotesUrl),
+                    );
                   },
                   child: const Text('ما الجديد؟'),
                 ),

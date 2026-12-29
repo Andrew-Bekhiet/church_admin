@@ -9,7 +9,7 @@ class UnderMaintenanceRoute extends AppRoute {
   const UnderMaintenanceRoute();
 
   @override
-  Widget build(BuildContext context) => UnderMaintenanceScreen();
+  Widget build(BuildContext context) => const UnderMaintenanceScreen();
 
   @override
   AppRoute? redirect() {

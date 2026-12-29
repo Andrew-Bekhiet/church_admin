@@ -2,13 +2,12 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/domain/entity/id.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_export/application/data_export_cubit.dart';
 import 'package:church_admin/src/features/data_export/application/data_export_state.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
@@ -23,24 +22,25 @@ import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ExportEntitiesSelectionScreen extends StatefulWidget {
+class ExportEntitiesSelectionScreen extends ConsumerStatefulWidget {
   const ExportEntitiesSelectionScreen({super.key});
 
   @override
-  State<ExportEntitiesSelectionScreen> createState() =>
+  ConsumerState<ExportEntitiesSelectionScreen> createState() =>
       _ExportEntitiesSelectionScreenState();
 }
 
 class _ExportEntitiesSelectionScreenState
-    extends State<ExportEntitiesSelectionScreen> {
-  final DataExportCubit _cubit = DataExportCubit(
-    functionsService: FunctionsService.I,
-    authBloc: AuthBloc.I,
-    exportOperationsStorage: ExportOperationsStorage.I,
-    databaseService: DatabaseService.I,
+    extends ConsumerState<ExportEntitiesSelectionScreen> {
+  late final DataExportCubit _cubit = DataExportCubit(
+    functionsService: ref.read(functionsServiceProvider),
+    authBloc: ref.read(authBlocProvider),
+    exportOperationsStorage: ref.read(ExportOperationsStorage.provider),
+    databaseService: ref.read(databaseServiceProvider),
     analyticsService: AnalyticsService.I,
   );
   final ListSelectionCubit _areasSelection = ListSelectionCubit.alwaysActive();
@@ -112,7 +112,9 @@ class _ExportEntitiesSelectionScreenState
                   tabs: [
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Area>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Area>(),
                       ),
                       child: const Text(
                         'المناطق',
@@ -121,7 +123,9 @@ class _ExportEntitiesSelectionScreenState
                     ),
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Service>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Service>(),
                       ),
                       child: const Text(
                         'الخدمات',
@@ -130,13 +134,17 @@ class _ExportEntitiesSelectionScreenState
                     ),
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Class>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Class>(),
                       ),
                       text: 'الفصول',
                     ),
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Group>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Group>(),
                       ),
                       text: 'المجموعات',
                     ),

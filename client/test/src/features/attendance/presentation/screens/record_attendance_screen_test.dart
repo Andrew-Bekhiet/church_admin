@@ -39,6 +39,7 @@ import '../../../../fakes/mock_history_dao.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 class _MockFingerprintSyncStatusDAO extends Mock
@@ -66,16 +67,18 @@ void main() {
 
   Future<void> openScreenOf(WidgetTester tester, Meeting meeting) async {
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
+      TestProviderScope(
+        child: MaterialApp(
+          scaffoldMessengerKey: scaffoldMessengerKey,
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          theme: ThemingService.getDefault(
+            isDarkOverride: false,
+            greatFeastThemeOverride: false,
+          ),
+          home: RecordAttendanceScreen(meeting: meeting),
         ),
-        home: RecordAttendanceScreen(meeting: meeting),
       ),
     );
     await tester.pumpAndSettle(RecordAttendanceCubit.searchDebounce);

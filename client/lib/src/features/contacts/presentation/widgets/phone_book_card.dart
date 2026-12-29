@@ -1,13 +1,14 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_property_widget.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PhoneBookCard extends StatelessWidget {
+class PhoneBookCard extends ConsumerWidget {
   final List<PhoneContact> own;
   final List<FamilyPhoneContact> family;
   final ViewableWithID owner;
@@ -24,9 +25,9 @@ class PhoneBookCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
-    final phones = PhoneNumberService.I;
+    final phones = ref.read(phoneNumberServiceProvider);
 
     return Card.filled(
       key: PhoneBookCardKeys.card,

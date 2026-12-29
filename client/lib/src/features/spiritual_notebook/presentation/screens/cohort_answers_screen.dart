@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_cubit.dart';
@@ -12,9 +11,10 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/resol
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_answers_header_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CohortAnswersScreen extends StatefulWidget {
+class CohortAnswersScreen extends ConsumerStatefulWidget {
   final CoreCohort cohort;
   final CohortQuestion question;
 
@@ -25,15 +25,16 @@ class CohortAnswersScreen extends StatefulWidget {
   });
 
   @override
-  State<CohortAnswersScreen> createState() => _CohortAnswersScreenState();
+  ConsumerState<CohortAnswersScreen> createState() =>
+      _CohortAnswersScreenState();
 }
 
-class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
+class _CohortAnswersScreenState extends ConsumerState<CohortAnswersScreen> {
   late final CohortAnswersCubit _cubit = CohortAnswersCubit(
     cohortId: widget.cohort.id,
     question: widget.question,
-    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
-    resolver: globalProviderContainer.read(personDirectoryResolverProvider),
+    questionsApi: ref.read(coreQuestionsApiProvider),
+    resolver: ref.read(personDirectoryResolverProvider),
   );
 
   @override

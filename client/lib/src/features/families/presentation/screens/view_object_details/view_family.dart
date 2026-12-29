@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -30,39 +30,44 @@ import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewFamily extends StatefulWidget {
+class ViewFamily extends ConsumerStatefulWidget {
   final Family? family;
   final String familyId;
 
   const ViewFamily({required this.familyId, this.family, super.key});
 
   @override
-  State<ViewFamily> createState() => _ViewFamilyState();
+  ConsumerState<ViewFamily> createState() => _ViewFamilyState();
 }
 
-class _ViewFamilyState extends State<ViewFamily> {
+class _ViewFamilyState extends ConsumerState<ViewFamily> {
   late final _personsController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.persons.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              PersonFields().family.redirectTo(FamilyFields().id),
-              PrimitiveOperator.eq,
-              widget.familyId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .persons
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  PersonFields().family.redirectTo(FamilyFields().id),
+                  PrimitiveOperator.eq,
+                  widget.familyId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _personsArrangement.orderByStream,
-        secondLineField: _personsArrangement.secondLineFieldStream,
-      ),
+            orderBy: _personsArrangement.orderByStream,
+            secondLineField: _personsArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().person,
     defaultOrderBy: () => [
       OrderBy(
@@ -79,25 +84,29 @@ class _ViewFamilyState extends State<ViewFamily> {
 
   late final _childrenFamiliesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.families.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              FamilyFields().parentsRel.redirectTo(
-                FamiliesFamiliesFields().parentFamilyId,
-              ),
-              PrimitiveOperator.eq,
-              widget.familyId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .families
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  FamilyFields().parentsRel.redirectTo(
+                    FamiliesFamiliesFields().parentFamilyId,
+                  ),
+                  PrimitiveOperator.eq,
+                  widget.familyId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _childrenFamiliesArrangement.orderByStream,
-        secondLineField: _childrenFamiliesArrangement.secondLineFieldStream,
-      ),
+            orderBy: _childrenFamiliesArrangement.orderByStream,
+            secondLineField: _childrenFamiliesArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _childrenFamiliesArrangement = ListArrangementController(
+  late final _childrenFamiliesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [
       OrderBy(field: FamilyFields().name),
@@ -106,25 +115,29 @@ class _ViewFamilyState extends State<ViewFamily> {
 
   late final _parentFamiliesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.families.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              FamilyFields().childrenRel.redirectTo(
-                FamiliesFamiliesFields().childFamilyId,
-              ),
-              PrimitiveOperator.eq,
-              widget.familyId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .families
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  FamilyFields().childrenRel.redirectTo(
+                    FamiliesFamiliesFields().childFamilyId,
+                  ),
+                  PrimitiveOperator.eq,
+                  widget.familyId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _parentFamiliesArrangement.orderByStream,
-        secondLineField: _parentFamiliesArrangement.secondLineFieldStream,
-      ),
+            orderBy: _parentFamiliesArrangement.orderByStream,
+            secondLineField: _parentFamiliesArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _parentFamiliesArrangement = ListArrangementController(
+  late final _parentFamiliesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [
       OrderBy(field: FamilyFields().name),
@@ -133,23 +146,27 @@ class _ViewFamilyState extends State<ViewFamily> {
 
   late final _storesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.stores.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              StoreFields().family.redirectTo(FamilyFields().id),
-              PrimitiveOperator.eq,
-              widget.familyId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .stores
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  StoreFields().family.redirectTo(FamilyFields().id),
+                  PrimitiveOperator.eq,
+                  widget.familyId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _storesArrangement.orderByStream,
-        secondLineField: _storesArrangement.secondLineFieldStream,
-      ),
+            orderBy: _storesArrangement.orderByStream,
+            secondLineField: _storesArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _storesArrangement = ListArrangementController(
+  late final _storesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().store,
     defaultOrderBy: () => [
       OrderBy(field: StoreFields().name),
@@ -158,33 +175,41 @@ class _ViewFamilyState extends State<ViewFamily> {
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
-  late final viewableObjectService = ViewableObjectService.I;
+  late final viewableObjectService = ref.read(viewableObjectServiceProvider);
 
-  late final stream = DatabaseService.I.families.streamSingleById(
-    id: widget.familyId,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .families
+      .streamSingleById(
+        id: widget.familyId,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final personsArrangement = _personsArrangement;
+    final childrenFamiliesArrangement = _childrenFamiliesArrangement;
+    final parentFamiliesArrangement = _parentFamiliesArrangement;
+    final storesArrangement = _storesArrangement;
+
     return ViewObjectDetails<Family>(
       objectId: widget.familyId,
       object: widget.family,
       objectStream: stream,
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
         _ChildrenFamily: (_) => OrderedViewableObjectList(
-          arrangementController: _childrenFamiliesArrangement,
+          arrangementController: childrenFamiliesArrangement,
           objectsController: _childrenFamiliesController,
         ),
         _ParentFamily: (_) => OrderedViewableObjectList(
-          arrangementController: _parentFamiliesArrangement,
+          arrangementController: parentFamiliesArrangement,
           objectsController: _parentFamiliesController,
         ),
         Store: (_) => OrderedViewableObjectList(
-          arrangementController: _storesArrangement,
+          arrangementController: storesArrangement,
           objectsController: _storesController,
         ),
       },
@@ -208,7 +233,7 @@ class _ViewFamilyState extends State<ViewFamily> {
             icon: viewableObjectService.getDefaultIconFor<Store>(),
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       detailsBuilder: (_, family) => FamilyDetailsList(family: family),
       notFoundBuilder: (context) => Center(

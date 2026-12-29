@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -41,10 +41,11 @@ import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/relationships/persons_services.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewService extends StatefulWidget {
+class ViewService extends ConsumerStatefulWidget {
   final Service? service;
   final String serviceId;
 
@@ -55,29 +56,33 @@ class ViewService extends StatefulWidget {
   });
 
   @override
-  State<ViewService> createState() => _ViewServiceState();
+  ConsumerState<ViewService> createState() => _ViewServiceState();
 }
 
-class _ViewServiceState extends State<ViewService> {
+class _ViewServiceState extends ConsumerState<ViewService> {
   late final _classesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.classes.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              ClassFields().service.redirectTo(ServiceFields().id),
-              PrimitiveOperator.eq,
-              widget.serviceId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .classes
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  ClassFields().service.redirectTo(ServiceFields().id),
+                  PrimitiveOperator.eq,
+                  widget.serviceId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _classesArrangement.orderByStream,
-        secondLineField: _classesArrangement.secondLineFieldStream,
-      ),
+            orderBy: _classesArrangement.orderByStream,
+            secondLineField: _classesArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _classesArrangement = ListArrangementController(
+  late final _classesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().$class,
     defaultOrderBy: () => [
       OrderBy(field: ClassFields().studyYear),
@@ -87,23 +92,27 @@ class _ViewServiceState extends State<ViewService> {
 
   late final _groupsController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.groups.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              GroupFields().service.redirectTo(ServiceFields().id),
-              PrimitiveOperator.eq,
-              widget.serviceId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .groups
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  GroupFields().service.redirectTo(ServiceFields().id),
+                  PrimitiveOperator.eq,
+                  widget.serviceId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _groupsArrangement.orderByStream,
-        secondLineField: _groupsArrangement.secondLineFieldStream,
-      ),
+            orderBy: _groupsArrangement.orderByStream,
+            secondLineField: _groupsArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _groupsArrangement = ListArrangementController(
+  late final _groupsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().group,
     defaultOrderBy: () => [
       OrderBy(field: GroupFields().name),
@@ -112,25 +121,29 @@ class _ViewServiceState extends State<ViewService> {
 
   late final _personsController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.persons.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              PersonFields().servicesRel.redirectTo(
-                PersonsServicesFields().serviceId,
-              ),
-              PrimitiveOperator.eq,
-              widget.serviceId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .persons
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  PersonFields().servicesRel.redirectTo(
+                    PersonsServicesFields().serviceId,
+                  ),
+                  PrimitiveOperator.eq,
+                  widget.serviceId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _personsArrangement.orderByStream,
-        secondLineField: _personsArrangement.secondLineFieldStream,
-      ),
+            orderBy: _personsArrangement.orderByStream,
+            secondLineField: _personsArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().person,
     inServiceContext: true,
     defaultOrderBy: () => [
@@ -141,14 +154,22 @@ class _ViewServiceState extends State<ViewService> {
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
-  late final viewableObjectService = ViewableObjectService.I;
+  late final viewableObjectService = ref.read(viewableObjectServiceProvider);
 
-  late final stream = DatabaseService.I.services.streamSingleById(
-    id: widget.serviceId,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .services
+      .streamSingleById(
+        id: widget.serviceId,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final databaseService = ref.read(databaseServiceProvider);
+    final classesArrangement = _classesArrangement;
+    final groupsArrangement = _groupsArrangement;
+    final personsArrangement = _personsArrangement;
+
     return ViewObjectDetails(
       objectId: widget.serviceId,
       object: widget.service,
@@ -161,7 +182,7 @@ class _ViewServiceState extends State<ViewService> {
               trackedAs: TrackedHistory(HistoryKind.edit, service),
               value: service.lastEdit?.time,
               getHistoryListController: () => ViewableObjectListController(
-                objectsPaginatableStream: DatabaseService.I.history
+                objectsPaginatableStream: databaseService.history
                     .paginateEditHistory<Service>(id: service.id),
               ),
             ),
@@ -226,12 +247,12 @@ class _ViewServiceState extends State<ViewService> {
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       tabsContentBuilders: {
         Class: (_) => StreamBuilder(
-          stream: _classesArrangement.stream,
-          initialData: _classesArrangement.value,
+          stream: classesArrangement.stream,
+          initialData: classesArrangement.value,
           builder: (context, arrangementSnapshot) => ViewableObjectList(
             itemBuilder: (_, class_, config) => ViewableObjectCard<Class>(
               class_,
@@ -253,11 +274,11 @@ class _ViewServiceState extends State<ViewService> {
           ),
         ),
         Group: (_) => OrderedViewableObjectList(
-          arrangementController: _groupsArrangement,
+          arrangementController: groupsArrangement,
           objectsController: _groupsController,
         ),
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
       },

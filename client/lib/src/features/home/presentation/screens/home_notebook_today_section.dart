@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_notebook_today_card.dart';
@@ -22,6 +20,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/notebook_entry_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,28 +29,31 @@ import 'package:material_ui/material_ui.dart';
 /// holds its place while today loads; nothing shows when it cannot load.
 ///
 /// Goes under [CoreSessionGate.quiet], which provides the bootstrap.
-class HomeNotebookTodaySection extends StatefulWidget {
+class HomeNotebookTodaySection extends ConsumerStatefulWidget {
   const HomeNotebookTodaySection({super.key});
 
   @override
-  State<HomeNotebookTodaySection> createState() =>
+  ConsumerState<HomeNotebookTodaySection> createState() =>
       _HomeNotebookTodaySectionState();
 }
 
-class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
+class _HomeNotebookTodaySectionState
+    extends ConsumerState<HomeNotebookTodaySection> {
   // A second cubit beside the notebook screen's is safe: marks queued offline
   // are sent one at a time by the shared OfflineMarkQueue, so the two never
   // send the same mark twice.
   late final ServantNotebookCubit _notebook = ServantNotebookCubit(
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-    offlineQueue: globalProviderContainer.read(offlineMarkQueueProvider),
-    bootstrap: SpiritualNotebookBootstrapCubit.I,
-    featureFlags: FeatureFlagsRepository.I,
-    connectivity: ConnectivityService.I.connectivityStream,
+    notebookApi: ref.read(coreNotebookApiProvider),
+    offlineQueue: ref.read(offlineMarkQueueProvider),
+    bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
+    connectivity: ref.read(connectivityServiceProvider).connectivityStream,
   );
 
   @override
   Widget build(BuildContext context) {
+    final notebookCubit = _notebook;
+
     return BlocBuilder<
       SpiritualNotebookBootstrapCubit,
       SpiritualNotebookBootstrapState
@@ -61,7 +63,7 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
           previous.program != current.program,
       builder: (_, bootstrap) =>
           BlocBuilder<ServantNotebookCubit, ServantNotebookState>(
-            bloc: _notebook,
+            bloc: notebookCubit,
             builder: (context, notebook) {
               if (bootstrap.offersNotebook &&
                   notebook is ServantNotebookLoading) {
@@ -103,7 +105,7 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
                       done: item.isCompleted,
                     ),
                 ],
-                tag: _notebook.isBeta
+                tag: notebookCubit.isBeta
                     ? const SpiritualNotebookTag.beta()
                     : null,
                 onOpen: () => unawaited(_openNotebook(context)),

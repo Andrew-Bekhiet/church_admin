@@ -20,6 +20,7 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
@@ -244,7 +245,9 @@ void main() {
         ),
       );
       addTearDown(router.dispose);
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+      );
       await tester.pumpAndSettle();
 
       final row = find.byKey(

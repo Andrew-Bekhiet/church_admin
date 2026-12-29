@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
@@ -20,11 +19,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_book_picker.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A book, then the chapter and the verse by number: the app holds the list
 /// of books, not their text.
-class VersePickerSheet extends StatefulWidget {
+class VersePickerSheet extends ConsumerStatefulWidget {
   static Future<AnswerVerse?> show(BuildContext context) =>
       showModalBottomSheet<AnswerVerse>(
         context: context,
@@ -37,12 +37,12 @@ class VersePickerSheet extends StatefulWidget {
   const VersePickerSheet({super.key});
 
   @override
-  State<VersePickerSheet> createState() => _VersePickerSheetState();
+  ConsumerState<VersePickerSheet> createState() => _VersePickerSheetState();
 }
 
-class _VersePickerSheetState extends State<VersePickerSheet> {
-  final _books = BibleBooksCubit(
-    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+class _VersePickerSheetState extends ConsumerState<VersePickerSheet> {
+  late final _books = BibleBooksCubit(
+    api: ref.read(coreGroupRulesApiProvider),
   );
   final _form = VerseFormController();
   final _error = GlobalKey();

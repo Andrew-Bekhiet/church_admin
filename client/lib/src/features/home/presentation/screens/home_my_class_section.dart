@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_my_class_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_class_figures_cubit.dart';
@@ -15,6 +14,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/utils/my_class_while_shown.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/notebook_entry_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «فصلي» on the home, for a servant with a class: how it did today, opening
@@ -24,17 +24,17 @@ import 'package:material_ui/material_ui.dart';
 /// they cannot load, it still opens the class page.
 ///
 /// Goes under [CoreSessionGate.quiet], which provides the bootstrap.
-class HomeMyClassSection extends StatefulWidget {
+class HomeMyClassSection extends ConsumerStatefulWidget {
   const HomeMyClassSection({super.key});
 
   @override
-  State<HomeMyClassSection> createState() => _HomeMyClassSectionState();
+  ConsumerState<HomeMyClassSection> createState() => _HomeMyClassSectionState();
 }
 
-class _HomeMyClassSectionState extends State<HomeMyClassSection> {
+class _HomeMyClassSectionState extends ConsumerState<HomeMyClassSection> {
   late final ServantClassFiguresCubit _figures = ServantClassFiguresCubit(
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    featureFlags: FeatureFlagsRepository.I,
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
   @override

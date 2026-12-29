@@ -1,7 +1,8 @@
-import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PhoneFieldNameDialog extends StatefulWidget {
+class PhoneFieldNameDialog extends ConsumerStatefulWidget {
   final bool canDelete;
   final String? initialName;
 
@@ -12,10 +13,11 @@ class PhoneFieldNameDialog extends StatefulWidget {
   });
 
   @override
-  State<PhoneFieldNameDialog> createState() => _PhoneFieldNameDialogState();
+  ConsumerState<PhoneFieldNameDialog> createState() =>
+      _PhoneFieldNameDialogState();
 }
 
-class _PhoneFieldNameDialogState extends State<PhoneFieldNameDialog> {
+class _PhoneFieldNameDialogState extends ConsumerState<PhoneFieldNameDialog> {
   late final _name = TextEditingController(text: widget.initialName);
   final _formKey = GlobalKey<FormState>();
 
@@ -30,7 +32,7 @@ class _PhoneFieldNameDialogState extends State<PhoneFieldNameDialog> {
           decoration: const InputDecoration(hintText: 'مثال: رقم المنزل'),
           validator: (value) => value == null || value.isEmpty
               ? 'برجاء ادخال اسم رقم الهاتف'
-              : PhoneNumberService.I.validate(value)
+              : ref.read(phoneNumberServiceProvider).validate(value)
               ? 'لا يجب ادخال رقم الهاتف هنا'
               : null,
         ),

@@ -2,9 +2,9 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -36,39 +36,44 @@ import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewStreet extends StatefulWidget {
+class ViewStreet extends ConsumerStatefulWidget {
   final Street? street;
   final String streetId;
 
   const ViewStreet({required this.streetId, this.street, super.key});
 
   @override
-  State<ViewStreet> createState() => _ViewStreetState();
+  ConsumerState<ViewStreet> createState() => _ViewStreetState();
 }
 
-class _ViewStreetState extends State<ViewStreet> {
+class _ViewStreetState extends ConsumerState<ViewStreet> {
   late final _familiesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.families.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              FamilyFields().street.redirectTo(StreetFields().id),
-              PrimitiveOperator.eq,
-              widget.streetId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .families
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  FamilyFields().street.redirectTo(StreetFields().id),
+                  PrimitiveOperator.eq,
+                  widget.streetId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _familiesArrangement.orderByStream,
-        secondLineField: _familiesArrangement.secondLineFieldStream,
-      ),
+            orderBy: _familiesArrangement.orderByStream,
+            secondLineField: _familiesArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _familiesArrangement = ListArrangementController(
+  late final _familiesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().family,
     defaultOrderBy: () => [
       OrderBy(field: FamilyFields().name),
@@ -77,23 +82,27 @@ class _ViewStreetState extends State<ViewStreet> {
 
   late final _storesController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.stores.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              StoreFields().street.redirectTo(StreetFields().id),
-              PrimitiveOperator.eq,
-              widget.streetId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .stores
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  StoreFields().street.redirectTo(StreetFields().id),
+                  PrimitiveOperator.eq,
+                  widget.streetId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _storesArrangement.orderByStream,
-        secondLineField: _storesArrangement.secondLineFieldStream,
-      ),
+            orderBy: _storesArrangement.orderByStream,
+            secondLineField: _storesArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _storesArrangement = ListArrangementController(
+  late final _storesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().store,
     defaultOrderBy: () => [
       OrderBy(field: StoreFields().name),
@@ -102,23 +111,27 @@ class _ViewStreetState extends State<ViewStreet> {
 
   late final _personsController = _ensureWillDispose(
     ViewableObjectListController(
-      objectsPaginatableStream: DatabaseService.I.persons.streamAll(
-        where: Stream.value(
-          [
-            Filter(
-              PersonFields().street.redirectTo(StreetFields().id),
-              PrimitiveOperator.eq,
-              widget.streetId,
+      objectsPaginatableStream: ref
+          .read(databaseServiceProvider)
+          .persons
+          .streamAll(
+            where: Stream.value(
+              [
+                Filter(
+                  PersonFields().street.redirectTo(StreetFields().id),
+                  PrimitiveOperator.eq,
+                  widget.streetId,
+                ),
+              ],
             ),
-          ],
-        ),
-        orderBy: _personsArrangement.orderByStream,
-        secondLineField: _personsArrangement.secondLineFieldStream,
-      ),
+            orderBy: _personsArrangement.orderByStream,
+            secondLineField: _personsArrangement.secondLineFieldStream,
+          ),
     ),
   );
 
-  final _personsArrangement = ListArrangementController(
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
     type: AdvancedQueriesMetadata().person,
     defaultOrderBy: () => [
       OrderBy(field: PersonFields().name),
@@ -127,29 +140,37 @@ class _ViewStreetState extends State<ViewStreet> {
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
-  late final viewableObjectService = ViewableObjectService.I;
+  late final viewableObjectService = ref.read(viewableObjectServiceProvider);
 
-  late final stream = DatabaseService.I.streets.streamSingleById(
-    id: widget.streetId,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .streets
+      .streamSingleById(
+        id: widget.streetId,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final databaseService = ref.read(databaseServiceProvider);
+    final familiesArrangement = _familiesArrangement;
+    final storesArrangement = _storesArrangement;
+    final personsArrangement = _personsArrangement;
+
     return ViewObjectDetails(
       objectId: widget.streetId,
       object: widget.street,
       objectStream: stream,
       tabsContentBuilders: {
         Family: (_) => OrderedViewableObjectList(
-          arrangementController: _familiesArrangement,
+          arrangementController: familiesArrangement,
           objectsController: _familiesController,
         ),
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
         Store: (_) => OrderedViewableObjectList(
-          arrangementController: _storesArrangement,
+          arrangementController: storesArrangement,
           objectsController: _storesController,
         ),
       },
@@ -169,7 +190,7 @@ class _ViewStreetState extends State<ViewStreet> {
             label: 'المتاجر',
           ),
         ],
-        viewableObjectService: ViewableObjectService.I,
+        viewableObjectService: ref.read(viewableObjectServiceProvider),
       ),
       detailsBuilder: (context, street) => SliverList(
         delegate: SliverChildListDelegate([
@@ -210,10 +231,10 @@ class _ViewStreetState extends State<ViewStreet> {
             trackedAs: TrackedHistory(HistoryKind.visit, street),
             value: street.lastVisit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateVisitHistory<Street>(id: street.id),
             ),
-            onRecordNow: () => DatabaseService.I.history.updateStreetLastVisit(
+            onRecordNow: () => databaseService.history.updateStreetLastVisit(
               streetId: widget.streetId,
               lastVisit: DateTime.now(),
             ),
@@ -223,7 +244,7 @@ class _ViewStreetState extends State<ViewStreet> {
             trackedAs: TrackedHistory(HistoryKind.edit, street),
             value: street.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateEditHistory<Street>(
                     id: street.id,
                   ),

@@ -18,6 +18,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -50,18 +51,20 @@ void main() {
       initGlobalProviderContainer([
         authBlocProvider.overrideWithValue(authBloc),
         databaseServiceProvider.overrideWithValue(database),
+        viewableObjectServiceProvider.overrideWithValue(viewableObjects),
       ]);
     });
     tearDown(defaultTearDown);
 
     Future<void> openReportFor(WidgetTester tester, Family family) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: ViewableObjectWidget(
-              family,
-              photo: const SizedBox(),
-              viewableObjectService: viewableObjects,
+        TestProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: ViewableObjectWidget(
+                family,
+                photo: const SizedBox(),
+              ),
             ),
           ),
         ),

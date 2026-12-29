@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -39,9 +38,10 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/verses_day_preview.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RuleVersesSheet extends StatefulWidget {
+class RuleVersesSheet extends ConsumerStatefulWidget {
   /// Closes with a [SetRuleVerses], a [RemoveRuleItem] or nothing. [saved] is
   /// the item as the Core holds it.
   static Future<RuleItemEdit?> show(
@@ -111,20 +111,20 @@ class RuleVersesSheet extends StatefulWidget {
   });
 
   @override
-  State<RuleVersesSheet> createState() => _RuleVersesSheetState();
+  ConsumerState<RuleVersesSheet> createState() => _RuleVersesSheetState();
 }
 
-class _RuleVersesSheetState extends State<RuleVersesSheet> {
+class _RuleVersesSheetState extends ConsumerState<RuleVersesSheet> {
   late final _form = SplitVersesFormController(
     isOwn: widget.isOwn,
     held: _heldSplit,
     saved: widget.saved,
   );
-  final _books = BibleBooksCubit(
-    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  late final _books = BibleBooksCubit(
+    api: ref.read(coreGroupRulesApiProvider),
   );
-  final _split = VerseSplitCubit(
-    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  late final _split = VerseSplitCubit(
+    api: ref.read(coreGroupRulesApiProvider),
   );
   late final _dated = DatedVersesFormController(
     held: switch (widget.entry?.item.verses) {

@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -8,9 +8,10 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_f
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ServiceAdminScopeFields extends StatelessWidget {
+class ServiceAdminScopeFields extends ConsumerWidget {
   final UserAdminScope userAdminScope;
   final void Function(UserAdminScope) onChanged;
 
@@ -21,7 +22,9 @@ class ServiceAdminScopeFields extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final databaseService = ref.read(databaseServiceProvider);
+
     final (:studyYearFrom, :studyYearTo) = switch (userAdminScope.object) {
       Service(:final studyYearFrom, :final studyYearTo) => (
         studyYearFrom: studyYearFrom,
@@ -37,7 +40,7 @@ class ServiceAdminScopeFields extends StatelessWidget {
           flex: 3,
           child: ObjectSelectionField(
             listController: (searchQuery) => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.metadata.studyYears
+              objectsPaginatableStream: databaseService.metadata.studyYears
                   .streamAll(
                     searchQuery: searchQuery,
                     where: Stream.value([

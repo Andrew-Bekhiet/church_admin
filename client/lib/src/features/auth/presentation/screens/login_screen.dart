@@ -2,7 +2,8 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -17,21 +18,22 @@ import 'package:church_admin/src/features/auth/presentation/widgets/auth_mode_sw
 import 'package:church_admin/src/features/auth/presentation/widgets/login_title.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
 final emailRegex = RegExp(
   r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$',
 );
 
-class _LoginScreenState extends State<LoginScreen> {
-  final authBloc = AuthBloc.I;
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  late final authBloc = ref.read(authBlocProvider);
 
   bool _isLogin = true;
 
@@ -134,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _openLegalDocument(LegalDocument document) {
     AnalyticsService.I.track(LegalDocumentOpen(document));
 
-    return LauncherService.I.launchUrl(Uri.parse(document.url));
+    return ref.read(launcherServiceProvider).launchUrl(Uri.parse(document.url));
   }
 
   void _toggleMode() {

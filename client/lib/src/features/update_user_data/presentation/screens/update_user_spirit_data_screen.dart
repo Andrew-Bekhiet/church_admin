@@ -2,25 +2,27 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/update_user_data/presentation/widgets/spirit_data_date_field.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UpdateUserSpiritDataScreen extends StatefulWidget {
+class UpdateUserSpiritDataScreen extends ConsumerStatefulWidget {
   final Person userData;
   const UpdateUserSpiritDataScreen({required this.userData, super.key});
 
   @override
-  State<UpdateUserSpiritDataScreen> createState() =>
+  ConsumerState<UpdateUserSpiritDataScreen> createState() =>
       _UpdateUserSpiritDataState();
 }
 
-class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
+class _UpdateUserSpiritDataState
+    extends ConsumerState<UpdateUserSpiritDataScreen> {
   final _formKey = GlobalKey<FormState>();
   late DateTime? _lastCommunion = widget.userData.lastKodas?.time;
   late DateTime? _lastConfession = widget.userData.lastConfession?.time;
@@ -93,11 +95,14 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
         ),
       );
 
-      await DatabaseService.I.persons.updatePersonSpiritData(
-        personId: widget.userData.id,
-        lastConfession: lastConfession,
-        lastKodas: lastCommunion,
-      );
+      await ref
+          .read(databaseServiceProvider)
+          .persons
+          .updatePersonSpiritData(
+            personId: widget.userData.id,
+            lastConfession: lastConfession,
+            lastKodas: lastCommunion,
+          );
 
       if (mounted) {
         scaffoldMessenger

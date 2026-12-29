@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 
@@ -82,7 +83,9 @@ void main() {
       },
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+    );
     closedWith = router.router.pushForResult<DayView>(route);
     await tester.pumpAndSettle();
   }

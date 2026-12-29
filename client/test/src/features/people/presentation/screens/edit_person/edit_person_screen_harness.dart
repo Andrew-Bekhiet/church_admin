@@ -49,6 +49,7 @@ import '../../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../../fakes/mock_user_preferences_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../../shown_texts.dart';
+import '../../../../../test_provider_scope.dart';
 
 class FakeHobbiesDAO extends Fake implements HobbiesDAO {
   List<Hobby> hobbies = const [];
@@ -198,16 +199,18 @@ class EditPersonScreenHarness {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
+      TestProviderScope(
+        child: MaterialApp.router(
+          routerConfig: router,
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: const [
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          theme: ThemingService.getDefault(
+            isDarkOverride: false,
+            greatFeastThemeOverride: false,
+          ),
         ),
       ),
     );

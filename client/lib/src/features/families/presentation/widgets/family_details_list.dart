@@ -2,9 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
-import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/copied_entity_property.dart';
@@ -16,17 +15,22 @@ import 'package:church_admin/src/features/history/domain/models/history_tracking
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class FamilyDetailsList extends StatelessWidget {
+class FamilyDetailsList extends ConsumerWidget {
   final Family family;
 
   const FamilyDetailsList({required this.family, super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final launcherService = ref.read(launcherServiceProvider);
+    final phoneNumberService = ref.read(phoneNumberServiceProvider);
+    final databaseService = ref.read(databaseServiceProvider);
+
     return SliverList(
       delegate: SliverChildListDelegate([
         PhoneBookCard(
@@ -37,8 +41,8 @@ class FamilyDetailsList extends StatelessWidget {
               ContactDialerOpen(family, isFamilyNumber: isFamilyNumber),
             );
             unawaited(
-              LauncherService.I.launchCall(
-                PhoneNumberService.I.formatInternational(n),
+              launcherService.launchCall(
+                phoneNumberService.formatInternational(n),
               ),
             );
           },
@@ -114,12 +118,12 @@ class FamilyDetailsList extends StatelessWidget {
           trackedAs: TrackedHistory(HistoryKind.visit, family),
           value: family.lastVisit?.time,
           getHistoryListController: () => ViewableObjectListController(
-            objectsPaginatableStream: DatabaseService.I.history
+            objectsPaginatableStream: databaseService.history
                 .paginateFamilyVisitHistory(
                   familyId: family.id,
                 ),
           ),
-          onRecordNow: () => DatabaseService.I.history.updateFamilyLastVisit(
+          onRecordNow: () => databaseService.history.updateFamilyLastVisit(
             familyId: family.id,
             lastVisit: DateTime.now(),
           ),
@@ -129,13 +133,13 @@ class FamilyDetailsList extends StatelessWidget {
           trackedAs: TrackedHistory(HistoryKind.fatherVisit, family),
           value: family.lastFatherVisit?.time,
           getHistoryListController: () => ViewableObjectListController(
-            objectsPaginatableStream: DatabaseService.I.history
+            objectsPaginatableStream: databaseService.history
                 .paginateFamilyVisitHistory(
                   familyId: family.id,
                   fatherVisit: true,
                 ),
           ),
-          onRecordNow: () => DatabaseService.I.history.updateFamilyLastVisit(
+          onRecordNow: () => databaseService.history.updateFamilyLastVisit(
             familyId: family.id,
             lastVisit: DateTime.now(),
             isFatherVisit: true,
@@ -146,7 +150,7 @@ class FamilyDetailsList extends StatelessWidget {
           trackedAs: TrackedHistory(HistoryKind.edit, family),
           value: family.lastEdit?.time,
           getHistoryListController: () => ViewableObjectListController(
-            objectsPaginatableStream: DatabaseService.I.history
+            objectsPaginatableStream: databaseService.history
                 .paginateEditHistory<Family>(
                   id: family.id,
                 ),

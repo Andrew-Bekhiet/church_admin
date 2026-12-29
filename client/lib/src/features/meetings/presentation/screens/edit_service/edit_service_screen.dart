@@ -1,11 +1,11 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/edit_object_scaffold.dart';
@@ -20,36 +20,39 @@ import 'package:church_admin/src/features/meetings/presentation/widgets/default_
 import 'package:church_admin/src/features/meetings/presentation/widgets/form_fields/advanced_study_year_range_field.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditServiceScreen extends StatefulWidget {
+class EditServiceScreen extends ConsumerStatefulWidget {
   final ServiceEditIntent intent;
 
   const EditServiceScreen({required this.intent, super.key});
 
   @override
-  State<EditServiceScreen> createState() => _EditServiceScreenState();
+  ConsumerState<EditServiceScreen> createState() => _EditServiceScreenState();
 }
 
-class _EditServiceScreenState extends State<EditServiceScreen> {
-  final User? _currentUser = AuthBloc.I.currentUserData;
-  final PersonMetadataCatalog _metadata = PersonMetadataCatalog(
-    DatabaseService.I.metadata,
+class _EditServiceScreenState extends ConsumerState<EditServiceScreen> {
+  late final User? _currentUser = ref.read(authBlocProvider).currentUserData;
+  late final PersonMetadataCatalog _metadata = PersonMetadataCatalog(
+    ref.read(databaseServiceProvider).metadata,
     AnalyticsService.I,
   );
   late final ServiceFormController _form = ServiceFormController(
     intent: widget.intent,
-    servicesDAO: DatabaseService.I.services,
+    servicesDAO: ref.read(databaseServiceProvider).services,
     currentUserId: _currentUser?.uid,
   );
   late final DefaultMeetingSaveCubit<Service> _saveCubit =
       DefaultMeetingSaveCubit(
         form: _form,
-        dao: DatabaseService.I.services,
-        photoUploader: FunctionsPhotoUploader(FunctionsService.I),
+        dao: ref.read(databaseServiceProvider).services,
+        photoUploader: FunctionsPhotoUploader(
+          ref.read(functionsServiceProvider),
+        ),
         analyticsService: AnalyticsService.I,
         meetingOwner: _form,
-        meetingsDAO: DatabaseService.I.meetings,
+        meetingsDAO: ref.read(databaseServiceProvider).meetings,
       );
 
   @override

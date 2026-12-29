@@ -13,6 +13,7 @@ import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../shown_texts.dart';
+import '../../../../test_provider_scope.dart';
 
 class _NewerVersionFeatureFlagsRepo extends FakeFeatureFlagsRepo {
   @override
@@ -68,14 +69,20 @@ void main() {
     'showing the update banner again for the same version is tracked once',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        const TestProviderScope(
+          child: MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox())),
+        const TestProviderScope(
+          child: MaterialApp(home: Scaffold(body: SizedBox())),
+        ),
       );
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        const TestProviderScope(
+          child: MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -112,7 +119,9 @@ void main() {
         ),
       ]);
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        const TestProviderScope(
+          child: MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        ),
       );
       await tester.pumpAndSettle();
 

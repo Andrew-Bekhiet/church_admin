@@ -2,15 +2,15 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -25,10 +25,11 @@ import 'package:church_admin/src/features/user_management/presentation/widgets/p
 import 'package:church_admin/src/features/user_management/presentation/widgets/send_password_reset_button.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_account_card.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewUser extends StatefulWidget {
+class ViewUser extends ConsumerStatefulWidget {
   final User? user;
   final String userId;
 
@@ -39,18 +40,21 @@ class ViewUser extends StatefulWidget {
   });
 
   @override
-  State<ViewUser> createState() => _ViewUserState();
+  ConsumerState<ViewUser> createState() => _ViewUserState();
 }
 
-class _ViewUserState extends State<ViewUser> {
+class _ViewUserState extends ConsumerState<ViewUser> {
   static const int _finalDeletionConfirmationStep = 2;
 
   final scrollController = ScrollController();
 
-  late final stream = DatabaseService.I.users.streamSingleById(
-    id: widget.userId,
-    fullData: true,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .users
+      .streamSingleById(
+        id: widget.userId,
+        fullData: true,
+      );
 
   @override
   Widget build(BuildContext context) {
@@ -59,11 +63,13 @@ class _ViewUserState extends State<ViewUser> {
       object: widget.user,
       objectStream: stream,
       detailsBuilder: (context, user) {
+        final databaseService = ref.read(databaseServiceProvider);
+
         if (user.userType.isAutomated) {
           return SliverToBoxAdapter(child: UserAccountCard(user));
         }
 
-        final currentUserData = AuthBloc.I.currentUserData;
+        final currentUserData = ref.read(authBlocProvider).currentUserData;
         final appUserPermissions =
             currentUserData?.permissions ?? const PermissionsSet.empty();
         final isMyAccount = currentUserData?.id == user.id;
@@ -108,7 +114,7 @@ class _ViewUserState extends State<ViewUser> {
             name: 'أخر تحديث لبيانات الخادم',
             value: user.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateEditHistory<User>(id: user.id),
             ),
           ),
@@ -202,6 +208,9 @@ class _ViewUserState extends State<ViewUser> {
   }
 
   Future<void> _confirmDeleteMyAccount() async {
+    final functionsService = ref.read(functionsServiceProvider);
+    final authBloc = ref.read(authBlocProvider);
+
     bool? dialogResult = await showDialog(
       context: context,
       builder: (_) => const ConfirmationDialog(
@@ -240,10 +249,10 @@ class _ViewUserState extends State<ViewUser> {
 
     try {
       await _awaitAndTrackOutcome(
-        FunctionsService.I.deleteMyAccount(),
+        functionsService.deleteMyAccount(),
         ({required isSuccess}) => MyAccountDelete(isSuccess: isSuccess),
       );
-      AuthBloc.I.add(const SignOut(SignOutSource.accountDeletion));
+      authBloc.add(const SignOut(SignOutSource.accountDeletion));
     } catch (err, stkTrace) {
       await LoggingService.I.exception(
         LogRecord(error: err, stackTrace: stkTrace),
@@ -269,7 +278,7 @@ class _ViewUserState extends State<ViewUser> {
   Future<void> _approveUser(User user) async {
     try {
       await _awaitAndTrackOutcome(
-        DatabaseService.I.userPermissions.approveUser(user.uid),
+        ref.read(databaseServiceProvider).userPermissions.approveUser(user.uid),
         ({required isSuccess}) => UserApprove(user.uid, isSuccess: isSuccess),
       );
 
@@ -295,6 +304,8 @@ class _ViewUserState extends State<ViewUser> {
   }
 
   Future<void> _unapproveUser(User user) async {
+    final databaseService = ref.read(databaseServiceProvider);
+
     final bool? dialogResult = await showDialog(
       context: context,
       builder: (_) => ConfirmationDialog(
@@ -310,7 +321,7 @@ class _ViewUserState extends State<ViewUser> {
 
     try {
       await _awaitAndTrackOutcome(
-        DatabaseService.I.userPermissions.unapproveUser(user.uid),
+        databaseService.userPermissions.unapproveUser(user.uid),
         ({required isSuccess}) => UserUnapprove(user.uid, isSuccess: isSuccess),
       );
 

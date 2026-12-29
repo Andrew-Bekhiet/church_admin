@@ -13,6 +13,8 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../test_provider_scope.dart';
+
 class _MockDatabaseService extends Mock implements DatabaseService {}
 
 class _MockMeetingsDAO extends Mock implements MeetingsDAO {}
@@ -71,7 +73,9 @@ void main() {
     // The screen opens on defaults with both attendance and history sections
     // enabled → both siblings render.
     await tester.pumpWidget(
-      MaterialApp(home: PersonAnalysisScreen(person: person)),
+      TestProviderScope(
+        child: MaterialApp(home: PersonAnalysisScreen(person: person)),
+      ),
     );
 
     expect(tester.takeException(), isNull);

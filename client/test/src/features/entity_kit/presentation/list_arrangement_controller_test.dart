@@ -62,6 +62,7 @@ void main() {
 
   ListArrangementController createController() {
     final controller = ListArrangementController(
+      preferences: preferences,
       type: person,
       defaultOrderBy: byName,
     );

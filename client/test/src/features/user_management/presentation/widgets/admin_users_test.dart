@@ -17,6 +17,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
 import '../../../../shown_texts.dart';
+import '../../../../test_provider_scope.dart';
 import 'admin_users_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -36,9 +37,11 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AdminUsers(users: users),
+        TestProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: AdminUsers(users: users),
+            ),
           ),
         ),
       );
@@ -55,9 +58,11 @@ void main() {
       final users = List.generate(5, (i) => User(uid: 'uid$i', name: 'name$i'));
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AdminUsers(users: users),
+        TestProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: AdminUsers(users: users),
+            ),
           ),
         ),
       );
@@ -71,9 +76,11 @@ void main() {
       final users = List.generate(5, (i) => User(uid: 'uid$i', name: 'name$i'));
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AdminUsers(users: users),
+        TestProviderScope(
+          child: MaterialApp(
+            home: Scaffold(
+              body: AdminUsers(users: users),
+            ),
           ),
         ),
       );

@@ -2,45 +2,43 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
-import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
-import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
 import 'package:church_admin/src/features/local_auth/application/biometrics_auth_cubit.dart';
 import 'package:church_admin/src/features/local_auth/application/biometrics_auth_state.dart';
-import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/widgets/sign_out_confirmation_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BiometricsAuthScreen extends StatefulWidget {
+class BiometricsAuthScreen extends ConsumerStatefulWidget {
   final AppRoute? next;
 
   const BiometricsAuthScreen({this.next, super.key});
 
   @override
-  State<BiometricsAuthScreen> createState() => _BiometricsAuthScreenState();
+  ConsumerState<BiometricsAuthScreen> createState() =>
+      _BiometricsAuthScreenState();
 }
 
-class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
+class _BiometricsAuthScreenState extends ConsumerState<BiometricsAuthScreen> {
   final _passwordText = TextEditingController();
   final _form = GlobalKey<FormState>();
   late final BiometricsAuthCubit _cubit = BiometricsAuthCubit(
     next: widget.next,
-    localAuthService: LocalAuthService.I,
+    localAuthService: ref.read(localAuthServiceProvider),
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
-    authRepository: globalProviderContainer.read(authRepositoryProvider),
-    authStorage: AuthStorage.I,
-    encryptionService: EncryptionService.I,
+    authRepository: ref.read(authRepositoryProvider),
+    authStorage: ref.read(authStorageProvider),
+    encryptionService: ref.read(encryptionServiceProvider),
   );
 
   @override
@@ -160,6 +158,8 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
   }
 
   Future<void> _confirmSignOut() async {
+    final authBloc = ref.read(authBlocProvider);
+
     final confirmed =
         await showDialog<bool>(
           context: context,
@@ -169,7 +169,7 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
 
     if (!confirmed || !mounted) return;
 
-    AuthBloc.I.add(const SignOut(SignOutSource.biometricsLockScreen));
+    authBloc.add(const SignOut(SignOutSource.biometricsLockScreen));
   }
 
   @override

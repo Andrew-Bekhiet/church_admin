@@ -1,17 +1,17 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
-import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class LocalAuthLock extends StatefulWidget {
+class LocalAuthLock extends ConsumerStatefulWidget {
   final KaiselRouter<AppRoute> router;
   final AppRoute protectedRoute;
   final Widget child;
@@ -24,10 +24,10 @@ class LocalAuthLock extends StatefulWidget {
   });
 
   @override
-  State<LocalAuthLock> createState() => _LocalAuthLockState();
+  ConsumerState<LocalAuthLock> createState() => _LocalAuthLockState();
 }
 
-class _LocalAuthLockState extends State<LocalAuthLock>
+class _LocalAuthLockState extends ConsumerState<LocalAuthLock>
     with WidgetsBindingObserver {
   final _lockNavigatorKey = GlobalKey<NavigatorState>();
   late final StreamSubscription<Object?> _authChangesListener;
@@ -39,8 +39,8 @@ class _LocalAuthLockState extends State<LocalAuthLock>
     WidgetsBinding.instance.addObserver(this);
     widget.router.addListener(_updateLock);
     _authChangesListener = Rx.merge<Object?>([
-      AuthBloc.I.isSignedInStream,
-      LocalAuthService.I.refreshUIStream,
+      ref.read(authBlocProvider).isSignedInStream,
+      ref.read(localAuthServiceProvider).refreshUIStream,
     ]).listen((_) => _updateLock());
   }
 
@@ -107,8 +107,8 @@ class _LocalAuthLockState extends State<LocalAuthLock>
         widget.router.stack.first == widget.protectedRoute;
 
     return isProtectedRouteOpen &&
-        AuthBloc.I.isSignedIn &&
-        LocalAuthService.I.shouldAuthenticate;
+        ref.read(authBlocProvider).isSignedIn &&
+        ref.read(localAuthServiceProvider).shouldAuthenticate;
   }
 
   @override

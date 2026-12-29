@@ -1,14 +1,16 @@
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_app_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:universal_io/io.dart';
 
-class PhotoPickerAppBar extends StatelessWidget {
+class PhotoPickerAppBar extends ConsumerWidget {
   final ViewableWithIDAndImage object;
   final PhotoChange change;
   final ValueChanged<PhotoChange> onChanged;
@@ -27,7 +29,7 @@ class PhotoPickerAppBar extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final double appBarMaxHeight = MediaQuery.sizeOf(context).width;
 
     return SafeArea(
@@ -41,7 +43,7 @@ class PhotoPickerAppBar extends StatelessWidget {
             appBarMaxHeight: appBarMaxHeight,
             foregroundColor: foregroundColor,
             circleCrop: circleCrop,
-            onTap: () => _changePhoto(context),
+            onTap: () => _changePhoto(context, ref),
             overrideImage: switch ((change, object.hasImage)) {
               (ReplacePhoto(:final photo), _) => ClipPath(
                 clipper: ShapeBorderClipper(
@@ -80,8 +82,9 @@ class PhotoPickerAppBar extends StatelessWidget {
     );
   }
 
-  Future<void> _changePhoto(BuildContext context) async {
-    final source = await ImagePickerService.I.showSourceSheet(
+  Future<void> _changePhoto(BuildContext context, WidgetRef ref) async {
+    final imagePickerService = ref.read(imagePickerServiceProvider);
+    final source = await imagePickerService.showSourceSheet(
       context: context,
       canDelete: canDelete,
     );
@@ -96,7 +99,7 @@ class PhotoPickerAppBar extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    final newPhoto = await ImagePickerService.I.pickAndCropImage(
+    final newPhoto = await imagePickerService.pickAndCropImage(
       context: context,
       source: source as ImageSource,
       lockAspectRatio: true,

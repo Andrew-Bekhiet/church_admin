@@ -1,25 +1,27 @@
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class InvitationCodeForm extends StatefulWidget {
+class InvitationCodeForm extends ConsumerStatefulWidget {
   const InvitationCodeForm({super.key});
 
   @override
-  State<InvitationCodeForm> createState() => _InvitationCodeFormState();
+  ConsumerState<InvitationCodeForm> createState() => _InvitationCodeFormState();
 }
 
-class _InvitationCodeFormState extends State<InvitationCodeForm> {
+class _InvitationCodeFormState extends ConsumerState<InvitationCodeForm> {
   final _formKey = GlobalKey<FormState>();
   final _codeController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<AuthBloc, AuthState>(
-      bloc: AuthBloc.I,
+      bloc: ref.read(authBlocProvider),
       builder: (_, state) => Form(
         key: _formKey,
         child: Column(
@@ -60,7 +62,9 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
       return;
     }
 
-    AuthBloc.I.add(ApplyInvitationCode(_codeController.text.trim()));
+    ref
+        .read(authBlocProvider)
+        .add(ApplyInvitationCode(_codeController.text.trim()));
   }
 
   @override

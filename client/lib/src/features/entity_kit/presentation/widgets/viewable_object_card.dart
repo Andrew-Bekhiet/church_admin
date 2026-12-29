@@ -1,12 +1,13 @@
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/unmask_unless_parish_data.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewableObjectCard<T extends Viewable> extends StatelessWidget {
+class ViewableObjectCard<T extends Viewable> extends ConsumerWidget {
   final T object;
 
   final bool? selected;
@@ -18,18 +19,14 @@ class ViewableObjectCard<T extends Viewable> extends StatelessWidget {
   final Widget? photo;
   final double? size;
 
-  final ViewableObjectService viewableObjectService;
   final ViewableObjectWidgetConfig config;
 
   final void Function(T)? onTap;
   final void Function(T)? onLongPress;
 
-  void Function(T)? get _onTap =>
-      onTap ?? config.onTap ?? viewableObjectService.onTap;
-
   void Function(T)? get _onLongPress => onLongPress ?? config.onLongPress;
 
-  ViewableObjectCard(
+  const ViewableObjectCard(
     this.object, {
     this.size = 150,
     this.title,
@@ -40,14 +37,15 @@ class ViewableObjectCard<T extends Viewable> extends StatelessWidget {
     this.onTap,
     this.onLongPress,
     ViewableObjectWidgetConfig? config,
-    ViewableObjectService? viewableObjectService,
     super.key,
-  }) : viewableObjectService = viewableObjectService ?? ViewableObjectService.I,
-       config = config ?? const ViewableObjectWidgetConfig();
+  }) : config = config ?? const ViewableObjectWidgetConfig();
 
   @override
-  Widget build(BuildContext context) {
-    final tapObject = _onTap;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final void Function(T) onTap =
+        this.onTap ??
+        config.onTap ??
+        ref.read(viewableObjectServiceProvider).onTap;
     final longPressObject = _onLongPress;
 
     return SizedBox.square(
@@ -56,7 +54,7 @@ class ViewableObjectCard<T extends Viewable> extends StatelessWidget {
         elevation: selected ?? config.selected ? 4 : 1,
         color: object.color,
         child: InkWell(
-          onTap: tapObject != null ? () => tapObject(object) : null,
+          onTap: () => onTap(object),
           onLongPress: longPressObject != null
               ? () => longPressObject(object)
               : null,

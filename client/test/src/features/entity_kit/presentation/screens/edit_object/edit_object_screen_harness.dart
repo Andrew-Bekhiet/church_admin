@@ -40,6 +40,7 @@ import '../../../../../fakes/mock_database_service.dart';
 import '../../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../../fakes/mock_user_preferences_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../../test_provider_scope.dart';
 import '../../../../people/presentation/screens/edit_person/edit_person_screen_harness.dart'
     show FakeHobbiesDAO, FakeMetadataDAO;
 
@@ -152,16 +153,18 @@ class EditObjectScreenHarness {
     _router = routerConfig.router;
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: routerConfig,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
+      TestProviderScope(
+        child: MaterialApp.router(
+          routerConfig: routerConfig,
+          locale: const Locale('ar', 'EG'),
+          supportedLocales: const [Locale('ar', 'EG')],
+          localizationsDelegates: const [
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          theme: ThemingService.getDefault(
+            isDarkOverride: false,
+            greatFeastThemeOverride: false,
+          ),
         ),
       ),
     );

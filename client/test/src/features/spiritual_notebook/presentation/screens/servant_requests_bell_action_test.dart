@@ -17,6 +17,7 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/servant_requests_fixtures.dart';
 
@@ -116,7 +117,9 @@ void main() {
         },
       );
       addTearDown(router.dispose);
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+      );
       await tester.pumpAndSettle();
     }
 

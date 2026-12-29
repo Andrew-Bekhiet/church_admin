@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -16,9 +15,10 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/scroll_when_too_tall.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class OwnAnswersScreen extends StatefulWidget {
+class OwnAnswersScreen extends ConsumerStatefulWidget {
   static const String title = 'إجاباتي';
 
   final String profileId;
@@ -33,17 +33,17 @@ class OwnAnswersScreen extends StatefulWidget {
   });
 
   @override
-  State<OwnAnswersScreen> createState() => _OwnAnswersScreenState();
+  ConsumerState<OwnAnswersScreen> createState() => _OwnAnswersScreenState();
 }
 
-class _OwnAnswersScreenState extends State<OwnAnswersScreen> {
+class _OwnAnswersScreenState extends ConsumerState<OwnAnswersScreen> {
   late final OwnAnswersCubit _cubit = OwnAnswersCubit(
     profileId: widget.profileId,
-    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+    questionsApi: ref.read(coreQuestionsApiProvider),
   );
   late final OpenAnswerCubit _opening = OpenAnswerCubit(
     profileId: widget.profileId,
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    notebookApi: ref.read(coreNotebookApiProvider),
   );
 
   @override

@@ -1,21 +1,19 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_from_url.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_placeholder.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:photo_view/photo_view.dart';
 
-class ImageObjectWidget extends StatelessWidget {
+class ImageObjectWidget extends ConsumerWidget {
   static const defaultSize = 50.4;
   static const clipBorderRadius = BorderRadius.all(Radius.circular(10));
   static const denseClipBorderRadius = BorderRadius.all(Radius.circular(10));
 
-  final ImageUrlCacheService photoUrlCacheService;
-  final ViewableObjectService viewableObjectService;
   final IImage imageObject;
   final bool circleCrop;
   final bool isDense;
@@ -68,25 +66,23 @@ class ImageObjectWidget extends StatelessWidget {
     );
   }
 
-  ImageObjectWidget(
+  const ImageObjectWidget(
     this.imageObject, {
     this.circleCrop = true,
     this.isDense = false,
     this.size = defaultSize,
-    ImageUrlCacheService? imageUrlCacheService,
-    ViewableObjectService? viewableObjectService,
     this.heroTag,
     this.borderRadius,
     this.blurhashSize,
     super.key,
-  }) : photoUrlCacheService = imageUrlCacheService ?? ImageUrlCacheService.I,
-       viewableObjectService = viewableObjectService ?? ViewableObjectService.I;
+  });
 
   @override
-  Widget build(BuildContext context) {
-    final IconData defaultIcon = viewableObjectService.getDefaultIconFor(
-      imageObject,
-    );
+  Widget build(BuildContext context, WidgetRef ref) {
+    final IconData defaultIcon = ref
+        .read(viewableObjectServiceProvider)
+        .getDefaultIconFor(imageObject);
+    final photoUrlCacheService = ref.read(imageUrlCacheServiceProvider);
     final constraints = BoxConstraints.expand(width: size, height: size);
     final String cacheKey = imageObject.imageInfo.photoCacheKey;
     final ShapeBorder imageShape = circleCrop

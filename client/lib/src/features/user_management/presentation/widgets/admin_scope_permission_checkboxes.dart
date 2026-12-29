@@ -1,13 +1,14 @@
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AdminScopePermissionCheckboxes extends StatelessWidget {
+class AdminScopePermissionCheckboxes extends ConsumerWidget {
   final UserAdminScope userAdminScope;
   final String objectLabel;
   final void Function(UserAdminScope) onChanged;
@@ -20,7 +21,7 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -85,7 +86,9 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           CheckboxListTile(
             dense: true,
             secondary: Icon(
-              ViewableObjectService.I.getDefaultIconFor<Family>(),
+              ref
+                  .read(viewableObjectServiceProvider)
+                  .getDefaultIconFor<Family>(),
             ),
             title: const Text('رؤية وتعديل عائلات المخدومين'),
             subtitle: Text(

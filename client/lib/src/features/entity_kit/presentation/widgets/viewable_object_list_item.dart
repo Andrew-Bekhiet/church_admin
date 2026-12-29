@@ -1,41 +1,49 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewableObjectListItem<T extends Viewable> extends StatelessWidget {
+class ViewableObjectListItem<T extends Viewable>
+    extends ConsumerStatefulWidget {
   final T item;
   final ListSelectionCubit selection;
   final ItemBuilder<T>? itemBuilder;
   final ViewableObjectWidgetConfig<T>? viewableObjectWidgetConfig;
-  final ViewableObjectService viewableObjectService;
   final bool addSeparator;
 
-  ViewableObjectListItem({
+  const ViewableObjectListItem({
     required this.item,
     required this.selection,
     this.addSeparator = true,
     this.itemBuilder,
     this.viewableObjectWidgetConfig,
-    ViewableObjectService? viewableObjectService,
     super.key,
-  }) : viewableObjectService = viewableObjectService ?? ViewableObjectService.I;
+  });
 
+  @override
+  ConsumerState<ViewableObjectListItem<T>> createState() =>
+      _ViewableObjectListItemState<T>();
+}
+
+class _ViewableObjectListItemState<T extends Viewable>
+    extends ConsumerState<ViewableObjectListItem<T>> {
   @override
   Widget build(BuildContext context) {
     return BlocSelector<ListSelectionCubit, ListSelectionState, bool?>(
-      bloc: selection,
-      selector: (state) => state.maybeIsSelected(item),
+      bloc: widget.selection,
+      selector: (state) => state.maybeIsSelected(widget.item),
       builder: (context, isSelected) {
         final config =
-            (viewableObjectWidgetConfig ?? ViewableObjectWidgetConfig<T>())
+            (widget.viewableObjectWidgetConfig ??
+                    ViewableObjectWidgetConfig<T>())
                 .copyWith(
                   onTap: _onTap,
                   onLongPress: _onLongPress,
@@ -46,21 +54,18 @@ class ViewableObjectListItem<T extends Viewable> extends StatelessWidget {
                           materialTapTargetSize:
                               MaterialTapTargetSize.shrinkWrap,
                           value: isSelected,
-                          onChanged: (_) => selection.toggle(item),
+                          onChanged: (_) =>
+                              widget.selection.toggle(widget.item),
                         )
                       : null,
                 );
 
-        final Widget itemWidget = switch (itemBuilder) {
-          final buildItem? => buildItem(context, item, config),
-          null => ViewableObjectWidget<T>(
-            item,
-            config: config,
-            viewableObjectService: viewableObjectService,
-          ),
+        final Widget itemWidget = switch (widget.itemBuilder) {
+          final buildItem? => buildItem(context, widget.item, config),
+          null => ViewableObjectWidget<T>(widget.item, config: config),
         };
 
-        if (!addSeparator) return itemWidget;
+        if (!widget.addSeparator) return itemWidget;
 
         return Column(
           mainAxisSize: MainAxisSize.min,
@@ -75,13 +80,13 @@ class ViewableObjectListItem<T extends Viewable> extends StatelessWidget {
   }
 
   void _onTap(T item) {
-    if (selection.state is ListSelectionActive) {
-      selection.toggle(item);
+    if (widget.selection.state is ListSelectionActive) {
+      widget.selection.toggle(item);
     } else {
       final effectiveOnTap =
-          viewableObjectWidgetConfig?.onTap ??
+          widget.viewableObjectWidgetConfig?.onTap ??
           ViewableObjectWidgetConfig<T>().onTap ??
-          viewableObjectService.onTap;
+          ref.read(viewableObjectServiceProvider).onTap;
 
       effectiveOnTap(item);
     }
@@ -89,18 +94,18 @@ class ViewableObjectListItem<T extends Viewable> extends StatelessWidget {
 
   void _onLongPress(T item) {
     final effectiveOnLongPress =
-        viewableObjectWidgetConfig?.onLongPress ??
+        widget.viewableObjectWidgetConfig?.onLongPress ??
         ViewableObjectWidgetConfig<T>().onLongPress;
 
     if (effectiveOnLongPress != null) {
       effectiveOnLongPress(item);
     } else {
-      switch (selection.state) {
+      switch (widget.selection.state) {
         case ListSelectionInactive():
           AnalyticsService.I.track(ListMultiSelectOpen(item));
-          selection.startSelectingWith(item);
+          widget.selection.startSelectingWith(item);
         case ListSelectionActive():
-          selection.endUnlessAlwaysActive();
+          widget.selection.endUnlessAlwaysActive();
       }
     }
   }

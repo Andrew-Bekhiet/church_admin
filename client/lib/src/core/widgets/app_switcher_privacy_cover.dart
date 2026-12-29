@@ -1,10 +1,11 @@
-import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/splash_branding.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AppSwitcherPrivacyCover extends StatefulWidget {
+class AppSwitcherPrivacyCover extends ConsumerStatefulWidget {
   static const Color _nativeSplashColor = Color(0xFFE2CABF);
 
   final Widget child;
@@ -12,11 +13,12 @@ class AppSwitcherPrivacyCover extends StatefulWidget {
   const AppSwitcherPrivacyCover({required this.child, super.key});
 
   @override
-  State<AppSwitcherPrivacyCover> createState() =>
+  ConsumerState<AppSwitcherPrivacyCover> createState() =>
       _AppSwitcherPrivacyCoverState();
 }
 
-class _AppSwitcherPrivacyCoverState extends State<AppSwitcherPrivacyCover>
+class _AppSwitcherPrivacyCoverState
+    extends ConsumerState<AppSwitcherPrivacyCover>
     with WidgetsBindingObserver {
   late bool _isCovered = _mustCoverIn(WidgetsBinding.instance.lifecycleState);
 
@@ -54,8 +56,8 @@ class _AppSwitcherPrivacyCoverState extends State<AppSwitcherPrivacyCover>
   }
 
   bool _mustCoverIn(AppLifecycleState? state) {
-    if (!CurrentPlatformService.I.isIOS ||
-        LocalAuthService.I.isAuthenticationInProgress) {
+    if (!ref.read(currentPlatformServiceProvider).isIOS ||
+        ref.read(localAuthServiceProvider).isAuthenticationInProgress) {
       return false;
     }
 

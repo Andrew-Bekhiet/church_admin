@@ -1,5 +1,5 @@
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
@@ -13,17 +13,18 @@ import 'package:church_admin/src/features/user_management/presentation/widgets/u
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_person_link_field.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditUserForm extends StatelessWidget {
+class EditUserForm extends ConsumerWidget {
   final UserEditIntent intent;
   final UserDraft draft;
 
   const EditUserForm({required this.intent, required this.draft, super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final cubit = context.read<UserFormCubit>();
     final existingUser = switch (intent) {
@@ -31,7 +32,8 @@ class EditUserForm extends StatelessWidget {
       CreateUser() => null,
     };
     final callerPermissions =
-        AuthBloc.I.currentUserData?.permissions ?? const PermissionsSet.empty();
+        ref.read(authBlocProvider).currentUserData?.permissions ??
+        const PermissionsSet.empty();
 
     return Column(
       spacing: 8,

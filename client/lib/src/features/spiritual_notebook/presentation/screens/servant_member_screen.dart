@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -32,11 +31,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A cohort member's page, the «كراسة». [cohort] is the one the servant follows
 /// him through: encouragement goes through it.
-class ServantMemberScreen extends StatefulWidget {
+class ServantMemberScreen extends ConsumerStatefulWidget {
   final CoreCohort cohort;
   final ResolvedPersonInfo person;
 
@@ -47,22 +47,21 @@ class ServantMemberScreen extends StatefulWidget {
   });
 
   @override
-  State<ServantMemberScreen> createState() => _ServantMemberScreenState();
+  ConsumerState<ServantMemberScreen> createState() =>
+      _ServantMemberScreenState();
 }
 
-class _ServantMemberScreenState extends State<ServantMemberScreen>
+class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     with OpensOnePageAtATime {
   late final ServantMemberCubit _cubit = ServantMemberCubit(
     cohort: widget.cohort,
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    featureFlags: FeatureFlagsRepository.I,
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
-  late final PersonAnswersCubit _answers = PersonAnswersCubit(
-    personRef: widget.person.personRef,
-    areAnswersAsked: () =>
-        FeatureFlagsRepository.I.enableSpiritualNotebookSupervision &&
-        SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
+  late final PersonAnswersCubit _answers = _answersAskedWhileOnWith(
+    featureFlags: ref.read(featureFlagsRepoProvider),
+    bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
   );
   final _openingDay = PendingActionsCubit();
   bool _isSheetOpen = false;
@@ -75,12 +74,15 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
 
   @override
   Widget build(BuildContext context) {
+    final launcherService = ref.read(launcherServiceProvider);
+
+    final answersCubit = _answers;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
-    final bootstrap = SpiritualNotebookBootstrapCubit.I.state;
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider).state;
     final treeStages =
         bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
     // They say whether the class or service a rule comes from is which.
@@ -135,7 +137,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                 ),
               final ServantMemberLoaded loaded =>
                 BlocConsumer<PersonAnswersCubit, PersonAnswersState>(
-                  bloc: _answers,
+                  bloc: answersCubit,
                   listener: _sayAnswersNotReloaded,
                   builder: (_, answers) =>
                       BlocBuilder<PendingActionsCubit, Set<Object>>(
@@ -181,7 +183,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                           onDaySelected: (day) =>
                               unawaited(_openDayDetails(day, knownCohorts)),
                           onCall: (phone) =>
-                              unawaited(LauncherService.I.launchCall(phone)),
+                              unawaited(launcherService.launchCall(phone)),
                         ),
                       ),
                 ),
@@ -233,7 +235,9 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
       _ => false,
     };
     if (isRefused) {
-      unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
+      unawaited(
+        ref.read(spiritualNotebookBootstrapCubitProvider).load(force: true),
+      );
     }
     final message = switch (outcome) {
       RefreshFailed() => 'تعذر تحميل بيانات المخدوم',
@@ -294,7 +298,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     try {
       choice = await ServantLevelDialog.show(
         context,
-        levels: SpiritualNotebookBootstrapCubit.I.state.program?.levels,
+        levels: ref
+            .read(spiritualNotebookBootstrapCubitProvider)
+            .state
+            .program
+            ?.levels,
         current: current,
       );
     } finally {
@@ -357,6 +365,18 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
       _isSheetOpen = false;
     }
   }
+
+  // An answers page may outlive this one and still ask, so nothing here reads
+  // the ref later.
+  PersonAnswersCubit _answersAskedWhileOnWith({
+    required FeatureFlagsRepository featureFlags,
+    required SpiritualNotebookBootstrapCubit bootstrap,
+  }) => PersonAnswersCubit(
+    personRef: widget.person.personRef,
+    areAnswersAsked: () =>
+        featureFlags.enableSpiritualNotebookSupervision &&
+        bootstrap.state.hasRuleQuestions,
+  );
 
   @override
   void dispose() {

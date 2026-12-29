@@ -1,13 +1,14 @@
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/copiable_property_widget.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UserIdentityFields extends StatelessWidget {
+class UserIdentityFields extends ConsumerWidget {
   final UserDraft draft;
   final User? existingUser;
   final UserFormCubit cubit;
@@ -20,7 +21,7 @@ class UserIdentityFields extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -46,7 +47,7 @@ class UserIdentityFields extends StatelessWidget {
             ),
           if (existingUser?.authId == null &&
               draft.email.isNotEmpty &&
-              FeatureFlagsRepository.I.enableAccountClaimingByEmail)
+              ref.read(featureFlagsRepoProvider).enableAccountClaimingByEmail)
             Text(
               'سيتم ربط هذا الحساب تلقائياً بأول مستخدم يسجل ويؤكد هذا البريد الإلكتروني',
               style: TextTheme.of(context).bodySmall?.copyWith(

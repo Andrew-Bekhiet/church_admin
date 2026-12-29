@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -25,9 +24,10 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AnswerQuestionScreen extends StatefulWidget {
+class AnswerQuestionScreen extends ConsumerStatefulWidget {
   final String profileId;
   final QuestionToAnswer question;
   final ValueChanged<DayView> onSaved;
@@ -40,20 +40,21 @@ class AnswerQuestionScreen extends StatefulWidget {
   });
 
   @override
-  State<AnswerQuestionScreen> createState() => _AnswerQuestionScreenState();
+  ConsumerState<AnswerQuestionScreen> createState() =>
+      _AnswerQuestionScreenState();
 }
 
-class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
+class _AnswerQuestionScreenState extends ConsumerState<AnswerQuestionScreen> {
   late final AnswerQuestionCubit _cubit = AnswerQuestionCubit(
     profileId: widget.profileId,
     question: widget.question,
-    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
-    drafts: globalProviderContainer.read(answerDraftStoreProvider),
+    questionsApi: ref.read(coreQuestionsApiProvider),
+    notebookApi: ref.read(coreNotebookApiProvider),
+    drafts: ref.read(answerDraftStoreProvider),
   );
   late final AnswerFollowersCubit _followers = AnswerFollowersCubit(
     profileId: widget.profileId,
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    notebookApi: ref.read(coreNotebookApiProvider),
   );
   late final AnswerFormController _form = AnswerFormController(
     _cubit.state.page.draft,
