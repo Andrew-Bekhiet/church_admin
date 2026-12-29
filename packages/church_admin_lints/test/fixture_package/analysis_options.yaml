@@ -4,3 +4,7 @@ plugins:
 
 church_admin_lints:
   avoid_nested_cascade: true
+  max_file_lines:
+    max: 2
+    allowed:
+      - lib/box.dart
