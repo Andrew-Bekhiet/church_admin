@@ -154,6 +154,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantRequestsContent(
+          listsAllClasses: true,
           invite: null,
           section: ServantRequestsSection.join,
           joinCount: 2,

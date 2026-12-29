@@ -81,7 +81,7 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
   Future<void> _pickCustomRange(BuildContext context) async {
     final rslt = await showCalendarDatePicker2Dialog(
       context: context,
-      dialogSize: Size(MediaQuery.widthOf(context) - 16, 410),
+      dialogSize: context.calendarDialogSize,
       config: CalendarDatePicker2WithActionButtonsConfig(
         calendarType: CalendarDatePicker2Type.range,
         firstDate: DateTime(2000),
@@ -90,7 +90,7 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
       value: [_range.start, _range.end],
     );
     final outcome = switch (rslt?.nonNulls.toList()) {
-      final picked? when picked.length >= 2 => CustomRangePicked(
+      final picked? && [_, _, ...] => CustomRangePicked(
         DateTimeRange(start: picked.min, end: picked.max),
       ),
       _ => const CustomRangePickCancelled(),

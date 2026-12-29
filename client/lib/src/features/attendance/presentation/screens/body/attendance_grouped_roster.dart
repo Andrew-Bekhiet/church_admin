@@ -52,7 +52,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
             SliverFixedExtentList.builder(
               itemExtent: AttendancePersonCard.kCardExtent,
               itemCount: collapsed ? 0 : entries.length,
-              itemBuilder: (context, index) {
+              itemBuilder: (_, index) {
                 final entry = entries[index];
 
                 return AttendancePersonCard(

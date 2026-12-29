@@ -28,7 +28,8 @@ class _ContactImportDialogState extends State<ContactImportDialog> {
               title: const Text('الاسم'),
               subtitle: Text(widget.contact.displayName ?? ''),
               value: _useContactName,
-              onChanged: (value) => setState(() => _useContactName = value!),
+              onChanged: (value) =>
+                  setState(() => _useContactName = value ?? false),
             ),
             ...widget.contact.phones
                 .where(

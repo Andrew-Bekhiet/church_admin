@@ -81,7 +81,7 @@ abstract mixin class $AdvancedQueryCopyWith<$Res> {
     List<Filter<Object>> filters,
     LogicalOperator<
       FieldMetadata<Object>,
-      Operator<dynamic>,
+      Operator<Object?>,
       Object,
       Filter<Object>
     >
@@ -127,7 +127,7 @@ class _$AdvancedQueryCopyWithImpl<$Res>
             : logicalOperator // ignore: cast_nullable_to_non_nullable
                   as LogicalOperator<
                     FieldMetadata<Object>,
-                    Operator<dynamic>,
+                    Operator<Object?>,
                     Object,
                     Filter<Object>
                   >,

@@ -27,7 +27,7 @@ class UpdateAvailableWidget extends StatelessWidget {
         stream: featureFlagRepo.onConfigChanged
             .startWith(null)
             .map(
-              (e) =>
+              (_) =>
                   featureFlagRepo.latestVersion >
                   Version.parse(packageInfo.version),
             )
@@ -38,7 +38,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                 isUpdateAvailable: isUpdateAvailable,
               ),
             ),
-        builder: (context, snapshot) {
+        builder: (_, snapshot) {
           final releaseNotesUrl = featureFlagRepo.releaseNotesUrl;
 
           return AnimatedSize(
@@ -75,6 +75,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                       ),
                       if (releaseNotesUrl != null)
                         FilledButton.tonal(
+                          key: UpdateAvailableWidgetKeys.whatsNewButton,
                           style: themeData.filledTonalButtonStyleWorkaround,
                           onPressed: () {
                             AnalyticsService.I.track(
@@ -119,4 +120,11 @@ class UpdateAvailableWidget extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class UpdateAvailableWidgetKeys extends WidgetKeys {
+  static const Key whatsNewButton = ValueKey((
+    UpdateAvailableWidgetKeys,
+    #whatsNewButton,
+  ));
 }

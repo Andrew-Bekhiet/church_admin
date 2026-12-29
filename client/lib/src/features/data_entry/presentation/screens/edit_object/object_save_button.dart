@@ -43,6 +43,6 @@ class ObjectSaveButton extends StatelessWidget {
   }
 }
 
-abstract final class ObjectSaveButtonKeys {
-  static const Key saveButton = ValueKey('Object Save Button Key');
+abstract final class ObjectSaveButtonKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((ObjectSaveButtonKeys, #saveButton));
 }

@@ -24,7 +24,7 @@ class _HomeBodyState extends State<HomeBody> {
       buildWhen: (previous, current) =>
           !listEquals(previous.tabs, current.tabs) ||
           previous.listTypes != current.listTypes,
-      builder: (context, homeState) {
+      builder: (_, homeState) {
         final tabs = homeState.tabs;
 
         return NotificationListener<ScrollNotification>(
@@ -39,7 +39,7 @@ class _HomeBodyState extends State<HomeBody> {
             allowImplicitScrolling: true,
             padEnds: false,
             onPageChanged: homeCubit.selectTab,
-            itemBuilder: (context, i) {
+            itemBuilder: (_, i) {
               final tab = tabs[i];
               final pageKey = PageStorageKey('Home => ${tab.entity} Page');
 
@@ -55,7 +55,7 @@ class _HomeBodyState extends State<HomeBody> {
                     listController: controller,
                     serviceTrailingBuilder:
                         (
-                          context,
+                          _,
                           s, {
                           onLongPress,
                           onTap,

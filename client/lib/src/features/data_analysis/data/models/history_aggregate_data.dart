@@ -23,3 +23,8 @@ class HistoryAggregateData with _$HistoryAggregateData {
 
   Json toJson() => _$HistoryAggregateDataToJson(this);
 }
+
+extension LatestHistoryRecord on HistoryAggregateData? {
+  LastRecordedByInfo? latestOr(List<LastRecordedByInfo>? history) =>
+      this?.aggregate.max ?? history?.singleOrNull;
+}

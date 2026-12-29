@@ -14,7 +14,7 @@ class ListArrangementSheet extends StatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) => ListArrangementSheet(
+    builder: (_) => ListArrangementSheet(
       queryableType: queryableType,
       initialArrangement: initialArrangement,
     ),
@@ -35,12 +35,11 @@ class ListArrangementSheet extends StatefulWidget {
 
 class _ListArrangementSheetState extends State<ListArrangementSheet> {
   late final StreamSubscription<void> _configSubscription;
-  late ListArrangement _draft;
+  late ListArrangement _draft = widget.initialArrangement.withEnabledFields();
 
   @override
   void initState() {
     super.initState();
-    _draft = widget.initialArrangement.withEnabledFields();
     _configSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
       (_) => setState(() => _draft = _draft.withEnabledFields()),
     );
@@ -128,7 +127,7 @@ class _ListArrangementSheetState extends State<ListArrangementSheet> {
   }
 }
 
-abstract final class ListArrangementSheetKeys {
-  static const save = Key('ListArrangementSheet.save');
-  static const cancel = Key('ListArrangementSheet.cancel');
+abstract final class ListArrangementSheetKeys extends WidgetKeys {
+  static const save = ValueKey((ListArrangementSheetKeys, #save));
+  static const cancel = ValueKey((ListArrangementSheetKeys, #cancel));
 }

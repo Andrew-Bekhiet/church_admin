@@ -26,7 +26,9 @@ class MessageRunLoadingView extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final blockDecoration = ShapeDecoration(
       color: colorScheme.secondaryContainer,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.all(Radius.circular(8)),
+      ),
     );
 
     return Scaffold(

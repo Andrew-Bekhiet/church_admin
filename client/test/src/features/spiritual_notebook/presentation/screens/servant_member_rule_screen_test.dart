@@ -16,6 +16,7 @@ void main() {
     deleted: false,
   );
   const memberName = 'ماركو مينا';
+  const today = CairoDay(year: 2026, month: 12, day: 1);
   const effectiveDate = '2026-11-21';
   const upcomingDate = '2026-12-14';
   const rule = RuleView(
@@ -84,7 +85,11 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: rule, canSetRule: false),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: rule,
+            canSetRule: false,
+          ),
           displayName: memberName,
         ),
       );
@@ -101,7 +106,11 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: rule, canSetRule: false),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: rule,
+            canSetRule: false,
+          ),
           displayName: memberName,
         ),
       );
@@ -114,20 +123,29 @@ void main() {
   });
 
   group('ServantMemberRuleView sources', () {
-    testWidgets('an item his class adds says where it comes from and who set '
-        'it', (tester) async {
+    testWidgets('an item his class adds says a class rule put it there', (
+      tester,
+    ) async {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: false),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: mixedRule,
+            canSetRule: false,
+          ),
           displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
 
       expect(
-        textOf(tester, ServantRuleItemRowKeys.sourceFor(classReading.key)),
-        classSource.inWords(known: const [classCohort]),
+        tester
+            .widget<RuleTag>(
+              find.byKey(RuleEntryTileKeys.tagFor(classReading.key)),
+            )
+            .label,
+        'من قانون الفصل',
       );
     });
 
@@ -137,14 +155,22 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: false),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: mixedRule,
+            canSetRule: false,
+          ),
           displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
 
       expect(
-        find.byKey(ServantRuleItemRowKeys.sourceFor(ownPrayer.key)),
+        find.byKey(RuleEntryTileKeys.tileFor(ownPrayer.key)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(RuleEntryTileKeys.tagFor(ownPrayer.key)),
         findsNothing,
       );
     });
@@ -158,7 +184,11 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: mixedRule, canSetRule: true),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: mixedRule,
+            canSetRule: true,
+          ),
           displayName: memberName,
           knownCohorts: [classCohort],
         ),
@@ -166,16 +196,19 @@ void main() {
 
       expect(
         tester
-            .widget<Text>(
-              find.descendant(
-                of: find.byKey(ServantMemberRuleScreenKeys.groupItems),
-                matching: find.byKey(
-                  ServantRuleItemRowKeys.sourceFor(classReading.key),
-                ),
-              ),
+            .widget<RuleLockedItems>(
+              find.byKey(ServantMemberRuleScreenKeys.groupItems),
             )
-            .data,
-        classSource.inWords(known: const [classCohort]),
+            .title,
+        'من قانون الفصل',
+      );
+      expect(
+        find.byKey(RuleLockedItemsKeys.itemFor(classReading.key)),
+        findsOneWidget,
+      );
+      expect(
+        tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whyLocked)).data,
+        'بتتغير من قانون الفصل أو الخدمة، مش من هنا.',
       );
     });
 
@@ -193,27 +226,26 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         const ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: classRule, canSetRule: false),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: classRule,
+            canSetRule: false,
+          ),
           displayName: memberName,
           knownCohorts: [classCohort],
         ),
       );
 
       expect(
-        textOf(tester, ServantRuleHeaderKeys.source),
+        tester
+            .widget<RuleTag>(find.byKey(ServantRuleHeaderKeys.sourceTag))
+            .label,
         classSource.origin(known: const [classCohort]),
       );
     });
   });
 
   group('ServantMemberRuleView editor', () {
-    List<String> keysOnOf(WidgetTester tester) => [
-      for (final tile in tester.widgetList<ServantRuleItemTile>(
-        find.byType(ServantRuleItemTile),
-      ))
-        if (tile.selected case final selected?) selected.key,
-    ];
-
     Future<void> pumpView(WidgetTester tester, RuleView rule) async {
       tester.view.physicalSize = const Size(800, 2400);
       tester.view.devicePixelRatio = 1;
@@ -221,7 +253,11 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantMemberRuleView(
-          state: ServantMemberRuleLoaded(rule: rule, canSetRule: true),
+          state: ServantMemberRuleLoaded(
+            today: today,
+            rule: rule,
+            canSetRule: true,
+          ),
           displayName: memberName,
           knownCohorts: const [classCohort],
         ),
@@ -251,7 +287,14 @@ void main() {
         "program's items", (tester) async {
       await pumpView(tester, classRule);
 
-      expect(keysOnOf(tester), [ownPrayer.key]);
+      expect(
+        find.byKey(RuleEntryTileKeys.daysFor(ownPrayer.key)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(RuleEntryTileKeys.tileFor(classReading.key)),
+        findsNothing,
+      );
     });
 
     testWidgets("with his class's full rule, the editor says his own rule "
@@ -268,7 +311,14 @@ void main() {
         'items', (tester) async {
       await pumpView(tester, programRule);
 
-      expect(keysOnOf(tester), [ownPrayer.key]);
+      expect(
+        find.byKey(RuleEntryTileKeys.daysFor(ownPrayer.key)),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(RuleEntryTileKeys.tileFor(classReading.key)),
+        findsNothing,
+      );
     });
 
     testWidgets('with the default rule, the editor warns of nothing', (

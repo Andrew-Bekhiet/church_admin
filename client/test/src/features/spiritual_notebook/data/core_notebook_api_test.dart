@@ -182,4 +182,84 @@ void main() {
       },
     );
   });
+
+  group('CoreNotebookApi, own items', () {
+    const path = '/v1/profiles/profile-1/own-rule';
+    const emptyOwnItems = FakeCoreReply(200, {
+      'available': true,
+      'effective_date': '2026-12-22',
+      'weekdays': [],
+      'offered_items': [],
+    });
+
+    late FakeCoreServer server;
+    late CoreNotebookApi api;
+
+    setUp(() {
+      server = FakeCoreServer();
+      api = CoreNotebookApi(http: server.httpClient);
+    });
+
+    test('his own items is read', () async {
+      server.reply(path, [emptyOwnItems]);
+
+      final items = await api.getOwnItems('profile-1');
+
+      expect(items.isAvailable, isTrue);
+      expect(items.effectiveDate, '2026-12-22');
+    });
+
+    test('his own items is sent as seven weekdays', () async {
+      server.reply(path, [emptyOwnItems]);
+      const standing = RuleItem(
+        key: 'q_00000001',
+        type: CoreItemType.check,
+        target: 1,
+        core: false,
+        question: RuleQuestion(
+          text: 'إيه أكتر آية أثّرت فيك النهارده؟',
+          answerKind: AnswerKind.verseText,
+          visibility: AnswerVisibility.private,
+          countsInPoints: false,
+        ),
+      );
+
+      await api.setOwnItems(
+        profileId: 'profile-1',
+        opId: 'op-1',
+        effectiveDate: '2026-12-22',
+        weekdays: const [
+          RuleWeekday(weekday: 2, items: [standing]),
+        ],
+      );
+
+      final request = server.requestsTo(path).single;
+      expect(request.method, 'PUT');
+      expect(request.data, {
+        'op_id': 'op-1',
+        'effective_date': '2026-12-22',
+        'weekdays': [
+          {'weekday': 0, 'items': <Json>[]},
+          {'weekday': 1, 'items': <Json>[]},
+          {
+            'weekday': 2,
+            'items': [
+              {
+                'key': 'q_00000001',
+                'target': 1,
+                'question': {
+                  'visibility': 'private',
+                  'counts_in_points': false,
+                },
+              },
+            ],
+          },
+          {'weekday': 3, 'items': <Json>[]},
+          {'weekday': 4, 'items': <Json>[]},
+          {'weekday': 5, 'items': <Json>[]},
+          {'weekday': 6, 'items': <Json>[]},
+        ],
+      });
+    });
+  });
 }

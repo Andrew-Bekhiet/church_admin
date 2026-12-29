@@ -43,7 +43,7 @@ class ServiceHierarchyTile extends StatelessWidget {
           CurveTween(curve: Curves.easeIn),
         ),
       ),
-      builder: (context, child) => Card.filled(
+      builder: (context, _) => Card.filled(
         elevation: topController.value * 3,
         child: ExpansionTile(
           key: PageStorageKey(service),
@@ -58,8 +58,8 @@ class ServiceHierarchyTile extends StatelessWidget {
                 angle: topController.value * math.pi,
                 child: const Icon(Symbols.expand_more),
               ),
-              if (serviceTrailingBuilder != null)
-                serviceTrailingBuilder!(
+              if (serviceTrailingBuilder case final serviceTrailingBuilder?)
+                serviceTrailingBuilder(
                   context,
                   service,
                   onLongPress: config?.onLongPress,
@@ -78,10 +78,16 @@ class ServiceHierarchyTile extends StatelessWidget {
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           maintainState: true,
           title: GestureDetector(
-            onLongPress: config?.onLongPress != null
-                ? () => config!.onLongPress!(service)
-                : null,
-            child: SessionReplayUnmask(child: Text(service.name)),
+            onLongPress: switch (config?.onLongPress) {
+              final onLongPress? => () => onLongPress(service),
+              null => null,
+            },
+            child: SessionReplayUnmask(
+              child: Text(
+                service.name,
+                key: ServiceHierarchyTileKeys.titleFor(service.id),
+              ),
+            ),
           ),
           children: [
             if (showClasses)
@@ -91,13 +97,11 @@ class ServiceHierarchyTile extends StatelessWidget {
                 classBuilder: classBuilder,
                 studyYearBuilder: studyYearBuilder,
               ),
-            if (showClasses &&
-                showGroups &&
-                service.studyYearFrom != null &&
-                service.studyYearTo != null &&
-                service.studyYearTo!.order - service.studyYearFrom!.order >=
-                    1 &&
-                (service.groups?.isNotEmpty ?? false))
+            if (service case Service(:final studyYearFrom?, :final studyYearTo?)
+                when showClasses &&
+                    showGroups &&
+                    studyYearTo.order - studyYearFrom.order >= 1 &&
+                    (service.groups?.isNotEmpty ?? false))
               const Divider(),
             if (showGroups)
               ServiceHierarchyGroups(
@@ -110,4 +114,9 @@ class ServiceHierarchyTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ServiceHierarchyTileKeys extends WidgetKeys {
+  static Key titleFor(String serviceId) =>
+      ValueKey((ServiceHierarchyTileKeys, #titleFor, serviceId));
 }

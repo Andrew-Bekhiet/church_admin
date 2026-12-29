@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shown_texts.dart';
+
 void main() {
   final day = DateTime(2026, 7, 12);
 
@@ -111,8 +113,16 @@ void main() {
       await pumpView(tester, analysis);
 
       expect(find.byType(SingleDayKpisSummaryGrid), findsOne);
-      expect(find.text('من أصل 2'), findsOne);
-      expect(find.text('لا يوجد سجل حضور خلال هذه الفترة'), findsNothing);
+      expect(
+        tester.textIn(
+          find.descendant(
+            of: find.byKey(SingleDayKpisSummaryGridKeys.attendedTile),
+            matching: find.byKey(AttendanceKpiTileKeys.caption),
+          ),
+        ),
+        'من أصل 2',
+      );
+      expect(find.byKey(EmptyAttendanceMessageKeys.message), findsNothing);
     },
   );
 
@@ -127,7 +137,10 @@ void main() {
 
       await pumpView(tester, analysis);
 
-      expect(find.text('لا يوجد سجل حضور خلال هذه الفترة'), findsOne);
+      expect(
+        tester.textIn(find.byKey(EmptyAttendanceMessageKeys.message)),
+        'لا يوجد سجل حضور خلال هذه الفترة',
+      );
       expect(find.byType(SingleDayKpisSummaryGrid), findsNothing);
     },
   );

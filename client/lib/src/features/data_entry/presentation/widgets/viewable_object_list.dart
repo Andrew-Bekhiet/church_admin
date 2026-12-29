@@ -47,20 +47,10 @@ enum ViewableObjectListType {
 class _ViewableObjectListState<T extends Viewable>
     extends State<ViewableObjectList<T>> {
   static const _loadNextPageThreshold = 0.9;
+  static const _viewportMiddleFraction = 0.5;
 
   ViewableObjectListController<T> get objectsController =>
       widget.objectsController;
-
-  Widget Function(BuildContext, int) _itemBuilderFor(List<T> items) =>
-      (context, i) => ViewableObjectListIndexedItem<T>(
-        index: i,
-        items: items,
-        objectsController: objectsController,
-        type: widget.type,
-        addSeparator: widget.addSeparator,
-        itemBuilder: widget.itemBuilder,
-        viewableObjectWidgetConfig: widget.viewableObjectWidgetConfig,
-      );
 
   @override
   Widget build(BuildContext context) {
@@ -69,10 +59,10 @@ class _ViewableObjectListState<T extends Viewable>
       child: StreamBuilder<List<T>>(
         initialData: objectsController.currentFilteredObjectsOrNull,
         stream: objectsController.filteredObjectsStream,
-        builder: (context, snapshot) {
-          if (snapshot.hasError) {
+        builder: (_, snapshot) {
+          if (snapshot.error case final error?) {
             return ErrorWidget.builder(
-              FlutterErrorDetails(exception: snapshot.error!),
+              FlutterErrorDetails(exception: error),
             );
           }
           if (!snapshot.hasData) {
@@ -82,12 +72,15 @@ class _ViewableObjectListState<T extends Viewable>
           final items = snapshot.requireData;
 
           if (items.isEmpty && !objectsController.isLoading) {
-            return const Center(child: Text('لا يوجد بيانات'));
+            return const Center(
+              child: Text(
+                'لا يوجد بيانات',
+                key: ViewableObjectListKeys.emptyMessage,
+              ),
+            );
           } else if (items.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
-
-          final itemBuilder = _itemBuilderFor(items);
 
           return CustomScrollView(
             scrollCacheExtent: const ScrollCacheExtent.pixels(250),
@@ -106,13 +99,21 @@ class _ViewableObjectListState<T extends Viewable>
                       crossAxisSpacing: 4,
                       mainAxisSpacing: 4,
                     ),
-                    itemBuilder: itemBuilder,
+                    itemBuilder: (_, i) => ViewableObjectListIndexedItem(
+                      index: i,
+                      items: items,
+                      list: widget,
+                    ),
                     itemCount: items.length + (items.length % 2) + 2,
                   ),
 
                   ViewableObjectListType.list when widget.itemsExpandable =>
                     SliverList.builder(
-                      itemBuilder: itemBuilder,
+                      itemBuilder: (_, i) => ViewableObjectListIndexedItem(
+                        index: i,
+                        items: items,
+                        list: widget,
+                      ),
                       itemCount: items.length + 2,
                     ),
 
@@ -120,9 +121,17 @@ class _ViewableObjectListState<T extends Viewable>
                     SliverPrototypeExtentList.builder(
                       prototypeItem: HeroMode(
                         enabled: false,
-                        child: itemBuilder(context, 0),
+                        child: ViewableObjectListIndexedItem(
+                          index: 0,
+                          items: items,
+                          list: widget,
+                        ),
                       ),
-                      itemBuilder: itemBuilder,
+                      itemBuilder: (_, i) => ViewableObjectListIndexedItem(
+                        index: i,
+                        items: items,
+                        list: widget,
+                      ),
                       itemCount: items.length + 2,
                     ),
                 },
@@ -160,7 +169,7 @@ class _ViewableObjectListState<T extends Viewable>
     final metrics = notification.metrics;
 
     final middleItemScrollExtent =
-        metrics.pixels + metrics.viewportDimension / 2;
+        metrics.pixels + metrics.viewportDimension * _viewportMiddleFraction;
     final middleItemScrollFraction =
         (middleItemScrollExtent / metrics.extentTotal).clamp(
           0.0,
@@ -207,3 +216,10 @@ typedef ItemBuilder<T extends Viewable> = Widget Function(
   T item,
   ViewableObjectWidgetConfig<T>? config,
 );
+
+abstract final class ViewableObjectListKeys extends WidgetKeys {
+  static const Key emptyMessage = ValueKey((
+    ViewableObjectListKeys,
+    #emptyMessage,
+  ));
+}

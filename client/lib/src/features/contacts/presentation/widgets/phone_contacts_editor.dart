@@ -22,7 +22,7 @@ class PhoneContactsEditor extends StatelessWidget {
       PhoneContactError
     >(
       field: form.contacts,
-      builder: (context, contacts, _) => Card.filled(
+      builder: (_, contacts, _) => Card.filled(
         margin: const EdgeInsets.symmetric(vertical: 8),
         color: theme.colorScheme.surfaceContainerHigh,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -103,7 +103,10 @@ class PhoneContactsEditor extends StatelessWidget {
   }
 }
 
-abstract final class PhoneContactsEditorKeys {
-  static const Key addButton = Key('phone_contacts_editor_add');
-  static const Key importButton = Key('phone_contacts_editor_import');
+abstract final class PhoneContactsEditorKeys extends WidgetKeys {
+  static const Key addButton = ValueKey((PhoneContactsEditorKeys, #addButton));
+  static const Key importButton = ValueKey((
+    PhoneContactsEditorKeys,
+    #importButton,
+  ));
 }

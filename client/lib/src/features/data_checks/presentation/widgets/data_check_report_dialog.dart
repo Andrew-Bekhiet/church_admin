@@ -96,6 +96,6 @@ class DataCheckReportDialog extends StatelessWidget {
   }
 }
 
-abstract final class DataCheckReportDialogKeys {
-  static const Key dialog = ValueKey('Data Check Report Dialog Key');
+abstract final class DataCheckReportDialogKeys extends WidgetKeys {
+  static const Key dialog = ValueKey((DataCheckReportDialogKeys, #dialog));
 }

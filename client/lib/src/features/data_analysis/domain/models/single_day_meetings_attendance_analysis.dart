@@ -12,8 +12,10 @@ import 'package:collection/collection.dart';
 /// Classes hold their members only; servants are counted by the study years
 /// they serve.
 class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
-  /// Null when [class$] doesn't match the slice at all; otherwise the number
-  /// of fields the class covers itself rather than through a null wildcard.
+  static const int _fewestClassesToRank = 2;
+
+  // Null when [class$] doesn't match the slice at all; otherwise the number
+  // of fields the class covers itself rather than through a null wildcard.
   static int? _matchSpecificity(Class class$, int? studyYearId, Gender gender) {
     final studyYearScore = switch ((
       class$.studyYearFromOrder,
@@ -58,9 +60,12 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<ClassAttendanceRate> classAttendanceRates =
       _computeClassAttendanceRates();
 
-  late final List<ClassAttendanceRate> _ratedClasses = classAttendanceRates
-      .where((c) => c.rate != null)
-      .toList();
+  late final List<({ClassAttendanceRate attendance, double rate})>
+  _ratedClasses = [
+    for (final attendance in classAttendanceRates)
+      if (attendance.rate case final rate?)
+        (attendance: attendance, rate: rate),
+  ];
 
   /// Holds each servant once, however many meetings and study years they serve.
   late final List<SingleDayRosterMember> servants = rosterMembers
@@ -81,12 +86,15 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   bool get hasDemographicBreakdown => classAttendanceRates.length > 1;
 
-  bool get hasClassRanking => _ratedClasses.length >= 2;
+  bool get hasClassRanking => _ratedClasses.length >= _fewestClassesToRank;
 
-  ClassAttendanceRate? get topClass => maxBy(_ratedClasses, (c) => c.rate!);
+  ClassAttendanceRate? get topClass =>
+      maxBy(_ratedClasses, (c) => c.rate)?.attendance;
 
   ClassAttendanceRate? get lowestClass =>
-      _ratedClasses.length < 2 ? null : minBy(_ratedClasses, (c) => c.rate!);
+      _ratedClasses.length < _fewestClassesToRank
+      ? null
+      : minBy(_ratedClasses, (c) => c.rate)?.attendance;
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
@@ -186,20 +194,14 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
     final studyYearCompare = (a.$1 ?? -1).compareTo(b.$1 ?? -1);
     if (studyYearCompare != 0) return studyYearCompare;
 
-    return _genderRank(a.$2).compareTo(_genderRank(b.$2));
+    return a.$2.index.compareTo(b.$2.index);
   }
 
-  int _genderRank(Gender gender) => switch (gender) {
-    Gender.male => 0,
-    Gender.female => 1,
-    Gender.any => 2,
-  };
-
-  /// Every class matching the slice most specifically, narrowest study year
-  /// range first. Covering the study year or gender beats a null wildcard, so
-  /// a service-wide "general" class can't steal slices from graded classes,
-  /// while a single-year class and a range class covering the same year both
-  /// keep it.
+  // Every class matching the slice most specifically, narrowest study year
+  // range first. Covering the study year or gender beats a null wildcard, so
+  // a service-wide "general" class can't steal slices from graded classes,
+  // while a single-year class and a range class covering the same year both
+  // keep it.
   List<Class> _matchClasses(int? studyYearId, Gender gender) {
     final candidates = [
       for (final class$ in classes)

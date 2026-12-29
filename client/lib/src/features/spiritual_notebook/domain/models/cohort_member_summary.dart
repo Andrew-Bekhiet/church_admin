@@ -11,8 +11,8 @@ class CohortMemberSummary with _$CohortMemberSummary {
   /// How many days `days_7d` holds: the last seven, today last.
   static const int lastDaysCount = 7;
 
-  /// Each of the [lastDaysCount] days at [key], complete or not; null for
-  /// any other number of days, so they are left out rather than misread.
+  // Each of the [lastDaysCount] days at [key], complete or not; null for
+  // any other number of days, so they are left out rather than misread.
   static Object? _lastDays(Map<dynamic, dynamic> json, String key) =>
       switch (CoreJson.list(json, key)) {
         final days? when days.length == lastDaysCount => [
@@ -21,7 +21,6 @@ class CohortMemberSummary with _$CohortMemberSummary {
         _ => null,
       };
 
-  /// The name at [key], trimmed; null when it is blank.
   static Object? _trimmedName(Map<dynamic, dynamic> json, String key) =>
       switch (json[key]) {
         final String name when name.trim().isNotEmpty => name.trim(),

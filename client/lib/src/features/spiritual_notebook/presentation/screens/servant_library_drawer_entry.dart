@@ -21,7 +21,7 @@ class ServantLibraryDrawerEntry extends StatelessWidget {
       selector: (bootstrap) =>
           (bootstrap.profile?.hasFeature(CoreFeature.library) ?? false) &&
           !bootstrap.isLibraryReportedOff,
-      builder: (context, isLibraryOn) => isLibraryOn
+      builder: (_, isLibraryOn) => isLibraryOn
           ? ListTile(
               key: ServantLibraryDrawerEntryKeys.self,
               leading: const Icon(Symbols.local_library),
