@@ -37,7 +37,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: err.type.name,
           message: err.message,
           data: {'response.data': err.response?.data.toString()},
-          error: (err.error ?? err).maybeRemoveHttpExceptionUriSecrets(),
+          error: (err.error ?? err).maybeRemoveUriSecretsFromHttpError(),
           stackTrace: err.stackTrace,
         ),
       ),

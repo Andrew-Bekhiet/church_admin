@@ -28,44 +28,61 @@ void main() {
     );
   });
 
-  for (final (description, createCause, loggedError) in [
-    (
-      'broken off',
-      (Uri uri) => HttpException('Connection closed', uri: uri),
+  Future<Object?> logFailedDownload({
+    required Object? Function(Uri) createCause,
+  }) async {
+    final logging = FakeLoggingService();
+    final dio = Dio()
+      ..interceptors.addAll([
+        DioLoggingInterceptor(logging),
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.reject(
+            DioException(
+              requestOptions: options,
+              response: Response(requestOptions: options),
+              error: createCause(options.uri),
+            ),
+            true,
+          ),
+        ),
+      ]);
+
+    await expectLater(
+      dio.getUri<void>(
+        Uri.parse('https://example.com/exports/file.xlsx?signature=secret'),
+      ),
+      throwsA(isA<DioException>()),
+    );
+
+    return logging.reportedErrors.single.error;
+  }
+
+  test('a request that breaks off is logged without the query that can grant '
+      'access to its file', () async {
+    final loggedError = await logFailedDownload(
+      createCause: (uri) => HttpException('Connection closed', uri: uri),
+    );
+
+    expect(
+      '$loggedError',
       'HttpException: Connection closed, '
           'uri = https://example.com/exports/file.xlsx',
-    ),
-    (
-      'failed',
-      (Uri uri) => null,
-      'DioException [unknown]: null',
-    ),
-  ]) {
-    test('a $description request is logged without the query that can grant '
-        'access to its file', () async {
-      final logging = FakeLoggingService();
-      final dio = Dio()
-        ..interceptors.addAll([
-          DioLoggingInterceptor(logging),
-          InterceptorsWrapper(
-            onRequest: (options, handler) => handler.reject(
-              DioException(
-                requestOptions: options,
-                error: createCause(options.uri),
-              ),
-              true,
-            ),
-          ),
-        ]);
+    );
+  });
 
-      await expectLater(
-        dio.getUri<void>(
-          Uri.parse('https://example.com/exports/file.xlsx?signature=secret'),
-        ),
-        throwsA(isA<DioException>()),
-      );
+  test('a request that fails without a cause is logged without the query that '
+      'can grant access to its file', () async {
+    final loggedError = await logFailedDownload(createCause: (_) => null);
 
-      expect('${logging.reportedErrors.single.error}', loggedError);
-    });
-  }
+    expect(
+      loggedError,
+      isA<DioException>()
+          .having(
+            (error) => '${error.requestOptions.uri}',
+            'address',
+            'https://example.com/exports/file.xlsx',
+          )
+          .having((error) => error.response, 'response', isNull),
+    );
+  });
 }

@@ -76,7 +76,7 @@ class ExportOperationsStorage {
       savedFile = download.renameSync(_findUnusedPathIn(accountDir, fileName));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(
-        error.maybeRemoveHttpExceptionUriSecrets(),
+        error.maybeRemoveUriSecretsFromHttpError(),
         stackTrace,
       );
     } finally {

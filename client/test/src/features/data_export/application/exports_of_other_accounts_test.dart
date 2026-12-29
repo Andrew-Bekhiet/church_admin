@@ -174,11 +174,13 @@ void main() {
       await expectLater(
         downloadAndSaveAttendanceExport(),
         throwsA(
-          isA<DioException>().having(
-            (error) => '$error',
-            'what a log shows',
-            isNot(contains('secret')),
-          ),
+          isA<DioException>()
+              .having((error) => '$error', 'text', isNot(contains('secret')))
+              .having(
+                (error) => '${error.requestOptions.uri}',
+                'address',
+                'https://example.com/attendance.xlsx',
+              ),
         ),
       );
     });

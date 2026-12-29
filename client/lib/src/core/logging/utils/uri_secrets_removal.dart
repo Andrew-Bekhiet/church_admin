@@ -7,16 +7,30 @@ extension UriSecretsRemoval on Uri {
       Uri(scheme: scheme, host: host, port: port, path: path);
 }
 
-extension HttpExceptionUriSecretsRemoval on Object {
-  /// Errors that are no [HttpException] and carry none are returned unchanged.
-  Object maybeRemoveHttpExceptionUriSecrets() => switch (this) {
+extension HttpErrorUriSecretsRemoval on Object {
+  /// A [DioException] also loses its response, which repeats the address.
+  /// Errors of other kinds are returned unchanged.
+  Object maybeRemoveUriSecretsFromHttpError() => switch (this) {
     HttpException(:final message, :final uri?) => HttpException(
       message,
       uri: uri.removeUserInfoQueryAndFragment(),
     ),
-    final DioException exception when exception.error is HttpException =>
-      exception.copyWith(
-        error: exception.error?.maybeRemoveHttpExceptionUriSecrets(),
+    DioException(
+      :final requestOptions,
+      :final type,
+      :final error,
+      :final stackTrace,
+      :final message,
+    ) =>
+      DioException(
+        requestOptions: RequestOptions(
+          method: requestOptions.method,
+          path: requestOptions.uri.removeUserInfoQueryAndFragment().toString(),
+        ),
+        type: type,
+        error: error?.maybeRemoveUriSecretsFromHttpError(),
+        stackTrace: stackTrace,
+        message: message,
       ),
     _ => this,
   };
