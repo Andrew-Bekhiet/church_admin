@@ -42,7 +42,8 @@ class ProviderContainer {
   T read<T>(Object provider) => provider as T;
 }
 class ProviderScope {
-  static ProviderContainer containerOf(Object context) => ProviderContainer();
+  static ProviderContainer containerOf(Object context, {bool listen = true}) =>
+      ProviderContainer();
 }
 ProviderContainer globalProviderContainer = ProviderContainer();
 class Geocoder {
@@ -55,42 +56,67 @@ class Tracker {
 ''');
   }
 
-  Future<void> test_aDefaultThatReadsAnAccessor() => _assertReported(
-    'lib/places/application/area_cubit.dart',
-    'Object find(Geocoder? geocoder) => geocoder ?? Geocoder.I;',
-    'Geocoder.I',
-  );
+  Future<void> test_aDefaultThatReadsAnAccessor() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/places/application/area_cubit.dart',
+        '''
+$_import
+Object find(Geocoder? geocoder) => geocoder ?? [!Geocoder.I!];
+''',
+        messageContainsAll: ["'Geocoder.I'"],
+      );
 
-  Future<void> test_aReadOfTheGlobalContainer() => _assertReported(
-    'lib/places/presentation/area_screen.dart',
-    'Object find() => globalProviderContainer.read(Object);',
-    'globalProviderContainer',
-  );
+  Future<void> test_presentationReadingAnAccessorThatIsNotShared() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/places/presentation/area_screen.dart',
+        '''
+$_import
+class AreaScreen {
+  final Object geocoder = [!Geocoder.I!];
+}
+''',
+      );
 
-  Future<void> test_aLookupOfTheScopesContainer() => _assertReported(
-    'lib/places/presentation/area_screen.dart',
-    'Object find(Object context) => ProviderScope.containerOf(context);',
-    'ProviderScope.containerOf',
-  );
+  Future<void> test_aReadOfTheGlobalContainer() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/places/presentation/area_screen.dart',
+        '''
+$_import
+Object find() => [!globalProviderContainer!].read(Object);
+''',
+        messageContainsAll: ["'globalProviderContainer'"],
+      );
+
+  Future<void> test_aLookupOfTheScopesContainer() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/places/presentation/area_screen.dart',
+        '''
+$_import
+Object find(Object context) => /*[0*/ProviderScope.containerOf/*0]*/(context);
+Object read(Object context) =>
+    /*[1*/ProviderScope.containerOf/*1]*/(context, listen: false).read(Object);
+''',
+        messageContainsAll: ["'ProviderScope.containerOf'"],
+      );
 
   Future<void> test_aLookupOfTheScopesContainerInAnAllowedFile() =>
-      _assertReported(
-        'lib/main.dart',
-        'Object find(Object context) => ProviderScope.containerOf(context);',
-        'ProviderScope.containerOf',
-      );
+      assertDiagnosticsInRangesOfFile('lib/main.dart', '''
+$_import
+Object find(Object context) => [!ProviderScope.containerOf!](context);
+''');
 
   Future<void> test_anAllowedFileReadsTheGlobalContainer() => _assertAccepted(
     'lib/main.dart',
     'Object find() => [globalProviderContainer.read(Object), Geocoder.I];',
   );
 
-  Future<void> test_declaringAnAccessorThatIsNotShared() => _assertReported(
-    'lib/launcher.dart',
-    'class Launcher {'
-        ' static Object get I => globalProviderContainer.read(Launcher); }',
-    'globalProviderContainer',
-  );
+  Future<void> test_declaringAnAccessorThatIsNotShared() =>
+      assertDiagnosticsInRangesOfFile('lib/launcher.dart', '''
+$_import
+class Launcher {
+  static Object get I => [!globalProviderContainer!].read(Launcher);
+}
+''');
 
   Future<void> test_declaringASharedAccessor() => _assertAccepted(
     'lib/tracker.dart',
@@ -103,24 +129,22 @@ class Tracker {
     'Object find() => Tracker.I;',
   );
 
-  Future<void> test_anotherLayerReadingASharedAccessor() => _assertReported(
-    'lib/places/application/area_cubit.dart',
-    'Object find() => Tracker.I;',
-    'Tracker.I',
-  );
+  Future<void> test_anotherLayerReadingASharedAccessor() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/places/application/area_cubit.dart',
+        '''
+$_import
+class AreaCubit {
+  final Object tracker;
+  AreaCubit({Object? tracker}) : tracker = tracker ?? [!Tracker.I!];
+}
+''',
+      );
 
   Future<void> test_anotherStaticMemberOfAClassWithAnAccessor() =>
       _assertAccepted(
         'lib/places/application/area_cubit.dart',
         'int find() => Geocoder.defaultZoom;',
-      );
-
-  Future<void> _assertReported(String path, String code, String access) =>
-      assertLintAtFileStart(
-        path,
-        '$_import$code\n',
-        access,
-        messageContainsAll: ["'$access'"],
       );
 
   Future<void> _assertAccepted(String path, String code) async {
