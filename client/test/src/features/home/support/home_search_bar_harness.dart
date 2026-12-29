@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_search_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +11,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_image_url_cache_service.dart';
+import '../../../test_provider_scope.dart';
 import 'fake_home_dao.dart';
 
 class HomeSearchBarHarness {
@@ -29,12 +35,16 @@ class HomeSearchBarHarness {
     ]);
 
     await tester.pumpWidget(
-      const MaterialApp(
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: [Locale('ar', 'EG')],
-        locale: Locale('ar', 'EG'),
-        debugShowCheckedModeBanner: false,
-        home: Scaffold(body: HomeSearchBar()),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: const MaterialApp(
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: [Locale('ar', 'EG')],
+            locale: Locale('ar', 'EG'),
+            debugShowCheckedModeBanner: false,
+            home: Scaffold(body: HomeSearchBar()),
+          ),
+        ),
       ),
     );
   }

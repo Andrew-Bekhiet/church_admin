@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_snapshot.dart';
 import 'package:collection/collection.dart';
 
 extension TreeSnapshotNamedByStages on TreeSnapshot {

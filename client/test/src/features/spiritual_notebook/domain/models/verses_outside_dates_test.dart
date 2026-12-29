@@ -1,4 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_draft_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 

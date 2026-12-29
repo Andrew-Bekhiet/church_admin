@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -169,8 +171,8 @@ void main() {
     });
 
     for (final (count, words) in const [
-      (1, 'فصل، ١ مخدوم'),
-      (2, 'فصل، ٢ مخدومين'),
+      (1, 'فصل، مخدوم واحد'),
+      (2, 'فصل، مخدومين'),
       (3, 'فصل، ٣ مخدومين'),
       (11, 'فصل، ١١ مخدوم'),
     ]) {
@@ -185,8 +187,8 @@ void main() {
     }
 
     for (final (count, words) in const [
-      (1, 'متابعة الخدام، ١ خادم'),
-      (2, 'متابعة الخدام، ٢ خادمين'),
+      (1, 'متابعة الخدام، خادم واحد'),
+      (2, 'متابعة الخدام، خادمين'),
       (3, 'متابعة الخدام، ٣ خدام'),
       (11, 'متابعة الخدام، ١١ خادم'),
     ]) {

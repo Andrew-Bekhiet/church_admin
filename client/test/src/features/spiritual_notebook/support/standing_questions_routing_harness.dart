@@ -1,4 +1,16 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/standing_questions_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_sections_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/standing_question_card.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,22 +1,31 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_push.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_push_code.dart';
 import 'package:kaisel/kaisel.dart';
 
 class CoreNotificationRouter {
   /// Takes a Core push (its `code` starts with `core`) that opens something
   /// here away from Church Admin's notification dialog, and opens it.
   /// Returns false for any other push, a Core one included.
-  static bool maybeOpenFor(Notification notification) {
+  static bool maybeOpenFor(
+    Notification notification, {
+    required KaiselRouter<AppRoute> appRouter,
+    required FeatureFlagsRepository featureFlags,
+    required SpiritualNotebookBootstrapCubit Function() readBootstrapCubit,
+  }) {
     final push = CorePush.tryParse(notification.additionalData);
     if (push == null) return false;
 
-    final featureFlags = FeatureFlagsRepository.I;
     if (!_opensSomething(push.code, featureFlags: featureFlags)) return false;
 
     final router = CoreNotificationRouter(
-      bootstrapCubit: SpiritualNotebookBootstrapCubit.I,
-      appRouter: $appRouter.router,
+      bootstrapCubit: readBootstrapCubit(),
+      appRouter: appRouter,
       featureFlags: featureFlags,
     );
     unawaited(router.open(push));

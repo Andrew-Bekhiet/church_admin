@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/update_user_data/presentation/screens/update_user_spirit_data_screen.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +17,7 @@ import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/fake_persons_dao.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
+import '../../../../test_provider_scope.dart';
 
 void main() {
   const servantUid = 'servant';
@@ -50,9 +60,13 @@ void main() {
       lastKodas: LastRecordedByInfo(time: today, recordedBy: 'someone else'),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        home: UpdateUserSpiritDataScreen(userData: person),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            home: UpdateUserSpiritDataScreen(userData: person),
+          ),
+        ),
       ),
     );
 

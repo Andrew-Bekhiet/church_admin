@@ -1,7 +1,14 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/gql_kv_store.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/features/auth/data/models/user_access.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -20,6 +27,7 @@ class AccessChangeCacheWiper {
         ref.watch(ExportOperationsStorage.provider).deleteSavedFiles,
       ],
       refetchOpenSubscriptions: ref.watch(addAuthLinkProvider).reconnectSocket,
+      loggingService: ref.watch(loggingServiceProvider),
     );
 
     ref.onDispose(wiper.dispose);
@@ -28,6 +36,7 @@ class AccessChangeCacheWiper {
   });
 
   final GqlKvStore _graphQLCacheStore;
+  final LoggingService _loggingService;
   final List<Future<void> Function()> _clearsOfCachesBesideGraphQL;
   final void Function() _refetchOpenSubscriptions;
 
@@ -44,6 +53,7 @@ class AccessChangeCacheWiper {
     required this._graphQLCacheStore,
     required this._clearsOfCachesBesideGraphQL,
     required this._refetchOpenSubscriptions,
+    required this._loggingService,
   }) {
     final accesses = userDataStream
         .whereType<User>()
@@ -91,7 +101,7 @@ class AccessChangeCacheWiper {
   }
 
   void _logFailure(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(LogRecord(error: error, stackTrace: stackTrace)),
+    _loggingService.exception(LogRecord(error: error, stackTrace: stackTrace)),
   );
 
   void dispose() {

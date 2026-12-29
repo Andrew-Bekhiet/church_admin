@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meeting_attendance_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonAttendanceAnalysisView extends StatelessWidget {
@@ -18,9 +20,13 @@ class PersonAttendanceAnalysisView extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (analyses.isEmpty) {
-      return const Padding(
-        padding: EdgeInsets.symmetric(vertical: 24),
-        child: Center(child: Text('لا يوجد اجتماعات لعرض حضورها')),
+      return Padding(
+        padding: const EdgeInsets.symmetric(vertical: 24),
+        child: Center(
+          child: Text(
+            Translations.of(context).dataAnalysis.personView.noMeetings,
+          ),
+        ),
       );
     }
 

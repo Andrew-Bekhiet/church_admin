@@ -1,4 +1,36 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/models/local_date_time_converter.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_range_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_time_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/aggregate_data.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/fcm_token.dart';
+import 'package:church_admin/src/features/user_management/data/models/invitation.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/relationships/users_permissions_rel.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_preferences.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -7,30 +39,30 @@ part 'user.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'الخدام', keyField: 'uid', extensible: true)
+@Queryable(keyField: 'uid', extensible: true)
 class User extends ViewableWithIDAndImage
     with _$User
     implements SerializableExtra {
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'معرف المستخدم', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final String uid;
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'البريد الإلكتروني', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final String? email;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
   final String? blurhash;
 
-  @QueryableField(label: 'مسؤول عن')
+  @QueryableField()
   final List<AdminOnData>? adminOn;
 
   @JsonKey(fromJson: permissionsSetFromJson, toJson: permissionsSetToJson)
@@ -39,10 +71,10 @@ class User extends ViewableWithIDAndImage
 
   final String? authId;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
-  @QueryableField(label: 'بيانات المخدوم')
+  @QueryableField()
   final Person? person;
 
   final UserPreferences? preferences;
@@ -63,12 +95,12 @@ class User extends ViewableWithIDAndImage
   final bool currentUserCanManageThisUser;
 
   @JsonKey(unknownEnumValue: UserType.unknownNonHuman)
-  @QueryableField(label: 'نوع الحساب', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final UserType userType;
 
   @override
   ObjectImageInfo get imageInfo =>
-      FunctionsObjectImageInfo('users', id, lastUpdatedTime: photoUpdatedAt);
+      ObjectImageInfo('users', id, lastUpdatedTime: photoUpdatedAt);
 
   @override
   String get typeName => AdvancedQueriesMetadata().user.name;
@@ -149,7 +181,7 @@ class UserFields extends _UserFields {
   FieldMetadata<String> get authId => FieldMetadata<String>(
     parentType: User,
     name: 'authId',
-    label: 'معرف حساب Firebase',
+    label: t.userManagement.userFields.authId,
     operators: {...StringOperator.values},
     isCodeOnly: true,
     getValue: (obj) => obj is User ? obj.authId : null,

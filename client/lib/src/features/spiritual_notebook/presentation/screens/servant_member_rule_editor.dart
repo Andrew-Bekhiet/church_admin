@@ -1,6 +1,32 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_suggestions.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_verses_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/verses_outside_dates_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_add_item_button.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_locked_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_section_title.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_sections_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_start_chips.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +57,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final rule = state.ruleOnFirstDay;
     final isSaving = state is ServantMemberRuleWriting;
     final mutedStyle = TextTheme.of(context).bodyMedium?.copyWith(
@@ -41,14 +68,19 @@ class ServantMemberRuleEditor extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        if (rule.ownRuleTakesOverInWords(known: knownCohorts)
+        if (rule.ownRuleTakesOverIn(
+              texts,
+              known: knownCohorts,
+            )
             case final takesOver?)
           Text(
             takesOver,
             key: ServantMemberRuleScreenKeys.ownRuleTakesOver,
             style: mutedStyle,
           ),
-        const RuleSectionTitle(title: 'التعديل يبدأ من'),
+        RuleSectionTitle(
+          title: texts.notebookRules.memberRule.changeStartsFrom,
+        ),
         RuleStartChips(
           today: state.today,
           startsOn: state.firstDay,
@@ -59,7 +91,9 @@ class ServantMemberRuleEditor extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'التعديل ده على القانون اللي بيبدأ من ${since.dayAndMonth}',
+              texts.notebookRules.memberRule.changesComingRule(
+                date: since.dayAndMonth,
+              ),
               key: ServantMemberRuleScreenKeys.comingRule,
               style: mutedStyle,
             ),
@@ -70,7 +104,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: problemKey,
             textKey: ServantMemberRuleScreenKeys.versesOutsideDates,
           ),
-        Text('دوسة تضيف أو تعدّل الأيام', style: mutedStyle),
+        Text(texts.notebookRules.ruleEditor.tapHint, style: mutedStyle),
         RuleSectionsView(
           entries: state.entries,
           today: state.today,

@@ -20,7 +20,7 @@ class AggregateDataFields {
     getValue: (obj) => obj is AggregateData ? obj.count : null,
     parentType: AggregateData,
     name: 'count',
-    label: 'العدد',
+    label: t.dataAnalysis.aggregateDataFields.count,
     isCodeOnly: false,
     operators: {
       ...PrimitiveOperator.values,
@@ -34,7 +34,7 @@ class AggregateDataFields {
         getValue: (obj) => obj is AggregateData ? obj.max : null,
         parentType: AggregateData,
         name: 'max',
-        label: 'أقصى',
+        label: t.dataAnalysis.aggregateDataFields.max,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -48,7 +48,7 @@ class AggregateDataFields {
         getValue: (obj) => obj is AggregateData ? obj.min : null,
         parentType: AggregateData,
         name: 'min',
-        label: 'أدنى',
+        label: t.dataAnalysis.aggregateDataFields.min,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,

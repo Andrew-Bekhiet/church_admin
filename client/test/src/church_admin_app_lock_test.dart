@@ -1,6 +1,42 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/app/church_admin_app.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/areas_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/services_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/stores_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/streets_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/home/data/home_daily_data_repository.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:church_admin/src/features/settings/presentation/screens/settings_screen.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +48,7 @@ import 'fakes/fake_feature_flags_repo.dart';
 import 'features/home/support/fake_home_dao.dart';
 import 'features/home/support/home_core_fixture.dart';
 import 'features/home/support/recording_user_persistence_service.dart';
+import 'test_provider_scope.dart';
 
 void main() {
   late bool isReauthDue;
@@ -89,8 +126,12 @@ void main() {
       addTearDown(tester.view.reset);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpWidget(
-        ChurchAdminApp(
-          routerConfig: router,
+        TestProviderScope.ofApp(
+          child: TranslationProvider(
+            child: ChurchAdminApp(
+              routerConfig: router,
+            ),
+          ),
         ),
       );
       await tester.pump();

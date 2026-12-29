@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/home/domain/models/home_birthdays.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +23,7 @@ class HomeBirthdaysCard extends StatelessWidget {
         onTap: onTap,
         leading: const Icon(Symbols.cake),
         title: Text(
-          'أعياد الميلاد اليوم',
+          Translations.of(context).home.birthdaysCard.title,
           style: TextTheme.of(context).titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
           ),

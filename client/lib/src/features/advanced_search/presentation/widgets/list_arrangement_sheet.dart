@@ -1,10 +1,19 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_second_line_section.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_sort_section.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ListArrangementSheet extends StatefulWidget {
+class ListArrangementSheet extends ConsumerStatefulWidget {
   static Future<ListArrangement?> show(
     BuildContext context, {
     required QueryableType queryableType,
@@ -30,23 +39,34 @@ class ListArrangementSheet extends StatefulWidget {
   });
 
   @override
-  State<ListArrangementSheet> createState() => _ListArrangementSheetState();
+  ConsumerState<ListArrangementSheet> createState() =>
+      _ListArrangementSheetState();
 }
 
-class _ListArrangementSheetState extends State<ListArrangementSheet> {
+class _ListArrangementSheetState extends ConsumerState<ListArrangementSheet> {
   late final StreamSubscription<void> _configSubscription;
-  late ListArrangement _draft = widget.initialArrangement.withEnabledFields();
+  late final _fields = ref.read(QueryableFields.provider);
+  late final _searchableTypes = ref.read(SearchableTypes.provider);
+  late ListArrangement _draft = _fields.allowedPartOfArrangement(
+    widget.initialArrangement,
+  );
 
   @override
   void initState() {
     super.initState();
-    _configSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
-      (_) => setState(() => _draft = _draft.withEnabledFields()),
-    );
+    _configSubscription = ref
+        .read(featureFlagsRepoProvider)
+        .onConfigChanged
+        .listen(
+          (_) =>
+              setState(() => _draft = _fields.allowedPartOfArrangement(_draft)),
+        );
   }
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
+
     return Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
       child: Column(
@@ -60,7 +80,9 @@ class _ListArrangementSheetState extends State<ListArrangementSheet> {
               bottom: 16,
             ),
             child: Text(
-              'ترتيب وعرض ${widget.queryableType.label}',
+              texts.arrangementSheet.title(
+                typeLabel: widget.queryableType.label,
+              ),
               textAlign: TextAlign.center,
               style: TextTheme.of(context).titleLarge,
             ),
@@ -74,12 +96,19 @@ class _ListArrangementSheetState extends State<ListArrangementSheet> {
                 children: [
                   ArrangementSortSection(
                     queryableType: widget.queryableType,
+                    fields: _fields,
+                    searchableTypes: _searchableTypes,
                     arrangement: _draft,
                     onChanged: (arrangement) =>
                         setState(() => _draft = arrangement),
                   ),
                   ArrangementSecondLineSection(
                     queryableType: widget.queryableType,
+                    fields: _fields,
+                    searchableTypes: _searchableTypes,
+                    entityIcon: widget.queryableType.withType(
+                      ref.read(viewableObjectServiceProvider).getDefaultIconFor,
+                    ),
                     arrangement: _draft,
                     onChanged: (arrangement) =>
                         setState(() => _draft = arrangement),
@@ -99,7 +128,7 @@ class _ListArrangementSheetState extends State<ListArrangementSheet> {
                     child: OutlinedButton(
                       key: ListArrangementSheetKeys.cancel,
                       onPressed: () => Navigator.of(context).pop(),
-                      child: const Text('إلغاء'),
+                      child: Text(texts.arrangementSheet.cancel),
                     ),
                   ),
                   Expanded(
@@ -108,7 +137,7 @@ class _ListArrangementSheetState extends State<ListArrangementSheet> {
                       key: ListArrangementSheetKeys.save,
                       onPressed: () => Navigator.of(context).pop(_draft),
                       icon: const Icon(Symbols.check),
-                      label: const Text('حفظ'),
+                      label: Text(texts.arrangementSheet.save),
                     ),
                   ),
                 ],

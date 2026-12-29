@@ -1,15 +1,25 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:sentry_flutter/sentry_flutter.dart';
 
 class SentryLoggingProvider implements LoggingProvider {
+  final SecretsService _secretsService;
+
   @override
   late final List<NavigatorObserver> navigatorObservers = [
     SentryNavigatorObserver(),
   ];
+
+  SentryLoggingProvider({required this._secretsService});
 
   @override
   bool isEnabledBy(LoggingSettings settings) => settings.enableSentry;
@@ -18,7 +28,7 @@ class SentryLoggingProvider implements LoggingProvider {
   Future<void> initialize(LoggingSettings settings) async {
     await SentryFlutter.init(
       (options) => options
-        ..dsn = globalProviderContainer.read(secretsServiceProvider).sentryDSN
+        ..dsn = _secretsService.sentryDSN
         ..environment = kReleaseMode ? 'release' : 'debug'
         ..enableAutoPerformanceTracing = true
         ..sendDefaultPii = true

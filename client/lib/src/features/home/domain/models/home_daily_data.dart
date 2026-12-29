@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_quoted_text.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_sneksar.dart';
 import 'package:equatable/equatable.dart';
 
 class HomeDailyData extends Equatable {

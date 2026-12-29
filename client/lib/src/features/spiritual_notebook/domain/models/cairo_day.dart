@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intl/intl.dart';
@@ -69,15 +69,4 @@ class CairoDay extends Equatable {
 
   /// How many days [earlier] is before this one (negative when after).
   int daysSince(CairoDay earlier) => _utc.difference(earlier._utc).inDays;
-
-  /// What the notebook calls this day seen from [today]: «النهارده»,
-  /// «امبارح», the weekday («يوم الخميس») within the past week, else the
-  /// date.
-  String nameFrom(CairoDay today) => switch (today.daysSince(this)) {
-    0 => 'النهارده',
-    1 => 'امبارح',
-    final daysAgo when daysAgo > 1 && daysAgo < DateTime.daysPerWeek =>
-      'يوم ${weekday.label}',
-    _ => 'يوم ${wire.leftToRightDate}',
-  };
 }

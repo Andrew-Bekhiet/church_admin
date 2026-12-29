@@ -1,0 +1,141 @@
+listSeparator: "، "
+valueOfGoal: "${value: wholeNumber} من ${goal: wholeNumber}"
+actions:
+  retry: إعادة المحاولة
+  tryAgain: جرّب تاني
+  refresh: تحديث
+  back: رجوع
+  cancel: إلغاء
+  save: حفظ
+  change: تغيير
+  reject: ارفض
+  copy: نسخ
+  share: مشاركة
+  done: تمام
+  close: إغلاق
+  more: المزيد
+  saveNow: احفظ
+  edit: تعديل
+statusView:
+  tryLater: جرّب تاني بعد شوية.
+  followUpComingSoonTitle: متابعة المخدومين قريبا
+  followUpComingSoonHint: هتقدر تتابع نوتة كل مخدوم وتشجّعه من هنا قريب.
+error:
+  noConnection: مفيش اتصال بالإنترنت، جرّب تاني بعد شوية.
+  sessionEnded: الجلسة انتهت، جرّب تسجّل دخول تاني.
+  accountNotReady: حسابك لسه بيتجهز في النوتة الروحية.
+  forbidden: ليست لديك صلاحية لتنفيذ العملية دي.
+  featureDisabled: الميزة دي مش مفعّلة حالياً.
+  notFound: العنصر المطلوب مش موجود.
+  personNotSynced: لسه بيتجهز، جرّب بعدين.
+  conflict: العملية اتنفذت قبل كده أو فيها تعارض.
+  invalid: البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.
+  rateLimited: "وصلت للحد المسموح، جرّب تاني بعد ${seconds: wholeNumber} ثانية."
+  server: حصلت مشكلة، جرّب تاني بعد شوية.
+  serverRequest: "حصلت مشكلة، جرّب تاني بعد شوية. رقم الطلب: ${requestId: String}"
+messageError(context=ServantMessageError, param=error):
+  tooLong: الكلام أطول من المسموح
+sessionGate:
+  notProvisionedTitle: حسابك لسه بيتجهز
+  notProvisionedHint: أول ما بياناتك تتزامن مع النوتة الروحية هتقدر تستخدمها هنا. باقي التطبيق شغال طبيعي.
+  unavailableTitle: مش قادرين نوصل للنوتة دلوقتي
+  unavailableHint: تأكد من الاتصال بالإنترنت وجرّب تاني. باقي التطبيق شغال طبيعي.
+  signedOutTitle: محتاجين نجدد الجلسة
+  signedOutHint: اضغط إعادة المحاولة لتسجيل الدخول في النوتة الروحية.
+tag:
+  beta: بيتا
+  comingSoon: قريبا
+  comingSoonSemantics: "${title: String}، قريبا"
+progressButton:
+  inProgress: جاري التنفيذ
+day:
+  today: النهارده
+  tomorrow: بكرة
+  yesterday: امبارح
+  onDate: "يوم ${date: String}"
+  onWeekday: "يوم ${weekday: String}"
+treeThirst(context=TreeThirstState, param=thirst):
+  none: لسه مفيش شجرة
+  watered: مروية
+  thirsty: عطشانة
+  wilting: بتذبل
+  lastDay: النهارده آخر يوم لشجرته
+  dead: ماتت
+level: "المستوى ${level: wholeNumber}"
+streak(plural, param=days):
+  zero: "${days: wholeNumber} أيام ورا بعض"
+  one: أول يوم
+  two: يومين ورا بعض
+  few: "${days: wholeNumber} أيام ورا بعض"
+  other: "${days: wholeNumber} يوم ورا بعض"
+unknownItem: بند في قانونك
+unknownTreeShape: شجرة جديدة
+item(context=ProgramItem, param=item):
+  prime: صلاة باكر
+  terce: الساعة التالتة
+  sext: الساعة السادسة
+  none: الساعة التاسعة
+  vespers: صلاة الغروب
+  compline: صلاة النوم
+  midnight: صلاة نصف الليل
+  bible: قراءة الكتاب المقدس
+  jesusPrayer: صلاة يسوع
+  metanoia: الميطانيات
+  fasting: الصوم
+itemShort:
+  prime: باكر
+  vespers: الغروب
+  compline: النوم
+  midnight: نصف الليل
+  bible: الكتاب
+itemTile:
+  terce: التالتة
+  sext: السادسة
+  none: التاسعة
+itemUnit:
+  chapters(plural, param=count):
+    few: إصحاحات
+    other: إصحاح
+  metanoias(plural, param=count):
+    few: ميطانيات
+    other: ميطانية
+verses: آيات
+weekday(context=CoreWeekday, param=weekday):
+  sunday: الأحد
+  monday: الإثنين
+  tuesday: الثلاثاء
+  wednesday: الأربعاء
+  thursday: الخميس
+  friday: الجمعة
+  saturday: السبت
+weekdayShort(context=CoreWeekday, param=weekday):
+  sunday: أحد
+  monday: اتنين
+  tuesday: تلات
+  wednesday: أربع
+  thursday: خميس
+  friday: جمعة
+  saturday: سبت
+weekdays(context=WeekdaySet, param=weekdays):
+  everyDay: كل يوم
+  workWeek: أيام الأسبوع
+  weekend: الويك إند
+weekdaysTitle: الأيام
+treeShape(context=TreeShape, param=shape):
+  seed: بذرة
+  sprout: برعم
+  seedling: شتلة
+  youngTree: شجرة صغيرة
+  leafyTree: شجرة مورقة
+  bigTree: شجرة كبيرة
+  fruitingTree: شجرة مثمرة
+  perennialTree: شجرة معمّرة
+loading: جاري التحميل
+andSeparator: " و"
+invalid:
+  noDay: اختار يوم واحد على الأقل
+  outsideRange: "اكتب من ${first: wholeNumber} لـ ${last: wholeNumber}"
+leaving:
+  leave: اخرج
+  wait: استنى
+all: الكل

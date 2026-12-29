@@ -1,5 +1,11 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
+import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_kodas_state.dart';
+import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
+import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
