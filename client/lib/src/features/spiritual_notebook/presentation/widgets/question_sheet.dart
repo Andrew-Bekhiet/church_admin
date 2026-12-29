@@ -11,6 +11,7 @@ class QuestionSheet extends StatefulWidget {
   static Future<RuleItemEdit?> show(
     BuildContext context, {
     required RuleEntry entry,
+    bool isOwn = false,
     Widget Function(ValueChanged<String> onChosen)? suggestions,
     OldAnswersNote? oldAnswers,
   }) => showModalBottomSheet<RuleItemEdit>(
@@ -24,11 +25,13 @@ class QuestionSheet extends StatefulWidget {
       entry: entry,
       oldAnswers: oldAnswers,
       suggestions: suggestions,
+      isOwn: isOwn,
     ),
   );
 
   static Future<NewQuestionItem?> showNew(
     BuildContext context, {
+    bool isOwn = false,
     Widget Function(ValueChanged<String> onChosen)? suggestions,
   }) => showModalBottomSheet<NewQuestionItem>(
     context: context,
@@ -39,6 +42,7 @@ class QuestionSheet extends StatefulWidget {
     builder: (context) => QuestionSheet(
       key: QuestionSheetKeys.self,
       suggestions: suggestions,
+      isOwn: isOwn,
     ),
   );
 
@@ -50,7 +54,12 @@ class QuestionSheet extends StatefulWidget {
   /// Draws what to suggest, offered while the field is empty.
   final Widget Function(ValueChanged<String> onChosen)? suggestions;
 
+  /// A question of his own: always private and never counted, so neither is
+  /// asked.
+  final bool isOwn;
+
   const QuestionSheet({
+    this.isOwn = false,
     this.suggestions,
     this.entry,
     this.oldAnswers,
@@ -119,28 +128,30 @@ class _QuestionSheetState extends State<QuestionSheet> {
                 ],
               ),
             ],
-            QuestionChoices(
-              title: 'الإجابة توصل للخدام؟',
-              field: _form.visibility,
-              choices: [
-                for (final visibility in AnswerVisibility.values)
-                  (
-                    QuestionSheetKeys.visibilityFor(visibility),
-                    visibility.choiceLabel,
-                    visibility,
-                  ),
-              ],
-            ),
-            AdvancedFieldBuilder<bool, QuestionError>(
-              field: _form.countsInPoints,
-              builder: (context, counts, _) => SwitchListTile(
-                key: QuestionSheetKeys.countsInPoints,
-                contentPadding: EdgeInsets.zero,
-                title: const Text('يحسب في النقط'),
-                value: counts.value,
-                onChanged: _form.countsInPoints.setValue,
+            if (!widget.isOwn) ...[
+              QuestionChoices(
+                title: 'الإجابة توصل للخدام؟',
+                field: _form.visibility,
+                choices: [
+                  for (final visibility in AnswerVisibility.values)
+                    (
+                      QuestionSheetKeys.visibilityFor(visibility),
+                      visibility.choiceLabel,
+                      visibility,
+                    ),
+                ],
               ),
-            ),
+              AdvancedFieldBuilder<bool, QuestionError>(
+                field: _form.countsInPoints,
+                builder: (context, counts, _) => SwitchListTile(
+                  key: QuestionSheetKeys.countsInPoints,
+                  contentPadding: EdgeInsets.zero,
+                  title: const Text('يحسب في النقط'),
+                  value: counts.value,
+                  onChanged: _form.countsInPoints.setValue,
+                ),
+              ),
+            ],
             AdvancedFieldBuilder<Set<CoreWeekday>, QuestionError>(
               key: _daysSection,
               field: _form.days,
@@ -155,6 +166,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
               builder: (context, _) => QuestionChangePreview(
                 question: _form.question,
                 oldAnswers: widget.oldAnswers,
+                isOwn: widget.isOwn,
               ),
             ),
             FilledButton(

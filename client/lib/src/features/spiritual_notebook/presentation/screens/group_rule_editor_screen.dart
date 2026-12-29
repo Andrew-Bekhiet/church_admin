@@ -161,11 +161,10 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
   Future<void> _addItem() async {
     if (!context.isCurrentRoute) return;
-    final result = await showModalBottomSheet<AddRuleItemResult>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
+    final item = await AddRuleItemSheet.pickItemOrQuestion(
+      context,
+      suggestions: _suggestions,
+      sheet: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
         builder: (_, state) => AddRuleItemSheet(
           programItems: state.draft.programItemsToAdd,
@@ -176,18 +175,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
         ),
       ),
     );
-    switch (result) {
-      case AddNewItem(:final item):
-        _cubit.addItem(item);
-      case WriteQuestion() when mounted:
-        final written = await QuestionSheet.showNew(
-          context,
-          suggestions: _suggestions(),
-        );
-        if (written != null) _cubit.addItem(written);
-      case WriteQuestion() || null:
-        break;
-    }
+    if (item != null) _cubit.addItem(item);
   }
 
   OldAnswersNotes _oldAnswersOf(GroupRuleDraft draft) => OldAnswersNotes(

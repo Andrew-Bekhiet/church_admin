@@ -50,6 +50,11 @@ enum NotebookSkeletonShape {
     (columns: 1, height: 60),
   ]),
 
+  section([
+    (columns: 1, height: 32),
+    (columns: 3, height: 84),
+  ]),
+
   grid([
     (columns: 3, height: 112),
     (columns: 3, height: 112),

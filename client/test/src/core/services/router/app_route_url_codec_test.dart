@@ -186,6 +186,10 @@ void main() {
       });
     }
 
+    test("the servant's own items return home", () {
+      expect(reopen(const OwnItemsRoute(profileId: 'profile-1')), [home]);
+    });
+
     test("a notebook member's page returns home", () {
       final member = ResolvedPersonInfo.fromPerson(person);
 

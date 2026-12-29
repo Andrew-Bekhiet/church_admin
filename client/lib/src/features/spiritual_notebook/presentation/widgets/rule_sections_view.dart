@@ -21,12 +21,16 @@ class RuleSectionsView extends StatelessWidget {
   /// [onTap] is none.
   final VoidCallback? onStandingQuestions;
 
+  /// What a question taken out says of itself, where not the usual.
+  final String? removedQuestionLabel;
+
   const RuleSectionsView({
     required this.entries,
     required this.onTap,
     this.knownCohorts = const [],
     this.locksQuestions = false,
     this.onStandingQuestions,
+    this.removedQuestionLabel,
     super.key,
   }) : isReadOnly = false;
 
@@ -37,7 +41,8 @@ class RuleSectionsView extends StatelessWidget {
   }) : isReadOnly = true,
        onTap = null,
        locksQuestions = false,
-       onStandingQuestions = null;
+       onStandingQuestions = null,
+       removedQuestionLabel = null;
 
   @override
   Widget build(BuildContext context) {
@@ -60,6 +65,7 @@ class RuleSectionsView extends StatelessWidget {
               locksQuestions: locksQuestions,
               isReadOnly: isReadOnly,
               onStandingQuestions: onStandingQuestions,
+              removedLabel: removedQuestionLabel,
             )
           else if (entriesBySection[section] case final entries?)
             Column(

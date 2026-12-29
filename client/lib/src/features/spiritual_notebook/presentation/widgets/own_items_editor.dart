@@ -1,0 +1,69 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+class OwnItemsEditor extends StatelessWidget {
+  final List<RuleEntry> entries;
+  final bool isSaving;
+
+  /// Whether questions can be written.
+  final bool asksQuestions;
+
+  final ValueChanged<RuleEntry> onEditItem;
+  final VoidCallback onAddItem;
+
+  const OwnItemsEditor({
+    required this.entries,
+    required this.isSaving,
+    required this.asksQuestions,
+    required this.onEditItem,
+    required this.onAddItem,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      padding: const EdgeInsetsDirectional.only(
+        start: 16,
+        top: 12,
+        end: 16,
+        bottom: 24,
+      ),
+      children: [
+        const Padding(
+          padding: EdgeInsetsDirectional.only(bottom: 16),
+          child: Text(
+            OwnItemsSection.readersNote,
+            key: OwnItemsEditorKeys.note,
+          ),
+        ),
+        if (entries.isEmpty)
+          Text(
+            OwnItemsSection.invitation(asksQuestions: asksQuestions),
+            key: OwnItemsEditorKeys.empty,
+          )
+        else
+          RuleSectionsView(
+            entries: entries,
+            locksQuestions: !asksQuestions,
+            removedQuestionLabel: 'هيتشال لما تحفظ',
+            onTap: isSaving ? null : onEditItem,
+          ),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(top: 16),
+          child: RuleAddItemButton(
+            key: OwnItemsEditorKeys.addItem,
+            offersQuestions: asksQuestions,
+            onPressed: isSaving ? null : onAddItem,
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+abstract final class OwnItemsEditorKeys extends WidgetKeys {
+  static const Key note = ValueKey((OwnItemsEditorKeys, #note));
+  static const Key empty = ValueKey((OwnItemsEditorKeys, #empty));
+  static const Key addItem = ValueKey((OwnItemsEditorKeys, #addItem));
+}
