@@ -58,59 +58,86 @@ void expect(Object? actual, Object? matcher) {}
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidVerifyOnlyTestsRule(optionsLoader: optionsLoader);
 
-  Future<void> _assertReported(String test, String place) => assertLintAt(
-    '$_imports\nvoid main() {\n$test\n}\n',
-    place,
-    startingAfter: 'void main() {\n',
-    messageContainsAll: ["'MockRepository'"],
-  );
-
-  Future<void> _assertFine(String test) =>
-      assertNoDiagnostics('$_imports\nvoid main() {\n$test\n}\n');
-
-  Future<void> test_testThatOnlyVerifies() => _assertReported('''
-  test('saves', () {
+  Future<void> test_testThatOnlyVerifies() => assertDiagnosticsInRanges(
+    '''
+$_imports
+void main() {
+  [!test!]('saves', () {
     repository.save(1);
     verify(() => repository.save(1)).called(1);
   });
-''', 'test');
+}
+''',
+    messageContainsAll: ["'MockRepository'"],
+  );
 
-  Future<void> test_testThatOnlyVerifiesNoCall() => _assertReported('''
-  testWidgets('saves nothing', (tester) async {
+  Future<void> test_testThatOnlyVerifiesAMockOfItsOwn() =>
+      assertDiagnosticsInRanges('''
+$_imports
+void main() {
+  [!test!]('saves', () {
+    final repository = MockRepository()..save(1);
+    verify(() => repository.save(1)).called(1);
+  });
+}
+''');
+
+  Future<void> test_testThatOnlyVerifiesNoCall() => assertDiagnosticsInRanges(
+    '''
+$_imports
+void main() {
+  [!testWidgets!]('saves nothing', (tester) async {
     verifyNever(() => repository.save(1));
   });
-''', 'testWidgets');
+}
+''',
+  );
 
-  Future<void> test_blocTestThatOnlyVerifies() => _assertReported('''
-  blocTest('saves', verify: (_) => verify(() => repository.save(1)));
-''', 'blocTest');
+  Future<void> test_blocTestThatOnlyVerifies() => assertDiagnosticsInRanges('''
+$_imports
+void main() {
+  [!blocTest!]('saves', verify: (_) => verify(() => repository.save(1)));
+}
+''');
 
-  Future<void> test_testThatAlsoExpects() => _assertFine('''
+  Future<void> test_testThatAlsoExpects() => assertNoDiagnostics('''
+$_imports
+void main() {
   test('saves', () {
     verify(() => repository.save(1));
     expect(1, 1);
   });
+}
 ''');
 
-  Future<void> test_testWithItsOwnExpectingHelper() => _assertFine('''
+  Future<void> test_testWithItsOwnExpectingHelper() => assertNoDiagnostics('''
+$_imports
+void main() {
   void expectSaved() => expect(1, 1);
   test('saves', () {
     expectSaved();
     verify(() => repository.save(1));
   });
+}
 ''');
 
-  Future<void> test_blocTestThatExpectsStates() => _assertFine('''
+  Future<void> test_blocTestThatExpectsStates() => assertNoDiagnostics('''
+$_imports
+void main() {
   blocTest(
     'saves',
     expect: () => [1],
     verify: (_) => verify(() => repository.save(1)),
   );
+}
 ''');
 
-  Future<void> test_callAtTheEdgeOfTheApp() => _assertFine('''
+  Future<void> test_callAtTheEdgeOfTheApp() => assertNoDiagnostics('''
+$_imports
+void main() {
   test('opens the page', () {
     verify(() => launcher.open(Uri()));
   });
+}
 ''');
 }

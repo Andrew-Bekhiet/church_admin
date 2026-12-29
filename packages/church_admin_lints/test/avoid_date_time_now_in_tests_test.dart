@@ -26,10 +26,13 @@ class AvoidDateTimeNowInTestsTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidDateTimeNowInTestsRule(optionsLoader: optionsLoader);
 
-  Future<void> test_clockInATestFile() => assertLintAtFileStart(
+  Future<void> test_clockInATestFile() => assertDiagnosticsInRangesOfFile(
     'test/clock_test.dart',
-    'DateTime read() => DateTime.now();\n',
-    'DateTime.now()',
+    '''
+DateTime read() => [!DateTime.now()!];
+DateTime fixed() => DateTime(2026);
+''',
+    messageContainsAll: ['reads the clock'],
   );
 
   Future<void> test_clockInLibraryCode() => assertNoDiagnostics('''

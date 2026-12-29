@@ -48,23 +48,20 @@ void test(Object? description, dynamic Function() body) {}
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       PreferBlocTestRule(optionsLoader: optionsLoader);
 
-  Future<void> test_cubitBuiltInPlainTest() async {
-    const content =
-        '''
+  Future<void> test_cubitBuiltInPlainTest() => assertDiagnosticsInRanges(
+    '''
 import 'package:bloc/bloc.dart';
 import 'package:test_api/test_api.dart';
 $_cubit
 void main() {
   test('counts', () {
-    final cubit = CounterCubit();
+    final cubit = [!CounterCubit!]();
     return cubit;
   });
 }
-''';
-    await assertDiagnostics(content, [
-      lint(content.indexOf('CounterCubit();'), 'CounterCubit'.length),
-    ]);
-  }
+''',
+    messageContainsAll: ["'CounterCubit'"],
+  );
 
   Future<void> test_cubitBuiltInBlocTest() => assertNoDiagnostics('''
 import 'package:bloc/bloc.dart';
@@ -72,6 +69,7 @@ import 'package:bloc_test/bloc_test.dart';
 $_cubit
 void main() {
   blocTest<CounterCubit, int>('counts', build: () => CounterCubit());
+  blocTest<CounterCubit, int>('counts', build: CounterCubit.new);
 }
 ''');
 
