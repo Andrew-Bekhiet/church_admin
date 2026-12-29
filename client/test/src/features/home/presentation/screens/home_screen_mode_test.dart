@@ -120,7 +120,7 @@ void main() {
 
       expect(
         tester.textIn(find.byType(HomeModeChip)),
-        HomeMode.sundaySchool.label,
+        'مدارس الأحد',
       );
       await harness.unmount(tester);
     });
@@ -134,7 +134,7 @@ void main() {
 
       expect(
         tester.textIn(find.byType(HomeModeChip)),
-        HomeMode.churchData.label,
+        'الافتقاد',
       );
       await harness.unmount(tester);
     });

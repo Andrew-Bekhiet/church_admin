@@ -39,8 +39,10 @@ extension ArabicSpelling on String {
 
   static final RegExp _article = RegExp('^ال');
 
-  String get withPlainLetters =>
-      withPlainAlef.replaceAll('ة', 'ه').replaceAll('ى', 'ي');
+  String get withPlainLetters => replaceAll(
+    alefVariants,
+    plainAlef,
+  ).replaceAll('ة', 'ه').replaceAll('ى', 'ي');
 
   /// The word as it is written behind «ل», which swallows the article's alef.
   String get behindLam => replaceFirst(_article, 'ل');
