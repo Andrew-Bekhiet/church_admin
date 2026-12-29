@@ -16,21 +16,6 @@ final emailRegex = RegExp(
   r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$',
 );
 
-abstract final class LoginScreenKeys {
-  static const Key emailFieldKey = ValueKey('Email Field Key');
-  static const Key passwordFieldKey = ValueKey('Password Field Key');
-  static const Key passwordConfirmationFieldKey = ValueKey(
-    'PasswordConfirmationFieldKey',
-  );
-  static const Key forgotPasswordButtonKey = ValueKey(
-    'Forgot Password Button Key',
-  );
-  static const Key loginSignupButtonKey = ValueKey('Login/Signup Button Key');
-  static const Key switchLoginSignupButtonKey = ValueKey(
-    'SwitchLogin/Signup Button Key',
-  );
-}
-
 class _LoginScreenState extends State<LoginScreen> {
   final authBloc = AuthBloc.I;
 
@@ -84,7 +69,7 @@ class _LoginScreenState extends State<LoginScreen> {
           },
         );
       },
-      builder: (context, state) {
+      builder: (_, state) {
         final loading = state is AuthLoading;
 
         return Scaffold(
@@ -147,18 +132,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    _passwordConfirmationController.dispose();
-
-    _termsOfServiceRecognizer.dispose();
-    _privacyPolicyRecognizer.dispose();
-
-    super.dispose();
-  }
-
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -187,4 +160,40 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     }
   }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordConfirmationController.dispose();
+
+    _termsOfServiceRecognizer.dispose();
+    _privacyPolicyRecognizer.dispose();
+
+    super.dispose();
+  }
+}
+
+abstract final class LoginScreenKeys extends WidgetKeys {
+  static const Key emailFieldKey = ValueKey((LoginScreenKeys, #emailFieldKey));
+  static const Key passwordFieldKey = ValueKey((
+    LoginScreenKeys,
+    #passwordFieldKey,
+  ));
+  static const Key passwordConfirmationFieldKey = ValueKey((
+    LoginScreenKeys,
+    #passwordConfirmationFieldKey,
+  ));
+  static const Key forgotPasswordButtonKey = ValueKey((
+    LoginScreenKeys,
+    #forgotPasswordButtonKey,
+  ));
+  static const Key loginSignupButtonKey = ValueKey((
+    LoginScreenKeys,
+    #loginSignupButtonKey,
+  ));
+  static const Key switchLoginSignupButtonKey = ValueKey((
+    LoginScreenKeys,
+    #switchLoginSignupButtonKey,
+  ));
 }

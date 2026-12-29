@@ -18,7 +18,7 @@ class DiscardChangesDialog extends StatelessWidget {
     final entity = editedEntity();
     final discard = await showDialog<bool>(
       context: context,
-      builder: (context) => const DiscardChangesDialog(),
+      builder: (_) => const DiscardChangesDialog(),
     );
     final isDiscarded = discard ?? false;
     AnalyticsService.I.track(

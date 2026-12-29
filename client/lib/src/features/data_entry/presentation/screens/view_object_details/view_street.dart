@@ -104,17 +104,16 @@ class _ViewStreetState extends State<ViewStreet> {
       objectId: widget.streetId,
       object: widget.street,
       objectStream: stream,
-      childrenTypes: const [Family, Person, Store],
       tabsContentBuilders: {
-        Family: (context) => OrderedViewableObjectList(
+        Family: (_) => OrderedViewableObjectList(
           arrangementController: _familiesArrangement,
           objectsController: _familiesController,
         ),
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
-        Store: (context) => OrderedViewableObjectList(
+        Store: (_) => OrderedViewableObjectList(
           arrangementController: _storesArrangement,
           objectsController: _storesController,
         ),
@@ -151,8 +150,8 @@ class _ViewStreetState extends State<ViewStreet> {
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(street));
                   Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ViewGeodataMap(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ViewGeodataMap(
                         initialGeomapOptions: GeomapOptions(
                           selectedStreets: {street},
                         ),
@@ -209,7 +208,7 @@ class _ViewStreetState extends State<ViewStreet> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      bottomNavBarBuilder: (context, tabController) => TabbedTotalCountLabel(
+      bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
           _familiesController: 'عائلة',
@@ -268,12 +267,11 @@ class _ViewStreetState extends State<ViewStreet> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _familiesArrangement,
-      1 => _personsArrangement,
-      2 => _storesArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _familiesArrangement,
+      _personsArrangement,
+      _storesArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }

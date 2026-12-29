@@ -47,7 +47,7 @@ class ServiceAdminScopeFields extends StatelessWidget {
                     ]),
                   ),
             ),
-            builder: (context, state) => state.value != null
+            builder: (_, state) => state.value != null
                 ? Text(state.value?.name ?? '')
                 : const Text('جميع السنوات الدراسية في الخدمة'),
             initialValue: userAdminScope.studyYear,

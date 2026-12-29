@@ -29,5 +29,11 @@ class AggregateData with _$AggregateData {
   Map<String, dynamic> toJson() => _$AggregateDataToJson(this);
 }
 
-Map? _readLastRecordedByInfo(Map json, String field) =>
-    json[field]?['time'] == null ? null : json[field];
+Map<Object?, Object?>? _readLastRecordedByInfo(
+  Map<Object?, Object?> json,
+  String field,
+) {
+  final info = json[field] as Map<Object?, Object?>?;
+
+  return info?['time'] == null ? null : info;
+}

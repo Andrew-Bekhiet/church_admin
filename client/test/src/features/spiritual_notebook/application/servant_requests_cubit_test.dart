@@ -18,6 +18,7 @@ void main() {
 
     late MockCoreSupervisionApi supervisionApi;
     late MockPersonDirectoryResolver personResolver;
+    late List<LinkRequest> waiting;
 
     ServantRequestsCubit buildCubit() => ServantRequestsCubit(
       supervisionApi: supervisionApi,
@@ -310,6 +311,52 @@ void main() {
           ),
           const LinkRequestsApprovedAll(1),
         ),
+      ),
+    );
+
+    blocTest<ServantRequestsCubit, ServantRequestsState>(
+      'approving all again for other requests takes a new op_id',
+      setUp: () {
+        waiting = const [provisionalLink];
+        when(
+          () => supervisionApi.getLinkRequests(firstClass.id),
+        ).thenAnswer((_) async => waiting);
+        when(
+          () => supervisionApi.getEditRequests(any()),
+        ).thenAnswer((_) async => const []);
+        when(
+          () => supervisionApi.approveAllLinkRequests(
+            cohortId: firstClass.id,
+            opId: any(named: 'opId'),
+          ),
+        ).thenThrow(offline);
+      },
+      build: buildCubit,
+      act: (cubit) async {
+        await cubit.load(const [firstClass]);
+        await cubit.approveAllLinks();
+        waiting = const [
+          LinkRequest(
+            id: 'link-3',
+            state: LinkRequestState.provisional,
+            tier: LinkRequestTier.high,
+            twin: false,
+            source: LinkRequestSource.join,
+            typedName: 'كيرلس عادل',
+            held: [],
+          ),
+        ];
+        await cubit.load(const [firstClass]);
+        await cubit.approveAllLinks();
+      },
+      verify: (_) => expect(
+        verify(
+          () => supervisionApi.approveAllLinkRequests(
+            cohortId: firstClass.id,
+            opId: captureAny(named: 'opId'),
+          ),
+        ).captured.toSet(),
+        hasLength(2),
       ),
     );
 

@@ -28,8 +28,9 @@ class _ServantAccountScreenState extends State<ServantAccountScreen> {
               SpiritualNotebookBootstrapState
             >(
               builder: (context, bootstrap) => switch (bootstrap.profile) {
-                null when bootstrap.isLoading => const Center(
-                  child: CircularProgressIndicator(),
+                null when bootstrap.isLoading => const NotebookSkeleton.page(
+                  key: ServantAccountScreenKeys.loading,
+                  shape: NotebookSkeletonShape.cards,
                 ),
                 null => CoreStatusView.retryableError(
                   title: 'تعذر تحميل حسابك',

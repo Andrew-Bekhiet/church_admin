@@ -11,8 +11,9 @@ import 'package:rxdart/rxdart.dart';
 import 'package:spot/spot.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
-import '../../../../material_ui_test_app.dart';
+import '../../../../fakes/in_memory_auth_repository.dart';
 import '../../../../utils.dart';
+import '../../support/sign_in_fixture.dart';
 import 'login_screen_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -26,100 +27,76 @@ import 'login_screen_test.mocks.dart';
   MockSpec<PackageInfo>(),
 ])
 void main() {
+  setUpAll(SignInFixture.registerFallbackValues);
   setUp(() => provideDummy<AuthState>(const AuthUnauthenticated()));
 
   tearDown(defaultTearDown);
 
   group('Login Screen =>', () {
+    const email = 'email@example.com';
+    const password = r'1StrongPa$sword';
+
+    Future<void> scrollToAndTap(WidgetTester tester, Key button) async {
+      await tester.dragUntilVisible(
+        find.byKey(button),
+        find.byType(SingleChildScrollView),
+        const Offset(0, -150),
+      );
+      await tester.tap(find.byKey(button));
+      await tester.pumpAndSettle();
+    }
+
     testWidgets(
-      'Can login with Email and Password',
-      (tester) async {
-        final overrides = [
-          _setUpNotificationsService(),
-          _setUpAuthBloc(isSignedIn: false),
-          _setUpAuthStorage(),
-        ];
-
-        initGlobalProviderContainer(overrides);
-
-        await tester.pumpWidget(const MaterialUiTestApp(child: LoginScreen()));
-        await act.enterText(
-          spotKey(LoginScreenKeys.emailFieldKey),
-          'email@example.com',
+      'an existing account opens with its password, however the email is '
+      'capitalised',
+      (
+        tester,
+      ) async {
+        final signIn = SignInFixture(
+          InMemoryAuthRepository(passwordsByEmail: {email: password}),
         );
-        await act.enterText(
-          spotKey(LoginScreenKeys.passwordFieldKey),
-          'password',
-        );
+        await signIn.pumpScreen(tester, const LoginScreen());
 
-        spotKey(LoginScreenKeys.loginSignupButtonKey).existsOnce();
-
-        await tester.dragUntilVisible(
-          find.byKey(LoginScreenKeys.loginSignupButtonKey),
-          find.byType(SingleChildScrollView),
-          const Offset(0, -150),
+        await tester.enterText(
+          find.byKey(LoginScreenKeys.emailFieldKey),
+          'Email@Example.com',
         );
-        await act.tap(spotKey(LoginScreenKeys.loginSignupButtonKey));
-
-        verify(
-          AuthBloc.I.add(
-            const SignInWithEmailPassword(
-              email: 'email@example.com',
-              password: 'password',
-            ),
-          ),
+        await tester.enterText(
+          find.byKey(LoginScreenKeys.passwordFieldKey),
+          password,
         );
+        await scrollToAndTap(tester, LoginScreenKeys.loginSignupButtonKey);
+
+        expect(signIn.bloc.currentUser?.email, email);
+        signIn.close();
       },
     );
 
-    testWidgets(
-      'Can signup with Email and Password',
-      (tester) async {
-        final overrides = [
-          _setUpNotificationsService(),
-          _setUpAuthBloc(isSignedIn: false),
-          _setUpAuthStorage(),
-        ];
+    testWidgets('signing up opens a new account and mails its verification', (
+      tester,
+    ) async {
+      final signIn = SignInFixture(
+        InMemoryAuthRepository(passwordsByEmail: {}),
+      );
+      await signIn.pumpScreen(tester, const LoginScreen());
 
-        initGlobalProviderContainer(overrides);
+      await scrollToAndTap(tester, LoginScreenKeys.switchLoginSignupButtonKey);
+      await tester.enterText(find.byKey(LoginScreenKeys.emailFieldKey), email);
+      await tester.enterText(
+        find.byKey(LoginScreenKeys.passwordFieldKey),
+        password,
+      );
+      await tester.enterText(
+        find.byKey(LoginScreenKeys.passwordConfirmationFieldKey),
+        password,
+      );
+      await scrollToAndTap(tester, LoginScreenKeys.loginSignupButtonKey);
 
-        await tester.pumpWidget(const MaterialUiTestApp(child: LoginScreen()));
-
-        await tester.dragUntilVisible(
-          find.byKey(LoginScreenKeys.switchLoginSignupButtonKey),
-          find.byType(SingleChildScrollView),
-          const Offset(0, -150),
-        );
-
-        await act.tap(
-          spotKey(LoginScreenKeys.switchLoginSignupButtonKey),
-        );
-
-        await act.enterText(
-          spotKey(LoginScreenKeys.emailFieldKey),
-          'email@example.com',
-        );
-        await act.enterText(
-          spotKey(LoginScreenKeys.passwordFieldKey),
-          r'1StrongPa$sword',
-        );
-        await act.enterText(
-          spotKey(LoginScreenKeys.passwordConfirmationFieldKey),
-          r'1StrongPa$sword',
-        );
-
-        await act.tap(spotKey(LoginScreenKeys.loginSignupButtonKey));
-
-        verify(
-          AuthBloc.I.add(
-            const SignUpWithEmailPassword(
-              email: 'email@example.com',
-              password: r'1StrongPa$sword',
-            ),
-          ),
-        );
-      },
-    );
+      expect(signIn.bloc.currentUser?.email, email);
+      expect(signIn.accounts.passwordsByEmail, {email: password});
+      expect(signIn.accounts.verificationsSentTo, [email]);
+      signIn.close();
+    });
 
     testWidgets(
       'Forgot Password',
@@ -252,12 +229,6 @@ Override _setUpAuthBloc({bool isSignedIn = true}) {
 
     return authBloc;
   });
-}
-
-Override _setUpNotificationsService() {
-  final notifications = MockNotificationsService();
-
-  return notificationsServiceProvider.overrideWithValue(notifications);
 }
 
 Override _setUpRouterRefreshStream() {

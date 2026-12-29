@@ -28,7 +28,7 @@ void main() {
       await tester.tap(find.byKey(opener));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(RejectEditRequestDialogKeys.cancelButton));
+      await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
       await tester.pumpAndSettle();
 
       expect(rejection, isNull);
@@ -60,7 +60,7 @@ void main() {
         find.byKey(RejectEditRequestDialogKeys.reasonField),
         '  الرقم غير صحيح ',
       );
-      await tester.tap(find.byKey(RejectEditRequestDialogKeys.confirmButton));
+      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
       await tester.pumpAndSettle();
 
       expect(rejection, const EditRequestRejection(reason: 'الرقم غير صحيح'));
@@ -86,10 +86,47 @@ void main() {
       await tester.tap(find.byKey(opener));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(RejectEditRequestDialogKeys.confirmButton));
+      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
       await tester.pumpAndSettle();
 
       expect(rejection, const EditRequestRejection());
+    });
+
+    testWidgets('a reason that is too long keeps the dialog open', (
+      tester,
+    ) async {
+      final rejections = <EditRequestRejection?>[];
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        Builder(
+          builder: (context) => FilledButton(
+            key: opener,
+            onPressed: () async => rejections.add(
+              await RejectEditRequestDialog.show(
+                context,
+                displayName: 'كيرلس بولس',
+              ),
+            ),
+            child: const Text('open'),
+          ),
+        ),
+      );
+      await tester.tap(find.byKey(opener));
+      await tester.pumpAndSettle();
+
+      // The field counts what is seen, the check counts code units.
+      await tester.enterText(
+        find.byKey(RejectEditRequestDialogKeys.reasonField),
+        '🙏' * ServantMessageFormController.rejectionReasonMaxLength,
+      );
+      await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(RejectEditRequestDialogKeys.reasonField),
+        findsOneWidget,
+      );
+      expect(rejections, isEmpty);
     });
   });
 }

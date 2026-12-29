@@ -7,6 +7,8 @@ import 'package:tinycolor2/tinycolor2.dart';
 /// many of that class attended, and labelled with the class's own attendance
 /// rate.
 class ClassAttendancePieChart extends StatelessWidget {
+  static const int _hueCircleDegrees = 360;
+
   final SingleDayMeetingsAttendanceAnalysis analysis;
 
   const ClassAttendancePieChart({
@@ -33,7 +35,7 @@ class ClassAttendancePieChart extends StatelessWidget {
       final color = class$.classColor;
 
       classesColors[class$] = color == null || color == Colors.transparent
-          ? primaryColor.spin(i * 360 / classes.length)
+          ? primaryColor.spin(i * _hueCircleDegrees / classes.length)
           : color;
     }
 

@@ -7,8 +7,8 @@ part 'tree_snapshot.g.dart';
 @coreModel
 @coreFromJson
 class TreeSnapshot with _$TreeSnapshot {
-  /// The tree's `thirst`; with none, the thirst the tree itself carries in
-  /// `thirst_level` and `thirst_state`.
+  // The tree's `thirst`; with none, the thirst the tree itself carries in
+  // `thirst_level` and `thirst_state`.
   static Object? _thirst(Map<dynamic, dynamic> json, String key) =>
       CoreJson.objectOrNull(json, key) ??
       {'level': json['thirst_level'], 'state': json['thirst_state']};

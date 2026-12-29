@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -71,6 +72,12 @@ void main() {
             onProgress: any(named: 'onProgress'),
           ),
         ).thenAnswer((invocation) async {
+          final deletionsCountBeforeRequest =
+              invocation.namedArguments[#deletionsCountBeforeRequest];
+          if (deletionsCountBeforeRequest != fixture.savedFilesDeletionsCount) {
+            throw const SavedExportsDeletedException();
+          }
+
           final onProgress =
               invocation.namedArguments[#onProgress] as void Function(double);
           onProgress(0.5);
@@ -349,20 +356,12 @@ void main() {
         urlAfterSignOut.complete(downloadUrl);
         await export;
       },
-      verify: (_) => verifyNever(
-        () => fixture.exportOperationsStorage.saveFile(
-          downloadUrl: any(named: 'downloadUrl'),
-          deletionsCountBeforeRequest: any(
-            named: 'deletionsCountBeforeRequest',
-          ),
-          onProgress: any(named: 'onProgress'),
-        ),
-      ),
+      verify: (cubit) =>
+          expect(cubit.state, AttendanceExportInProgress(options: options)),
     );
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(
-      'a file is saved only while no saved files were deleted since the export '
-      'started',
+      'an export fails when the saved files were deleted since it started',
       setUp: () {
         fixture.heldDays = heldDays;
         stubExport(() async {
@@ -377,13 +376,13 @@ void main() {
         await pumpEventQueue();
         await cubit.startExport();
       },
-      verify: (_) => verify(
-        () => fixture.exportOperationsStorage.saveFile(
-          downloadUrl: downloadUrl,
-          deletionsCountBeforeRequest: 0,
-          onProgress: any(named: 'onProgress'),
+      verify: (cubit) => expect(
+        cubit.state,
+        AttendanceExportFailed(
+          options: options,
+          failure: AttendanceExportFailure.unknown,
         ),
-      ).called(1),
+      ),
     );
 
     late Completer<String> url;

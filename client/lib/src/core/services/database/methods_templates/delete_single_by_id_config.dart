@@ -18,7 +18,7 @@ class DeleteSingleByIdConfig<T> extends DAOMethodTemplate<T?> {
     super.parserFn,
   });
 
-  DeleteSingleByIdConfig copyWith({
+  DeleteSingleByIdConfig<T> copyWith({
     DocumentNode? document,
     String? operationName,
     Json? variables,

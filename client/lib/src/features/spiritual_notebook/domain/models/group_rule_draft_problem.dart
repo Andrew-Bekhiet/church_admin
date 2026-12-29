@@ -9,9 +9,14 @@ enum GroupRuleDraftProblem {
   ),
 
   /// The last day comes before the first.
-  endsBeforeStart('آخر يوم مينفعش يكون قبل أول يوم');
+  endsBeforeStart('آخر يوم مينفعش يكون قبل أول يوم'),
+
+  versesOutsideDates('فيه آيات في يوم برة أيام القانون');
 
   final String message;
+
+  /// Whether it is said with the dates rather than with the items.
+  bool get isAboutDates => this == endsBeforeStart;
 
   const GroupRuleDraftProblem(this.message);
 }

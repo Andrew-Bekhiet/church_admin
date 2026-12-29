@@ -39,6 +39,6 @@ void main() {
     await openRoute(tester);
 
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
-    expect(find.byTooltip('حذف'), findsNothing);
+    expect(find.byKey(EditPersonScrollViewKeys.deleteButton), findsNothing);
   });
 }

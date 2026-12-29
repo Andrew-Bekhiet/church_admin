@@ -10,6 +10,8 @@ class ViewableObjectService {
   static ViewableObjectService get I =>
       globalProviderContainer.read(viewableObjectServiceProvider);
 
+  static const int _hexadecimalRadix = 16;
+
   final KaiselRouter<AppRoute> router;
 
   ViewableObjectService({required this.router});
@@ -107,8 +109,8 @@ class ViewableObjectService {
         );
 
       case LastRecordedByInfo _:
-        if (object.user != null) {
-          onTap(object.user!);
+        if (object.user case final user?) {
+          onTap(user);
         }
       default:
         throw UnimplementedError('Unexpected object:\n$object');
@@ -116,13 +118,12 @@ class ViewableObjectService {
   }
 
   String? getFormattedValue(Viewable object, FieldMetadata? field) {
-    final fieldName = field?.name;
-
     if (field == null) return null;
 
     final value = field.getValue(object);
 
-    if (value == null || field.name == 'name' && value == object.name) {
+    if (value == null ||
+        KnownFieldName.name.isNameOf(field) && value == object.name) {
       return null;
     }
 
@@ -139,8 +140,8 @@ class ViewableObjectService {
       case Viewable(:final name):
         return name;
 
-      case Color(:final argbValue):
-        return '#${argbValue.toRadixString(16)}';
+      case final Color color:
+        return '#${color.toARGB32().toRadixString(_hexadecimalRadix)}';
 
       case final DateTime dateTime:
         return '${dateTime.toDurationString(appendSince: false)}'
@@ -153,7 +154,7 @@ class ViewableObjectService {
             ? 'نعم'
             : 'لا';
 
-      case final String value when fieldName == 'birthday':
+      case final String value when KnownFieldName.birthday.isNameOf(field):
         return DateFormat(
           'd MMMM',
           'ar_EG',

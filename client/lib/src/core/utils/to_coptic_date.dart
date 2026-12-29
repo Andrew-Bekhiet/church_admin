@@ -4,10 +4,44 @@
 import 'package:material_ui/material_ui.dart';
 
 extension ToCopticDate on DateTime {
+  static const daysInCopticMonth = 30;
+  static const _meanJulianYearDays = 365.25;
+  static const _daysInCommonYear = 365;
+  static const _epagomenalMonth = 13;
+  static const _epagomenalDaysInLeapYear = 6;
+  static const _epagomenalDaysInCommonYear = 5;
+  static const _yearInLeapCycleMask = 3;
+  static const _leapYearInCycle = 3;
+  static const _leapCycleYearsLog2 = 2;
+  static const _copticYearOfUnixEpoch = 1687;
+  static const _copticNewYearOffsetDays = 112;
+
+  static bool _isLeapYear(int year) {
+    return (year & _yearInLeapCycleMask) == _leapYearInCycle;
+  }
+
+  static int _calculateStartOfYearDays(int year) {
+    // Calculate days relative to 1687 Coptic (aligned with Unix epoch)
+    final relativeYear = year - _copticYearOfUnixEpoch;
+    int leapYears;
+
+    if (relativeYear <= 0) {
+      leapYears = (relativeYear + _yearInLeapCycleMask) >> _leapCycleYearsLog2;
+    } else {
+      leapYears = relativeYear >> _leapCycleYearsLog2;
+      if (!_isLeapYear(year)) {
+        leapYears++;
+      }
+    }
+
+    final ret = relativeYear * _daysInCommonYear + leapYears;
+
+    return ret + (_daysInCommonYear - _copticNewYearOffsetDays); // Adjust for difference between 1687-01-01 and 1686-04-23
+  }
+
   ({int year, int month, int day}) toCopticDate() {
     final DateTime gregorianDate = DateUtils.dateOnly(this);
     // Constants
-    const daysInMonth = 30;
     const copticEpochOffset =
         -615558; // Days between Coptic epoch and Unix epoch
 
@@ -16,13 +50,14 @@ extension ToCopticDate on DateTime {
     final daysSinceEpoch =
         ((gregorianDate.millisecondsSinceEpoch -
                     unixEpoch.millisecondsSinceEpoch) /
-                (1000 * 60 * 60 * 24))
+                Duration.millisecondsPerDay)
             .round();
 
     // Convert to Coptic calendar
     // First get the year
     final approximateYear =
-        ((daysSinceEpoch - copticEpochOffset) / 365.25).floor() + 1;
+        ((daysSinceEpoch - copticEpochOffset) / _meanJulianYearDays).floor() +
+        1;
 
     // Find the exact year
     var year = approximateYear;
@@ -36,12 +71,14 @@ extension ToCopticDate on DateTime {
     final dayOfYear = daysSinceEpoch - startOfYear + 1;
 
     // Convert to month and day
-    final month = (dayOfYear / daysInMonth).ceil();
-    final day = ((dayOfYear - 1) % daysInMonth) + 1;
+    final month = (dayOfYear / daysInCopticMonth).ceil();
+    final day = ((dayOfYear - 1) % daysInCopticMonth) + 1;
 
     // Handle the last month special case
-    if (month == 13) {
-      final maxDay = _isLeapYear(year) ? 6 : 5;
+    if (month == _epagomenalMonth) {
+      final maxDay = _isLeapYear(year)
+          ? _epagomenalDaysInLeapYear
+          : _epagomenalDaysInCommonYear;
       if (day > maxDay) {
         return (
           year: year + 1,
@@ -53,28 +90,4 @@ extension ToCopticDate on DateTime {
 
     return (year: year, month: month, day: day);
   }
-}
-
-bool _isLeapYear(int year) {
-  return (year & 3) == 3;
-}
-
-int _calculateStartOfYearDays(int year) {
-  // Calculate days relative to 1687 Coptic (aligned with Unix epoch)
-  final relativeYear = year - 1687;
-  int leapYears;
-
-  if (relativeYear <= 0) {
-    leapYears = (relativeYear + 3) >> 2;
-  } else {
-    leapYears = relativeYear >> 2;
-    if (!_isLeapYear(year)) {
-      leapYears++;
-    }
-  }
-
-  final ret = relativeYear * 365 + leapYears;
-
-  return ret +
-      (365 - 112); // Adjust for difference between 1687-01-01 and 1686-04-23
 }

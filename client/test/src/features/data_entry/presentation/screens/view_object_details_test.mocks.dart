@@ -149,8 +149,8 @@ class MockUserPreferencesService extends _i1.Mock
 
   @override
   void onTransition(
-    _i7.Bloc<dynamic, dynamic>? bloc,
-    _i7.Transition<dynamic, dynamic>? transition,
+    _i7.Bloc<Object?, Object?>? bloc,
+    _i7.Transition<Object?, Object?>? transition,
   ) => super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValueForMissingStub: null,

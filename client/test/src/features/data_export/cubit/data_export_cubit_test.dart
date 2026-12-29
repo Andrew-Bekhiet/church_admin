@@ -21,7 +21,7 @@ void main() {
     final searchSettleDuration = HomeSearchCubit.debounceDuration * 1.5;
     final exportedFile = DataExportFile(
       path: '/exports/export.xlsx',
-      lastModified: DateTime.now(),
+      lastModified: DateTime.utc(2026, 12, 7),
     );
 
     setUp(() {
@@ -148,8 +148,7 @@ void main() {
     );
 
     blocTest<DataExportCubit, DataExportState>(
-      'a file is saved only while no saved files were deleted since the export '
-      'started',
+      'an export fails when the saved files were deleted since it started',
       setUp: () {
         when(
           () => fixture.functionsService.exportData(
@@ -171,7 +170,15 @@ void main() {
             ),
             onProgress: any(named: 'onProgress'),
           ),
-        ).thenAnswer((_) async => exportedFile);
+        ).thenAnswer((invocation) async {
+          final deletionsCountBeforeRequest =
+              invocation.namedArguments[#deletionsCountBeforeRequest];
+          if (deletionsCountBeforeRequest != fixture.savedFilesDeletionsCount) {
+            throw const SavedExportsDeletedException();
+          }
+
+          return exportedFile;
+        });
       },
       build: () => fixture.createCubit(),
       act: (cubit) async {
@@ -179,13 +186,17 @@ void main() {
 
         await cubit.startExport(areasIds: [area.id]);
       },
-      verify: (_) => verify(
-        () => fixture.exportOperationsStorage.saveFile(
-          downloadUrl: downloadUrl,
-          deletionsCountBeforeRequest: 0,
-          onProgress: any(named: 'onProgress'),
+      expect: () => [
+        isA<DataExportSelectingObjects>(),
+        const DataExportInProgress(),
+        isA<DataExportException>().having(
+          (state) => state.error,
+          'error',
+          isA<SavedExportsDeletedException>(),
         ),
-      ).called(1),
+        const DataExportInProgress(),
+        isA<DataExportSelectingObjects>(),
+      ],
     );
 
     blocTest<DataExportCubit, DataExportState>(
@@ -308,9 +319,9 @@ final class _DataExportCubitFixture {
         permissions: const PermissionsSet.fromSet({
           UserPermission.exportAllData,
         }),
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
         lastEdit: LastRecordedByInfo(
-          time: DateTime.now(),
+          time: DateTime.utc(2026, 12, 7),
           recordedBy: 'recordedBy',
         ),
       ),

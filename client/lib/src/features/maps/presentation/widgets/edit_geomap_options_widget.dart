@@ -276,7 +276,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
     final selection = ListSelectionCubit.alwaysActive(selected);
 
     final rslt = await Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (context) => Scaffold(
           appBar: AppBar(
             title: TitleSearchField(
@@ -287,12 +287,12 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
               StreamBuilder<List<T>>(
                 initialData: controller.currentFilteredObjectsOrNull,
                 stream: controller.filteredObjectsStream,
-                builder: (context, shownItemsSnapshot) {
+                builder: (_, shownItemsSnapshot) {
                   final shownItems = shownItemsSnapshot.data ?? const [];
 
                   return BlocBuilder<ListSelectionCubit, ListSelectionState>(
                     bloc: selection,
-                    builder: (context, state) => SelectAllOrNoneButton(
+                    builder: (_, state) => SelectAllOrNoneButton(
                       areAllShownItemsSelected: state.areAllSelected(
                         shownItems,
                       ),

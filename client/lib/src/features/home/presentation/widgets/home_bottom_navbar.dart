@@ -15,7 +15,7 @@ class HomeBottomNavBar extends StatelessWidget {
         buildWhen: (previous, current) =>
             previous.currentTabIndex != current.currentTabIndex ||
             !listEquals(previous.tabs, current.tabs),
-        builder: (context, homeState) {
+        builder: (_, homeState) {
           return NavigationBar(
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             selectedIndex: homeState.currentTabIndex,
@@ -51,7 +51,7 @@ class HomeBottomNavBar extends StatelessWidget {
   }
 }
 
-abstract final class HomeBottomNavBarKeys {
+abstract final class HomeBottomNavBarKeys extends WidgetKeys {
   static Key destinationFor(HomeTab tab) =>
-      ValueKey('Home Bottom NavBar ${tab.name} Destination Key');
+      ValueKey((HomeBottomNavBarKeys, #destinationFor, tab.name));
 }

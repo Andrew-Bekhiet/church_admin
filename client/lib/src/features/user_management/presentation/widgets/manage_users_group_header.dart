@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 class ManageUsersGroupHeader extends StatelessWidget {
   static const _duration = Duration(milliseconds: 200);
   static const _leadingSize = 36.0;
+  static const _collapsedChevronTurns = 0.25;
   static const _leadingRadius = BorderRadius.all(Radius.circular(8));
 
   final UserAdminGroup group;
@@ -23,8 +24,8 @@ class ManageUsersGroupHeader extends StatelessWidget {
     final theme = Theme.of(context);
     final colors = theme.colorScheme;
     final collapsedTurns = switch (Directionality.of(context)) {
-      TextDirection.rtl => -0.25,
-      TextDirection.ltr => 0.25,
+      TextDirection.rtl => -_collapsedChevronTurns,
+      TextDirection.ltr => _collapsedChevronTurns,
     };
 
     return Material(

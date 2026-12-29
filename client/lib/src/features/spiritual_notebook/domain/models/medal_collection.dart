@@ -10,8 +10,8 @@ part 'medal_collection.g.dart';
 @coreModel
 @coreFromJson
 class MedalCollection with _$MedalCollection {
-  /// Where a locked medal without progress ranks for [next]: after any with
-  /// progress.
+  // Where a locked medal without progress ranks for [next]: after any with
+  // progress.
   static const double _noProgress = -1;
 
   @JsonKey(readValue: CoreJson.objects, defaultValue: <EarnedMedal>[])
