@@ -7,6 +7,3 @@ keys:
     حذف: entityKit.deleteConfirmationDialog.confirm
   presentation/widgets/move_out_of_sight_confirmation_dialog.dart:
     حفظ: entityKit.moveOutOfSightDialog.confirm
-rewritten:
-  أ|إ|آ: not a text, ArabicSpelling evens out the alef
-  ا: not a text, ArabicSpelling evens out the alef
