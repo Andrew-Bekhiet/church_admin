@@ -38,3 +38,10 @@ class RuleQuestionList extends StatelessWidget {
     );
   }
 }
+
+abstract final class RuleQuestionListKeys extends WidgetKeys {
+  static Key daysFor(String key) =>
+      ValueKey((RuleQuestionListKeys, #daysFor, key));
+  static Key removedFor(String key) =>
+      ValueKey((RuleQuestionListKeys, #removedFor, key));
+}

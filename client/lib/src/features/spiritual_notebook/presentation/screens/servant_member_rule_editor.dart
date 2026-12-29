@@ -11,14 +11,15 @@ class ServantMemberRuleEditor extends StatelessWidget {
   final List<CoreCohort> knownCohorts;
   final bool canAddItems;
 
-  /// Whether questions can be written; a [RuleQuestionsCubit] is then above.
-  final bool asksQuestions;
+  final VoidCallback? onStandingQuestions;
+
+  bool get asksQuestions => onStandingQuestions != null;
 
   const ServantMemberRuleEditor({
     required this.state,
     required this.knownCohorts,
     required this.canAddItems,
-    this.asksQuestions = false,
+    this.onStandingQuestions,
     super.key,
   });
 
@@ -61,8 +62,8 @@ class ServantMemberRuleEditor extends StatelessWidget {
         RuleSectionsView(
           entries: state.entries,
           knownCohorts: knownCohorts,
-          showsAnswerReader: asksQuestions,
           locksQuestions: !asksQuestions,
+          onStandingQuestions: onStandingQuestions,
           onTap: isSaving
               ? null
               : (entry) => unawaited(_editItem(context, entry)),
@@ -94,17 +95,11 @@ class ServantMemberRuleEditor extends StatelessWidget {
         : await QuestionSheet.show(
             context,
             entry: entry,
-            oldAnswers: switch (state.weekBeforeChange
-                .itemWith(entry.item.key)
-                ?.onFirstDay
-                .question) {
-              final before? => OldAnswersNote(
-                before: before,
-                from: state.firstDay,
-                today: state.today,
-              ),
-              null => null,
-            },
+            oldAnswers: OldAnswersNotes(
+              weekBeforeChange: state.weekBeforeChange,
+              from: state.firstDay,
+              today: state.today,
+            ).of(entry.item.key),
             suggestions: _suggestions(context),
           );
     if (edit != null) cubit.editItem(edit);

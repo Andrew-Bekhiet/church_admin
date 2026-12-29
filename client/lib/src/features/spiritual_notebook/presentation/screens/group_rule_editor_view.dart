@@ -11,12 +11,17 @@ class GroupRuleEditorView extends StatelessWidget {
   /// Put on the words that say what stops a save.
   final Key? problemKey;
 
+  final VoidCallback? onStandingQuestions;
+
+  bool get asksQuestions => onStandingQuestions != null;
+
   const GroupRuleEditorView({
     required this.state,
     required this.title,
     required this.onEditItem,
     required this.onOpenSettings,
     required this.onAddItem,
+    this.onStandingQuestions,
     this.problemKey,
     super.key,
   });
@@ -63,9 +68,12 @@ class GroupRuleEditorView extends StatelessWidget {
           RuleSectionsView(
             entries: state.draft.entries,
             onTap: isSaving ? null : onEditItem,
+            locksQuestions: !asksQuestions,
+            onStandingQuestions: onStandingQuestions,
           ),
           RuleAddItemButton(
             key: GroupRuleEditorViewKeys.addItem,
+            offersQuestions: asksQuestions,
             onPressed: isSaving ? null : onAddItem,
           ),
         ],

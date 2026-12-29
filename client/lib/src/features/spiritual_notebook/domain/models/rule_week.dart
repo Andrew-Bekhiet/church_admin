@@ -78,20 +78,27 @@ class RuleWeek extends Equatable {
     ];
   }
 
-  /// What an editor shows for this draft of [savedWeek]: what it holds
-  /// stays listed when the draft removes it, so it can be brought back.
+  /// What an editor shows for this draft: what [asRead], the week as it was
+  /// opened, or else [savedWeek], the one the Core holds, has stays listed when
+  /// the draft removes it, so it can be brought back.
   List<RuleEntry> entriesAsDraftOf(
-    RuleWeek savedWeek, {
+    RuleWeek asRead, {
     required Iterable<RuleItem> offered,
+    RuleWeek? savedWeek,
   }) => [
     for (final entry in entriesWith(
       {
         for (final item in offered) item.key: item,
-        for (final held in savedWeek.items) held.key: held.onFirstDay,
+        for (final held in asRead.items) held.key: held.onFirstDay,
       }.values,
     ))
-      switch ((entry, savedWeek.itemWith(entry.item.key))) {
+      ?switch ((
+        entry,
+        asRead.itemWith(entry.item.key) ?? savedWeek?.itemWith(entry.item.key),
+      )) {
         (OfferedRuleEntry(), final wasHeld?) => RemovedRuleEntry(wasHeld),
+        // A question that was never saved is not listed once taken out.
+        (OfferedRuleEntry(item: RuleItem(question: _?)), _) => null,
         _ => entry,
       },
   ];

@@ -110,6 +110,24 @@ class GroupRule with _$GroupRule {
       ? 'من الخدمة'
       : 'من ${CoreCohortKind.service.named(cohortName)}';
 
+  List<RuleWeekday> weekdaysOn(CairoDay day) => switch (next) {
+    final next? when _hasStarted(next, on: day) => next.weekdays,
+    _ => current.weekdays,
+  };
+
+  /// The week it gives on [day]; empty before it starts.
+  RuleWeek weekOn(CairoDay day) => RuleWeek.of(
+    statusOn(day) == GroupRuleStatus.upcoming ? const [] : weekdaysOn(day),
+  );
+
+  /// The day an edit opens on: the latest of [today], its first day and its
+  /// latest version's.
+  CairoDay editsStartOn(CairoDay today) => [
+    today,
+    ?CairoDay.tryParseWire(startsOn),
+    ?CairoDay.tryParseWire(latestVersion.effectiveDate),
+  ].reduce((latest, day) => day.daysSince(latest) > 0 ? day : latest);
+
   /// Whether it runs on [today], starts later or is over; its last day still
   /// runs.
   GroupRuleStatus statusOn(CairoDay today) {
@@ -124,6 +142,12 @@ class GroupRule with _$GroupRule {
 
     return GroupRuleStatus.active;
   }
+
+  bool _hasStarted(GroupRuleVersion version, {required CairoDay on}) =>
+      switch (CairoDay.tryParseWire(version.effectiveDate)) {
+        final first? => on.daysSince(first) >= 0,
+        null => false,
+      };
 
   /// The earliest day that may be its last: [today], or its first day when
   /// that is later. None once the rule is over.

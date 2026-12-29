@@ -14,17 +14,19 @@ class RuleSectionsView extends StatelessWidget {
   /// None on a rule that is read, and while an edited one waits for a save.
   final ValueChanged<RuleEntry>? onTap;
 
-  final bool showsAnswerReader;
-
   /// Questions are shown and take no tap.
   final bool locksQuestions;
+
+  /// With it the questions show even when there are none. Closed while
+  /// [onTap] is none.
+  final VoidCallback? onStandingQuestions;
 
   const RuleSectionsView({
     required this.entries,
     required this.onTap,
     this.knownCohorts = const [],
-    this.showsAnswerReader = false,
     this.locksQuestions = false,
+    this.onStandingQuestions,
     super.key,
   }) : isReadOnly = false;
 
@@ -34,8 +36,8 @@ class RuleSectionsView extends StatelessWidget {
     super.key,
   }) : isReadOnly = true,
        onTap = null,
-       showsAnswerReader = false,
-       locksQuestions = false;
+       locksQuestions = false,
+       onStandingQuestions = null;
 
   @override
   Widget build(BuildContext context) {
@@ -47,31 +49,34 @@ class RuleSectionsView extends StatelessWidget {
       spacing: 16,
       children: [
         for (final section in RuleItemSection.values)
-          if (entriesBySection[section] case final entries?)
+          if (section == RuleItemSection.questions &&
+              (entriesBySection.containsKey(section) ||
+                  onStandingQuestions != null))
+            RuleQuestionsSection(
+              key: RuleSectionsViewKeys.sectionFor(section),
+              entries: entriesBySection[section] ?? const [],
+              knownCohorts: knownCohorts,
+              onTap: onTap,
+              locksQuestions: locksQuestions,
+              isReadOnly: isReadOnly,
+              onStandingQuestions: onStandingQuestions,
+            )
+          else if (entriesBySection[section] case final entries?)
             Column(
               key: RuleSectionsViewKeys.sectionFor(section),
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
                 RuleSectionTitle(title: section.label),
-                if (section == RuleItemSection.questions)
-                  RuleQuestionList(
-                    entries: entries,
-                    isReadOnly: isReadOnly,
-                    knownCohorts: knownCohorts,
-                    onTap: locksQuestions ? null : onTap,
-                    showsAnswerReader: showsAnswerReader,
-                  )
-                else
-                  RuleEntryGrid(
-                    columns: section == RuleItemSection.prayers
-                        ? _prayersPerRow
-                        : _tilesPerRow,
-                    entries: entries,
-                    isReadOnly: isReadOnly,
-                    knownCohorts: knownCohorts,
-                    onTap: onTap,
-                  ),
+                RuleEntryGrid(
+                  columns: section == RuleItemSection.prayers
+                      ? _prayersPerRow
+                      : _tilesPerRow,
+                  entries: entries,
+                  isReadOnly: isReadOnly,
+                  knownCohorts: knownCohorts,
+                  onTap: onTap,
+                ),
               ],
             ),
       ],
@@ -81,6 +86,9 @@ class RuleSectionsView extends StatelessWidget {
 
 abstract final class RuleSectionsViewKeys extends WidgetKeys {
   static const Key self = ValueKey((RuleSectionsViewKeys, #self));
+  static const Key standingQuestions = ValueKey(
+    (RuleSectionsViewKeys, #standingQuestions),
+  );
 
   static Key sectionFor(RuleItemSection section) =>
       ValueKey((RuleSectionsViewKeys, #sectionFor, section));

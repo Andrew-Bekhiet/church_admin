@@ -15,15 +15,14 @@ class ServantMemberRuleView extends StatelessWidget {
   /// Whether items can be added to his rule.
   final bool canAddItems;
 
-  /// Whether questions can be written in it.
-  final bool asksQuestions;
+  final VoidCallback? onStandingQuestions;
 
   const ServantMemberRuleView({
     required this.state,
     required this.displayName,
     this.knownCohorts = const [],
     this.canAddItems = false,
-    this.asksQuestions = false,
+    this.onStandingQuestions,
     super.key,
   });
 
@@ -50,7 +49,7 @@ class ServantMemberRuleView extends StatelessWidget {
           state: state,
           knownCohorts: knownCohorts,
           canAddItems: canAddItems,
-          asksQuestions: asksQuestions,
+          onStandingQuestions: onStandingQuestions,
         )
       else
         ServantRuleReadOnlyView(

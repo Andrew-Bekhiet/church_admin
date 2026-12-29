@@ -2,7 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../fakes/fake_feature_flags_repo.dart';
 import 'fake_core_server.dart';
+import 'notebook_bootstrap_override.dart';
 import 'pump_spiritual_notebook.dart';
 import 'tap_key.dart';
 
@@ -18,10 +20,21 @@ class GroupRuleEditorScreenHarness {
     required CoreCohort cohort,
     required List<RuleItem> offered,
     GroupRule? rule,
+    bool questionsOn = false,
+    Set<CoreFeature> features = const {CoreFeature.ruleQuestions},
   }) async {
     initGlobalProviderContainer([
       coreGroupRulesApiProvider.overrideWithValue(
         CoreGroupRulesApi(http: server.httpClient),
+      ),
+      coreQuestionsApiProvider.overrideWithValue(
+        CoreQuestionsApi(http: server.httpClient),
+      ),
+      questionsBootstrapOverride([cohort], features: features),
+      featureFlagsRepoProvider.overrideWithValue(
+        FakeFeatureFlagsRepo(
+          enableSpiritualNotebookRuleQuestions: questionsOn,
+        ),
       ),
     ]);
     await SpiritualNotebookTestApp.pump(

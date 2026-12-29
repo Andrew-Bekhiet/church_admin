@@ -223,6 +223,26 @@ void main() {
       ]);
     });
 
+    test('«الأسئلة الثابتة» returns home, its address saying nothing of the '
+        'rule', () {
+      final week = RuleWeek.of(const []);
+
+      expect(
+        reopen(
+          StandingQuestionsRoute(
+            saved: week,
+            week: week,
+            oldAnswers: OldAnswersNotes(
+              weekBeforeChange: week,
+              from: const CairoDay(year: 2026, month: 12, day: 10),
+              today: const CairoDay(year: 2026, month: 12, day: 10),
+            ),
+          ),
+        ),
+        [home],
+      );
+    });
+
     group('«فصلي»', () {
       void installFollowUp({required bool isOn}) =>
           initGlobalProviderContainer([
