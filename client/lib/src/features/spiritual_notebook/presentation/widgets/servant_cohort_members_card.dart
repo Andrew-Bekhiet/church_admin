@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The members a cohort list shows, each opening his page, on the light

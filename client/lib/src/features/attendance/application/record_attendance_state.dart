@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class RecordAttendanceState with Equatable {
@@ -49,7 +55,6 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
     AttendanceRosterAudienceView.servants =>
       AttendanceRosterSection.sectionsOfServants(
         entries,
-        wholeScopeServantsLabel: meeting.wholeScope.servantsLabel,
         listsServantsOnce: isSearching,
       ),
   };

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «الطلبات»: a class's invite link on top, then the join and edit requests,
@@ -32,6 +33,7 @@ class ServantRequestsContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
@@ -54,7 +56,7 @@ class ServantRequestsContent extends StatelessWidget {
             children: [
               if (listsAllClasses)
                 Text(
-                  'كل فصولك في مكان واحد',
+                  texts.allClasses,
                   style: textTheme.bodyMedium?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),
@@ -66,7 +68,7 @@ class ServantRequestsContent extends StatelessWidget {
                   ButtonSegment(
                     value: ServantRequestsSection.join,
                     label: Text(
-                      'انضمام (${joinCount.inArabicDigits})',
+                      texts.sections.join(count: joinCount),
                       key: ServantRequestsContentKeys.sectionFor(
                         ServantRequestsSection.join,
                       ),
@@ -75,7 +77,7 @@ class ServantRequestsContent extends StatelessWidget {
                   ButtonSegment(
                     value: ServantRequestsSection.edit,
                     label: Text(
-                      'تعديل بيانات (${editCount.inArabicDigits})',
+                      texts.sections.edit(count: editCount),
                       key: ServantRequestsContentKeys.sectionFor(
                         ServantRequestsSection.edit,
                       ),

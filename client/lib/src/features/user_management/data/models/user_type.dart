@@ -8,22 +8,18 @@ enum UserType {
   fingerprintBot(
     storedName: 'fingerprint_bot',
     icon: Symbols.fingerprint,
-    automatedAccountDescription: 'يسجّل الحضور تلقائيًا من جهاز البصمة',
   ),
   maintenanceBot(
     storedName: 'maintenance_bot',
     icon: Symbols.build,
-    automatedAccountDescription: 'يرسل تنبيهات صيانة التطبيق تلقائيًا',
   ),
   unknownNonHuman(
     storedName: 'unknown_non_human',
     icon: Symbols.smart_toy,
-    automatedAccountDescription: 'يعمل تلقائيًا ولا يستخدمه أحد الخدام',
   );
 
   final String storedName;
   final IconData icon;
-  final String? automatedAccountDescription;
 
   bool get isHuman => this == UserType.human;
 
@@ -32,6 +28,5 @@ enum UserType {
   const UserType({
     required this.storedName,
     required this.icon,
-    this.automatedAccountDescription,
   });
 }

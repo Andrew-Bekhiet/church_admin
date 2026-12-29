@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_status.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_version.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'group_rule.freezed.dart';
@@ -64,26 +73,6 @@ class GroupRule with _$GroupRule {
   /// The kind in force today.
   GroupRuleMode get currentMode => current.mode ?? mode;
 
-  String get title => cohortName.isEmpty ? 'القانون' : 'قانون $cohortName';
-
-  /// Its first day and, when it has one, its last («من ٢٠٢٦/١٢/١ لحد …»).
-  String get datesInWords => [
-    'من ${startsOn.leftToRightDate}',
-    if (endsOn case final endsOn?) 'لحد ${endsOn.leftToRightDate}',
-  ].join(' ');
-
-  /// What its next version changes from that version's first day: its kind
-  /// («من ٢٠٢٦/١٢/١١: قانون كامل»), or «بنود جديدة» when it keeps the kind;
-  /// none without a next version.
-  String? get nextInWords {
-    final next = this.next;
-    if (next == null) return null;
-    final nextMode = next.mode ?? mode;
-
-    return 'من ${next.effectiveDate.leftToRightDate}: '
-        '${nextMode == currentMode ? 'بنود جديدة' : nextMode.label}';
-  }
-
   const GroupRule({
     required this.id,
     required this.cohortId,
@@ -100,15 +89,6 @@ class GroupRule with _$GroupRule {
   });
 
   factory GroupRule.fromJson(Json json) => _$GroupRuleFromJson(json);
-
-  /// Where it comes from when it is not [cohort]'s own; none for its own. A
-  /// servants cohort's rules are its service's own.
-  String? inheritedInWords(CoreCohort cohort) =>
-      cohort.isServantsCohort || cohortId == cohort.id
-      ? null
-      : cohortName.isEmpty
-      ? 'من الخدمة'
-      : 'من ${CoreCohortKind.service.named(cohortName)}';
 
   List<RuleWeekday> weekdaysOn(CairoDay day) => switch (next) {
     final next? when _hasStarted(next, on: day) => next.weekdays,

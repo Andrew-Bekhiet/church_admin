@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RemoveRuleItemButton extends StatelessWidget {
@@ -11,6 +12,6 @@ class RemoveRuleItemButton extends StatelessWidget {
       foregroundColor: ColorScheme.of(context).error,
     ),
     onPressed: onPressed,
-    child: const Text('شيل البند'),
+    child: Text(Translations.of(context).notebookRules.item.remove),
   );
 }

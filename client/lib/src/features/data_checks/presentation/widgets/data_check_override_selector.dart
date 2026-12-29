@@ -1,10 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_cubit.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_state.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
+import 'package:church_admin/src/features/data_checks/presentation/data_check_override_error_message.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DataCheckOverrideSelector extends StatelessWidget {
-  static const String explanation = 'تجاوز نتيجة التحقق التلقائي';
+  static String get explanation => t.dataChecks.overrideSelector.explanation;
 
   const DataCheckOverrideSelector({super.key});
 
@@ -34,7 +39,13 @@ class DataCheckOverrideSelector extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('تعديل يدوي', style: textTheme.titleSmall),
+                          Text(
+                            Translations.of(context)
+                                .dataChecks
+                                .overrideSelector
+                                .title,
+                            style: textTheme.titleSmall,
+                          ),
                           Text(explanation, style: textTheme.bodySmall),
                         ],
                       ),
@@ -53,7 +64,8 @@ class DataCheckOverrideSelector extends StatelessWidget {
                       ButtonSegment(
                         value: override,
                         label: Text(
-                          override.label,
+                          Translations.of(context).dataChecks
+                              .overrideOption(context: override),
                           key: DataCheckOverrideSelectorKeys.segmentFor(
                             override,
                           ),

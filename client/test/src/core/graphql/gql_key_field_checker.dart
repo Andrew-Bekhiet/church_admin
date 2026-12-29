@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/gql_type_policies.dart';
 import 'package:gql/ast.dart';
 
 /// Object types whose id-less occurrences are intentionally embedded and are

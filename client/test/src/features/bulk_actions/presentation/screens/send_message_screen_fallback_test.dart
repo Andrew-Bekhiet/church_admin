@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/models/platform_value.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/message_channel_labels.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/screens/message_compose_view.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/screens/message_queue_view.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/screens/message_summary_view.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/send_whatsapp_message_bulk_action.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/message_queue_bottom_bar.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/open_failed_notice.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/summary/message_summary_group.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -10,16 +21,20 @@ void main() {
   const minaPhone = PhoneContact(id: 'c1', phone: '01000000001');
   final mina = Person(id: 'p1', name: 'مينا');
   const smsLabels = SmsChannelLabels();
-  const whatsappWithSmsFallback = SendWhatsappMessageBulkAction(
-    platform: CurrentPlatformService(PlatformValue.android),
-  );
-  const whatsappWithoutUsableFallback = SendWhatsappMessageBulkAction(
-    platform: CurrentPlatformService(PlatformValue.web),
-  );
 
   late SendMessageScreenHarness harness;
+  late SendWhatsappMessageBulkAction whatsappWithSmsFallback;
+  late SendWhatsappMessageBulkAction whatsappWithoutUsableFallback;
 
-  setUp(() => harness = SendMessageScreenHarness()..install());
+  setUp(() {
+    harness = SendMessageScreenHarness()..install();
+    whatsappWithSmsFallback = harness.whatsappActionOn(
+      const CurrentPlatformService(PlatformValue.android),
+    );
+    whatsappWithoutUsableFallback = harness.whatsappActionOn(
+      const CurrentPlatformService(PlatformValue.web),
+    );
+  });
 
   Future<void> start(WidgetTester tester) async {
     await tester.ensureVisible(find.byKey(MessageComposeViewKeys.startButton));

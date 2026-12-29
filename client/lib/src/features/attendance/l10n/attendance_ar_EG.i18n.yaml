@@ -1,0 +1,72 @@
+attendanceRecordFields:
+  title: حضور الاجتماع
+  person: بيانات المخدوم
+  recordedByUser: الخادم الذي سجل
+failure:
+  attendanceNotSaved: تعذر حفظ الحضور، حاول مرة أخرى
+  timeInFuture: لا يمكن تسجيل الحضور في وقت لم يأت بعد
+  communionNotSaved: تعذر حفظ التناول، حاول مرة أخرى
+  communionSettingNotChanged: تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى
+undo:
+  action: تراجع
+  message(context=AttendanceUndoableChange, param=change):
+    markedPresent: "تم تسجيل حضور ${personName: String}"
+    markedAbsent: "تم إلغاء حضور ${personName: String}"
+    kodasRecorded: "تم تسجيل تناول ${personName: String}"
+    kodasRemoved: "تم إلغاء تناول ${personName: String}"
+presence(context=AttendancePresenceFilter, param=filter):
+  all: الكل
+  present: حاضر
+  absent: غائب
+audience(context=AttendanceRosterAudienceView, param=audience):
+  persons: المخدومين
+  servants: الخدام
+wholeScopeServants(context=WholeScope, param=scope):
+  service: خدام كل السنوات
+  group: خدام المجموعة
+groupedRoster:
+  noStudyYear: بدون سنة دراسية
+servedStudyYears:
+  alsoIn: "أيضًا في ${name: String}"
+  count(plural, param=count):
+    few: "يخدم ${count: wholeNumber} سنوات"
+    other: "يخدم ${count: wholeNumber} سنة"
+loadedView:
+  loadFailed: تعذر تحميل قائمة الحضور
+  retry: إعادة المحاولة
+  noPersons: لا يوجد مخدومين
+appBar:
+  analysisTitle: "احصائيات ${meetingName: String}"
+overflowMenu:
+  recordCommunion: تسجيل التناول
+  recordCommunionHint: بجانب الحضور لهذا الاجتماع
+  groupByStudyYear: تقسيم حسب السنة الدراسية
+  sortBy: ترتيب حسب
+  sortByName: الاسم
+  sortByTime: وقت الحضور
+  sortByStreak: الحضور المستمر
+  sortByAbsenceStreak: الغياب المستمر
+  sortByLastAttendance: آخر وقت حضور
+  streakWindow: فترة المواظبة وتاريخ آخر الحضور
+  days: "${days: wholeNumber} يوم"
+  analysis: احصائيات الحضور
+searchBar:
+  hint: بحث بالاسم أو رقم الهاتف ...
+communionToggle:
+  label: تناول
+  semantics: "تناول ${name: String}"
+meetingPicker:
+  title: تبديل الاجتماع
+  loadFailed: تعذر تحميل الاجتماعات
+  empty: لا توجد اجتماعات
+groupHeader:
+  counts: "${present: wholeNumber} حاضر | ${absent: wholeNumber} غائب | ${total: wholeNumber} الكل"
+personCard:
+  label: حضور
+  semantics: "حضور ${name: String}"
+trackRecord:
+  absence: "غياب ${count: wholeNumber} مرة"
+  today: اليوم
+  yesterday: أمس
+  daysAgo: "منذ ${days: wholeNumber} يوم"
+  weeksAgo: "منذ ${weeks: wholeNumber} أسبوع"

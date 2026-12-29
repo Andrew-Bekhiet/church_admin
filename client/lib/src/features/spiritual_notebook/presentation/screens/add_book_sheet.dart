@@ -1,7 +1,13 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/add_book_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_book_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_book_sheet_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_stage.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «ضيف كتاب»: the priest fills in a Google Drive book; it gives back the
@@ -26,6 +32,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final bottomInset = MediaQuery.viewInsetsOf(context).bottom;
 
@@ -41,27 +48,30 @@ class _AddBookSheetState extends State<AddBookSheet> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text('ضيف كتاب للمكتبة', style: textTheme.titleLarge),
+          Text(texts.notebookLibrary.form.title, style: textTheme.titleLarge),
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.driveUrlField,
             field: _form.driveUrl,
-            translateError: AddBookError.messageOf,
-            labelText: 'لينك الكتاب من جوجل درايف',
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
+            labelText: texts.notebookLibrary.form.driveUrl,
             hintText: 'https://drive.google.com/file/d/...',
             keyboardType: TextInputType.url,
           ),
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.titleField,
             field: _form.title,
-            translateError: AddBookError.messageOf,
-            labelText: 'اسم الكتاب',
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
+            labelText: texts.notebookLibrary.form.bookTitle,
             maxLength: AddBookFormController.titleMaxLength,
           ),
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.authorField,
             field: _form.author,
-            translateError: AddBookError.messageOf,
-            labelText: 'الكاتب (اختياري)',
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
+            labelText: texts.notebookLibrary.form.author,
             maxLength: AddBookFormController.authorMaxLength,
           ),
           Row(
@@ -72,8 +82,9 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 child: AdvancedTextInput<AddBookError>(
                   key: AddBookSheetKeys.categoryField,
                   field: _form.category,
-                  translateError: AddBookError.messageOf,
-                  labelText: 'التصنيف (اختياري)',
+                  translateError: (error) =>
+                      texts.notebookLibrary.form.error(error: error),
+                  labelText: texts.notebookLibrary.form.category,
                   maxLength: AddBookFormController.categoryMaxLength,
                 ),
               ),
@@ -81,8 +92,9 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 child: AdvancedTextInput<AddBookError>(
                   key: AddBookSheetKeys.pagesField,
                   field: _form.pages,
-                  translateError: AddBookError.messageOf,
-                  labelText: 'عدد الصفحات',
+                  translateError: (error) =>
+                      texts.notebookLibrary.form.error(error: error),
+                  labelText: texts.notebookLibrary.form.pages,
                   keyboardType: TextInputType.number,
                 ),
               ),
@@ -91,8 +103,9 @@ class _AddBookSheetState extends State<AddBookSheet> {
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.noteField,
             field: _form.note,
-            translateError: AddBookError.messageOf,
-            labelText: 'كلمة للمخدومين (اختياري)',
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
+            labelText: texts.notebookLibrary.form.note,
             maxLength: AddBookFormController.noteMaxLength,
             maxLines: 2,
           ),
@@ -105,7 +118,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 for (final stage in LibraryStage.values)
                   FilterChip(
                     key: AddBookSheetKeys.stageFor(stage),
-                    label: Text(stage.label),
+                    label: Text(texts.notebookLibrary.form.stage(stage: stage)),
                     selected: state.value.contains(stage),
                     onSelected: (_) => _form.stages.toggleElement(stage),
                   ),
@@ -113,7 +126,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
             ),
           ),
           Text(
-            'من غير اختيار: الكنيسة كلها تشوفه',
+            texts.notebookLibrary.form.stagesHint,
             style: textTheme.bodySmall,
           ),
           AdvancedFieldBuilder<bool, AddBookError>(
@@ -121,8 +134,8 @@ class _AddBookSheetState extends State<AddBookSheet> {
             builder: (_, state, _) => SwitchListTile(
               key: AddBookSheetKeys.notifySwitch,
               contentPadding: EdgeInsetsDirectional.zero,
-              title: const Text('ابعتلهم إشعار'),
-              subtitle: const Text('«في كتاب جديد في المكتبة»'),
+              title: Text(texts.notebookLibrary.form.notify),
+              subtitle: Text(texts.notebookLibrary.form.notifyHint),
               value: state.value,
               onChanged: _form.notify.getValueSetter(),
             ),
@@ -130,9 +143,10 @@ class _AddBookSheetState extends State<AddBookSheet> {
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.notifyTextField,
             field: _form.notifyText,
-            translateError: AddBookError.messageOf,
-            labelText: 'نص الإشعار (اختياري)',
-            hintText: 'في كتاب جديد في المكتبة',
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
+            labelText: texts.notebookLibrary.form.notifyText,
+            hintText: texts.notebookLibrary.form.defaultNotification,
             maxLength: AddBookFormController.notifyTextMaxLength,
           ),
           Row(
@@ -143,13 +157,13 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 child: FilledButton(
                   key: AddBookSheetKeys.submitButton,
                   onPressed: () => unawaited(_submit()),
-                  child: const Text('ضيف الكتاب'),
+                  child: Text(texts.notebookLibrary.form.submit),
                 ),
               ),
               Expanded(
                 child: OutlinedButton(
                   onPressed: () => Navigator.of(context).pop(),
-                  child: const Text('رجوع'),
+                  child: Text(texts.notebook.actions.back),
                 ),
               ),
             ],

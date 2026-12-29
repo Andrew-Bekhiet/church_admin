@@ -1,0 +1,93 @@
+aggregateDataFields:
+  title: الإحصائيات
+  count: العدد
+  max: أقصى
+  min: أدنى
+granularity(context=AttendanceGranularity, param=granularity):
+  day: يوم
+  week: أسبوع
+  month: شهر
+section(context=PersonAnalysisSection, param=section):
+  kodas: حضور القداس
+  confession: الاعتراف
+  calls: خدمة المكالمات
+  visits: الافتقاد
+  edits: تحديث البيانات
+lastTime:
+  kodas: أخر حضور قداس
+  confession: أخر اعتراف
+  calls: أخر مكالمة
+  visits: أخر افتقاد
+  edits: أخر تحديث للبيانات
+classes:
+  unspecified: غير محدد
+meetingsScreen:
+  splitBy: "تقسيم البيانات:"
+  loadFailed: "تعذر تحميل الاحصائيات: ${error: Object}"
+  retry: إعادة المحاولة
+personScreen:
+  title: "تحليل الحضور ل${name: String}"
+userScreen:
+  title: "تحليل الحضور ل${name: String}"
+  noPerson: لا يوجد مخدوم مرتبط بهذا المستخدم
+errorView:
+  loadFailed: "تعذر تحميل تحليل الحضور: ${error: Object}"
+  retry: إعادة المحاولة
+scaffold:
+  refresh: تحديث البيانات
+rangeSelector:
+  title: تحليل الحضور خلال الفترة
+  subtitle: "${start: String}\nإلى ${end: String}"
+  today: اليوم
+  pastMonth: الشهر الماضي
+  pastQuarter: الـ٣ شهور الماضية
+  pastYear: العام الماضي
+  custom: فترة مخصصة
+empty:
+  noAttendanceInPeriod: لا يوجد سجل حضور خلال هذه الفترة
+meetingKpis:
+  average: متوسط الحضور
+  heldCount: عدد مرات الانعقاد
+  latest: آخر انعقاد
+  bestAttendance: "أعلى حضور (${granularity: String})"
+meetingsView:
+  breakdownTitle: تفاصيل حسب الاجتماعات
+singleDayView:
+  breakdownTitle: تفاصيل حسب الاجتماعات
+meetingsFilter:
+  chip: "الاجتماعات (${selected: wholeNumber}/${total: wholeNumber})"
+  title: الاجتماعات
+  empty: لا يوجد اجتماعات
+  apply: تطبيق
+analysisChart:
+  noRecords: لا يوجد سجل
+  total: الاجمالي
+personSection:
+  noMeetingsSelected: لم يتم اختيار اجتماعات للتحليل
+personView:
+  noMeetings: لا يوجد اجتماعات لعرض حضورها
+calendar:
+  month: شهر
+attendanceCard:
+  asServant: "${name: String} (كخادم)"
+  noRecords: لا يوجد سجل
+  rate: نسبة الحضور
+  attended: "حضر ${attended: wholeNumber} من ${held: wholeNumber} يوم"
+  absenceStreak: غياب متواصل
+  currentStreak: المواظبة الحالية
+  longestStreak: أطول مواظبة
+  lastAttended: آخر حضور
+  neverAttended: لم يحضر
+  range: "من ${start: String} إلى ${end: String}"
+  since: "منذ ${date: String}"
+singleDayKpis:
+  rate: نسبة الحضور
+  total: إجمالي الحضور
+  outOf: "من أصل ${count: wholeNumber}"
+  topClass: أعلى فصل حضورًا
+  lowestClass: أقل فصل حضورًا
+breakdown:
+  counts: "${attended: wholeNumber} من ${expected: wholeNumber}"
+  menServants: "خدام ${attended: wholeNumber} من ${expected: wholeNumber}"
+  womenServants: "خادمات ${attended: wholeNumber} من ${expected: wholeNumber}"
+  total: الإجمالي

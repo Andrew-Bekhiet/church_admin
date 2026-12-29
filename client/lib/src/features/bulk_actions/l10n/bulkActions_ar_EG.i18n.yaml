@@ -1,0 +1,136 @@
+messageFields:
+  firstName: الاسم الأول
+actionLabels:
+  sms: رسالة نصية
+  whatsapp: رسالة واتساب
+selectionBar:
+  clearSelectionTooltip: الغاء التحديد
+whatsappChannel:
+  openChat: افتح المحادثة
+  openFailedTitle: تعذّر فتح واتساب
+  openFailedReason: قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.
+smsChannel:
+  openChat: افتح الرسالة
+  openFailedTitle: تعذّر فتح الرسائل
+  openFailedReason: لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.
+  sendInstead: أرسلها رسالة نصية
+  reachedBy: برسالة نصية
+  retry: "أرسل رسالة نصية لـ${count: wholeNumber}"
+runAppBar:
+  cancel: إلغاء
+compose:
+  defaultMessage: "كل سنة وانت طيب يا ${firstName: String} 🎂"
+  messageForAll: الرسالة للجميع
+  previewForFirst: "معاينة لأول مخدوم: ${name: String}"
+  willOpenChats: "ستُفتح محادثة مع ${withPhone: wholeNumber} من ${total: wholeNumber}"
+  autoOpenNext: افتح المحادثة التالية تلقائيًا
+  people(plural, param=count):
+    zero: "${count: wholeNumber} مخدومين"
+    one: مخدوم واحد
+    two: مخدومَين
+    few: "${count: wholeNumber} مخدومين"
+    many: "${count: wholeNumber} مخدومًا"
+    other: "${count: wholeNumber} مخدوم"
+  withoutPhoneInSummary(plural, param=count):
+    one: مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه
+    two: مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما
+    few: "${count: wholeNumber} مخدومين بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم"
+    many: "${count: wholeNumber} مخدومًا بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم"
+    other: "${count: wholeNumber} مخدوم بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم"
+  withoutPhoneAddFirst(plural, param=count):
+    one: هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا
+    two: المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا
+    other: لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا
+  start: "ابدأ مع @:bulkActions.compose.people"
+  autoOpenNextHint: "بعد @:bulkActions.delay من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال"
+queue:
+  stop: إيقاف
+  autoOpenNext: افتح التالية تلقائيًا عند رجوعي
+  upNextPrefix: "التالي: "
+  namesSeparator: "، "
+  others(plural, param=count):
+    one: آخر
+    two: آخران
+    few: "${count: wholeNumber} آخرين"
+    other: "${count: wholeNumber} آخر"
+  namesAndOthers: "${names: String} و@:bulkActions.queue.others"
+loadFailure:
+  title: تعذّر تحميل أرقام الهواتف
+  description: تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى. لم تُفتح أي محادثة بعد.
+  retry: إعادة المحاولة
+loading:
+  title: نجمع أرقام الهواتف…
+  subtitle: أرقام المخدومين وأسرهم، لنعرف إلى من نرسل
+summary:
+  skippedTitle: تخطّيتهم
+  remainingTitle: لم يصلهم الدور
+  resume: "استأنف مع ${count: wholeNumber}"
+  withoutPhoneTitle: بدون رقم هاتف
+  addPhone: أضف رقمًا
+  sentTitle: أُرسلت
+  markNotSent: لم تُرسل
+  finish: إنهاء
+notSentGroup:
+  title: لم تُرسل أو تعذّر الفتح
+summaryHeader:
+  stopped: توقّف الإرسال
+  finished: انتهى الإرسال
+  allOpenedNoneCorrected: فُتحت المحادثات مع الجميع ولم تصحّح أيًّا منها.
+  remainingPrefix: "بقي "
+  passedEveryonePrefix: "مررتَ على الجميع. بقي "
+  notSentYetTail(plural, param=count):
+    one: " لم تُرسل له بعد — راجعه بالأسفل."
+    two: " لم تُرسل لهما بعد — راجعهما بالأسفل."
+    other: " لم تُرسل لهم بعد — راجعهم بالأسفل."
+  notSentTail(plural, param=count):
+    one: " لم تُرسل له — تابعه بالأسفل."
+    two: " لم تُرسل لهما — تابعهما بالأسفل."
+    other: " لم تُرسل لهم — تابعهم بالأسفل."
+  unreachedOfTotal: "${unreached: wholeNumber} من ${total: wholeNumber}"
+  phoneCounts: "${count: wholeNumber} @:bulkActions.haveAPhone · ${withoutPhone: wholeNumber} بدون رقم"
+foldIndicator:
+  showAndFix: عرض وتصحيح
+currentRecipient:
+  chatOpened: فُتحت المحادثة
+queueBottomBar:
+  sentQuestion: "هل أرسلتَ الرسالة إلى ${firstName: String}؟"
+  retry: أعد المحاولة
+  skip: تخطَّ
+  confirmSent: أُرسلت، التالي
+  markNotSent: لم تُرسل
+countdown:
+  willOpenChat: "ستُفتح محادثة ${firstName: String}"
+  cancel: إلغاء
+  automaticallyAfter: "تلقائيًا بعد @:bulkActions.delay"
+openFailedNotice:
+  reasonWithConsequence: "${reason: String} سنسجّله «تعذّر الفتح» حتى لو تخطيته."
+passProgress:
+  resumed: استئناف
+  passSize: "من ${count: wholeNumber} @:bulkActions.haveAPhone"
+messageEditor:
+  fieldLabel: "رسالة ${firstName: String} فقط"
+  customizedHint: "عُدّلت لـ${firstName: String} فقط — المس للتعديل"
+  hint: المس الرسالة لتعديلها لهذا المخدوم فقط
+phoneSheet:
+  question: "إلى أي رقم نرسل لـ${firstName: String}؟"
+  ownHeading: أرقامه
+  familyHeading: أسرته
+phoneTile:
+  openFailed: لم يُفتح
+  tryAnother: جرّب رقمًا آخر
+  position: "${index: wholeNumber} من ${total: wholeNumber}"
+selectedCount(plural, param=count):
+  one: محدد واحد
+  two: محددان
+  few: "${count: wholeNumber} محددين"
+  many: "${count: wholeNumber} محددًا"
+  other: "${count: wholeNumber} محدد"
+delay(plural, param=seconds):
+  one: ثانية واحدة
+  two: ثانيتين
+  few: "${seconds: wholeNumber} ثوانٍ"
+  other: "${seconds: wholeNumber} ثانية"
+haveAPhone(plural, param=count):
+  one: لديه رقم
+  two: لديهما رقم
+  other: لديهم رقم

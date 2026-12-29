@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/attendance/presentation/utils/attendance_roster_section_title.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:rxdart/rxdart.dart';
 
 import 'record_attendance_fixture.dart';
@@ -33,7 +40,10 @@ abstract final class RosterSectionsFixtures {
   ) => [
     for (final section in loadedStateOf(cubit).sections)
       [
-        section.title,
+        section.titleIn(
+          t,
+          wholeScope: loadedStateOf(cubit).meeting.wholeScope,
+        ),
         for (final entry in section.entries)
           (entry.person.name, present: entry.attended),
       ],

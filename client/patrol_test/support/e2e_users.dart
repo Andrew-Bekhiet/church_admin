@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io' show HttpStatus;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:http/http.dart' as http;
 
 import 'e2e_admin_scope.dart';

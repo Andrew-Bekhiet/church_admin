@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'dated_passage.freezed.dart';
@@ -39,14 +44,6 @@ class DatedPassage with _$DatedPassage {
   CoreWeekday? get weekday => CairoDay.tryParseWire(date)?.weekday;
 
   String get name => '${bookName ?? book} ${chapter.inArabicDigits}';
-
-  String get inWords => DayVerses(
-    book: book,
-    bookName: bookName,
-    chapter: chapter,
-    fromVerse: fromVerse,
-    toVerse: toVerse,
-  ).inWords;
 
   const DatedPassage({
     required this.date,

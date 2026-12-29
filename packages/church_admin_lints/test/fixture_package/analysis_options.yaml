@@ -8,3 +8,11 @@ church_admin_lints:
     max: 2
     allowed:
       - lib/box.dart
+  known_source_folders:
+    allowed:
+      - lib/box.dart
+  layer_imports:
+    rules:
+      - name: nothing imports the box
+        from: lib/**
+        must_not_import: lib/box.dart

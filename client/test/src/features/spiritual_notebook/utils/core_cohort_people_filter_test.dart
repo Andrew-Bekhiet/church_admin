@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_cohort_people_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Which of Church Admin's people a Core cohort stands for, by the `ref`

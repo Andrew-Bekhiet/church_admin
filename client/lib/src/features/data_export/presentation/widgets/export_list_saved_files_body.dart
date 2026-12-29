@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -17,6 +18,7 @@ class ExportListSavedFilesBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataExport;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -34,12 +36,12 @@ class ExportListSavedFilesBody extends StatelessWidget {
                 color: colorScheme.outline,
               ),
               Text(
-                'لا توجد ملفات تصدير محفوظة',
+                texts.savedFiles.emptyTitle,
                 style: theme.textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
               Text(
-                'عند إكمال التصدير يُحفظ الملف هنا ويمكنك فتحه لاحقًا من نفس الشاشة.',
+                texts.savedFiles.emptyDescription,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),
@@ -49,7 +51,7 @@ class ExportListSavedFilesBody extends StatelessWidget {
               FilledButton.icon(
                 onPressed: onNewExport,
                 icon: const Icon(Symbols.add),
-                label: const Text('بدء تصدير جديد'),
+                label: Text(texts.savedFiles.emptyStartNewExportButton),
               ),
             ],
           ),

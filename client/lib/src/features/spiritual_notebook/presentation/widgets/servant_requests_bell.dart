@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -17,11 +19,12 @@ class ServantRequestsBell extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
     final colorScheme = ColorScheme.of(context);
     final hasRequests = count > 0;
     final semanticLabel = hasRequests
-        ? 'الطلبات، ${count.inArabicDigits} جديدة'
-        : 'الطلبات';
+        ? texts.bell.newRequests(count: count)
+        : texts.title;
 
     // The backdrop and colours of HomeModeChip beside it, so the bell reads
     // on the home's hero image.

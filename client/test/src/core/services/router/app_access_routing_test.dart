@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/email_verification_screen.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/unapproved_user_screen.dart';
+import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
+import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
+import 'package:church_admin/src/features/settings/presentation/screens/settings_screen.dart';
+import 'package:church_admin/src/features/under_maintenance/presentation/screens/under_maintenance_screen.dart';
+import 'package:church_admin/src/features/update_user_data/presentation/screens/update_user_spirit_data_screen.dart';
+import 'package:church_admin/src/features/updates/presentation/screens/force_update_screen.dart';
+import 'package:church_admin/src/features/updates/presentation/screens/outdated_feature_screen.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
