@@ -1,9 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../fakes/fake_logging_service.dart';
 
 void main() {
   const ownerId = '00000000-0000-0000-0000-0000000000a1';
@@ -11,17 +14,9 @@ void main() {
 
   late BehaviorSubject<bool> connectivity;
 
-  setUp(() {
-    initGlobalProviderContainer([
-      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-    ]);
-    connectivity = BehaviorSubject.seeded(true);
-  });
+  setUp(() => connectivity = BehaviorSubject.seeded(true));
 
-  tearDown(() async {
-    await connectivity.close();
-    resetGlobalProviderContainer();
-  });
+  tearDown(() => connectivity.close());
 
   DatabaseService databaseRefusing(String mutationField) => DatabaseService(
     DBGraphQLClient(
@@ -36,6 +31,8 @@ void main() {
       ),
       cache: GraphQLCache(),
     ),
+    queryableFields: const QueryableFields.all(),
+    loggingService: FakeLoggingService(),
   );
 
   test('a service that refuses its new default meeting says so', () async {

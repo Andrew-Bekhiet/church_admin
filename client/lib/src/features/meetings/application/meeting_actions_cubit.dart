@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/groups_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/services_dao.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_action.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class MeetingActionsCubit extends Cubit<MeetingAction?> {
@@ -10,15 +17,11 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
   bool _isRunning = false;
 
   MeetingActionsCubit({
-    MeetingsDAO? meetings,
-    ServicesDAO? services,
-    GroupsDAO? groups,
-    AnalyticsService? analyticsService,
-  }) : _meetings = meetings ?? DatabaseService.I.meetings,
-       _services = services ?? DatabaseService.I.services,
-       _groups = groups ?? DatabaseService.I.groups,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       super(null);
+    required this._meetings,
+    required this._services,
+    required this._groups,
+    required this._analyticsService,
+  }) : super(null);
 
   Future<bool> tryArchive(Meeting meeting, {bool isUndo = false}) =>
       _tryRunAndTrackUnlessBusy(

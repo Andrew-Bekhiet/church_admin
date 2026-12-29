@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
 
 IterableDifferenceResult<T> diff<T>(Set<T> old, Set<T> $new) {
   return IterableDifferenceResult(

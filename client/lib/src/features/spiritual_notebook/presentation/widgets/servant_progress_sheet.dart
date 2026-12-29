@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_streak_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_card_progress_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card_row.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_tree_status_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantProgressSheet extends StatelessWidget {
@@ -41,6 +51,7 @@ class ServantProgressSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final progressRatio = progress.daysNeeded > 0
@@ -61,7 +72,10 @@ class ServantProgressSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text('شجرتي ومستوايا', style: textTheme.titleLarge),
+          Text(
+            texts.notebookDay.progressSheet.title,
+            style: textTheme.titleLarge,
+          ),
           ServantTreeStatusCard(
             key: ServantProgressSheetKeys.treeCard,
             tree: progress.tree,
@@ -72,24 +86,30 @@ class ServantProgressSheet extends StatelessWidget {
               ServantStatCard(
                 key: ServantProgressSheetKeys.streakStat,
                 value: progress.streak.inArabicDigits,
-                label: 'سلسلة الأيام',
+                label: texts.notebookDay.progressSheet.streak,
               ),
               ServantStatCard(
                 key: ServantProgressSheetKeys.longestStreakStat,
                 value: progress.longestStreak.inArabicDigits,
-                label: 'أطول سلسلة',
+                label: texts.notebookDay.progressSheet.longestStreak,
               ),
             ],
           ),
           if (nextMilestone != null)
             Text(
-              'الهدف الجاي: سلسلة ${nextMilestone.inArabicDigits} يوم',
+              texts.notebookDay.progressSheet.nextMilestone(
+                days: nextMilestone,
+              ),
               key: ServantProgressSheetKeys.nextMilestone,
               style: textTheme.bodyMedium,
             ),
           if (countedItems.isNotEmpty)
             Text(
-              'بيتحسب في السلسلة: ${countedItems.map(NotebookItemCatalog.labelFor).join('، ')}',
+              texts.notebookDay.progressSheet.countedItems(
+                items: countedItems
+                    .map((key) => NotebookItemCatalog.labelFor(texts, key))
+                    .join(texts.notebook.listSeparator),
+              ),
               key: ServantProgressSheetKeys.countedItems,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -104,21 +124,34 @@ class ServantProgressSheet extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Text(
-                    '${levelName ?? 'المستوى ${progress.level.inArabicDigits}'}، الجزء ${progress.part.inArabicDigits}',
+                    texts.notebookDay.progressSheet.levelAndPart(
+                      levelName:
+                          levelName ??
+                          texts.notebook.level(
+                            level: progress.level,
+                          ),
+                      part: progress.part,
+                    ),
                     key: ServantProgressSheetKeys.levelTitle,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
-                    '${progress.completeDays.inArabicDigits} من ${progress.daysNeeded.inArabicDigits} يوم مكتمل',
+                    texts.notebookDay.progressSheet.completeDays(
+                      done: progress.completeDays,
+                      needed: progress.daysNeeded,
+                    ),
                     style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
                     ),
                   ),
                   Semantics(
-                    label:
-                        'تقدم المستوى: ${progress.completeDays.inArabicDigits} من ${progress.daysNeeded.inArabicDigits} يوم مكتمل',
+                    label: texts.notebookDay.progressSheet
+                        .levelProgressSemantics(
+                          done: progress.completeDays,
+                          needed: progress.daysNeeded,
+                        ),
                     child: ServantCardProgressBar(
                       key: ServantProgressSheetKeys.levelProgressBar,
                       value: progressRatio,

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

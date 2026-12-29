@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

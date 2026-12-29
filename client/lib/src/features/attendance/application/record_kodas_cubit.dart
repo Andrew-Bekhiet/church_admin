@@ -1,15 +1,28 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
 import 'package:church_admin/src/features/attendance/application/live_records.dart';
+import 'package:church_admin/src/features/attendance/application/record_kodas_state.dart';
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/undo_tracking_attendance_presenter.dart';
+import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
+import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 
 class RecordKodasCubit extends Cubit<RecordKodasState> {
   final HistoryDAO _historyDao;
+  final LoggingService _loggingService;
   final MeetingsDAO _meetingsDao;
   final AttendanceUndoPresenter _presenter;
   final AnalyticsService _analyticsService;
@@ -32,14 +45,12 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
   };
 
   RecordKodasCubit({
-    HistoryDAO? historyDao,
-    MeetingsDAO? meetingsDao,
+    required this._historyDao,
+    required this._meetingsDao,
+    required this._analyticsService,
+    required this._loggingService,
     AttendanceUndoPresenter? presenter,
-    AnalyticsService? analyticsService,
-  }) : _historyDao = historyDao ?? DatabaseService.I.history,
-       _meetingsDao = meetingsDao ?? DatabaseService.I.meetings,
-       _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
-       _analyticsService = analyticsService ?? AnalyticsService.I,
+  }) : _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        super(const RecordKodasHidden());
 
   void follow({required Meeting meeting, required DateTime day}) {
@@ -77,7 +88,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
       _savedShowKodasByMeetingId[meeting.id] = previous.showKodasCheckbox;
       if (_meeting?.id == meeting.id) _restartSession();
-      _presenter.showError('تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى');
+      _presenter.showError(t.attendance.failure.communionSettingNotChanged);
     }
   }
 
@@ -139,7 +150,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
       if (isClosed || sessionId != _sessionId) return;
 
       _liveKodasRecords.rollbackOptimistic(personId);
-      _presenter.showError('تعذر حفظ التناول، حاول مرة أخرى');
+      _presenter.showError(t.attendance.failure.communionNotSaved);
     } finally {
       _analyticsService.track(
         KodasPersonMark(
@@ -201,7 +212,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
   }
 
   void _logError(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(
+    _loggingService.exception(
       LogRecord(
         moduleName: '$RecordKodasCubit',
         error: error,

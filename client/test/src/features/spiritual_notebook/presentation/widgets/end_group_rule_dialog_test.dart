@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_version.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/end_group_rule_dialog.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

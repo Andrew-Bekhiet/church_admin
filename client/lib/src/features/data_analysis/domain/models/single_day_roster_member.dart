@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 
 /// A distinct roster person for a single day, as returned by the
 /// `meetingsRosterDemographics` query. Carries the class slice (study year +

@@ -1,6 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -13,6 +24,8 @@ import '../../../fakes/recording_analytics_provider.dart';
 import '../application/bloc/auth_bloc_test.mocks.dart';
 
 abstract final class AuthBlocFixture {
+  static late ProviderContainer container;
+
   static final initialUserData = User(
     uid: 'uid',
     name: 'Display Name',
@@ -66,12 +79,10 @@ abstract final class AuthBlocFixture {
   static late FakeLoggingService logging;
 
   static MockFirebaseAuthRepository get authRepository =>
-      globalProviderContainer.read(authRepositoryProvider)
-          as MockFirebaseAuthRepository;
+      container.read(authRepositoryProvider) as MockFirebaseAuthRepository;
 
   static MockFunctionsService get functions =>
-      globalProviderContainer.read(functionsServiceProvider)
-          as MockFunctionsService;
+      container.read(functionsServiceProvider) as MockFunctionsService;
 
   static Future<void> setUp() async {
     analytics = RecordingAnalyticsProvider();
@@ -85,7 +96,7 @@ abstract final class AuthBlocFixture {
       await setUpMockFunctionsService(),
     ];
 
-    initGlobalProviderContainer(overrides);
+    container = initGlobalProviderContainer(overrides);
   }
 
   static AuthBloc createAuthBloc({
@@ -93,13 +104,13 @@ abstract final class AuthBlocFixture {
     bool enableAccountClaimingByEmail = true,
   }) {
     return AuthBloc(
-      connectivityStream: globalProviderContainer
+      connectivityStream: container
           .read(connectivityServiceProvider)
           .connectivityStream,
-      authRepository: globalProviderContainer.read(authRepositoryProvider),
-      databaseService: globalProviderContainer.read(databaseServiceProvider),
-      authStorage: globalProviderContainer.read(authStorageProvider),
-      functionsService: globalProviderContainer.read(functionsServiceProvider),
+      authRepository: container.read(authRepositoryProvider),
+      databaseService: container.read(databaseServiceProvider),
+      authStorage: container.read(authStorageProvider),
+      functionsService: container.read(functionsServiceProvider),
       featureFlagsRepository: FakeFeatureFlagsRepo(
         enableAccountClaimingByEmail: enableAccountClaimingByEmail,
       ),
@@ -117,7 +128,9 @@ abstract final class AuthBlocFixture {
       claims: {...initialAuthUser.claims, 'exp': 0},
     );
 
-    await AuthStorage.I.writeAuthDataToCache(initialAuthUser);
+    await container
+        .read(authStorageProvider)
+        .writeAuthDataToCache(initialAuthUser);
   }
 
   static Future<Override> setUpMockFunctionsService() async {

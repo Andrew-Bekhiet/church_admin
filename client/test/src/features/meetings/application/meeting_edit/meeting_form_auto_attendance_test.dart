@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/meeting_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

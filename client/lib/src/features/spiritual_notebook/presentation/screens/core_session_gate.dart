@@ -1,13 +1,22 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Shows [child] once the servant has a Core session, and provides
 /// [SpiritualNotebookBootstrapCubit] to it.
-class CoreSessionGate extends StatefulWidget {
+class CoreSessionGate extends ConsumerStatefulWidget {
   final Widget child;
 
   /// The page's title while the session is not ready. With one, a route can
@@ -39,13 +48,16 @@ class CoreSessionGate extends StatefulWidget {
       _showsStatus = false;
 
   @override
-  State<CoreSessionGate> createState() => _CoreSessionGateState();
+  ConsumerState<CoreSessionGate> createState() => _CoreSessionGateState();
 }
 
-class _CoreSessionGateState extends State<CoreSessionGate> {
-  late final CoreSessionCubit _sessionCubit = CoreSessionCubit.I;
-  late final SpiritualNotebookBootstrapCubit _bootstrapCubit =
-      SpiritualNotebookBootstrapCubit.I;
+class _CoreSessionGateState extends ConsumerState<CoreSessionGate> {
+  late final CoreSessionCubit _sessionCubit = ref.read(
+    coreSessionCubitProvider,
+  );
+  late final SpiritualNotebookBootstrapCubit _bootstrapCubit = ref.read(
+    spiritualNotebookBootstrapCubitProvider,
+  );
   late final AppLifecycleListener _lifecycleListener;
 
   @override
@@ -62,6 +74,7 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebook;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final switchDuration = disableAnimations
         ? Duration.zero
@@ -94,25 +107,25 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
             CoreSessionNotProvisioned() => CoreStatusView(
               key: CoreSessionGateKeys.notProvisioned,
               icon: Symbols.hourglass_top,
-              title: 'حسابك لسه بيتجهز',
-              subtitle: 'أول ما بياناتك تتزامن مع النوتة الروحية هتقدر تستخدمها هنا. باقي التطبيق شغال طبيعي.',
-              actionLabel: 'جرّب تاني',
+              title: texts.sessionGate.notProvisionedTitle,
+              subtitle: texts.sessionGate.notProvisionedHint,
+              actionLabel: texts.actions.tryAgain,
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
             CoreSessionUnavailable() => CoreStatusView(
               key: CoreSessionGateKeys.unavailable,
               icon: Symbols.cloud_off,
-              title: 'مش قادرين نوصل للنوتة دلوقتي',
-              subtitle: 'تأكد من الاتصال بالإنترنت وجرّب تاني. باقي التطبيق شغال طبيعي.',
-              actionLabel: 'إعادة المحاولة',
+              title: texts.sessionGate.unavailableTitle,
+              subtitle: texts.sessionGate.unavailableHint,
+              actionLabel: texts.actions.retry,
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
             CoreSessionSignedOut() => CoreStatusView(
               key: CoreSessionGateKeys.signedOut,
               icon: Symbols.lock,
-              title: 'محتاجين نجدد الجلسة',
-              subtitle: 'اضغط إعادة المحاولة لتسجيل الدخول في النوتة الروحية.',
-              actionLabel: 'إعادة المحاولة',
+              title: texts.sessionGate.signedOutTitle,
+              subtitle: texts.sessionGate.signedOutHint,
+              actionLabel: texts.actions.retry,
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
             CoreSessionReady() => null,

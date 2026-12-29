@@ -1,7 +1,7 @@
 import '../../../../../graphql/__generated__/schema.graphql.dart';
 import 'fragments.gql.dart';
 
-import 'package:church_admin/src/core/graphql/scalars.dart';
+import 'package:church_admin/src/core/graphql/scalars/uuid.dart';
 import 'package:gql/ast.dart';
 
 class Variables_Mutation_deleteService {

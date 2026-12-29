@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_box.dart';

@@ -1,7 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/maps_link_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../test_provider_scope.dart';
 
 void main() {
   tearDown(resetGlobalProviderContainer);
@@ -27,7 +31,11 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const MaterialApp(home: Scaffold(body: MapsLinkDialog())),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: const MaterialApp(home: Scaffold(body: MapsLinkDialog())),
+        ),
+      ),
     );
     await tester.pump();
   }

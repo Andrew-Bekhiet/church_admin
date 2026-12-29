@@ -27,6 +27,7 @@ Apply the **Names** section of the root `AGENTS.md` to every identifier the PR a
 Automated review found most of its real bugs in this section. Keep looking here:
 
 - After each `await` in a `State`, controller, or cubit, check `mounted`, `isDisposed`, or `isClosed` before using `context`, a controller, or `emit`.
+- A widget reads services through `ref` before the first `await`, and not inside the builder of a dialog, sheet or route, nor in a callback that outlives it: `ref.read` throws once the widget is gone, and no lint reports it.
 - When the user makes a second choice while the first lookup is still running, the second choice must win. Check every debounce, `distinct`, and `switchMap` pipeline for that.
 - Every `unawaited` future has an error path. A detached `LoggingService` log or exception call already has one: the service catches each provider's failure itself.
 - A second tap must not run a second save or open a second dialog while one is pending.

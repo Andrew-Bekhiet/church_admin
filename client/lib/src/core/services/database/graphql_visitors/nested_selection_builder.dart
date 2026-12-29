@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata_visitor.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/phone_search_field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
 import 'package:gql/ast.dart';
 
 /// Builds the selection a field needs, nesting through every related object

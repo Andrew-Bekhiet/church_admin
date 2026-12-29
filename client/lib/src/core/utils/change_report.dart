@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:collection/collection.dart';
 
 /// What an error report may say about a record. The values are people's

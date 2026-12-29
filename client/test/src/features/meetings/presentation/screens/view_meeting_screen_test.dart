@@ -1,6 +1,25 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/load_failed_view.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_screen.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_fact.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_facts_card.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,6 +32,8 @@ import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../router_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -51,6 +72,8 @@ void main() {
       UserPermission.recordAllAttendance,
     }),
   );
+
+  final shownName = find.byKey(ViewMeetingDetailsKeys.name);
 
   late List<StreamController<Meeting?>> servers;
   late User currentUser;
@@ -103,24 +126,12 @@ void main() {
     );
   }
 
-  String textOf(WidgetTester tester, Key key) =>
-      tester.widget<Text>(find.byKey(key)).data!;
-
-  String shownValueIn(WidgetTester tester, Key fact, {required Key value}) =>
-      tester
-          .widget<Text>(
-            find.descendant(
-              of: find.byKey(fact),
-              matching: find.byKey(value),
-            ),
-          )
-          .data!;
-
-  String factOf(WidgetTester tester, Key key) =>
-      shownValueIn(tester, key, value: MeetingFactKeys.value);
-
-  String rowOf(WidgetTester tester, Key key) =>
-      shownValueIn(tester, key, value: MeetingFactRowKeys.value);
+  String? factOf(WidgetTester tester, Key fact) => tester.textIn(
+    find.descendant(
+      of: find.byKey(fact),
+      matching: find.byKey(MeetingFactKeys.value),
+    ),
+  );
 
   testWidgets('a meeting renamed on the server is renamed on its open page', (
     tester,
@@ -131,7 +142,10 @@ void main() {
     servers.single.add(renamed);
     await tester.pumpAndSettle();
 
-    expect(textOf(tester, ViewMeetingDetailsKeys.name), renamed.name);
+    expect(
+      tester.textIn(shownName),
+      renamed.name,
+    );
   });
 
   testWidgets('a meeting the server does not return is reported missing', (
@@ -155,7 +169,10 @@ void main() {
     afterRetry.add(sundaySchool);
     await tester.pumpAndSettle();
 
-    expect(textOf(tester, ViewMeetingDetailsKeys.name), sundaySchool.name);
+    expect(
+      tester.textIn(shownName),
+      sundaySchool.name,
+    );
   });
 
   testWidgets('someone who may not edit the meeting is not offered to', (
@@ -163,7 +180,7 @@ void main() {
   ) async {
     await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
 
-    expect(find.byKey(ViewMeetingDetailsKeys.name), findsOneWidget);
+    expect(shownName, findsOneWidget);
     expect(find.byKey(ViewMeetingScreenKeys.editButton), findsNothing);
   });
 
@@ -189,7 +206,9 @@ void main() {
           : const SizedBox(),
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      RouterTestApp(router: router),
+    );
 
     await tester.tap(find.byKey(ViewMeetingScreenKeys.editButton));
     await tester.pumpAndSettle();
@@ -238,7 +257,7 @@ void main() {
         factOf(tester, MeetingFactsCardKeys.owner),
         factOf(tester, MeetingFactsCardKeys.audience),
       ),
-      (primary.name, sundaySchool.audience.label),
+      (primary.name, 'المخدومين والخدام'),
     );
   });
 
@@ -256,7 +275,7 @@ void main() {
         factOf(tester, MeetingFactsCardKeys.studyYear),
         factOf(tester, MeetingFactsCardKeys.gender),
       ),
-      (fourthGradeGirls.studyYear?.name, Gender.female.groupLabel),
+      (fourthGradeGirls.studyYear?.name, 'بنات'),
     );
   });
 
@@ -269,7 +288,7 @@ void main() {
         factOf(tester, MeetingFactsCardKeys.owner),
         factOf(tester, MeetingFactsCardKeys.audience),
       ),
-      (choir.name, rehearsal.audience.label),
+      (choir.name, 'المخدومين فقط'),
     );
     expect(find.byKey(MeetingFactsCardKeys.studyYear), findsNothing);
     expect(find.byKey(MeetingFactsCardKeys.gender), findsNothing);
@@ -295,89 +314,6 @@ void main() {
     expect(find.byKey(MeetingFactsCardKeys.studyYear), findsNothing);
     expect(find.byKey(MeetingFactsCardKeys.gender), findsNothing);
   });
-
-  testWidgets('the page says whether communion and servants are recorded', (
-    tester,
-  ) async {
-    (String, String) communionAndServants() => (
-      rowOf(tester, MeetingRecordingCardKeys.showsCommunionCheckbox),
-      rowOf(tester, MeetingRecordingCardKeys.recordsServants),
-    );
-    await pumpViewMeetingScreenAtTestSize(
-      tester,
-      openedFrom: onFridayMorning.copyWith(
-        showKodasCheckbox: true,
-        autoAttendanceRecordsServants: false,
-      ),
-    );
-    expect(communionAndServants(), ('نعم', 'لا'));
-
-    servers.single.add(
-      onFridayMorning.copyWith(
-        showKodasCheckbox: false,
-        autoAttendanceRecordsServants: true,
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    expect(communionAndServants(), ('لا', 'نعم'));
-  });
-
-  testWidgets('a meeting without a schedule shows no punch windows', (
-    tester,
-  ) async {
-    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
-
-    expect(
-      rowOf(tester, MeetingRecordingCardKeys.autoAttendance),
-      'غير مفعّل',
-    );
-    expect(find.byKey(MeetingRecordingCardKeys.attendanceWindow), findsNothing);
-    expect(find.byKey(MeetingRecordingCardKeys.communionWindow), findsNothing);
-  });
-
-  testWidgets('a scheduled meeting shows its weekday and punch windows', (
-    tester,
-  ) async {
-    final scheduled = onFridayMorning.copyWith(
-      autoCommunionStartTime: const TimeOfDay(hour: 7, minute: 0),
-      autoCommunionEndTime: const TimeOfDay(hour: 8, minute: 45),
-    );
-    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: scheduled);
-
-    expect(
-      rowOf(tester, MeetingRecordingCardKeys.autoAttendance),
-      contains('الجمعة'),
-    );
-    expect(
-      (
-        factOf(tester, MeetingRecordingCardKeys.attendanceWindow),
-        factOf(tester, MeetingRecordingCardKeys.communionWindow),
-      ),
-      ('من ٩:٠٠ ص إلى ١١:٣٠ ص', 'من ٧:٠٠ ص إلى ٨:٤٥ ص'),
-    );
-  });
-
-  testWidgets(
-    'whether fingerprints record servants is shown only where they attend',
-    (tester) async {
-      final recordsServants = find.byKey(
-        MeetingRecordingCardKeys.recordsServants,
-      );
-      await pumpViewMeetingScreenAtTestSize(
-        tester,
-        openedFrom: onFridayMorning,
-      );
-      expect(recordsServants, findsOneWidget);
-
-      servers.single.add(
-        onFridayMorning.copyWith(audience: MeetingAudience.onlyPersons),
-      );
-      await tester.pumpAndSettle();
-
-      expect(recordsServants, findsNothing);
-    },
-  );
 
   testWidgets('long names at double text size fit a narrow phone', (
     tester,

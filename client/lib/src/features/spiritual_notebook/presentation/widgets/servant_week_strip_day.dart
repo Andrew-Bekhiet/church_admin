@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_week_strip.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,6 +34,7 @@ class ServantWeekStripDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final cairoDay = CairoDay.tryParseWire(day.day);
@@ -32,17 +42,17 @@ class ServantWeekStripDay extends StatelessWidget {
       DayRangeItem(complete: true) => (
         notebookColors.success,
         notebookColors.onSuccess,
-        'مكتمل',
+        texts.notebookDay.weekStrip.complete,
       ),
       DayRangeItem(marked: true) => (
         notebookColors.warning,
         notebookColors.onWarning,
-        'معلّم جزئياً',
+        texts.notebookDay.weekStrip.partlyMarked,
       ),
       _ => (
         colorScheme.surfaceContainerHigh,
         colorScheme.onSurfaceVariant,
-        'غير معلّم',
+        texts.notebookDay.weekStrip.notMarked,
       ),
     };
 
@@ -51,10 +61,15 @@ class ServantWeekStripDay extends StatelessWidget {
       button: true,
       selected: isSelected,
       label: switch (cairoDay) {
-        final cairoDay? =>
-          'يوم ${cairoDay.weekday.label} '
-              '${cairoDay.day.inArabicDigits}: $status',
-        null => 'يوم ${day.day.leftToRightDate}: $status',
+        final cairoDay? => texts.notebookDay.weekStrip.daySemantics(
+          weekday: texts.notebook.weekday(weekday: cairoDay.weekday),
+          day: cairoDay.day,
+          status: status,
+        ),
+        null => texts.notebookDay.weekStrip.semantics(
+          day: day.day.leftToRightDate,
+          status: status,
+        ),
       },
       hint: semanticHint,
       child: InkWell(

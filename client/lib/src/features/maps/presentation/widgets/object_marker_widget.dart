@@ -1,9 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
-class ObjectMarkerWidget extends StatelessWidget {
+class ObjectMarkerWidget extends ConsumerWidget {
   static const int _focusedBrightening = 18;
   static const int _focusedSaturation = 8;
 
@@ -21,7 +26,8 @@ class ObjectMarkerWidget extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).maps;
     final objectColor = object.color ?? Theme.of(context).colorScheme.primary;
 
     final color = isFocused
@@ -74,10 +80,10 @@ class ObjectMarkerWidget extends StatelessWidget {
                 ? object.color?.withValues(alpha: 1)
                 : null,
             action: SnackBarAction(
-              label: 'فتح',
+              label: texts.objectMarker.open,
               onPressed: () {
                 AnalyticsService.I.track(MapsMarkerDetailsOpen(object));
-                ViewableObjectService.I.onTap(object);
+                ref.read(viewableObjectServiceProvider).onTap(object);
               },
             ),
           ),

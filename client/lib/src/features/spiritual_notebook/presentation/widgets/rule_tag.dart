@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +21,7 @@ class RuleTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SpiritualNotebookTag(
-    label: label,
+    labelIn: (_) => label,
     icon: isLocked ? Symbols.lock : null,
     tone: SpiritualNotebookTagTone.neutral,
     shape: RoundedRectangleBorder(

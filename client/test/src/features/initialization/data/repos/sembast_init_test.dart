@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/kv_database.dart';
+import 'package:church_admin/src/features/initialization/data/repos/sembast_init.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -9,13 +12,11 @@ void main() {
 
   setUp(() => logging = FakeLoggingService());
 
-  tearDown(resetGlobalProviderContainer);
-
   test(
     'a local database that fails to open is reported with the stack',
     () async {
       final corrupted = Exception('corrupted database file');
-      globalProviderContainer = ProviderContainer(
+      final container = ProviderContainer.test(
         overrides: [
           loggingServiceProvider.overrideWithValue(logging),
           sembastProvider.overrideWith((ref, database) => throw corrupted),
@@ -23,7 +24,9 @@ void main() {
         retry: (_, _) => null,
       );
 
-      await const SembastInit().initialize();
+      await container.read(
+        Provider((ref) => const SembastInit().initialize(ref)),
+      );
 
       expect(
         logging.reportedExceptions.single,

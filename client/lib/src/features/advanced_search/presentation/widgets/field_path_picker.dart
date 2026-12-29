@@ -1,18 +1,26 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FieldPathPicker extends StatelessWidget {
   static FieldMetadata topLevelFieldOf(
     QueryableType queryableType,
-    FieldMetadata field,
-  ) => switch (field) {
+    FieldMetadata field, {
+    required QueryableFields fields,
+  }) => switch (field) {
     RedirectingFieldMetadata(isExpandable: true, :final parentField)
-        when queryableType.orderableFields.contains(parentField) =>
+        when fields.orderableOf(queryableType).contains(parentField) =>
       parentField,
     _ => field,
   };
 
   final QueryableType queryableType;
+  final QueryableFields fields;
+  final SearchableTypes searchableTypes;
   final FieldMetadata field;
   final ValueChanged<FieldMetadata> onChanged;
   final List<Widget> leafTrailing;
@@ -20,6 +28,8 @@ class FieldPathPicker extends StatelessWidget {
 
   const FieldPathPicker({
     required this.queryableType,
+    required this.fields,
+    required this.searchableTypes,
     required this.field,
     required this.onChanged,
     this.leafTrailing = const [],
@@ -31,8 +41,12 @@ class FieldPathPicker extends StatelessWidget {
   Widget build(BuildContext context) {
     final themeData = Theme.of(context);
 
-    final orderableFields = queryableType.orderableFields.toList();
-    final parentField = topLevelFieldOf(queryableType, field);
+    final orderableFields = fields.orderableOf(queryableType).toList();
+    final parentField = topLevelFieldOf(
+      queryableType,
+      field,
+      fields: fields,
+    );
     final parentFieldType = parentField.fieldQueryableType;
     final childField = switch (field) {
       RedirectingFieldMetadata(:final targetField)
@@ -101,6 +115,8 @@ class FieldPathPicker extends StatelessWidget {
                 padding: const EdgeInsets.all(6),
                 child: FieldPathPicker(
                   queryableType: parentFieldType,
+                  fields: fields,
+                  searchableTypes: searchableTypes,
                   field: childField,
                   labelText: labelText,
                   onChanged: (newField) =>
@@ -116,18 +132,14 @@ class FieldPathPicker extends StatelessWidget {
 
   FieldMetadata _redirectedToSelectableSubField(FieldMetadata selected) {
     final selectedType = selected.fieldQueryableType;
-    if (selectedType == null ||
-        (selected.operators.isNotEmpty &&
-            selectedType.isSelectableAsReference)) {
+    if (selectedType == null || !searchableTypes.needsSubField(selected)) {
       return selected;
     }
 
     return selected.redirectTo(
-      selectedType.orderableFields.firstWhere(
-        (f) =>
-            f.operators.isNotEmpty ||
-            (f.fieldQueryableType?.isSelectableAsReference ?? false),
-      ),
+      fields
+          .orderableOf(selectedType)
+          .firstWhere(searchableTypes.canStandAlone),
     );
   }
 }

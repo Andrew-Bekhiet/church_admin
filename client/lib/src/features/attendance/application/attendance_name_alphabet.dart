@@ -1,37 +1,11 @@
+import 'package:church_admin/src/core/utils/arabic_spelling.dart';
 import 'package:collection/collection.dart';
 
 final class AttendanceNameAlphabet {
   static const String _other = '#';
 
   static const Set<String> _letters = {
-    'ا',
-    'ب',
-    'ت',
-    'ث',
-    'ج',
-    'ح',
-    'خ',
-    'د',
-    'ذ',
-    'ر',
-    'ز',
-    'س',
-    'ش',
-    'ص',
-    'ض',
-    'ط',
-    'ظ',
-    'ع',
-    'غ',
-    'ف',
-    'ق',
-    'ك',
-    'ل',
-    'م',
-    'ن',
-    'ه',
-    'و',
-    'ي',
+    ...ArabicSpelling.alphabet,
     'A',
     'B',
     'C',
@@ -70,13 +44,7 @@ final class AttendanceNameAlphabet {
     return _normalize(firstLetter);
   }
 
-  String _normalize(String letter) {
-    return letter
-        .toUpperCase()
-        .replaceAll(RegExp('[أإآ]'), 'ا')
-        .replaceAll('ة', 'ه')
-        .replaceAll('ى', 'ي');
-  }
+  String _normalize(String letter) => letter.toUpperCase().withPlainLetters;
 
   Map<String, int> buildGutterLettersIndex<T>(
     List<T> entries, {
