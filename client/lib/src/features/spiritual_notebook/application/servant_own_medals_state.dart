@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class ServantOwnMedalsState extends Equatable {

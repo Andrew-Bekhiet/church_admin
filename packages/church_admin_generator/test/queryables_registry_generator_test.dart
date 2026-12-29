@@ -118,6 +118,21 @@ class Registry {}
   );
 
   test(
+    'a class without a label reads the title among the texts of its feature',
+    () async {
+      final generated = await registryOfPackageExporting({
+        'a|lib/src/features/user_management/data/user.dart':
+            '$annotationsImport\n@Queryable()\nclass User {}',
+      });
+
+      expect(
+        generated.initializerOf(r'_$Registry', 'user'),
+        contains('label: t.userManagement.userFields.title'),
+      );
+    },
+  );
+
+  test(
     'a class queryable is keyed by its id field unless it names another',
     () async {
       final registration = await registrationOfNote(

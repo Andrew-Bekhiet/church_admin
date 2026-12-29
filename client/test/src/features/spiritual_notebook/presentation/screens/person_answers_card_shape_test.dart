@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/person_answers_card.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

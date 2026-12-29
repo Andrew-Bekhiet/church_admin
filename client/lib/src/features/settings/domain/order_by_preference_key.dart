@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 
 class OrderByPreferenceKey {
   final QueryableType type;

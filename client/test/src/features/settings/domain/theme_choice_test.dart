@@ -1,6 +1,7 @@
 import 'dart:ui';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_preferences.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

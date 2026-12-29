@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/graphql/scalars.dart';
+import 'package:church_admin/src/core/graphql/scalars/timestamptz.dart';
 import 'package:gql/ast.dart';
 
 class Subscription_watchFingerprintLastSyncedAt {

@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_stepper.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «بند حر»: a title the servant writes, done («علامة») or counted
@@ -21,6 +28,7 @@ class _CustomItemFormState extends State<CustomItemForm> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final textTheme = TextTheme.of(context);
 
     return Column(
@@ -33,8 +41,8 @@ class _CustomItemFormState extends State<CustomItemForm> {
           controller: _title,
           maxLength: NewCustomItem.maxTitleLength,
           decoration: InputDecoration(
-            labelText: 'اسم البند',
-            errorText: _showsTitleError ? 'اكتب اسم البند' : null,
+            labelText: texts.customItem.title,
+            errorText: _showsTitleError ? texts.customItem.titleMissing : null,
           ),
           onChanged: (_) {
             if (_showsTitleError) setState(() => _showsTitleError = false);
@@ -45,14 +53,14 @@ class _CustomItemFormState extends State<CustomItemForm> {
             ButtonSegment(
               value: CoreItemType.check,
               label: Text(
-                'علامة',
+                texts.customItem.check,
                 key: CustomItemFormKeys.typeFor(CoreItemType.check),
               ),
             ),
             ButtonSegment(
               value: CoreItemType.count,
               label: Text(
-                'عدد',
+                texts.customItem.count,
                 key: CustomItemFormKeys.typeFor(CoreItemType.count),
               ),
             ),
@@ -65,13 +73,16 @@ class _CustomItemFormState extends State<CustomItemForm> {
             spacing: 8,
             children: [
               Expanded(
-                child: Text('الهدف اليومي', style: textTheme.bodyMedium),
+                child: Text(
+                  texts.customItem.dailyTarget,
+                  style: textTheme.bodyMedium,
+                ),
               ),
               NotebookStepper(
                 decrementKey: CustomItemFormKeys.decrementTarget,
                 incrementKey: CustomItemFormKeys.incrementTarget,
-                decrementTooltip: 'تقليل الهدف',
-                incrementTooltip: 'زيادة الهدف',
+                decrementTooltip: texts.targetStepper.decrease,
+                incrementTooltip: texts.targetStepper.increase,
                 onDecrement: _target <= 1
                     ? null
                     : () => setState(() => _target--),
@@ -90,7 +101,7 @@ class _CustomItemFormState extends State<CustomItemForm> {
           key: CustomItemFormKeys.submit,
           style: SpiritualNotebookColors.of(context).submitButtonStyle,
           onPressed: _submit,
-          child: const Text('ضيف البند'),
+          child: Text(texts.customItem.submit),
         ),
       ],
     );

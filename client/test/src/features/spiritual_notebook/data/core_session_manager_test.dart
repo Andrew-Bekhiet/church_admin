@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_session_manager.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_session_storage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_config.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_session_tokens.dart';
 import 'package:clock/clock.dart';
 import 'package:firebase_auth/firebase_auth.dart' show FirebaseAuthException;
 import 'package:flutter/services.dart';

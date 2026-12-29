@@ -1,7 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_error_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_flat_roster.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_grouped_roster.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_letter_gutter.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_bar.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,6 +66,7 @@ class _RecordAttendanceLoadedViewState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final cubit = context.read<RecordAttendanceCubit>();
     final state = widget.state;
     final showGutter =
@@ -101,7 +113,7 @@ class _RecordAttendanceLoadedViewState
 
                       RosterStatus.error => SliverFillRemaining(
                         child: AttendanceErrorView(
-                          message: 'تعذر تحميل قائمة الحضور',
+                          message: texts.loadedView.loadFailed,
                           onRetry: () => cubit
                             ..trackForCurrentMeeting(AttendanceRetry.new)
                             ..retry(),
@@ -109,9 +121,11 @@ class _RecordAttendanceLoadedViewState
                       ),
 
                       RosterStatus.ready when state.entries.isEmpty =>
-                        const SliverFillRemaining(
+                        SliverFillRemaining(
                           hasScrollBody: false,
-                          child: Center(child: Text('لا يوجد مخدومين')),
+                          child: Center(
+                            child: Text(texts.loadedView.noPersons),
+                          ),
                         ),
 
                       RosterStatus.ready => switch (state.grouping) {

@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_rules.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -15,14 +23,10 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
 
   CohortRulesCubit({
     required this._cohort,
+    required this._groupRulesApi,
+    required this._featureFlags,
     this.uuid = const Uuid(),
-    CoreGroupRulesApi? groupRulesApi,
-    FeatureFlagsRepository? featureFlags,
-  }) : _groupRulesApi =
-           groupRulesApi ??
-           globalProviderContainer.read(coreGroupRulesApiProvider),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const CohortRulesLoading());
+  }) : super(const CohortRulesLoading());
 
   /// Reads the rules, the ended ones too once «خلص» was opened.
   Future<void> load() async {

@@ -1,16 +1,20 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class MapsLinkDialog extends StatefulWidget {
+class MapsLinkDialog extends ConsumerStatefulWidget {
   final ValueChanged<LocationLinkInputKind>? onClipboardLinkShow;
 
   const MapsLinkDialog({this.onClipboardLinkShow, super.key});
 
   @override
-  State<MapsLinkDialog> createState() => _MapsLinkDialogState();
+  ConsumerState<MapsLinkDialog> createState() => _MapsLinkDialogState();
 }
 
 class MapsLinkDialogResult {
@@ -23,7 +27,7 @@ class MapsLinkDialogResult {
   });
 }
 
-class _MapsLinkDialogState extends State<MapsLinkDialog> {
+class _MapsLinkDialogState extends ConsumerState<MapsLinkDialog> {
   final _controller = TextEditingController();
   bool _pastedFromClipboard = false;
 
@@ -35,8 +39,10 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return AlertDialog(
-      title: const Text('تحديد الموقع من رابط خرائط'),
+      title: Text(texts.linkDialog.title),
       content: TextField(
         key: MapsLinkDialogKeys.linkField,
         autofocus: true,
@@ -51,9 +57,9 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
         },
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(
-          hintText: 'رابط خرائط أو Plus Code',
+          hintText: texts.linkDialog.hint,
           helperText: _pastedFromClipboard
-              ? 'تم لصق الرابط من الحافظة، يمكنك تغييره'
+              ? texts.linkDialog.pastedFromClipboard
               : null,
           helperMaxLines: 2,
         ),
@@ -61,12 +67,12 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(texts.linkDialog.cancel),
         ),
         FilledButton(
           key: MapsLinkDialogKeys.submit,
           onPressed: _submit,
-          child: const Text('تحديد الموقع'),
+          child: Text(texts.linkDialog.submit),
         ),
       ],
     );
@@ -80,13 +86,15 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
   );
 
   Future<void> _maybePasteLinkFromClipboard() async {
+    final locationParsingService = ref.read(locationParsingServiceProvider);
+
     if (!await Clipboard.hasStrings()) return;
 
     final text = (await Clipboard.getData(Clipboard.kTextPlain))?.text?.trim();
 
     if (!mounted || _controller.text.isNotEmpty || text == null) return;
     final uri = Uri.tryParse(text);
-    if (uri == null || !LocationParsingService.I.isSupportedLocationUri(uri)) {
+    if (uri == null || !locationParsingService.isSupportedLocationUri(uri)) {
       return;
     }
 

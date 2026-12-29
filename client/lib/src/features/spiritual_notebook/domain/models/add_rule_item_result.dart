@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
 import 'package:equatable/equatable.dart';
 
 /// What the add sheet closes with.

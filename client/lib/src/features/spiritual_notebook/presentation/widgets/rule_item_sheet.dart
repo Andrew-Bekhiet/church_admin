@@ -1,5 +1,19 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/rule_item_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/remove_rule_item_button.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_target_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/weekday_chips.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleItemSheet extends StatefulWidget {
@@ -29,6 +43,8 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final item = widget.entry.item;
 
     return Padding(
@@ -50,7 +66,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
           spacing: 16,
           children: [
             Text(
-              item.nameInRule,
+              item.nameInRuleIn(texts),
               key: RuleItemSheetKeys.name,
               style: TextTheme.of(context).titleLarge,
             ),
@@ -59,7 +75,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               field: _form.days,
               builder: (_, state, _) => WeekdayChips(
                 days: state.value,
-                error: state.error?.messageFor(item),
+                error: state.error?.messageIn(texts, item),
                 onChanged: _form.days.setValue,
               ),
             ),
@@ -71,7 +87,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               onPressed: () async {
                 await _submit();
               },
-              child: const Text('تمام'),
+              child: Text(texts.notebook.actions.done),
             ),
             if (widget.entry is HeldRuleEntry)
               RemoveRuleItemButton(

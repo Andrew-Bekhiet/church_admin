@@ -5,6 +5,7 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 import 'package:analyzer/dart/element/visitor2.dart';
 import 'package:church_admin_generator/src/model/field_metadata_spec.dart';
+import 'package:church_admin_generator/src/model/label.dart';
 import 'package:church_admin_generator/src/model/operator_family.dart';
 import 'package:church_admin_generator/src/model/queryable_field.dart';
 import 'package:church_admin_generator/src/reading/iterable_element_type_visitor.dart';
@@ -44,7 +45,12 @@ final class QueryableFieldCollector extends SimpleElementVisitor2<void> {
       return DirectField(
         name: name,
         memberName: memberName,
-        metadata: _metadata(annotation, _parentType, name: name),
+        metadata: _metadata(
+          annotation,
+          _parentType,
+          name: name,
+          memberName: memberName,
+        ),
       );
     }
 
@@ -72,6 +78,7 @@ final class QueryableFieldCollector extends SimpleElementVisitor2<void> {
         annotation,
         elementType ?? element.type,
         name: name,
+        memberName: memberName,
         isCollection: elementType != null,
       ),
     );
@@ -94,7 +101,7 @@ final class QueryableFieldCollector extends SimpleElementVisitor2<void> {
       label: annotation.label,
       through: FieldMetadataSpec(
         typeName: _nonNullableDisplayName(through),
-        label: name,
+        label: LiteralLabel(name),
         operatorFamily: through.accept(const OperatorFamilyVisitor()),
         isNullable: false,
         isCodeOnly: true,
@@ -112,10 +119,19 @@ final class QueryableFieldCollector extends SimpleElementVisitor2<void> {
     QueryableFieldAnnotation annotation,
     DartType type, {
     required String name,
+    required String memberName,
     bool isCollection = false,
   }) => FieldMetadataSpec(
     typeName: _nonNullableDisplayName(annotation.type ?? type),
-    label: annotation.label ?? name,
+    label: switch (annotation) {
+      QueryableFieldAnnotation(:final label?) => LiteralLabel(label),
+      QueryableFieldAnnotation(isLabelledByItsName: true) => LiteralLabel(name),
+      _ => TextLabel.ofField(
+        library: _parentType.element.library.uri,
+        className: _parentType.element.displayName,
+        memberName: memberName,
+      ),
+    },
     isCodeOnly: annotation.isCodeOnly,
     isOrderable: annotation.isOrderable && !isCollection,
     operatorFamily: annotation.usesBirthdayOperators

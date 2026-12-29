@@ -1,19 +1,28 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_error.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_state.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DataCheckOverrideCubit extends Cubit<DataCheckOverrideState> {
   final DataChecksDAO _dao;
+  final LoggingService _loggingService;
   final AnalyticsService _analyticsService;
 
   DataCheckOverrideCubit({
     required DataCheck dataCheck,
-    DataChecksDAO? dao,
-    AnalyticsService? analyticsService,
-  }) : _dao = dao ?? DatabaseService.I.dataChecks,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       super(DataCheckOverrideState(dataCheck: dataCheck));
+    required this._dao,
+    required this._analyticsService,
+    required this._loggingService,
+  }) : super(DataCheckOverrideState(dataCheck: dataCheck));
 
   Future<void> choose(DataCheckOverride override) async {
     if (state.isSaving) return;
@@ -68,7 +77,7 @@ class DataCheckOverrideCubit extends Cubit<DataCheckOverrideState> {
       return cleared ? null : DataCheckOverrideError.notPermitted;
     } catch (error, stackTrace) {
       unawaited(
-        LoggingService.I.exception(
+        _loggingService.exception(
           LogRecord(
             moduleName: '$DataCheckOverrideCubit',
             error: error,

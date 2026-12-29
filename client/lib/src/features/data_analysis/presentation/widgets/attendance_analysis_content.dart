@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_scaffold.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_range_selector_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meetings_filter_chip.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceAnalysisContent extends StatelessWidget {
@@ -54,7 +61,10 @@ class AttendanceAnalysisContent extends StatelessWidget {
                   for (final section in sections)
                     FilterChip(
                       shape: const StadiumBorder(),
-                      label: Text(section.label),
+                      label: Text(
+                        Translations.of(context).dataAnalysis
+                            .section(section: section),
+                      ),
                       selected: section.isEnabled(options),
                       onSelected: (v) => onToggleSection(section, v),
                     ),

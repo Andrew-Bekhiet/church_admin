@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/encouragement_skip_reason.dart';
 import 'package:equatable/equatable.dart';
 
 /// What the last write or refresh of a member's page ended in.

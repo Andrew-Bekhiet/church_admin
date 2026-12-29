@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/models/local_date_time_converter.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_range_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_time_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -7,7 +20,7 @@ part 'attendance_record.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'حضور الاجتماع')
+@Queryable()
 class AttendanceRecord
     with _$AttendanceRecord
     implements ID, SerializableExtra {
@@ -18,14 +31,14 @@ class AttendanceRecord
   @QueryableField(label: 'meeting')
   final Meeting? meeting;
   final String personId;
-  @QueryableField(label: 'بيانات المخدوم')
+  @QueryableField()
   final Person? person;
   @LocalDateTimeConverter()
   @QueryableField(label: 'datetime')
   final DateTime datetime;
   @QueryableField(label: 'asServant')
   final bool asServant;
-  @QueryableField(label: 'الخادم الذي سجل')
+  @QueryableField()
   final User? recordedByUser;
 
   @override

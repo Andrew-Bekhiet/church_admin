@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -28,12 +29,14 @@ class UserInvitationExpiryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return ListTile(
-      title: const Text('تاريخ انتهاء الدعوة'),
+      title: Text(texts.invitationExpiry.title),
       subtitle: Text(DateFormat.yMd('ar-EG').add_jm().format(expiresAt)),
       trailing: IconButton(
         icon: const Icon(Symbols.edit_calendar),
-        tooltip: 'تغيير تاريخ الانتهاء',
+        tooltip: texts.invitationExpiry.changeTooltip,
         onPressed: _canExtend ? () => _pickExpiry(context) : null,
       ),
       enabled: _canExtend,

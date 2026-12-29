@@ -1,12 +1,34 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/title_search_field.dart';
+import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
+import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/select_all_or_none_button.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/geomap_options_data_selection_tile.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class EditGeomapOptionsWidget extends StatefulWidget {
+class EditGeomapOptionsWidget extends ConsumerStatefulWidget {
   final GeomapOptions mapOptions;
   final ScrollController sheetScrollController;
   final void Function(GeomapOptions) apply;
@@ -18,15 +40,18 @@ class EditGeomapOptionsWidget extends StatefulWidget {
   });
 
   @override
-  State<EditGeomapOptionsWidget> createState() =>
+  ConsumerState<EditGeomapOptionsWidget> createState() =>
       EditGeomapOptionsWidgetState();
 }
 
-class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
+class EditGeomapOptionsWidgetState
+    extends ConsumerState<EditGeomapOptionsWidget> {
   late GeomapOptions stagingMapOptions = widget.mapOptions.copyWith();
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
       child: ListView(
@@ -37,7 +62,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
             children: [
               Expanded(
                 child: Text(
-                  'اعدادات الخريطة',
+                  texts.optionsSheet.title,
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ),
@@ -46,52 +71,52 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
                     ? _apply
                     : null,
                 icon: const Icon(Symbols.done),
-                label: const Text('تطبيق'),
+                label: Text(texts.optionsSheet.apply),
               ),
               const SizedBox(width: 20),
             ],
           ),
           ListTile(
             title: Text(
-              'اختيار البيانات',
+              texts.optionsSheet.dataSection,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             subtitle: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 GeomapOptionsDataSelectionTile(
-                  title: 'المناطق',
+                  title: texts.optionsSheet.areas,
                   selected: stagingMapOptions.selectedAreas,
                   onSelect: _selectAreas,
                 ),
                 GeomapOptionsDataSelectionTile(
-                  title: 'الشوارع',
+                  title: texts.optionsSheet.streets,
                   selected: stagingMapOptions.selectedStreets,
                   onSelect: _selectStreets,
                 ),
                 GeomapOptionsDataSelectionTile(
-                  title: 'العائلات',
+                  title: texts.optionsSheet.families,
                   selected: stagingMapOptions.selectedFamilies,
                   onSelect: _selectFamilies,
                 ),
                 GeomapOptionsDataSelectionTile(
-                  title: 'المتاجر',
+                  title: texts.optionsSheet.stores,
                   selected: stagingMapOptions.selectedStores,
                   onSelect: _selectStores,
                 ),
                 const Divider(thickness: 1),
                 GeomapOptionsDataSelectionTile(
-                  title: 'الخدمات',
+                  title: texts.optionsSheet.services,
                   selected: stagingMapOptions.selectedServices,
                   onSelect: _selectServices,
                 ),
                 GeomapOptionsDataSelectionTile(
-                  title: 'الفصول',
+                  title: texts.optionsSheet.classes,
                   selected: stagingMapOptions.selectedClasses,
                   onSelect: _selectClasses,
                 ),
                 GeomapOptionsDataSelectionTile(
-                  title: 'المجموعات',
+                  title: texts.optionsSheet.groups,
                   selected: stagingMapOptions.selectedGroups,
                   onSelect: _selectGroups,
                 ),
@@ -101,7 +126,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
           ),
           ListTile(
             title: Text(
-              'الطبقات',
+              texts.optionsSheet.layersSection,
               style: Theme.of(context).textTheme.titleLarge,
             ),
             subtitle: Column(
@@ -143,10 +168,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectGroups() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Group>(
-      stream: DatabaseService.I.groups.streamAll(),
+      stream: ref.read(databaseServiceProvider).groups.streamAll(),
       selected: stagingMapOptions.selectedGroups.toList(),
-      title: 'اختيار المجموعات',
+      title: texts.pickerTitles.groups,
       entityType: AnalyticsEntityType.group,
     );
 
@@ -160,10 +186,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectClasses() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Class>(
-      stream: DatabaseService.I.classes.streamAll(),
+      stream: ref.read(databaseServiceProvider).classes.streamAll(),
       selected: stagingMapOptions.selectedClasses.toList(),
-      title: 'اختيار الفصول',
+      title: texts.pickerTitles.classes,
       entityType: AnalyticsEntityType.class$,
     );
 
@@ -177,10 +204,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectServices() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Service>(
-      stream: DatabaseService.I.services.streamAll(),
+      stream: ref.read(databaseServiceProvider).services.streamAll(),
       selected: stagingMapOptions.selectedServices.toList(),
-      title: 'اختيار الخدمات',
+      title: texts.pickerTitles.services,
       entityType: AnalyticsEntityType.service,
     );
 
@@ -194,10 +222,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectStores() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Store>(
-      stream: DatabaseService.I.stores.streamAll(),
+      stream: ref.read(databaseServiceProvider).stores.streamAll(),
       selected: stagingMapOptions.selectedStores.toList(),
-      title: 'اختيار المتاجر',
+      title: texts.pickerTitles.stores,
       entityType: AnalyticsEntityType.store,
     );
 
@@ -211,10 +240,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectFamilies() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Family>(
-      stream: DatabaseService.I.families.streamAll(),
+      stream: ref.read(databaseServiceProvider).families.streamAll(),
       selected: stagingMapOptions.selectedFamilies.toList(),
-      title: 'اختيار العائلات',
+      title: texts.pickerTitles.families,
       entityType: AnalyticsEntityType.family,
     );
 
@@ -228,10 +258,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectStreets() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Street>(
-      stream: DatabaseService.I.streets.streamAll(),
+      stream: ref.read(databaseServiceProvider).streets.streamAll(),
       selected: stagingMapOptions.selectedStreets.toList(),
-      title: 'اختيار الشوارع',
+      title: texts.pickerTitles.streets,
       entityType: AnalyticsEntityType.street,
     );
 
@@ -245,10 +276,11 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
   }
 
   Future<void> _selectAreas() async {
+    final texts = Translations.of(context).maps;
     final rslt = await _select<Area>(
-      stream: DatabaseService.I.areas.streamAll(),
+      stream: ref.read(databaseServiceProvider).areas.streamAll(),
       selected: stagingMapOptions.selectedAreas.toList(),
-      title: 'اختيار المناطق',
+      title: texts.pickerTitles.areas,
       entityType: AnalyticsEntityType.area,
     );
 
@@ -267,6 +299,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
     required String title,
     required AnalyticsEntityType entityType,
   }) async {
+    final texts = Translations.of(context).maps;
     final search = BehaviorSubject<String?>.seeded(null);
 
     final controller = ViewableObjectListController<T>(
@@ -305,7 +338,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
               IconButton(
                 icon: const Icon(Symbols.done),
                 onPressed: () => Navigator.of(context).pop(true),
-                tooltip: 'تم',
+                tooltip: texts.optionsSheet.done,
               ),
             ],
           ),

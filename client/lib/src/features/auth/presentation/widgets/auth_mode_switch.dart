@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ class AuthModeSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final theme = Theme.of(context);
 
     return Container(
@@ -23,7 +25,7 @@ class AuthModeSwitch extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.center,
         children: <Widget>[
           Text(
-            isLogin ? 'ليس لديك حساب؟' : 'لديك حساب بالفعل؟',
+            isLogin ? texts.login.noAccount : texts.login.haveAccount,
             style: theme.textTheme.bodyMedium,
           ),
           const SizedBox(width: 10),
@@ -31,7 +33,7 @@ class AuthModeSwitch extends StatelessWidget {
             key: LoginScreenKeys.switchLoginSignupButtonKey,
             onTap: onToggle,
             child: Text(
-              isLogin ? 'إنشاء حساب جديد' : 'تسجيل الدخول',
+              isLogin ? texts.login.switchToSignUp : texts.login.switchToSignIn,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.primary,
               ),

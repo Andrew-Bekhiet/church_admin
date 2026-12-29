@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/domain/user_admin_group.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_group_section.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_list_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ManageUsersGroupedList extends StatefulWidget {

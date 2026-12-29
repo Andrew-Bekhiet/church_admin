@@ -1,10 +1,21 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_answers_header_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_text.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CohortAnswersScreen extends StatefulWidget {
+class CohortAnswersScreen extends ConsumerStatefulWidget {
   final CoreCohort cohort;
   final CohortQuestion question;
 
@@ -15,13 +26,16 @@ class CohortAnswersScreen extends StatefulWidget {
   });
 
   @override
-  State<CohortAnswersScreen> createState() => _CohortAnswersScreenState();
+  ConsumerState<CohortAnswersScreen> createState() =>
+      _CohortAnswersScreenState();
 }
 
-class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
+class _CohortAnswersScreenState extends ConsumerState<CohortAnswersScreen> {
   late final CohortAnswersCubit _cubit = CohortAnswersCubit(
     cohortId: widget.cohort.id,
     question: widget.question,
+    questionsApi: ref.read(coreQuestionsApiProvider),
+    resolver: ref.read(personDirectoryResolverProvider),
   );
 
   @override
@@ -35,7 +49,9 @@ class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
     final questionText = widget.question.question.text;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الإجابات')),
+      appBar: AppBar(
+        title: Text(Translations.of(context).notebookAnswers.cohort.title),
+      ),
       body: BlocBuilder<CohortAnswersCubit, CohortAnswersState>(
         bloc: _cubit,
         builder: (_, state) {
@@ -93,7 +109,7 @@ class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
 
     return personRef.startsWith(ResolvedPersonInfo.corePersonPrefix)
         ? ResolvedPersonInfo.coreOnlyFallbackName
-        : 'اسمه مش متاح';
+        : Translations.of(context).notebookAnswers.cohort.nameUnavailable;
   }
 
   @override
