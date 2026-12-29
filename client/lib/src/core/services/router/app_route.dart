@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/exit_aware_route.dart';
 import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
 import 'package:church_admin/src/core/services/router/route_not_found_exception.dart';
@@ -193,7 +193,7 @@ sealed class AppRoute extends KaiselRoute {
 
   Widget build(BuildContext context);
 
-  AppRoute? redirect(RouteGuardInputs inputs) => null;
+  AppRoute? redirect(RouteGuardInputs _) => null;
 
   Future<void> push(BuildContext context) =>
       context.router<AppRoute>().push(this);

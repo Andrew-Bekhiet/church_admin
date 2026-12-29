@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/application/bloc/multi_bloc_observer.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart' hide MultiBlocObserver;
 import 'package:riverpod/riverpod.dart';

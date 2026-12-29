@@ -260,7 +260,7 @@ final screenCaptureAttemptsRecorderProvider =
     );
 
 final viewableObjectServiceProvider = Provider<ViewableObjectService>(
-  (_) => kIsWeb
+  (ref) => kIsWeb
       ? throw Exception('Web version does not support viewing data')
       : ViewableObjectService(router: ref.watch(AppRouter.provider).router),
 );

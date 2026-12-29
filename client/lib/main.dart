@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/app/app_provider_scope.dart';
 import 'package:church_admin/src/app/church_admin_app.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/font_licenses.dart';
 import 'package:church_admin/src/core/services/router/app_router.dart';
 import 'package:church_admin/src/core/widgets/church_admin_splash_screen.dart';

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
