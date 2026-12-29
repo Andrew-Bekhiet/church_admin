@@ -162,7 +162,7 @@ class ViewMeetingView extends StatelessWidget {
   LogRecord _recordOf(Object error, StackTrace stackTrace) => LogRecord(
     error: error,
     stackTrace: stackTrace,
-    data: {'meeting': meeting.toJson()},
+    data: meeting.identifyForReport(),
   );
 }
 

@@ -68,10 +68,9 @@ class _EditMeetingScreenState extends State<EditMeetingScreen> {
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'initialMeeting': _form.savedMeeting?.toJson(),
-              'newMeeting': attemptedObject.toJson(),
-            },
+            data: attemptedObject.describeChangeForReport(
+              from: _form.savedMeeting,
+            ),
           ),
         );
 
