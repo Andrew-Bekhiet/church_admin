@@ -40,7 +40,7 @@ nameDialog:
   mustNotBePhoneNumber: لا يجب ادخال رقم الهاتف هنا
   delete: حذف
   save: حفظ
-menuAction:
+menuAction(context=PhoneNumberMenuAction, param=action):
   sms: ارسال رسالة
   copy: نسخ
 propertyWidget:

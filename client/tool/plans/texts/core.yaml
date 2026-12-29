@@ -3,6 +3,8 @@ global:
   core/widgets/ca_error_dialog.dart: tells of any error, also one of the texts
 stays:
   "منذ ": the word timeago puts before a duration, cut from it
+  "أ|إ|آ": the spellings of alef that a search takes for one letter
+  ا: the letter that a search reads for them
 rewritten:
   "التطبيق مفتوح المصدر ومتاح على ": the sentence and its link are one text
   " تحت ترخيص Apache License 2.0": the sentence and its link are one text

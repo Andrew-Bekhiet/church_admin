@@ -218,8 +218,17 @@ class Translations$contacts$ar_EG {
       Translations$contacts$importDialog$ar_EG._(_root);
   late final Translations$contacts$nameDialog$ar_EG nameDialog =
       Translations$contacts$nameDialog$ar_EG._(_root);
-  late final Translations$contacts$menuAction$ar_EG menuAction =
-      Translations$contacts$menuAction$ar_EG._(_root);
+
+  /// ar-EG: '(sms) {ارسال رسالة} (copy) {نسخ}'
+  String menuAction({required PhoneNumberMenuAction action}) {
+    switch (action) {
+      case PhoneNumberMenuAction.sms:
+        return 'ارسال رسالة';
+      case PhoneNumberMenuAction.copy:
+        return 'نسخ';
+    }
+  }
+
   late final Translations$contacts$propertyWidget$ar_EG propertyWidget =
       Translations$contacts$propertyWidget$ar_EG._(_root);
 }
@@ -1511,21 +1520,6 @@ class Translations$contacts$nameDialog$ar_EG {
 
   /// ar-EG: 'حفظ'
   String get save => 'حفظ';
-}
-
-// Path: contacts.menuAction
-class Translations$contacts$menuAction$ar_EG {
-  Translations$contacts$menuAction$ar_EG._(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-
-  /// ar-EG: 'ارسال رسالة'
-  String get sms => 'ارسال رسالة';
-
-  /// ar-EG: 'نسخ'
-  String get copy => 'نسخ';
 }
 
 // Path: contacts.propertyWidget

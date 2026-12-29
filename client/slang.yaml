@@ -14,6 +14,7 @@ format:
   width: 80
 generate_enum: false
 imports:
+  - package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart
   - package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_error.dart
   - package:church_admin/src/features/home/domain/models/home_daily_data_type.dart
   - package:church_admin/src/features/home/domain/models/home_tab.dart
