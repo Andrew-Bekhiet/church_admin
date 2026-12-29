@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -110,12 +111,14 @@ class LocationUpdateReminderCard extends StatelessWidget {
   }
 }
 
-abstract final class LocationUpdateReminderCardKeys {
-  static const Key card = ValueKey('Location Update Reminder Card Key');
-  static const Key updateLocation = ValueKey(
-    'Location Update Reminder Update Button Key',
-  );
-  static const Key keepLocation = ValueKey(
-    'Location Update Reminder Keep Button Key',
-  );
+abstract final class LocationUpdateReminderCardKeys extends WidgetKeys {
+  static const Key card = ValueKey((LocationUpdateReminderCardKeys, #card));
+  static const Key updateLocation = ValueKey((
+    LocationUpdateReminderCardKeys,
+    #updateLocation,
+  ));
+  static const Key keepLocation = ValueKey((
+    LocationUpdateReminderCardKeys,
+    #keepLocation,
+  ));
 }

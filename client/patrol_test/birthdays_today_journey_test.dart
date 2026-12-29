@@ -3,7 +3,9 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
+import 'support/e2e_clock.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/home_birthdays_robot.dart';
 
 void main() {
@@ -15,8 +17,10 @@ void main() {
 
       void step(String description) => debugPrint('E2E STEP: $description');
 
-      final now = DateTime.now();
-      final isLeapDay = now.month == DateTime.february && now.day == 29;
+      final now = E2eClock.now();
+      const leapDayOfFebruary = 29;
+      final isLeapDay =
+          now.month == DateTime.february && now.day == leapDayOfFebruary;
       final otherMonthWithTodaysDay = now.month == DateTime.january
           ? DateTime.march
           : DateTime.january;
@@ -36,20 +40,20 @@ void main() {
       step('seed persons born today, on nearby days and with no birthdate');
       final bornToday = <String, String>{
         for (final (index, birthdate) in todaysBirthdates.indexed)
-          'مولود اليوم $index': await E2eBackend.insertPersonBornOn(
+          'مولود اليوم $index': await E2eSeed.insertPersonBornOn(
             'مولود اليوم $index',
             birthdate: birthdate,
             serviceName: serviceName,
           ),
       };
       for (final (index, birthdate) in otherBirthdates.indexed) {
-        await E2eBackend.insertPersonBornOn(
+        await E2eSeed.insertPersonBornOn(
           'مولود في يوم آخر $index',
           birthdate: birthdate,
           serviceName: serviceName,
         );
       }
-      await E2eBackend.insertPerson(
+      await E2eSeed.insertPerson(
         'بدون تاريخ ميلاد',
         serviceName: serviceName,
       );

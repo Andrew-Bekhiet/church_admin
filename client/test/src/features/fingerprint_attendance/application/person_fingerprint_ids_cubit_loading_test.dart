@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
+import '../../../fakes/in_memory_fingerprint_ids_dao.dart';
 
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
 
@@ -42,7 +43,7 @@ void main() {
       dao = _MockFingerprintIdsDAO();
       logging = FakeLoggingService();
       serverCodes = StreamController();
-      addTearDown(serverCodes.close);
+      addTearDown(() => unawaited(serverCodes.close()));
       when(
         () => dao.streamOfPerson(personId),
       ).thenAnswer((_) => serverCodes.stream);
@@ -128,16 +129,22 @@ void main() {
       ),
     );
 
+    late InMemoryFingerprintIdsDAO unansweredServer;
+
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
       'a code submitted before the codes loaded is not sent',
-      build: cubitOfPerson,
-      act: (cubit) => cubit.addEmployeeCode(gateFingerprintId.employeeCode),
-      verify: (_) => verifyNever(
-        () => dao.addEmployeeCode(
-          personId: any(named: 'personId'),
-          employeeCode: any(named: 'employeeCode'),
-        ),
+      setUp: () {
+        unansweredServer = InMemoryFingerprintIdsDAO(isAnsweringLoads: false);
+        addTearDown(unansweredServer.dispose);
+      },
+      build: () => PersonFingerprintIdsCubit(
+        personId: personId,
+        fingerprintIdsDao: unansweredServer,
+        loggingService: logging,
       ),
+      act: (cubit) => cubit.addEmployeeCode(gateFingerprintId.employeeCode),
+      verify: (_) =>
+          expect(unansweredServer.employeeCodesOf(personId), isEmpty),
     );
   });
 }

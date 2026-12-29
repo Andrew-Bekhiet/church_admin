@@ -68,7 +68,7 @@ void main() {
       });
       final controller = catalogOver(
         server,
-      ).disciplinesMatching(links)(Stream.value(search));
+      ).disciplinesMatching(links, Stream.value(search));
       addTearDown(controller.dispose);
 
       return controller.filteredObjectsStream.first;

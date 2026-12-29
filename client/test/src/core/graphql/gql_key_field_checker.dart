@@ -143,6 +143,7 @@ class KeyFieldRules {
           .where((key) => !presentFields.contains(key))
           .toList();
       if (missing.isEmpty) return null;
+
       return KeyFieldViolation(
         kind: ViolationKind.missingKeyFields,
         operation: operation,
@@ -196,6 +197,7 @@ class PresentFields {
           names.addAll(at(on, selection.selectionSet));
       }
     }
+
     return names;
   }
 }

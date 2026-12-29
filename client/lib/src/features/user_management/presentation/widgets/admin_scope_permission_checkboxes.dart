@@ -95,11 +95,13 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
   }
 }
 
-abstract final class AdminScopePermissionCheckboxesKeys {
-  static const Key manageUsersCheckbox = ValueKey(
-    'Admin Scope Manage Users Checkbox Key',
-  );
-  static const Key writeDataCheckbox = ValueKey(
-    'Admin Scope Write Data Checkbox Key',
-  );
+abstract final class AdminScopePermissionCheckboxesKeys extends WidgetKeys {
+  static const Key manageUsersCheckbox = ValueKey((
+    AdminScopePermissionCheckboxesKeys,
+    #manageUsersCheckbox,
+  ));
+  static const Key writeDataCheckbox = ValueKey((
+    AdminScopePermissionCheckboxesKeys,
+    #writeDataCheckbox,
+  ));
 }

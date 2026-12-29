@@ -1,0 +1,206 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../../utils.dart';
+import '../../support/fake_core_server.dart';
+
+class _MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
+
+void main() {
+  const day = '2026-12-22';
+  const id = AnswerDraftId(
+    profileId: 'profile-1',
+    day: day,
+    itemKey: 'q_0a1b2c3d',
+  );
+  const answerPath = '/v1/profiles/profile-1/days/$day/answers/q_0a1b2c3d';
+  const held = FakeCoreReply(200, {
+    'day': day,
+    'items': [
+      {
+        'key': 'q_0a1b2c3d',
+        'answer': {'text': 'في القداس'},
+      },
+    ],
+  });
+  const route = AnswerQuestionRoute(
+    profileId: 'profile-1',
+    question: QuestionToAnswer(
+      day: day,
+      itemKey: 'q_0a1b2c3d',
+      seen: SeenQuestion(
+        text: 'موقف حسّيت فيه بربنا؟',
+        visibility: AnswerVisibility.private,
+      ),
+      answerKind: AnswerKind.text,
+      isEditable: true,
+    ),
+  );
+
+  late KaiselRouterConfig<AppRoute> router;
+  late FakeCoreServer server;
+  late Future<DayView?> closedWith;
+
+  Future<void> pump(WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues({});
+    server = FakeCoreServer();
+    final notebookApi = _MockCoreNotebookApi();
+    when(
+      () => notebookApi.getFollowers(any()),
+    ).thenAnswer((_) async => const []);
+    initGlobalProviderContainer([
+      coreNotebookApiProvider.overrideWithValue(notebookApi),
+      coreQuestionsApiProvider.overrideWithValue(
+        CoreQuestionsApi(http: server.httpClient),
+      ),
+    ]);
+    router = KaiselRouterConfig<AppRoute>(
+      initial: const ServantNotebookRoute(),
+      builder: (context, shown) => switch (shown) {
+        AnswerQuestionRoute() => shown.build(context),
+        _ => const Scaffold(),
+      },
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    closedWith = router.router.pushForResult<DayView>(route);
+    await tester.pumpAndSettle();
+  }
+
+  tearDown(defaultTearDown);
+
+  testWidgets('words he typed and saved close it without asking', (
+    tester,
+  ) async {
+    await pump(tester);
+    server.reply(answerPath, [held]);
+    await tester.enterText(
+      find.byKey(AnswerQuestionScreenKeys.text),
+      'في القداس',
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(RuleSaveBarKeys.save));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsNothing);
+    expect(router.router.stack.last, const ServantNotebookRoute());
+  });
+
+  testWidgets('a save that lands late leaves the page opened over it', (
+    tester,
+  ) async {
+    await pump(tester);
+    final reply = Completer<FakeCoreReply>();
+    server.reply(answerPath, [reply.future]);
+    await tester.enterText(
+      find.byKey(AnswerQuestionScreenKeys.text),
+      'في القداس',
+    );
+    await tester.tap(find.byKey(RuleSaveBarKeys.save));
+    await tester.pump();
+    router.router.push(const SettingsRoute()).ignore();
+    await tester.pump(const Duration(seconds: 1));
+
+    reply.complete(held);
+    await tester.pumpAndSettle();
+
+    expect(router.router.stack, [
+      const ServantNotebookRoute(),
+      route,
+      const SettingsRoute(),
+    ]);
+  });
+
+  Future<void> type(WidgetTester tester, String text) async {
+    await tester.enterText(find.byKey(AnswerQuestionScreenKeys.text), text);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> goBack(WidgetTester tester) async {
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+  }
+
+  testWidgets('a reply that lands while the screen goes out keeps his words', (
+    tester,
+  ) async {
+    await pump(tester);
+    final reply = Completer<FakeCoreReply>();
+    server.reply(answerPath, [reply.future]);
+    await type(tester, 'في القداس');
+    await tester.tap(find.byKey(RuleSaveBarKeys.save));
+    await tester.pump();
+    await tester.binding.handlePopRoute();
+    // A save on its way never settles.
+    await tester.pump(const Duration(seconds: 1));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    expect(find.byKey(AnswerQuestionScreenKeys.text), findsOneWidget);
+
+    reply.complete(held);
+    await tester.pumpAndSettle();
+
+    expect((await AnswerDraftStore().read(id))?.draft.text, 'في القداس');
+  });
+
+  for (final (name, typedAfter) in [
+    ('at once', null),
+    ('after typing on', 'وبعده'),
+  ]) {
+    testWidgets('a screen left $name after its save closes with the day', (
+      tester,
+    ) async {
+      await pump(tester);
+      final reply = Completer<FakeCoreReply>();
+      server.reply(answerPath, [reply.future]);
+      await type(tester, 'في القداس');
+      await tester.tap(find.byKey(RuleSaveBarKeys.save));
+      await tester.pump();
+      router.router.push(const SettingsRoute()).ignore();
+      await tester.pump(const Duration(seconds: 1));
+      reply.complete(held);
+      await tester.pumpAndSettle();
+      await goBack(tester);
+      if (typedAfter != null) await type(tester, typedAfter);
+
+      await goBack(tester);
+      if (typedAfter != null) {
+        await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+        await tester.pumpAndSettle();
+      }
+
+      expect(router.router.stack.last, const ServantNotebookRoute());
+      expect((await closedWith)?.items.single.answer?.text, 'في القداس');
+    });
+  }
+
+  testWidgets('leaving words not saved says until when, then closes', (
+    tester,
+  ) async {
+    await pump(tester);
+    await tester.enterText(find.byKey(AnswerQuestionScreenKeys.text), 'كلامي');
+    await tester.pumpAndSettle();
+
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.widget<Text>(find.byKey(ConfirmationDialogKeys.explanation)).data,
+      contains('طول ما اليوم مفتوح'),
+    );
+
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+    await tester.pumpAndSettle();
+
+    expect(router.router.stack.last, const ServantNotebookRoute());
+    expect('$route', isNot(contains('موقف')));
+  });
+}

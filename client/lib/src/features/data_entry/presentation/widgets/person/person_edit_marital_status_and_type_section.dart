@@ -23,7 +23,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: AdvancedFieldBuilder<Gender, PersonEditError>(
             field: form.gender,
-            builder: (context, state, _) => InputDecorator(
+            builder: (_, state, _) => InputDecorator(
               decoration: InputDecoration(
                 labelText: 'النوع',
                 enabled: !state.readOnly,
@@ -48,7 +48,14 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
                             ),
                             GestureDetector(
                               onTap: () => form.gender.setValue(gender),
-                              child: Text(gender.label, style: titleMedium),
+                              child: Text(
+                                gender.label,
+                                key:
+                                    PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(
+                                      gender,
+                                    ),
+                                style: titleMedium,
+                              ),
                             ),
                           ],
                         ),
@@ -62,12 +69,16 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
         AdvancedFieldBuilder<MartialStatus?, PersonEditError>(
           field: form.martialStatus,
           builder: (context, state, _) => TappableInputField<MartialStatus?>(
+            key: PersonEditMaritalStatusAndTypeSectionKeys.martialStatusField,
             value: state.value,
             isEmpty: false,
             focusNode: form.martialStatus.focusNode,
             decoration: const InputDecoration(labelText: 'الحالة الاجتماعية'),
             onTap: state.readOnly ? null : () => _selectMartialStatus(context),
-            child: Text((state.value ?? MartialStatus.single).label),
+            child: Text(
+              (state.value ?? MartialStatus.single).label,
+              key: PersonEditMaritalStatusAndTypeSectionKeys.martialStatusValue,
+            ),
           ),
         ),
         AdvancedSingleObjectSelectionField<PersonType, PersonEditError>(
@@ -88,7 +99,7 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
           ObjectSelectionResult<ViewableEnumWithID<MartialStatus>>
         >(
           context: context,
-          builder: (context) =>
+          builder: (_) =>
               ObjectSelectionDialog<ViewableEnumWithID<MartialStatus>>(
                 fieldLabel: 'الحالة الاجتماعية',
                 canCreateFromSearch: false,
@@ -112,4 +123,21 @@ class PersonEditMaritalStatusAndTypeSection extends StatelessWidget {
         form.martialStatus.setValue(object.enumValue);
     }
   }
+}
+
+abstract final class PersonEditMaritalStatusAndTypeSectionKeys
+    extends WidgetKeys {
+  static const Key martialStatusField = ValueKey((
+    PersonEditMaritalStatusAndTypeSectionKeys,
+    #martialStatusField,
+  ));
+  static const Key martialStatusValue = ValueKey((
+    PersonEditMaritalStatusAndTypeSectionKeys,
+    #martialStatusValue,
+  ));
+  static Key genderLabelFor(Gender gender) => ValueKey((
+    PersonEditMaritalStatusAndTypeSectionKeys,
+    #genderLabelFor,
+    gender,
+  ));
 }

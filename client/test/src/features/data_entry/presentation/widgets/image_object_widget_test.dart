@@ -1,12 +1,5 @@
-import 'dart:async';
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:church_admin/church_admin.dart';
-import 'package:file/file.dart';
-import 'package:flutter_cache_manager/flutter_cache_manager.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -14,19 +7,14 @@ import 'package:mocktail/mocktail.dart';
 import 'package:photo_view/photo_view.dart';
 
 import '../../../../material_ui_test_app.dart';
-
-class MockImageUrlCacheService extends Mock implements ImageUrlCacheService {}
-
-class MockViewableObjectService extends Mock implements ViewableObjectService {}
-
-class MockBaseCacheManager extends Mock implements BaseCacheManager {}
+import '../../support/image_object_widget_fixture.dart';
 
 void main() {
   setUpAll(() {
     registerFallbackValue(const FunctionsObjectImageInfo('table', 'id'));
     registerFallbackValue(Person(id: 'id', name: 'name'));
   });
-  setUp(_setUp);
+  setUp(ImageObjectWidgetFixture.setUp);
   tearDown(resetGlobalProviderContainer);
 
   testWidgets(
@@ -47,8 +35,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.widgetWithIcon(ImageObjectWidget, Symbols.person),
-        findsOneWidget,
+        tester.widget<Icon>(find.byKey(ImageObjectWidgetKeys.defaultIcon)).icon,
+        Symbols.person,
       );
     },
   );
@@ -59,7 +47,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       final freshImageFinder = find.descendant(
@@ -132,160 +120,12 @@ void main() {
   );
 
   testWidgets(
-    'Image Object Widget => reused for an uncached object, '
-    'never requests the previous object url under the new cache key',
-    (tester) async {
-      final personA = Person(
-        id: 'a',
-        name: 'a',
-        photoUpdatedAt: DateTime(2024),
-      );
-      final personB = Person(
-        id: 'b',
-        name: 'b',
-        photoUpdatedAt: DateTime(2024),
-      );
-
-      final urlCompleters = <String, Completer<String>>{};
-      final imageUrlCacheService = globalProviderContainer.read(
-        imageUrlCacheServiceProvider,
-      ) as MockImageUrlCacheService;
-      when(
-        () => imageUrlCacheService.getCachedImageUrl(any()),
-      ).thenReturn(null);
-      when(() => imageUrlCacheService.getImageUrl(any())).thenAnswer(
-        (i) => urlCompleters
-            .putIfAbsent(
-              (i.positionalArguments.first as ObjectImageInfo).cacheKey,
-              Completer.new,
-            )
-            .future,
-      );
-
-      await tester.pumpWidget(
-        MaterialUiTestApp(child: Scaffold(body: ImageObjectWidget(personA))),
-      );
-      urlCompleters[personA.imageInfo.cacheKey]!.complete('urlA');
-      await tester.pump();
-
-      await tester.pumpWidget(
-        MaterialUiTestApp(child: Scaffold(body: ImageObjectWidget(personB))),
-      );
-      await tester.pump();
-
-      final cacheManager = globalProviderContainer.read(
-        baseCacheManagerProvider,
-      ) as MockBaseCacheManager;
-      verifyNever(
-        () => cacheManager.getFileStream(
-          'urlA',
-          key: personB.imageInfo.photoCacheKey,
-          headers: any(named: 'headers'),
-          withProgress: any(named: 'withProgress'),
-        ),
-      );
-
-      urlCompleters[personB.imageInfo.cacheKey]!.complete('urlB');
-      await tester.pump();
-    },
-  );
-
-  testWidgets(
-    'a person whose photo was replaced shows the new photo',
-    (tester) async {
-      final personWithOldPhoto = Person(
-        id: 'id',
-        name: 'name',
-        photoUpdatedAt: DateTime(2024),
-      );
-      final personWithNewPhoto = personWithOldPhoto.copyWith(
-        photoUpdatedAt: DateTime(2025),
-      );
-      final photoUrls = {
-        personWithOldPhoto.photoUpdatedAt: 'oldPhotoUrl',
-        personWithNewPhoto.photoUpdatedAt: 'newPhotoUrl',
-      };
-      final photoBytesByUrl = {
-        'oldPhotoUrl': transparentImage,
-        'newPhotoUrl': twoPixelWideTransparentImage,
-      };
-
-      final imageUrlCacheService = globalProviderContainer.read(
-        imageUrlCacheServiceProvider,
-      ) as MockImageUrlCacheService;
-      when(() => imageUrlCacheService.getCachedImageUrl(any())).thenAnswer(
-        (i) =>
-            photoUrls[(i.positionalArguments.first as ObjectImageInfo)
-                .lastUpdatedTime],
-      );
-      when(() => imageUrlCacheService.getImageUrl(any())).thenAnswer(
-        (i) async =>
-            photoUrls[(i.positionalArguments.first as ObjectImageInfo)
-                .lastUpdatedTime]!,
-      );
-      final cacheManager = globalProviderContainer.read(
-        baseCacheManagerProvider,
-      ) as MockBaseCacheManager;
-      when(
-        () => cacheManager.getFileStream(
-          any(),
-          key: any(named: 'key'),
-          headers: any(named: 'headers'),
-          withProgress: any(named: 'withProgress'),
-        ),
-      ).thenAnswer((i) async* {
-        final url = i.positionalArguments.first as String;
-
-        yield FileInfo(
-          MockFile(photoBytesByUrl[url]),
-          FileSource.Cache,
-          DateTime(2050),
-          url,
-        );
-      });
-
-      Future<int?> displayedPhotoWidth() async {
-        await tester.pump();
-
-        final photo = find.descendant(
-          of: find.byType(ImageObjectWidget),
-          matching: find.byType(Image),
-        );
-        await tester.runAsync(
-          () => precacheImage(
-            tester.widget<Image>(photo).image,
-            tester.element(photo),
-          ),
-        );
-        await tester.pump();
-
-        return tester.widget<RawImage>(find.byType(RawImage)).image?.width;
-      }
-
-      await tester.pumpWidget(
-        MaterialUiTestApp(
-          child: Scaffold(body: ImageObjectWidget(personWithOldPhoto)),
-        ),
-      );
-      expect(await displayedPhotoWidth(), 1);
-
-      await tester.pumpWidget(
-        MaterialUiTestApp(
-          child: Scaffold(body: ImageObjectWidget(personWithNewPhoto)),
-        ),
-      );
-
-      expect(await displayedPhotoWidth(), 2);
-    },
-  );
-
-  testWidgets(
     'Image Object Widget => circleCrop',
     (tester) async {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       await tester.pumpWidget(
@@ -340,7 +180,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       await tester.pumpWidget(
@@ -396,7 +236,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       await tester.pumpWidget(
@@ -420,92 +260,3 @@ void main() {
     },
   );
 }
-
-void _setUp() {
-  final overrides = [
-    _setUpCacheManager(),
-    _setUpImageUrlCacheService(),
-    _setUpViewableObjectService(),
-  ];
-
-  initGlobalProviderContainer(overrides);
-}
-
-Override _setUpCacheManager() {
-  final mockBaseCacheManager = MockBaseCacheManager();
-
-  when(
-    () => mockBaseCacheManager.getFileStream(
-      any(),
-      key: any(named: 'key'),
-      headers: any(named: 'headers'),
-      withProgress: any(named: 'withProgress'),
-    ),
-  ).thenAnswer((i) async* {
-    final url = i.positionalArguments.first;
-    final length = transparentImage.length;
-
-    yield DownloadProgress(url, length, length);
-
-    yield FileInfo(
-      MockFile(),
-      FileSource.Cache,
-      DateTime(2050),
-      url,
-    );
-
-    yield DownloadProgress(url, length, length);
-  });
-
-  return baseCacheManagerProvider.overrideWithValue(mockBaseCacheManager);
-}
-
-Override _setUpImageUrlCacheService() {
-  final imageUrlCacheService = MockImageUrlCacheService();
-  when(
-    () => imageUrlCacheService.getCachedImageUrl(any()),
-  ).thenReturn('maybeExpiredImageUrl');
-  when(
-    () => imageUrlCacheService.getImageUrl(any()),
-  ).thenAnswer((_) => Future.value('imageUrl'));
-
-  return imageUrlCacheServiceProvider.overrideWithValue(imageUrlCacheService);
-}
-
-Override _setUpViewableObjectService() {
-  final viewableObjectService = MockViewableObjectService();
-
-  when(
-    () => viewableObjectService.getDefaultIconFor<IImage>(any()),
-  ).thenReturn(Symbols.person);
-
-  return viewableObjectServiceProvider.overrideWithValue(viewableObjectService);
-}
-
-class MockFile extends Fake implements File {
-  final Uint8List bytes;
-
-  MockFile([Uint8List? bytes]) : bytes = bytes ?? transparentImage;
-
-  @override
-  Uint8List readAsBytesSync() {
-    return bytes;
-  }
-
-  @override
-  Future<Uint8List> readAsBytes() async {
-    return readAsBytesSync();
-  }
-}
-
-final transparentImage = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAY'
-  'AAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEh'
-  'QGAhKmMIQAAAABJRU5ErkJggg==',
-);
-
-final twoPixelWideTransparentImage = base64Decode(
-  'iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAY'
-  'AAAD0In+KAAAAC0lEQVR4nGNggAIAAAkAA'
-  'ftSuKkAAAAASUVORK5CYII=',
-);

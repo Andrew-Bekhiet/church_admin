@@ -23,7 +23,7 @@ enum ColorOperator implements Operator<Color?> {
       return field.queryToJson({'_isNull': this == ColorOperator.eq});
     }
 
-    return field.queryToJson({_value: filterValue.argbValue});
+    return field.queryToJson({_value: filterValue.toARGB32()});
   }
 
   @override

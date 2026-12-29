@@ -5,10 +5,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:rxdart/rxdart.dart';
-import 'package:spot/spot.dart';
 
-import '../../../../material_ui_test_app.dart';
+import '../../../../fakes/in_memory_auth_repository.dart';
 import '../../../../utils.dart';
+import '../../support/sign_in_fixture.dart';
 import 'email_verification_screen_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -21,63 +21,55 @@ import 'email_verification_screen_test.mocks.dart';
   MockSpec<LoggingService>(),
 ])
 void main() {
+  setUpAll(SignInFixture.registerFallbackValues);
   setUp(() => provideDummy<AuthState>(const AuthUnauthenticated()));
 
   tearDown(defaultTearDown);
 
   group('Email Verification Screen =>', () {
-    testWidgets(
-      'Can reload user to confirm email',
-      (tester) async {
-        final overrides = [
-          _setUpNotificationsService(),
-          _setUpAuthBloc(),
-          _setUpAuthStorage(),
-        ];
+    const email = 'email@example.com';
 
-        initGlobalProviderContainer(overrides);
+    testWidgets('confirming goes on once the link in the mail was opened', (
+      tester,
+    ) async {
+      final signIn = SignInFixture(
+        InMemoryAuthRepository(signedInEmail: email),
+      );
+      await signIn.pumpScreen(tester, const EmailVerificationScreen());
+      final verifiedBefore = signIn.bloc.currentUser?.emailVerified;
+      signIn.accounts.emailsConfirmedInTheInbox.add(email);
 
-        await tester.pumpWidget(
-          const MaterialUiTestApp(child: EmailVerificationScreen()),
-        );
-        await act.tap(
-          spotKey(EmailVerificationScreenKeys.confirmEmailButtonKey),
-        );
+      await tester.tap(
+        find.byKey(EmailVerificationScreenKeys.confirmEmailButtonKey),
+      );
+      await tester.pumpAndSettle();
 
-        verify(AuthBloc.I.add(const ReloadUser()));
-      },
-    );
+      expect(verifiedBefore, isFalse);
+      expect(signIn.bloc.currentUser?.emailVerified, isTrue);
+      signIn.close();
+    });
 
-    testWidgets(
-      'Can resend email',
-      (tester) async {
-        final overrides = [
-          _setUpNotificationsService(),
-          _setUpAuthBloc(),
-          _setUpAuthStorage(),
-        ];
+    testWidgets('asking again mails another verification to the user', (
+      tester,
+    ) async {
+      final signIn = SignInFixture(
+        InMemoryAuthRepository(signedInEmail: email),
+      );
+      await signIn.pumpScreen(tester, const EmailVerificationScreen());
 
-        initGlobalProviderContainer(overrides);
+      await tester.dragUntilVisible(
+        find.byKey(EmailVerificationScreenKeys.resendEmailButtonKey),
+        find.byType(SingleChildScrollView),
+        const Offset(0, -150),
+      );
+      await tester.tap(
+        find.byKey(EmailVerificationScreenKeys.resendEmailButtonKey),
+      );
+      await tester.pumpAndSettle();
 
-        await tester.pumpWidget(
-          const MaterialUiTestApp(child: EmailVerificationScreen()),
-        );
-
-        await tester.dragUntilVisible(
-          find.byKey(EmailVerificationScreenKeys.resendEmailButtonKey),
-          find.byType(SingleChildScrollView),
-          const Offset(0, -150),
-        );
-
-        await act.tap(
-          spotKey(EmailVerificationScreenKeys.resendEmailButtonKey),
-        );
-
-        await AuthBloc.I.stream.firstWhere((state) => state is! AuthLoading);
-
-        verify(AuthBloc.I.add(const SendEmailVerification()));
-      },
-    );
+      expect(signIn.accounts.verificationsSentTo, [email]);
+      signIn.close();
+    });
   });
 
   group(
@@ -175,10 +167,4 @@ Override _setUpAuthBloc({bool isSignedIn = true, bool emailVerified = true}) {
   when(authBloc.isSignedIn).thenReturn(isSignedIn);
 
   return authBlocProvider.overrideWithValue(authBloc);
-}
-
-Override _setUpNotificationsService() {
-  final notifications = MockNotificationsService();
-
-  return notificationsServiceProvider.overrideWithValue(notifications);
 }

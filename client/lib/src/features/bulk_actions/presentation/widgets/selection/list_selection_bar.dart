@@ -27,7 +27,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
     return BlocProvider(
       create: (_) => BulkActionInvocationCubit(),
       child: BlocBuilder<ListSelectionCubit, ListSelectionState>(
-        builder: (context, state) => switch (state) {
+        builder: (_, state) => switch (state) {
           ListSelectionInactive() => const SizedBox.shrink(),
           final ListSelectionActive state => AppBar(
             key: ListSelectionBarKeys.bar,
@@ -51,7 +51,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
               StreamBuilder<List<Viewable>>(
                 initialData: list.currentFilteredObjectsOrNull,
                 stream: list.filteredObjectsStream,
-                builder: (context, shownItemsSnapshot) {
+                builder: (_, shownItemsSnapshot) {
                   final shownItems =
                       shownItemsSnapshot.data ?? const <Viewable>[];
 
@@ -91,7 +91,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
 
   void _invoke(
     BuildContext context,
-    BulkAction action,
+    BulkAction<Object?> action,
     ListSelectionActive state,
   ) {
     final applicableItems = action.filterApplicableItems(
@@ -108,16 +108,18 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-abstract final class ListSelectionBarKeys {
-  static const Key bar = ValueKey('List Selection Bar Key');
-  static const Key closeButton = ValueKey('List Selection Bar Close Key');
-  static const Key selectAllButton = ValueKey(
-    'List Selection Bar Select All Key',
-  );
-  static const Key selectedCount = ValueKey(
-    'List Selection Bar Selected Count Key',
-  );
+abstract final class ListSelectionBarKeys extends WidgetKeys {
+  static const Key bar = ValueKey((ListSelectionBarKeys, #bar));
+  static const Key closeButton = ValueKey((ListSelectionBarKeys, #closeButton));
+  static const Key selectAllButton = ValueKey((
+    ListSelectionBarKeys,
+    #selectAllButton,
+  ));
+  static const Key selectedCount = ValueKey((
+    ListSelectionBarKeys,
+    #selectedCount,
+  ));
 
-  static Key actionButtonFor(BulkAction action) =>
-      ValueKey('List Selection Bar Action Key ${action.key}');
+  static Key actionButtonFor(BulkAction<Object?> action) =>
+      ValueKey((ListSelectionBarKeys, #actionButtonFor, action.key));
 }

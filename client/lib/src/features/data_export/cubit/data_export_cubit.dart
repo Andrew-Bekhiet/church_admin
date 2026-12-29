@@ -80,18 +80,10 @@ class DataExportCubit extends Cubit<DataExportState> {
   }
 
   void _showSelection() {
-    _maybeInitControllers();
-    emit(
-      DataExportSelectingObjects(
-        areasController: _areasController!,
-        servicesController: _servicesController!,
-        classesController: _classesController!,
-        groupsController: _groupsController!,
-      ),
-    );
+    emit(_selectionWithSharedControllers());
   }
 
-  void _maybeInitControllers() {
+  DataExportSelectingObjects _selectionWithSharedControllers() {
     final userAdminOnStream = _canExportAllData
         ? null
         : _authBloc.userDataStream.map(
@@ -99,7 +91,7 @@ class DataExportCubit extends Cubit<DataExportState> {
                 u?.adminOn?.map(UserAdminScope.fromAdminOnData).toList() ?? [],
           );
 
-    _areasController ??= ViewableObjectListController(
+    final areasController = _areasController ??= ViewableObjectListController(
       filterStream: searchController.stream,
       objectsPaginatableStream: _databaseService.areas.streamAll(
         searchQuery: searchController.stream,
@@ -115,31 +107,33 @@ class DataExportCubit extends Cubit<DataExportState> {
       ),
     );
 
-    _servicesController ??= ViewableObjectListController(
-      filterStream: searchController.stream,
-      objectsPaginatableStream: _databaseService.services.streamAll(
-        searchQuery: searchController.stream,
-        where: userAdminOnStream?.map(
-          (adminOn) => [
-            Filter(
-              ServiceFields().id,
-              MultiSelectOperator.anyOf,
-              _selectExportableIds<Service>(adminOn),
+    final servicesController = _servicesController ??=
+        ViewableObjectListController(
+          filterStream: searchController.stream,
+          objectsPaginatableStream: _databaseService.services.streamAll(
+            searchQuery: searchController.stream,
+            where: userAdminOnStream?.map(
+              (adminOn) => [
+                Filter(
+                  ServiceFields().id,
+                  MultiSelectOperator.anyOf,
+                  _selectExportableIds<Service>(adminOn),
+                ),
+              ],
             ),
-          ],
-        ),
-      ),
-    );
+          ),
+        );
 
-    _classesController ??= ViewableObjectListController(
-      filterStream: searchController.stream,
-      objectsPaginatableStream: _databaseService.classes.streamAll(
-        searchQuery: searchController.stream,
-        where: userAdminOnStream?.map(_exportableClassesFilters),
-      ),
-    );
+    final classesController = _classesController ??=
+        ViewableObjectListController(
+          filterStream: searchController.stream,
+          objectsPaginatableStream: _databaseService.classes.streamAll(
+            searchQuery: searchController.stream,
+            where: userAdminOnStream?.map(_exportableClassesFilters),
+          ),
+        );
 
-    _groupsController ??= ViewableObjectListController(
+    final groupsController = _groupsController ??= ViewableObjectListController(
       filterStream: searchController.stream,
       objectsPaginatableStream: _databaseService.groups.streamAll(
         searchQuery: searchController.stream,
@@ -153,6 +147,13 @@ class DataExportCubit extends Cubit<DataExportState> {
           ],
         ),
       ),
+    );
+
+    return DataExportSelectingObjects(
+      areasController: areasController,
+      servicesController: servicesController,
+      classesController: classesController,
+      groupsController: groupsController,
     );
   }
 

@@ -99,7 +99,13 @@ class EmailVerificationScreen extends StatelessWidget {
   }
 }
 
-final class EmailVerificationScreenKeys {
-  static const confirmEmailButtonKey = Key('Confirm Email Button Key');
-  static const resendEmailButtonKey = Key('Resend Email Button Key');
+final class EmailVerificationScreenKeys extends WidgetKeys {
+  static const confirmEmailButtonKey = ValueKey((
+    EmailVerificationScreenKeys,
+    #confirmEmailButtonKey,
+  ));
+  static const resendEmailButtonKey = ValueKey((
+    EmailVerificationScreenKeys,
+    #resendEmailButtonKey,
+  ));
 }

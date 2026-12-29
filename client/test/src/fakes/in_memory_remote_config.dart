@@ -34,6 +34,7 @@ class InMemoryRemoteConfig extends Fake implements FirebaseRemoteConfig {
     }
 
     _activeValues.addAll(fetchedValues);
+
     return true;
   }
 

@@ -21,10 +21,11 @@ class PersonEditWorkSection extends StatelessWidget {
         form.qualification,
         form.discipline,
       ]),
-      builder: (context, _) => Column(
+      builder: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedDropdownField<WorkStatus, PersonEditError>(
+            key: PersonEditWorkSectionKeys.workStatus,
             field: form.workStatus,
             label: 'حالة العمل',
             options: WorkStatus.values,
@@ -79,7 +80,8 @@ class PersonEditWorkSection extends StatelessWidget {
               onCreated: form.chooseCreatedDisciplineIfStillLinked,
               label: 'التخصص',
               translateError: PersonEditError.messageOf,
-              listController: metadata.disciplinesMatching(form.heldLinks),
+              listController: (search) =>
+                  metadata.disciplinesMatching(form.heldLinks, search),
               onCreateCustom: switch (form.linksForNewDiscipline) {
                 DisciplineLinks(isEmpty: true) => null,
                 final links => (name) => metadata.createDiscipline(
@@ -92,6 +94,7 @@ class PersonEditWorkSection extends StatelessWidget {
           if (form.workStatus.fieldValue
               case WorkStatus.employed || WorkStatus.retired) ...[
             AdvancedSingleObjectSelectionField<Job, PersonEditError>(
+              key: PersonEditWorkSectionKeys.job,
               field: form.job,
               label: 'الوظيفة',
               translateError: PersonEditError.messageOf,
@@ -102,6 +105,7 @@ class PersonEditWorkSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: AdvancedTextInput<PersonEditError>(
+                key: PersonEditWorkSectionKeys.jobDescription,
                 field: form.jobDescription,
                 translateError: PersonEditError.messageOf,
                 labelText: 'تفاصيل الوظيفة',
@@ -115,15 +119,27 @@ class PersonEditWorkSection extends StatelessWidget {
 }
 
 abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
-  static const Key studyYear = ValueKey(
-    (PersonEditWorkSectionKeys, #studyYear),
-  );
+  static const Key workStatus = ValueKey((
+    PersonEditWorkSectionKeys,
+    #workStatus,
+  ));
+  static const Key studyYear = ValueKey((
+    PersonEditWorkSectionKeys,
+    #studyYear,
+  ));
   static const Key college = ValueKey((PersonEditWorkSectionKeys, #college));
-  static const Key qualification = ValueKey(
-    (PersonEditWorkSectionKeys, #qualification),
-  );
   static const Key school = ValueKey((PersonEditWorkSectionKeys, #school));
-  static const Key discipline = ValueKey(
-    (PersonEditWorkSectionKeys, #discipline),
-  );
+  static const Key qualification = ValueKey((
+    PersonEditWorkSectionKeys,
+    #qualification,
+  ));
+  static const Key discipline = ValueKey((
+    PersonEditWorkSectionKeys,
+    #discipline,
+  ));
+  static const Key job = ValueKey((PersonEditWorkSectionKeys, #job));
+  static const Key jobDescription = ValueKey((
+    PersonEditWorkSectionKeys,
+    #jobDescription,
+  ));
 }

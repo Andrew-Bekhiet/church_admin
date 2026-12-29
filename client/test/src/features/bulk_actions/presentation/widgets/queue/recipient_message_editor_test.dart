@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 
 void main() {
   const phone = PhoneContact(id: 'c1', phone: '01000000001');
@@ -78,11 +79,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(
-        of: find.byKey(RecipientMessageEditorKeys.bubbleFor(mina)),
-        matching: find.text('مساء الخير'),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(RecipientMessageEditorKeys.bubbleFor(mina))),
+      'مساء الخير',
     );
     expect(
       tester.widget<Text>(find.byKey(RecipientMessageEditorKeys.hint)).data,

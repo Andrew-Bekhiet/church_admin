@@ -7,7 +7,7 @@ class Filter<T extends Object> with Equatable {
   static const _undefined = Object();
 
   final FieldMetadata<T> field;
-  final Operator operator;
+  final Operator<Object?> operator;
   final Object? value;
 
   String get fieldLabel => field.label;
@@ -18,7 +18,7 @@ class Filter<T extends Object> with Equatable {
   const Filter(this.field, this.operator, this.value);
 
   factory Filter.fromJson(Json json) {
-    final field = FieldMetadata.fromJson(json['field']);
+    final field = FieldMetadata.fromJson(json['field'] as Json);
 
     if (field is! FieldMetadata<T>) {
       throw ArgumentError(

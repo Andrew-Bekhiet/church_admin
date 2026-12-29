@@ -66,6 +66,8 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
       null => object.distinguishingDetail,
     };
 
+    final tapObject = _onTap;
+    final longPressObject = _onLongPress;
     final tile = ListTile(
       contentPadding: const EdgeInsets.symmetric(horizontal: 12),
       iconColor: foregroundColor,
@@ -89,21 +91,37 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
           title ??
           UnmaskUnlessParishData(
             object: object,
-            child: Text(object.name, overflow: TextOverflow.ellipsis),
+            child: Text(
+              object.name,
+              key: switch (object) {
+                ViewableWithID(:final id) => ViewableObjectWidgetKeys.titleFor(
+                  id,
+                ),
+                _ => null,
+              },
+              overflow: TextOverflow.ellipsis,
+            ),
           ),
       subtitle:
           subtitle ??
           (secondLine != null
               ? Text(
                   secondLine,
+                  key: switch (object) {
+                    ViewableWithID(:final id) =>
+                      ViewableObjectWidgetKeys.secondLineFor(id),
+                    _ => null,
+                  },
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 )
               : forceShowSecondLine ?? config.forceShowSecondLine
               ? const SizedBox()
               : null),
-      onTap: _onTap != null ? () => _onTap!(object) : null,
-      onLongPress: _onLongPress != null ? () => _onLongPress!(object) : null,
+      onTap: tapObject != null ? () => tapObject(object) : null,
+      onLongPress: longPressObject != null
+          ? () => longPressObject(object)
+          : null,
       isThreeLine: isThreeLine ?? config.isThreeLine,
       trailing:
           trailing ??
@@ -133,4 +151,12 @@ class ViewableObjectWidget<T extends Viewable> extends StatelessWidget {
 
     return tile;
   }
+}
+
+abstract final class ViewableObjectWidgetKeys extends WidgetKeys {
+  static Key titleFor(String id) =>
+      ValueKey((ViewableObjectWidgetKeys, #titleFor, id));
+
+  static Key secondLineFor(String id) =>
+      ValueKey((ViewableObjectWidgetKeys, #secondLineFor, id));
 }

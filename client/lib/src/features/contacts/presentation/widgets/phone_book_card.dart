@@ -87,10 +87,10 @@ class PhoneBookCard extends StatelessWidget {
   }
 }
 
-abstract final class PhoneBookCardKeys {
-  static const Key card = Key('phone_book_card');
-  static const Key empty = Key('phone_book_card_empty');
+abstract final class PhoneBookCardKeys extends WidgetKeys {
+  static const Key card = ValueKey((PhoneBookCardKeys, #card));
+  static const Key empty = ValueKey((PhoneBookCardKeys, #empty));
 
   static Key contact(String contactId) =>
-      Key('phone_book_card_contact_$contactId');
+      ValueKey((PhoneBookCardKeys, #contact, contactId));
 }

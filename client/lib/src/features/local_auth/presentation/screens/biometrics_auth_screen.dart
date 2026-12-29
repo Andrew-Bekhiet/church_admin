@@ -14,13 +14,6 @@ class BiometricsAuthScreen extends StatefulWidget {
   State<BiometricsAuthScreen> createState() => _BiometricsAuthScreenState();
 }
 
-abstract final class BiometricsAuthScreenKeys {
-  static const Key passwordFieldKey = Key('password_text_field');
-  static const Key biometricsButtonKey = Key('biometrics_button');
-  static const Key submitButtonKey = Key('submit_button');
-  static const Key signOutButtonKey = Key('sign_out_button');
-}
-
 class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
   final _passwordText = TextEditingController();
   final _form = GlobalKey<FormState>();
@@ -51,15 +44,19 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
         listenWhen: (previous, current) =>
             previous is! BiometricsAuthWrongPassword &&
             current is BiometricsAuthWrongPassword,
-        listener: (context, state) {
+        listener: (context, _) {
           _passwordText.clear();
           showDialog<void>(
             context: context,
-            builder: (context) =>
-                const AlertDialog(title: Text('كلمة سر خاطئة!')),
+            builder: (_) => const AlertDialog(
+              title: Text(
+                'كلمة سر خاطئة!',
+                key: BiometricsAuthScreenKeys.wrongPasswordTitle,
+              ),
+            ),
           );
         },
-        builder: (context, state) => Scaffold(
+        builder: (_, state) => Scaffold(
           appBar: AppBar(
             toolbarHeight: size.width,
             leading: widget.next != null ? const BackButton() : null,
@@ -144,7 +141,7 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
     final confirmed =
         await showDialog<bool>(
           context: context,
-          builder: (context) => const SignOutConfirmationDialog(),
+          builder: (_) => const SignOutConfirmationDialog(),
         ) ??
         false;
 
@@ -159,4 +156,27 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
     unawaited(_cubit.close());
     super.dispose();
   }
+}
+
+abstract final class BiometricsAuthScreenKeys extends WidgetKeys {
+  static const Key passwordFieldKey = ValueKey((
+    BiometricsAuthScreenKeys,
+    #passwordFieldKey,
+  ));
+  static const Key biometricsButtonKey = ValueKey((
+    BiometricsAuthScreenKeys,
+    #biometricsButtonKey,
+  ));
+  static const Key submitButtonKey = ValueKey((
+    BiometricsAuthScreenKeys,
+    #submitButtonKey,
+  ));
+  static const Key signOutButtonKey = ValueKey((
+    BiometricsAuthScreenKeys,
+    #signOutButtonKey,
+  ));
+  static const Key wrongPasswordTitle = ValueKey((
+    BiometricsAuthScreenKeys,
+    #wrongPasswordTitle,
+  ));
 }

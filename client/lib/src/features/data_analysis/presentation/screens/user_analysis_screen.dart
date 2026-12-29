@@ -16,7 +16,7 @@ class UserAnalysisScreen extends StatelessWidget {
       asServant: true,
       initialRangePreset: PastQuarterDateTimeRangePreset(),
       sections: const [],
-      bodyBuilder: (context, options, refreshTick) {
+      bodyBuilder: (_, options, refreshTick) {
         if (personId == null) {
           return const Padding(
             padding: EdgeInsets.symmetric(vertical: 24),

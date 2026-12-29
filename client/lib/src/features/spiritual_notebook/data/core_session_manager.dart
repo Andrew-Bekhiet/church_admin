@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -13,12 +14,13 @@ class CoreSessionManager {
   static const Duration _proactiveRefreshWindow = Duration(seconds: 60);
   static const Duration _signOutTimeout = Duration(seconds: 10);
   static const String _firebaseNetworkFailure = 'network-request-failed';
-  static const int _firstClientErrorStatus = 400;
-  static const int _firstServerErrorStatus = 500;
 
-  /// The 4xx answers that mean "not now" rather than "never": a timeout and
-  /// a rate limit.
-  static const Set<int> _retryableClientErrorStatuses = {408, 429};
+  // The 4xx answers that mean "not now" rather than "never": a timeout and
+  // a rate limit.
+  static const Set<int> _retryableClientErrorStatuses = {
+    HttpStatus.requestTimeout,
+    HttpStatus.tooManyRequests,
+  };
 
   final Dio _dio;
   final CoreApiConfig _config;
@@ -31,8 +33,8 @@ class CoreSessionManager {
 
   CoreSessionTokens? _cachedTokens;
 
-  /// The exchange or refresh under way: one at a time, so a second tap does
-  /// not start a second session and the single-use refresh token goes once.
+  // The exchange or refresh under way: one at a time, so a second tap does
+  // not start a second session and the single-use refresh token goes once.
   Future<CoreSessionTokens>? _inFlightRenewal;
   int _sessionEpoch = 0;
 
@@ -194,13 +196,13 @@ class CoreSessionManager {
     }
   }
 
-  /// Whether the same refresh may still work later: the Core was out of
-  /// reach, failed, timed out or asked to wait. A refresh token it refused
-  /// with any other 4xx never works again, whatever code came with it.
+  // Whether the same refresh may still work later: the Core was out of
+  // reach, failed, timed out or asked to wait. A refresh token it refused
+  // with any other 4xx never works again, whatever code came with it.
   bool _mayRefreshLater(CoreApiException exception) => switch (exception) {
     CoreServerException(:final statusCode?)
-        when statusCode >= _firstClientErrorStatus &&
-            statusCode < _firstServerErrorStatus =>
+        when statusCode >= HttpStatus.badRequest &&
+            statusCode < HttpStatus.internalServerError =>
       _retryableClientErrorStatuses.contains(statusCode),
     _ => exception.isTransient,
   };
@@ -230,8 +232,8 @@ class CoreSessionManager {
     return _tokensFrom(response.data, firebaseUid: tokens.firebaseUid);
   }
 
-  /// The session the Core answered. An answer this app cannot read fails as
-  /// unexpected, like every other failure, so the gate offers its retry.
+  // The session the Core answered. An answer this app cannot read fails as
+  // unexpected, like every other failure, so the gate offers its retry.
   CoreSessionTokens _tokensFrom(
     Map<String, dynamic>? answer, {
     required String firebaseUid,
@@ -302,9 +304,9 @@ class CoreSessionManager {
     }
   }
 
-  /// Runs [step], which works outside the Core (the Firebase ID token, the
-  /// Keychain or Keystore), and turns its failure into what it means for the
-  /// session: offline, signed out, or any other failure.
+  // Runs [step], which works outside the Core (the Firebase ID token, the
+  // Keychain or Keystore), and turns its failure into what it means for the
+  // session: offline, signed out, or any other failure.
   Future<T> _offTheCore<T>(Future<T> Function() step) async {
     try {
       return await step();

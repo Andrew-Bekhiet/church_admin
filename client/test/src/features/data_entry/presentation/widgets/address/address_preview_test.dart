@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 
 void main() {
   group(
@@ -21,8 +22,14 @@ void main() {
             ),
           );
 
-          expect(find.text('عنوان قديم من الخادم'), findsNothing);
-          expect(find.text('12'), findsOneWidget);
+          expect(
+            tester.textIn(find.byKey(AddressPreviewKeys.composedText)),
+            '12',
+          );
+          expect(
+            tester.textsIn(find.byType(AddressPreview)),
+            isNot(contains('عنوان قديم من الخادم')),
+          );
         },
       );
     },

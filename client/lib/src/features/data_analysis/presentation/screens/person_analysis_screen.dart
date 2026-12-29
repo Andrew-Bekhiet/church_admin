@@ -13,7 +13,7 @@ class PersonAnalysisScreen extends StatelessWidget {
       personId: person.id,
       initialRangePreset: PastQuarterDateTimeRangePreset(),
       sections: PersonAnalysisSection.values,
-      bodyBuilder: (context, options, refreshTick) => Column(
+      bodyBuilder: (_, options, refreshTick) => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [

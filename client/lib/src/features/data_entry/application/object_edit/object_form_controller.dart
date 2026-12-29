@@ -25,10 +25,6 @@ abstract class ObjectFormController<T extends ViewableWithIDAndImage>
 
   bool get wasModified => value.wasModified;
 
-  @protected
-  String get editedName =>
-      PersonFormValues.text(initialDraft.name, name.fieldValue);
-
   ObjectFormController({
     required this.initialDraft,
     required this._currentUserId,

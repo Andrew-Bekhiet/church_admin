@@ -18,7 +18,7 @@ class NotificationDetailsPhoto extends StatelessWidget {
       useOldImageOnUrlChange: true,
       memCacheWidth: devicePixelRatio * screenSize.width * 85 ~/ 100,
       cacheManager: globalProviderContainer.read(baseCacheManagerProvider),
-      progressIndicatorBuilder: (context, url, downloadProgress) => Center(
+      progressIndicatorBuilder: (_, _, downloadProgress) => Center(
         child: CircularProgressIndicator(
           value: downloadProgress.progress,
         ),

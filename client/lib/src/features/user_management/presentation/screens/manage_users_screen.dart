@@ -13,10 +13,6 @@ class ManageUsersScreen extends StatefulWidget {
   State<ManageUsersScreen> createState() => _ManageUsersScreenState();
 }
 
-abstract final class ManageUsersScreenKeys {
-  static const Key addUserButton = ValueKey('Add User Button Key');
-}
-
 class _ManageUsersScreenState extends State<ManageUsersScreen> {
   final _search = BehaviorSubject<String?>.seeded(null);
   late final _cubit = ManageUsersCubit();
@@ -44,7 +40,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
           actions: const [ManageUsersViewToggle()],
         ),
         body: BlocBuilder<ManageUsersCubit, ManageUsersState>(
-          builder: (context, state) {
+          builder: (_, state) {
             if (state.error case final error?) {
               return Center(child: Text(error.toString()));
             }
@@ -105,4 +101,11 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
 
     super.dispose();
   }
+}
+
+abstract final class ManageUsersScreenKeys extends WidgetKeys {
+  static const Key addUserButton = ValueKey((
+    ManageUsersScreenKeys,
+    #addUserButton,
+  ));
 }

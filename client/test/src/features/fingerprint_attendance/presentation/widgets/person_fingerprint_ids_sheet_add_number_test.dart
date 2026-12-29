@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/in_memory_fingerprint_ids_dao.dart';
 import '../../../../material_ui_test_app.dart';
 
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
@@ -37,14 +38,13 @@ void main() {
     ).thenAnswer((_) async {});
   });
 
-  Future<void> pumpSheetShowing(
+  Future<void> pumpSheetOver(
     WidgetTester tester,
-    Stream<List<PersonFingerprintId>> fingerprintIds,
+    FingerprintIdsDAO fingerprintIdsDao,
   ) async {
-    when(() => dao.streamOfPerson(person.id)).thenAnswer((_) => fingerprintIds);
     final cubit = PersonFingerprintIdsCubit(
       personId: person.id,
-      fingerprintIdsDao: dao,
+      fingerprintIdsDao: fingerprintIdsDao,
     );
     addTearDown(cubit.close);
 
@@ -60,6 +60,15 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
+  }
+
+  Future<void> pumpSheetShowing(
+    WidgetTester tester,
+    Stream<List<PersonFingerprintId>> fingerprintIds,
+  ) {
+    when(() => dao.streamOfPerson(person.id)).thenAnswer((_) => fingerprintIds);
+
+    return pumpSheetOver(tester, dao);
   }
 
   Future<void> submitEmployeeCode(WidgetTester tester, String code) async {
@@ -82,16 +91,19 @@ void main() {
   testWidgets('adding a number links the typed code to the person', (
     tester,
   ) async {
-    await pumpSheetShowing(tester, Stream.value([oldFingerprintId]));
+    final server = InMemoryFingerprintIdsDAO(
+      idsByPersonId: {
+        person.id: [oldFingerprintId],
+      },
+    );
+    await pumpSheetOver(tester, server);
 
     await submitEmployeeCode(tester, newFingerprintId.employeeCode);
 
-    verify(
-      () => dao.addEmployeeCode(
-        personId: person.id,
-        employeeCode: newFingerprintId.employeeCode,
-      ),
-    );
+    expect(server.employeeCodesOf(person.id), [
+      oldFingerprintId.employeeCode,
+      newFingerprintId.employeeCode,
+    ]);
   });
 
   testWidgets('the field empties once the number is added', (tester) async {
