@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceSummarySegment extends StatelessWidget {
@@ -24,6 +25,7 @@ class AttendanceSummarySegment extends StatelessWidget {
       child: Center(
         child: Text(
           '${count.inArabicDigits} $label',
+          key: AttendanceSummarySegmentKeys.countAndLabel,
           style: theme.textTheme.titleMedium?.copyWith(
             color: selected
                 ? theme.colorScheme.primary
@@ -34,4 +36,10 @@ class AttendanceSummarySegment extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceSummarySegmentKeys extends WidgetKeys {
+  static const Key countAndLabel = ValueKey(
+    (AttendanceSummarySegmentKeys, #countAndLabel),
+  );
 }

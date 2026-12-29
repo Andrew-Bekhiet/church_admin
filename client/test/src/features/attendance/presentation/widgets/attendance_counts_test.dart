@@ -3,6 +3,7 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/attend
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 
 void main() {
   testWidgets("a group's counts are in Arabic digits", (tester) async {
@@ -17,7 +18,10 @@ void main() {
       ),
     );
 
-    expect(find.text('١٢ حاضر | ٣ غائب | ١٥ الكل'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(AttendanceGroupHeaderKeys.counts)),
+      '١٢ حاضر | ٣ غائب | ١٥ الكل',
+    );
   });
 
   testWidgets("the roster's counts are in Arabic digits", (tester) async {
@@ -32,6 +36,9 @@ void main() {
       ),
     );
 
-    expect(find.text('١٢٠ حاضر'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(AttendanceSummarySegmentKeys.countAndLabel)),
+      '١٢٠ حاضر',
+    );
   });
 }

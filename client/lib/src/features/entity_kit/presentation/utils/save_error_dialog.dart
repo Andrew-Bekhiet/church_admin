@@ -12,13 +12,16 @@ extension SaveErrorDialog on LoggingService {
     BuildContext context,
     LogRecord record,
   ) async {
-    final refusal = SaveRefusal.maybeOf(record.error);
-    if (refusal == null) return showErrorDialogAndReport(context, record);
+    final exception = record.error;
+    final refusal = SaveRefusal.maybeOf(exception);
+    if (exception == null || refusal == null) {
+      return showErrorDialogAndReport(context, record);
+    }
 
     showDialog<void>(
       context: context,
       builder: (context) => CAErrorDialog(
-        exception: record.error!,
+        exception: exception,
         message: Translations.of(context).core.error.changeRefused(
           code: refusal.code,
         ),

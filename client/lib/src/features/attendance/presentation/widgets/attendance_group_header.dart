@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceGroupHeader extends StatelessWidget {
@@ -46,6 +47,7 @@ class AttendanceGroupHeader extends StatelessWidget {
                   absent: absentCount,
                   total: totalCount,
                 ),
+                key: AttendanceGroupHeaderKeys.counts,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
@@ -56,4 +58,8 @@ class AttendanceGroupHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceGroupHeaderKeys extends WidgetKeys {
+  static const Key counts = ValueKey((AttendanceGroupHeaderKeys, #counts));
 }

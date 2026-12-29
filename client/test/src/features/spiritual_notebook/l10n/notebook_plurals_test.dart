@@ -88,7 +88,7 @@ void main() {
   });
 
   test('the members of a class', () {
-    expectForms((count) => texts.notebookClass.memberCount(count: count), {
+    expectForms((count) => texts.notebookRules.people.members(count: count), {
       0: '٠ مخدوم',
       1: 'مخدوم واحد',
       2: 'مخدومين',
@@ -145,10 +145,8 @@ void main() {
       28: 'هيوصل لـ ٢٨ خادم',
     });
     expectForms((count) => reach.everyone(count: count), {
-      1: 'هيوصل لشخص واحد',
-      2: 'هيوصل لشخصين اتنين',
-      3: 'هيوصل لـ ٣ أشخاص',
-      28: 'هيوصل لـ ٢٨ شخص',
+      3: 'هيوصل لـ ٣ مخدومين وخدام',
+      28: 'هيوصل لـ ٢٨ مخدوم وخادم',
     });
   });
 }
