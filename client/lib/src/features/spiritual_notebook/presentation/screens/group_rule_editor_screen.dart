@@ -2,11 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «قانون جديد» for a class or a service, or «تعديل القانون», which updates
-/// the same rule from a day on. Saving asks «هيوصل لـ …» first.
 class GroupRuleEditorScreen extends StatefulWidget {
   final CoreCohort cohort;
 
@@ -34,136 +31,196 @@ class GroupRuleEditorScreen extends StatefulWidget {
 }
 
 class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
-  static const String _locale = 'ar_EG';
-
-  /// How far ahead a first or last day may be picked.
-  static const int _horizonDays = 730;
-
   late final GroupRuleEditorCubit _cubit = GroupRuleEditorCubit(
     cohort: widget.cohort,
     rule: widget.rule,
     offered: widget.offered,
   );
-  late int _selectedWeekday = _cubit.state.draft.today.weekday;
+
+  final GlobalKey _problemKey = GlobalKey();
+  bool _isOnStandingQuestions = false;
+
+  /// None while questions are off, so nothing is asked of the Core.
+  RuleQuestionsCubit? _questions;
+
+  @override
+  void initState() {
+    super.initState();
+    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+      final questions = _questions = RuleQuestionsCubit();
+      unawaited(questions.load());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     return BlocProvider.value(
       value: _cubit,
       child: BlocConsumer<GroupRuleEditorCubit, GroupRuleEditorState>(
-        listener: (_, state) => _reportOutcome(state),
-        builder: (_, state) => Scaffold(
-          appBar: AppBar(
-            title: Text(switch (state.draft) {
-              NewGroupRuleDraft() => 'قانون جديد',
-              EditedGroupRuleDraft() => 'تعديل القانون',
-            }),
-          ),
-          body: GroupRuleEditorView(
-            key: GroupRuleEditorScreenKeys.content,
-            state: state,
-            selectedWeekday: _selectedWeekday,
-            onWeekdaySelected: (day) => setState(() => _selectedWeekday = day),
-            onPickStart: () => unawaited(_pickStart(state.draft)),
-            onPickEnd: () => unawaited(_pickEnd(state.draft)),
-            onAddItem: () => unawaited(_addItem()),
-            onSave: () => unawaited(_save(state.draft)),
+        listener: (_, state) {
+          if (state case GroupRuleEditorSaved(:final saved)) {
+            widget.onSaved(saved);
+          }
+        },
+        builder: (_, state) => UnsavedChangesGuard(
+          hasUnsavedChanges: state.hasUnsavedChanges,
+          isSaving: state.isSaving,
+          words: LeavingWords.ruleEditor(isSaving: state.isSaving),
+          child: Scaffold(
+            appBar: AppBar(
+              title: Text(switch (state.draft) {
+                NewGroupRuleDraft() => 'قانون جديد',
+                EditedGroupRuleDraft() => 'تعديل القانون',
+              }),
+            ),
+            bottomNavigationBar: RuleSaveBar(
+              label: 'حفظ القانون',
+              isSaving: state.isSaving,
+              note: state.draft.reachInWords(widget.cohort),
+              error: switch (state.saveError) {
+                CoreFeatureDisabledException(isAboutVerses: false) =>
+                  CohortRulesScreen.featureOffMessage,
+                final error => error?.inRuleSaveWords(
+                  addsQuestion: state.draft.week.addsQuestionTo(
+                    state.draft.savedWeek,
+                  ),
+                  where: 'في ${widget.cohort.name}',
+                  week: state.draft.week,
+                ),
+              },
+              onSave: () => unawaited(_save()),
+            ),
+            body: GroupRuleEditorView(
+              key: GroupRuleEditorScreenKeys.content,
+              state: state,
+              problemKey: _problemKey,
+              title: 'قانون ${widget.cohort.name}',
+              onEditItem: (entry) => unawaited(_editItem(entry)),
+              onOpenSettings: () => unawaited(_openSettings()),
+              onAddItem: () => unawaited(_addItem()),
+              locksVerses:
+                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              onStandingQuestions: _questions == null
+                  ? null
+                  : () => unawaited(_openStandingQuestions()),
+            ),
           ),
         ),
       ),
     );
   }
 
-  void _reportOutcome(GroupRuleEditorState state) {
-    switch (state) {
-      case GroupRuleEditorSaved(:final saved):
-        widget.onSaved(saved);
-
-      case GroupRuleEditorSaveFailed(error: CoreFeatureDisabledException()):
-        _showMessage(CohortRulesScreen.featureOffMessage);
-
-      case GroupRuleEditorSaveFailed(:final error):
-        _showMessage(error.userMessage);
-
-      case _:
-        return;
-    }
-  }
-
-  void _showMessage(String message) =>
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(message, key: GroupRuleEditorScreenKeys.outcome),
-        ),
-      );
-
-  Future<void> _pickStart(GroupRuleDraft draft) async {
-    final picked = await _pickDay(
-      first: draft.earliestStart,
-      initial: draft.startsOn,
-    );
-    if (picked != null) _cubit.chooseStart(picked);
-  }
-
-  Future<void> _pickEnd(GroupRuleDraft draft) async {
-    final picked = await _pickDay(
-      first: draft.startsOn,
-      initial: draft.endsOn ?? draft.startsOn,
-    );
-    if (picked != null) _cubit.chooseEnd(picked);
-  }
-
-  Future<CairoDay?> _pickDay({
-    required CairoDay first,
-    required CairoDay initial,
-  }) async {
-    final last = first.plusDays(_horizonDays);
-    final start = initial.daysSince(first) < 0 ? first : initial;
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: DateTime(start.year, start.month, start.day),
-      firstDate: DateTime(first.year, first.month, first.day),
-      lastDate: DateTime(last.year, last.month, last.day),
-    );
-
-    return switch (picked) {
-      final picked? => CairoDay(
-        year: picked.year,
-        month: picked.month,
-        day: picked.day,
-      ),
-      null => null,
-    };
-  }
-
-  Future<void> _addItem() async {
-    final item = await showModalBottomSheet<NewRuleItem>(
+  Future<void> _openSettings() async {
+    if (!context.isCurrentRoute) return;
+    await showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
+      useSafeArea: true,
       showDragHandle: true,
       builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
+        builder: (_, state) => GroupRuleSettingsSheet(
+          draft: state.draft,
+          error: state.datesProblem?.message,
+          onModeChosen: _cubit.chooseMode,
+          onAudienceToggled: _cubit.toggleAudience,
+          onStartChosen: _cubit.chooseStart,
+          onEndChosen: _cubit.chooseEnd,
+        ),
+      ),
+    );
+  }
+
+  Future<void> _editItem(RuleEntry entry) async {
+    if (!context.isCurrentRoute) return;
+    final draft = _cubit.state.draft;
+    final edit = await switch (entry.item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        oldAnswers: _oldAnswersOf(draft).of(entry.item.key),
+        suggestions: _suggestions(),
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: draft.savedWeek.itemWith(entry.item.key),
+        startsOn: draft.startsOn,
+        endsOn: draft.endsOn,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
+    if (edit != null) _cubit.editItem(edit);
+  }
+
+  Future<void> _openStandingQuestions() async {
+    // A pushed route is not seen in the same frame, so a flag holds it.
+    if (_isOnStandingQuestions || !context.isCurrentRoute) return;
+    _isOnStandingQuestions = true;
+    try {
+      final draft = _cubit.state.draft;
+      final changes = await StandingQuestionsRoute(
+        saved: draft.savedWeek,
+        week: draft.week,
+        oldAnswers: _oldAnswersOf(draft),
+      ).pushForResult<StandingQuestionsChanges>(context);
+      if (changes != null) _cubit.takeQuestions(changes);
+    } finally {
+      _isOnStandingQuestions = false;
+    }
+  }
+
+  Future<void> _addItem() async {
+    if (!context.isCurrentRoute) return;
+    final item = await AddRuleItemSheet.pickNewItem(
+      context,
+      suggestions: _suggestions,
+      writeVerses: () => RuleVersesSheet.showNew(
+        context,
+        startsOn: _cubit.state.draft.startsOn,
+        endsOn: _cubit.state.draft.endsOn,
+      ),
+      sheet: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
+        bloc: _cubit,
         builder: (_, state) => AddRuleItemSheet(
           programItems: state.draft.programItemsToAdd,
-          books: state.books,
-          booksFailed: state.booksError != null,
+          books: state.bibleBooks.books,
+          booksFailed: state.bibleBooks is BibleBooksFailed,
           onLoadBooks: () => unawaited(_cubit.loadBooks()),
+          offersQuestions: _questions != null,
+          offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
         ),
       ),
     );
     if (item != null) _cubit.addItem(item);
   }
 
-  Future<void> _save(GroupRuleDraft draft) async {
-    if (draft.problem case final problem?) {
-      _showMessage(problem.message);
+  OldAnswersNotes _oldAnswersOf(GroupRuleDraft draft) => OldAnswersNotes(
+    weekBeforeChange: draft.weekBeforeChange,
+    from: draft.startsOn,
+    today: draft.today,
+  );
 
-      return;
-    }
+  Widget Function(ValueChanged<String> onChosen)? _suggestions() =>
+      switch (_questions) {
+        final questions? => (onChosen) => RuleSuggestions(
+          questions: questions,
+          onChosen: onChosen,
+        ),
+        null => null,
+      };
+
+  Future<void> _save() async {
+    _cubit.showWhatStopsSaving();
+    final draft = _cubit.state.draft;
+    // The words stand at the top, and he may have scrolled far under them.
+    if (draft.problem != null) return _problemKey.bringIntoView();
+    if (!_cubit.state.acceptsEdits) return;
+    if (!context.isCurrentRoute) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: _reachInWords(draft),
+        title: draft.reachInWords(widget.cohort),
         explanation: switch (draft) {
           EditedGroupRuleDraft(becomesFullRule: true) =>
             'ده هيبقى قانونهم كله.',
@@ -178,44 +235,10 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     await _cubit.save();
   }
 
-  /// «هيوصل لـ ٢٨ مخدوم» from the rule's `reaches`; for a new rule, or one
-  /// that reaches nobody today, the cohort as a whole («هيوصل للفصل كله»).
-  String _reachInWords(GroupRuleDraft draft) {
-    final servants = draft.audiences.contains(GroupAudience.servants);
-    final members = draft.audiences.contains(GroupAudience.members);
-    final reaches = switch (draft) {
-      NewGroupRuleDraft() => 0,
-      EditedGroupRuleDraft(:final rule) => rule.reaches,
-    };
-    if (reaches > 0) {
-      final (one, few) = switch ((members, servants)) {
-        (true, true) => ('شخص', 'أشخاص'),
-        (false, true) => ('خادم', 'خدام'),
-        _ => ('مخدوم', 'مخدومين'),
-      };
-      final noun = Intl.plural(
-        reaches,
-        one: one,
-        two: few,
-        few: few,
-        other: one,
-        locale: _locale,
-      );
-
-      return 'هيوصل لـ ${reaches.inArabicDigits} $noun';
-    }
-
-    return switch ((members, servants, widget.cohort.kind)) {
-      (true, true, _) => 'هيوصل للمخدومين والخدام',
-      (false, true, _) => 'هيوصل لكل الخدام',
-      (_, _, CoreCohortKind.service) => 'هيوصل للخدمة كلها',
-      _ => 'هيوصل للفصل كله',
-    };
-  }
-
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_questions?.close());
 
     super.dispose();
   }
@@ -223,5 +246,4 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
 abstract final class GroupRuleEditorScreenKeys extends WidgetKeys {
   static const Key content = ValueKey((GroupRuleEditorScreenKeys, #content));
-  static const Key outcome = ValueKey((GroupRuleEditorScreenKeys, #outcome));
 }

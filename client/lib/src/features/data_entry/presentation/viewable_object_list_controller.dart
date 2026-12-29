@@ -52,9 +52,9 @@ class ViewableObjectListController<T extends Viewable> {
                     .map(
                       (search) => objects
                           .where(
-                            (object) => normalizeString(
-                              object.name,
-                            ).contains(normalizeString(search ?? '')),
+                            (object) => object.name.withPlainAlef.contains(
+                              (search ?? '').withPlainAlef,
+                            ),
                           )
                           .toList(),
                     ),
@@ -106,8 +106,5 @@ class ViewableObjectListController<T extends Viewable> {
     await _itemsSubject.close();
   }
 }
-
-String normalizeString(String s) =>
-    s.trim().toLowerCase().replaceAll(RegExp('أ|إ|آ'), 'ا');
 
 int defaultOffsetFromIndex(int limit, int index) => (index / limit).floor();

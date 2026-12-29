@@ -12,6 +12,10 @@ class ServantEditRequestCard extends StatelessWidget {
   /// `core:` person).
   final ResolvedPersonInfo? churchAdminRecord;
   final bool isSubmitting;
+
+  /// Which decision is on its way, if this card's.
+  final bool isApproving;
+  final bool isRejecting;
   final VoidCallback onApprove;
   final VoidCallback onReject;
 
@@ -21,6 +25,8 @@ class ServantEditRequestCard extends StatelessWidget {
     required this.isSubmitting,
     required this.onApprove,
     required this.onReject,
+    this.isApproving = false,
+    this.isRejecting = false,
     this.churchAdminRecord,
     super.key,
   });
@@ -108,7 +114,14 @@ class ServantEditRequestCard extends StatelessWidget {
                   child: FilledButton(
                     key: ServantEditRequestCardKeys.approveFor(request.id),
                     onPressed: isSubmitting ? null : onApprove,
-                    child: const Text('وافق'),
+                    child: ServantProgressButtonLabel.keepingSize(
+                      label: 'وافق',
+                      isInProgress: isApproving,
+                      progressKey:
+                          ServantEditRequestCardKeys.approveProgressFor(
+                            request.id,
+                          ),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -118,7 +131,13 @@ class ServantEditRequestCard extends StatelessWidget {
                       foregroundColor: colorScheme.onSurface,
                     ),
                     onPressed: isSubmitting ? null : onReject,
-                    child: const Text('ارفض'),
+                    child: ServantProgressButtonLabel.keepingSize(
+                      label: 'ارفض',
+                      isInProgress: isRejecting,
+                      progressKey: ServantEditRequestCardKeys.rejectProgressFor(
+                        request.id,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -152,4 +171,8 @@ abstract final class ServantEditRequestCardKeys extends WidgetKeys {
       ValueKey((ServantEditRequestCardKeys, #approveFor, requestId));
   static Key rejectFor(String requestId) =>
       ValueKey((ServantEditRequestCardKeys, #rejectFor, requestId));
+  static Key approveProgressFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #approveProgressFor, requestId));
+  static Key rejectProgressFor(String requestId) =>
+      ValueKey((ServantEditRequestCardKeys, #rejectProgressFor, requestId));
 }

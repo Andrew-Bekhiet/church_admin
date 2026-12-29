@@ -97,15 +97,15 @@ void main() {
 
         return buildCubit();
       },
-      act: (cubit) async {
+      act: (cubit) => withClock(noon, () async {
         cubit
           ..addItem(readingActs)
           ..chooseStart(today.plusDays(1))
           ..chooseEnd(today.plusDays(30));
         await cubit.save();
-      },
+      }),
       verify: (cubit) {
-        final reading = cubit.state.draft.items.single;
+        final reading = cubit.state.draft.listedItems.single;
         verify(
           () => groupRulesApi.createCohortRule(
             cohortId: classCohort.id,
@@ -165,12 +165,35 @@ void main() {
 
         return buildCubit();
       },
-      act: (cubit) async {
+      act: (cubit) => withClock(noon, () async {
         cubit.addItem(readingActs);
         await cubit.save();
         cubit.chooseStart(today.plusDays(1));
         await cubit.save();
+      }),
+      verify: (_) => expect(capturedOpIds().toSet(), hasLength(2)),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'the first draft sent again after another was refused keeps its op_id',
+      build: () {
+        final answers = <Future<GroupRule> Function()>[
+          () async => throw offline,
+          () async => throw const CoreForbiddenException(message: 'no'),
+          () async => savedRule,
+        ];
+        answerCreate(() => answers.removeAt(0)());
+
+        return buildCubit();
       },
+      act: (cubit) => withClock(noon, () async {
+        cubit.addItem(readingActs);
+        await cubit.save();
+        cubit.chooseEnd(today.plusDays(3));
+        await cubit.save();
+        cubit.chooseEnd(null);
+        await cubit.save();
+      }),
       verify: (_) => expect(capturedOpIds().toSet(), hasLength(2)),
     );
 
@@ -188,8 +211,8 @@ void main() {
       verify: (cubit) => expect(
         cubit.state,
         isA<GroupRuleEditorSaveFailed>()
-            .having((s) => s.error, 'error', offline)
-            .having((s) => s.draft.items, 'items', hasLength(1)),
+            .having((s) => s.saveError, 'error', offline)
+            .having((s) => s.draft.listedItems, 'items', hasLength(1)),
       ),
     );
 

@@ -2,13 +2,11 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// «نوتتي», with «بيتا» while the notebook is new, and the buttons to the
-/// servant's rule, medals and account. A button without its callback is
-/// disabled.
 class ServantNotebookAppBar extends StatelessWidget
     implements PreferredSizeWidget {
   final bool isBeta;
   final VoidCallback? onOpenOwnRule;
+  final VoidCallback? onOpenOwnAnswers;
   final VoidCallback? onOpenMedals;
   final VoidCallback? onOpenAccount;
 
@@ -18,6 +16,7 @@ class ServantNotebookAppBar extends StatelessWidget
   const ServantNotebookAppBar({
     required this.isBeta,
     this.onOpenOwnRule,
+    this.onOpenOwnAnswers,
     this.onOpenMedals,
     this.onOpenAccount,
     super.key,
@@ -25,18 +24,32 @@ class ServantNotebookAppBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    // Four buttons leave a narrow phone too little room for one line.
+    final isTight =
+        onOpenOwnAnswers != null && MediaQuery.sizeOf(context).width < 400;
+    final title = [
+      const Text('نوتتي', key: ServantNotebookAppBarKeys.title),
+      if (isBeta)
+        const SpiritualNotebookTag.beta(key: ServantNotebookAppBarKeys.betaTag),
+    ];
+
     return AppBar(
-      title: Row(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          const Text('نوتتي', key: ServantNotebookAppBarKeys.title),
-          if (isBeta)
-            const SpiritualNotebookTag.beta(
-              key: ServantNotebookAppBarKeys.betaTag,
+      titleSpacing: isTight ? 4 : null,
+      title: isTight
+          // The bar bounds no height of its title, so the two lines would
+          // be cut instead of scaled.
+          ? ConstrainedBox(
+              constraints: const BoxConstraints(maxHeight: kToolbarHeight),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Column(mainAxisSize: MainAxisSize.min, children: title),
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              spacing: 8,
+              children: title,
             ),
-        ],
-      ),
       actions: [
         IconButton(
           key: ServantNotebookAppBarKeys.ownRuleButton,
@@ -44,6 +57,13 @@ class ServantNotebookAppBar extends StatelessWidget
           icon: const Icon(Symbols.assignment),
           onPressed: onOpenOwnRule,
         ),
+        if (onOpenOwnAnswers case final open?)
+          IconButton(
+            key: ServantNotebookAppBarKeys.ownAnswersButton,
+            tooltip: 'إجاباتي',
+            icon: const Icon(Symbols.edit_note),
+            onPressed: open,
+          ),
         IconButton(
           key: ServantNotebookAppBarKeys.medalsButton,
           tooltip: 'أوسمتي',
@@ -66,6 +86,9 @@ abstract final class ServantNotebookAppBarKeys extends WidgetKeys {
   static const Key betaTag = ValueKey((ServantNotebookAppBarKeys, #betaTag));
   static const Key ownRuleButton = ValueKey(
     (ServantNotebookAppBarKeys, #ownRuleButton),
+  );
+  static const Key ownAnswersButton = ValueKey(
+    (ServantNotebookAppBarKeys, #ownAnswersButton),
   );
   static const Key medalsButton = ValueKey(
     (ServantNotebookAppBarKeys, #medalsButton),

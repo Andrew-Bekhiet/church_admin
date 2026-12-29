@@ -96,6 +96,7 @@ class ServantCohortCubit extends Cubit<ServantCohortState>
     emit(ServantCohortEncouraging.from(loaded));
     await runCoreWrite(
       action: (#encourageAllNeeding, loaded.cohortId, text),
+      content: null,
       write: (opId) => _supervisionApi.encourage(
         cohortId: loaded.cohortId,
         opId: opId,

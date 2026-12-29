@@ -67,21 +67,60 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
       ).waitRethrowingFirstError();
       if (isClosed || loadId != _loadSeq) return;
 
+      final shownNames = {
+        for (final reminder in _loaded?.itemReminders ?? <ItemReminder>[])
+          reminder.key: reminder.name,
+      };
       emit(
         ServantAccountLoaded(
           followers: followers,
           inbox: inbox,
           prefs: prefs,
-          itemReminders: itemReminders,
+          itemReminders: [
+            for (final reminder in itemReminders)
+              reminder.named(shownNames[reminder.key]),
+          ],
           claimCode: _loaded?.claimCode,
+          isGeneratingClaimCode: _loaded?.isGeneratingClaimCode ?? false,
+          isLoadingMoreInbox: _loaded?.isLoadingMoreInbox ?? false,
         ),
       );
+      await _nameVersesReminders(profileId, loadId);
     } on CoreApiException catch (error) {
       if (isClosed || loadId != _loadSeq) return;
       emit(
         _notified(ServantActionFailed(error)) ??
             ServantAccountLoadFailed(error),
       );
+    }
+  }
+
+  /// The Core lists verses reminders with no title, so their names come from
+  /// the rule. Only names change once it answers, so a write made meanwhile
+  /// stays; a rule that cannot be read changes nothing.
+  Future<void> _nameVersesReminders(String profileId, int loadId) async {
+    final hasVerses =
+        _loaded?.itemReminders.any(
+          (reminder) => reminder.key.startsWith(RuleItem.verseKeyPrefix),
+        ) ??
+        false;
+    if (!hasVerses) return;
+    try {
+      final rule = await _notebookApi.getRule(profileId);
+      final loaded = _loaded;
+      if (isClosed || loadId != _loadSeq || loaded == null) return;
+      final week = RuleWeek.of(rule.weekdays);
+
+      emit(
+        loaded.copyWith(
+          itemReminders: [
+            for (final reminder in loaded.itemReminders)
+              reminder.named(week.itemWith(reminder.key)?.whole.nameInRule),
+          ],
+        ),
+      );
+    } on CoreApiException {
+      return;
     }
   }
 
@@ -97,6 +136,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
 
     await runCoreWrite(
       action: #generateClaimCode,
+      content: null,
       write: (opId) =>
           _notebookApi.createClaimCode(profileId: profileId, opId: opId),
       onSuccess: (code) =>
@@ -120,6 +160,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     try {
       await runCoreWrite(
         action: (#markInboxRead, item.id),
+        content: null,
         write: (opId) => _notebookApi.markInboxItemRead(
           profileId: profileId,
           itemId: item.id,
@@ -192,7 +233,8 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     if (profileId == null) return;
 
     await runCoreWrite(
-      action: (#setPrefEnabled, pref.kind, enabled),
+      action: (#setPrefEnabled, pref.kind),
+      content: enabled,
       write: (opId) => _notebookApi.updateNotificationPrefs(
         profileId: profileId,
         opId: opId,
@@ -226,7 +268,8 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     if (profileId == null) return;
 
     await runCoreWrite(
-      action: (#setItemReminderEnabled, reminder.key, enabled),
+      action: (#setItemReminderEnabled, reminder.key),
+      content: enabled,
       write: (opId) => _notebookApi.updateItemReminders(
         profileId: profileId,
         opId: opId,
@@ -246,7 +289,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
         (final current?, final saved?) => current.copyWith(
           itemReminders: [
             for (final shown in current.itemReminders)
-              if (shown.key == reminder.key) saved else shown,
+              if (shown.key == reminder.key) saved.named(shown.name) else shown,
           ],
         ),
         _ => null,

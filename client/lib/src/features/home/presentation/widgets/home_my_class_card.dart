@@ -13,14 +13,17 @@ typedef _Figure = ({
 
 /// «فصلي»: the servant's class, with how his members' notebooks went today;
 /// [HomeMyClassCard.comingSoon] until following them opens, and
-/// [HomeMyClassCard.openWithoutFigures] while the figures load or when they
-/// cannot.
+/// [HomeMyClassCard.loading] while its figures are read, or
+/// [HomeMyClassCard.openWithoutFigures] when they cannot be.
 class HomeMyClassCard extends StatelessWidget {
   static const double _dimmedOpacity = 0.6;
 
   final String className;
   final Widget? tag;
   final _Figures? _figures;
+
+  /// The figures are on their way.
+  final bool _isLoading;
   final VoidCallback? onOpen;
 
   const HomeMyClassCard.comingSoon({
@@ -28,6 +31,7 @@ class HomeMyClassCard extends StatelessWidget {
     this.tag,
     super.key,
   }) : _figures = null,
+       _isLoading = false,
        onOpen = null;
 
   const HomeMyClassCard.open({
@@ -42,14 +46,25 @@ class HomeMyClassCard extends StatelessWidget {
          completeToday: completeToday,
          thirsty: thirsty,
        ),
-       tag = null;
+       tag = null,
+       _isLoading = false;
 
   const HomeMyClassCard.openWithoutFigures({
     required this.className,
     required VoidCallback this.onOpen,
     super.key,
   }) : _figures = null,
-       tag = null;
+       tag = null,
+       _isLoading = false;
+
+  /// Opens the class page while its figures are read.
+  const HomeMyClassCard.loading({
+    required this.className,
+    required VoidCallback this.onOpen,
+    super.key,
+  }) : _figures = null,
+       tag = null,
+       _isLoading = true;
 
   @override
   Widget build(BuildContext context) {
@@ -134,6 +149,11 @@ class HomeMyClassCard extends StatelessWidget {
                   ),
               ],
             )
+          else if (_isLoading)
+            const NotebookSkeleton(
+              key: HomeMyClassCardKeys.loadingFigures,
+              shape: NotebookSkeletonShape.classFigures,
+            )
           else if (onOpen == null)
             Text(
               'متابعة المخدومين ونوتتهم من هنا، قريب.',
@@ -179,6 +199,9 @@ abstract final class HomeMyClassCardKeys extends WidgetKeys {
   static const Key self = ValueKey((HomeMyClassCardKeys, #self));
   static const Key dimmed = ValueKey((HomeMyClassCardKeys, #dimmed));
   static const Key tapTarget = ValueKey((HomeMyClassCardKeys, #tapTarget));
+  static const Key loadingFigures = ValueKey(
+    (HomeMyClassCardKeys, #loadingFigures),
+  );
   static const Key tag = ValueKey((HomeMyClassCardKeys, #tag));
   static const Key className = ValueKey((HomeMyClassCardKeys, #className));
   static const Key comingSoonLine = ValueKey((
