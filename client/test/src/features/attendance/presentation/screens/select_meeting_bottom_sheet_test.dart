@@ -53,7 +53,7 @@ void main() {
   }
 
   Finder inCardOf(Meeting meeting, Finder matching) => find.descendant(
-    of: find.byKey(SelectMeetingBottomSheetKeys.meeting(meeting.id)),
+    of: find.byKey(SelectMeetingBottomSheetKeys.meetingFor(meeting.id)),
     matching: matching,
   );
 
@@ -201,7 +201,7 @@ void main() {
 
     double topOf(Meeting meeting) => tester
         .getTopLeft(
-          find.byKey(SelectMeetingBottomSheetKeys.meeting(meeting.id)),
+          find.byKey(SelectMeetingBottomSheetKeys.meetingFor(meeting.id)),
         )
         .dy;
 

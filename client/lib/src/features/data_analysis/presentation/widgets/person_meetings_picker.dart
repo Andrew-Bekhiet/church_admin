@@ -32,7 +32,7 @@ class PersonMeetingsPicker extends StatelessWidget {
             StreamBuilder<bool>(
               initialData: _isSelected(meeting),
               stream: selected.map((_) => _isSelected(meeting)),
-              builder: (context, checked) => CheckboxListTile(
+              builder: (_, checked) => CheckboxListTile(
                 value: checked.requireData,
                 title: Text(meeting.name),
                 subtitle: Text(

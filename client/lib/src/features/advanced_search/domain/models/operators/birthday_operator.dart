@@ -1,7 +1,10 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:intl/intl.dart';
 
 enum BirthdayOperator implements Operator<String?> {
   equals;
+
+  static final DateFormat valueFormat = DateFormat('MM-dd', 'en_US');
 
   @override
   final String label = '=';

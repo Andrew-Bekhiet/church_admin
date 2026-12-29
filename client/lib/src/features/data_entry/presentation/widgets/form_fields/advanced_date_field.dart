@@ -51,6 +51,7 @@ class AdvancedDateField<E extends Object> extends StatelessWidget {
               ? null
               : Text(
                   (withTime ? _dateTimeFormat : _dateFormat).format(date),
+                  key: AdvancedDateFieldKeys.value,
                 ),
         );
       },
@@ -102,4 +103,8 @@ class AdvancedDateField<E extends Object> extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AdvancedDateFieldKeys extends WidgetKeys {
+  static const Key value = ValueKey((AdvancedDateFieldKeys, #value));
 }

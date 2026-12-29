@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_widget_tester.dart';
 import 'support/user_management_robot.dart';
 
@@ -23,19 +24,19 @@ void main() {
 
       final managedServiceId = await E2eBackend.serviceIdByName('خدمة ثانوي');
       final otherServiceId = await E2eBackend.serviceIdByName('خدمة KG');
-      final scopedPersonId = await E2eBackend.insertPerson(
+      final scopedPersonId = await E2eSeed.insertPerson(
         scopedPerson,
         serviceName: 'خدمة ثانوي',
       );
-      final replacementPersonId = await E2eBackend.insertPerson(
+      final replacementPersonId = await E2eSeed.insertPerson(
         replacementPerson,
         serviceName: 'خدمة ثانوي',
       );
-      final inScopeUid = await E2eBackend.insertApprovedUser(
+      final inScopeUid = await E2eSeed.insertApprovedUser(
         'خادم داخل الخدمة',
         adminOnServiceId: managedServiceId,
       );
-      final outOfScopeUid = await E2eBackend.insertApprovedUser(
+      final outOfScopeUid = await E2eSeed.insertApprovedUser(
         'خادم خارج الخدمة',
         adminOnServiceId: otherServiceId,
       );

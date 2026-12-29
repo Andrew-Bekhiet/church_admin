@@ -51,9 +51,9 @@ class PersonDirectoryResolver {
     return Map.fromIterables(refs, resolved);
   }
 
-  /// Caches the person only when Church Admin has him and no [clear] ran
-  /// meanwhile; a missing person or a failed read gives an uncached
-  /// placeholder, so a later call looks again.
+  // Caches the person only when Church Admin has him and no [clear] ran
+  // meanwhile; a missing person or a failed read gives an uncached
+  // placeholder, so a later call looks again.
   Future<ResolvedPersonInfo> _fetchAndMaybeCache(String personRef) async {
     final generation = _generation;
     final Person? person;

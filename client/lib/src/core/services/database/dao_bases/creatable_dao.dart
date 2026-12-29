@@ -23,7 +23,8 @@ mixin CreatableDAO<T extends ViewableWithID> on DAOBase<T> {
                 ) ??
                 {},
             parserFn:
-                createObjectConfig.parserFn ?? db.parser.singleParser(fromJson),
+                createObjectConfig.parserFn ??
+                ((data) => db.parser.parseSingle(data, fromJson)),
           ),
     );
   }

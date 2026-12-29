@@ -29,7 +29,7 @@ mixin UpdatableDAO<T extends ViewableWithID> on DAOBase<T> {
                 {},
             parserFn:
                 updateObjectConfig.parserFn ??
-                db.parser.singleOrNullParser(fromJson),
+                ((data) => db.parser.parseSingleOrNull(data, fromJson)),
           ),
     );
   }

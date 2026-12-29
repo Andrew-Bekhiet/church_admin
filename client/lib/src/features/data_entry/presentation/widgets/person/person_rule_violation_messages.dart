@@ -20,7 +20,7 @@ class PersonRuleViolationMessages extends StatelessWidget {
 
     return ValueListenableBuilder<Set<PersonRuleViolation>>(
       valueListenable: violations,
-      builder: (context, shown, _) {
+      builder: (_, shown, _) {
         final messages = shown.where((v) => v.section == section);
         if (messages.isEmpty) return const SizedBox.shrink();
 
@@ -31,11 +31,23 @@ class PersonRuleViolationMessages extends StatelessWidget {
             spacing: 8,
             children: [
               for (final violation in messages)
-                Text(violation.message, style: errorStyle),
+                Text(
+                  violation.message,
+                  key: PersonRuleViolationMessagesKeys.messageFor(violation),
+                  style: errorStyle,
+                ),
             ],
           ),
         );
       },
     );
   }
+}
+
+abstract final class PersonRuleViolationMessagesKeys extends WidgetKeys {
+  static Key messageFor(PersonRuleViolation violation) => ValueKey((
+    PersonRuleViolationMessagesKeys,
+    #messageFor,
+    violation.runtimeType,
+  ));
 }

@@ -1,0 +1,49 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/users_preferences/__generated__/fragments.gql.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_box.dart';
+import '../../../fakes/mock_user_preferences_dao.dart';
+
+class UserPreferencesServiceFixture {
+  late MockDatabaseService databaseService;
+  late MockAuthBloc authBloc;
+
+  void setUp() {
+    databaseService = MockDatabaseService();
+
+    final mockUserPreferencesDAO = MockUserPreferencesDAO();
+    when(
+      () => mockUserPreferencesDAO.updatePreferences(
+        uid: any(named: 'uid'),
+        set: any(named: 'set'),
+        append: any(named: 'append'),
+      ),
+    ).thenAnswer((_) => Completer<Fragment_UserPreferences>().future);
+
+    when(
+      () => databaseService.userPreferences,
+    ).thenReturn(mockUserPreferencesDAO);
+
+    authBloc = MockAuthBloc();
+    when(() => authBloc.currentUserData).thenReturn(null);
+
+    initGlobalProviderContainer([
+      authBlocProvider.overrideWithValue(authBloc),
+    ]);
+  }
+
+  UserPreferencesService createUnit({SyncKVStore? box}) {
+    return UserPreferencesService(
+      box: box ?? FakeSyncKVStore(),
+      databaseService: databaseService,
+      authBloc: authBloc,
+    );
+  }
+}
+
+class MockDatabaseService extends Mock implements DatabaseService {}
+
+class MockAuthBloc extends Mock implements AuthBloc {}

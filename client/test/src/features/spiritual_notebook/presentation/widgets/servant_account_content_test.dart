@@ -38,6 +38,7 @@ void main() {
     ServantAccountContent(
       profile: profile,
       state: state,
+      showsWhoReadsAnswers: false,
       onRefresh: () async {},
       onGenerateClaimCode: onGenerateClaimCode ?? () {},
       onInboxItemTap: onInboxItemTap ?? (_) {},

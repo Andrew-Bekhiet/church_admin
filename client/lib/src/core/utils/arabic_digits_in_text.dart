@@ -22,8 +22,8 @@ extension ArabicDigitsInText on String {
       .map((character) => int.tryParse(character)?.inArabicDigits ?? character)
       .join();
 
-  /// This text read as [pattern] and written again in `ar_EG`; a text that is
-  /// not [pattern] keeps its words.
+  // This text read as [pattern] and written again in `ar_EG`; a text that is
+  // not [pattern] keeps its words.
   String _writtenAgainAs(String pattern) =>
       switch (DateFormat(pattern, _wireLocale).tryParseStrict(this, true)) {
         final parsed? => DateFormat(pattern, _locale).format(parsed),

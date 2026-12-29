@@ -51,6 +51,41 @@ void main() {
       );
     });
 
+    for (final (who, follows, grants, leads) in [
+      (
+        'the priest',
+        true,
+        {
+          UserPermission.readAllData,
+          UserPermission.writeAllData,
+          UserPermission.manageAllUsers,
+        },
+        false,
+      ),
+      ('a leader of the service', true, <UserPermission>{}, true),
+      ('a reader of all data', false, {UserPermission.readAllData}, false),
+    ]) {
+      test('$who ${follows ? 'follows' : 'does not follow'} the servants of '
+          'its cohort, and no class as servants', () {
+        final role = CoreUserRole.of(
+          _RoleFixtures.servant(
+            grants: grants,
+            adminOn: [
+              if (leads)
+                const AdminOnData(
+                  permissionId: 'permission-1',
+                  service: service,
+                  serviceAdminOnUsers: true,
+                ),
+            ],
+          ),
+        );
+
+        expect(role.canFollowServantsCohort(servantsOfService), follows);
+        expect(role.canFollowServantsCohort(serviceCohort), isFalse);
+      });
+    }
+
     test('lets a reader of all data view any cohort but not set rules', () {
       final role = CoreUserRole.of(
         _RoleFixtures.servant(grants: {UserPermission.readAllData}),
@@ -222,6 +257,63 @@ void main() {
 
       expect(role.isServant, isFalse);
     });
+
+    for (final (who, user, cohort, may) in [
+      (
+        'the priest, on a servants cohort',
+        _RoleFixtures.servant(
+          grants: {
+            UserPermission.readAllData,
+            UserPermission.writeAllData,
+            UserPermission.manageAllUsers,
+          },
+        ),
+        servantsOfService,
+        true,
+      ),
+      (
+        'a servant with set_rule on the class, on that class',
+        _RoleFixtures.servant(
+          adminOn: const [
+            AdminOnData(
+              permissionId: 'permission-1',
+              service: service,
+              serviceAllowEdit: true,
+            ),
+          ],
+        ),
+        classUnderService,
+        true,
+      ),
+      (
+        'a servant without set_rule, on the class',
+        _RoleFixtures.servant(
+          adminOn: const [
+            AdminOnData(permissionId: 'permission-1', service: service),
+          ],
+        ),
+        classUnderService,
+        false,
+      ),
+      (
+        'a servant with set_rule who is not the priest, on a servants cohort',
+        _RoleFixtures.servant(
+          adminOn: const [
+            AdminOnData(
+              permissionId: 'permission-1',
+              service: service,
+              serviceAllowEdit: true,
+            ),
+          ],
+        ),
+        servantsOfService,
+        false,
+      ),
+    ]) {
+      test('$who, may ${may ? '' : 'not '}set a rule and a level', () {
+        expect(CoreUserRole.of(user).canSetRuleOf(cohort), may);
+      });
+    }
   });
 }
 

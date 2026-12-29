@@ -1,0 +1,47 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A question written on the standing questions screen, not yet in the rule.
+class WrittenQuestionCard extends StatelessWidget {
+  final RuleQuestion question;
+
+  /// Its place among the written ones.
+  final int index;
+
+  final VoidCallback onRemove;
+
+  const WrittenQuestionCard({
+    required this.question,
+    required this.index,
+    required this.onRemove,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => Card.outlined(
+    margin: EdgeInsets.zero,
+    color: ColorScheme.of(context).surfaceContainerLowest,
+    child: ListTile(
+      title: Text(
+        question.text,
+        key: WrittenQuestionCardKeys.textFor(index),
+      ),
+      subtitle: Text(question.visibility.followerLabel),
+      trailing: IconButton(
+        key: WrittenQuestionCardKeys.removeFor(index),
+        tooltip: 'شيل السؤال',
+        icon: const Icon(Symbols.close),
+        onPressed: onRemove,
+      ),
+    ),
+  );
+}
+
+abstract final class WrittenQuestionCardKeys extends WidgetKeys {
+  static Key textFor(int index) =>
+      ValueKey((WrittenQuestionCardKeys, #textFor, index));
+
+  static Key removeFor(int index) =>
+      ValueKey((WrittenQuestionCardKeys, #removeFor, index));
+}
