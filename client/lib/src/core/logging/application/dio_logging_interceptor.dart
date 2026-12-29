@@ -17,7 +17,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: 'request',
           data: {
             'method': options.method,
-            'url': _formatRequestAddressForLog(options.uri),
+            'url': LoggableAddress.withoutQuery(options.uri).toString(),
             'headers': options.headers,
             'data': options.data,
           },
@@ -37,7 +37,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: err.type.name,
           message: err.message,
           data: {'response.data': err.response?.data.toString()},
-          error: err.error ?? err,
+          error: LoggableAddress.stripQueryFromError(err.error ?? err),
           stackTrace: err.stackTrace,
         ),
       ),
@@ -45,11 +45,4 @@ class DioLoggingInterceptor extends Interceptor {
 
     handler.next(err);
   }
-
-  String _formatRequestAddressForLog(Uri uri) => Uri(
-    scheme: uri.scheme,
-    host: uri.host,
-    port: uri.port,
-    path: uri.path,
-  ).toString();
 }
