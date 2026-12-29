@@ -23,10 +23,6 @@ class LocalAuthLock extends StatefulWidget {
   State<LocalAuthLock> createState() => _LocalAuthLockState();
 }
 
-abstract final class LocalAuthLockKeys {
-  static const Key lock = ValueKey('Local Auth Lock Key');
-}
-
 class _LocalAuthLockState extends State<LocalAuthLock>
     with WidgetsBindingObserver {
   final _lockNavigatorKey = GlobalKey<NavigatorState>();
@@ -86,14 +82,6 @@ class _LocalAuthLockState extends State<LocalAuthLock>
     return true;
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    widget.router.removeListener(_updateLock);
-    unawaited(_authChangesListener.cancel());
-    super.dispose();
-  }
-
   void _updateLock() {
     if (!mounted) return;
 
@@ -118,4 +106,16 @@ class _LocalAuthLockState extends State<LocalAuthLock>
         AuthBloc.I.isSignedIn &&
         LocalAuthService.I.shouldAuthenticate;
   }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.router.removeListener(_updateLock);
+    unawaited(_authChangesListener.cancel());
+    super.dispose();
+  }
+}
+
+abstract final class LocalAuthLockKeys extends WidgetKeys {
+  static const Key lock = ValueKey((LocalAuthLockKeys, #lock));
 }

@@ -9,6 +9,10 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 
 class FirebaseInit implements Initializer {
+  static const int _authEmulatorPort = 9099;
+  static const int _functionsEmulatorPort = 5001;
+  static const int _databaseEmulatorPort = 9000;
+
   final String? kEmulatorsHost;
   final bool mapLocalhostToAndroidEmulatorHost;
 
@@ -60,24 +64,24 @@ class FirebaseInit implements Initializer {
   Future<void> _initializeFirebaseEmulators(String kEmulatorsHost) async {
     await FirebaseAuth.instance.useAuthEmulator(
       kEmulatorsHost,
-      9099,
+      _authEmulatorPort,
       automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
     );
     FirebaseFunctions.instanceFor(
       region: 'europe-west6',
     ).useFunctionsEmulator(
       kEmulatorsHost,
-      5001,
+      _functionsEmulatorPort,
       automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
     );
     FirebaseFunctions.instance.useFunctionsEmulator(
       kEmulatorsHost,
-      5001,
+      _functionsEmulatorPort,
       automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
     );
     FirebaseDatabase.instance.useDatabaseEmulator(
       kEmulatorsHost,
-      9000,
+      _databaseEmulatorPort,
       automaticHostMapping: mapLocalhostToAndroidEmulatorHost,
     );
   }

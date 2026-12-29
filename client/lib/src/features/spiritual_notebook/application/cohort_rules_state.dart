@@ -90,13 +90,14 @@ class CohortRulesLoaded extends CohortRulesState {
   CohortRulesLoaded copyWith({
     List<GroupRule>? rules,
     List<RuleItem>? offered,
+    CairoDay? today,
     bool? hasEnded,
     bool? isLoadingEnded,
     bool? isEnding,
   }) => CohortRulesLoaded(
     rules: rules ?? this.rules,
     offered: offered ?? this.offered,
-    today: today,
+    today: today ?? this.today,
     canSetRule: canSetRule,
     hasEnded: hasEnded ?? this.hasEnded,
     isLoadingEnded: isLoadingEnded ?? this.isLoadingEnded,

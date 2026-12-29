@@ -15,11 +15,6 @@ class EditUserScreen extends StatefulWidget {
   State<EditUserScreen> createState() => _EditUserScreenState();
 }
 
-abstract final class EditUserScreenKeys extends WidgetKeys {
-  static const Key saveButton = ValueKey((EditUserScreenKeys, #saveButton));
-  static const Key errorMessage = ValueKey((EditUserScreenKeys, #errorMessage));
-}
-
 class _EditUserScreenState extends State<EditUserScreen> {
   late final UserFormCubit _cubit = switch (widget.intent) {
     CreateUser() => CreateUserCubit(
@@ -41,7 +36,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
         ),
         body: BlocConsumer<UserFormCubit, UserFormState>(
           listener: _listenToFormState,
-          builder: (context, state) => SingleChildScrollView(
+          builder: (_, state) => SingleChildScrollView(
             child: EditUserForm(intent: widget.intent, draft: state.draft),
           ),
         ),
@@ -63,13 +58,6 @@ class _EditUserScreenState extends State<EditUserScreen> {
         ),
       ),
     );
-  }
-
-  @override
-  void dispose() {
-    unawaited(_cubit.close());
-
-    super.dispose();
   }
 
   void _listenToFormState(BuildContext context, UserFormState state) {
@@ -117,4 +105,16 @@ class _EditUserScreenState extends State<EditUserScreen> {
       'لا يمكنك إضافة مستخدم خارج نطاق صلاحياتك',
     _ => error.toString(),
   };
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+
+    super.dispose();
+  }
+}
+
+abstract final class EditUserScreenKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((EditUserScreenKeys, #saveButton));
+  static const Key errorMessage = ValueKey((EditUserScreenKeys, #errorMessage));
 }

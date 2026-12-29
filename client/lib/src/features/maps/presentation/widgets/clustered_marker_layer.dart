@@ -31,8 +31,7 @@ class ClusteredMarkerLayer extends StatelessWidget {
             spiderfyCluster: false,
             maxZoom: maxZoom,
             disableClusteringAtZoom: lastClusteredZoom,
-            builder: (context, markers) =>
-                MarkerClusterBadge(count: markers.length),
+            builder: (_, markers) => MarkerClusterBadge(count: markers.length),
           ),
         ),
         if (focusedMarker case final focusedMarker?)

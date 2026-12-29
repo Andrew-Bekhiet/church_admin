@@ -32,7 +32,7 @@ class _EditStreetScreenState extends State<EditStreetScreen> {
     return EditObjectScaffold<Street>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (street) =>
           ViewStreetRoute(id: street.id, street: street),
       fields: Column(
@@ -103,7 +103,7 @@ class _EditStreetScreenState extends State<EditStreetScreen> {
   }
 }
 
-abstract final class EditStreetScreenKeys {
-  static const Key lineButton = ValueKey('Edit Street Line Button Key');
-  static const Key areasField = ValueKey('Edit Street Areas Field Key');
+abstract final class EditStreetScreenKeys extends WidgetKeys {
+  static const Key lineButton = ValueKey((EditStreetScreenKeys, #lineButton));
+  static const Key areasField = ValueKey((EditStreetScreenKeys, #areasField));
 }

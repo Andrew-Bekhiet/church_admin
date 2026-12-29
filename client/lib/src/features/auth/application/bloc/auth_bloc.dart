@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
@@ -172,7 +173,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   void _scheduleTokenRefresh(AuthUser authUser) {
     _refreshTokenTimer?.cancel();
     _refreshTokenTimer = Timer(
-      _getTokenExpiry(authUser).difference(DateTime.now()),
+      authUser.tokenExpiry.difference(clock.now()),
       _refreshTokenOrSignOut,
     );
   }
@@ -183,9 +184,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         (isConnected) =>
             isConnected &&
             switch (state) {
-              AuthAuthenticated(:final authUser) => _getTokenExpiry(
-                authUser,
-              ).isBefore(DateTime.now()),
+              AuthAuthenticated(:final authUser) =>
+                authUser.tokenExpiry.isBefore(
+                  clock.now(),
+                ),
               _ => false,
             },
       ),
@@ -210,13 +212,6 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           );
       }
     }
-  }
-
-  DateTime _getTokenExpiry(AuthUser authUser) {
-    final claims = authUser.claims;
-    final exp = claims['exp'] as int;
-
-    return DateTime.fromMillisecondsSinceEpoch(exp * 1000);
   }
 
   Future<(AuthUser?, User?)> _loadCachedData() async {

@@ -38,7 +38,7 @@ class AdvancedSearchRobot {
     await _waitForFilter((filter) => filter.field == field);
   }
 
-  Future<void> useOperator(Operator operator) async {
+  Future<void> useOperator(Operator<Object?> operator) async {
     await _pickFromDropdown(
       FilterBuilderKeys.operatorDropdown,
       FilterBuilderKeys.operatorItem(operator),

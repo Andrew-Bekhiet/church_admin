@@ -27,14 +27,15 @@ jobs:
       - name: Install PyYAML
         run: pip install pyyaml==6.0.3
 
-      - name: 🗂️ Check each workflow's filename and triggers against its kind
+      - name: 🗂️ Check each workflow's filename and triggers against its kind, and that every check script runs
         shell: python
         run: |
-          import pathlib, re, sys
+          import pathlib, re, subprocess, sys
           import yaml
 
           allowed_filename = re.compile(r"pr-checks\.yml|(check|deploy|deps|scheduled)-[a-z0-9-]+\.yml")
           problems = []
+          workflows = {}
           for path in sorted(pathlib.Path(".github/workflows").iterdir()):
               if path.suffix not in (".yml", ".yaml"):
                   continue
@@ -44,10 +45,37 @@ jobs:
               doc = yaml.safe_load(path.read_text())
               on = doc.get("on", doc.get(True))
               triggers = {on} if isinstance(on, str) else set(on)
+              workflows[path.name] = {
+                  "starts on its own": triggers != {"workflow_call"},
+                  "calls": [pathlib.Path(job["uses"]).name for job in doc["jobs"].values() if job.get("uses", "").startswith("./")],
+                  "commands": [step.get("run", "") for job in doc["jobs"].values() for step in job.get("steps", [])],
+              }
               if path.name.startswith("check-") and triggers != {"workflow_call"}:
                   problems.append(f"{path.name}: a PR check runs only when pr-checks.yml calls it, but it also has {sorted(triggers - {'workflow_call'})}")
               if path.name != "pr-checks.yml" and triggers & {"pull_request", "pull_request_target"}:
                   problems.append(f"{path.name}: only pr-checks.yml runs on pull requests")
+
+          def with_called(names):
+              found = set()
+              waiting = [name for name in names if name in workflows]
+              while waiting:
+                  name = waiting.pop()
+                  if name not in found:
+                      found.add(name)
+                      waiting += [called for called in workflows[name]["calls"] if called in workflows]
+              return found
+
+          for name in sorted(workflows.keys() - with_called(["pr-checks.yml"])):
+              if name.startswith("check-"):
+                  problems.append(f"{name}: pr-checks.yml does not call this check, so no PR runs it")
+
+          run = with_called(name for name, workflow in workflows.items() if workflow["starts on its own"])
+          commands = [command for name in run for command in workflows[name]["commands"]]
+          tracked = subprocess.run(["git", "ls-files", "*/check_*.sh", "*/check_*.dart"], capture_output=True, text=True, check=True)
+          for script in tracked.stdout.split():
+              name = pathlib.Path(script).name
+              if not any(name in command for command in commands):
+                  problems.append(f"{script}: no workflow runs this check, so nothing enforces it")
 
           for problem in problems:
               print(f"::error::{problem} (see .github/workflows/AGENTS.md)")

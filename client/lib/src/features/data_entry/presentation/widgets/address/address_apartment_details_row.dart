@@ -109,8 +109,9 @@ class AddressApartmentDetailsRow extends StatelessWidget {
   }
 }
 
-abstract final class AddressApartmentDetailsRowKeys {
-  static const Key apartmentNumber = ValueKey(
-    'Address Apartment Details Row Apartment Number Key',
-  );
+abstract final class AddressApartmentDetailsRowKeys extends WidgetKeys {
+  static const Key apartmentNumber = ValueKey((
+    AddressApartmentDetailsRowKeys,
+    #apartmentNumber,
+  ));
 }

@@ -10,9 +10,6 @@ part 'item_source.g.dart';
 @coreModel
 @coreFromJson
 class ItemSource with _$ItemSource {
-  static const String _classWord = 'فصل';
-  static const String _serviceWord = 'خدمة';
-
   /// A source this version does not know is the program's.
   @JsonKey(
     defaultValue: RuleSource.program,
@@ -36,12 +33,14 @@ class ItemSource with _$ItemSource {
     _ => null,
   };
 
+  String? get _fromSetterInWords => switch (setByName) {
+    final name? when name.isNotEmpty => 'من $name',
+    _ => null,
+  };
+
   /// What a notebook item says beside it: who set it («من أبونا»), else
   /// where it comes from.
-  String get briefInWords => switch (setByName) {
-    final name? when name.isNotEmpty => 'من $name',
-    _ => origin(),
-  };
+  String get briefInWords => _fromSetterInWords ?? origin();
 
   const ItemSource({
     required this.kind,
@@ -62,6 +61,25 @@ class ItemSource with _$ItemSource {
         _ => kind.label,
       };
 
+  /// [origin] as short as a tag takes it: a class or a service is not named
+  /// where its kind is known. None for his own rule when nobody is named.
+  /// [toItsWriter] when the reader is the one whose rule it is.
+  String? tagInWords({
+    Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
+  }) => switch (kind) {
+    RuleSource.program => 'قانون المرحلة',
+
+    RuleSource.own => toItsWriter ? kind.labelToItsWriter : kind.label,
+
+    RuleSource.personal => _fromSetterInWords,
+
+    RuleSource.cohort => switch (_cohortKindIn(known)?.rulesLabel) {
+      final label? => 'من $label',
+      null => origin(known: known),
+    },
+  };
+
   /// The class's or service's rule it names: «قانون فصل رابعة», «قانون خدمة
   /// ثانوي», or «قانون ثانوي» when [known] do not say which it is. A name
   /// that already starts with «فصل» or «خدمة» does not say it twice; with no
@@ -70,19 +88,18 @@ class ItemSource with _$ItemSource {
     final name = cohortName ?? '';
     if (kind != RuleSource.cohort) return null;
     if (name.isEmpty) return 'القانون الجماعي';
-    final word = switch (known
-        .firstWhereOrNull((c) => c.id == cohortId)
-        ?.kind) {
-      CoreCohortKind.classCohort => _classWord,
-      CoreCohortKind.service || CoreCohortKind.servants => _serviceWord,
+    final namedKind = switch (_cohortKindIn(known)) {
+      CoreCohortKind.classCohort => CoreCohortKind.classCohort,
+      CoreCohortKind.service ||
+      CoreCohortKind.servants => CoreCohortKind.service,
       _ => null,
     };
 
-    return switch (word) {
-      final word? when !name.startsWith(word) => 'قانون $word $name',
-      _ => 'قانون $name',
-    };
+    return 'قانون ${namedKind?.named(name) ?? name}';
   }
+
+  CoreCohortKind? _cohortKindIn(Iterable<CoreCohort> known) =>
+      known.firstWhereOrNull((cohort) => cohort.id == cohortId)?.kind;
 
   /// What this rule did to an item's target, raising it to [target]
   /// («زوّده قانون فصل رابعة لـ ٩»); none when it is not a class's or

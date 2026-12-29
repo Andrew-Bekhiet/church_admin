@@ -44,7 +44,7 @@ class StreetFormController extends ObjectFormController<Street> {
 
   @override
   Street toObject() => initialDraft.copyWith(
-    name: editedName,
+    name: PersonFormValues.text(initialDraft.name, name.fieldValue),
     line: line.fieldValue,
     areas: PersonFormValues.listOf(initialDraft.areas, areas.fieldValue),
     lastVisit: recordedByMeIfDateChanged(lastVisit, initialDraft.lastVisit),

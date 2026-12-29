@@ -7,7 +7,7 @@ abstract final class AppRouteRedirects {
   static const int _maxRedirects = 5;
 
   static List<AppRoute> guard(
-    List<AppRoute> current,
+    List<AppRoute> _,
     List<AppRoute> proposed,
   ) => resolve(proposed);
 

@@ -19,7 +19,11 @@ class HomeModeChip extends StatelessWidget {
     return SizedBox(
       height: 40,
       child: ActionChip(
-        avatar: Icon(mode.icon, color: colorScheme.onSurfaceVariant),
+        avatar: Icon(
+          mode.icon,
+          key: HomeModeChipKeys.modeIcon,
+          color: colorScheme.onSurfaceVariant,
+        ),
         label: Row(
           mainAxisSize: MainAxisSize.min,
           spacing: 4,
@@ -42,4 +46,8 @@ class HomeModeChip extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class HomeModeChipKeys extends WidgetKeys {
+  static const Key modeIcon = ValueKey((HomeModeChipKeys, #modeIcon));
 }

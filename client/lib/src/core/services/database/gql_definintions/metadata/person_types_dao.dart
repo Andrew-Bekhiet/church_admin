@@ -20,7 +20,8 @@ class PersonTypesDAO extends DAOBase<PersonType>
       CreateObjectConfig(
         document: documentNodeMutationcreatePersonType,
         varsConstructor: _createPersonTypeVarsConstructor,
-        parserFn: db.parser.singleParser(fromJson, 'insertPersonTypesOne'),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, fromJson, 'insertPersonTypesOne'),
       );
 
   PersonTypesDAO({

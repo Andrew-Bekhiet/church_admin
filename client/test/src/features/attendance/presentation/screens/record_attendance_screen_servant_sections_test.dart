@@ -12,6 +12,7 @@ import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_history_dao.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/record_attendance_fixture.dart';
 
@@ -161,22 +162,20 @@ void main() {
     );
 
     expect(
-      find.descendant(
-        of: _ServantSectionsScreen.findServedStudyYears(
+      tester.textIn(
+        _ServantSectionsScreen.findServedStudyYears(
           _ServantSectionsScreen.findRow(thirdKey, marina),
         ),
-        matching: find.text('أيضًا في ${fourth.name}'),
       ),
-      findsOne,
+      'أيضًا في ${fourth.name}',
     );
     expect(
-      find.descendant(
-        of: _ServantSectionsScreen.findServedStudyYears(
+      tester.textIn(
+        _ServantSectionsScreen.findServedStudyYears(
           _ServantSectionsScreen.findRow(fourthKey, marina),
         ),
-        matching: find.text('أيضًا في ${third.name}'),
       ),
-      findsOne,
+      'أيضًا في ${third.name}',
     );
     expect(
       _ServantSectionsScreen.findServedStudyYears(
@@ -358,7 +357,6 @@ void main() {
 
   testWidgets('the photo of a servant of two study years flies to the next '
       'page from the one row a search shows', (tester) async {
-    const nextPagePhoto = Key('next page photo');
     const nextPagePhotoSize = Size.square(300);
     final marina = _ServantSectionsScreen.makeRosterEntry(
       'مارينا',
@@ -387,7 +385,7 @@ void main() {
               child: Hero(
                 tag: photo.tag,
                 child: SizedBox.fromSize(
-                  key: nextPagePhoto,
+                  key: _NextPageKeys.photo,
                   size: nextPagePhotoSize,
                 ),
               ),
@@ -398,8 +396,12 @@ void main() {
     await tester.pump(const Duration(milliseconds: 100));
 
     expect(
-      tester.getSize(find.byKey(nextPagePhoto)),
+      tester.getSize(find.byKey(_NextPageKeys.photo)),
       isNot(nextPagePhotoSize),
     );
   });
+}
+
+abstract final class _NextPageKeys extends WidgetKeys {
+  static const Key photo = ValueKey((_NextPageKeys, #photo));
 }

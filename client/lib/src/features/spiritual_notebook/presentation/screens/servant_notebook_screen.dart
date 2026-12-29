@@ -34,6 +34,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                   profile: profile,
                   program: bootstrap.program,
                   isBeta: _cubit.isBeta,
+                  answersQuestions: bootstrap.hasRuleQuestions,
                   onOpenProgress: (progress) => unawaited(
                     _openProgress(context, progress, bootstrap.program),
                   ),
@@ -61,10 +62,11 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                     subtitle: 'أول ما تتفتح لحسابك هتلاقيها هنا.',
                   ),
                   SpiritualNotebookBootstrapInitial() ||
-                  SpiritualNotebookBootstrapLoading() => const Center(
-                    key: ServantNotebookScreenKeys.loading,
-                    child: CircularProgressIndicator(),
-                  ),
+                  SpiritualNotebookBootstrapLoading() =>
+                    const NotebookSkeleton.page(
+                      key: ServantNotebookScreenKeys.loading,
+                      shape: NotebookSkeletonShape.notebook,
+                    ),
                 },
               ),
             },

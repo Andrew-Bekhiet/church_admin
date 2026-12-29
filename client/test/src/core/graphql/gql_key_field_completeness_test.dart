@@ -79,6 +79,7 @@ void main() {
       for (final operation in operations) {
         visitor.visitOperation(operation, schema.rootType(operation.type)!);
       }
+
       return visitor.violations;
     }
 

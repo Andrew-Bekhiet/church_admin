@@ -9,6 +9,9 @@ class ServantEditRequestsList extends StatelessWidget {
   /// Church Admin's own record of each requester, by `person_ref`.
   final Map<String, ResolvedPersonInfo> directory;
   final bool isSubmitting;
+
+  /// The action on its way, when it is on this list.
+  final ServantRequestsAction? runningAction;
   final ValueChanged<EditRequest> onApprove;
   final ValueChanged<EditRequest> onReject;
 
@@ -18,6 +21,7 @@ class ServantEditRequestsList extends StatelessWidget {
     required this.isSubmitting,
     required this.onApprove,
     required this.onReject,
+    this.runningAction,
     super.key,
   });
 
@@ -46,6 +50,12 @@ class ServantEditRequestsList extends StatelessWidget {
               _ => null,
             },
             isSubmitting: isSubmitting,
+            isApproving:
+                runningAction ==
+                (ServantRequestsActionKind.approveEdit, request.id),
+            isRejecting:
+                runningAction ==
+                (ServantRequestsActionKind.rejectEdit, request.id),
             onApprove: () => onApprove(request),
             onReject: () => onReject(request),
           ),
