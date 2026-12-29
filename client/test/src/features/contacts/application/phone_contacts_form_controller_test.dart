@@ -172,13 +172,19 @@ void main() {
     expect(form.ownContacts, [ownMain, ownWork]);
   });
 
-  test('a typed local number is handed back in E.164', () {
-    final form = formFor();
+  for (final (digits, typed) in [
+    ('Western', '01004444444'),
+    ('Arabic', '٠١٠٠٤٤٤٤٤٤٤'),
+  ]) {
+    test('a local number typed in $digits digits is handed back in E.164', () {
+      final form = formFor();
 
-    contactOf(form, ownWork.id).phone.setValue('01004444444');
+      contactOf(form, ownWork.id).phone.setValue(typed);
 
-    expect(form.ownContacts.last.phone, '+201004444444');
-  });
+      expect(form.value.validationErrors, isEmpty);
+      expect(form.ownContacts.last.phone, '+201004444444');
+    });
+  }
 
   test('the same number twice on the person is a duplicate', () {
     final form = formFor()..add(const FreePhoneContactLabel(null));

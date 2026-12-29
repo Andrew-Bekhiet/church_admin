@@ -40,7 +40,7 @@ overflowMenu:
   sortByAbsenceStreak: الغياب المستمر
   sortByLastAttendance: آخر وقت حضور
   streakWindow: فترة المواظبة وتاريخ آخر الحضور
-  days: "${days: int} يوم"
+  days: "${days: wholeNumber} يوم"
   analysis: احصائيات الحضور
 searchBar:
   hint: بحث بالاسم أو رقم الهاتف ...
@@ -57,8 +57,8 @@ personCard:
   label: حضور
   semantics: "حضور ${name: String}"
 trackRecord:
-  absence: "غياب ${count: int} مرة"
+  absence: "غياب ${count: wholeNumber} مرة"
   today: اليوم
   yesterday: أمس
-  daysAgo: "منذ ${days: int} يوم"
-  weeksAgo: "منذ ${weeks: int} أسبوع"
+  daysAgo: "منذ ${days: wholeNumber} يوم"
+  weeksAgo: "منذ ${weeks: wholeNumber} أسبوع"

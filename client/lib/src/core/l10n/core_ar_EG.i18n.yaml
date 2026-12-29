@@ -20,6 +20,7 @@ about:
   legal(rich): "${termsLink(شروط الاستخدام)} • ${privacyLink(سياسة الخصوصية)}"
 "@@types":
   wholeNumber: "NumberFormat('#')"
+  decimalNumber: "NumberFormat('#.##')"
 formattedValue:
   unknown: غير محدد
   'yes': نعم

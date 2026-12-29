@@ -43,7 +43,7 @@ operator:
   noneOf: ليس أي من
   or: أو
   not: ليس
-  withinDistance: "على بعد ${meters: double} متر من"
+  withinDistance: "على بعد ${meters: decimalNumber} متر من"
 filters:
   add: "إضافة شرط ل${typeLabel: String}"
 arrangementSheet:

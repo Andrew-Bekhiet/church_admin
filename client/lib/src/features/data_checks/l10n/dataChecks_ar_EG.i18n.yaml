@@ -7,7 +7,7 @@ dataCheckFields:
   userOverride: تعديل يدوي
   familyId: العائلة
 completeness:
-  incomplete: "اكتمال البيانات: ${percent: int}٪"
+  incomplete: "اكتمال البيانات: ${percent: wholeNumber}٪"
 group(context=DataCheckGroup):
   family: العائلة
   address: العنوان
@@ -42,4 +42,4 @@ reportDialog:
 reportHeader:
   automaticSource: حسب التحقق التلقائي
   manualSource: تم تعديلها يدويًا
-  passedSummary: "اجتاز ${passed: int} من ${total: int} فحوصات"
+  passedSummary: "اجتاز ${passed: wholeNumber} من ${total: wholeNumber} فحوصات"
