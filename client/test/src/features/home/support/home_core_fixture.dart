@@ -124,6 +124,9 @@ class HomeCoreFixture {
   /// What the Core answers for today, read at each load.
   DayView today = twoDropsDay;
 
+  /// Today's answer when a test gives it itself, instead of [today].
+  Completer<DayView>? todayAnswer;
+
   /// What the Core answers for a class's summary: two members, one done
   /// today, the other's tree thirsty.
   CohortSummary classSummary = CohortSummary.fromJson(const {
@@ -289,7 +292,7 @@ class HomeCoreFixture {
     });
     when(
       () => _notebookApi.getDay(any(), any()),
-    ).thenAnswer((_) async => today);
+    ).thenAnswer((_) async => todayAnswer?.future ?? today);
     when(
       () => _notebookApi.getDayRange(
         any(),

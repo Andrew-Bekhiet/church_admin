@@ -62,7 +62,9 @@ class _NotebookSkeletonState extends State<NotebookSkeleton>
                   for (int column = 0; column < columns; column++)
                     Expanded(
                       child: SizedBox(
-                        height: height,
+                        height: widget.shape.growsWithText
+                            ? MediaQuery.textScalerOf(context).scale(height)
+                            : height,
                         child: DecoratedBox(
                           key: NotebookSkeletonKeys.blockFor(row, column),
                           decoration: blockDecoration,

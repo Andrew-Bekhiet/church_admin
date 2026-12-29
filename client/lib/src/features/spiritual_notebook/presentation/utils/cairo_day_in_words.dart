@@ -15,6 +15,11 @@ extension CairoDayInWords on CairoDay {
     _ => dayInWordsFrom(today),
   };
 
+  String get dayNameAndMonth => DateFormat(
+    'EEEE $_pattern',
+    _locale,
+  ).format(DateTime.utc(year, month, day));
+
   String get monthAndYear =>
       DateFormat('MMMM y', _locale).format(DateTime.utc(year, month, day));
 

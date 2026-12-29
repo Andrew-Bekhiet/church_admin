@@ -129,6 +129,25 @@ void main() {
     );
   });
 
+  testWidgets('tells him that he added a question of his own', (tester) async {
+    await pump(
+      tester,
+      QuestionToAnswer(
+        day: day,
+        itemKey: 'q_0a1b2c3d',
+        seen: seen,
+        answerKind: AnswerKind.text,
+        isEditable: true,
+        source: ItemSource.fromJson(const {'kind': 'own'}),
+      ),
+    );
+
+    expect(
+      textOf(tester, AnswerQuestionHeaderKeys.readers),
+      startsWith('ضفته لنفسك، '),
+    );
+  });
+
   testWidgets('says a private answer is read by nobody else', (tester) async {
     await pump(tester, questionOf(visibility: AnswerVisibility.private));
 

@@ -29,6 +29,7 @@ sealed class RuleEntry extends Equatable {
 
   List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
   });
 
   List<String> raisesInWords({Iterable<CoreCohort> known = const []});
@@ -104,10 +105,12 @@ final class HeldRuleEntry extends RuleEntry {
   @override
   List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
   }) => [
     for (final part in held.splitByNonNull((item) => item.source))
       if (part.onFirstDay.source case final source?)
-        if (source.tagInWords(known: known) case final words?)
+        if (source.tagInWords(known: known, toItsWriter: toItsWriter)
+            case final words?)
           if (_daysOf(part) case final days?) ...[
             if (source.kind == RuleSource.cohort)
               RuleEntrySource(words, daysInWords: days),
@@ -167,6 +170,7 @@ final class OfferedRuleEntry extends RuleEntry {
   @override
   List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
   }) => const [];
 
   @override

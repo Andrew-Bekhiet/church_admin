@@ -408,6 +408,32 @@ void main() {
         expect(find.byKey(figure), findsNothing);
       }
     });
+
+    testWidgets('no figure stands as a real one once the load has failed', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoadFailed(
+            CoreServerException(code: 'internal', message: ''),
+          ),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+        ServantCohortContentKeys.figuresLoading,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
+    });
   });
 }
 

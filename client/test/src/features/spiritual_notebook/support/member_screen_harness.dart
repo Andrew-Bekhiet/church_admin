@@ -107,6 +107,9 @@ class MemberScreenHarness {
   /// As Remote Config does under a page that is already open.
   void turnFollowUpOff() => _flags.isFollowUpTurnedOff = true;
 
+  /// As Remote Config does under a page that is already open.
+  void turnQuestionsOff() => _flags.areQuestionsTurnedOff = true;
+
   void useFlags({required bool groupRulesOn, bool followUpOn = true}) {
     _areGroupRulesOn = groupRulesOn;
     _isFollowUpOn = followUpOn;
@@ -145,10 +148,15 @@ class MemberScreenHarness {
 
 class _SwitchableFlags extends FakeFeatureFlagsRepo {
   bool isFollowUpTurnedOff = false;
+  bool areQuestionsTurnedOff = false;
 
   @override
   bool get enableSpiritualNotebookSupervision =>
       super.enableSpiritualNotebookSupervision && !isFollowUpTurnedOff;
+
+  @override
+  bool get enableSpiritualNotebookRuleQuestions =>
+      super.enableSpiritualNotebookRuleQuestions && !areQuestionsTurnedOff;
 
   _SwitchableFlags({
     super.enableSpiritualNotebookSupervision,

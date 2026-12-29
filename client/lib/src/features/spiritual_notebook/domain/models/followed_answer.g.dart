@@ -16,12 +16,12 @@ FollowedAnswer _$FollowedAnswerFromJson(Map json) => FollowedAnswer(
   questionText: json['question_text'] as String? ?? '',
   isShared: json['shared'] as bool? ?? false,
   displayName: json['display_name'] as String?,
-  text: json['text'] as String?,
-  verse: CoreJson.objectOrNull(json, 'verse') == null
+  text: FollowedAnswer._sharedText(json, 'text') as String?,
+  verse: FollowedAnswer._sharedVerse(json, 'verse') == null
       ? null
       : AnswerVerse.fromJson(
           Map<String, dynamic>.from(
-            CoreJson.objectOrNull(json, 'verse') as Map,
+            FollowedAnswer._sharedVerse(json, 'verse') as Map,
           ),
         ),
 );

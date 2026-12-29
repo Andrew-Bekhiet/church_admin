@@ -9,6 +9,9 @@ class RuleSectionsView extends StatelessWidget {
 
   final List<RuleEntry> entries;
   final bool isReadOnly;
+
+  /// Whether a read rule is the reader's own.
+  final bool isReadersOwn;
   final List<CoreCohort> knownCohorts;
 
   /// None on a rule that is read, and while an edited one waits for a save.
@@ -32,11 +35,13 @@ class RuleSectionsView extends StatelessWidget {
     this.onStandingQuestions,
     this.removedQuestionLabel,
     super.key,
-  }) : isReadOnly = false;
+  }) : isReadOnly = false,
+       isReadersOwn = false;
 
   const RuleSectionsView.readOnly({
     required this.entries,
     this.knownCohorts = const [],
+    this.isReadersOwn = false,
     super.key,
   }) : isReadOnly = true,
        onTap = null,
@@ -64,6 +69,7 @@ class RuleSectionsView extends StatelessWidget {
               onTap: onTap,
               locksQuestions: locksQuestions,
               isReadOnly: isReadOnly,
+              isReadersOwn: isReadersOwn,
               onStandingQuestions: onStandingQuestions,
               removedLabel: removedQuestionLabel,
             )
@@ -80,6 +86,7 @@ class RuleSectionsView extends StatelessWidget {
                       : _tilesPerRow,
                   entries: entries,
                   isReadOnly: isReadOnly,
+                  isReadersOwn: isReadersOwn,
                   knownCohorts: knownCohorts,
                   onTap: onTap,
                 ),

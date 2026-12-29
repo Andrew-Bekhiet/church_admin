@@ -48,6 +48,11 @@ class DayView with _$DayView {
   List<DayItem> get questionItems =>
       items.where((item) => item.isQuestion).toList();
 
+  Set<String> get answeredQuestionKeys => {
+    for (final item in questionItems)
+      if (item.answerState is! Unanswered) item.key,
+  };
+
   const DayView({
     required this.day,
     required this.editable,

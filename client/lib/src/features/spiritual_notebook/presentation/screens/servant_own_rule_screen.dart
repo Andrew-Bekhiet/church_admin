@@ -103,6 +103,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                                 weekdays: rule.weekdays,
                                 knownCohorts: knownCohorts,
                                 hidesOwnItems: own is OwnItemsLoaded,
+                                isReadersOwn: true,
                               ),
                               OwnItemsSection(
                                 state: own,
@@ -120,6 +121,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                         ServantRuleReadOnlyView(
                           weekdays: rule.weekdays,
                           knownCohorts: knownCohorts,
+                          isReadersOwn: true,
                         ),
                     ],
                   ),

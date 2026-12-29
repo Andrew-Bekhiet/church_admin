@@ -8,9 +8,13 @@ class FollowedAnswerText extends StatelessWidget {
   /// The question this answer stands under on the screen.
   final String questionShown;
 
+  /// Whether the line above already says he answered.
+  final bool isUnderAnswered;
+
   const FollowedAnswerText({
     required this.answer,
     required this.questionShown,
+    this.isUnderAnswered = false,
     super.key,
   });
 
@@ -38,8 +42,10 @@ class FollowedAnswerText extends StatelessWidget {
         if (answer.text case final text?)
           Text(text, key: FollowedAnswerTextKeys.words)
         else if (answer.verse == null)
-          const Text(
-            'جاوب، وكلام الإجابة مش ظاهر ليك',
+          Text(
+            isUnderAnswered
+                ? 'كلام الإجابة مش ظاهر ليك'
+                : 'جاوب، وكلام الإجابة مش ظاهر ليك',
             key: FollowedAnswerTextKeys.words,
           ),
       ],

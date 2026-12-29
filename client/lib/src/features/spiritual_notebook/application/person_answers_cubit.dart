@@ -16,6 +16,8 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
   final bool Function() _areAnswersAsked;
   Future<void>? _reading;
 
+  bool get areAnswersAsked => _areAnswersAsked();
+
   PersonAnswersCubit({
     required this._personRef,
     this._areAnswersAsked = _always,
@@ -53,6 +55,38 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
           _oneAtATime(() => _readNextPage(shown)),
         _ => Future.value(),
       };
+
+  /// Reads until [day] is whole, the read limit is met, a read fails or
+  /// [isWanted] says nobody waits. What was read before and lacks an answer
+  /// of [day] is read again: he answered since.
+  Future<void> readAnswersOf(
+    DayView day, {
+    required bool Function() isWanted,
+  }) async {
+    final askedKeys = day.answeredQuestionKeys;
+    if (askedKeys.isEmpty) return;
+    if (state case PersonAnswersLoadFailed(canRetry: false)) return;
+    final wasRead =
+        state is PersonAnswersLoaded && state is! PersonAnswersReloading;
+    await (_reading ?? load());
+    if (!isWanted()) return;
+    if (state case final PersonAnswersLoaded shown
+        when wasRead &&
+            shown.hasReadAllOf(day.day) &&
+            !shown.holdsEvery(askedKeys, day: day.day)) {
+      await reload();
+    }
+    while (!isClosed && isWanted()) {
+      final shown = state;
+      if (shown is! PersonAnswersLoaded ||
+          shown.hasReadAllOf(day.day) ||
+          shown.isAtDayReadLimit) {
+        return;
+      }
+      await loadMore();
+      if (state is PersonAnswersMoreFailed) return;
+    }
+  }
 
   /// A screen may outlive the page that owns this cubit, and ask after it
   /// is closed.
@@ -92,6 +126,7 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
     return _emitPage(
       cursor: shown.nextCursor,
       kept: shown.answers,
+      pagesRead: shown.pagesRead + 1,
       onFailure: (error) => PersonAnswersMoreFailed.from(shown, error),
     );
   }
@@ -99,6 +134,7 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
   Future<void> _emitPage({
     required PersonAnswersState Function(CoreApiException error) onFailure,
     List<FollowedAnswer> kept = const [],
+    int pagesRead = 1,
     String? cursor,
   }) async {
     PersonAnswersState next;
@@ -110,6 +146,7 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
       next = PersonAnswersLoaded(
         answers: [...kept, ...page.items],
         nextCursor: page.nextCursor,
+        pagesRead: pagesRead,
       );
     } on CoreFeatureDisabledException {
       next = const PersonAnswersHidden();

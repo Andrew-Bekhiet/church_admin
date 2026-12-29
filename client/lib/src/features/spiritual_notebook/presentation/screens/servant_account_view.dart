@@ -37,6 +37,7 @@ class ServantAccountView extends StatelessWidget {
         ),
         final ServantAccountLoaded loaded => ServantAccountContent(
           profile: profile,
+          showsWhoReadsAnswers: profile.hasRuleQuestions,
           state: loaded,
           onRefresh: cubit.load,
           onGenerateClaimCode: () => unawaited(cubit.generateClaimCode()),

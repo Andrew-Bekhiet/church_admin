@@ -10,10 +10,14 @@ class RuleEntryTile extends StatelessWidget {
   final List<CoreCohort> knownCohorts;
   final VoidCallback? onTap;
 
+  /// Whether the reader is the one whose rule it is.
+  final bool isReadersOwn;
+
   const RuleEntryTile({
     required this.entry,
     required this.isReadOnly,
     this.knownCohorts = const [],
+    this.isReadersOwn = false,
     this.onTap,
     super.key,
   });
@@ -89,7 +93,9 @@ class RuleEntryTile extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           for (final (index, source)
-              in entry.sources(known: knownCohorts).indexed)
+              in entry
+                  .sources(known: knownCohorts, toItsWriter: isReadersOwn)
+                  .indexed)
             RuleTag(
               key: RuleEntryTileKeys.tagFor(item.key, index),
               label: source.label,

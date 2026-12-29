@@ -107,7 +107,9 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
                               builder: (context, followers) =>
                                   AnswerQuestionHeader(
                                     question: question.seen.text,
-                                    askedBy: question.source?.tagInWords(),
+                                    askedBy: question.source?.tagInWords(
+                                      toItsWriter: true,
+                                    ),
                                     visibility: question.seen.visibility,
                                     followers: followers,
                                     newerAnswer: page.newerAnswer,
