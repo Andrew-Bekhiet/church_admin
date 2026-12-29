@@ -78,7 +78,7 @@ void main() {
   ) async {
     await openBeforeLoad(tester);
 
-    final field = find.widgetWithText(TextField, person.name);
+    final field = find.byKey(PersonEditIdentitySectionKeys.nameField);
     await tester.scrollUntilVisible(
       field,
       100,

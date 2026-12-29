@@ -201,6 +201,7 @@ void main() {
         SyncKVStore.load<int>(storage).then((loaded) => store = loaded),
       );
       async.flushMicrotasks();
+
       return store;
     }
 

@@ -13,11 +13,6 @@ class MapsLinkDialog extends StatefulWidget {
   State<MapsLinkDialog> createState() => _MapsLinkDialogState();
 }
 
-abstract final class MapsLinkDialogKeys {
-  static const linkField = Key('MapsLinkDialog.linkField');
-  static const submit = Key('MapsLinkDialog.submit');
-}
-
 class MapsLinkDialogResult {
   final String link;
   final bool isPrefilledFromClipboard;
@@ -77,12 +72,6 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
     );
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   void _submit() => Navigator.of(context).pop(
     MapsLinkDialogResult(
       link: _controller.text,
@@ -110,4 +99,15 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
       );
     });
   }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+}
+
+abstract final class MapsLinkDialogKeys extends WidgetKeys {
+  static const linkField = ValueKey((MapsLinkDialogKeys, #linkField));
+  static const submit = ValueKey((MapsLinkDialogKeys, #submit));
 }

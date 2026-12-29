@@ -21,7 +21,7 @@ void main() {
     final searchSettleDuration = HomeSearchCubit.debounceDuration * 1.5;
     final exportedFile = DataExportFile(
       path: '/exports/export.xlsx',
-      lastModified: DateTime.now(),
+      lastModified: DateTime.utc(2026, 12, 7),
     );
 
     setUp(() {
@@ -263,9 +263,9 @@ final class _DataExportCubitFixture {
         permissions: const PermissionsSet.fromSet({
           UserPermission.exportAllData,
         }),
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
         lastEdit: LastRecordedByInfo(
-          time: DateTime.now(),
+          time: DateTime.utc(2026, 12, 7),
           recordedBy: 'recordedBy',
         ),
       ),

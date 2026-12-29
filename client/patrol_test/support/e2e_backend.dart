@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpStatus;
 
 import 'package:http/http.dart' as http;
 
@@ -15,11 +16,11 @@ abstract final class E2eBackend {
   static const _pollInterval = Duration(milliseconds: 500);
 
   static Future<void> verifyEmail(String email) async {
-    final deadline = DateTime.now().add(_verificationEmailTimeout);
+    final stopwatch = Stopwatch()..start();
     var codes = <Map<String, dynamic>>[];
 
     while (codes.isEmpty) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > _verificationEmailTimeout) {
         throw StateError('No verification email was sent to $email');
       }
 
@@ -29,7 +30,7 @@ abstract final class E2eBackend {
           path: '/emulator/v1/projects/$projectId/oobCodes',
         ),
       );
-      codes = (jsonDecode(response.body)['oobCodes'] as List)
+      codes = ((jsonDecode(response.body) as Map)['oobCodes'] as List)
           .cast<Map<String, dynamic>>()
           .where(
             (code) =>
@@ -40,7 +41,7 @@ abstract final class E2eBackend {
 
     final applied = await http.get(Uri.parse(codes.last['oobLink'] as String));
 
-    if (applied.statusCode != 200) {
+    if (applied.statusCode != HttpStatus.ok) {
       throw StateError(
         'Applying the verification link failed: ${applied.body}',
       );
@@ -78,145 +79,7 @@ abstract final class E2eBackend {
       variables: {'serviceName': serviceName},
     );
 
-    return (data['services'] as List).single['id'] as String;
-  }
-
-  static Future<String> insertPerson(
-    String name, {
-    required String serviceName,
-  }) async {
-    final serviceId = await serviceIdByName(serviceName);
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertPerson($name: String!, $serviceId: uuid!) {
-        insertPersonsOne(object: {name: $name, services: {data: [{serviceId: $serviceId}]}}) { id }
-      }
-      ''',
-      variables: {'name': name, 'serviceId': serviceId},
-    );
-
-    return (inserted['insertPersonsOne'] as Map)['id'] as String;
-  }
-
-  static Future<String> insertPersonInFamilyWithoutAreaOrService(
-    String name, {
-    required String familyName,
-  }) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertPersonInFamilyWithoutAreaOrService($name: String!, $familyName: String!) {
-        insertPersonsOne(object: {name: $name, family: {data: {name: $familyName}}}) { id }
-      }
-      ''',
-      variables: {'name': name, 'familyName': familyName},
-    );
-
-    return (inserted['insertPersonsOne'] as Map)['id'] as String;
-  }
-
-  /// Inserts an area with one street and a family living on it, whose only
-  /// member is [residentName]; returns the area's, street's and family's
-  /// names and the area's and the resident's ids.
-  static Future<
-    ({
-      String areaId,
-      String residentId,
-      String streetName,
-      String familyName,
-    })
-  >
-  insertAreaWithResident(
-    String areaName, {
-    required String residentName,
-    required String locationTag,
-  }) async {
-    final streetName = 'شارع $locationTag';
-    final familyName = 'عائلة $locationTag';
-    final street = await hasuraQuery(
-      r'''
-      mutation InsertStreetInNewArea($streetName: String!, $areaName: String!) {
-        insertStreetsOne(object: {name: $streetName, areas: {data: [{area: {data: {name: $areaName}}}]}}) {
-          id
-          areas { areaId }
-        }
-      }
-      ''',
-      variables: {'streetName': streetName, 'areaName': areaName},
-    );
-    final insertedStreet = street['insertStreetsOne'] as Map;
-    final areaId = (insertedStreet['areas'] as List).single['areaId'] as String;
-    final family = await hasuraQuery(
-      r'''
-      mutation InsertFamily($familyName: String!) {
-        insertFamiliesOne(object: {name: $familyName}) { id }
-      }
-      ''',
-      variables: {'familyName': familyName},
-    );
-    final familyId = (family['insertFamiliesOne'] as Map)['id'] as String;
-    final resident = await hasuraQuery(
-      r'''
-      mutation InsertResident($familyId: uuid!, $areaId: uuid!, $streetId: uuid!, $name: String!) {
-        insertAddressesOne(object: {familyId: $familyId, areaId: $areaId, streetId: $streetId}) { id }
-        insertPersonsOne(object: {name: $name, familyId: $familyId}) { id }
-      }
-      ''',
-      variables: {
-        'familyId': familyId,
-        'areaId': areaId,
-        'streetId': insertedStreet['id'],
-        'name': residentName,
-      },
-    );
-
-    return (
-      areaId: areaId,
-      residentId: (resident['insertPersonsOne'] as Map)['id'] as String,
-      streetName: streetName,
-      familyName: familyName,
-    );
-  }
-
-  static Future<String> insertPersonBornOn(
-    String name, {
-    required DateTime birthdate,
-    required String serviceName,
-  }) async {
-    final serviceId = await serviceIdByName(serviceName);
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertPersonBornOn($name: String!, $birthdate: date!, $serviceId: uuid!) {
-        insertPersonsOne(object: {name: $name, birthdate: $birthdate, services: {data: [{serviceId: $serviceId}]}}) { id }
-      }
-      ''',
-      variables: {
-        'name': name,
-        'birthdate': birthdate.toIso8601String().split('T').first,
-        'serviceId': serviceId,
-      },
-    );
-
-    return (inserted['insertPersonsOne'] as Map)['id'] as String;
-  }
-
-  static Future<String> insertApprovedUser(
-    String name, {
-    required String adminOnServiceId,
-  }) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertApprovedUser($name: String!, $serviceId: uuid!) {
-        insertAuthUsersDataOne(object: {
-          name: $name
-          permissions: {data: [{permission: "approved"}]}
-          adminOn: {data: [{adminOnService: $serviceId}]}
-        }) { uid }
-      }
-      ''',
-      variables: {'name': name, 'serviceId': adminOnServiceId},
-    );
-
-    return (inserted['insertAuthUsersDataOne'] as Map)['uid'] as String;
+    return _idOfOnlyRowIn(data['services']);
   }
 
   static Future<String> classIdByName(String className) async {
@@ -229,7 +92,7 @@ abstract final class E2eBackend {
       variables: {'className': className},
     );
 
-    return (data['classes'] as List).single['id'] as String;
+    return _idOfOnlyRowIn(data['classes']);
   }
 
   static Future<String> personTypeIdByName(String personTypeName) async {
@@ -242,142 +105,7 @@ abstract final class E2eBackend {
       variables: {'personTypeName': personTypeName},
     );
 
-    return (data['personTypes'] as List).single['id'] as String;
-  }
-
-  static Future<String> insertArea(String name) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertArea($name: String!) {
-        insertAreasOne(object: {name: $name}) { id }
-      }
-      ''',
-      variables: {'name': name},
-    );
-
-    return (inserted['insertAreasOne'] as Map)['id'] as String;
-  }
-
-  static Future<String> insertStreet(
-    String name, {
-    required String areaId,
-  }) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertStreet($name: String!, $areaId: uuid!) {
-        insertStreetsOne(object: {name: $name, areas: {data: [{areaId: $areaId}]}}) { id }
-      }
-      ''',
-      variables: {'name': name, 'areaId': areaId},
-    );
-
-    return (inserted['insertStreetsOne'] as Map)['id'] as String;
-  }
-
-  static Future<String> insertStreetSharedByAreas(
-    String name, {
-    required List<String> areaIds,
-  }) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertStreetSharedByAreas($name: String!, $areas: [AreasStreetsInsertInput!]!) {
-        insertStreetsOne(object: {name: $name, areas: {data: $areas}}) { id }
-      }
-      ''',
-      variables: {
-        'name': name,
-        'areas': [
-          for (final areaId in areaIds) {'areaId': areaId},
-        ],
-      },
-    );
-
-    return (inserted['insertStreetsOne'] as Map)['id'] as String;
-  }
-
-  static Future<String> insertFamilyWithMember(
-    String familyName, {
-    required String memberName,
-    required String serviceId,
-    required int studyYear,
-    required bool isMale,
-  }) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertFamilyWithMember(
-        $familyName: String!
-        $memberName: String!
-        $serviceId: uuid!
-        $studyYear: smallint!
-        $gender: Boolean!
-      ) {
-        insertPersonsOne(object: {
-          name: $memberName
-          gender: $gender
-          studyYearId: $studyYear
-          workStatus: "student"
-          services: {data: [{serviceId: $serviceId}]}
-          family: {data: {name: $familyName}}
-        }) { familyId }
-      }
-      ''',
-      variables: {
-        'familyName': familyName,
-        'memberName': memberName,
-        'serviceId': serviceId,
-        'studyYear': studyYear,
-        'gender': isMale,
-      },
-    );
-
-    return (inserted['insertPersonsOne'] as Map)['familyId'] as String;
-  }
-
-  static Future<String> insertPersonInFamilyOnStreet(
-    String name, {
-    required String familyName,
-    required String streetId,
-    required String areaId,
-    required String serviceId,
-    required int studyYear,
-    required bool isMale,
-  }) async {
-    final inserted = await hasuraQuery(
-      r'''
-      mutation InsertPersonInFamilyOnStreet(
-        $name: String!
-        $familyName: String!
-        $streetId: uuid!
-        $areaId: uuid!
-        $serviceId: uuid!
-        $studyYear: smallint!
-        $gender: Boolean!
-      ) {
-        insertPersonsOne(object: {
-          name: $name
-          gender: $gender
-          studyYearId: $studyYear
-          workStatus: "student"
-          services: {data: [{serviceId: $serviceId}]}
-          family: {data: {
-            name: $familyName
-            address: {data: {areaId: $areaId, streetId: $streetId}}
-          }}
-        }) { id }
-      }
-      ''',
-      variables: {
-        'name': name,
-        'familyName': familyName,
-        'streetId': streetId,
-        'areaId': areaId,
-        'serviceId': serviceId,
-        'studyYear': studyYear,
-        'gender': isMale,
-      },
-    );
-
-    return (inserted['insertPersonsOne'] as Map)['id'] as String;
+    return _idOfOnlyRowIn(data['personTypes']);
   }
 
   static Future<Map<String, dynamic>> personById(String id) async {
@@ -484,4 +212,7 @@ abstract final class E2eBackend {
       for (final row in data[table] as List) (row as Map)[column] as String,
     };
   }
+
+  static String _idOfOnlyRowIn(dynamic rows) =>
+      ((rows as List).single as Map)['id'] as String;
 }

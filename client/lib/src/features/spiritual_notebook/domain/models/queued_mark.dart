@@ -7,7 +7,7 @@ part 'queued_mark.g.dart';
 @coreModel
 @coreFromAndToJson
 class QueuedMark with _$QueuedMark {
-  /// A kept time that is not a time reads as the epoch.
+  // A kept time that is not a time reads as the epoch.
   static DateTime _timeOrEpoch(Object? raw) =>
       CoreJson.time(raw) ?? DateTime.fromMillisecondsSinceEpoch(0, isUtc: true);
 

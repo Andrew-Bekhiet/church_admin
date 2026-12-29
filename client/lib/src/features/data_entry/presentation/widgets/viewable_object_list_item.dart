@@ -43,17 +43,14 @@ class ViewableObjectListItem<T extends Viewable> extends StatelessWidget {
                       : null,
                 );
 
-        final Widget itemWidget = itemBuilder != null
-            ? itemBuilder!(
-                context,
-                item,
-                config,
-              )
-            : ViewableObjectWidget<T>(
-                item,
-                config: config,
-                viewableObjectService: viewableObjectService,
-              );
+        final Widget itemWidget = switch (itemBuilder) {
+          final buildItem? => buildItem(context, item, config),
+          null => ViewableObjectWidget<T>(
+            item,
+            config: config,
+            viewableObjectService: viewableObjectService,
+          ),
+        };
 
         if (!addSeparator) return itemWidget;
 

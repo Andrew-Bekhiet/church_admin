@@ -134,7 +134,7 @@ class User extends ViewableWithIDAndImage
     };
   }
 
-  bool canDeleteObject(ViewableWithID object) => permissions.deleteData;
+  bool canDeleteData() => permissions.deleteData;
 
   bool canManageFingerprintIdsOf(Person person) =>
       permissions.manageFingerprintIds && canEditObject(person);

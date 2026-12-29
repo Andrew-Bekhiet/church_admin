@@ -76,11 +76,11 @@ class _ExportInProgressBodyState extends State<ExportInProgressBody> {
               StreamBuilder(
                 stream: Stream.periodic(
                   _ponderInterval,
-                  (count) => _lastPonderingStatement = _pickPonderingStatement(
+                  (_) => _lastPonderingStatement = _pickPonderingStatement(
                     exclude: _lastPonderingStatement,
                   ),
                 ),
-                builder: (context, textSnapshot) {
+                builder: (_, textSnapshot) {
                   return AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
                     child: Text(

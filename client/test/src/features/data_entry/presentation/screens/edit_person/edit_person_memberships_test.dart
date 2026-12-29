@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -17,6 +18,9 @@ void main() {
 
   late EditPersonScreenHarness harness;
 
+  String? primaryTitle(WidgetTester tester) =>
+      tester.textIn(find.byKey(ViewableObjectWidgetKeys.titleFor(primary.id)));
+
   setUp(() {
     harness = EditPersonScreenHarness()..install();
   });
@@ -26,7 +30,10 @@ void main() {
   testWidgets('a person without services or groups says so', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    expect(find.text('لا يوجد خدمات أو مجموعات'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(MembershipsSummaryKeys.empty)),
+      'لا يوجد خدمات أو مجموعات',
+    );
   });
 
   testWidgets("the person's services are listed", (tester) async {
@@ -35,8 +42,8 @@ void main() {
       UpdatePerson(person: person.copyWith(services: const [primary])),
     );
 
-    expect(find.text(primary.name), findsOneWidget);
-    expect(find.text('لا يوجد خدمات أو مجموعات'), findsNothing);
+    expect(primaryTitle(tester), primary.name);
+    expect(find.byKey(MembershipsSummaryKeys.empty), findsNothing);
   });
 
   testWidgets('a spinner shows while the saved memberships load', (
@@ -86,7 +93,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(PersonServiceSelectionPage), findsNothing);
-    expect(find.text(primary.name), findsOneWidget);
+    expect(primaryTitle(tester), primary.name);
   });
 
   testWidgets(
@@ -131,6 +138,6 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.text(primary.name), findsOneWidget);
+    expect(primaryTitle(tester), primary.name);
   });
 }

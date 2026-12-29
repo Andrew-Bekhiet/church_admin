@@ -1,7 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
@@ -10,7 +9,7 @@ import '../../../../material_ui_test_app.dart';
 void main() {
   final person = AdvancedQueriesMetadata().person;
   final fields = PersonFields();
-  const openKey = Key('open-sheet');
+  const openKey = ValueKey(#openSheet);
 
   final byName = ListArrangement(orderBy: [OrderBy(field: fields.name)]);
 
@@ -70,7 +69,7 @@ void main() {
   }) async {
     await tester.tap(dropdown);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(field.label).last);
+    await tester.tap(find.byKey(FieldPathPickerKeys.optionFor(field)).last);
     await tester.pumpAndSettle();
   }
 
@@ -271,7 +270,7 @@ void main() {
       ]);
       await openSheet(tester, twoSorts);
 
-      await tester.tap(find.byIcon(Symbols.clear));
+      await tester.tap(find.byKey(OrderByWidgetKeys.removeButton));
       await tester.pumpAndSettle();
       await tapKey(tester, ListArrangementSheetKeys.save);
 

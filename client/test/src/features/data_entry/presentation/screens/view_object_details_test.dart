@@ -9,6 +9,7 @@ import 'package:mockito/mockito.dart';
 import 'package:riverpod/src/framework.dart';
 
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import 'view_object_details_test.mocks.dart';
 
 @GenerateNiceMocks(
@@ -41,11 +42,8 @@ void main() {
                 findsNothing,
               );
               expect(
-                find.descendant(
-                  of: find.byType(ViewableObjectAppBar),
-                  matching: find.text(area.name),
-                ),
-                findsOneWidget,
+                tester.textIn(find.byKey(ViewableObjectAppBarKeys.name)),
+                area.name,
               );
               expect(
                 find.descendant(
@@ -126,6 +124,29 @@ void main() {
           );
 
           testWidgets(
+            'an object still on screen after its user signed out cannot be '
+            'edited',
+            (tester) async {
+              when(AuthBloc.I.currentUserData).thenReturn(null);
+
+              await _pumpWidget(tester, area);
+
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.details),
+                findsOneWidget,
+              );
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.editButton),
+                findsNothing,
+              );
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.floatingActionButton),
+                findsNothing,
+              );
+            },
+          );
+
+          testWidgets(
             "the object's color leaves the page in the app's theme",
             (tester) async {
               await _pumpWidget(tester, area);
@@ -155,15 +176,12 @@ void main() {
                 find.byKey(ViewObjectDetailsTestKeys.notFound),
                 findsOneWidget,
               );
+              expect(find.byKey(ViewableObjectAppBarKeys.name), findsNothing);
               expect(
                 find.descendant(
                   of: find.byType(ViewableObjectAppBar),
-                  matching: find.text(area.name),
+                  matching: find.byKey(ImageObjectWidgetKeys.defaultIcon),
                 ),
-                findsNothing,
-              );
-              expect(
-                find.widgetWithIcon(ViewableObjectAppBar, Symbols.person),
                 findsNothing,
               );
               expect(
@@ -218,10 +236,10 @@ Future<void> _pumpWidget(
   Size? size,
 }) async {
   final surfaceSize = size ?? const Size(1080, 1920);
-  final objectStreamController =
-      streamController ?? (StreamController<Area?>()..add(area));
+  final objectStreamController = streamController ?? StreamController<Area?>();
 
   if (streamController == null) {
+    objectStreamController.add(area);
     addTearDown(objectStreamController.close);
   }
 
@@ -255,7 +273,6 @@ Future<void> _pumpWidget(
             ),
           ],
         ),
-        childrenTypes: const [Person],
         tabsContentBuilders: {
           Person: (context) =>
               const Placeholder(key: ViewObjectDetailsTestKeys.personsTab),

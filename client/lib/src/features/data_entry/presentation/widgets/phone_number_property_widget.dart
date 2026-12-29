@@ -35,15 +35,17 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
+            key: PhoneNumberPropertyWidgetKeys.callButton,
             icon: const Icon(Symbols.phone),
             tooltip: 'اجراء مكالمة',
             onPressed: () => phoneCall(value),
           ),
-          if (addToContacts != null)
+          if (addToContacts case final addToContacts?)
             IconButton(
+              key: PhoneNumberPropertyWidgetKeys.addToContactsButton,
               icon: const Icon(Symbols.person_add_alt),
               tooltip: 'اضافة الى جهات الاتصال',
-              onPressed: () => addToContacts!(value),
+              onPressed: () => addToContacts(value),
             ),
           IconButton(
             icon: const ImageIcon(
@@ -61,32 +63,28 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
               );
             },
           ),
-          PopupMenuButton(
-            itemBuilder: (context) => const [
-              PopupMenuItem(
-                value: 'SMS',
-                child: Text('ارسال رسالة'),
-              ),
-              PopupMenuItem(
-                value: 'Copy',
-                child: Text('نسخ'),
-              ),
+          PopupMenuButton<PhoneNumberMenuAction>(
+            itemBuilder: (_) => [
+              for (final action in PhoneNumberMenuAction.values)
+                PopupMenuItem(value: action, child: Text(action.label)),
             ],
-            onSelected: (v) {
-              if (v == 'SMS') {
-                AnalyticsService.I.track(
-                  SmsChatOpen(owner, isFamilyNumber: isFamilyNumber),
-                );
-                unawaited(
-                  LauncherService.I.launchSMSChat(
-                    PhoneNumberService.I.formatInternational(value),
-                  ),
-                );
-              } else if (v == 'Copy') {
-                AnalyticsService.I.track(
-                  NumberCopy(owner, isFamilyNumber: isFamilyNumber),
-                );
-                unawaited(Clipboard.setData(ClipboardData(text: value)));
+            onSelected: (action) {
+              switch (action) {
+                case PhoneNumberMenuAction.sms:
+                  AnalyticsService.I.track(
+                    SmsChatOpen(owner, isFamilyNumber: isFamilyNumber),
+                  );
+                  unawaited(
+                    LauncherService.I.launchSMSChat(
+                      PhoneNumberService.I.formatInternational(value),
+                    ),
+                  );
+
+                case PhoneNumberMenuAction.copy:
+                  AnalyticsService.I.track(
+                    NumberCopy(owner, isFamilyNumber: isFamilyNumber),
+                  );
+                  unawaited(Clipboard.setData(ClipboardData(text: value)));
               }
             },
           ),
@@ -102,9 +100,22 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
     }
 
     return ListTile(
-      title: Text(propName),
-      subtitle: Text(value),
+      title: Text(propName, key: PhoneNumberPropertyWidgetKeys.title),
+      subtitle: Text(value, key: PhoneNumberPropertyWidgetKeys.value),
       trailing: trailing,
     );
   }
+}
+
+abstract final class PhoneNumberPropertyWidgetKeys extends WidgetKeys {
+  static const Key callButton = ValueKey((
+    PhoneNumberPropertyWidgetKeys,
+    #callButton,
+  ));
+  static const Key addToContactsButton = ValueKey((
+    PhoneNumberPropertyWidgetKeys,
+    #addToContactsButton,
+  ));
+  static const Key title = ValueKey((PhoneNumberPropertyWidgetKeys, #title));
+  static const Key value = ValueKey((PhoneNumberPropertyWidgetKeys, #value));
 }

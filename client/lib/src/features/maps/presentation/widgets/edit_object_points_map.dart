@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/church_admin.dart' as ca show Polygon;
 import 'package:church_admin/church_admin.dart' hide Polygon;
 import 'package:collection/collection.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -42,6 +43,8 @@ class EditObjectPointsMap<T extends ViewableWithID> extends StatefulWidget {
 class _EditObjectPointsMap<T extends ViewableWithID>
     extends State<EditObjectPointsMap<T>>
     with TickerProviderStateMixin {
+  static const double _segmentMidpointFraction = 0.5;
+
   final _sheetScrollController = ScrollController();
 
   late final BehaviorSubject<T> resultObject = BehaviorSubject.seeded(
@@ -58,10 +61,12 @@ class _EditObjectPointsMap<T extends ViewableWithID>
   late final BehaviorSubject<GeomapOptions> _mapOptionsStream =
       BehaviorSubject.seeded(widget.geomapOptions);
 
-  List<DragMarker> Function(int i, Point p) _createMarkerFromPoint(
-    double markerSize,
-    List<Point> points,
-  ) => (i, p) {
+  List<DragMarker> _markersOf(
+    Point p, {
+    required int i,
+    required List<Point> points,
+    required double markerSize,
+  }) {
     final nextPoint = i == points.length - 1
         ? widget.closedShape
               ? points.first
@@ -72,7 +77,8 @@ class _EditObjectPointsMap<T extends ViewableWithID>
       DragMarker(
         point: LatLng(p.latitude, p.longitude),
         size: Size(markerSize, markerSize),
-        builder: (context, pos, isDragging) => EditObjectPointsMapEditablePoint(
+        builder: (_, _, _) => EditObjectPointsMapEditablePoint(
+          key: EditObjectPointsMapKeys.pointFor(i),
           markerSize: markerSize,
           color: resultObject.value.color,
           icon: Symbols.circle,
@@ -98,12 +104,17 @@ class _EditObjectPointsMap<T extends ViewableWithID>
       DragMarker(
         point: LatLng(
           p.latitude +
-              (nextPoint != null ? (nextPoint.latitude - p.latitude) / 2 : 0),
+              (nextPoint != null
+                  ? (nextPoint.latitude - p.latitude) * _segmentMidpointFraction
+                  : 0),
           p.longitude +
-              (nextPoint != null ? (nextPoint.longitude - p.longitude) / 2 : 0),
+              (nextPoint != null
+                  ? (nextPoint.longitude - p.longitude) *
+                        _segmentMidpointFraction
+                  : 0),
         ),
         size: Size(markerSize, markerSize),
-        builder: (context, pos, isDragging) => EditObjectPointsMapEditablePoint(
+        builder: (_, _, _) => EditObjectPointsMapEditablePoint(
           markerSize: markerSize,
           color: resultObject.value.color,
           icon: Symbols.add_circle_outline,
@@ -143,7 +154,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
         ),
       ),
     ];
-  };
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -151,6 +162,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
       appBar: AppBar(
         actions: [
           IconButton(
+            key: EditObjectPointsMapKeys.saveButton,
             onPressed: _save,
             icon: const Icon(Symbols.save),
             tooltip: 'حفظ',
@@ -165,7 +177,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
           child: StreamBuilder<GeomapOptions>(
             initialData: _mapOptionsStream.value,
             stream: _mapOptionsStream,
-            builder: (context, snapshot) {
+            builder: (_, snapshot) {
               return EditGeomapOptionsWidget(
                 mapOptions: snapshot.requireData,
                 sheetScrollController: _sheetScrollController,
@@ -182,7 +194,7 @@ class _EditObjectPointsMap<T extends ViewableWithID>
             StreamBuilder<T>(
               initialData: resultObject.value,
               stream: resultObject,
-              builder: (context, snapshot) {
+              builder: (_, snapshot) {
                 final points = widget.getObjectPoints(snapshot.requireData);
 
                 const markerSize = 20.0;
@@ -191,7 +203,12 @@ class _EditObjectPointsMap<T extends ViewableWithID>
                   markers:
                       points
                           ?.mapIndexed(
-                            _createMarkerFromPoint(markerSize, points),
+                            (i, p) => _markersOf(
+                              p,
+                              i: i,
+                              points: points,
+                              markerSize: markerSize,
+                            ),
                           )
                           .expand((p) => p)
                           .toList() ??
@@ -223,6 +240,22 @@ class _EditObjectPointsMap<T extends ViewableWithID>
   }
 
   void _save() {
+    final messenger = ScaffoldMessenger.of(context)..hideCurrentSnackBar();
+    final drawnPoints = widget.getObjectPoints(resultObject.value) ?? [];
+    final hasTooFewPoints =
+        widget.closedShape && ca.Polygon(drawnPoints).hasTooFewPoints;
+
+    if (hasTooFewPoints) {
+      messenger.showSnackBar(
+        const SnackBar(
+          key: EditObjectPointsMapKeys.tooFewPointsMessage,
+          content: Text('يجب تحديد ثلاث نقاط على الأقل لرسم مساحة على الخريطة'),
+        ),
+      );
+
+      return;
+    }
+
     widget.onSaved(resultObject.value);
   }
 
@@ -234,4 +267,18 @@ class _EditObjectPointsMap<T extends ViewableWithID>
 
     super.dispose();
   }
+}
+
+abstract final class EditObjectPointsMapKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((
+    EditObjectPointsMapKeys,
+    #saveButton,
+  ));
+  static const Key tooFewPointsMessage = ValueKey((
+    EditObjectPointsMapKeys,
+    #tooFewPointsMessage,
+  ));
+
+  static Key pointFor(int index) =>
+      ValueKey((EditObjectPointsMapKeys, #pointFor, index));
 }
