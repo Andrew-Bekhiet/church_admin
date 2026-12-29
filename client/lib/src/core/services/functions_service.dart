@@ -169,7 +169,7 @@ class FunctionsService {
     final response = await httpsCallable(
       'exportAttendance',
       options: HttpsCallableOptions(timeout: _attendanceExportTimeout),
-    ).call(request.toJson());
+    ).call<Object?>(request.toJson());
 
     return _downloadUrlIn(response.data);
   }
