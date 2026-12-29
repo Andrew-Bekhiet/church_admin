@@ -88,14 +88,11 @@ void main() {
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
     expect(harness.routeStack.last, editSundaySchool);
-    expect(
-      harness.logging.reportedErrors.single.data,
-      allOf(
-        containsPair('objectType', 'Meeting'),
-        containsPair('changedFields', ['name']),
-        hasLength(3),
-      ),
-    );
+    expect(harness.logging.reportedErrors.single.data, {
+      'objectType': 'Meeting',
+      'objectId': sundaySchool.id,
+      'changedFields': ['name'],
+    });
   });
 
   testWidgets('leaving with unsaved changes asks before discarding them', (

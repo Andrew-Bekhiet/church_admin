@@ -13,15 +13,17 @@ extension ChangeReport<T extends ViewableWithID> on T {
 
   List<String> _namesOfFieldsChangedSince(T? before) {
     const equality = DeepCollectionEquality();
-    final fieldsBefore = _fieldsOf(before);
+    final fieldsBefore = _serializedFieldsOrEmpty(before);
 
     return [
-      for (final MapEntry(key: name, :value) in _fieldsOf(this).entries)
+      for (final MapEntry(key: name, :value) in _serializedFieldsOrEmpty(
+        this,
+      ).entries)
         if (!equality.equals(value, fieldsBefore[name])) name,
     ];
   }
 
-  Json _fieldsOf(T? object) => switch (object) {
+  Json _serializedFieldsOrEmpty(T? object) => switch (object) {
     final ToJson serializable => serializable.toJson(),
     _ => const {},
   };
