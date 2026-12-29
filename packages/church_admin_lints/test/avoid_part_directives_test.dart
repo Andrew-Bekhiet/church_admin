@@ -28,25 +28,29 @@ class AvoidPartDirectivesTest extends HouseRuleTestBase {
       AvoidPartDirectivesRule(optionsLoader: optionsLoader);
 
   Future<void> test_partOutsideAllowedLibraries() async {
-    const directive = "part 'loose_part.dart';";
     newFile('$testPackageRootPath/lib/loose_part.dart', """
 part of 'loose.dart';
 """);
-    final file = newFile('$testPackageRootPath/lib/loose.dart', """
-$directive
-""");
-    await assertDiagnosticsInFile(file.path, [lint(0, directive.length)]);
+    await assertDiagnosticsInRangesOfFile(
+      'lib/loose.dart',
+      """
+[!part 'loose_part.dart';!]
+""",
+      messageContainsAll: ["'part' is only for generated code"],
+    );
   }
 
   Future<void> test_partOfOutsideAllowedLibraries() async {
-    const directive = "part of 'loose.dart';";
     newFile('$testPackageRootPath/lib/loose.dart', """
 part 'loose_part.dart';
 """);
-    final file = newFile('$testPackageRootPath/lib/loose_part.dart', """
-$directive
-""");
-    await assertDiagnosticsInFile(file.path, [lint(0, directive.length)]);
+    await assertDiagnosticsInRangesOfFile(
+      'lib/loose_part.dart',
+      """
+[!part of 'loose.dart';!]
+""",
+      messageContainsAll: ["'part of' is only for generated code"],
+    );
   }
 
   Future<void> test_partInsideAnAllowedLibrary() async {
