@@ -10,7 +10,7 @@ class AtLeastHalfWidthWrap extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, constraints) => Wrap(
+      builder: (_, constraints) => Wrap(
         spacing: _gap,
         runSpacing: _gap,
         children: [

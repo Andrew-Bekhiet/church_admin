@@ -41,6 +41,7 @@ class HomeListHeader extends StatelessWidget {
             Expanded(
               child: Text(
                 '$total $label',
+                key: HomeListHeaderKeys.title,
                 style: TextTheme.of(context).titleSmall,
               ),
             )
@@ -55,12 +56,18 @@ class HomeListHeader extends StatelessWidget {
               segments: const [
                 ButtonSegment(
                   value: ViewableObjectListType.list,
-                  icon: Icon(Symbols.view_list),
+                  icon: Icon(
+                    Symbols.view_list,
+                    key: HomeListHeaderKeys.listIcon,
+                  ),
                   tooltip: 'قائمة',
                 ),
                 ButtonSegment(
                   value: ViewableObjectListType.grid,
-                  icon: Icon(Symbols.grid_view),
+                  icon: Icon(
+                    Symbols.grid_view,
+                    key: HomeListHeaderKeys.gridIcon,
+                  ),
                   tooltip: 'شبكة',
                 ),
               ],
@@ -73,4 +80,10 @@ class HomeListHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class HomeListHeaderKeys extends WidgetKeys {
+  static const Key title = ValueKey((HomeListHeaderKeys, #title));
+  static const Key listIcon = ValueKey((HomeListHeaderKeys, #listIcon));
+  static const Key gridIcon = ValueKey((HomeListHeaderKeys, #gridIcon));
 }

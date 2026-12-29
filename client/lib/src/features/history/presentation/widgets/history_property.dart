@@ -23,7 +23,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
     final viewableObjectListController = getHistoryListController();
     final dateFormat = _dateFormat(showTime: showTime);
 
-    await showDialog(
+    await showDialog<void>(
       context: context,
       builder: (context) {
         return Dialog(
@@ -32,7 +32,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
             objectsController: viewableObjectListController,
             itemBuilder:
                 (
-                  context,
+                  _,
                   o,
                   config,
                 ) => ViewableObjectWidget<User>(
@@ -48,13 +48,18 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
                           uid: o.recordedBy ?? '',
                         ),
                   ),
-                  subtitle: Text(dateFormat.format(o.time)),
-                  onLongPress: config?.onLongPress != null
-                      ? (_) => config!.onLongPress!(o)
-                      : null,
-                  onTap: config?.onTap != null
-                      ? (_) => config!.onTap!(o)
-                      : null,
+                  subtitle: Text(
+                    dateFormat.format(o.time),
+                    key: HistoryPropertyKeys.recordedAtFor(o.id),
+                  ),
+                  onLongPress: switch (config?.onLongPress) {
+                    final onLongPress? => (_) => onLongPress(o),
+                    null => null,
+                  },
+                  onTap: switch (config?.onTap) {
+                    final onTap? => (_) => onTap(o),
+                    null => null,
+                  },
                   trailing: config?.trailing,
                 ),
           ),
@@ -70,7 +75,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
   final ViewableObjectListController<T> Function() getHistoryListController;
   final HistoryTracking trackedAs;
 
-  void Function() _onHistoryTap(BuildContext context) => () {
+  void _openHistory(BuildContext context) {
     _maybeTrack(HistoryDialogOpen.new);
     unawaited(
       showHistoryDialog<T>(
@@ -79,7 +84,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
         showTime: showTime,
       ),
     );
-  };
+  }
 
   final void Function()? onRecordNow;
 
@@ -97,13 +102,15 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final value = this.value;
+
     return ListTile(
       title: Text(
         name,
         style: Theme.of(context).textTheme.headlineSmall,
       ),
       subtitle: InkWell(
-        onTap: _onHistoryTap(context),
+        onTap: () => _openHistory(context),
         child: Row(
           spacing: 10,
           children: [
@@ -114,7 +121,7 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
               ),
             ),
             Text(
-              value != null ? dateFormat.format(value!) : '',
+              value != null ? dateFormat.format(value) : '',
               style: Theme.of(context).textTheme.labelMedium,
             ),
             if (onRecordNow != null)
@@ -145,4 +152,9 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
 
     AnalyticsService.I.track(eventOf(tracking));
   }
+}
+
+abstract final class HistoryPropertyKeys extends WidgetKeys {
+  static Key recordedAtFor(String recordId) =>
+      ValueKey((HistoryPropertyKeys, #recordedAtFor, recordId));
 }

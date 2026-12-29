@@ -49,6 +49,7 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
                 ),
                 builder: (context, snapshot) => switch (snapshot.data) {
                   final newName? => OutlinedButton.icon(
+                    key: ObjectSelectionDialogKeys.addCustomButton,
                     icon: const Icon(Symbols.add),
                     onPressed: () =>
                         Navigator.of(context).pop(NewObjectNamed<T>(newName)),
@@ -80,4 +81,11 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
     unawaited(_controller.dispose());
     super.dispose();
   }
+}
+
+abstract final class ObjectSelectionDialogKeys extends WidgetKeys {
+  static const Key addCustomButton = ValueKey((
+    ObjectSelectionDialogKeys,
+    #addCustomButton,
+  ));
 }

@@ -45,6 +45,7 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
       title: Text('اختيار ${widget.fieldLabel}'),
       actions: [
         OutlinedButton(
+          key: MultiObjectSelectionDialogKeys.doneButton,
           onPressed: () => Navigator.of(
             context,
           ).pop(_selection.state.selectedOfType<T>()),
@@ -65,10 +66,11 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
                   _controller.filteredObjectsStream,
                   (query, objects) => objects.isEmpty ? query : null,
                 ),
-                builder: (context, snapshot) => switch (snapshot.data) {
+                builder: (_, snapshot) => switch (snapshot.data) {
                   final newName? => Padding(
                     padding: const EdgeInsets.symmetric(vertical: 8),
                     child: OutlinedButton.icon(
+                      key: MultiObjectSelectionDialogKeys.addCustomButton,
                       icon: const Icon(Symbols.add),
                       onPressed: () =>
                           unawaited(_createAndSelect(createCustom, newName)),
@@ -128,4 +130,15 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
     unawaited(_selection.close());
     super.dispose();
   }
+}
+
+abstract final class MultiObjectSelectionDialogKeys extends WidgetKeys {
+  static const Key addCustomButton = ValueKey((
+    MultiObjectSelectionDialogKeys,
+    #addCustomButton,
+  ));
+  static const Key doneButton = ValueKey((
+    MultiObjectSelectionDialogKeys,
+    #doneButton,
+  ));
 }

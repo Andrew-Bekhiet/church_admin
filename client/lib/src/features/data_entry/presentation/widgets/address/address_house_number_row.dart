@@ -74,8 +74,9 @@ class AddressHouseNumberRow extends StatelessWidget {
   }
 }
 
-abstract final class AddressHouseNumberRowKeys {
-  static const Key houseCode = ValueKey(
-    'Address House Number Row House Code Key',
-  );
+abstract final class AddressHouseNumberRowKeys extends WidgetKeys {
+  static const Key houseCode = ValueKey((
+    AddressHouseNumberRowKeys,
+    #houseCode,
+  ));
 }

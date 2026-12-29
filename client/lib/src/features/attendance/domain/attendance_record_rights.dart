@@ -57,4 +57,8 @@ final class AttendanceRecordRights {
 
     return AttendanceRosterAudienceView.persons;
   }
+
+  bool canToggleAudienceOf(Meeting meeting) =>
+      meeting.audience == MeetingAudience.personsAndServants &&
+      canToggleAudience;
 }

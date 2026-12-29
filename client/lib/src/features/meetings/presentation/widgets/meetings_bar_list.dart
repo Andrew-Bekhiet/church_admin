@@ -36,7 +36,7 @@ class MeetingsBarList extends StatelessWidget {
         if (archived.isNotEmpty) ...[
           if (active.isNotEmpty) const Divider(),
           ExpansionTile(
-            key: MeetingsBarListKeys.archivedHeader,
+            key: const PageStorageKey(MeetingsBarList),
             shape: const Border(),
             collapsedShape: const Border(),
             tilePadding: _tilePadding,
@@ -45,6 +45,7 @@ class MeetingsBarList extends StatelessWidget {
             leading: const Icon(Symbols.inventory_2),
             title: Text(
               'اجتماعات مؤرشفة (${archived.length.inArabicDigits})',
+              key: MeetingsBarListKeys.archivedHeader,
               style: TextTheme.of(context).titleMedium,
             ),
             children: [
@@ -65,7 +66,7 @@ class MeetingsBarList extends StatelessWidget {
 }
 
 abstract final class MeetingsBarListKeys extends WidgetKeys {
-  static const Key archivedHeader = PageStorageKey((
+  static const Key archivedHeader = ValueKey((
     MeetingsBarListKeys,
     #archivedHeader,
   ));

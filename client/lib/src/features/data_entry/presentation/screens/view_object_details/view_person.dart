@@ -17,11 +17,13 @@ class ViewPerson extends StatefulWidget {
 }
 
 class _ViewPersonState extends State<ViewPerson> {
+  static const int _collapsedListLimit = 4;
+
   final scrollController = ScrollController();
 
-  final _servicesLimit = BehaviorSubject<int?>.seeded(4);
-  final _classesLimit = BehaviorSubject<int?>.seeded(4);
-  final _groupsLimit = BehaviorSubject<int?>.seeded(4);
+  final _servicesLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
+  final _classesLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
+  final _groupsLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
 
   late final stream =
       Rx.combineLatest3(
@@ -44,7 +46,7 @@ class _ViewPersonState extends State<ViewPerson> {
       objectId: widget.personId,
       object: widget.person,
       objectStream: stream,
-      detailsBuilder: (context, person) => PersonDetailsList(
+      detailsBuilder: (_, person) => PersonDetailsList(
         person: person,
         onLoadAllServices: () => _servicesLimit.add(null),
         onLoadAllClasses: () => _classesLimit.add(null),
@@ -58,7 +60,7 @@ class _ViewPersonState extends State<ViewPerson> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      appBarActionsBuilder: (context, person, baseActions) => [
+      appBarActionsBuilder: (_, person, baseActions) => [
         // A build without CORE_API_BASE_URL has no notebook to open, and
         // while follow-up is off nothing of the notebook is read here.
         if (globalProviderContainer.read(coreApiConfigProvider).isConfigured &&
@@ -100,8 +102,8 @@ class _ViewPersonState extends State<ViewPerson> {
     );
   }
 
-  /// Whether the user follows [person] in the spiritual notebook: by the Core's
-  /// cohort list once it is loaded, before that by his Church Admin grants.
+  // Whether the user follows [person] in the spiritual notebook: by the Core's
+  // cohort list once it is loaded, before that by his Church Admin grants.
   bool _followsInNotebook(
     ResolvedPersonInfo person,
     SpiritualNotebookBootstrapState bootstrap,
@@ -123,8 +125,8 @@ class _ViewPersonState extends State<ViewPerson> {
   }
 }
 
-abstract final class ViewPersonKeys {
-  static const Key editButton = ValueKey('View Person Edit Button Key');
+abstract final class ViewPersonKeys extends WidgetKeys {
+  static const Key editButton = ValueKey((ViewPersonKeys, #editButton));
   static const Key spiritualNotebookButton = ValueKey(
     (ViewPersonKeys, #spiritualNotebookButton),
   );

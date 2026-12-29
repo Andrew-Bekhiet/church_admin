@@ -37,7 +37,9 @@ class _TappableFormFieldState<T> extends State<TappableFormField<T>> {
 
   @override
   Widget build(BuildContext context) {
-    final enabled = widget.onTap != null;
+    final onTap = widget.onTap;
+    final decoration = widget.decoration;
+    final enabled = onTap != null;
 
     return Container(
       padding: const EdgeInsets.symmetric(vertical: 10),
@@ -47,13 +49,13 @@ class _TappableFormFieldState<T> extends State<TappableFormField<T>> {
         enabled: enabled,
         builder: (state) => InkWell(
           focusNode: _effectiveFocusNode,
-          onTap: enabled
+          onTap: onTap != null
               ? () async {
                   _effectiveFocusNode.requestFocus();
 
                   final previousValue = state.value;
 
-                  await widget.onTap!(state);
+                  await onTap(state);
 
                   if (state.value != previousValue &&
                       (_effectiveFocusNode.context?.mounted ?? false)) {
@@ -67,8 +69,8 @@ class _TappableFormFieldState<T> extends State<TappableFormField<T>> {
 
             builder: (context, child) => InputDecorator(
               isFocused: _effectiveFocusNode.hasFocus,
-              decoration: widget.decoration != null
-                  ? widget.decoration!(context, state)
+              decoration: decoration != null
+                  ? decoration(context, state)
                   : InputDecoration(
                       errorText: state.errorText,
                       labelText: widget.labelText,

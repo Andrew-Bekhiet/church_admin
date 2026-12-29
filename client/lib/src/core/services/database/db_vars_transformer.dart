@@ -123,7 +123,7 @@ extension _FollowKeysPath<T> on Map<T, dynamic> {
     final value = this[path.keys.single];
 
     return value is Map<T, dynamic> && path.values.single is Map
-        ? value.followKeysPath(path.values.single)
+        ? value.followKeysPath(path.values.single as Json)
         : value;
   }
 }

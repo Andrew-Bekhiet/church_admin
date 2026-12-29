@@ -11,6 +11,7 @@ import 'package:rxdart_ext/single.dart';
 import 'package:timeago/timeago.dart';
 
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import 'history_property_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -97,20 +98,20 @@ void main() {
           findsOneWidget,
         );
         expect(
-          find.descendant(
-            of: find.bySubtype<ViewableObjectList<LastRecordedByInfo>>(),
-            matching: find.text(lastRecordedByInfo.user!.name),
-          ),
-          findsOneWidget,
-        );
-        expect(
-          find.descendant(
-            of: find.bySubtype<ViewableObjectList<LastRecordedByInfo>>(),
-            matching: find.text(
-              historyProperty.dateFormat.format(lastRecordedByInfo.time),
+          tester.textIn(
+            find.byKey(
+              ViewableObjectWidgetKeys.titleFor(lastRecordedByInfo.user!.id),
             ),
           ),
-          findsOneWidget,
+          lastRecordedByInfo.user!.name,
+        );
+        expect(
+          tester.textIn(
+            find.byKey(
+              HistoryPropertyKeys.recordedAtFor(lastRecordedByInfo.id),
+            ),
+          ),
+          historyProperty.dateFormat.format(lastRecordedByInfo.time),
         );
 
         tester.firstState<NavigatorState>(find.byType(Navigator)).pop();
