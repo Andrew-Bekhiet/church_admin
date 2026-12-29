@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_route_redirects.dart';
 import 'package:church_admin/src/core/services/router/redirect_loop_exception.dart';

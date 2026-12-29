@@ -1,5 +1,8 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typed_whole_number.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_verse.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/verse_number_error.dart';
 
 /// A verse picked by its book, then its chapter and number.
 class VerseFormController extends AdvancedFormController {

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_notebook_today_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
@@ -12,6 +13,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/serva
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/core_session_gate.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_tree_mapping.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/notebook_entry_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';

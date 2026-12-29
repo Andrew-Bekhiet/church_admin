@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:flutter/foundation.dart';
 
 class RouterRefreshStream with ChangeNotifier {

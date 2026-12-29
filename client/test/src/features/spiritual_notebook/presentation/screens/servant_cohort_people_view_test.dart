@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/i_image.dart';

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_verses_sheet.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 

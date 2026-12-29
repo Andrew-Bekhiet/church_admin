@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/person_contact.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';

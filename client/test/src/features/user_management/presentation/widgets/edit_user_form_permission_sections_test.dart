@@ -1,5 +1,7 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';

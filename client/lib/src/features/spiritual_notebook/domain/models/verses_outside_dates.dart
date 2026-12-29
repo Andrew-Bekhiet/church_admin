@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:equatable/equatable.dart';
 
 class VersesOutsideDates extends Equatable {

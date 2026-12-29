@@ -1,5 +1,7 @@
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef _Figures = ({int members, int completeToday, int thirsty});

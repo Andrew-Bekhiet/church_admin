@@ -7,8 +7,6 @@ import 'package:church_admin/src/features/home/application/home_cubit.dart';
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_list_header.dart';
-import 'package:church_admin/src/features/home/presentation/widgets/home_mode_cards.dart';
-import 'package:church_admin/src/features/home/presentation/widgets/home_mode_chip.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_search_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

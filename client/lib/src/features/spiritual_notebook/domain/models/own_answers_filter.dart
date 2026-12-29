@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 
 enum OwnAnswersFilter {
   all('الكل'),

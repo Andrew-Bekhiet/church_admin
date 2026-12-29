@@ -4,6 +4,7 @@ import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';

@@ -1,6 +1,18 @@
 import 'dart:ui';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_by_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_target_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/weekday_chips.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

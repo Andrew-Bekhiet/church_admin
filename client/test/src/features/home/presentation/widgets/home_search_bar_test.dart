@@ -1,6 +1,8 @@
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/home/domain/models/home_search_results.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_search_results_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show SearchBar;
 

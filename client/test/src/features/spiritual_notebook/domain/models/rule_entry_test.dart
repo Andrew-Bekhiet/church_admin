@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

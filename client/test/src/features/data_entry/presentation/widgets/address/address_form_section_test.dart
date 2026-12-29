@@ -11,6 +11,7 @@ import 'package:church_admin/src/features/data_entry/presentation/widgets/addres
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_form_section.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_preview.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/location_update_reminder_card.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/address/suggested_address_card.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter_test/flutter_test.dart';

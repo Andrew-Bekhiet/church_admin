@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:firebase_database/firebase_database.dart';

@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:uuid/uuid.dart' show UuidValue;
 
 class FakePersonsDAO extends Fake implements PersonsDAO {
   final List<Person> createdPeople = [];

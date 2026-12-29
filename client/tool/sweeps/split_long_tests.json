@@ -293,5 +293,53 @@
     "source": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_test.dart",
     "target": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_members_test.dart",
     "titles": ["under a member", "a member", "tapping a member"]
+  },
+  {
+    "step": "split",
+    "source": "core/services/router/app_route_url_codec_test.dart",
+    "target": "core/services/router/app_route_url_codec_opening_test.dart",
+    "titles": ["opening an address"]
+  },
+  {
+    "step": "split",
+    "source": "features/auth/application/bloc/auth_bloc_test.dart",
+    "target": "features/auth/application/bloc/auth_bloc_password_reset_test.dart",
+    "titles": ["password reset =>"]
+  },
+  {
+    "step": "split",
+    "source": "features/user_management/application/manage_users_cubit_test.dart",
+    "target": "features/user_management/application/manage_users_cubit_search_test.dart",
+    "titles": ["searching a name", "clearing the search", "after a search"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/group_rule_editor_cubit_items_test.dart",
+    "target": "features/spiritual_notebook/application/group_rule_editor_cubit_while_saving_test.dart",
+    "titles": ["GroupRuleEditorCubit while a save is on its way"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/servant_requests_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/servant_requests_cubit_approve_all_test.dart",
+    "titles": ["approve-all confirms", "approving all again"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit_first_load_test.dart",
+    "titles": ["a first load"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/domain/models/rule_week_test.dart",
+    "target": "features/spiritual_notebook/domain/models/rule_week_raised_by_class_test.dart",
+    "titles": ["RuleWeek of a rule a class raises"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/servant_class_requests_tab_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/servant_class_requests_tab_decisions_test.dart",
+    "titles": ["a decision"]
   }
 ]

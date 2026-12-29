@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/arabic_count_noun.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_followers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
 
 extension FollowersInWords on List<FollowerView> {
   /// None when nobody who follows sees the notebook. One the Core sends

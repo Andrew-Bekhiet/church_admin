@@ -8,6 +8,11 @@ import 'package:church_admin/src/features/data_entry/domain/models/work_status.d
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_form_place_fields.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_household_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_identity_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_marital_status_and_type_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_memberships_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_rule_violation_messages.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';

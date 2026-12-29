@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
@@ -15,6 +16,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_version.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';

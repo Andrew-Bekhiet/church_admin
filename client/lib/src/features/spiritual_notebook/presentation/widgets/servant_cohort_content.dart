@@ -6,9 +6,12 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/resol
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_members_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_coming_soon_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card_row.dart';
 import 'package:material_symbols_icons/symbols.dart';

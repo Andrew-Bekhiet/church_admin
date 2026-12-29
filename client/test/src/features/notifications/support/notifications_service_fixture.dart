@@ -2,7 +2,16 @@ import 'dart:async';
 import 'dart:ui';
 
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/models/platform_value.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/features/initialization/application/initialization_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';

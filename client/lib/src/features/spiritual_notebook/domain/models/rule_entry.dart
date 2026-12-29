@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_by_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:equatable/equatable.dart';
 
 /// One place on a rule's screen.

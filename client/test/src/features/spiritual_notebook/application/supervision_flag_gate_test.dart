@@ -20,6 +20,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/person_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';

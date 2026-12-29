@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// An edit request: each field asked for, next to the value it has now.

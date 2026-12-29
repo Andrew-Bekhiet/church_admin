@@ -5,6 +5,7 @@ import 'package:church_admin/src/features/data_entry/application/viewable_object
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';

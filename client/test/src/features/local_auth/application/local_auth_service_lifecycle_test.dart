@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';

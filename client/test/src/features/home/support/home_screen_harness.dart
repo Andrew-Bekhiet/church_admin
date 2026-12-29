@@ -1,5 +1,7 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/app_typography.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -11,6 +13,7 @@ import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_bottom_navbar.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:clock/clock.dart';

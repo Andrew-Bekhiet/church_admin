@@ -1,7 +1,19 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_page.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_account_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_followers_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

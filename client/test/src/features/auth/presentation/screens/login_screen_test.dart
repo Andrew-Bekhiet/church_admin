@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';

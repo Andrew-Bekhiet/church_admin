@@ -11,6 +11,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 

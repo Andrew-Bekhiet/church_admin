@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/known_field_name.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';

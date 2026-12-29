@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
 
 extension GroupAudiencesInWords on Iterable<GroupAudience> {
   /// «المخدومين والخدام»; none for no audience.

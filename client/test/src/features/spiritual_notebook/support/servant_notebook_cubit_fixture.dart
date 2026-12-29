@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/offline_mark_queue.dart';

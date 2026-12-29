@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RetryableErrorText extends StatelessWidget {

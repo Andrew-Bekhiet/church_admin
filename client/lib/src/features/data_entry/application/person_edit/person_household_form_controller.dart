@@ -9,6 +9,7 @@ import 'package:church_admin/src/features/data_entry/application/person_edit/per
 import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
 

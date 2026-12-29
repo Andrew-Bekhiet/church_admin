@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 
 /// Weekdays that go by one name.
 enum WeekdaySet {

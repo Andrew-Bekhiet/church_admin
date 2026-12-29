@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/people_counted_words.dart';
 
 extension GroupRuleDraftWords on GroupRuleDraft {
   String get kindAndAudiencesInWords =>

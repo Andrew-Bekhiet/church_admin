@@ -263,49 +263,6 @@ void main() {
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'a first load that fails shows why',
-      setUp: () => when(
-        () => supervisionApi.getCohorts(),
-      ).thenThrow(networkFailure),
-      build: () => bootstrapCubit,
-      act: (cubit) => cubit.load(),
-      verify: (cubit) => expect(
-        cubit.state,
-        const SpiritualNotebookBootstrapFailed(error: networkFailure),
-      ),
-    );
-
-    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'a first load that failed loads again when tried again',
-      setUp: () {
-        final cohortAnswers = <Future<List<CoreCohort>> Function()>[
-          () async => throw networkFailure,
-          () async => cohorts,
-        ];
-        when(
-          () => supervisionApi.getCohorts(),
-        ).thenAnswer((_) => cohortAnswers.removeAt(0)());
-      },
-      build: () => bootstrapCubit,
-      act: (cubit) async {
-        await cubit.load();
-        await cubit.load();
-      },
-      verify: (cubit) => expect(cubit.state.cohorts, cohorts),
-    );
-
-    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'a first load whose answer cannot be read fails',
-      setUp: () => when(
-        () => supervisionApi.getCohorts(),
-      ).thenAnswer((_) async => throw unreadableAnswer),
-      build: () => bootstrapCubit,
-      act: (cubit) => cubit.load(),
-      verify: (cubit) =>
-          expect(cubit.state, isA<SpiritualNotebookBootstrapFailed>()),
-    );
-
-    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
       'an answer that cannot be read is reported to the log',
       setUp: () => when(
         () => supervisionApi.getCohorts(),

@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
 
 List<Class>? personsClassesFromJson(List<dynamic>? data) => data
     ?.map((e) => Class.fromJson((e as Map)['class'] as Map<String, Object?>))

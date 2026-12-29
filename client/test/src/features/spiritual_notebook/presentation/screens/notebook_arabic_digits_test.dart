@@ -10,7 +10,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/follo
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_page.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_streak_def.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
@@ -26,7 +25,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_item_reminders_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_header.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_weekday_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_read_only_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_week_strip.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_week_strip_day.dart';
 import 'package:flutter_test/flutter_test.dart';

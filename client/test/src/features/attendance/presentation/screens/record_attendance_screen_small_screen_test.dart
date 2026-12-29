@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/app_typography.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_sync_status_dao.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';

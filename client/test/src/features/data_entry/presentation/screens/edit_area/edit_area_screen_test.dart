@@ -10,6 +10,7 @@ import 'package:church_admin/src/features/data_entry/domain/object_edit/object_e
 import 'package:church_admin/src/features/data_entry/domain/object_edit/object_save_progress.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_delete_button.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_button.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/object_save_progress_message.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/discard_changes_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

@@ -9,6 +9,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list_item.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

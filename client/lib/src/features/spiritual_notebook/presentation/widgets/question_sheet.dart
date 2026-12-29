@@ -1,7 +1,27 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/question_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_note.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_change_preview.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_choices.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_text_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/weekday_chips.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Writes a question, or edits one of the rule. A tap outside does not close

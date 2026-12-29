@@ -1,6 +1,15 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_own_rule_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_day_strip.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_entry_tile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';

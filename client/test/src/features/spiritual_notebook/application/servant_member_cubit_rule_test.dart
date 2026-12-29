@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_outcome.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';

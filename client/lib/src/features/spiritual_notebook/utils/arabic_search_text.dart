@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/searchable_text.dart';
+import 'package:church_admin/src/core/utils/typed_whole_number.dart';
 
 extension ArabicSearchText on String {
   static final RegExp _vowelMarks = RegExp(r'[\u064B-\u065F\u0670]');

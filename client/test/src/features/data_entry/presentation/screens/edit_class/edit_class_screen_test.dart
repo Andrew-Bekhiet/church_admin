@@ -6,6 +6,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/service.dart'
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_class/edit_class_screen.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_gender_field.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_study_year_range_field.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_test/flutter_test.dart';

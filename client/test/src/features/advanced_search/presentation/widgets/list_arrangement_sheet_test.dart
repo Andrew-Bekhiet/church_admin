@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/order_by
 import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_second_line_section.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_sort_section.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/field_path_picker.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
 import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';

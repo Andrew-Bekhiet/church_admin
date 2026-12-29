@@ -1,7 +1,9 @@
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/birthday_operator.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:graphql/client.dart';
 

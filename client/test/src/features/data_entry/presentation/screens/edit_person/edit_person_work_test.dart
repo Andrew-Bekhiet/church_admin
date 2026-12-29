@@ -3,6 +3,8 @@ import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_dropdown_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_work_section.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../shown_texts.dart';

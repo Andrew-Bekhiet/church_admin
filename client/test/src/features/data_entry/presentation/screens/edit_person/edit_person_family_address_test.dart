@@ -6,6 +6,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_form_place_fields.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_household_section.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
