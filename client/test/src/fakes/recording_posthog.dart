@@ -25,6 +25,7 @@ class RecordingPosthog extends Fake implements Posthog {
     required String userId,
     Map<String, Object>? userProperties,
     Map<String, Object>? userPropertiesSetOnce,
+    Map<String, Object?>? options,
   }) async {
     final hold = nextIdentifyHold;
     nextIdentifyHold = null;
@@ -38,6 +39,7 @@ class RecordingPosthog extends Fake implements Posthog {
   Future<void> setPersonProperties({
     Map<String, Object>? userPropertiesToSet,
     Map<String, Object>? userPropertiesToSetOnce,
+    Map<String, Object?>? options,
   }) async => personPropertyUpdates.add(userPropertiesToSet);
 
   @override
