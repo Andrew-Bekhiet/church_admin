@@ -148,7 +148,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
         rule.currentMode.label,
         ?rule.audiences.inWords,
       ].join('، ');
-      final words = rule.endInWords(lastDay, today: today);
+      final words = rule.endInWords(
+        lastDay,
+        today: today,
+        keepsAnswers: SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
+      );
       final isConfirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(

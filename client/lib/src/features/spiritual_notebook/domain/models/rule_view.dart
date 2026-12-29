@@ -83,6 +83,8 @@ class RuleView with _$RuleView {
       ),
   ]).entries;
 
+  List<HeldRuleEntry> get ownEntries => RuleWeek.of(ownItemsWeekdays).entries;
+
   /// An item is here once for each day that has it, as its days may come
   /// from different rules.
   Iterable<RuleItem> get _groupItemsDayByDay =>

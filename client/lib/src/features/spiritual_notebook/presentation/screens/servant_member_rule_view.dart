@@ -57,6 +57,14 @@ class ServantMemberRuleView extends StatelessWidget {
           weekdays: state.rule.weekdays,
           knownCohorts: knownCohorts,
         ),
+      if (state.rule.ownEntries.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        RuleLockedItems.own(
+          key: ServantMemberRuleScreenKeys.ownItems,
+          rule: state.rule,
+          knownCohorts: knownCohorts,
+        ),
+      ],
     ],
   );
 }

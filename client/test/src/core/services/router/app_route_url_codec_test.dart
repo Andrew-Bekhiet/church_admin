@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../features/spiritual_notebook/support/fake_core_server.dart';
 
 void main() {
   const classCohort = CoreCohort(
@@ -204,13 +205,6 @@ void main() {
 
     test("a question's answers return home, as the address holds no text of "
         'the question', () {
-      const classCohort = CoreCohort(
-        id: 'cohort-1',
-        ref: 'cls:class-1',
-        name: 'فصل رابعة',
-        kind: CoreCohortKind.classCohort,
-        deleted: false,
-      );
       const route = CohortAnswersRoute(
         cohort: classCohort,
         question: CohortQuestion(
@@ -229,6 +223,24 @@ void main() {
 
       expect(codec.encode([route]), Uri(path: CohortAnswersRoute.routePath));
       expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
+      expect(reopen(route), [home]);
+    });
+
+    test("a member's answers return home, and name nothing of him", () {
+      final answers = PersonAnswersCubit(
+        personRef: person.id,
+        questionsApi: CoreQuestionsApi(http: FakeCoreServer().httpClient),
+      );
+      addTearDown(answers.close);
+      final route = PersonAnswersRoute(
+        cohort: classCohort,
+        person: ResolvedPersonInfo.fromPerson(person),
+        answers: answers,
+      );
+
+      expect(codec.encode([route]), Uri(path: PersonAnswersRoute.routePath));
+      expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
+      expect('$route', isNot(contains('PersonAnswersLoading')));
       expect(reopen(route), [home]);
     });
 

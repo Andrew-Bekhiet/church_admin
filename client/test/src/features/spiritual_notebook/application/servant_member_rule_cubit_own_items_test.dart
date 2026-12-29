@@ -13,64 +13,83 @@ void main() {
 
   setUp(() => server = FakeCoreServer());
 
+  ServantMemberRuleCubit buildCubit() {
+    const rule = <String, dynamic>{
+      'source': 'personal',
+      'weekdays': [
+        {
+          'weekday': 0,
+          'items': [
+            {'key': 'prayer_prime', 'type': 'check', 'target': 1},
+          ],
+        },
+      ],
+      'own_weekdays': [
+        {
+          'weekday': 0,
+          'items': [
+            {
+              'key': 'c_0a1b2c3d',
+              'title': 'زيارة مريض',
+              'source': {'kind': 'own'},
+            },
+          ],
+        },
+      ],
+    };
+    server.reply('/v1/people/person-1/rule', const [
+      FakeCoreReply(200, rule),
+      FakeCoreReply(200, rule),
+    ]);
+
+    return ServantMemberRuleCubit(
+      personRef: 'person-1',
+      cohort: const CoreCohort(
+        id: 'cohort-1',
+        ref: 'cls:class-1',
+        name: 'فصل رابعة',
+        kind: CoreCohortKind.classCohort,
+        parentRef: 'svc:service-1',
+        deleted: false,
+      ),
+      supervisionApi: CoreSupervisionApi(http: server.httpClient),
+      groupRulesApi: MockCoreGroupRulesApi(),
+      role: const CoreUserRole(
+        isPriest: false,
+        churchWide: {},
+        byCohortRef: {
+          'svc:service-1': {
+            CoreServantPermission.view,
+            CoreServantPermission.setRule,
+          },
+        },
+      ),
+      featureFlags: FakeFeatureFlagsRepo(
+        enableSpiritualNotebookSupervision: true,
+      ),
+    );
+  }
+
+  blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+    'what he added for himself is in no entry to edit and is no unsaved '
+    'change',
+    build: buildCubit,
+    act: (cubit) => cubit.loadRule(),
+    verify: (cubit) => expect(
+      cubit.state,
+      isA<ServantMemberRuleLoaded>()
+          .having((loaded) => loaded.hasUnsavedChanges, 'unsaved', isFalse)
+          .having(
+            (loaded) => loaded.entries.map((entry) => entry.item.key),
+            'entries',
+            ['prayer_prime'],
+          ),
+    ),
+  );
+
   blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
     "saving a member's rule leaves out what he added for himself",
-    build: () {
-      const rule = <String, dynamic>{
-        'source': 'personal',
-        'weekdays': [
-          {
-            'weekday': 0,
-            'items': [
-              {'key': 'prayer_prime', 'type': 'check', 'target': 1},
-            ],
-          },
-        ],
-        'own_weekdays': [
-          {
-            'weekday': 0,
-            'items': [
-              {
-                'key': 'c_0a1b2c3d',
-                'title': 'زيارة مريض',
-                'source': {'kind': 'own'},
-              },
-            ],
-          },
-        ],
-      };
-      server.reply('/v1/people/person-1/rule', const [
-        FakeCoreReply(200, rule),
-        FakeCoreReply(200, rule),
-      ]);
-
-      return ServantMemberRuleCubit(
-        personRef: 'person-1',
-        cohort: const CoreCohort(
-          id: 'cohort-1',
-          ref: 'cls:class-1',
-          name: 'فصل رابعة',
-          kind: CoreCohortKind.classCohort,
-          parentRef: 'svc:service-1',
-          deleted: false,
-        ),
-        supervisionApi: CoreSupervisionApi(http: server.httpClient),
-        groupRulesApi: MockCoreGroupRulesApi(),
-        role: const CoreUserRole(
-          isPriest: false,
-          churchWide: {},
-          byCohortRef: {
-            'svc:service-1': {
-              CoreServantPermission.view,
-              CoreServantPermission.setRule,
-            },
-          },
-        ),
-        featureFlags: FakeFeatureFlagsRepo(
-          enableSpiritualNotebookSupervision: true,
-        ),
-      );
-    },
+    build: buildCubit,
     act: (cubit) async {
       await cubit.loadRule();
       cubit.editItem(

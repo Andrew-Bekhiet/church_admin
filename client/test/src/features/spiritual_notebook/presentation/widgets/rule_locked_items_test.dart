@@ -304,11 +304,11 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('they say where they are changed', (tester) async {
+    testWidgets('they say why they are locked', (tester) async {
       await pump(tester, everyDay);
 
       expect(
-        tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whereToChange)).data,
+        tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whyLocked)).data,
         'بتتغير من قانون الفصل أو الخدمة، مش من هنا.',
       );
     });

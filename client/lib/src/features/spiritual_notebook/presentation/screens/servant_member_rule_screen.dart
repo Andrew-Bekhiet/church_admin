@@ -201,6 +201,10 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   static const Key addItem = ValueKey(
     (ServantMemberRuleScreenKeys, #addItem),
   );
+  static const Key ownItems = ValueKey((
+    ServantMemberRuleScreenKeys,
+    #ownItems,
+  ));
   static const Key readOnlyRule = ValueKey(
     (ServantMemberRuleScreenKeys, #readOnlyRule),
   );

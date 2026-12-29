@@ -21,6 +21,10 @@ class ServantMemberContent extends StatelessWidget {
   /// Where his rule comes from, for «قانونه الروحي»; none while it is not
   /// read.
   final String? ruleSummary;
+
+  final PersonAnswersState answers;
+  final VoidCallback onRetryAnswers;
+  final VoidCallback onOpenAnswers;
   final Future<void> Function() onRefresh;
 
   /// Null hides «ابعتله تشجيع» (a servants cohort has no encouragement).
@@ -48,6 +52,9 @@ class ServantMemberContent extends StatelessWidget {
     required this.onDaySelected,
     required this.onCall,
     required this.onOpenRule,
+    required this.answers,
+    required this.onRetryAnswers,
+    required this.onOpenAnswers,
     this.treeStages = const [],
     this.isSavingLevel = false,
     this.ruleSummary,
@@ -186,6 +193,14 @@ class ServantMemberContent extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 12),
+          if (answers.isShownOnPage) ...[
+            PersonAnswersCard(
+              state: answers,
+              onRetry: onRetryAnswers,
+              onOpenAll: onOpenAnswers,
+            ),
+            const SizedBox(height: 12),
+          ],
           ServantMemberRuleCard(summary: ruleSummary, onTap: onOpenRule),
           const SizedBox(height: 12),
           ServantLevelCard(
@@ -232,20 +247,9 @@ class ServantMemberContent extends StatelessWidget {
             onCall: onCall,
           ),
           const SizedBox(height: 12),
-          Row(
+          ServantMemberPrivacyLine(
             key: ServantMemberContentKeys.privacyLine,
-            spacing: 8,
-            children: [
-              Icon(Symbols.lock, size: 16, color: colorScheme.onSurfaceVariant),
-              Expanded(
-                child: Text(
-                  'مش بتشوف كتابته ولا خزنته ولا مراجعة نفسه.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
+            showsAnswers: answers.isShownOnPage,
           ),
         ],
       ),

@@ -206,6 +206,10 @@ void main() {
         find.byKey(RuleLockedItemsKeys.itemFor(classReading.key)),
         findsOneWidget,
       );
+      expect(
+        tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whyLocked)).data,
+        'بتتغير من قانون الفصل أو الخدمة، مش من هنا.',
+      );
     });
 
     testWidgets('the rule says where his full rule comes from', (

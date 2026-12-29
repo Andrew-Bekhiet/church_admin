@@ -48,6 +48,7 @@ part 'package:church_admin/src/features/spiritual_notebook/presentation/navigati
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/group_rule_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/own_answers_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/own_items_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/person_answers_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_account_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_class_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_leaderboard_route.dart';

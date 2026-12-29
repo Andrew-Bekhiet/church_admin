@@ -31,6 +31,14 @@ class MemberScreenHarness {
   final MockSpiritualNotebookBootstrapCubit bootstrap =
       MockSpiritualNotebookBootstrapCubit();
 
+  bool _hasQuestions = false;
+  ProgramCatalog? _program;
+  bool _areGroupRulesOn = true;
+  bool _isFollowUpOn = true;
+  _SwitchableFlags _flags = _SwitchableFlags();
+
+  String get answersPath => '/v1/people/${person.personRef}/answers';
+
   String get summaryPath => '/v1/people/${person.personRef}/summary';
 
   String get levelPath => '/v1/people/${person.personRef}/level';
@@ -70,33 +78,58 @@ class MemberScreenHarness {
     useFlags(groupRulesOn: true);
   }
 
-  void useProgram(ProgramCatalog? program) => whenListen(
-    bootstrap,
-    const Stream<SpiritualNotebookBootstrapState>.empty(),
-    initialState: SpiritualNotebookBootstrapLoaded(
-      cohorts: const [classCohort],
-      selectedCohort: classCohort,
-      program: program,
-    ),
-  );
+  void useProgram(ProgramCatalog? program) {
+    _program = program;
+    whenListen(
+      bootstrap,
+      const Stream<SpiritualNotebookBootstrapState>.empty(),
+      initialState: SpiritualNotebookBootstrapLoaded(
+        cohorts: const [classCohort],
+        selectedCohort: classCohort,
+        program: program,
+        profile: CoreProfile(
+          id: 'profile-1',
+          displayName: 'مينا',
+          role: CoreProfileRole.self,
+          features: {if (_hasQuestions) CoreFeature.ruleQuestions},
+          pinProtected: false,
+        ),
+      ),
+    );
+  }
 
-  void useFlags({required bool groupRulesOn, bool followUpOn = true}) =>
-      initGlobalProviderContainer([
-        coreSupervisionApiProvider.overrideWithValue(
-          CoreSupervisionApi(http: server.httpClient),
-        ),
-        coreGroupRulesApiProvider.overrideWithValue(
-          CoreGroupRulesApi(http: server.httpClient),
-        ),
-        spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
-        authBlocProvider.overrideWithValue(authBloc),
-        featureFlagsRepoProvider.overrideWithValue(
-          FakeFeatureFlagsRepo(
-            enableSpiritualNotebookSupervision: followUpOn,
-            enableSpiritualNotebookGroupRules: groupRulesOn,
-          ),
-        ),
-      ]);
+  void useQuestions() {
+    _hasQuestions = true;
+    useProgram(_program);
+    useFlags(groupRulesOn: _areGroupRulesOn, followUpOn: _isFollowUpOn);
+  }
+
+  /// As Remote Config does under a page that is already open.
+  void turnFollowUpOff() => _flags.isFollowUpTurnedOff = true;
+
+  void useFlags({required bool groupRulesOn, bool followUpOn = true}) {
+    _areGroupRulesOn = groupRulesOn;
+    _isFollowUpOn = followUpOn;
+    _flags = _SwitchableFlags(
+      enableSpiritualNotebookSupervision: followUpOn,
+      enableSpiritualNotebookGroupRules: groupRulesOn,
+      enableSpiritualNotebookRuleQuestions: _hasQuestions,
+    );
+    initGlobalProviderContainer([
+      coreQuestionsApiProvider.overrideWithValue(
+        CoreQuestionsApi(http: server.httpClient),
+      ),
+      coreSupervisionApiProvider.overrideWithValue(
+        CoreSupervisionApi(http: server.httpClient),
+      ),
+      coreGroupRulesApiProvider.overrideWithValue(
+        CoreGroupRulesApi(http: server.httpClient),
+      ),
+      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      authBlocProvider.overrideWithValue(authBloc),
+      featureFlagsRepoProvider.overrideWithValue(_flags),
+    ]);
+  }
 
   Future<KaiselRouter<AppRoute>> pumpPage(WidgetTester tester) async {
     final router = await SpiritualNotebookTestApp.pumpRoute(
@@ -108,4 +141,18 @@ class MemberScreenHarness {
 
     return router;
   }
+}
+
+class _SwitchableFlags extends FakeFeatureFlagsRepo {
+  bool isFollowUpTurnedOff = false;
+
+  @override
+  bool get enableSpiritualNotebookSupervision =>
+      super.enableSpiritualNotebookSupervision && !isFollowUpTurnedOff;
+
+  _SwitchableFlags({
+    super.enableSpiritualNotebookSupervision,
+    super.enableSpiritualNotebookGroupRules,
+    super.enableSpiritualNotebookRuleQuestions,
+  });
 }
