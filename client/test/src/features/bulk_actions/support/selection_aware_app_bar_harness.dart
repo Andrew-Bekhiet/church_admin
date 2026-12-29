@@ -12,7 +12,7 @@ import 'package:church_admin/src/features/bulk_actions/presentation/widgets/sele
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_persistent_header_delegate.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';

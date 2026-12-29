@@ -1,9 +1,5 @@
 include: ../../analysis_options.shared_test.yaml
 
-plugins:
-  church_admin_lints:
-    path: ../../packages/church_admin_lints
-
 solid_lints:
   diagnostics:
     avoid_global_state: false
