@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
@@ -8,9 +7,6 @@ import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 class FeatureFlagsRepository {
-  static FeatureFlagsRepository get I =>
-      globalProviderContainer.read(featureFlagsRepoProvider);
-
   static const Duration averageMonthDuration = Duration(days: 30);
 
   static const String latestVersionKey = 'latestVersion';

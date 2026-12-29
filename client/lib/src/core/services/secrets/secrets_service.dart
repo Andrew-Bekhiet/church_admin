@@ -1,9 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
-
 class SecretsService {
-  static SecretsService get I =>
-      globalProviderContainer.read(secretsServiceProvider);
-
   @pragma('vm:prefer-inline')
   String get hasuraServer => const String.fromEnvironment('HASURA_SERVER');
   @pragma('vm:prefer-inline')

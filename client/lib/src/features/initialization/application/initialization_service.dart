@@ -26,9 +26,6 @@ final initializationServiceProvider = Provider<InitializationService>(
 );
 
 class InitializationService {
-  static InitializationService get I =>
-      globalProviderContainer.read(initializationServiceProvider);
-
   final Ref _ref;
   final Completer<void> _initializationCompleter = Completer();
   bool _isInitialized = false;

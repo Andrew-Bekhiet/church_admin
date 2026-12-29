@@ -2,8 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
@@ -16,9 +14,6 @@ import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LocalAuthService with WidgetsBindingObserver {
-  static LocalAuthService get I =>
-      globalProviderContainer.read(localAuthServiceProvider);
-
   static const Set<LocalAuthExceptionCode> _userOutcomeCodes = {
     LocalAuthExceptionCode.userCanceled,
     LocalAuthExceptionCode.systemCanceled,

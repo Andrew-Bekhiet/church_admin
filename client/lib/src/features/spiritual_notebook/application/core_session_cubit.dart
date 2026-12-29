@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_session_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_session_manager.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
@@ -9,9 +7,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class CoreSessionCubit extends Cubit<CoreSessionState> {
-  static CoreSessionCubit get I =>
-      globalProviderContainer.read(coreSessionCubitProvider);
-
   final CoreSessionManager _sessionManager;
   late final StreamSubscription<CoreApiException> _sessionLostSubscription;
   late final StreamSubscription<bool> _reconnectSubscription;

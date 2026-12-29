@@ -1,6 +1,4 @@
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/data_checks_document_transformer.dart';
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
@@ -53,9 +51,6 @@ import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 
 class DatabaseService {
-  static DatabaseService get I =>
-      globalProviderContainer.read(databaseServiceProvider);
-
   final DBGraphQLClient graphQLClient;
   final GQLParser parser;
   final DBVarsTransformer varsTransformer;

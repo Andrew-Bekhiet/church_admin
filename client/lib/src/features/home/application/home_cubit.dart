@@ -3,7 +3,6 @@ import 'dart:ui' show AppLifecycleState;
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/user_persistence_service.dart';
 import 'package:church_admin/src/core/utils/liturgy_season.dart';
@@ -29,8 +28,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
 class HomeCubit extends Cubit<HomeState> {
-  static HomeCubit get I => globalProviderContainer.read(homeCubitProvider);
-
   static HomeState _initialState(
     HomeDailyDataRepository homeDailyDataRepository,
     HomeMode mode,

@@ -3,8 +3,6 @@ import 'dart:async';
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -27,9 +25,6 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
 class NotificationsService extends BlocObserver {
-  static NotificationsService get I =>
-      globalProviderContainer.read(notificationsServiceProvider);
-
   static const String localNotificationSenderUID =
       'LOCAL_NOTIFICATION_SENDER_UID';
 

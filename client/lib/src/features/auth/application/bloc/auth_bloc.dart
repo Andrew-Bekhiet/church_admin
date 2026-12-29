@@ -4,8 +4,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
@@ -23,8 +21,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  static AuthBloc get I => globalProviderContainer.read(authBlocProvider);
-
   static bool _isSettled(AuthState state) => switch (state) {
     AuthLoading() => false,
     AuthAuthenticated(:final authUser, :final userData) =>

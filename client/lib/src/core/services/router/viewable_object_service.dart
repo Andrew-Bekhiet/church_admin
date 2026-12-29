@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
@@ -26,9 +25,6 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewableObjectService {
-  static ViewableObjectService get I =>
-      globalProviderContainer.read(viewableObjectServiceProvider);
-
   static const int _hexadecimalRadix = 16;
 
   final KaiselRouter<AppRoute> router;

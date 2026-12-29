@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/app_typography.dart';
 import 'package:church_admin/src/core/utils/liturgy_season.dart';
 import 'package:church_admin/src/features/data_checks/presentation/data_check_colors.dart';
@@ -18,9 +17,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
 class ThemingService with WidgetsBindingObserver {
-  static ThemingService get I =>
-      globalProviderContainer.read(themingServiceProvider);
-
   static const int _feastTertiaryDesaturation = 90;
   static const int _seededColorCount = 7;
   static const double _cornerRadius = 10;

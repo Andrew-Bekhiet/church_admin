@@ -1,15 +1,11 @@
 import 'dart:io';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/plus_code.dart';
 import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
 import 'package:dio/dio.dart';
 
 class LocationParsingService {
-  static LocationParsingService get I =>
-      globalProviderContainer.read(locationParsingServiceProvider);
-
   static final RegExp _plusCodePattern = RegExp(
     r'(?<![0-9A-Z])[23456789CFGHJMPQRVWX0]{2,8}\+[23456789CFGHJMPQRVWX]*(?![0-9A-Z])',
     caseSensitive: false,

@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
@@ -23,9 +21,6 @@ import 'package:uuid/uuid.dart';
 class SpiritualNotebookBootstrapCubit
     extends Cubit<SpiritualNotebookBootstrapState>
     with CoreWriteRunner<SpiritualNotebookBootstrapState> {
-  static SpiritualNotebookBootstrapCubit get I =>
-      globalProviderContainer.read(spiritualNotebookBootstrapCubitProvider);
-
   final CoreNotebookApi _notebookApi;
   final CoreSupervisionApi _supervisionApi;
   final CoreUserRole Function() _currentRole;

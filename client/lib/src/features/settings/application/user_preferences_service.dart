@@ -3,7 +3,6 @@ import 'dart:async';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_preferences/__generated__/fragments.gql.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
@@ -22,8 +21,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class UserPreferencesService extends BlocObserver {
-  static UserPreferencesService get I =>
-      globalProviderContainer.read(userPreferencesServiceProvider);
   static const storeName = 'UserPreferences';
   static const legacyStoreNames = ['Settings'];
 
