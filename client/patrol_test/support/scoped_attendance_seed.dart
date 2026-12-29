@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 
 import 'attendance_e2e_backend.dart';
 import 'e2e_admin_scope.dart';

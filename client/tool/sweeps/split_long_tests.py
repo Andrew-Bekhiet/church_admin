@@ -8,7 +8,8 @@ Run from client/, then tidy up; a second run changes nothing:
 
 A `fixture` step moves top-level helpers of a test into a support library, as
 static members of one class. A `split` step moves the tests with the given
-titles, and a copy of the set-up around them, into a file of their own.
+titles, and a copy of the set-up around them, into a file of their own. A step
+whose source has moved is done already.
 """
 
 import json
@@ -61,6 +62,8 @@ def titles_at(lines):
 
 def split(step):
     source = ROOT / step["source"]
+    if not source.exists():
+        return
     lines = source.read_text().split("\n")
     wanted = tuple(step["titles"])
     blocks = [(range(index, end_of_block(lines, index) + 1), title) for index, _, title in titles_at(lines)]
@@ -95,7 +98,7 @@ def reference_to(name):
 def extract_fixture(step):
     source = ROOT / step["source"]
     target = ROOT / step["target"]
-    if target.exists():
+    if target.exists() or not source.exists():
         return
     lines = source.read_text().split("\n")
     members, classes = [], []

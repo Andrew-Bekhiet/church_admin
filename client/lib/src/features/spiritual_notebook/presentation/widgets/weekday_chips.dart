@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_choice_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 class WeekdayChips extends StatelessWidget {
@@ -15,20 +20,25 @@ class WeekdayChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final textTheme = TextTheme.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 8,
       children: [
-        Text('الأيام', style: textTheme.titleSmall),
+        Text(
+          texts.notebook.weekdaysTitle,
+          style: textTheme.titleSmall,
+        ),
         Wrap(
           spacing: 6,
           children: [
             for (final day in CoreWeekday.values)
               NotebookChoiceChip(
                 key: WeekdayChipsKeys.dayFor(day),
-                label: day.shortLabel,
+                label: texts.notebook.weekdayShort(weekday: day),
                 isSelected: days.contains(day),
                 onSelected: (isOn) =>
                     onChanged(isOn ? {...days, day} : days.difference({day})),
@@ -41,7 +51,9 @@ class WeekdayChips extends StatelessWidget {
             for (final set in WeekdaySet.values)
               ActionChip(
                 key: WeekdayChipsKeys.setFor(set),
-                label: Text(set.label),
+                label: Text(
+                  texts.notebook.weekdays(weekdays: set),
+                ),
                 onPressed: () => onChanged(set.days),
               ),
           ],

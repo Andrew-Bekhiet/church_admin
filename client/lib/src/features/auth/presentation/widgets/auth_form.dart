@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/login_password_fields.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/signup_agreement_text.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/signup_password_fields.dart';
@@ -31,13 +32,14 @@ class AuthForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final theme = Theme.of(context);
 
     return Column(
       children: [
         Center(
           child: Text(
-            'قم بتسجيل الدخول أو إنشاء حساب',
+            texts.login.prompt,
             style: theme.textTheme.titleLarge?.copyWith(fontSize: 16),
           ),
         ),
@@ -53,8 +55,8 @@ class AuthForm extends StatelessWidget {
                   padding: const EdgeInsets.symmetric(vertical: 8.0),
                   child: TextFormField(
                     key: LoginScreenKeys.emailFieldKey,
-                    decoration: const InputDecoration(
-                      labelText: 'البريد الإلكتروني',
+                    decoration: InputDecoration(
+                      labelText: texts.login.email,
                     ),
                     keyboardType: TextInputType.emailAddress,
                     autofillHints: const [AutofillHints.email],
@@ -62,9 +64,9 @@ class AuthForm extends StatelessWidget {
                     autovalidateMode: AutovalidateMode.onUnfocus,
                     validator: (email) {
                       if (email == null || email.isEmpty) {
-                        return 'البريد الإلكتروني لا يمكن أن يكون فارغاً';
+                        return texts.login.emailEmpty;
                       } else if (!emailRegex.hasMatch(email.trim())) {
-                        return 'البريد الإلكتروني غير صالح';
+                        return texts.login.emailInvalid;
                       }
 
                       return null;
@@ -90,7 +92,7 @@ class AuthForm extends StatelessWidget {
                   onPressed: loading ? null : onSubmit,
                   child: loading
                       ? const Center(child: CircularProgressIndicator())
-                      : Text(isLogin ? 'تسجيل الدخول' : 'إنشاء حساب جديد'),
+                      : Text(isLogin ? texts.login.signIn : texts.login.signUp),
                 ),
                 if (!isLogin) ...[
                   const SizedBox(height: 10),

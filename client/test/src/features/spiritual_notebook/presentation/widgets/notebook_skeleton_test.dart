@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -42,7 +43,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.byKey(key)),
-        isSemantics(label: NotebookSkeleton.semanticLabel),
+        isSemantics(label: 'جاري التحميل'),
       );
       semantics.dispose();
     });

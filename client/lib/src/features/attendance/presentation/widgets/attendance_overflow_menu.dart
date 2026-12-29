@@ -1,6 +1,12 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/sorting_direction.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_sorting_menu_item.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/kodas_chalice_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +35,8 @@ class AttendanceOverflowMenu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
+
     return PopupMenuButton<void>(
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       borderRadius: BorderRadius.circular(12),
@@ -46,8 +54,8 @@ class AttendanceOverflowMenu extends StatelessWidget {
             child: ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const KodasChaliceIcon(),
-              title: const Text('تسجيل التناول'),
-              subtitle: const Text('بجانب الحضور لهذا الاجتماع'),
+              title: Text(texts.overflowMenu.recordCommunion),
+              subtitle: Text(texts.overflowMenu.recordCommunionHint),
               trailing: Visibility(
                 visible: kodasState.isVisible,
                 maintainAnimation: true,
@@ -62,7 +70,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
             child: ListTile(
               contentPadding: EdgeInsets.zero,
               leading: const Icon(Symbols.school),
-              title: const Text('تقسيم حسب السنة الدراسية'),
+              title: Text(texts.overflowMenu.groupByStudyYear),
               trailing: Visibility(
                 visible: grouping == AttendanceGrouping.studyYear,
                 maintainAnimation: true,
@@ -77,19 +85,19 @@ class AttendanceOverflowMenu extends StatelessWidget {
             height: kMinInteractiveDimension / 2,
             enabled: false,
             child: Text(
-              'ترتيب حسب',
+              texts.overflowMenu.sortBy,
               style: TextTheme.of(context).labelMedium,
             ),
           ),
           AttendanceSortingMenuItem<AttendanceSortingByName>(
-            title: 'الاسم',
+            title: texts.overflowMenu.sortByName,
             icon: Symbols.person,
             currentSorting: sorting,
             onChanged: onSortChanged,
             value: AttendanceSorting.byName(),
           ),
           AttendanceSortingMenuItem<AttendanceSortingByTime>(
-            title: 'وقت الحضور',
+            title: texts.overflowMenu.sortByTime,
             icon: Symbols.access_time,
             currentSorting: sorting,
             onChanged: onSortChanged,
@@ -100,8 +108,8 @@ class AttendanceOverflowMenu extends StatelessWidget {
               AttendanceSortingByStreak(
                 direction: SortingDirection.descending,
               ) =>
-                'الحضور المستمر',
-              _ => 'الغياب المستمر',
+                texts.overflowMenu.sortByStreak,
+              _ => texts.overflowMenu.sortByAbsenceStreak,
             },
             icon: switch (sorting) {
               AttendanceSortingByStreak(
@@ -115,7 +123,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
             value: AttendanceSorting.byAttendanceStreak(),
           ),
           AttendanceSortingMenuItem<AttendanceSortingByLastAttendanceTime>(
-            title: 'آخر وقت حضور',
+            title: texts.overflowMenu.sortByLastAttendance,
             icon: Symbols.history,
             currentSorting: sorting,
             onChanged: onSortChanged,
@@ -126,7 +134,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
             height: kMinInteractiveDimension / 2,
             enabled: false,
             child: Text(
-              'فترة المواظبة وتاريخ آخر الحضور',
+              texts.overflowMenu.streakWindow,
               style: TextTheme.of(context).labelMedium,
             ),
           ),
@@ -136,7 +144,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
               child: ListTile(
                 contentPadding: EdgeInsets.zero,
                 leading: const Icon(Symbols.date_range),
-                title: Text('$days يوم'),
+                title: Text(texts.overflowMenu.days(days: days)),
                 trailing: Visibility(
                   visible: streakWindowDays == days,
                   maintainAnimation: true,
@@ -149,10 +157,10 @@ class AttendanceOverflowMenu extends StatelessWidget {
           const PopupMenuDivider(),
           PopupMenuItem(
             onTap: openAnalysis,
-            child: const ListTile(
+            child: ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Symbols.query_stats),
-              title: Text('احصائيات الحضور'),
+              leading: const Icon(Symbols.query_stats),
+              title: Text(texts.overflowMenu.analysis),
             ),
           ),
         ];

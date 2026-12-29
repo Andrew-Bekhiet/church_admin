@@ -1,17 +1,22 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/splash_branding.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ChurchAdminSplashScreen extends StatefulWidget {
+class ChurchAdminSplashScreen extends ConsumerStatefulWidget {
   const ChurchAdminSplashScreen({super.key});
 
   @override
-  State<ChurchAdminSplashScreen> createState() =>
+  ConsumerState<ChurchAdminSplashScreen> createState() =>
       _ChurchAdminSplashScreenState();
 }
 
-class _ChurchAdminSplashScreenState extends State<ChurchAdminSplashScreen> {
+class _ChurchAdminSplashScreenState
+    extends ConsumerState<ChurchAdminSplashScreen> {
   Timer? _timeoutTimer;
   bool _showTimeoutMessage = false;
 
@@ -32,7 +37,7 @@ class _ChurchAdminSplashScreenState extends State<ChurchAdminSplashScreen> {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      theme: ThemingService.I.theme,
+      theme: ref.read(themingServiceProvider).theme,
       scaffoldMessengerKey: scaffoldMessengerKey,
       localizationsDelegates: const [
         ...GlobalMaterialLocalizations.delegates,
@@ -55,9 +60,9 @@ class _ChurchAdminSplashScreenState extends State<ChurchAdminSplashScreen> {
                 ),
                 if (_showTimeoutMessage) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                    'جاري التحميل...',
-                    style: TextStyle(fontSize: 14),
+                  Text(
+                    Translations.of(context).core.splash.loading,
+                    style: const TextStyle(fontSize: 14),
                   ),
                 ],
               ],

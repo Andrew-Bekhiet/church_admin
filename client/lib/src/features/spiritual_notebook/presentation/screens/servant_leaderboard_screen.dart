@@ -1,12 +1,30 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_leaderboard_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_leaderboard_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_data.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_rules.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_leaderboard_board.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_leaderboard_filters.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «الترتيب»: the points board of a school year.
-class ServantLeaderboardScreen extends StatefulWidget {
+class ServantLeaderboardScreen extends ConsumerStatefulWidget {
   /// The cohort it was opened from; its school year is shown first.
   final CoreCohort cohort;
 
@@ -19,13 +37,17 @@ class ServantLeaderboardScreen extends StatefulWidget {
   });
 
   @override
-  State<ServantLeaderboardScreen> createState() =>
+  ConsumerState<ServantLeaderboardScreen> createState() =>
       _ServantLeaderboardScreenState();
 }
 
-class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
+class _ServantLeaderboardScreenState
+    extends ConsumerState<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
     studyYear: widget.cohort.studyYear,
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    personResolver: ref.read(personDirectoryResolverProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
   );
 
   @override
@@ -36,6 +58,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
@@ -49,14 +72,14 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
         listener: (_, _) => widget.onOwnYearDisabled(),
         builder: (context, state) => Scaffold(
           appBar: AppBar(
-            title: const Text('الترتيب'),
+            title: Text(texts.leaderboard.title),
             actions: [
               if (state case ServantLeaderboardLoaded(
                 data: LeaderboardData(:final rules?),
               ))
                 IconButton(
                   key: ServantLeaderboardScreenKeys.rulesButton,
-                  tooltip: 'النقط بتتحسب إزاي؟',
+                  tooltip: texts.leaderboard.howItCounts,
                   icon: const Icon(Symbols.help_outline),
                   onPressed: () => _showRulesSheet(context, rules),
                 ),
@@ -95,26 +118,26 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                       CoreStatusView.followUpComingSoon(
                         key: ServantLeaderboardScreenKeys.comingSoon,
                       ),
-                    ServantLeaderboardFeatureDisabled() => const CoreStatusView(
+                    ServantLeaderboardFeatureDisabled() => CoreStatusView(
                       key: ServantLeaderboardScreenKeys.featureDisabled,
                       icon: Symbols.trophy,
-                      title: 'الترتيب غير مفعّل',
-                      subtitle: 'ميزة النقط والترتيب مقفولة حالياً للسنة دي.',
+                      title: texts.leaderboard.offTitle,
+                      subtitle: texts.leaderboard.offHint,
                     ),
                     ServantLeaderboardLoadFailed(:final error) =>
                       CoreStatusView.retryableError(
                         key: ServantLeaderboardScreenKeys.loadFailed,
-                        title: 'تعذر تحميل الترتيب',
+                        title: texts.leaderboard.loadFailed,
                         message: error.userMessage,
                         onRetry: () => unawaited(_cubit.load()),
                       ),
                     ServantLeaderboardLoaded(:final data)
                         when data.items.isEmpty =>
-                      const CoreStatusView(
+                      CoreStatusView(
                         key: ServantLeaderboardScreenKeys.empty,
                         icon: Symbols.trophy,
-                        title: 'مفيش نقط مسجلة دلوقتي',
-                        subtitle: 'أول ما المخدومين يعلّموا في نوتتهم هيظهر الترتيب هنا.',
+                        title: texts.leaderboard.emptyTitle,
+                        subtitle: texts.leaderboard.emptyHint,
                       ),
                     ServantLeaderboardLoaded(:final data, :final directory) =>
                       ServantLeaderboardBoard(
@@ -134,6 +157,8 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   }
 
   void _showRulesSheet(BuildContext context, LeaderboardRules rules) {
+    final texts = Translations.of(context).notebookClass;
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -150,23 +175,33 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
           spacing: 10,
           children: [
             Text(
-              'النقط بتتحسب إزاي؟',
+              texts.leaderboard.howItCounts,
               style: TextTheme.of(context).titleLarge,
             ),
             ListTile(
               leading: const Icon(Symbols.check_circle),
-              title: const Text('كل بند مكتمل'),
-              trailing: Text('${rules.mark.inArabicDigits} نقطة'),
+              title: Text(texts.leaderboard.completeItem),
+              trailing: Text(
+                texts.leaderboard.points(points: rules.mark),
+              ),
             ),
             ListTile(
               leading: const Icon(Symbols.wb_sunny),
-              title: const Text('اليوم الكامل'),
-              trailing: Text('${rules.completeDay.inArabicDigits} نقطة'),
+              title: Text(texts.leaderboard.completeDay),
+              trailing: Text(
+                texts.leaderboard.points(
+                  points: rules.completeDay,
+                ),
+              ),
             ),
             ListTile(
               leading: const Icon(Symbols.menu_book),
-              title: const Text('كتاب مكتمل'),
-              trailing: Text('${rules.finishedBook.inArabicDigits} نقطة'),
+              title: Text(texts.leaderboard.finishedBook),
+              trailing: Text(
+                texts.leaderboard.points(
+                  points: rules.finishedBook,
+                ),
+              ),
             ),
           ],
         ),
@@ -179,6 +214,8 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
     LeaderboardEntry entry,
     Map<String, ResolvedPersonInfo> directory,
   ) {
+    final texts = Translations.of(context).notebookClass;
+
     showModalBottomSheet<void>(
       context: context,
       showDragHandle: true,
@@ -196,20 +233,40 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
           children: [
             Text(entry.name, style: TextTheme.of(sheetContext).titleLarge),
             ListTile(
-              title: Text('البنود (${entry.parts.itemsDone.inArabicDigits})'),
-              trailing: Text('${entry.parts.itemsPoints.inArabicDigits} نقطة'),
+              title: Text(
+                texts.leaderboard.items(
+                  count: entry.parts.itemsDone,
+                ),
+              ),
+              trailing: Text(
+                texts.leaderboard.points(
+                  points: entry.parts.itemsPoints,
+                ),
+              ),
             ),
             ListTile(
               title: Text(
-                'الأيام الكاملة (${entry.parts.completeDays.inArabicDigits})',
+                texts.leaderboard.completeDays(
+                  count: entry.parts.completeDays,
+                ),
               ),
               trailing: Text(
-                '${entry.parts.completeDaysPoints.inArabicDigits} نقطة',
+                texts.leaderboard.points(
+                  points: entry.parts.completeDaysPoints,
+                ),
               ),
             ),
             ListTile(
-              title: Text('الكتب (${entry.parts.books.inArabicDigits})'),
-              trailing: Text('${entry.parts.booksPoints.inArabicDigits} نقطة'),
+              title: Text(
+                texts.leaderboard.books(
+                  count: entry.parts.books,
+                ),
+              ),
+              trailing: Text(
+                texts.leaderboard.points(
+                  points: entry.parts.booksPoints,
+                ),
+              ),
             ),
             if (entry.personRef case final ref?)
               FilledButton(
@@ -223,7 +280,7 @@ class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
                     ).push(sheetContext),
                   );
                 },
-                child: const Text('صفحة المخدوم'),
+                child: Text(texts.leaderboard.openMember),
               ),
           ],
         ),

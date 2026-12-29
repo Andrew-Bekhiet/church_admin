@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_verse.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

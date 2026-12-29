@@ -1,6 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/services/database/dao_base.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/creatable_dao.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
 
 class DisciplinesDAO extends DAOBase<Discipline>
     with StreamableDAO<Discipline>, CreatableDAO<Discipline> {

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 
 /// How a notebook item is marked (`type` of a day, rule or program item).
 @coreEnum

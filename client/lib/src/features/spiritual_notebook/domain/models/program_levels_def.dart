@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'program_levels_def.freezed.dart';
@@ -28,11 +30,4 @@ class ProgramLevelsDef with _$ProgramLevelsDef {
 
   factory ProgramLevelsDef.fromJson(Json json) =>
       _$ProgramLevelsDefFromJson(json);
-
-  String nameForLevel(int level) {
-    final index = level - 1;
-    if (index >= 0 && index < names.length) return names[index];
-
-    return 'المستوى ${level.inArabicDigits}';
-  }
 }

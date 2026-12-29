@@ -1,24 +1,45 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
+import 'package:church_admin/src/features/local_auth/application/biometrics_auth_cubit.dart';
+import 'package:church_admin/src/features/local_auth/application/biometrics_auth_state.dart';
+import 'package:church_admin/src/features/local_auth/presentation/widgets/sign_out_confirmation_dialog.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class BiometricsAuthScreen extends StatefulWidget {
+class BiometricsAuthScreen extends ConsumerStatefulWidget {
   final AppRoute? next;
 
   const BiometricsAuthScreen({this.next, super.key});
 
   @override
-  State<BiometricsAuthScreen> createState() => _BiometricsAuthScreenState();
+  ConsumerState<BiometricsAuthScreen> createState() =>
+      _BiometricsAuthScreenState();
 }
 
-class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
+class _BiometricsAuthScreenState extends ConsumerState<BiometricsAuthScreen> {
   final _passwordText = TextEditingController();
   final _form = GlobalKey<FormState>();
   late final BiometricsAuthCubit _cubit = BiometricsAuthCubit(
     next: widget.next,
+    localAuthService: ref.read(localAuthServiceProvider),
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+    authRepository: ref.read(authRepositoryProvider),
+    authStorage: ref.read(authStorageProvider),
+    encryptionService: ref.read(encryptionServiceProvider),
   );
 
   @override
@@ -35,6 +56,7 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).localAuth;
     final size = MediaQuery.sizeOf(context);
     final themeData = Theme.of(context);
 
@@ -48,9 +70,9 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
           _passwordText.clear();
           showDialog<void>(
             context: context,
-            builder: (_) => const AlertDialog(
+            builder: (_) => AlertDialog(
               title: Text(
-                'كلمة سر خاطئة!',
+                texts.lockScreen.wrongPasswordTitle,
                 key: BiometricsAuthScreenKeys.wrongPasswordTitle,
               ),
             ),
@@ -67,7 +89,7 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
                   key: BiometricsAuthScreenKeys.signOutButtonKey,
                   onPressed: _confirmSignOut,
                   icon: const Icon(Symbols.logout),
-                  label: const Text('تسجيل الخروج'),
+                  label: Text(texts.lockScreen.signOut),
                 ),
               ),
             ],
@@ -92,30 +114,31 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
                     onChanged: (_) => _cubit.clearError(),
                     controller: _passwordText,
                     decoration: InputDecoration(
-                      labelText: 'كلمة السر',
+                      labelText: texts.lockScreen.passwordLabel,
                       errorText: switch (state) {
-                        BiometricsAuthFailure() => 'تعذر التحقق، حاول مرة أخرى',
+                        BiometricsAuthFailure() =>
+                          texts.lockScreen.verificationFailed,
                         _ => null,
                       },
                     ),
                     validator: (password) =>
                         password == null || password.isEmpty
-                        ? 'برجاء ادخال كلمة السر'
+                        ? texts.lockScreen.passwordRequired
                         : null,
                     textInputAction: TextInputAction.done,
                   ),
                   FilledButton(
                     key: BiometricsAuthScreenKeys.submitButtonKey,
                     onPressed: () => _submit(_passwordText.text),
-                    child: const Text('تسجيل الدخول'),
+                    child: Text(texts.lockScreen.submit),
                   ),
                   if (state.canCheckBiometrics)
                     FilledButton.tonalIcon(
                       key: BiometricsAuthScreenKeys.biometricsButtonKey,
                       style: themeData.filledTonalButtonStyleWorkaround,
                       icon: const Icon(Symbols.fingerprint),
-                      label: const Text(
-                        'إعادة المحاولة عن طريق البصمة',
+                      label: Text(
+                        texts.lockScreen.retryWithBiometrics,
                         textAlign: TextAlign.center,
                       ),
                       onPressed: state is BiometricsAuthAuthenticating
@@ -138,6 +161,8 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
   }
 
   Future<void> _confirmSignOut() async {
+    final authBloc = ref.read(authBlocProvider);
+
     final confirmed =
         await showDialog<bool>(
           context: context,
@@ -147,7 +172,7 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
 
     if (!confirmed || !mounted) return;
 
-    AuthBloc.I.add(const SignOut(SignOutSource.biometricsLockScreen));
+    authBloc.add(const SignOut(SignOutSource.biometricsLockScreen));
   }
 
   @override

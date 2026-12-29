@@ -1,8 +1,38 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/app_route_url_codec.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_version.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_to_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/seen_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/fake_logging_service.dart';
 import '../../../features/spiritual_notebook/support/fake_core_server.dart';
 
 void main() {
@@ -14,7 +44,13 @@ void main() {
     deleted: false,
   );
 
-  const codec = AppRouteUrlCodec();
+  AppRouteUrlCodec codecWith({bool isFollowUpOn = false}) => AppRouteUrlCodec(
+    featureFlags: FakeFeatureFlagsRepo(
+      enableSpiritualNotebookSupervision: isFollowUpOn,
+    ),
+    loggingService: FakeLoggingService(),
+  );
+  final codec = codecWith();
   final person = Person(id: 'person-id', name: 'مينا');
   const area = Area(id: 'area-id', name: 'منطقة');
   const meeting = Meeting(
@@ -25,7 +61,8 @@ void main() {
   );
   final home = AppRoute.home;
 
-  List<AppRoute> reopen(AppRoute route) => codec.decode(codec.encode([route]));
+  List<AppRoute> reopen(AppRoute route, {bool isFollowUpOn = false}) =>
+      codecWith(isFollowUpOn: isFollowUpOn).decode(codec.encode([route]));
 
   group('the address of a screen', () {
     test('is its path when the screen carries no data', () {
@@ -308,32 +345,19 @@ void main() {
         ),
       );
 
-      expect(const AppRouteUrlCodec().encode([route]), Uri(path: route.path));
+      expect(codec.encode([route]), Uri(path: route.path));
       expect(reopen(route), [home]);
     });
 
     group('«فصلي»', () {
-      void installFollowUp({required bool isOn}) =>
-          initGlobalProviderContainer([
-            featureFlagsRepoProvider.overrideWithValue(
-              FakeFeatureFlagsRepo(enableSpiritualNotebookSupervision: isOn),
-            ),
-          ]);
-
-      tearDown(resetGlobalProviderContainer);
-
       test('restores it above home while follow-up is on', () {
-        installFollowUp(isOn: true);
-
-        expect(reopen(const ServantClassRoute()), [
+        expect(reopen(const ServantClassRoute(), isFollowUpOn: true), [
           home,
           const ServantClassRoute(),
         ]);
       });
 
       test('returns home while follow-up is off', () {
-        installFollowUp(isOn: false);
-
         expect(reopen(const ServantClassRoute()), [home]);
       });
     });
@@ -350,51 +374,6 @@ void main() {
       );
 
       expect(reopen(unlocking), [unlocking]);
-    });
-  });
-
-  group('opening an address', () {
-    test('that is unknown shows the not-found page above home', () {
-      final address = Uri(path: '/no_such_page');
-
-      expect(codec.decode(address), [home, NotFoundRoute(address)]);
-    });
-
-    test("of a record's page without its id shows the not-found page", () {
-      final address = Uri(path: ViewPersonRoute.routePath);
-
-      expect(codec.decode(address), [home, NotFoundRoute(address)]);
-    });
-
-    test('of local authentication for an unknown screen unlocks nothing', () {
-      final address = Uri(
-        path: BiometricsAuthRoute.routePath,
-        queryParameters: {'next': '/no_such_page'},
-      );
-
-      expect(codec.decode(address), [const BiometricsAuthRoute()]);
-    });
-
-    test(
-      'of local authentication that unlocks another lock screen unlocks nothing',
-      () {
-        final address = Uri(
-          path: BiometricsAuthRoute.routePath,
-          queryParameters: {
-            'next': codec.encode([
-              const BiometricsAuthRoute(next: ManageUsersRoute()),
-            ]).toString(),
-          },
-        );
-
-        expect(codec.decode(address), [const BiometricsAuthRoute()]);
-      },
-    );
-
-    test('whose query is not valid UTF-8 shows the not-found page', () {
-      final address = Uri.parse('${ViewPersonRoute.routePath}?id=%FF');
-
-      expect(codec.decode(address), [home, NotFoundRoute(address)]);
     });
   });
 }

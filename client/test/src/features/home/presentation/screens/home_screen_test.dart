@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
+import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_list_header.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_search_bar.dart';
+import 'package:church_admin/src/features/home/utils/home_mode_tabs.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,7 +33,7 @@ void main() {
         await harness.pump(tester, settle: false);
         await tester.pumpWidget(const SizedBox.shrink());
 
-        expect(HomeCubit.I.isClosed, isFalse);
+        expect(harness.container.read(homeCubitProvider).isClosed, isFalse);
         await harness.unmount(tester);
       },
     );
@@ -34,7 +43,7 @@ void main() {
       await harness.pump(tester, settle: false);
       await tester.pumpWidget(const SizedBox.shrink());
 
-      final homeCubit = HomeCubit.I;
+      final homeCubit = harness.container.read(homeCubitProvider);
       resetGlobalProviderContainer();
       await harness.finishAsyncDisposal(tester);
 
@@ -198,7 +207,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '${totals[Area]} المناطق',
+        '٧ المناطق',
       );
       await harness.unmount(tester);
     });
@@ -211,7 +220,7 @@ void main() {
 
       expect(
         tester.textIn(find.byKey(HomeListHeaderKeys.title)),
-        '${totals[Service]} الخدمات',
+        '٣ الخدمات',
       );
       await harness.unmount(tester);
     });

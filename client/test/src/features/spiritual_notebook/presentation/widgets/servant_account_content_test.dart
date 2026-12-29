@@ -1,4 +1,24 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/claim_code_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_page.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/follower_view_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notification_pref_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_account_content.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_claim_code_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_followers_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inbox_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_item_reminders_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_prefs_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -176,9 +196,9 @@ void main() {
               find.byKey(ServantFollowersCardKeys.followerDetailsFor(0)),
             )
             .data;
-        expect(subtitle, contains(follower.roleLabel));
-        expect(subtitle, contains(follower.permissionsLabel));
-        expect(subtitle, contains(follower.lastViewedLabel));
+        expect(subtitle, contains('الأب الكاهن'));
+        expect(subtitle, contains(follower.permissionsIn(t)));
+        expect(subtitle, contains(follower.lastViewedIn(t)));
       },
     );
 
@@ -259,7 +279,7 @@ void main() {
         final title = tester.widget<Text>(
           find.byKey(ServantPrefsCardKeys.titleFor(pref.kind)),
         );
-        expect(title.data, pref.label);
+        expect(title.data, pref.labelIn(t));
 
         await tester.tap(tileFinder);
         expect(toggled, (pref, !pref.enabled));

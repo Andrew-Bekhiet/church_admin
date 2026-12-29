@@ -1,6 +1,17 @@
 import 'dart:math';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_detail.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_group.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
@@ -10,28 +21,28 @@ part 'data_check.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'اكتمال البيانات', keyField: 'familyId')
+@Queryable(keyField: 'familyId')
 class DataCheck with _$DataCheck implements ID, SerializableExtra {
   static const int _percentCap = 99;
   static const int _percentFull = 100;
 
   @JsonKey(defaultValue: 0)
-  @QueryableField(label: 'نسبة اكتمال البيانات')
+  @QueryableField()
   final int completenessPercent;
 
   @JsonKey(defaultValue: false)
-  @QueryableField(label: 'البيانات مكتملة')
+  @QueryableField()
   final bool isComplete;
 
   @JsonKey(defaultValue: false)
-  @QueryableField(label: 'بيانات العائلة مكتملة')
+  @QueryableField()
   final bool familyCheck;
 
   @JsonKey(defaultValue: false)
-  @QueryableField(label: 'العنوان مكتمل')
+  @QueryableField()
   final bool addressCheck;
 
-  @QueryableField(label: 'تعديل يدوي', orderable: false)
+  @QueryableField(orderable: false)
   @JsonKey(
     defaultValue: DataCheckOverride.none,
     fromJson: DataCheckOverride.fromBoolean,
@@ -39,7 +50,7 @@ class DataCheck with _$DataCheck implements ID, SerializableExtra {
   )
   final DataCheckOverride userOverride;
 
-  @QueryableField(label: 'العائلة', codeOnly: true)
+  @QueryableField(codeOnly: true)
   final String familyId;
 
   @JsonKey(name: 'details', defaultValue: <DataCheckDetail>[])
@@ -50,9 +61,6 @@ class DataCheck with _$DataCheck implements ID, SerializableExtra {
 
   @override
   String get typeName => AdvancedQueriesMetadata().dataCheck.name;
-
-  String get completenessLabel =>
-      isComplete ? 'البيانات مكتملة' : 'اكتمال البيانات: $completenessPercent٪';
 
   bool get automaticVerdict => familyCheck && addressCheck;
 

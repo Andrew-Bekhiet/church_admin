@@ -11,6 +11,22 @@ void main() {
     expect(field, allOf(contains("name: 'name'"), contains("label: 'الاسم'")));
   });
 
+  test('a field without a label reads its text from the l10n files', () async {
+    final field = await ModelFixture.generatedFieldFor(
+      '@QueryableField()\nlate final String name;',
+    );
+
+    expect(field, contains('label: t.core.modelFields.name'));
+  });
+
+  test('a member named after a keyword reads the key slang gives it', () async {
+    final field = await ModelFixture.generatedFieldFor(
+      "@QueryableField(graphqlName: 'class')\nlate final Note class\$;",
+    );
+
+    expect(field, contains('label: t.core.modelFields.kClass'));
+  });
+
   test('an annotated getter is queryable like a field', () async {
     final field = await ModelFixture.generatedFieldFor(
       "@QueryableField(label: 'Initial')\nString get initial => '';",

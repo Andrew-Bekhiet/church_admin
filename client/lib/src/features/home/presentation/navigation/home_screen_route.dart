@@ -12,5 +12,6 @@ class HomeScreenRoute extends AppRoute {
   Widget build(BuildContext context) => const HomeScreen();
 
   @override
-  AppRoute? redirect() => HomeScreenWebRoute.maybeRedirectToAccountSetup();
+  AppRoute? redirect(RouteGuardInputs inputs) =>
+      HomeScreenWebRoute.maybeRedirectToAccountSetup(inputs.authBloc.state);
 }

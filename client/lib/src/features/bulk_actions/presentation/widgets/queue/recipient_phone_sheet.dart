@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/labelled_phone.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RecipientPhoneSheet extends StatelessWidget {
@@ -19,12 +23,13 @@ class RecipientPhoneSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final groups = [
       (
         headingKey: RecipientPhoneSheetKeys.ownHeading,
-        heading: 'أرقامه',
+        heading: texts.phoneSheet.ownHeading,
         options: [
           for (final contact in recipient.ownContacts)
             (phone: contact, label: contact.label),
@@ -32,7 +37,7 @@ class RecipientPhoneSheet extends StatelessWidget {
       ),
       (
         headingKey: RecipientPhoneSheetKeys.familyHeading,
-        heading: 'أسرته',
+        heading: texts.phoneSheet.familyHeading,
         options: [
           for (final familyContact in recipient.familyContacts)
             (
@@ -55,7 +60,7 @@ class RecipientPhoneSheet extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
               child: Text(
-                'إلى أي رقم نرسل لـ${recipient.firstName}؟',
+                texts.phoneSheet.question(firstName: recipient.firstName),
                 style: textTheme.titleLarge,
               ),
             ),
