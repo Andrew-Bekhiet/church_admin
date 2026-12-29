@@ -12,8 +12,8 @@ class ForceUpdateRoute extends AppRoute {
   Widget build(BuildContext context) => const ForceUpdateScreen();
 
   @override
-  AppRoute? redirect() {
-    if (!FeatureFlagsRepository.I.mustForceUpdate) {
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    if (!inputs.featureFlags.mustForceUpdate) {
       return AppRoute.home;
     }
 

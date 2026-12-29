@@ -26,7 +26,9 @@ void main() {
         retry: (_, _) => null,
       );
 
-      await const SembastInit().initialize();
+      await globalProviderContainer.read(
+        Provider((ref) => const SembastInit().initialize(ref)),
+      );
 
       expect(
         logging.reportedExceptions.single,

@@ -2,8 +2,14 @@ import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_route_url_codec.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/fake_logging_service.dart';
+
 void main() {
-  const codec = AppRouteUrlCodec();
+  final codec = AppRouteUrlCodec(
+    featureFlags: FakeFeatureFlagsRepo(),
+    loggingService: FakeLoggingService(),
+  );
   final home = AppRoute.home;
 
   group('opening an address', () {

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/initialization/data/repos/access_change_cache_wiper_init.dart';
@@ -23,13 +22,14 @@ import 'package:church_admin/src/features/initialization/data/repos/web_navigati
 import 'package:riverpod/riverpod.dart';
 
 final initializationServiceProvider = Provider<InitializationService>(
-  (_) => InitializationService(),
+  InitializationService.new,
 );
 
 class InitializationService {
   static InitializationService get I =>
       globalProviderContainer.read(initializationServiceProvider);
 
+  final Ref _ref;
   final Completer<void> _initializationCompleter = Completer();
   bool _isInitialized = false;
 
@@ -58,7 +58,7 @@ class InitializationService {
     AccessChangeCacheWiperInit(),
   };
 
-  InitializationService();
+  InitializationService(this._ref);
 
   Future<void> initialize() async {
     if (_isInitialized) return _initializationCompleter.future;
@@ -69,7 +69,7 @@ class InitializationService {
 
     for (final step in steps) {
       try {
-        await step.initialize();
+        await step.initialize(_ref);
       } catch (e, stackTrace) {
         exceptions.add((step, e, stackTrace));
       }
@@ -87,15 +87,17 @@ class InitializationService {
       (exception) async {
         final (step, e, stackTrace) = exception;
 
-        await LoggingService.I.warning(
-          LogRecord(
-            message: 'Initialization step failed',
-            moduleName: '$InitializationService',
-            data: {'step': step.runtimeType.toString()},
-            error: e,
-            stackTrace: stackTrace,
-          ),
-        );
+        await _ref
+            .read(loggingServiceProvider)
+            .warning(
+              LogRecord(
+                message: 'Initialization step failed',
+                moduleName: '$InitializationService',
+                data: {'step': step.runtimeType.toString()},
+                error: e,
+                stackTrace: stackTrace,
+              ),
+            );
       },
     ).wait;
   }

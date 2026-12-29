@@ -10,28 +10,30 @@ class MyAccountRoute extends HomeChildRoute {
 
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<AuthBloc, AuthState>(
-      bloc: AuthBloc.I,
-      builder: (_, state) {
-        final (userId, userData) = switch (state.unwrapped) {
-          AuthAuthenticated(:final authUser, :final userData) => (
-            userData?.uid ?? authUser.hasuraUserId,
-            userData,
-          ),
-          _ => (null, null),
-        };
-
-        if (userId == null) {
-          return Scaffold(
-            appBar: AppBar(),
-            body: const Center(
-              child: Text('برجاء تسجيل الدخول للوصول إلى حسابك.'),
+    return Consumer(
+      builder: (_, ref, _) => BlocBuilder<AuthBloc, AuthState>(
+        bloc: ref.read(authBlocProvider),
+        builder: (_, state) {
+          final (userId, userData) = switch (state.unwrapped) {
+            AuthAuthenticated(:final authUser, :final userData) => (
+              userData?.uid ?? authUser.hasuraUserId,
+              userData,
             ),
-          );
-        }
+            _ => (null, null),
+          };
 
-        return ViewUser(userId: userId, user: userData);
-      },
+          if (userId == null) {
+            return Scaffold(
+              appBar: AppBar(),
+              body: const Center(
+                child: Text('برجاء تسجيل الدخول للوصول إلى حسابك.'),
+              ),
+            );
+          }
+
+          return ViewUser(userId: userId, user: userData);
+        },
+      ),
     );
   }
 }

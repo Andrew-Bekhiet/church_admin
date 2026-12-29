@@ -1,11 +1,12 @@
 import 'dart:async';
 
 import 'package:church_admin/main.dart';
-import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
@@ -15,12 +16,10 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/aggregate_data.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/initialization/application/initialization_service.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
-import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -32,7 +31,9 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'
 class NotificationsServiceCallbacks {
   @pragma('vm:entry-point')
   static Future<void> onBackgroundMessageReceived(RemoteMessage message) async {
-    await InitializationService.I.initialize();
+    await globalProviderContainer
+        .read(initializationServiceProvider)
+        .initialize();
 
     final notification = Notification.fromRemoteMessage(
       message,
@@ -45,18 +46,23 @@ class NotificationsServiceCallbacks {
       return;
     }
 
-    await NotificationsStorage.I.writeNotification(notification);
+    await globalProviderContainer
+        .read(notificationsStorageProvider)
+        .writeNotification(notification);
 
     if (notification.type == NotificationType.manualPushRemote) {
-      await NotificationsService.I.notify(
-        notification,
-        notificationDetails: await NotificationsService.notificationsDetailsFor(
-          notification,
-          getPhotoFile: (url) => globalProviderContainer
-              .read(baseCacheManagerProvider)
-              .getSingleFile(url),
-        ),
-      );
+      await globalProviderContainer
+          .read(notificationsServiceProvider)
+          .notify(
+            notification,
+            notificationDetails:
+                await NotificationsService.notificationsDetailsFor(
+                  notification,
+                  getPhotoFile: (url) => globalProviderContainer
+                      .read(baseCacheManagerProvider)
+                      .getSingleFile(url),
+                ),
+          );
     }
   }
 
@@ -76,16 +82,25 @@ class NotificationsServiceCallbacks {
 
     if (notificationId == null) return;
 
-    final notification = await NotificationsStorage.I.readNotification(
-      notificationId,
-    );
+    final notification = await globalProviderContainer
+        .read(notificationsStorageProvider)
+        .readNotification(
+          notificationId,
+        );
 
     if (notification == null) return;
 
-    AnalyticsService.I.track(
-      NotificationOpen(notification, source: NotificationOpenSource.localTap),
-    );
-    NotificationsService.I.addForegroundNotificationTap(notification);
+    globalProviderContainer
+        .read(analyticsServiceProvider)
+        .track(
+          NotificationOpen(
+            notification,
+            source: NotificationOpenSource.localTap,
+          ),
+        );
+    globalProviderContainer
+        .read(notificationsServiceProvider)
+        .addForegroundNotificationTap(notification);
   }
 
   @visibleForTesting
@@ -97,24 +112,30 @@ class NotificationsServiceCallbacks {
     required LocalNotificationType type,
     required AdvancedQuery query,
   }) async {
-    await InitializationService.I.initialize();
+    await globalProviderContainer
+        .read(initializationServiceProvider)
+        .initialize();
 
-    await AuthBloc.I.loaded;
+    await globalProviderContainer.read(authBlocProvider).loaded;
 
-    if (!AuthBloc.I.isApproved) return;
+    if (!globalProviderContainer.read(authBlocProvider).isApproved) return;
 
-    final persons = await DatabaseService.I.advancedQueryParser
+    final persons = await globalProviderContainer
+        .read(databaseServiceProvider)
+        .advancedQueryParser
         .createPaginatableStream(query)
         .first;
 
     if (persons.isEmpty) return;
 
-    AnalyticsService.I.track(
-      NotificationReminderFire(
-        reminderType: type.name,
-        personCount: persons.length,
-      ),
-    );
+    globalProviderContainer
+        .read(analyticsServiceProvider)
+        .track(
+          NotificationReminderFire(
+            reminderType: type.name,
+            personCount: persons.length,
+          ),
+        );
 
     final notification = makeNotificationWith(
       persons: persons,
@@ -124,23 +145,27 @@ class NotificationsServiceCallbacks {
       },
     );
 
-    await NotificationsStorage.I.writeNotification(notification);
+    await globalProviderContainer
+        .read(notificationsStorageProvider)
+        .writeNotification(notification);
 
-    await NotificationsService.I.notify(
-      notification,
-      id: type.index,
-      notificationDetails: NotificationDetails(
-        android: androidNotificationDetailsFor(
-          channelId,
-          channelName,
-          channelDescription: channelDescription,
-          body: notification.body,
-          icon: type == LocalNotificationType.birthday
-              ? 'birthday'
-              : 'warning_notification',
-        ),
-      ),
-    );
+    await globalProviderContainer
+        .read(notificationsServiceProvider)
+        .notify(
+          notification,
+          id: type.index,
+          notificationDetails: NotificationDetails(
+            android: androidNotificationDetailsFor(
+              channelId,
+              channelName,
+              channelDescription: channelDescription,
+              body: notification.body,
+              icon: type == LocalNotificationType.birthday
+                  ? 'birthday'
+                  : 'warning_notification',
+            ),
+          ),
+        );
   }
 
   @visibleForTesting

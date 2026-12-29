@@ -4,15 +4,16 @@ import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riverpod/riverpod.dart';
 
 class AndroidAlarmManagerInit implements Initializer {
   const AndroidAlarmManagerInit();
 
   @override
-  Future<void> initialize() async {
+  Future<void> initialize(Ref ref) async {
     if (kIsWeb) return;
 
-    final currentPlatformService = globalProviderContainer.read(
+    final currentPlatformService = ref.read(
       currentPlatformServiceProvider,
     );
 

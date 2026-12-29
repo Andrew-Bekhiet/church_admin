@@ -1,6 +1,5 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
@@ -8,6 +7,8 @@ import 'package:church_admin/src/features/local_auth/application/local_auth_serv
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../core/services/router/support/route_guard_inputs_fixture.dart';
 
 class _MockAuthBloc extends Mock implements AuthBloc {}
 
@@ -25,6 +26,7 @@ void main() {
   const userData = User(uid: 'uid', email: 'email', name: 'name');
 
   late _MockLocalAuthService localAuthService;
+  late RouteGuardInputs inputs;
 
   void setUpRoute(AuthState authState, {bool shouldAuthenticate = true}) {
     final authBloc = _MockAuthBloc();
@@ -38,27 +40,24 @@ void main() {
       () => localAuthService.shouldAuthenticateForRoute(any()),
     ).thenReturn(false);
 
-    initGlobalProviderContainer([
-      authBlocProvider.overrideWithValue(authBloc),
-      localAuthServiceProvider.overrideWithValue(localAuthService),
-    ]);
+    inputs = RouteGuardInputsFixture.lookingAt(
+      authBloc,
+      localAuthService: localAuthService,
+    );
   }
 
-  tearDown(() {
-    resetGlobalProviderContainer();
-    resetMocktailState();
-  });
+  tearDown(resetMocktailState);
 
   test('signed-out users return to login', () {
     setUpRoute(const AuthUnauthenticated());
 
-    expect(const BiometricsAuthRoute().redirect(), const LoginRoute());
+    expect(const BiometricsAuthRoute().redirect(inputs), const LoginRoute());
   });
 
   test('an account requiring local auth stays on the lock screen', () {
     setUpRoute(const AuthAuthenticated(authUser: authUser, userData: userData));
 
-    expect(const BiometricsAuthRoute().redirect(), isNull);
+    expect(const BiometricsAuthRoute().redirect(inputs), isNull);
   });
 
   test('an unlocked account continues to the requested route', () {
@@ -68,7 +67,7 @@ void main() {
     );
 
     expect(
-      const BiometricsAuthRoute(next: SettingsRoute()).redirect(),
+      const BiometricsAuthRoute(next: SettingsRoute()).redirect(inputs),
       const SettingsRoute(),
     );
   });
@@ -79,7 +78,10 @@ void main() {
       shouldAuthenticate: false,
     );
 
-    expect(const BiometricsAuthRoute().redirect(), const HomeScreenRoute());
+    expect(
+      const BiometricsAuthRoute().redirect(inputs),
+      const HomeScreenRoute(),
+    );
   });
 
   test(
@@ -95,7 +97,7 @@ void main() {
       ).thenReturn(true);
 
       expect(
-        const BiometricsAuthRoute(next: SettingsRoute()).redirect(),
+        const BiometricsAuthRoute(next: SettingsRoute()).redirect(inputs),
         isNull,
       );
     },

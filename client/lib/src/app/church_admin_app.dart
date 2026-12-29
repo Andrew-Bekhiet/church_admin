@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
@@ -155,7 +156,14 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
   }
 
   void _onNotificationTapped(Notification notification) {
-    if (CoreNotificationRouter.maybeOpenFor(notification)) return;
+    final isOpened = CoreNotificationRouter.maybeOpenFor(
+      notification,
+      appRouter: widget.routerConfig.router,
+      featureFlags: ref.read(featureFlagsRepoProvider),
+      readBootstrapCubit: () =>
+          ref.read(spiritualNotebookBootstrapCubitProvider),
+    );
+    if (isOpened) return;
 
     WidgetsBinding.instance.addPostFrameCallback(
       (_) {
@@ -177,8 +185,6 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
     unawaited(_connectivityListener.cancel());
     unawaited(_notificationsListener.cancel());
     unawaited(_screenCaptureAttemptsRecording?.cancel());
-
-    globalProviderContainer.dispose();
 
     super.dispose();
   }

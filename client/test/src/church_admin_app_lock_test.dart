@@ -125,7 +125,7 @@ void main() {
       addTearDown(tester.view.reset);
       tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pumpWidget(
-        TestProviderScope(
+        TestProviderScope.ofApp(
           child: ChurchAdminApp(
             routerConfig: router,
           ),

@@ -67,7 +67,7 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      TestProviderScope(child: ChurchAdminApp(routerConfig: router)),
+      TestProviderScope.ofApp(child: ChurchAdminApp(routerConfig: router)),
     );
 
     expect(
@@ -100,7 +100,7 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      TestProviderScope(child: ChurchAdminApp(routerConfig: router)),
+      TestProviderScope.ofApp(child: ChurchAdminApp(routerConfig: router)),
     );
 
     expect(find.byType(SnackBar), findsNothing);

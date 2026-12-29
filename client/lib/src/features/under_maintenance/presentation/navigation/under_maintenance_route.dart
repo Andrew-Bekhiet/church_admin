@@ -12,8 +12,8 @@ class UnderMaintenanceRoute extends AppRoute {
   Widget build(BuildContext context) => const UnderMaintenanceScreen();
 
   @override
-  AppRoute? redirect() {
-    if (!FeatureFlagsRepository.I.isUnderMaintenance) {
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    if (!inputs.featureFlags.isUnderMaintenance) {
       return AppRoute.home;
     }
 
