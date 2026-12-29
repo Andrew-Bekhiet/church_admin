@@ -20,22 +20,15 @@ class AvoidAssignmentInArgumentTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidAssignmentInArgumentRule(optionsLoader: optionsLoader);
 
-  Future<void> test_assignmentAsPositionalArgument() => assertLintAt(
+  Future<void> test_assignmentAsAnArgument() => assertDiagnosticsInRanges(
     '''
 int? last;
-int takes(int value) => value;
-int run() => takes(last = 1);
+int takes(int value, {int? other}) => value;
+int positional() => takes(/*[0*/last = 1/*0]*/);
+int named() => takes(1, other: /*[1*/last = 2/*1]*/);
+int inParentheses() => takes((/*[2*/last = 3/*2]*/));
 ''',
-    'last = 1',
-  );
-
-  Future<void> test_assignmentAsNamedArgument() => assertLintAt(
-    '''
-int? last;
-int takes({int? value}) => value ?? 0;
-int run() => takes(value: last = 2);
-''',
-    'last = 2',
+    messageContainsAll: ['Assignment inside an argument'],
   );
 
   Future<void> test_assignmentInItsOwnStatement() => assertNoDiagnostics('''
@@ -45,5 +38,10 @@ int run() {
   last = 1;
   return takes(1);
 }
+''');
+
+  Future<void> test_assignmentInAListElement() => assertNoDiagnostics('''
+int? last;
+List<int?> values() => [last = 5];
 ''');
 }

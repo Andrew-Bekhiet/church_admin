@@ -20,18 +20,31 @@ class AvoidPrivateWidgetClassesTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidPrivateWidgetClassesRule(optionsLoader: optionsLoader);
 
-  Future<void> test_privateStatelessWidget() => assertLintAt(
+  Future<void> test_privateStatelessWidget() => assertDiagnosticsInRanges(
     '''
 import 'package:flutter/widgets.dart';
-class _Hidden extends StatelessWidget {
+class [!_Hidden!] extends StatelessWidget {
   const _Hidden();
   @override
   Widget build(BuildContext context) => const SizedBox();
 }
 const Object hidden = _Hidden();
 ''',
-    '_Hidden',
+    messageContainsAll: ["'_Hidden'"],
   );
+
+  Future<void> test_privateStateOfAPublicWidget() => assertNoDiagnostics('''
+import 'package:flutter/widgets.dart';
+class Counter extends StatefulWidget {
+  const Counter({super.key});
+  @override
+  State<Counter> createState() => _CounterState();
+}
+class _CounterState extends State<Counter> {
+  @override
+  Widget build(BuildContext context) => const SizedBox();
+}
+''');
 
   Future<void> test_privateNonWidgetClass() => assertNoDiagnostics('''
 class _Helper {}

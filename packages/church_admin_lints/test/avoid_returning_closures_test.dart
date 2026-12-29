@@ -20,57 +20,47 @@ class AvoidReturningClosuresTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidReturningClosuresRule(optionsLoader: optionsLoader);
 
-  Future<void> test_arrowMethod() => assertLintAt(
+  Future<void> test_arrowMethod() => assertDiagnosticsInRanges(
     '''
 class Form {
-  int Function() collate(int typed) => () => typed;
+  int Function() collate(int typed) => [!()!] => typed;
 }
 ''',
-    '()',
-    startingAfter: '=> ',
     messageContainsAll: ["'collate'"],
   );
 
-  Future<void> test_returnStatementInOneBranch() => assertLintAt(
+  Future<void> test_returnStatementInOneBranch() => assertDiagnosticsInRanges(
     '''
 int Function(int) adder(bool twice) {
-  if (twice) return (x) => x + 2;
+  if (twice) return [!(x)!] => x + 2;
   return adder(true);
 }
 ''',
-    '(x)',
     messageContainsAll: ["'adder'"],
   );
 
-  Future<void> test_getterThroughConditional() => assertLintAt(
+  Future<void> test_getterThroughConditional() => assertDiagnosticsInRanges(
     '''
 class Button {
   final bool enabled;
   Button(this.enabled);
-  void Function()? get onTap => enabled ? () {} : null;
+  void Function()? get onTap => enabled ? [!()!] {} : null;
 }
 ''',
-    '()',
-    startingAfter: 'enabled ? ',
     messageContainsAll: ["'onTap'"],
   );
 
-  Future<void> test_switchBranch() => assertLintAt(
-    '''
+  Future<void> test_switchBranch() => assertDiagnosticsInRanges('''
 void Function()? openerOf(int? id) => switch (id) {
-  final int id => () => print(id),
+  final int id => [!()!] => print(id),
   null => null,
 };
-''',
-    '()',
-    startingAfter: 'final int id => ',
-  );
+''');
 
-  Future<void> test_closureReturningClosure() => assertLintAt(
+  Future<void> test_closureReturningClosure() => assertDiagnosticsInRanges(
     '''
-final find = (int kind) => (String name) => name.length + kind;
+final find = (int kind) => [!(String name)!] => name.length + kind;
 ''',
-    '(String name)',
     messageContainsAll: ['A closure'],
   );
 
