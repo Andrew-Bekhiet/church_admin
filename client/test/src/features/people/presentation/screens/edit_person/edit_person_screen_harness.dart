@@ -17,8 +17,8 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_save_button.dart';
@@ -137,7 +137,7 @@ class EditPersonScreenHarness {
     );
 
     registerFallbackValue(
-      const FunctionsObjectImageInfo('persons', 'fallback'),
+      const ObjectImageInfo('persons', 'fallback'),
     );
     final imageUrls = MockImageUrlCacheService();
     when(

@@ -7,6 +7,7 @@ import 'package:church_admin/src/core/utils/operation_definition_node_first_sele
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -24,6 +25,7 @@ import 'package:graphql/client.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/recording_graphql_link.dart';
 
 void main() {
@@ -34,7 +36,9 @@ void main() {
     AdvancedQuery query,
     Json expectedVarsJson,
   ) async {
-    const unit = AdvancedQueryParser();
+    final unit = AdvancedQueryParser(
+      db: globalProviderContainer.read(databaseServiceProvider),
+    );
     final stream = unit.createPaginatableStream(query);
     addTearDown(stream.dispose);
     await stream.first;
@@ -117,6 +121,8 @@ void main() {
                 cache: GraphQLCache(),
                 autoChangeFetchPolicy: false,
               ),
+              queryableFields: const QueryableFields.all(),
+              loggingService: FakeLoggingService(),
             ),
           ),
         ]);

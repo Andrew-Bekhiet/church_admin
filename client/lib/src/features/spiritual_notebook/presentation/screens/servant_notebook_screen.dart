@@ -59,7 +59,9 @@ class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
                   profile: profile,
                   program: bootstrap.program,
                   isBeta: _cubit.isBeta,
-                  answersQuestions: bootstrap.hasRuleQuestions,
+                  answersQuestions: bootstrap.hasRuleQuestionsWith(
+                    ref.read(featureFlagsRepoProvider),
+                  ),
                   onOpenProgress: (progress) => unawaited(
                     _openProgress(context, progress, bootstrap.program),
                   ),

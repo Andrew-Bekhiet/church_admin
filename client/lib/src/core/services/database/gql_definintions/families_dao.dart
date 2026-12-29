@@ -19,8 +19,6 @@ import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:graphql/client.dart';
 import 'package:rxdart/rxdart.dart';
@@ -135,8 +133,8 @@ class FamiliesDAO extends FullCRUDDAO<Family>
         orderBy ?? Stream.value(null),
         (search, where, orderBy) => StreamableDAOParameters<Family>(
           search: search,
-          where: where?.whereEnabled(),
-          orderBy: orderBy?.whereEnabled(),
+          where: db.queryableFields.allowedFiltersOrNull(where),
+          orderBy: db.queryableFields.allowedOrderBysOrNull(orderBy),
         ),
       ),
       factory: (request) => _streamAllFactory(streamAllConfig, request),

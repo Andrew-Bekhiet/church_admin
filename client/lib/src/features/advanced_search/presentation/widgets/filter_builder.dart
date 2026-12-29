@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
@@ -10,6 +12,8 @@ import 'package:material_ui/material_ui.dart';
 
 class FilterBuilder extends StatelessWidget {
   final QueryableType queryableType;
+  final QueryableFields fields;
+  final SearchableTypes searchableTypes;
   final Filter filter;
   final void Function(FieldMetadata<Object> newField) onFieldChanged;
   final void Function(Operator<Object?> newOperator) onOperatorChanged;
@@ -18,6 +22,8 @@ class FilterBuilder extends StatelessWidget {
 
   const FilterBuilder({
     required this.queryableType,
+    required this.fields,
+    required this.searchableTypes,
     required this.filter,
     required this.onFieldChanged,
     required this.onOperatorChanged,
@@ -29,7 +35,7 @@ class FilterBuilder extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final filterableFields = queryableType.filterableFields.toList();
+    final filterableFields = fields.filterableOf(queryableType).toList();
 
     final Filter(:field, :operator, :value) = filter;
     final FieldMetadata parentField;
@@ -110,6 +116,7 @@ class FilterBuilder extends StatelessWidget {
             ValueInputWidget(
               key: ValueKey((queryableType, parentField)),
               queryableType: queryableType,
+              searchableTypes: searchableTypes,
               field: parentField,
               operator: operator,
               value: value,
@@ -130,23 +137,19 @@ class FilterBuilder extends StatelessWidget {
               ),
               child: FilterBuilder(
                 queryableType: parentFieldType,
+                fields: fields,
+                searchableTypes: searchableTypes,
                 filter: Filter(childField, operator, value),
                 onFieldChanged: (newField) {
                   final fieldType = field.fieldQueryableType;
                   if (fieldType != null &&
-                      (field.operators.isEmpty ||
-                          !fieldType.isSelectableAsReference)) {
+                      searchableTypes.needsSubField(field)) {
                     onFieldChanged(
                       parentField.redirectTo(
                         field.redirectTo(
-                          fieldType.filterableFields.firstWhere(
-                            (f) =>
-                                f.operators.isNotEmpty ||
-                                (f
-                                        .fieldQueryableType
-                                        ?.isSelectableAsReference ??
-                                    false),
-                          ),
+                          fields
+                              .filterableOf(fieldType)
+                              .firstWhere(searchableTypes.canStandAlone),
                         ),
                       ),
                     );

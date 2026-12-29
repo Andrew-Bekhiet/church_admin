@@ -4,7 +4,10 @@ import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/known_field_name.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
@@ -24,10 +27,12 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_f
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/multi_object_selection_field.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ValueInputWidget extends StatelessWidget {
+class ValueInputWidget extends ConsumerWidget {
   final QueryableType? queryableType;
+  final SearchableTypes searchableTypes;
   final FieldMetadata field;
   final Operator<Object?> operator;
   final Object? value;
@@ -39,11 +44,12 @@ class ValueInputWidget extends StatelessWidget {
     required this.value,
     required this.onChanged,
     required this.queryableType,
+    required this.searchableTypes,
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     if (!operator.acceptsValue) {
       return const SizedBox.shrink();
     }
@@ -145,9 +151,13 @@ class ValueInputWidget extends StatelessWidget {
         );
 
       case FieldMetadata<ViewableWithID>(
-            fieldQueryableType: QueryableType(:final dao?),
+            fieldQueryableType: final type?,
           )
-          when operator is MultiSelectOperator:
+          when operator is MultiSelectOperator &&
+              searchableTypes.canSearch(type):
+        final dao = ref.read(databaseServiceProvider).daosByType[type.type];
+        if (dao is! StreamableDAO) return const SizedBox.shrink();
+
         widget = MultiObjectSelectionField<ViewableWithID>(
           listController: (s) => ViewableObjectListController(
             objectsPaginatableStream: dao.streamAll(searchQuery: s),

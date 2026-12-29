@@ -34,7 +34,12 @@ class NotificationsServiceCallbacks {
   static Future<void> onBackgroundMessageReceived(RemoteMessage message) async {
     await InitializationService.I.initialize();
 
-    final notification = Notification.fromRemoteMessage(message);
+    final notification = Notification.fromRemoteMessage(
+      message,
+      platform: globalProviderContainer
+          .read(currentPlatformServiceProvider)
+          .effectiveValue,
+    );
 
     if (notification.type == NotificationType.triggerShorebirdUpdate) {
       return;

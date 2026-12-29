@@ -11,7 +11,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/aggregate_data.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
@@ -100,7 +99,7 @@ class User extends ViewableWithIDAndImage
 
   @override
   ObjectImageInfo get imageInfo =>
-      FunctionsObjectImageInfo('users', id, lastUpdatedTime: photoUpdatedAt);
+      ObjectImageInfo('users', id, lastUpdatedTime: photoUpdatedAt);
 
   @override
   String get typeName => AdvancedQueriesMetadata().user.name;

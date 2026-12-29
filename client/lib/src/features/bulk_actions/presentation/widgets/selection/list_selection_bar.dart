@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/message_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/bulk_action_invocation_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/bulk_action_invocation_state.dart';

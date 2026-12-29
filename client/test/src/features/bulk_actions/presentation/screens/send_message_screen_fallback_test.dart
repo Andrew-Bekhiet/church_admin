@@ -21,16 +21,20 @@ void main() {
   const minaPhone = PhoneContact(id: 'c1', phone: '01000000001');
   final mina = Person(id: 'p1', name: 'مينا');
   const smsLabels = SmsChannelLabels();
-  const whatsappWithSmsFallback = SendWhatsappMessageBulkAction(
-    platform: CurrentPlatformService(PlatformValue.android),
-  );
-  const whatsappWithoutUsableFallback = SendWhatsappMessageBulkAction(
-    platform: CurrentPlatformService(PlatformValue.web),
-  );
 
   late SendMessageScreenHarness harness;
+  late SendWhatsappMessageBulkAction whatsappWithSmsFallback;
+  late SendWhatsappMessageBulkAction whatsappWithoutUsableFallback;
 
-  setUp(() => harness = SendMessageScreenHarness()..install());
+  setUp(() {
+    harness = SendMessageScreenHarness()..install();
+    whatsappWithSmsFallback = harness.whatsappActionOn(
+      const CurrentPlatformService(PlatformValue.android),
+    );
+    whatsappWithoutUsableFallback = harness.whatsappActionOn(
+      const CurrentPlatformService(PlatformValue.web),
+    );
+  });
 
   Future<void> start(WidgetTester tester) async {
     await tester.ensureVisible(find.byKey(MessageComposeViewKeys.startButton));

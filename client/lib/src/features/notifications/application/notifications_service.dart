@@ -149,12 +149,12 @@ class NotificationsService extends BlocObserver {
   }) {
     //
     _onForegroundMessageSubscription = onForegroundMessageStream
-        .map(Notification.fromRemoteMessage)
+        .map(_notificationFrom)
         .doOnData(_storage.writeNotification)
         .listen(_onForegroundMessage);
 
     _onMessageOpenedAppSubscription = onMessageOpenedAppStream
-        .map(Notification.fromRemoteMessage)
+        .map(_notificationFrom)
         .doOnData(
           (notification) => _analyticsService.track(
             NotificationOpen(
@@ -165,6 +165,12 @@ class NotificationsService extends BlocObserver {
         )
         .listen(addForegroundNotificationTap);
   }
+
+  Notification _notificationFrom(RemoteMessage message) =>
+      Notification.fromRemoteMessage(
+        message,
+        platform: _currentPlatformService.effectiveValue,
+      );
 
   Future<void> _onForegroundMessage(Notification notification) async {
     await notify(
@@ -192,7 +198,7 @@ class NotificationsService extends BlocObserver {
     final remoteMessage = await _firebaseMessaging.getInitialMessage();
 
     if (remoteMessage != null) {
-      return Notification.fromRemoteMessage(remoteMessage);
+      return _notificationFrom(remoteMessage);
     }
 
     final notificationResponse =

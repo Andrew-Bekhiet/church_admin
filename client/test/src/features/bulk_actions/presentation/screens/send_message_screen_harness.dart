@@ -4,11 +4,15 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/message_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/send_sms_message_bulk_action.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_whatsapp_message_bulk_action.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
@@ -77,11 +81,30 @@ class SendMessageScreenHarness {
     addTearDown(defaultTearDown);
   }
 
+  SendWhatsappMessageBulkAction whatsappActionOn(
+    CurrentPlatformService platform,
+  ) => SendWhatsappMessageBulkAction(
+    launcherService: launcher,
+    phoneNumberService: const PhoneNumberService(),
+    smsComposerApi: smsComposer,
+    platform: platform,
+  );
+
+  SendSmsMessageBulkAction smsActionOn(CurrentPlatformService platform) =>
+      SendSmsMessageBulkAction(
+        launcherService: launcher,
+        phoneNumberService: const PhoneNumberService(),
+        smsComposerApi: smsComposer,
+        platform: platform,
+      );
+
   Future<void> open(
     WidgetTester tester, {
     required Set<Person> persons,
-    SendMessageBulkAction action = const SendWhatsappMessageBulkAction(),
+    SendMessageBulkAction? action,
   }) async {
+    final openedAction =
+        action ?? whatsappActionOn(const CurrentPlatformService());
     tester.view
       ..physicalSize = _phoneSize
       ..devicePixelRatio = _phonePixelRatio;
@@ -94,7 +117,7 @@ class SendMessageScreenHarness {
           body: FilledButton(
             key: SendMessageScreenHarnessKeys.runAction,
             onPressed: () => unawaited(
-              action.run(context, persons),
+              openedAction.run(context, persons),
             ),
             child: const Text('run'),
           ),

@@ -2,10 +2,12 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -24,6 +26,8 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/unanswered_graphql_client.dart';
 import '../../../../test_provider_scope.dart';
 
 class MockFeatureFlagsRepository extends Mock
@@ -32,14 +36,19 @@ class MockFeatureFlagsRepository extends Mock
 void main() {
   late MockFeatureFlagsRepository flags;
   late StreamController<void> configChanges;
+  late QueryableFields fields;
 
   setUp(() {
     flags = MockFeatureFlagsRepository();
     configChanges = StreamController<void>.broadcast();
     when(() => flags.enableDataChecks).thenReturn(false);
     when(() => flags.onConfigChanged).thenAnswer((_) => configChanges.stream);
+    fields = QueryableFields(
+      dataChecksEnabled: () => flags.enableDataChecks,
+    );
     initGlobalProviderContainer([
       featureFlagsRepoProvider.overrideWithValue(flags),
+      graphQLClientProvider.overrideWithValue(UnansweredGraphQLClient()),
       viewableObjectServiceProvider.overrideWith(
         (ref) => ViewableObjectService(
           router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),
@@ -78,7 +87,7 @@ void main() {
       );
 
       expect(
-        query.withEnabledFields(),
+        fields.allowedPartOfQuery(query),
         query.copyWith(
           filters: [
             Filter(const DotField(), LogicalOperator.and, [name]),
@@ -94,7 +103,9 @@ void main() {
     () async {
       when(() => flags.enableDataChecks).thenReturn(true);
       final controller = AdvancedSearchController(
-        analyticsService: AnalyticsService.I,
+        analyticsService: AnalyticsService([], FakeLoggingService()),
+        queryableFields: fields,
+        configChanges: configChanges.stream,
       );
       addTearDown(controller.dispose);
       final check = PersonFields().dataCheck.redirectTo(
@@ -125,7 +136,9 @@ void main() {
     'config changes publish enabled choices even when selected conditions remain unchanged',
     () async {
       final controller = AdvancedSearchController(
-        analyticsService: AnalyticsService.I,
+        analyticsService: AnalyticsService([], FakeLoggingService()),
+        queryableFields: fields,
+        configChanges: configChanges.stream,
       );
       addTearDown(controller.dispose);
       final nextQuery = controller.queryStream.skip(1).first;
@@ -135,7 +148,7 @@ void main() {
 
       final query = await nextQuery;
       expect(
-        query.queryableType.filterableFields,
+        fields.filterableOf(query.queryableType),
         contains(PersonFields().dataCheck),
       );
     },
@@ -148,12 +161,12 @@ void main() {
         DataCheckFields().isComplete,
       );
 
-      expect(AdvancedQueriesMetadata().dataCheck.filterableFields, isEmpty);
+      expect(fields.filterableOf(AdvancedQueriesMetadata().dataCheck), isEmpty);
       expect(
-        AdvancedQueriesMetadata().person.orderableFields,
+        fields.orderableOf(AdvancedQueriesMetadata().person),
         isNot(contains(PersonFields().dataCheck)),
       );
-      expect(redirect.isEnabled, isFalse);
+      expect(fields.allows(redirect), isFalse);
     },
   );
   testWidgets(

@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
@@ -19,6 +19,7 @@ class AdvancedSearchController {
   static const Duration typingSettleDuration = Duration(milliseconds: 500);
 
   final AnalyticsService _analyticsService;
+  final QueryableFields queryableFields;
 
   late final StreamSubscription<void> _configSubscription;
 
@@ -66,8 +67,12 @@ class AdvancedSearchController {
 
   List<OrderBy> get orderBy => _query.value.orderBy;
 
-  AdvancedSearchController({required this._analyticsService}) {
-    _configSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
+  AdvancedSearchController({
+    required this._analyticsService,
+    required this.queryableFields,
+    required Stream<void> configChanges,
+  }) {
+    _configSubscription = configChanges.listen(
       (_) => changeQuery(query),
     );
   }
@@ -102,17 +107,19 @@ class AdvancedSearchController {
           );
 
   void changeQuery(AdvancedQuery value) =>
-      _query.add(value.withEnabledFields());
+      _query.add(queryableFields.allowedPartOfQuery(value));
 
   void changeSelectedQueryableType(QueryableType queryableType) {
-    final defaultField = queryableType.filterableFields.firstWhere(
-      (f) => f != queryableType.keyField && f.operators.isNotEmpty,
-      orElse: () => queryableType.filterableFields.first,
-    );
+    final defaultField = queryableFields
+        .filterableOf(queryableType)
+        .firstWhere(
+          (f) => f != queryableType.keyField && f.operators.isNotEmpty,
+          orElse: () => queryableFields.filterableOf(queryableType).first,
+        );
 
     final defaultOrderField = defaultField.isOrderable
         ? defaultField
-        : queryableType.orderableFields.firstOrNull;
+        : queryableFields.orderableOf(queryableType).firstOrNull;
 
     _maybeTrackQueryableTypeChange(queryableType);
     changeQuery(

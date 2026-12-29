@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/stores_dao.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
@@ -14,6 +15,7 @@ import 'package:graphql_flutter/graphql_flutter.dart' hide Store;
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_graphql_link.dart';
 
 void main() {
@@ -46,6 +48,8 @@ void main() {
         cache: GraphQLCache(),
         autoChangeFetchPolicy: false,
       ),
+      queryableFields: const QueryableFields.all(),
+      loggingService: FakeLoggingService(),
     );
   });
 

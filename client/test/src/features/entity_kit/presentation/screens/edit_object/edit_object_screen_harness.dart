@@ -7,8 +7,8 @@ import 'package:church_admin/src/core/services/database/gql_definintions/metadat
 import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/edit_object_scaffold.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_button.dart';
 import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
@@ -110,7 +110,7 @@ class EditObjectScreenHarness {
       ),
     );
 
-    registerFallbackValue(const FunctionsObjectImageInfo('areas', 'fallback'));
+    registerFallbackValue(const ObjectImageInfo('areas', 'fallback'));
     final imageUrls = MockImageUrlCacheService();
     when(
       () => imageUrls.getImageUrl(any()),

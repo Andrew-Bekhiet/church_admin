@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
@@ -21,6 +22,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/unanswered_graphql_client.dart';
 import '../../../material_ui_test_app.dart';
 
 class MockDatabaseService extends Mock implements DatabaseService {}
@@ -52,6 +54,7 @@ void main() {
     initGlobalProviderContainer([
       userPreferencesServiceProvider.overrideWithValue(preferences),
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
+      graphQLClientProvider.overrideWithValue(UnansweredGraphQLClient()),
       viewableObjectServiceProvider.overrideWith(
         (ref) => ViewableObjectService(
           router: KaiselRouter<AppRoute>(initial: const HomeScreenRoute()),

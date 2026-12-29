@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -51,7 +52,10 @@ class _ServantOwnRuleScreenState extends ConsumerState<ServantOwnRuleScreen> {
   void initState() {
     super.initState();
     unawaited(_cubit.load(widget.profileId));
-    if (ref.read(spiritualNotebookBootstrapCubitProvider).state.hasOwnItems) {
+    if (ref
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .state
+        .hasOwnItemsWith(ref.read(featureFlagsRepoProvider))) {
       final ownItems = _ownItems = OwnItemsCubit(
         profileId: widget.profileId,
         notebookApi: ref.read(coreNotebookApiProvider),
@@ -128,7 +132,9 @@ class _ServantOwnRuleScreenState extends ConsumerState<ServantOwnRuleScreen> {
                               ),
                               OwnItemsSection(
                                 state: own,
-                                asksQuestions: bootstrap.hasRuleQuestions,
+                                asksQuestions: bootstrap.hasRuleQuestionsWith(
+                                  ref.read(featureFlagsRepoProvider),
+                                ),
                                 onAdd: () => unawaited(_openOwnItems()),
                                 onItemTapped: (entry) => unawaited(
                                   _openOwnItems(entry.item.key),

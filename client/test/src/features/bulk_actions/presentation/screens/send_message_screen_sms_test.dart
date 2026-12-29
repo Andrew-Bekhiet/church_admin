@@ -26,16 +26,20 @@ void main() {
   const markOtherPhone = PhoneContact(id: 'c3', phone: '01000000003');
   final mina = Person(id: 'p1', name: 'مينا');
   final mark = Person(id: 'p2', name: 'مارك');
-  const androidSms = SendSmsMessageBulkAction(
-    platform: CurrentPlatformService(PlatformValue.android),
-  );
-  const iosSms = SendSmsMessageBulkAction(
-    platform: CurrentPlatformService(PlatformValue.ios),
-  );
 
   late SendMessageScreenHarness harness;
+  late SendSmsMessageBulkAction androidSms;
+  late SendSmsMessageBulkAction iosSms;
 
-  setUp(() => harness = SendMessageScreenHarness()..install());
+  setUp(() {
+    harness = SendMessageScreenHarness()..install();
+    androidSms = harness.smsActionOn(
+      const CurrentPlatformService(PlatformValue.android),
+    );
+    iosSms = harness.smsActionOn(
+      const CurrentPlatformService(PlatformValue.ios),
+    );
+  });
 
   Future<void> start(WidgetTester tester, {bool opensNextChat = false}) async {
     if (opensNextChat) {

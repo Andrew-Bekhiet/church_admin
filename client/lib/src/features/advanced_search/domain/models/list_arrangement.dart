@@ -1,6 +1,5 @@
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -24,12 +23,4 @@ class ListArrangement with Equatable {
 
   ListArrangement withSecondLineField(FieldMetadata? secondLineField) =>
       ListArrangement(orderBy: orderBy, secondLineField: secondLineField);
-
-  ListArrangement withEnabledFields() => ListArrangement(
-    orderBy: orderBy.whereEnabled(),
-    secondLineField: switch (secondLineField) {
-      final field? when field.isEnabled => field,
-      _ => null,
-    },
-  );
 }

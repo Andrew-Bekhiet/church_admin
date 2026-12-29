@@ -1,11 +1,9 @@
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/known_field_name.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
-import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:equatable/equatable.dart';
 
 class FieldMetadata<T extends Object> with Equatable {
@@ -35,10 +33,6 @@ class FieldMetadata<T extends Object> with Equatable {
   final Object? Function(Object) getValue;
 
   Type get type => _type ?? T;
-
-  bool get isEnabled =>
-      (type != DataCheck && parentType != DataCheck) ||
-      FeatureFlagsRepository.I.enableDataChecks;
 
   QueryableType get parentQueryableType =>
       AdvancedQueriesMetadata().allQueryablesByType[parentType] ??

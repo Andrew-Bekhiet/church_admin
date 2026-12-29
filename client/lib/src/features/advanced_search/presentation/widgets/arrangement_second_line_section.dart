@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/arrangement_section.dart';
@@ -8,11 +10,17 @@ import 'package:material_ui/material_ui.dart';
 
 class ArrangementSecondLineSection extends StatelessWidget {
   final QueryableType queryableType;
+  final QueryableFields fields;
+  final SearchableTypes searchableTypes;
+  final IconData entityIcon;
   final ListArrangement arrangement;
   final ValueChanged<ListArrangement> onChanged;
 
   const ArrangementSecondLineSection({
     required this.queryableType,
+    required this.fields,
+    required this.searchableTypes,
+    required this.entityIcon,
     required this.arrangement,
     required this.onChanged,
     super.key,
@@ -59,7 +67,7 @@ class ArrangementSecondLineSection extends StatelessWidget {
 
             final field =
                 arrangement.effectiveSecondLineField ??
-                queryableType.orderableFields.firstOrNull;
+                fields.orderableOf(queryableType).firstOrNull;
             if (field == null) return;
 
             onChanged(arrangement.withSecondLineField(field));
@@ -68,6 +76,8 @@ class ArrangementSecondLineSection extends StatelessWidget {
         if (chosenField != null)
           FieldPathPicker(
             queryableType: queryableType,
+            fields: fields,
+            searchableTypes: searchableTypes,
             field: chosenField,
             onChanged: (newField) =>
                 onChanged(arrangement.withSecondLineField(newField)),
@@ -87,7 +97,7 @@ class ArrangementSecondLineSection extends StatelessWidget {
                 CircleAvatar(
                   backgroundColor: colorScheme.secondaryContainer,
                   foregroundColor: colorScheme.onSecondaryContainer,
-                  child: Icon(queryableType.icon),
+                  child: Icon(entityIcon),
                 ),
                 Expanded(
                   child: Column(
@@ -109,6 +119,7 @@ class ArrangementSecondLineSection extends StatelessWidget {
                           final shown? => FieldPathPicker.topLevelFieldOf(
                             queryableType,
                             shown,
+                            fields: fields,
                           ).label,
                           null => 'لا يوجد سطر ثانٍ',
                         },

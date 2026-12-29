@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
@@ -13,20 +14,21 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_account_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's account once his profile is known: one state of
 /// [ServantAccountScreen].
-class ServantAccountView extends StatefulWidget {
+class ServantAccountView extends ConsumerStatefulWidget {
   final CoreProfile profile;
 
   const ServantAccountView({required this.profile, super.key});
 
   @override
-  State<ServantAccountView> createState() => _ServantAccountViewState();
+  ConsumerState<ServantAccountView> createState() => _ServantAccountViewState();
 }
 
-class _ServantAccountViewState extends State<ServantAccountView> {
+class _ServantAccountViewState extends ConsumerState<ServantAccountView> {
   final _pending = PendingActionsCubit();
 
   @override
@@ -59,7 +61,9 @@ class _ServantAccountViewState extends State<ServantAccountView> {
             bloc: _pending,
             builder: (_, pending) => ServantAccountContent(
               profile: profile,
-              showsWhoReadsAnswers: profile.hasRuleQuestions,
+              showsWhoReadsAnswers: profile.hasRuleQuestionsWith(
+                ref.read(featureFlagsRepoProvider),
+              ),
               state: loaded,
               readingInboxIds: {
                 for (final action in pending)

@@ -10,7 +10,8 @@ class FunctionsPhotoUploader implements PhotoUploader {
   const FunctionsPhotoUploader(this._functions);
 
   @override
-  Future<void> deletePhotoOf(IImage object) => object.imageInfo.delete();
+  Future<void> deletePhotoOf(IImage object) =>
+      _functions.deletePhoto(object.imageInfo.table, object.imageInfo.id);
 
   @override
   Future<void> uploadPhotoOf(
@@ -19,7 +20,9 @@ class FunctionsPhotoUploader implements PhotoUploader {
     required void Function(double progress) onProgress,
   }) async {
     final mimeType = MimeTypeResolver().lookup(photo.path);
-    final uploadUrl = await object.imageInfo.getUploadUrl(
+    final uploadUrl = await _functions.getUploadUrl(
+      object.imageInfo.table,
+      object.imageInfo.id,
       contentType: mimeType,
     );
 

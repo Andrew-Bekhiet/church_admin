@@ -21,7 +21,6 @@ import 'package:church_admin/src/features/data_analysis/data/models/aggregate_da
 import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
@@ -295,7 +294,7 @@ class Person extends ViewableWithIDAndImage
   String get typeName => AdvancedQueriesMetadata().person.name;
   @override
   ObjectImageInfo get imageInfo =>
-      FunctionsObjectImageInfo('persons', id, lastUpdatedTime: photoUpdatedAt);
+      ObjectImageInfo('persons', id, lastUpdatedTime: photoUpdatedAt);
 
   Person({
     required this.id,

@@ -5,6 +5,7 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_memberships_form_controller.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/memberships_load_state.dart';
@@ -60,6 +61,8 @@ void main() {
                 cache: GraphQLCache(),
                 autoChangeFetchPolicy: false,
               ),
+              queryableFields: const QueryableFields.all(),
+              loggingService: FakeLoggingService(),
             ),
           ),
           currentUser: null,

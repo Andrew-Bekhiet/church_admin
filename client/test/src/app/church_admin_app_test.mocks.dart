@@ -5,145 +5,149 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i47;
-import 'dart:ui' as _i70;
+import 'dart:async' as _i49;
+import 'dart:ui' as _i72;
 
-import 'package:bloc/bloc.dart' as _i57;
+import 'package:bloc/bloc.dart' as _i59;
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
-    as _i34;
+    as _i37;
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
-    as _i59;
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
-    as _i44;
-import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
-    as _i51;
-import 'package:church_admin/src/core/logging/domain/models/logging_level.dart'
-    as _i50;
-import 'package:church_admin/src/core/logging/domain/models/logging_user.dart'
-    as _i49;
-import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart'
-    as _i45;
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart'
-    as _i48;
-import 'package:church_admin/src/core/services/connectivity_service.dart'
-    as _i72;
-import 'package:church_admin/src/core/services/database/dao_base.dart' as _i58;
-import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart'
     as _i61;
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
+    as _i8;
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
+    as _i53;
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart'
+    as _i52;
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart'
+    as _i51;
+import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart'
+    as _i47;
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart'
+    as _i50;
+import 'package:church_admin/src/core/services/connectivity_service.dart'
+    as _i74;
+import 'package:church_admin/src/core/services/database/dao_base.dart' as _i60;
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart'
+    as _i63;
+import 'package:church_admin/src/core/services/database/data_checks_document_transformer.dart'
+    as _i10;
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart'
     as _i4;
 import 'package:church_admin/src/core/services/database/db_vars_transformer.dart'
     as _i6;
 import 'package:church_admin/src/core/services/database/gql_definintions/areas_dao.dart'
-    as _i9;
-import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart'
-    as _i15;
-import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart'
-    as _i21;
-import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart'
-    as _i11;
-import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart'
-    as _i22;
-import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_sync_status_dao.dart'
-    as _i23;
-import 'package:church_admin/src/core/services/database/gql_definintions/groups_dao.dart'
-    as _i16;
-import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart'
-    as _i26;
-import 'package:church_admin/src/core/services/database/gql_definintions/home/home_dao.dart'
-    as _i8;
-import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart'
-    as _i19;
-import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart'
-    as _i27;
-import 'package:church_admin/src/core/services/database/gql_definintions/metadata_dao.dart'
-    as _i25;
-import 'package:church_admin/src/core/services/database/gql_definintions/persons/persons_notifications_queries.dart'
-    as _i35;
-import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart'
-    as _i13;
-import 'package:church_admin/src/core/services/database/gql_definintions/screen_capture_attempts_dao.dart'
-    as _i24;
-import 'package:church_admin/src/core/services/database/gql_definintions/services_dao.dart'
-    as _i14;
-import 'package:church_admin/src/core/services/database/gql_definintions/stores_dao.dart'
     as _i12;
-import 'package:church_admin/src/core/services/database/gql_definintions/streets_dao.dart'
-    as _i10;
-import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart'
+import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart'
     as _i18;
-import 'package:church_admin/src/core/services/database/gql_definintions/user_preferences_dao.dart'
-    as _i20;
-import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart'
+import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart'
+    as _i24;
+import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart'
+    as _i14;
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart'
+    as _i25;
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_sync_status_dao.dart'
+    as _i26;
+import 'package:church_admin/src/core/services/database/gql_definintions/groups_dao.dart'
+    as _i19;
+import 'package:church_admin/src/core/services/database/gql_definintions/history_dao.dart'
+    as _i29;
+import 'package:church_admin/src/core/services/database/gql_definintions/home/home_dao.dart'
+    as _i11;
+import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart'
+    as _i22;
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart'
+    as _i30;
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata_dao.dart'
+    as _i28;
+import 'package:church_admin/src/core/services/database/gql_definintions/persons/persons_notifications_queries.dart'
+    as _i38;
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart'
+    as _i16;
+import 'package:church_admin/src/core/services/database/gql_definintions/screen_capture_attempts_dao.dart'
+    as _i27;
+import 'package:church_admin/src/core/services/database/gql_definintions/services_dao.dart'
     as _i17;
+import 'package:church_admin/src/core/services/database/gql_definintions/stores_dao.dart'
+    as _i15;
+import 'package:church_admin/src/core/services/database/gql_definintions/streets_dao.dart'
+    as _i13;
+import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart'
+    as _i21;
+import 'package:church_admin/src/core/services/database/gql_definintions/user_preferences_dao.dart'
+    as _i23;
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart'
+    as _i20;
 import 'package:church_admin/src/core/services/database/gql_parser.dart' as _i5;
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart'
-    as _i38;
+    as _i41;
 import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart'
-    as _i36;
+    as _i39;
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart'
-    as _i28;
+    as _i31;
 import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart'
-    as _i29;
+    as _i32;
 import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart'
-    as _i30;
+    as _i33;
 import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart'
-    as _i37;
-import 'package:church_admin/src/core/services/database_service.dart' as _i31;
-import 'package:church_admin/src/core/services/router/app_route.dart' as _i69;
+    as _i40;
+import 'package:church_admin/src/core/services/database_service.dart' as _i34;
+import 'package:church_admin/src/core/services/router/app_route.dart' as _i71;
 import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart'
+    as _i9;
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart'
     as _i7;
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart'
-    as _i64;
-import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart'
-    as _i62;
-import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart'
-    as _i63;
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
-    as _i52;
-import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
-    as _i56;
-import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
-    as _i54;
-import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart'
-    as _i42;
-import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
-    as _i53;
-import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart'
-    as _i67;
-import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
-    as _i68;
-import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart'
-    as _i65;
-import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart'
     as _i66;
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart'
+    as _i64;
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart'
+    as _i65;
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
+    as _i54;
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
+    as _i58;
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
+    as _i56;
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart'
+    as _i45;
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
+    as _i55;
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart'
+    as _i69;
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
+    as _i70;
+import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart'
+    as _i67;
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart'
+    as _i68;
 import 'package:church_admin/src/features/meetings/domain/models/service.dart'
-    as _i41;
+    as _i44;
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
-    as _i73;
-import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
-    as _i74;
-import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart'
     as _i75;
-import 'package:church_admin/src/features/people/domain/models/person.dart'
-    as _i39;
-import 'package:church_admin/src/features/places/domain/models/area.dart'
-    as _i40;
-import 'package:church_admin/src/features/user_management/data/models/user.dart'
-    as _i32;
-import 'package:church_admin/src/features/user_management/domain/user_update.dart'
-    as _i60;
-import 'package:dio/dio.dart' as _i2;
-import 'package:flutter/services.dart' as _i71;
-import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
     as _i76;
-import 'package:gql/ast.dart' as _i33;
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart'
+    as _i77;
+import 'package:church_admin/src/features/people/domain/models/person.dart'
+    as _i42;
+import 'package:church_admin/src/features/places/domain/models/area.dart'
+    as _i43;
+import 'package:church_admin/src/features/user_management/data/models/user.dart'
+    as _i35;
+import 'package:church_admin/src/features/user_management/domain/user_update.dart'
+    as _i62;
+import 'package:dio/dio.dart' as _i2;
+import 'package:flutter/services.dart' as _i73;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as _i78;
+import 'package:gql/ast.dart' as _i36;
 import 'package:graphql/client.dart' as _i3;
-import 'package:material_ui/material_ui.dart' as _i46;
+import 'package:material_ui/material_ui.dart' as _i48;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i55;
-import 'package:package_info_plus/package_info_plus.dart' as _i77;
-import 'package:rxdart/rxdart.dart' as _i43;
+import 'package:mockito/src/dummies.dart' as _i57;
+import 'package:package_info_plus/package_info_plus.dart' as _i79;
+import 'package:rxdart/rxdart.dart' as _i46;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -188,227 +192,247 @@ class _FakeDBVarsTransformer_4 extends _i1.SmartFake
     : super(parent, parentInvocation);
 }
 
-class _FakeAdvancedQueryParser_5 extends _i1.SmartFake
-    implements _i7.AdvancedQueryParser {
-  _FakeAdvancedQueryParser_5(Object parent, Invocation parentInvocation)
+class _FakeQueryableFields_5 extends _i1.SmartFake
+    implements _i7.QueryableFields {
+  _FakeQueryableFields_5(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeHomeDAO_6 extends _i1.SmartFake implements _i8.HomeDAO {
-  _FakeHomeDAO_6(Object parent, Invocation parentInvocation)
+class _FakeLoggingService_6 extends _i1.SmartFake
+    implements _i8.LoggingService {
+  _FakeLoggingService_6(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAreasDAO_7 extends _i1.SmartFake implements _i9.AreasDAO {
-  _FakeAreasDAO_7(Object parent, Invocation parentInvocation)
+class _FakeAdvancedQueryParser_7 extends _i1.SmartFake
+    implements _i9.AdvancedQueryParser {
+  _FakeAdvancedQueryParser_7(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeStreetsDAO_8 extends _i1.SmartFake implements _i10.StreetsDAO {
-  _FakeStreetsDAO_8(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeFamiliesDAO_9 extends _i1.SmartFake implements _i11.FamiliesDAO {
-  _FakeFamiliesDAO_9(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeStoresDAO_10 extends _i1.SmartFake implements _i12.StoresDAO {
-  _FakeStoresDAO_10(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakePersonsDAO_11 extends _i1.SmartFake implements _i13.PersonsDAO {
-  _FakePersonsDAO_11(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeServicesDAO_12 extends _i1.SmartFake implements _i14.ServicesDAO {
-  _FakeServicesDAO_12(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeClassesDAO_13 extends _i1.SmartFake implements _i15.ClassesDAO {
-  _FakeClassesDAO_13(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeGroupsDAO_14 extends _i1.SmartFake implements _i16.GroupsDAO {
-  _FakeGroupsDAO_14(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeUsersDAO_15 extends _i1.SmartFake implements _i17.UsersDAO {
-  _FakeUsersDAO_15(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeUserPermissionsDAO_16 extends _i1.SmartFake
-    implements _i18.UserPermissionsDAO {
-  _FakeUserPermissionsDAO_16(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeInvitationsDAO_17 extends _i1.SmartFake
-    implements _i19.InvitationsDAO {
-  _FakeInvitationsDAO_17(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeUserPreferencesDAO_18 extends _i1.SmartFake
-    implements _i20.UserPreferencesDAO {
-  _FakeUserPreferencesDAO_18(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeDataChecksDAO_19 extends _i1.SmartFake
-    implements _i21.DataChecksDAO {
-  _FakeDataChecksDAO_19(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeFingerprintIdsDAO_20 extends _i1.SmartFake
-    implements _i22.FingerprintIdsDAO {
-  _FakeFingerprintIdsDAO_20(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeFingerprintSyncStatusDAO_21 extends _i1.SmartFake
-    implements _i23.FingerprintSyncStatusDAO {
-  _FakeFingerprintSyncStatusDAO_21(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeScreenCaptureAttemptsDAO_22 extends _i1.SmartFake
-    implements _i24.ScreenCaptureAttemptsDAO {
-  _FakeScreenCaptureAttemptsDAO_22(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeMetadataDAO_23 extends _i1.SmartFake implements _i25.MetadataDAO {
-  _FakeMetadataDAO_23(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeHistoryDAO_24 extends _i1.SmartFake implements _i26.HistoryDAO {
-  _FakeHistoryDAO_24(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeMeetingsDAO_25 extends _i1.SmartFake implements _i27.MeetingsDAO {
-  _FakeMeetingsDAO_25(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeStreamAllConfig_26<T> extends _i1.SmartFake
-    implements _i28.StreamAllConfig<T> {
-  _FakeStreamAllConfig_26(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeStreamCountConfig_27<T> extends _i1.SmartFake
-    implements _i29.StreamCountConfig<T> {
-  _FakeStreamCountConfig_27(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeStreamSingleByIdConfig_28<T> extends _i1.SmartFake
-    implements _i30.StreamSingleByIdConfig<T> {
-  _FakeStreamSingleByIdConfig_28(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeDatabaseService_29 extends _i1.SmartFake
-    implements _i31.DatabaseService {
-  _FakeDatabaseService_29(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeUser_30 extends _i1.SmartFake implements _i32.User {
-  _FakeUser_30(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakeDocumentNode_31 extends _i1.SmartFake implements _i33.DocumentNode {
-  _FakeDocumentNode_31(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakePaginatableStreamBase_32<T> extends _i1.SmartFake
-    implements _i34.PaginatableStreamBase<T> {
-  _FakePaginatableStreamBase_32(Object parent, Invocation parentInvocation)
-    : super(parent, parentInvocation);
-}
-
-class _FakePersonsNotificationsQueries_33 extends _i1.SmartFake
-    implements _i35.PersonsNotificationsQueries {
-  _FakePersonsNotificationsQueries_33(
+class _FakeDataChecksDocumentTransformer_8 extends _i1.SmartFake
+    implements _i10.DataChecksDocumentTransformer {
+  _FakeDataChecksDocumentTransformer_8(
     Object parent,
     Invocation parentInvocation,
   ) : super(parent, parentInvocation);
 }
 
-class _FakeDeleteSingleByIdConfig_34<T> extends _i1.SmartFake
-    implements _i36.DeleteSingleByIdConfig<T> {
-  _FakeDeleteSingleByIdConfig_34(Object parent, Invocation parentInvocation)
+class _FakeHomeDAO_9 extends _i1.SmartFake implements _i11.HomeDAO {
+  _FakeHomeDAO_9(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeUpdateObjectConfig_35<T> extends _i1.SmartFake
-    implements _i37.UpdateObjectConfig<T> {
-  _FakeUpdateObjectConfig_35(Object parent, Invocation parentInvocation)
+class _FakeAreasDAO_10 extends _i1.SmartFake implements _i12.AreasDAO {
+  _FakeAreasDAO_10(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeCreateObjectConfig_36<T> extends _i1.SmartFake
-    implements _i38.CreateObjectConfig<T> {
-  _FakeCreateObjectConfig_36(Object parent, Invocation parentInvocation)
+class _FakeStreetsDAO_11 extends _i1.SmartFake implements _i13.StreetsDAO {
+  _FakeStreetsDAO_11(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakePerson_37 extends _i1.SmartFake implements _i39.Person {
-  _FakePerson_37(Object parent, Invocation parentInvocation)
+class _FakeFamiliesDAO_12 extends _i1.SmartFake implements _i14.FamiliesDAO {
+  _FakeFamiliesDAO_12(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeArea_38 extends _i1.SmartFake implements _i40.Area {
-  _FakeArea_38(Object parent, Invocation parentInvocation)
+class _FakeStoresDAO_13 extends _i1.SmartFake implements _i15.StoresDAO {
+  _FakeStoresDAO_13(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeService_39 extends _i1.SmartFake implements _i41.Service {
-  _FakeService_39(Object parent, Invocation parentInvocation)
+class _FakePersonsDAO_14 extends _i1.SmartFake implements _i16.PersonsDAO {
+  _FakePersonsDAO_14(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeDuration_40 extends _i1.SmartFake implements Duration {
-  _FakeDuration_40(Object parent, Invocation parentInvocation)
+class _FakeServicesDAO_15 extends _i1.SmartFake implements _i17.ServicesDAO {
+  _FakeServicesDAO_15(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeAuthRepository_41 extends _i1.SmartFake
-    implements _i42.AuthRepository {
-  _FakeAuthRepository_41(Object parent, Invocation parentInvocation)
+class _FakeClassesDAO_16 extends _i1.SmartFake implements _i18.ClassesDAO {
+  _FakeClassesDAO_16(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
-class _FakeValueStream_42<T> extends _i1.SmartFake
-    implements _i43.ValueStream<T> {
-  _FakeValueStream_42(Object parent, Invocation parentInvocation)
+class _FakeGroupsDAO_17 extends _i1.SmartFake implements _i19.GroupsDAO {
+  _FakeGroupsDAO_17(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeUsersDAO_18 extends _i1.SmartFake implements _i20.UsersDAO {
+  _FakeUsersDAO_18(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeUserPermissionsDAO_19 extends _i1.SmartFake
+    implements _i21.UserPermissionsDAO {
+  _FakeUserPermissionsDAO_19(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeInvitationsDAO_20 extends _i1.SmartFake
+    implements _i22.InvitationsDAO {
+  _FakeInvitationsDAO_20(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeUserPreferencesDAO_21 extends _i1.SmartFake
+    implements _i23.UserPreferencesDAO {
+  _FakeUserPreferencesDAO_21(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeDataChecksDAO_22 extends _i1.SmartFake
+    implements _i24.DataChecksDAO {
+  _FakeDataChecksDAO_22(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeFingerprintIdsDAO_23 extends _i1.SmartFake
+    implements _i25.FingerprintIdsDAO {
+  _FakeFingerprintIdsDAO_23(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeFingerprintSyncStatusDAO_24 extends _i1.SmartFake
+    implements _i26.FingerprintSyncStatusDAO {
+  _FakeFingerprintSyncStatusDAO_24(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeScreenCaptureAttemptsDAO_25 extends _i1.SmartFake
+    implements _i27.ScreenCaptureAttemptsDAO {
+  _FakeScreenCaptureAttemptsDAO_25(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeMetadataDAO_26 extends _i1.SmartFake implements _i28.MetadataDAO {
+  _FakeMetadataDAO_26(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeHistoryDAO_27 extends _i1.SmartFake implements _i29.HistoryDAO {
+  _FakeHistoryDAO_27(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeMeetingsDAO_28 extends _i1.SmartFake implements _i30.MeetingsDAO {
+  _FakeMeetingsDAO_28(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeStreamAllConfig_29<T> extends _i1.SmartFake
+    implements _i31.StreamAllConfig<T> {
+  _FakeStreamAllConfig_29(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeStreamCountConfig_30<T> extends _i1.SmartFake
+    implements _i32.StreamCountConfig<T> {
+  _FakeStreamCountConfig_30(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeStreamSingleByIdConfig_31<T> extends _i1.SmartFake
+    implements _i33.StreamSingleByIdConfig<T> {
+  _FakeStreamSingleByIdConfig_31(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeDatabaseService_32 extends _i1.SmartFake
+    implements _i34.DatabaseService {
+  _FakeDatabaseService_32(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeUser_33 extends _i1.SmartFake implements _i35.User {
+  _FakeUser_33(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeDocumentNode_34 extends _i1.SmartFake implements _i36.DocumentNode {
+  _FakeDocumentNode_34(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakePaginatableStreamBase_35<T> extends _i1.SmartFake
+    implements _i37.PaginatableStreamBase<T> {
+  _FakePaginatableStreamBase_35(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakePersonsNotificationsQueries_36 extends _i1.SmartFake
+    implements _i38.PersonsNotificationsQueries {
+  _FakePersonsNotificationsQueries_36(
+    Object parent,
+    Invocation parentInvocation,
+  ) : super(parent, parentInvocation);
+}
+
+class _FakeDeleteSingleByIdConfig_37<T> extends _i1.SmartFake
+    implements _i39.DeleteSingleByIdConfig<T> {
+  _FakeDeleteSingleByIdConfig_37(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeUpdateObjectConfig_38<T> extends _i1.SmartFake
+    implements _i40.UpdateObjectConfig<T> {
+  _FakeUpdateObjectConfig_38(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeCreateObjectConfig_39<T> extends _i1.SmartFake
+    implements _i41.CreateObjectConfig<T> {
+  _FakeCreateObjectConfig_39(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakePerson_40 extends _i1.SmartFake implements _i42.Person {
+  _FakePerson_40(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeArea_41 extends _i1.SmartFake implements _i43.Area {
+  _FakeArea_41(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeService_42 extends _i1.SmartFake implements _i44.Service {
+  _FakeService_42(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeDuration_43 extends _i1.SmartFake implements Duration {
+  _FakeDuration_43(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeAuthRepository_44 extends _i1.SmartFake
+    implements _i45.AuthRepository {
+  _FakeAuthRepository_44(Object parent, Invocation parentInvocation)
+    : super(parent, parentInvocation);
+}
+
+class _FakeValueStream_45<T> extends _i1.SmartFake
+    implements _i46.ValueStream<T> {
+  _FakeValueStream_45(Object parent, Invocation parentInvocation)
     : super(parent, parentInvocation);
 }
 
 /// A class which mocks [LoggingService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLoggingService extends _i1.Mock implements _i44.LoggingService {
+class MockLoggingService extends _i1.Mock implements _i8.LoggingService {
   @override
-  List<_i45.LoggingProvider> get providers => (super.noSuchMethod(
+  List<_i47.LoggingProvider> get providers => (super.noSuchMethod(
     Invocation.getter(#providers),
-    returnValue: <_i45.LoggingProvider>[],
-    returnValueForMissingStub: <_i45.LoggingProvider>[],
-  ) as List<_i45.LoggingProvider>);
+    returnValue: <_i47.LoggingProvider>[],
+    returnValueForMissingStub: <_i47.LoggingProvider>[],
+  ) as List<_i47.LoggingProvider>);
 
   @override
   _i2.Interceptor get dioInterceptor => (super.noSuchMethod(
@@ -431,119 +455,119 @@ class MockLoggingService extends _i1.Mock implements _i44.LoggingService {
   ) as _i3.Link);
 
   @override
-  List<_i46.NavigatorObserver> get navigatorObservers => (super.noSuchMethod(
+  List<_i48.NavigatorObserver> get navigatorObservers => (super.noSuchMethod(
     Invocation.getter(#navigatorObservers),
-    returnValue: <_i46.NavigatorObserver>[],
-    returnValueForMissingStub: <_i46.NavigatorObserver>[],
-  ) as List<_i46.NavigatorObserver>);
+    returnValue: <_i48.NavigatorObserver>[],
+    returnValueForMissingStub: <_i48.NavigatorObserver>[],
+  ) as List<_i48.NavigatorObserver>);
 
   @override
-  _i47.Future<void> initialize() => (super.noSuchMethod(
+  _i49.Future<void> initialize() => (super.noSuchMethod(
     Invocation.method(#initialize, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> startSyncingWithFeatureFlags({
-    required _i48.FeatureFlagsRepository? featureFlags,
+  _i49.Future<void> startSyncingWithFeatureFlags({
+    required _i50.FeatureFlagsRepository? featureFlags,
     required Map<String, dynamic> Function()? readUserPreferences,
   }) => (super.noSuchMethod(
     Invocation.method(#startSyncingWithFeatureFlags, [], {
       #featureFlags: featureFlags,
       #readUserPreferences: readUserPreferences,
     }),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> setGlobalTags(Map<String, String>? tags) =>
+  _i49.Future<void> setGlobalTags(Map<String, String>? tags) =>
       (super.noSuchMethod(
         Invocation.method(#setGlobalTags, [tags]),
-        returnValue: _i47.Future<void>.value(),
-        returnValueForMissingStub: _i47.Future<void>.value(),
-      ) as _i47.Future<void>);
+        returnValue: _i49.Future<void>.value(),
+        returnValueForMissingStub: _i49.Future<void>.value(),
+      ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> identify(_i49.LoggingUser? user) => (super.noSuchMethod(
+  _i49.Future<void> identify(_i51.LoggingUser? user) => (super.noSuchMethod(
     Invocation.method(#identify, [user]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> log(_i50.LoggingLevel? level, _i51.LogRecord? record) =>
+  _i49.Future<void> log(_i52.LoggingLevel? level, _i53.LogRecord? record) =>
       (super.noSuchMethod(
         Invocation.method(#log, [level, record]),
-        returnValue: _i47.Future<void>.value(),
-        returnValueForMissingStub: _i47.Future<void>.value(),
-      ) as _i47.Future<void>);
+        returnValue: _i49.Future<void>.value(),
+        returnValueForMissingStub: _i49.Future<void>.value(),
+      ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> fine(_i51.LogRecord? record) => (super.noSuchMethod(
+  _i49.Future<void> fine(_i53.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#fine, [record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> config(_i51.LogRecord? record) => (super.noSuchMethod(
+  _i49.Future<void> config(_i53.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#config, [record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> info(_i51.LogRecord? record) => (super.noSuchMethod(
+  _i49.Future<void> info(_i53.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#info, [record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> warning(_i51.LogRecord? record) => (super.noSuchMethod(
+  _i49.Future<void> warning(_i53.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#warning, [record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> exception(_i51.LogRecord? record) => (super.noSuchMethod(
+  _i49.Future<void> exception(_i53.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#exception, [record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> error(_i51.LogRecord? record) => (super.noSuchMethod(
+  _i49.Future<void> error(_i53.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#error, [record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> showErrorDialogAndReport(
-    _i46.BuildContext? context,
-    _i51.LogRecord? record,
+  _i49.Future<void> showErrorDialogAndReport(
+    _i48.BuildContext? context,
+    _i53.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> dispose() => (super.noSuchMethod(
+  _i49.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 }
 
 /// A class which mocks [AuthBloc].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthBloc extends _i1.Mock implements _i52.AuthBloc {
+class MockAuthBloc extends _i1.Mock implements _i54.AuthBloc {
   @override
   bool get isSignedIn => (super.noSuchMethod(
     Invocation.getter(#isSignedIn),
@@ -559,39 +583,39 @@ class MockAuthBloc extends _i1.Mock implements _i52.AuthBloc {
   ) as bool);
 
   @override
-  _i47.Stream<_i53.AuthUser?> get userStream => (super.noSuchMethod(
+  _i49.Stream<_i55.AuthUser?> get userStream => (super.noSuchMethod(
     Invocation.getter(#userStream),
-    returnValue: _i47.Stream<_i53.AuthUser?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i53.AuthUser?>.empty(),
-  ) as _i47.Stream<_i53.AuthUser?>);
+    returnValue: _i49.Stream<_i55.AuthUser?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i55.AuthUser?>.empty(),
+  ) as _i49.Stream<_i55.AuthUser?>);
 
   @override
-  _i47.Stream<_i32.User?> get userDataStream => (super.noSuchMethod(
+  _i49.Stream<_i35.User?> get userDataStream => (super.noSuchMethod(
     Invocation.getter(#userDataStream),
-    returnValue: _i47.Stream<_i32.User?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i32.User?>.empty(),
-  ) as _i47.Stream<_i32.User?>);
+    returnValue: _i49.Stream<_i35.User?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i35.User?>.empty(),
+  ) as _i49.Stream<_i35.User?>);
 
   @override
-  _i47.Stream<String?> get idTokenStream => (super.noSuchMethod(
+  _i49.Stream<String?> get idTokenStream => (super.noSuchMethod(
     Invocation.getter(#idTokenStream),
-    returnValue: _i47.Stream<String?>.empty(),
-    returnValueForMissingStub: _i47.Stream<String?>.empty(),
-  ) as _i47.Stream<String?>);
+    returnValue: _i49.Stream<String?>.empty(),
+    returnValueForMissingStub: _i49.Stream<String?>.empty(),
+  ) as _i49.Stream<String?>);
 
   @override
-  _i47.Stream<bool> get isSignedInStream => (super.noSuchMethod(
+  _i49.Stream<bool> get isSignedInStream => (super.noSuchMethod(
     Invocation.getter(#isSignedInStream),
-    returnValue: _i47.Stream<bool>.empty(),
-    returnValueForMissingStub: _i47.Stream<bool>.empty(),
-  ) as _i47.Stream<bool>);
+    returnValue: _i49.Stream<bool>.empty(),
+    returnValueForMissingStub: _i49.Stream<bool>.empty(),
+  ) as _i49.Stream<bool>);
 
   @override
-  _i47.Future<void> get loaded => (super.noSuchMethod(
+  _i49.Future<void> get loaded => (super.noSuchMethod(
     Invocation.getter(#loaded),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
   bool get isClosed => (super.noSuchMethod(
@@ -601,54 +625,54 @@ class MockAuthBloc extends _i1.Mock implements _i52.AuthBloc {
   ) as bool);
 
   @override
-  _i54.AuthState get state => (super.noSuchMethod(
+  _i56.AuthState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i55.dummyValue<_i54.AuthState>(
+    returnValue: _i57.dummyValue<_i56.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-    returnValueForMissingStub: _i55.dummyValue<_i54.AuthState>(
+    returnValueForMissingStub: _i57.dummyValue<_i56.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-  ) as _i54.AuthState);
+  ) as _i56.AuthState);
 
   @override
-  _i47.Stream<_i54.AuthState> get stream => (super.noSuchMethod(
+  _i49.Stream<_i56.AuthState> get stream => (super.noSuchMethod(
     Invocation.getter(#stream),
-    returnValue: _i47.Stream<_i54.AuthState>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i54.AuthState>.empty(),
-  ) as _i47.Stream<_i54.AuthState>);
+    returnValue: _i49.Stream<_i56.AuthState>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i56.AuthState>.empty(),
+  ) as _i49.Stream<_i56.AuthState>);
 
   @override
-  _i47.Future<void> close() => (super.noSuchMethod(
+  _i49.Future<void> close() => (super.noSuchMethod(
     Invocation.method(#close, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  void add(_i56.AuthEvent? event) => super.noSuchMethod(
+  void add(_i58.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i56.AuthEvent? event) => super.noSuchMethod(
+  void onEvent(_i58.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void emit(_i54.AuthState? state) => super.noSuchMethod(
+  void emit(_i56.AuthState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void on<E extends _i56.AuthEvent>(
-    _i57.EventHandler<E, _i54.AuthState>? handler, {
-    _i57.EventTransformer<E>? transformer,
+  void on<E extends _i58.AuthEvent>(
+    _i59.EventHandler<E, _i56.AuthState>? handler, {
+    _i59.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
@@ -656,21 +680,21 @@ class MockAuthBloc extends _i1.Mock implements _i52.AuthBloc {
 
   @override
   void onTransition(
-    _i57.Transition<_i56.AuthEvent, _i54.AuthState>? transition,
+    _i59.Transition<_i58.AuthEvent, _i56.AuthState>? transition,
   ) => super.noSuchMethod(
     Invocation.method(#onTransition, [transition]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onDone(_i56.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
+  void onDone(_i58.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
       super.noSuchMethod(
         Invocation.method(#onDone, [event, error, stackTrace]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i57.Change<_i54.AuthState>? change) => super.noSuchMethod(
+  void onChange(_i59.Change<_i56.AuthState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );
@@ -691,7 +715,7 @@ class MockAuthBloc extends _i1.Mock implements _i52.AuthBloc {
 /// A class which mocks [DatabaseService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockDatabaseService extends _i1.Mock implements _i31.DatabaseService {
+class MockDatabaseService extends _i1.Mock implements _i34.DatabaseService {
   @override
   _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
     Invocation.getter(#graphQLClient),
@@ -729,302 +753,345 @@ class MockDatabaseService extends _i1.Mock implements _i31.DatabaseService {
   ) as _i6.DBVarsTransformer);
 
   @override
-  _i7.AdvancedQueryParser get advancedQueryParser => (super.noSuchMethod(
+  _i7.QueryableFields get queryableFields => (super.noSuchMethod(
+    Invocation.getter(#queryableFields),
+    returnValue: _FakeQueryableFields_5(
+      this,
+      Invocation.getter(#queryableFields),
+    ),
+    returnValueForMissingStub: _FakeQueryableFields_5(
+      this,
+      Invocation.getter(#queryableFields),
+    ),
+  ) as _i7.QueryableFields);
+
+  @override
+  _i8.LoggingService get loggingService => (super.noSuchMethod(
+    Invocation.getter(#loggingService),
+    returnValue: _FakeLoggingService_6(
+      this,
+      Invocation.getter(#loggingService),
+    ),
+    returnValueForMissingStub: _FakeLoggingService_6(
+      this,
+      Invocation.getter(#loggingService),
+    ),
+  ) as _i8.LoggingService);
+
+  @override
+  _i9.AdvancedQueryParser get advancedQueryParser => (super.noSuchMethod(
     Invocation.getter(#advancedQueryParser),
-    returnValue: _FakeAdvancedQueryParser_5(
+    returnValue: _FakeAdvancedQueryParser_7(
       this,
       Invocation.getter(#advancedQueryParser),
     ),
-    returnValueForMissingStub: _FakeAdvancedQueryParser_5(
+    returnValueForMissingStub: _FakeAdvancedQueryParser_7(
       this,
       Invocation.getter(#advancedQueryParser),
     ),
-  ) as _i7.AdvancedQueryParser);
+  ) as _i9.AdvancedQueryParser);
 
   @override
-  _i8.HomeDAO get home => (super.noSuchMethod(
+  _i10.DataChecksDocumentTransformer get dataChecksDocuments =>
+      (super.noSuchMethod(
+        Invocation.getter(#dataChecksDocuments),
+        returnValue: _FakeDataChecksDocumentTransformer_8(
+          this,
+          Invocation.getter(#dataChecksDocuments),
+        ),
+        returnValueForMissingStub: _FakeDataChecksDocumentTransformer_8(
+          this,
+          Invocation.getter(#dataChecksDocuments),
+        ),
+      ) as _i10.DataChecksDocumentTransformer);
+
+  @override
+  _i11.HomeDAO get home => (super.noSuchMethod(
     Invocation.getter(#home),
-    returnValue: _FakeHomeDAO_6(this, Invocation.getter(#home)),
-    returnValueForMissingStub: _FakeHomeDAO_6(this, Invocation.getter(#home)),
-  ) as _i8.HomeDAO);
+    returnValue: _FakeHomeDAO_9(this, Invocation.getter(#home)),
+    returnValueForMissingStub: _FakeHomeDAO_9(this, Invocation.getter(#home)),
+  ) as _i11.HomeDAO);
 
   @override
-  _i9.AreasDAO get areas => (super.noSuchMethod(
+  _i12.AreasDAO get areas => (super.noSuchMethod(
     Invocation.getter(#areas),
-    returnValue: _FakeAreasDAO_7(this, Invocation.getter(#areas)),
-    returnValueForMissingStub: _FakeAreasDAO_7(this, Invocation.getter(#areas)),
-  ) as _i9.AreasDAO);
+    returnValue: _FakeAreasDAO_10(this, Invocation.getter(#areas)),
+    returnValueForMissingStub: _FakeAreasDAO_10(
+      this,
+      Invocation.getter(#areas),
+    ),
+  ) as _i12.AreasDAO);
 
   @override
-  _i10.StreetsDAO get streets => (super.noSuchMethod(
+  _i13.StreetsDAO get streets => (super.noSuchMethod(
     Invocation.getter(#streets),
-    returnValue: _FakeStreetsDAO_8(this, Invocation.getter(#streets)),
-    returnValueForMissingStub: _FakeStreetsDAO_8(
+    returnValue: _FakeStreetsDAO_11(this, Invocation.getter(#streets)),
+    returnValueForMissingStub: _FakeStreetsDAO_11(
       this,
       Invocation.getter(#streets),
     ),
-  ) as _i10.StreetsDAO);
+  ) as _i13.StreetsDAO);
 
   @override
-  _i11.FamiliesDAO get families => (super.noSuchMethod(
+  _i14.FamiliesDAO get families => (super.noSuchMethod(
     Invocation.getter(#families),
-    returnValue: _FakeFamiliesDAO_9(this, Invocation.getter(#families)),
-    returnValueForMissingStub: _FakeFamiliesDAO_9(
+    returnValue: _FakeFamiliesDAO_12(this, Invocation.getter(#families)),
+    returnValueForMissingStub: _FakeFamiliesDAO_12(
       this,
       Invocation.getter(#families),
     ),
-  ) as _i11.FamiliesDAO);
+  ) as _i14.FamiliesDAO);
 
   @override
-  _i12.StoresDAO get stores => (super.noSuchMethod(
+  _i15.StoresDAO get stores => (super.noSuchMethod(
     Invocation.getter(#stores),
-    returnValue: _FakeStoresDAO_10(this, Invocation.getter(#stores)),
-    returnValueForMissingStub: _FakeStoresDAO_10(
+    returnValue: _FakeStoresDAO_13(this, Invocation.getter(#stores)),
+    returnValueForMissingStub: _FakeStoresDAO_13(
       this,
       Invocation.getter(#stores),
     ),
-  ) as _i12.StoresDAO);
+  ) as _i15.StoresDAO);
 
   @override
-  _i13.PersonsDAO get persons => (super.noSuchMethod(
+  _i16.PersonsDAO get persons => (super.noSuchMethod(
     Invocation.getter(#persons),
-    returnValue: _FakePersonsDAO_11(this, Invocation.getter(#persons)),
-    returnValueForMissingStub: _FakePersonsDAO_11(
+    returnValue: _FakePersonsDAO_14(this, Invocation.getter(#persons)),
+    returnValueForMissingStub: _FakePersonsDAO_14(
       this,
       Invocation.getter(#persons),
     ),
-  ) as _i13.PersonsDAO);
+  ) as _i16.PersonsDAO);
 
   @override
-  _i14.ServicesDAO get services => (super.noSuchMethod(
+  _i17.ServicesDAO get services => (super.noSuchMethod(
     Invocation.getter(#services),
-    returnValue: _FakeServicesDAO_12(this, Invocation.getter(#services)),
-    returnValueForMissingStub: _FakeServicesDAO_12(
+    returnValue: _FakeServicesDAO_15(this, Invocation.getter(#services)),
+    returnValueForMissingStub: _FakeServicesDAO_15(
       this,
       Invocation.getter(#services),
     ),
-  ) as _i14.ServicesDAO);
+  ) as _i17.ServicesDAO);
 
   @override
-  _i15.ClassesDAO get classes => (super.noSuchMethod(
+  _i18.ClassesDAO get classes => (super.noSuchMethod(
     Invocation.getter(#classes),
-    returnValue: _FakeClassesDAO_13(this, Invocation.getter(#classes)),
-    returnValueForMissingStub: _FakeClassesDAO_13(
+    returnValue: _FakeClassesDAO_16(this, Invocation.getter(#classes)),
+    returnValueForMissingStub: _FakeClassesDAO_16(
       this,
       Invocation.getter(#classes),
     ),
-  ) as _i15.ClassesDAO);
+  ) as _i18.ClassesDAO);
 
   @override
-  _i16.GroupsDAO get groups => (super.noSuchMethod(
+  _i19.GroupsDAO get groups => (super.noSuchMethod(
     Invocation.getter(#groups),
-    returnValue: _FakeGroupsDAO_14(this, Invocation.getter(#groups)),
-    returnValueForMissingStub: _FakeGroupsDAO_14(
+    returnValue: _FakeGroupsDAO_17(this, Invocation.getter(#groups)),
+    returnValueForMissingStub: _FakeGroupsDAO_17(
       this,
       Invocation.getter(#groups),
     ),
-  ) as _i16.GroupsDAO);
+  ) as _i19.GroupsDAO);
 
   @override
-  _i17.UsersDAO get users => (super.noSuchMethod(
+  _i20.UsersDAO get users => (super.noSuchMethod(
     Invocation.getter(#users),
-    returnValue: _FakeUsersDAO_15(this, Invocation.getter(#users)),
-    returnValueForMissingStub: _FakeUsersDAO_15(
+    returnValue: _FakeUsersDAO_18(this, Invocation.getter(#users)),
+    returnValueForMissingStub: _FakeUsersDAO_18(
       this,
       Invocation.getter(#users),
     ),
-  ) as _i17.UsersDAO);
+  ) as _i20.UsersDAO);
 
   @override
-  _i18.UserPermissionsDAO get userPermissions => (super.noSuchMethod(
+  _i21.UserPermissionsDAO get userPermissions => (super.noSuchMethod(
     Invocation.getter(#userPermissions),
-    returnValue: _FakeUserPermissionsDAO_16(
+    returnValue: _FakeUserPermissionsDAO_19(
       this,
       Invocation.getter(#userPermissions),
     ),
-    returnValueForMissingStub: _FakeUserPermissionsDAO_16(
+    returnValueForMissingStub: _FakeUserPermissionsDAO_19(
       this,
       Invocation.getter(#userPermissions),
     ),
-  ) as _i18.UserPermissionsDAO);
+  ) as _i21.UserPermissionsDAO);
 
   @override
-  _i19.InvitationsDAO get invitations => (super.noSuchMethod(
+  _i22.InvitationsDAO get invitations => (super.noSuchMethod(
     Invocation.getter(#invitations),
-    returnValue: _FakeInvitationsDAO_17(this, Invocation.getter(#invitations)),
-    returnValueForMissingStub: _FakeInvitationsDAO_17(
+    returnValue: _FakeInvitationsDAO_20(this, Invocation.getter(#invitations)),
+    returnValueForMissingStub: _FakeInvitationsDAO_20(
       this,
       Invocation.getter(#invitations),
     ),
-  ) as _i19.InvitationsDAO);
+  ) as _i22.InvitationsDAO);
 
   @override
-  _i20.UserPreferencesDAO get userPreferences => (super.noSuchMethod(
+  _i23.UserPreferencesDAO get userPreferences => (super.noSuchMethod(
     Invocation.getter(#userPreferences),
-    returnValue: _FakeUserPreferencesDAO_18(
+    returnValue: _FakeUserPreferencesDAO_21(
       this,
       Invocation.getter(#userPreferences),
     ),
-    returnValueForMissingStub: _FakeUserPreferencesDAO_18(
+    returnValueForMissingStub: _FakeUserPreferencesDAO_21(
       this,
       Invocation.getter(#userPreferences),
     ),
-  ) as _i20.UserPreferencesDAO);
+  ) as _i23.UserPreferencesDAO);
 
   @override
-  _i21.DataChecksDAO get dataChecks => (super.noSuchMethod(
+  _i24.DataChecksDAO get dataChecks => (super.noSuchMethod(
     Invocation.getter(#dataChecks),
-    returnValue: _FakeDataChecksDAO_19(this, Invocation.getter(#dataChecks)),
-    returnValueForMissingStub: _FakeDataChecksDAO_19(
+    returnValue: _FakeDataChecksDAO_22(this, Invocation.getter(#dataChecks)),
+    returnValueForMissingStub: _FakeDataChecksDAO_22(
       this,
       Invocation.getter(#dataChecks),
     ),
-  ) as _i21.DataChecksDAO);
+  ) as _i24.DataChecksDAO);
 
   @override
-  _i22.FingerprintIdsDAO get fingerprintIds => (super.noSuchMethod(
+  _i25.FingerprintIdsDAO get fingerprintIds => (super.noSuchMethod(
     Invocation.getter(#fingerprintIds),
-    returnValue: _FakeFingerprintIdsDAO_20(
+    returnValue: _FakeFingerprintIdsDAO_23(
       this,
       Invocation.getter(#fingerprintIds),
     ),
-    returnValueForMissingStub: _FakeFingerprintIdsDAO_20(
+    returnValueForMissingStub: _FakeFingerprintIdsDAO_23(
       this,
       Invocation.getter(#fingerprintIds),
     ),
-  ) as _i22.FingerprintIdsDAO);
+  ) as _i25.FingerprintIdsDAO);
 
   @override
-  _i23.FingerprintSyncStatusDAO get fingerprintSyncStatus =>
+  _i26.FingerprintSyncStatusDAO get fingerprintSyncStatus =>
       (super.noSuchMethod(
         Invocation.getter(#fingerprintSyncStatus),
-        returnValue: _FakeFingerprintSyncStatusDAO_21(
+        returnValue: _FakeFingerprintSyncStatusDAO_24(
           this,
           Invocation.getter(#fingerprintSyncStatus),
         ),
-        returnValueForMissingStub: _FakeFingerprintSyncStatusDAO_21(
+        returnValueForMissingStub: _FakeFingerprintSyncStatusDAO_24(
           this,
           Invocation.getter(#fingerprintSyncStatus),
         ),
-      ) as _i23.FingerprintSyncStatusDAO);
+      ) as _i26.FingerprintSyncStatusDAO);
 
   @override
-  _i24.ScreenCaptureAttemptsDAO get screenCaptureAttempts =>
+  _i27.ScreenCaptureAttemptsDAO get screenCaptureAttempts =>
       (super.noSuchMethod(
         Invocation.getter(#screenCaptureAttempts),
-        returnValue: _FakeScreenCaptureAttemptsDAO_22(
+        returnValue: _FakeScreenCaptureAttemptsDAO_25(
           this,
           Invocation.getter(#screenCaptureAttempts),
         ),
-        returnValueForMissingStub: _FakeScreenCaptureAttemptsDAO_22(
+        returnValueForMissingStub: _FakeScreenCaptureAttemptsDAO_25(
           this,
           Invocation.getter(#screenCaptureAttempts),
         ),
-      ) as _i24.ScreenCaptureAttemptsDAO);
+      ) as _i27.ScreenCaptureAttemptsDAO);
 
   @override
-  _i25.MetadataDAO get metadata => (super.noSuchMethod(
+  _i28.MetadataDAO get metadata => (super.noSuchMethod(
     Invocation.getter(#metadata),
-    returnValue: _FakeMetadataDAO_23(this, Invocation.getter(#metadata)),
-    returnValueForMissingStub: _FakeMetadataDAO_23(
+    returnValue: _FakeMetadataDAO_26(this, Invocation.getter(#metadata)),
+    returnValueForMissingStub: _FakeMetadataDAO_26(
       this,
       Invocation.getter(#metadata),
     ),
-  ) as _i25.MetadataDAO);
+  ) as _i28.MetadataDAO);
 
   @override
-  _i26.HistoryDAO get history => (super.noSuchMethod(
+  _i29.HistoryDAO get history => (super.noSuchMethod(
     Invocation.getter(#history),
-    returnValue: _FakeHistoryDAO_24(this, Invocation.getter(#history)),
-    returnValueForMissingStub: _FakeHistoryDAO_24(
+    returnValue: _FakeHistoryDAO_27(this, Invocation.getter(#history)),
+    returnValueForMissingStub: _FakeHistoryDAO_27(
       this,
       Invocation.getter(#history),
     ),
-  ) as _i26.HistoryDAO);
+  ) as _i29.HistoryDAO);
 
   @override
-  _i27.MeetingsDAO get meetings => (super.noSuchMethod(
+  _i30.MeetingsDAO get meetings => (super.noSuchMethod(
     Invocation.getter(#meetings),
-    returnValue: _FakeMeetingsDAO_25(this, Invocation.getter(#meetings)),
-    returnValueForMissingStub: _FakeMeetingsDAO_25(
+    returnValue: _FakeMeetingsDAO_28(this, Invocation.getter(#meetings)),
+    returnValueForMissingStub: _FakeMeetingsDAO_28(
       this,
       Invocation.getter(#meetings),
     ),
-  ) as _i27.MeetingsDAO);
+  ) as _i30.MeetingsDAO);
 
   @override
-  Map<Type, _i58.DAOBase<_i59.ViewableWithID>> get daosByType =>
+  Map<Type, _i60.DAOBase<_i61.ViewableWithID>> get daosByType =>
       (super.noSuchMethod(
         Invocation.getter(#daosByType),
-        returnValue: <Type, _i58.DAOBase<_i59.ViewableWithID>>{},
-        returnValueForMissingStub: <Type, _i58.DAOBase<_i59.ViewableWithID>>{},
-      ) as Map<Type, _i58.DAOBase<_i59.ViewableWithID>>);
+        returnValue: <Type, _i60.DAOBase<_i61.ViewableWithID>>{},
+        returnValueForMissingStub: <Type, _i60.DAOBase<_i61.ViewableWithID>>{},
+      ) as Map<Type, _i60.DAOBase<_i61.ViewableWithID>>);
 }
 
 /// A class which mocks [UsersDAO].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
+class MockUsersDAO extends _i1.Mock implements _i20.UsersDAO {
   @override
-  _i28.StreamAllConfig<_i32.User> get baseStreamAllConfig =>
+  _i31.StreamAllConfig<_i35.User> get baseStreamAllConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamAllConfig),
-        returnValue: _FakeStreamAllConfig_26<_i32.User>(
+        returnValue: _FakeStreamAllConfig_29<_i35.User>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-        returnValueForMissingStub: _FakeStreamAllConfig_26<_i32.User>(
+        returnValueForMissingStub: _FakeStreamAllConfig_29<_i35.User>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-      ) as _i28.StreamAllConfig<_i32.User>);
+      ) as _i31.StreamAllConfig<_i35.User>);
 
   @override
-  _i29.StreamCountConfig<_i32.User> get baseStreamCountConfig =>
+  _i32.StreamCountConfig<_i35.User> get baseStreamCountConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamCountConfig),
-        returnValue: _FakeStreamCountConfig_27<_i32.User>(
+        returnValue: _FakeStreamCountConfig_30<_i35.User>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-        returnValueForMissingStub: _FakeStreamCountConfig_27<_i32.User>(
+        returnValueForMissingStub: _FakeStreamCountConfig_30<_i35.User>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-      ) as _i29.StreamCountConfig<_i32.User>);
+      ) as _i32.StreamCountConfig<_i35.User>);
 
   @override
-  _i30.StreamSingleByIdConfig<_i32.User> get baseStreamSingleByIdConfig =>
+  _i33.StreamSingleByIdConfig<_i35.User> get baseStreamSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamSingleByIdConfig),
-        returnValue: _FakeStreamSingleByIdConfig_28<_i32.User>(
+        returnValue: _FakeStreamSingleByIdConfig_31<_i35.User>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeStreamSingleByIdConfig_28<_i32.User>(
+        returnValueForMissingStub: _FakeStreamSingleByIdConfig_31<_i35.User>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-      ) as _i30.StreamSingleByIdConfig<_i32.User>);
+      ) as _i33.StreamSingleByIdConfig<_i35.User>);
 
   @override
-  _i31.DatabaseService get db => (super.noSuchMethod(
+  _i34.DatabaseService get db => (super.noSuchMethod(
     Invocation.getter(#db),
-    returnValue: _FakeDatabaseService_29(this, Invocation.getter(#db)),
-    returnValueForMissingStub: _FakeDatabaseService_29(
+    returnValue: _FakeDatabaseService_32(this, Invocation.getter(#db)),
+    returnValueForMissingStub: _FakeDatabaseService_32(
       this,
       Invocation.getter(#db),
     ),
-  ) as _i31.DatabaseService);
+  ) as _i34.DatabaseService);
 
   @override
-  _i32.User Function(Map<String, dynamic>) get fromJson => (super.noSuchMethod(
+  _i35.User Function(Map<String, dynamic>) get fromJson => (super.noSuchMethod(
     Invocation.getter(#fromJson),
     returnValue: (Map<String, dynamic> json) =>
-        _FakeUser_30(this, Invocation.getter(#fromJson)),
+        _FakeUser_33(this, Invocation.getter(#fromJson)),
     returnValueForMissingStub: (Map<String, dynamic> json) =>
-        _FakeUser_30(this, Invocation.getter(#fromJson)),
-  ) as _i32.User Function(Map<String, dynamic>));
+        _FakeUser_33(this, Invocation.getter(#fromJson)),
+  ) as _i35.User Function(Map<String, dynamic>));
 
   @override
   _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
@@ -1040,33 +1107,33 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
   ) as _i4.DBGraphQLClient);
 
   @override
-  _i47.Stream<_i32.User?> streamSingleById({
+  _i49.Stream<_i35.User?> streamSingleById({
     required String? id,
     bool? fullData = false,
   }) => (super.noSuchMethod(
     Invocation.method(#streamSingleById, [], {#id: id, #fullData: fullData}),
-    returnValue: _i47.Stream<_i32.User?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i32.User?>.empty(),
-  ) as _i47.Stream<_i32.User?>);
+    returnValue: _i49.Stream<_i35.User?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i35.User?>.empty(),
+  ) as _i49.Stream<_i35.User?>);
 
   @override
-  _i47.Future<void> updateUser(_i60.UserUpdate? update) => (super.noSuchMethod(
+  _i49.Future<void> updateUser(_i62.UserUpdate? update) => (super.noSuchMethod(
     Invocation.method(#updateUser, [update]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i33.DocumentNode transformDocument(
-    _i33.DocumentNode? document, {
-    _i61.StreamableDAOParameters<_i32.User>? parameters,
+  _i36.DocumentNode transformDocument(
+    _i36.DocumentNode? document, {
+    _i63.StreamableDAOParameters<_i35.User>? parameters,
   }) => (super.noSuchMethod(
     Invocation.method(
       #transformDocument,
       [document],
       {#parameters: parameters},
     ),
-    returnValue: _FakeDocumentNode_31(
+    returnValue: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -1074,7 +1141,7 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
         {#parameters: parameters},
       ),
     ),
-    returnValueForMissingStub: _FakeDocumentNode_31(
+    returnValueForMissingStub: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -1082,14 +1149,14 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
         {#parameters: parameters},
       ),
     ),
-  ) as _i33.DocumentNode);
+  ) as _i36.DocumentNode);
 
   @override
-  _i34.PaginatableStreamBase<_i32.User> streamAll({
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i35.User> streamAll({
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAll, [], {
       #searchQuery: searchQuery,
@@ -1097,7 +1164,7 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
       #orderBy: orderBy,
       #secondLineField: secondLineField,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i32.User>(
+    returnValue: _FakePaginatableStreamBase_35<_i35.User>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -1106,7 +1173,7 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
         #secondLineField: secondLineField,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i32.User>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i35.User>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -1115,14 +1182,14 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
         #secondLineField: secondLineField,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i32.User>);
+  ) as _i37.PaginatableStreamBase<_i35.User>);
 
   @override
-  _i47.Future<List<_i32.User>> query({
+  _i49.Future<List<_i35.User>> query({
     bool? onlineFirst = false,
     String? searchQuery,
-    List<_i62.Filter<Object>>? where,
-    List<_i63.OrderBy>? orderBy,
+    List<_i64.Filter<Object>>? where,
+    List<_i65.OrderBy>? orderBy,
     int? limit,
   }) => (super.noSuchMethod(
     Invocation.method(#query, [], {
@@ -1132,20 +1199,20 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
       #orderBy: orderBy,
       #limit: limit,
     }),
-    returnValue: _i47.Future<List<_i32.User>>.value(<_i32.User>[]),
-    returnValueForMissingStub: _i47.Future<List<_i32.User>>.value(
-      <_i32.User>[],
+    returnValue: _i49.Future<List<_i35.User>>.value(<_i35.User>[]),
+    returnValueForMissingStub: _i49.Future<List<_i35.User>>.value(
+      <_i35.User>[],
     ),
-  ) as _i47.Future<List<_i32.User>>);
+  ) as _i49.Future<List<_i35.User>>);
 
   @override
-  _i34.PaginatableStreamBase<_i32.User> streamAllWithConfig({
-    required _i28.StreamAllConfig<_i32.User>? streamAllConfig,
-    _i29.StreamCountConfig<_i32.User>? streamCountConfig,
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i35.User> streamAllWithConfig({
+    required _i31.StreamAllConfig<_i35.User>? streamAllConfig,
+    _i32.StreamCountConfig<_i35.User>? streamCountConfig,
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
     int? overrideTotalLimit,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAllWithConfig, [], {
@@ -1157,7 +1224,7 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
       #secondLineField: secondLineField,
       #overrideTotalLimit: overrideTotalLimit,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i32.User>(
+    returnValue: _FakePaginatableStreamBase_35<_i35.User>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -1169,7 +1236,7 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i32.User>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i35.User>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -1181,143 +1248,143 @@ class MockUsersDAO extends _i1.Mock implements _i17.UsersDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i32.User>);
+  ) as _i37.PaginatableStreamBase<_i35.User>);
 
   @override
-  _i47.Stream<_i32.User?> streamSingleByIdWithConfig({
+  _i49.Stream<_i35.User?> streamSingleByIdWithConfig({
     required String? id,
-    required _i30.StreamSingleByIdConfig<_i32.User>? streamSingleByIdConfig,
+    required _i33.StreamSingleByIdConfig<_i35.User>? streamSingleByIdConfig,
   }) => (super.noSuchMethod(
     Invocation.method(#streamSingleByIdWithConfig, [], {
       #id: id,
       #streamSingleByIdConfig: streamSingleByIdConfig,
     }),
-    returnValue: _i47.Stream<_i32.User?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i32.User?>.empty(),
-  ) as _i47.Stream<_i32.User?>);
+    returnValue: _i49.Stream<_i35.User?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i35.User?>.empty(),
+  ) as _i49.Stream<_i35.User?>);
 }
 
 /// A class which mocks [PersonsDAO].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
+class MockPersonsDAO extends _i1.Mock implements _i16.PersonsDAO {
   @override
-  _i35.PersonsNotificationsQueries get notificationsQueries =>
+  _i38.PersonsNotificationsQueries get notificationsQueries =>
       (super.noSuchMethod(
         Invocation.getter(#notificationsQueries),
-        returnValue: _FakePersonsNotificationsQueries_33(
+        returnValue: _FakePersonsNotificationsQueries_36(
           this,
           Invocation.getter(#notificationsQueries),
         ),
-        returnValueForMissingStub: _FakePersonsNotificationsQueries_33(
+        returnValueForMissingStub: _FakePersonsNotificationsQueries_36(
           this,
           Invocation.getter(#notificationsQueries),
         ),
-      ) as _i35.PersonsNotificationsQueries);
+      ) as _i38.PersonsNotificationsQueries);
 
   @override
-  _i28.StreamAllConfig<_i39.Person> get baseStreamAllConfig =>
+  _i31.StreamAllConfig<_i42.Person> get baseStreamAllConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamAllConfig),
-        returnValue: _FakeStreamAllConfig_26<_i39.Person>(
+        returnValue: _FakeStreamAllConfig_29<_i42.Person>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-        returnValueForMissingStub: _FakeStreamAllConfig_26<_i39.Person>(
+        returnValueForMissingStub: _FakeStreamAllConfig_29<_i42.Person>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-      ) as _i28.StreamAllConfig<_i39.Person>);
+      ) as _i31.StreamAllConfig<_i42.Person>);
 
   @override
-  _i29.StreamCountConfig<_i39.Person> get baseStreamCountConfig =>
+  _i32.StreamCountConfig<_i42.Person> get baseStreamCountConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamCountConfig),
-        returnValue: _FakeStreamCountConfig_27<_i39.Person>(
+        returnValue: _FakeStreamCountConfig_30<_i42.Person>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-        returnValueForMissingStub: _FakeStreamCountConfig_27<_i39.Person>(
+        returnValueForMissingStub: _FakeStreamCountConfig_30<_i42.Person>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-      ) as _i29.StreamCountConfig<_i39.Person>);
+      ) as _i32.StreamCountConfig<_i42.Person>);
 
   @override
-  _i30.StreamSingleByIdConfig<_i39.Person> get baseStreamSingleByIdConfig =>
+  _i33.StreamSingleByIdConfig<_i42.Person> get baseStreamSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamSingleByIdConfig),
-        returnValue: _FakeStreamSingleByIdConfig_28<_i39.Person>(
+        returnValue: _FakeStreamSingleByIdConfig_31<_i42.Person>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeStreamSingleByIdConfig_28<_i39.Person>(
+        returnValueForMissingStub: _FakeStreamSingleByIdConfig_31<_i42.Person>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-      ) as _i30.StreamSingleByIdConfig<_i39.Person>);
+      ) as _i33.StreamSingleByIdConfig<_i42.Person>);
 
   @override
-  _i36.DeleteSingleByIdConfig<_i39.Person> get baseDeleteSingleByIdConfig =>
+  _i39.DeleteSingleByIdConfig<_i42.Person> get baseDeleteSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseDeleteSingleByIdConfig),
-        returnValue: _FakeDeleteSingleByIdConfig_34<_i39.Person>(
+        returnValue: _FakeDeleteSingleByIdConfig_37<_i42.Person>(
           this,
           Invocation.getter(#baseDeleteSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeDeleteSingleByIdConfig_34<_i39.Person>(
+        returnValueForMissingStub: _FakeDeleteSingleByIdConfig_37<_i42.Person>(
           this,
           Invocation.getter(#baseDeleteSingleByIdConfig),
         ),
-      ) as _i36.DeleteSingleByIdConfig<_i39.Person>);
+      ) as _i39.DeleteSingleByIdConfig<_i42.Person>);
 
   @override
-  _i37.UpdateObjectConfig<_i39.Person> get baseUpdateObjectConfig =>
+  _i40.UpdateObjectConfig<_i42.Person> get baseUpdateObjectConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseUpdateObjectConfig),
-        returnValue: _FakeUpdateObjectConfig_35<_i39.Person>(
+        returnValue: _FakeUpdateObjectConfig_38<_i42.Person>(
           this,
           Invocation.getter(#baseUpdateObjectConfig),
         ),
-        returnValueForMissingStub: _FakeUpdateObjectConfig_35<_i39.Person>(
+        returnValueForMissingStub: _FakeUpdateObjectConfig_38<_i42.Person>(
           this,
           Invocation.getter(#baseUpdateObjectConfig),
         ),
-      ) as _i37.UpdateObjectConfig<_i39.Person>);
+      ) as _i40.UpdateObjectConfig<_i42.Person>);
 
   @override
-  _i38.CreateObjectConfig<_i39.Person> get baseCreateObjectConfig =>
+  _i41.CreateObjectConfig<_i42.Person> get baseCreateObjectConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseCreateObjectConfig),
-        returnValue: _FakeCreateObjectConfig_36<_i39.Person>(
+        returnValue: _FakeCreateObjectConfig_39<_i42.Person>(
           this,
           Invocation.getter(#baseCreateObjectConfig),
         ),
-        returnValueForMissingStub: _FakeCreateObjectConfig_36<_i39.Person>(
+        returnValueForMissingStub: _FakeCreateObjectConfig_39<_i42.Person>(
           this,
           Invocation.getter(#baseCreateObjectConfig),
         ),
-      ) as _i38.CreateObjectConfig<_i39.Person>);
+      ) as _i41.CreateObjectConfig<_i42.Person>);
 
   @override
-  _i31.DatabaseService get db => (super.noSuchMethod(
+  _i34.DatabaseService get db => (super.noSuchMethod(
     Invocation.getter(#db),
-    returnValue: _FakeDatabaseService_29(this, Invocation.getter(#db)),
-    returnValueForMissingStub: _FakeDatabaseService_29(
+    returnValue: _FakeDatabaseService_32(this, Invocation.getter(#db)),
+    returnValueForMissingStub: _FakeDatabaseService_32(
       this,
       Invocation.getter(#db),
     ),
-  ) as _i31.DatabaseService);
+  ) as _i34.DatabaseService);
 
   @override
-  _i39.Person Function(Map<String, dynamic>) get fromJson =>
+  _i42.Person Function(Map<String, dynamic>) get fromJson =>
       (super.noSuchMethod(
         Invocation.getter(#fromJson),
         returnValue: (Map<String, dynamic> json) =>
-            _FakePerson_37(this, Invocation.getter(#fromJson)),
+            _FakePerson_40(this, Invocation.getter(#fromJson)),
         returnValueForMissingStub: (Map<String, dynamic> json) =>
-            _FakePerson_37(this, Invocation.getter(#fromJson)),
-      ) as _i39.Person Function(Map<String, dynamic>));
+            _FakePerson_40(this, Invocation.getter(#fromJson)),
+      ) as _i42.Person Function(Map<String, dynamic>));
 
   @override
   _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
@@ -1333,7 +1400,7 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
   ) as _i4.DBGraphQLClient);
 
   @override
-  _i47.Stream<_i39.Person?> streamSingleById({
+  _i49.Stream<_i42.Person?> streamSingleById({
     required String? id,
     int? servicesLimit = 6,
     int? classesLimit = 6,
@@ -1345,59 +1412,59 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
       #classesLimit: classesLimit,
       #groupsLimit: groupsLimit,
     }),
-    returnValue: _i47.Stream<_i39.Person?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i39.Person?>.empty(),
-  ) as _i47.Stream<_i39.Person?>);
+    returnValue: _i49.Stream<_i42.Person?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i42.Person?>.empty(),
+  ) as _i49.Stream<_i42.Person?>);
 
   @override
-  _i47.Future<_i39.Person?> personServicesClassesGroups({
+  _i49.Future<_i42.Person?> personServicesClassesGroups({
     required String? personId,
   }) => (super.noSuchMethod(
     Invocation.method(#personServicesClassesGroups, [], {#personId: personId}),
-    returnValue: _i47.Future<_i39.Person?>.value(),
-    returnValueForMissingStub: _i47.Future<_i39.Person?>.value(),
-  ) as _i47.Future<_i39.Person?>);
+    returnValue: _i49.Future<_i42.Person?>.value(),
+    returnValueForMissingStub: _i49.Future<_i42.Person?>.value(),
+  ) as _i49.Future<_i42.Person?>);
 
   @override
-  _i47.Future<List<_i39.Person>> personsPhoneContacts({
+  _i49.Future<List<_i42.Person>> personsPhoneContacts({
     required Iterable<String>? personsIds,
   }) => (super.noSuchMethod(
     Invocation.method(#personsPhoneContacts, [], {#personsIds: personsIds}),
-    returnValue: _i47.Future<List<_i39.Person>>.value(<_i39.Person>[]),
-    returnValueForMissingStub: _i47.Future<List<_i39.Person>>.value(
-      <_i39.Person>[],
+    returnValue: _i49.Future<List<_i42.Person>>.value(<_i42.Person>[]),
+    returnValueForMissingStub: _i49.Future<List<_i42.Person>>.value(
+      <_i42.Person>[],
     ),
-  ) as _i47.Future<List<_i39.Person>>);
+  ) as _i49.Future<List<_i42.Person>>);
 
   @override
-  _i47.Future<_i65.PersonsGeolocationsResponse?> personsGeolocations({
-    required _i66.GeomapOptions? options,
+  _i49.Future<_i67.PersonsGeolocationsResponse?> personsGeolocations({
+    required _i68.GeomapOptions? options,
     String? personId,
   }) => (super.noSuchMethod(
     Invocation.method(#personsGeolocations, [], {
       #options: options,
       #personId: personId,
     }),
-    returnValue: _i47.Future<_i65.PersonsGeolocationsResponse?>.value(),
+    returnValue: _i49.Future<_i67.PersonsGeolocationsResponse?>.value(),
     returnValueForMissingStub:
-        _i47.Future<_i65.PersonsGeolocationsResponse?>.value(),
-  ) as _i47.Future<_i65.PersonsGeolocationsResponse?>);
+        _i49.Future<_i67.PersonsGeolocationsResponse?>.value(),
+  ) as _i49.Future<_i67.PersonsGeolocationsResponse?>);
 
   @override
-  _i47.Future<_i39.Person?> getPersonAnalysis({
+  _i49.Future<_i42.Person?> getPersonAnalysis({
     required String? personId,
-    required _i67.PersonAnalysisOptions? options,
+    required _i69.PersonAnalysisOptions? options,
   }) => (super.noSuchMethod(
     Invocation.method(#getPersonAnalysis, [], {
       #personId: personId,
       #options: options,
     }),
-    returnValue: _i47.Future<_i39.Person?>.value(),
-    returnValueForMissingStub: _i47.Future<_i39.Person?>.value(),
-  ) as _i47.Future<_i39.Person?>);
+    returnValue: _i49.Future<_i42.Person?>.value(),
+    returnValueForMissingStub: _i49.Future<_i42.Person?>.value(),
+  ) as _i49.Future<_i42.Person?>);
 
   @override
-  _i47.Future<_i39.Person?> updatePersonSpiritData({
+  _i49.Future<_i42.Person?> updatePersonSpiritData({
     required String? personId,
     required DateTime? lastConfession,
     required DateTime? lastKodas,
@@ -1407,21 +1474,21 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
       #lastConfession: lastConfession,
       #lastKodas: lastKodas,
     }),
-    returnValue: _i47.Future<_i39.Person?>.value(),
-    returnValueForMissingStub: _i47.Future<_i39.Person?>.value(),
-  ) as _i47.Future<_i39.Person?>);
+    returnValue: _i49.Future<_i42.Person?>.value(),
+    returnValueForMissingStub: _i49.Future<_i42.Person?>.value(),
+  ) as _i49.Future<_i42.Person?>);
 
   @override
-  _i33.DocumentNode transformDocument(
-    _i33.DocumentNode? document, {
-    _i61.StreamableDAOParameters<_i39.Person>? parameters,
+  _i36.DocumentNode transformDocument(
+    _i36.DocumentNode? document, {
+    _i63.StreamableDAOParameters<_i42.Person>? parameters,
   }) => (super.noSuchMethod(
     Invocation.method(
       #transformDocument,
       [document],
       {#parameters: parameters},
     ),
-    returnValue: _FakeDocumentNode_31(
+    returnValue: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -1429,7 +1496,7 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
         {#parameters: parameters},
       ),
     ),
-    returnValueForMissingStub: _FakeDocumentNode_31(
+    returnValueForMissingStub: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -1437,14 +1504,14 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
         {#parameters: parameters},
       ),
     ),
-  ) as _i33.DocumentNode);
+  ) as _i36.DocumentNode);
 
   @override
-  _i34.PaginatableStreamBase<_i39.Person> streamAll({
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i42.Person> streamAll({
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAll, [], {
       #searchQuery: searchQuery,
@@ -1452,7 +1519,7 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
       #orderBy: orderBy,
       #secondLineField: secondLineField,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i39.Person>(
+    returnValue: _FakePaginatableStreamBase_35<_i42.Person>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -1461,7 +1528,7 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
         #secondLineField: secondLineField,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i39.Person>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i42.Person>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -1470,14 +1537,14 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
         #secondLineField: secondLineField,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i39.Person>);
+  ) as _i37.PaginatableStreamBase<_i42.Person>);
 
   @override
-  _i47.Future<List<_i39.Person>> query({
+  _i49.Future<List<_i42.Person>> query({
     bool? onlineFirst = false,
     String? searchQuery,
-    List<_i62.Filter<Object>>? where,
-    List<_i63.OrderBy>? orderBy,
+    List<_i64.Filter<Object>>? where,
+    List<_i65.OrderBy>? orderBy,
     int? limit,
   }) => (super.noSuchMethod(
     Invocation.method(#query, [], {
@@ -1487,20 +1554,20 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
       #orderBy: orderBy,
       #limit: limit,
     }),
-    returnValue: _i47.Future<List<_i39.Person>>.value(<_i39.Person>[]),
-    returnValueForMissingStub: _i47.Future<List<_i39.Person>>.value(
-      <_i39.Person>[],
+    returnValue: _i49.Future<List<_i42.Person>>.value(<_i42.Person>[]),
+    returnValueForMissingStub: _i49.Future<List<_i42.Person>>.value(
+      <_i42.Person>[],
     ),
-  ) as _i47.Future<List<_i39.Person>>);
+  ) as _i49.Future<List<_i42.Person>>);
 
   @override
-  _i34.PaginatableStreamBase<_i39.Person> streamAllWithConfig({
-    required _i28.StreamAllConfig<_i39.Person>? streamAllConfig,
-    _i29.StreamCountConfig<_i39.Person>? streamCountConfig,
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i42.Person> streamAllWithConfig({
+    required _i31.StreamAllConfig<_i42.Person>? streamAllConfig,
+    _i32.StreamCountConfig<_i42.Person>? streamCountConfig,
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
     int? overrideTotalLimit,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAllWithConfig, [], {
@@ -1512,7 +1579,7 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
       #secondLineField: secondLineField,
       #overrideTotalLimit: overrideTotalLimit,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i39.Person>(
+    returnValue: _FakePaginatableStreamBase_35<_i42.Person>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -1524,7 +1591,7 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i39.Person>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i42.Person>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -1536,167 +1603,167 @@ class MockPersonsDAO extends _i1.Mock implements _i13.PersonsDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i39.Person>);
+  ) as _i37.PaginatableStreamBase<_i42.Person>);
 
   @override
-  _i47.Stream<_i39.Person?> streamSingleByIdWithConfig({
+  _i49.Stream<_i42.Person?> streamSingleByIdWithConfig({
     required String? id,
-    required _i30.StreamSingleByIdConfig<_i39.Person>? streamSingleByIdConfig,
+    required _i33.StreamSingleByIdConfig<_i42.Person>? streamSingleByIdConfig,
   }) => (super.noSuchMethod(
     Invocation.method(#streamSingleByIdWithConfig, [], {
       #id: id,
       #streamSingleByIdConfig: streamSingleByIdConfig,
     }),
-    returnValue: _i47.Stream<_i39.Person?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i39.Person?>.empty(),
-  ) as _i47.Stream<_i39.Person?>);
+    returnValue: _i49.Stream<_i42.Person?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i42.Person?>.empty(),
+  ) as _i49.Stream<_i42.Person?>);
 
   @override
-  _i47.Future<_i39.Person> createObject({required _i39.Person? newObject}) =>
+  _i49.Future<_i42.Person> createObject({required _i42.Person? newObject}) =>
       (super.noSuchMethod(
         Invocation.method(#createObject, [], {#newObject: newObject}),
-        returnValue: _i47.Future<_i39.Person>.value(
-          _FakePerson_37(
+        returnValue: _i49.Future<_i42.Person>.value(
+          _FakePerson_40(
             this,
             Invocation.method(#createObject, [], {#newObject: newObject}),
           ),
         ),
-        returnValueForMissingStub: _i47.Future<_i39.Person>.value(
-          _FakePerson_37(
+        returnValueForMissingStub: _i49.Future<_i42.Person>.value(
+          _FakePerson_40(
             this,
             Invocation.method(#createObject, [], {#newObject: newObject}),
           ),
         ),
-      ) as _i47.Future<_i39.Person>);
+      ) as _i49.Future<_i42.Person>);
 
   @override
-  _i47.Future<_i39.Person?> updateObject({
-    required _i39.Person? newObject,
-    required _i39.Person? oldObject,
+  _i49.Future<_i42.Person?> updateObject({
+    required _i42.Person? newObject,
+    required _i42.Person? oldObject,
   }) => (super.noSuchMethod(
     Invocation.method(#updateObject, [], {
       #newObject: newObject,
       #oldObject: oldObject,
     }),
-    returnValue: _i47.Future<_i39.Person?>.value(),
-    returnValueForMissingStub: _i47.Future<_i39.Person?>.value(),
-  ) as _i47.Future<_i39.Person?>);
+    returnValue: _i49.Future<_i42.Person?>.value(),
+    returnValueForMissingStub: _i49.Future<_i42.Person?>.value(),
+  ) as _i49.Future<_i42.Person?>);
 
   @override
-  _i47.Future<_i39.Person?> deleteById({required String? id}) =>
+  _i49.Future<_i42.Person?> deleteById({required String? id}) =>
       (super.noSuchMethod(
         Invocation.method(#deleteById, [], {#id: id}),
-        returnValue: _i47.Future<_i39.Person?>.value(),
-        returnValueForMissingStub: _i47.Future<_i39.Person?>.value(),
-      ) as _i47.Future<_i39.Person?>);
+        returnValue: _i49.Future<_i42.Person?>.value(),
+        returnValueForMissingStub: _i49.Future<_i42.Person?>.value(),
+      ) as _i49.Future<_i42.Person?>);
 }
 
 /// A class which mocks [AreasDAO].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
+class MockAreasDAO extends _i1.Mock implements _i12.AreasDAO {
   @override
-  _i28.StreamAllConfig<_i40.Area> get baseStreamAllConfig =>
+  _i31.StreamAllConfig<_i43.Area> get baseStreamAllConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamAllConfig),
-        returnValue: _FakeStreamAllConfig_26<_i40.Area>(
+        returnValue: _FakeStreamAllConfig_29<_i43.Area>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-        returnValueForMissingStub: _FakeStreamAllConfig_26<_i40.Area>(
+        returnValueForMissingStub: _FakeStreamAllConfig_29<_i43.Area>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-      ) as _i28.StreamAllConfig<_i40.Area>);
+      ) as _i31.StreamAllConfig<_i43.Area>);
 
   @override
-  _i29.StreamCountConfig<_i40.Area> get baseStreamCountConfig =>
+  _i32.StreamCountConfig<_i43.Area> get baseStreamCountConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamCountConfig),
-        returnValue: _FakeStreamCountConfig_27<_i40.Area>(
+        returnValue: _FakeStreamCountConfig_30<_i43.Area>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-        returnValueForMissingStub: _FakeStreamCountConfig_27<_i40.Area>(
+        returnValueForMissingStub: _FakeStreamCountConfig_30<_i43.Area>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-      ) as _i29.StreamCountConfig<_i40.Area>);
+      ) as _i32.StreamCountConfig<_i43.Area>);
 
   @override
-  _i30.StreamSingleByIdConfig<_i40.Area> get baseStreamSingleByIdConfig =>
+  _i33.StreamSingleByIdConfig<_i43.Area> get baseStreamSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamSingleByIdConfig),
-        returnValue: _FakeStreamSingleByIdConfig_28<_i40.Area>(
+        returnValue: _FakeStreamSingleByIdConfig_31<_i43.Area>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeStreamSingleByIdConfig_28<_i40.Area>(
+        returnValueForMissingStub: _FakeStreamSingleByIdConfig_31<_i43.Area>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-      ) as _i30.StreamSingleByIdConfig<_i40.Area>);
+      ) as _i33.StreamSingleByIdConfig<_i43.Area>);
 
   @override
-  _i36.DeleteSingleByIdConfig<_i40.Area> get baseDeleteSingleByIdConfig =>
+  _i39.DeleteSingleByIdConfig<_i43.Area> get baseDeleteSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseDeleteSingleByIdConfig),
-        returnValue: _FakeDeleteSingleByIdConfig_34<_i40.Area>(
+        returnValue: _FakeDeleteSingleByIdConfig_37<_i43.Area>(
           this,
           Invocation.getter(#baseDeleteSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeDeleteSingleByIdConfig_34<_i40.Area>(
+        returnValueForMissingStub: _FakeDeleteSingleByIdConfig_37<_i43.Area>(
           this,
           Invocation.getter(#baseDeleteSingleByIdConfig),
         ),
-      ) as _i36.DeleteSingleByIdConfig<_i40.Area>);
+      ) as _i39.DeleteSingleByIdConfig<_i43.Area>);
 
   @override
-  _i37.UpdateObjectConfig<_i40.Area> get baseUpdateObjectConfig =>
+  _i40.UpdateObjectConfig<_i43.Area> get baseUpdateObjectConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseUpdateObjectConfig),
-        returnValue: _FakeUpdateObjectConfig_35<_i40.Area>(
+        returnValue: _FakeUpdateObjectConfig_38<_i43.Area>(
           this,
           Invocation.getter(#baseUpdateObjectConfig),
         ),
-        returnValueForMissingStub: _FakeUpdateObjectConfig_35<_i40.Area>(
+        returnValueForMissingStub: _FakeUpdateObjectConfig_38<_i43.Area>(
           this,
           Invocation.getter(#baseUpdateObjectConfig),
         ),
-      ) as _i37.UpdateObjectConfig<_i40.Area>);
+      ) as _i40.UpdateObjectConfig<_i43.Area>);
 
   @override
-  _i38.CreateObjectConfig<_i40.Area> get baseCreateObjectConfig =>
+  _i41.CreateObjectConfig<_i43.Area> get baseCreateObjectConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseCreateObjectConfig),
-        returnValue: _FakeCreateObjectConfig_36<_i40.Area>(
+        returnValue: _FakeCreateObjectConfig_39<_i43.Area>(
           this,
           Invocation.getter(#baseCreateObjectConfig),
         ),
-        returnValueForMissingStub: _FakeCreateObjectConfig_36<_i40.Area>(
+        returnValueForMissingStub: _FakeCreateObjectConfig_39<_i43.Area>(
           this,
           Invocation.getter(#baseCreateObjectConfig),
         ),
-      ) as _i38.CreateObjectConfig<_i40.Area>);
+      ) as _i41.CreateObjectConfig<_i43.Area>);
 
   @override
-  _i31.DatabaseService get db => (super.noSuchMethod(
+  _i34.DatabaseService get db => (super.noSuchMethod(
     Invocation.getter(#db),
-    returnValue: _FakeDatabaseService_29(this, Invocation.getter(#db)),
-    returnValueForMissingStub: _FakeDatabaseService_29(
+    returnValue: _FakeDatabaseService_32(this, Invocation.getter(#db)),
+    returnValueForMissingStub: _FakeDatabaseService_32(
       this,
       Invocation.getter(#db),
     ),
-  ) as _i31.DatabaseService);
+  ) as _i34.DatabaseService);
 
   @override
-  _i40.Area Function(Map<String, dynamic>) get fromJson => (super.noSuchMethod(
+  _i43.Area Function(Map<String, dynamic>) get fromJson => (super.noSuchMethod(
     Invocation.getter(#fromJson),
     returnValue: (Map<String, dynamic> json) =>
-        _FakeArea_38(this, Invocation.getter(#fromJson)),
+        _FakeArea_41(this, Invocation.getter(#fromJson)),
     returnValueForMissingStub: (Map<String, dynamic> json) =>
-        _FakeArea_38(this, Invocation.getter(#fromJson)),
-  ) as _i40.Area Function(Map<String, dynamic>));
+        _FakeArea_41(this, Invocation.getter(#fromJson)),
+  ) as _i43.Area Function(Map<String, dynamic>));
 
   @override
   _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
@@ -1712,16 +1779,16 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
   ) as _i4.DBGraphQLClient);
 
   @override
-  _i33.DocumentNode transformDocument(
-    _i33.DocumentNode? document, {
-    _i61.StreamableDAOParameters<_i40.Area>? parameters,
+  _i36.DocumentNode transformDocument(
+    _i36.DocumentNode? document, {
+    _i63.StreamableDAOParameters<_i43.Area>? parameters,
   }) => (super.noSuchMethod(
     Invocation.method(
       #transformDocument,
       [document],
       {#parameters: parameters},
     ),
-    returnValue: _FakeDocumentNode_31(
+    returnValue: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -1729,7 +1796,7 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
         {#parameters: parameters},
       ),
     ),
-    returnValueForMissingStub: _FakeDocumentNode_31(
+    returnValueForMissingStub: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -1737,14 +1804,14 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
         {#parameters: parameters},
       ),
     ),
-  ) as _i33.DocumentNode);
+  ) as _i36.DocumentNode);
 
   @override
-  _i34.PaginatableStreamBase<_i40.Area> streamAll({
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i43.Area> streamAll({
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAll, [], {
       #searchQuery: searchQuery,
@@ -1752,7 +1819,7 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
       #orderBy: orderBy,
       #secondLineField: secondLineField,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i40.Area>(
+    returnValue: _FakePaginatableStreamBase_35<_i43.Area>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -1761,7 +1828,7 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
         #secondLineField: secondLineField,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i40.Area>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i43.Area>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -1770,14 +1837,14 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
         #secondLineField: secondLineField,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i40.Area>);
+  ) as _i37.PaginatableStreamBase<_i43.Area>);
 
   @override
-  _i47.Future<List<_i40.Area>> query({
+  _i49.Future<List<_i43.Area>> query({
     bool? onlineFirst = false,
     String? searchQuery,
-    List<_i62.Filter<Object>>? where,
-    List<_i63.OrderBy>? orderBy,
+    List<_i64.Filter<Object>>? where,
+    List<_i65.OrderBy>? orderBy,
     int? limit,
   }) => (super.noSuchMethod(
     Invocation.method(#query, [], {
@@ -1787,28 +1854,28 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
       #orderBy: orderBy,
       #limit: limit,
     }),
-    returnValue: _i47.Future<List<_i40.Area>>.value(<_i40.Area>[]),
-    returnValueForMissingStub: _i47.Future<List<_i40.Area>>.value(
-      <_i40.Area>[],
+    returnValue: _i49.Future<List<_i43.Area>>.value(<_i43.Area>[]),
+    returnValueForMissingStub: _i49.Future<List<_i43.Area>>.value(
+      <_i43.Area>[],
     ),
-  ) as _i47.Future<List<_i40.Area>>);
+  ) as _i49.Future<List<_i43.Area>>);
 
   @override
-  _i47.Stream<_i40.Area?> streamSingleById({required String? id}) =>
+  _i49.Stream<_i43.Area?> streamSingleById({required String? id}) =>
       (super.noSuchMethod(
         Invocation.method(#streamSingleById, [], {#id: id}),
-        returnValue: _i47.Stream<_i40.Area?>.empty(),
-        returnValueForMissingStub: _i47.Stream<_i40.Area?>.empty(),
-      ) as _i47.Stream<_i40.Area?>);
+        returnValue: _i49.Stream<_i43.Area?>.empty(),
+        returnValueForMissingStub: _i49.Stream<_i43.Area?>.empty(),
+      ) as _i49.Stream<_i43.Area?>);
 
   @override
-  _i34.PaginatableStreamBase<_i40.Area> streamAllWithConfig({
-    required _i28.StreamAllConfig<_i40.Area>? streamAllConfig,
-    _i29.StreamCountConfig<_i40.Area>? streamCountConfig,
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i43.Area> streamAllWithConfig({
+    required _i31.StreamAllConfig<_i43.Area>? streamAllConfig,
+    _i32.StreamCountConfig<_i43.Area>? streamCountConfig,
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
     int? overrideTotalLimit,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAllWithConfig, [], {
@@ -1820,7 +1887,7 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
       #secondLineField: secondLineField,
       #overrideTotalLimit: overrideTotalLimit,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i40.Area>(
+    returnValue: _FakePaginatableStreamBase_35<_i43.Area>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -1832,7 +1899,7 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i40.Area>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i43.Area>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -1844,168 +1911,168 @@ class MockAreasDAO extends _i1.Mock implements _i9.AreasDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i40.Area>);
+  ) as _i37.PaginatableStreamBase<_i43.Area>);
 
   @override
-  _i47.Stream<_i40.Area?> streamSingleByIdWithConfig({
+  _i49.Stream<_i43.Area?> streamSingleByIdWithConfig({
     required String? id,
-    required _i30.StreamSingleByIdConfig<_i40.Area>? streamSingleByIdConfig,
+    required _i33.StreamSingleByIdConfig<_i43.Area>? streamSingleByIdConfig,
   }) => (super.noSuchMethod(
     Invocation.method(#streamSingleByIdWithConfig, [], {
       #id: id,
       #streamSingleByIdConfig: streamSingleByIdConfig,
     }),
-    returnValue: _i47.Stream<_i40.Area?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i40.Area?>.empty(),
-  ) as _i47.Stream<_i40.Area?>);
+    returnValue: _i49.Stream<_i43.Area?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i43.Area?>.empty(),
+  ) as _i49.Stream<_i43.Area?>);
 
   @override
-  _i47.Future<_i40.Area> createObject({required _i40.Area? newObject}) =>
+  _i49.Future<_i43.Area> createObject({required _i43.Area? newObject}) =>
       (super.noSuchMethod(
         Invocation.method(#createObject, [], {#newObject: newObject}),
-        returnValue: _i47.Future<_i40.Area>.value(
-          _FakeArea_38(
+        returnValue: _i49.Future<_i43.Area>.value(
+          _FakeArea_41(
             this,
             Invocation.method(#createObject, [], {#newObject: newObject}),
           ),
         ),
-        returnValueForMissingStub: _i47.Future<_i40.Area>.value(
-          _FakeArea_38(
+        returnValueForMissingStub: _i49.Future<_i43.Area>.value(
+          _FakeArea_41(
             this,
             Invocation.method(#createObject, [], {#newObject: newObject}),
           ),
         ),
-      ) as _i47.Future<_i40.Area>);
+      ) as _i49.Future<_i43.Area>);
 
   @override
-  _i47.Future<_i40.Area?> updateObject({
-    required _i40.Area? newObject,
-    required _i40.Area? oldObject,
+  _i49.Future<_i43.Area?> updateObject({
+    required _i43.Area? newObject,
+    required _i43.Area? oldObject,
   }) => (super.noSuchMethod(
     Invocation.method(#updateObject, [], {
       #newObject: newObject,
       #oldObject: oldObject,
     }),
-    returnValue: _i47.Future<_i40.Area?>.value(),
-    returnValueForMissingStub: _i47.Future<_i40.Area?>.value(),
-  ) as _i47.Future<_i40.Area?>);
+    returnValue: _i49.Future<_i43.Area?>.value(),
+    returnValueForMissingStub: _i49.Future<_i43.Area?>.value(),
+  ) as _i49.Future<_i43.Area?>);
 
   @override
-  _i47.Future<_i40.Area?> deleteById({required String? id}) =>
+  _i49.Future<_i43.Area?> deleteById({required String? id}) =>
       (super.noSuchMethod(
         Invocation.method(#deleteById, [], {#id: id}),
-        returnValue: _i47.Future<_i40.Area?>.value(),
-        returnValueForMissingStub: _i47.Future<_i40.Area?>.value(),
-      ) as _i47.Future<_i40.Area?>);
+        returnValue: _i49.Future<_i43.Area?>.value(),
+        returnValueForMissingStub: _i49.Future<_i43.Area?>.value(),
+      ) as _i49.Future<_i43.Area?>);
 }
 
 /// A class which mocks [ServicesDAO].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
+class MockServicesDAO extends _i1.Mock implements _i17.ServicesDAO {
   @override
-  _i28.StreamAllConfig<_i41.Service> get baseStreamAllConfig =>
+  _i31.StreamAllConfig<_i44.Service> get baseStreamAllConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamAllConfig),
-        returnValue: _FakeStreamAllConfig_26<_i41.Service>(
+        returnValue: _FakeStreamAllConfig_29<_i44.Service>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-        returnValueForMissingStub: _FakeStreamAllConfig_26<_i41.Service>(
+        returnValueForMissingStub: _FakeStreamAllConfig_29<_i44.Service>(
           this,
           Invocation.getter(#baseStreamAllConfig),
         ),
-      ) as _i28.StreamAllConfig<_i41.Service>);
+      ) as _i31.StreamAllConfig<_i44.Service>);
 
   @override
-  _i29.StreamCountConfig<_i41.Service> get baseStreamCountConfig =>
+  _i32.StreamCountConfig<_i44.Service> get baseStreamCountConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamCountConfig),
-        returnValue: _FakeStreamCountConfig_27<_i41.Service>(
+        returnValue: _FakeStreamCountConfig_30<_i44.Service>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-        returnValueForMissingStub: _FakeStreamCountConfig_27<_i41.Service>(
+        returnValueForMissingStub: _FakeStreamCountConfig_30<_i44.Service>(
           this,
           Invocation.getter(#baseStreamCountConfig),
         ),
-      ) as _i29.StreamCountConfig<_i41.Service>);
+      ) as _i32.StreamCountConfig<_i44.Service>);
 
   @override
-  _i30.StreamSingleByIdConfig<_i41.Service> get baseStreamSingleByIdConfig =>
+  _i33.StreamSingleByIdConfig<_i44.Service> get baseStreamSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseStreamSingleByIdConfig),
-        returnValue: _FakeStreamSingleByIdConfig_28<_i41.Service>(
+        returnValue: _FakeStreamSingleByIdConfig_31<_i44.Service>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeStreamSingleByIdConfig_28<_i41.Service>(
+        returnValueForMissingStub: _FakeStreamSingleByIdConfig_31<_i44.Service>(
           this,
           Invocation.getter(#baseStreamSingleByIdConfig),
         ),
-      ) as _i30.StreamSingleByIdConfig<_i41.Service>);
+      ) as _i33.StreamSingleByIdConfig<_i44.Service>);
 
   @override
-  _i36.DeleteSingleByIdConfig<_i41.Service> get baseDeleteSingleByIdConfig =>
+  _i39.DeleteSingleByIdConfig<_i44.Service> get baseDeleteSingleByIdConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseDeleteSingleByIdConfig),
-        returnValue: _FakeDeleteSingleByIdConfig_34<_i41.Service>(
+        returnValue: _FakeDeleteSingleByIdConfig_37<_i44.Service>(
           this,
           Invocation.getter(#baseDeleteSingleByIdConfig),
         ),
-        returnValueForMissingStub: _FakeDeleteSingleByIdConfig_34<_i41.Service>(
+        returnValueForMissingStub: _FakeDeleteSingleByIdConfig_37<_i44.Service>(
           this,
           Invocation.getter(#baseDeleteSingleByIdConfig),
         ),
-      ) as _i36.DeleteSingleByIdConfig<_i41.Service>);
+      ) as _i39.DeleteSingleByIdConfig<_i44.Service>);
 
   @override
-  _i37.UpdateObjectConfig<_i41.Service> get baseUpdateObjectConfig =>
+  _i40.UpdateObjectConfig<_i44.Service> get baseUpdateObjectConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseUpdateObjectConfig),
-        returnValue: _FakeUpdateObjectConfig_35<_i41.Service>(
+        returnValue: _FakeUpdateObjectConfig_38<_i44.Service>(
           this,
           Invocation.getter(#baseUpdateObjectConfig),
         ),
-        returnValueForMissingStub: _FakeUpdateObjectConfig_35<_i41.Service>(
+        returnValueForMissingStub: _FakeUpdateObjectConfig_38<_i44.Service>(
           this,
           Invocation.getter(#baseUpdateObjectConfig),
         ),
-      ) as _i37.UpdateObjectConfig<_i41.Service>);
+      ) as _i40.UpdateObjectConfig<_i44.Service>);
 
   @override
-  _i38.CreateObjectConfig<_i41.Service> get baseCreateObjectConfig =>
+  _i41.CreateObjectConfig<_i44.Service> get baseCreateObjectConfig =>
       (super.noSuchMethod(
         Invocation.getter(#baseCreateObjectConfig),
-        returnValue: _FakeCreateObjectConfig_36<_i41.Service>(
+        returnValue: _FakeCreateObjectConfig_39<_i44.Service>(
           this,
           Invocation.getter(#baseCreateObjectConfig),
         ),
-        returnValueForMissingStub: _FakeCreateObjectConfig_36<_i41.Service>(
+        returnValueForMissingStub: _FakeCreateObjectConfig_39<_i44.Service>(
           this,
           Invocation.getter(#baseCreateObjectConfig),
         ),
-      ) as _i38.CreateObjectConfig<_i41.Service>);
+      ) as _i41.CreateObjectConfig<_i44.Service>);
 
   @override
-  _i31.DatabaseService get db => (super.noSuchMethod(
+  _i34.DatabaseService get db => (super.noSuchMethod(
     Invocation.getter(#db),
-    returnValue: _FakeDatabaseService_29(this, Invocation.getter(#db)),
-    returnValueForMissingStub: _FakeDatabaseService_29(
+    returnValue: _FakeDatabaseService_32(this, Invocation.getter(#db)),
+    returnValueForMissingStub: _FakeDatabaseService_32(
       this,
       Invocation.getter(#db),
     ),
-  ) as _i31.DatabaseService);
+  ) as _i34.DatabaseService);
 
   @override
-  _i41.Service Function(Map<String, dynamic>) get fromJson =>
+  _i44.Service Function(Map<String, dynamic>) get fromJson =>
       (super.noSuchMethod(
         Invocation.getter(#fromJson),
         returnValue: (Map<String, dynamic> json) =>
-            _FakeService_39(this, Invocation.getter(#fromJson)),
+            _FakeService_42(this, Invocation.getter(#fromJson)),
         returnValueForMissingStub: (Map<String, dynamic> json) =>
-            _FakeService_39(this, Invocation.getter(#fromJson)),
-      ) as _i41.Service Function(Map<String, dynamic>));
+            _FakeService_42(this, Invocation.getter(#fromJson)),
+      ) as _i44.Service Function(Map<String, dynamic>));
 
   @override
   _i4.DBGraphQLClient get graphQLClient => (super.noSuchMethod(
@@ -2021,16 +2088,16 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
   ) as _i4.DBGraphQLClient);
 
   @override
-  _i33.DocumentNode transformDocument(
-    _i33.DocumentNode? document, {
-    _i61.StreamableDAOParameters<_i41.Service>? parameters,
+  _i36.DocumentNode transformDocument(
+    _i36.DocumentNode? document, {
+    _i63.StreamableDAOParameters<_i44.Service>? parameters,
   }) => (super.noSuchMethod(
     Invocation.method(
       #transformDocument,
       [document],
       {#parameters: parameters},
     ),
-    returnValue: _FakeDocumentNode_31(
+    returnValue: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -2038,7 +2105,7 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
         {#parameters: parameters},
       ),
     ),
-    returnValueForMissingStub: _FakeDocumentNode_31(
+    returnValueForMissingStub: _FakeDocumentNode_34(
       this,
       Invocation.method(
         #transformDocument,
@@ -2046,14 +2113,14 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
         {#parameters: parameters},
       ),
     ),
-  ) as _i33.DocumentNode);
+  ) as _i36.DocumentNode);
 
   @override
-  _i34.PaginatableStreamBase<_i41.Service> streamAll({
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i44.Service> streamAll({
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAll, [], {
       #searchQuery: searchQuery,
@@ -2061,7 +2128,7 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
       #orderBy: orderBy,
       #secondLineField: secondLineField,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i41.Service>(
+    returnValue: _FakePaginatableStreamBase_35<_i44.Service>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -2070,7 +2137,7 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
         #secondLineField: secondLineField,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i41.Service>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i44.Service>(
       this,
       Invocation.method(#streamAll, [], {
         #searchQuery: searchQuery,
@@ -2079,14 +2146,14 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
         #secondLineField: secondLineField,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i41.Service>);
+  ) as _i37.PaginatableStreamBase<_i44.Service>);
 
   @override
-  _i47.Future<List<_i41.Service>> query({
+  _i49.Future<List<_i44.Service>> query({
     bool? onlineFirst = false,
     String? searchQuery,
-    List<_i62.Filter<Object>>? where,
-    List<_i63.OrderBy>? orderBy,
+    List<_i64.Filter<Object>>? where,
+    List<_i65.OrderBy>? orderBy,
     int? limit,
   }) => (super.noSuchMethod(
     Invocation.method(#query, [], {
@@ -2096,28 +2163,28 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
       #orderBy: orderBy,
       #limit: limit,
     }),
-    returnValue: _i47.Future<List<_i41.Service>>.value(<_i41.Service>[]),
-    returnValueForMissingStub: _i47.Future<List<_i41.Service>>.value(
-      <_i41.Service>[],
+    returnValue: _i49.Future<List<_i44.Service>>.value(<_i44.Service>[]),
+    returnValueForMissingStub: _i49.Future<List<_i44.Service>>.value(
+      <_i44.Service>[],
     ),
-  ) as _i47.Future<List<_i41.Service>>);
+  ) as _i49.Future<List<_i44.Service>>);
 
   @override
-  _i47.Stream<_i41.Service?> streamSingleById({required String? id}) =>
+  _i49.Stream<_i44.Service?> streamSingleById({required String? id}) =>
       (super.noSuchMethod(
         Invocation.method(#streamSingleById, [], {#id: id}),
-        returnValue: _i47.Stream<_i41.Service?>.empty(),
-        returnValueForMissingStub: _i47.Stream<_i41.Service?>.empty(),
-      ) as _i47.Stream<_i41.Service?>);
+        returnValue: _i49.Stream<_i44.Service?>.empty(),
+        returnValueForMissingStub: _i49.Stream<_i44.Service?>.empty(),
+      ) as _i49.Stream<_i44.Service?>);
 
   @override
-  _i34.PaginatableStreamBase<_i41.Service> streamAllWithConfig({
-    required _i28.StreamAllConfig<_i41.Service>? streamAllConfig,
-    _i29.StreamCountConfig<_i41.Service>? streamCountConfig,
-    _i47.Stream<String?>? searchQuery,
-    _i47.Stream<List<_i62.Filter<Object>>>? where,
-    _i47.Stream<List<_i63.OrderBy>>? orderBy,
-    _i47.Stream<_i64.FieldMetadata<Object>?>? secondLineField,
+  _i37.PaginatableStreamBase<_i44.Service> streamAllWithConfig({
+    required _i31.StreamAllConfig<_i44.Service>? streamAllConfig,
+    _i32.StreamCountConfig<_i44.Service>? streamCountConfig,
+    _i49.Stream<String?>? searchQuery,
+    _i49.Stream<List<_i64.Filter<Object>>>? where,
+    _i49.Stream<List<_i65.OrderBy>>? orderBy,
+    _i49.Stream<_i66.FieldMetadata<Object>?>? secondLineField,
     int? overrideTotalLimit,
   }) => (super.noSuchMethod(
     Invocation.method(#streamAllWithConfig, [], {
@@ -2129,7 +2196,7 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
       #secondLineField: secondLineField,
       #overrideTotalLimit: overrideTotalLimit,
     }),
-    returnValue: _FakePaginatableStreamBase_32<_i41.Service>(
+    returnValue: _FakePaginatableStreamBase_35<_i44.Service>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -2141,7 +2208,7 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_32<_i41.Service>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_35<_i44.Service>(
       this,
       Invocation.method(#streamAllWithConfig, [], {
         #streamAllConfig: streamAllConfig,
@@ -2153,87 +2220,87 @@ class MockServicesDAO extends _i1.Mock implements _i14.ServicesDAO {
         #overrideTotalLimit: overrideTotalLimit,
       }),
     ),
-  ) as _i34.PaginatableStreamBase<_i41.Service>);
+  ) as _i37.PaginatableStreamBase<_i44.Service>);
 
   @override
-  _i47.Stream<_i41.Service?> streamSingleByIdWithConfig({
+  _i49.Stream<_i44.Service?> streamSingleByIdWithConfig({
     required String? id,
-    required _i30.StreamSingleByIdConfig<_i41.Service>? streamSingleByIdConfig,
+    required _i33.StreamSingleByIdConfig<_i44.Service>? streamSingleByIdConfig,
   }) => (super.noSuchMethod(
     Invocation.method(#streamSingleByIdWithConfig, [], {
       #id: id,
       #streamSingleByIdConfig: streamSingleByIdConfig,
     }),
-    returnValue: _i47.Stream<_i41.Service?>.empty(),
-    returnValueForMissingStub: _i47.Stream<_i41.Service?>.empty(),
-  ) as _i47.Stream<_i41.Service?>);
+    returnValue: _i49.Stream<_i44.Service?>.empty(),
+    returnValueForMissingStub: _i49.Stream<_i44.Service?>.empty(),
+  ) as _i49.Stream<_i44.Service?>);
 
   @override
-  _i47.Future<_i41.Service> createObject({required _i41.Service? newObject}) =>
+  _i49.Future<_i44.Service> createObject({required _i44.Service? newObject}) =>
       (super.noSuchMethod(
         Invocation.method(#createObject, [], {#newObject: newObject}),
-        returnValue: _i47.Future<_i41.Service>.value(
-          _FakeService_39(
+        returnValue: _i49.Future<_i44.Service>.value(
+          _FakeService_42(
             this,
             Invocation.method(#createObject, [], {#newObject: newObject}),
           ),
         ),
-        returnValueForMissingStub: _i47.Future<_i41.Service>.value(
-          _FakeService_39(
+        returnValueForMissingStub: _i49.Future<_i44.Service>.value(
+          _FakeService_42(
             this,
             Invocation.method(#createObject, [], {#newObject: newObject}),
           ),
         ),
-      ) as _i47.Future<_i41.Service>);
+      ) as _i49.Future<_i44.Service>);
 
   @override
-  _i47.Future<_i41.Service?> updateObject({
-    required _i41.Service? newObject,
-    required _i41.Service? oldObject,
+  _i49.Future<_i44.Service?> updateObject({
+    required _i44.Service? newObject,
+    required _i44.Service? oldObject,
   }) => (super.noSuchMethod(
     Invocation.method(#updateObject, [], {
       #newObject: newObject,
       #oldObject: oldObject,
     }),
-    returnValue: _i47.Future<_i41.Service?>.value(),
-    returnValueForMissingStub: _i47.Future<_i41.Service?>.value(),
-  ) as _i47.Future<_i41.Service?>);
+    returnValue: _i49.Future<_i44.Service?>.value(),
+    returnValueForMissingStub: _i49.Future<_i44.Service?>.value(),
+  ) as _i49.Future<_i44.Service?>);
 
   @override
-  _i47.Future<_i41.Service?> deleteById({required String? id}) =>
+  _i49.Future<_i44.Service?> deleteById({required String? id}) =>
       (super.noSuchMethod(
         Invocation.method(#deleteById, [], {#id: id}),
-        returnValue: _i47.Future<_i41.Service?>.value(),
-        returnValueForMissingStub: _i47.Future<_i41.Service?>.value(),
-      ) as _i47.Future<_i41.Service?>);
+        returnValue: _i49.Future<_i44.Service?>.value(),
+        returnValueForMissingStub: _i49.Future<_i44.Service?>.value(),
+      ) as _i49.Future<_i44.Service?>);
 }
 
 /// A class which mocks [LocalAuthService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
+class MockLocalAuthService extends _i1.Mock implements _i70.LocalAuthService {
   @override
   Duration get timeToReauth => (super.noSuchMethod(
     Invocation.getter(#timeToReauth),
-    returnValue: _FakeDuration_40(this, Invocation.getter(#timeToReauth)),
-    returnValueForMissingStub: _FakeDuration_40(
+    returnValue: _FakeDuration_43(this, Invocation.getter(#timeToReauth)),
+    returnValueForMissingStub: _FakeDuration_43(
       this,
       Invocation.getter(#timeToReauth),
     ),
   ) as Duration);
 
   @override
-  _i42.AuthRepository get authRepository => (super.noSuchMethod(
+  _i45.AuthRepository get authRepository => (super.noSuchMethod(
     Invocation.getter(#authRepository),
-    returnValue: _FakeAuthRepository_41(
+    returnValue: _FakeAuthRepository_44(
       this,
       Invocation.getter(#authRepository),
     ),
-    returnValueForMissingStub: _FakeAuthRepository_41(
+    returnValueForMissingStub: _FakeAuthRepository_44(
       this,
       Invocation.getter(#authRepository),
     ),
-  ) as _i42.AuthRepository);
+  ) as _i45.AuthRepository);
 
   @override
   bool get isAuthenticationInProgress => (super.noSuchMethod(
@@ -2250,21 +2317,21 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
   ) as bool);
 
   @override
-  _i47.Stream<void> get refreshUIStream => (super.noSuchMethod(
+  _i49.Stream<void> get refreshUIStream => (super.noSuchMethod(
     Invocation.getter(#refreshUIStream),
-    returnValue: _i47.Stream<void>.empty(),
-    returnValueForMissingStub: _i47.Stream<void>.empty(),
-  ) as _i47.Stream<void>);
+    returnValue: _i49.Stream<void>.empty(),
+    returnValueForMissingStub: _i49.Stream<void>.empty(),
+  ) as _i49.Stream<void>);
 
   @override
-  bool shouldAuthenticateForRoute(_i69.AppRoute? route) => (super.noSuchMethod(
+  bool shouldAuthenticateForRoute(_i71.AppRoute? route) => (super.noSuchMethod(
     Invocation.method(#shouldAuthenticateForRoute, [route]),
     returnValue: false,
     returnValueForMissingStub: false,
   ) as bool);
 
   @override
-  void revokeAuthForRoute(_i69.AppRoute? route) => super.noSuchMethod(
+  void revokeAuthForRoute(_i71.AppRoute? route) => super.noSuchMethod(
     Invocation.method(#revokeAuthForRoute, [route]),
     returnValueForMissingStub: null,
   );
@@ -2276,7 +2343,7 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
   );
 
   @override
-  void didChangeAppLifecycleState(_i70.AppLifecycleState? state) =>
+  void didChangeAppLifecycleState(_i72.AppLifecycleState? state) =>
       super.noSuchMethod(
         Invocation.method(#didChangeAppLifecycleState, [state]),
         returnValueForMissingStub: null,
@@ -2289,41 +2356,41 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
   );
 
   @override
-  void resetAuthState({_i69.AppRoute? route}) => super.noSuchMethod(
+  void resetAuthState({_i71.AppRoute? route}) => super.noSuchMethod(
     Invocation.method(#resetAuthState, [], {#route: route}),
     returnValueForMissingStub: null,
   );
 
   @override
-  _i47.Future<bool> canCheckBiometrics() => (super.noSuchMethod(
+  _i49.Future<bool> canCheckBiometrics() => (super.noSuchMethod(
     Invocation.method(#canCheckBiometrics, []),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
-  _i47.Future<bool> authenticate() => (super.noSuchMethod(
+  _i49.Future<bool> authenticate() => (super.noSuchMethod(
     Invocation.method(#authenticate, []),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
-  _i47.Future<void> dispose() => (super.noSuchMethod(
+  _i49.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<bool> didPopRoute() => (super.noSuchMethod(
+  _i49.Future<bool> didPopRoute() => (super.noSuchMethod(
     Invocation.method(#didPopRoute, []),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
-  bool handleStartBackGesture(_i71.PredictiveBackEvent? backEvent) =>
+  bool handleStartBackGesture(_i73.PredictiveBackEvent? backEvent) =>
       (super.noSuchMethod(
         Invocation.method(#handleStartBackGesture, [backEvent]),
         returnValue: false,
@@ -2331,7 +2398,7 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
       ) as bool);
 
   @override
-  void handleUpdateBackGestureProgress(_i71.PredictiveBackEvent? backEvent) =>
+  void handleUpdateBackGestureProgress(_i73.PredictiveBackEvent? backEvent) =>
       super.noSuchMethod(
         Invocation.method(#handleUpdateBackGestureProgress, [backEvent]),
         returnValueForMissingStub: null,
@@ -2356,20 +2423,20 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
   );
 
   @override
-  _i47.Future<bool> didPushRoute(String? route) => (super.noSuchMethod(
+  _i49.Future<bool> didPushRoute(String? route) => (super.noSuchMethod(
     Invocation.method(#didPushRoute, [route]),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
-  _i47.Future<bool> didPushRouteInformation(
-    _i46.RouteInformation? routeInformation,
+  _i49.Future<bool> didPushRouteInformation(
+    _i48.RouteInformation? routeInformation,
   ) => (super.noSuchMethod(
     Invocation.method(#didPushRouteInformation, [routeInformation]),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
   void didChangeMetrics() => super.noSuchMethod(
@@ -2390,27 +2457,27 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
   );
 
   @override
-  void didChangeLocales(List<_i70.Locale>? locales) => super.noSuchMethod(
+  void didChangeLocales(List<_i72.Locale>? locales) => super.noSuchMethod(
     Invocation.method(#didChangeLocales, [locales]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void didChangeViewFocus(_i70.ViewFocusEvent? event) => super.noSuchMethod(
+  void didChangeViewFocus(_i72.ViewFocusEvent? event) => super.noSuchMethod(
     Invocation.method(#didChangeViewFocus, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  _i47.Future<_i70.AppExitResponse> didRequestAppExit() => (super.noSuchMethod(
+  _i49.Future<_i72.AppExitResponse> didRequestAppExit() => (super.noSuchMethod(
     Invocation.method(#didRequestAppExit, []),
-    returnValue: _i47.Future<_i70.AppExitResponse>.value(
-      _i70.AppExitResponse.exit,
+    returnValue: _i49.Future<_i72.AppExitResponse>.value(
+      _i72.AppExitResponse.exit,
     ),
-    returnValueForMissingStub: _i47.Future<_i70.AppExitResponse>.value(
-      _i70.AppExitResponse.exit,
+    returnValueForMissingStub: _i49.Future<_i72.AppExitResponse>.value(
+      _i72.AppExitResponse.exit,
     ),
-  ) as _i47.Future<_i70.AppExitResponse>);
+  ) as _i49.Future<_i72.AppExitResponse>);
 
   @override
   void didHaveMemoryPressure() => super.noSuchMethod(
@@ -2429,57 +2496,57 @@ class MockLocalAuthService extends _i1.Mock implements _i68.LocalAuthService {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockConnectivityService extends _i1.Mock
-    implements _i72.ConnectivityService {
+    implements _i74.ConnectivityService {
   @override
   String get urlToPing => (super.noSuchMethod(
     Invocation.getter(#urlToPing),
-    returnValue: _i55.dummyValue<String>(this, Invocation.getter(#urlToPing)),
-    returnValueForMissingStub: _i55.dummyValue<String>(
+    returnValue: _i57.dummyValue<String>(this, Invocation.getter(#urlToPing)),
+    returnValueForMissingStub: _i57.dummyValue<String>(
       this,
       Invocation.getter(#urlToPing),
     ),
   ) as String);
 
   @override
-  _i43.ValueStream<bool> get connectivityStream => (super.noSuchMethod(
+  _i46.ValueStream<bool> get connectivityStream => (super.noSuchMethod(
     Invocation.getter(#connectivityStream),
-    returnValue: _FakeValueStream_42<bool>(
+    returnValue: _FakeValueStream_45<bool>(
       this,
       Invocation.getter(#connectivityStream),
     ),
-    returnValueForMissingStub: _FakeValueStream_42<bool>(
+    returnValueForMissingStub: _FakeValueStream_45<bool>(
       this,
       Invocation.getter(#connectivityStream),
     ),
-  ) as _i43.ValueStream<bool>);
+  ) as _i46.ValueStream<bool>);
 
   @override
-  _i47.Future<bool> isConnected() => (super.noSuchMethod(
+  _i49.Future<bool> isConnected() => (super.noSuchMethod(
     Invocation.method(#isConnected, []),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
-  _i47.Future<void> dispose() => (super.noSuchMethod(
+  _i49.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 }
 
 /// A class which mocks [NotificationsService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsService extends _i1.Mock
-    implements _i73.NotificationsService {
+    implements _i75.NotificationsService {
   @override
-  _i47.Stream<_i74.Notification> get onNotificationTapStream =>
+  _i49.Stream<_i76.Notification> get onNotificationTapStream =>
       (super.noSuchMethod(
         Invocation.getter(#onNotificationTapStream),
-        returnValue: _i47.Stream<_i74.Notification>.empty(),
-        returnValueForMissingStub: _i47.Stream<_i74.Notification>.empty(),
-      ) as _i47.Stream<_i74.Notification>);
+        returnValue: _i49.Stream<_i76.Notification>.empty(),
+        returnValueForMissingStub: _i49.Stream<_i76.Notification>.empty(),
+      ) as _i49.Stream<_i76.Notification>);
 
   @override
   bool get isPaused => (super.noSuchMethod(
@@ -2489,7 +2556,7 @@ class MockNotificationsService extends _i1.Mock
   ) as bool);
 
   @override
-  void addForegroundNotificationTap(_i74.Notification? notification) =>
+  void addForegroundNotificationTap(_i76.Notification? notification) =>
       super.noSuchMethod(
         Invocation.method(#addForegroundNotificationTap, [notification]),
         returnValueForMissingStub: null,
@@ -2508,110 +2575,110 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  _i47.Future<_i74.Notification?> getInitialNotification() =>
+  _i49.Future<_i76.Notification?> getInitialNotification() =>
       (super.noSuchMethod(
         Invocation.method(#getInitialNotification, []),
-        returnValue: _i47.Future<_i74.Notification?>.value(),
-        returnValueForMissingStub: _i47.Future<_i74.Notification?>.value(),
-      ) as _i47.Future<_i74.Notification?>);
+        returnValue: _i49.Future<_i76.Notification?>.value(),
+        returnValueForMissingStub: _i49.Future<_i76.Notification?>.value(),
+      ) as _i49.Future<_i76.Notification?>);
 
   @override
-  _i47.Future<void> scheduleBirthDayNotification([
-    _i75.NotificationSetting? notificationSetting,
+  _i49.Future<void> scheduleBirthDayNotification([
+    _i77.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleBirthDayNotification, [notificationSetting]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> scheduleAttendanceNotification([
-    _i75.NotificationSetting? notificationSetting,
+  _i49.Future<void> scheduleAttendanceNotification([
+    _i77.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleAttendanceNotification, [notificationSetting]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> scheduleKodasNotification([
-    _i75.NotificationSetting? notificationSetting,
+  _i49.Future<void> scheduleKodasNotification([
+    _i77.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleKodasNotification, [notificationSetting]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> scheduleConfessionNotification([
-    _i75.NotificationSetting? notificationSetting,
+  _i49.Future<void> scheduleConfessionNotification([
+    _i77.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleConfessionNotification, [notificationSetting]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> scheduleDefaultNotifications() => (super.noSuchMethod(
+  _i49.Future<void> scheduleDefaultNotifications() => (super.noSuchMethod(
     Invocation.method(#scheduleDefaultNotifications, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> notify(
-    _i74.Notification? notification, {
+  _i49.Future<void> notify(
+    _i76.Notification? notification, {
     int? id,
-    _i76.NotificationDetails? notificationDetails,
+    _i78.NotificationDetails? notificationDetails,
   }) => (super.noSuchMethod(
     Invocation.method(
       #notify,
       [notification],
       {#id: id, #notificationDetails: notificationDetails},
     ),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<bool> requestNotificationsPermission() => (super.noSuchMethod(
+  _i49.Future<bool> requestNotificationsPermission() => (super.noSuchMethod(
     Invocation.method(#requestNotificationsPermission, []),
-    returnValue: _i47.Future<bool>.value(false),
-    returnValueForMissingStub: _i47.Future<bool>.value(false),
-  ) as _i47.Future<bool>);
+    returnValue: _i49.Future<bool>.value(false),
+    returnValueForMissingStub: _i49.Future<bool>.value(false),
+  ) as _i49.Future<bool>);
 
   @override
-  _i47.Future<void> onTransition(
-    _i57.Bloc<Object?, Object?>? bloc,
-    _i57.Transition<Object?, Object?>? transition,
+  _i49.Future<void> onTransition(
+    _i59.Bloc<Object?, Object?>? bloc,
+    _i59.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  _i47.Future<void> dispose() => (super.noSuchMethod(
+  _i49.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i47.Future<void>.value(),
-    returnValueForMissingStub: _i47.Future<void>.value(),
-  ) as _i47.Future<void>);
+    returnValue: _i49.Future<void>.value(),
+    returnValueForMissingStub: _i49.Future<void>.value(),
+  ) as _i49.Future<void>);
 
   @override
-  void onCreate(_i57.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onCreate(_i59.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onCreate, [bloc]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i57.Bloc<dynamic, dynamic>? bloc, Object? event) =>
+  void onEvent(_i59.Bloc<dynamic, dynamic>? bloc, Object? event) =>
       super.noSuchMethod(
         Invocation.method(#onEvent, [bloc, event]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i57.BlocBase<dynamic>? bloc, _i57.Change<dynamic>? change) =>
+  void onChange(_i59.BlocBase<dynamic>? bloc, _i59.Change<dynamic>? change) =>
       super.noSuchMethod(
         Invocation.method(#onChange, [bloc, change]),
         returnValueForMissingStub: null,
@@ -2619,7 +2686,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   void onError(
-    _i57.BlocBase<dynamic>? bloc,
+    _i59.BlocBase<dynamic>? bloc,
     Object? error,
     StackTrace? stackTrace,
   ) => super.noSuchMethod(
@@ -2629,7 +2696,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   void onDone(
-    _i57.Bloc<dynamic, dynamic>? bloc,
+    _i59.Bloc<dynamic, dynamic>? bloc,
     Object? event, [
     Object? error,
     StackTrace? stackTrace,
@@ -2639,7 +2706,7 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  void onClose(_i57.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onClose(_i59.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onClose, [bloc]),
     returnValueForMissingStub: null,
   );
@@ -2648,12 +2715,12 @@ class MockNotificationsService extends _i1.Mock
 /// A class which mocks [PackageInfo].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockPackageInfo extends _i1.Mock implements _i77.PackageInfo {
+class MockPackageInfo extends _i1.Mock implements _i79.PackageInfo {
   @override
   String get appName => (super.noSuchMethod(
     Invocation.getter(#appName),
-    returnValue: _i55.dummyValue<String>(this, Invocation.getter(#appName)),
-    returnValueForMissingStub: _i55.dummyValue<String>(
+    returnValue: _i57.dummyValue<String>(this, Invocation.getter(#appName)),
+    returnValueForMissingStub: _i57.dummyValue<String>(
       this,
       Invocation.getter(#appName),
     ),
@@ -2662,8 +2729,8 @@ class MockPackageInfo extends _i1.Mock implements _i77.PackageInfo {
   @override
   String get packageName => (super.noSuchMethod(
     Invocation.getter(#packageName),
-    returnValue: _i55.dummyValue<String>(this, Invocation.getter(#packageName)),
-    returnValueForMissingStub: _i55.dummyValue<String>(
+    returnValue: _i57.dummyValue<String>(this, Invocation.getter(#packageName)),
+    returnValueForMissingStub: _i57.dummyValue<String>(
       this,
       Invocation.getter(#packageName),
     ),
@@ -2672,8 +2739,8 @@ class MockPackageInfo extends _i1.Mock implements _i77.PackageInfo {
   @override
   String get version => (super.noSuchMethod(
     Invocation.getter(#version),
-    returnValue: _i55.dummyValue<String>(this, Invocation.getter(#version)),
-    returnValueForMissingStub: _i55.dummyValue<String>(
+    returnValue: _i57.dummyValue<String>(this, Invocation.getter(#version)),
+    returnValueForMissingStub: _i57.dummyValue<String>(
       this,
       Invocation.getter(#version),
     ),
@@ -2682,8 +2749,8 @@ class MockPackageInfo extends _i1.Mock implements _i77.PackageInfo {
   @override
   String get buildNumber => (super.noSuchMethod(
     Invocation.getter(#buildNumber),
-    returnValue: _i55.dummyValue<String>(this, Invocation.getter(#buildNumber)),
-    returnValueForMissingStub: _i55.dummyValue<String>(
+    returnValue: _i57.dummyValue<String>(this, Invocation.getter(#buildNumber)),
+    returnValueForMissingStub: _i57.dummyValue<String>(
       this,
       Invocation.getter(#buildNumber),
     ),
@@ -2692,11 +2759,11 @@ class MockPackageInfo extends _i1.Mock implements _i77.PackageInfo {
   @override
   String get buildSignature => (super.noSuchMethod(
     Invocation.getter(#buildSignature),
-    returnValue: _i55.dummyValue<String>(
+    returnValue: _i57.dummyValue<String>(
       this,
       Invocation.getter(#buildSignature),
     ),
-    returnValueForMissingStub: _i55.dummyValue<String>(
+    returnValueForMissingStub: _i57.dummyValue<String>(
       this,
       Invocation.getter(#buildSignature),
     ),

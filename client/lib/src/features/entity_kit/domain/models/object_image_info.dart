@@ -1,22 +1,19 @@
 import 'package:equatable/equatable.dart';
 
-abstract class ObjectImageInfo with Equatable {
+class ObjectImageInfo with Equatable {
   static String photoCacheKeyOf(String cacheKey, DateTime? updatedTime) =>
       '$cacheKey@${updatedTime?.toIso8601String()}';
 
-  String get cacheKey;
+  final String table;
+  final String id;
+  final DateTime? lastUpdatedTime;
 
-  DateTime? get lastUpdatedTime;
+  String get cacheKey => '$table/$id';
 
   String get photoCacheKey => photoCacheKeyOf(cacheKey, lastUpdatedTime);
 
   @override
   List<Object?> get props => [cacheKey, lastUpdatedTime];
-  const ObjectImageInfo();
 
-  Future<String> getDownloadUrl();
-
-  Future<String> getUploadUrl({String? contentType});
-
-  Future<void> delete();
+  const ObjectImageInfo(this.table, this.id, {this.lastUpdatedTime});
 }

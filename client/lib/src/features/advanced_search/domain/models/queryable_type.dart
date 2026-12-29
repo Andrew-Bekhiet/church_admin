@@ -1,10 +1,6 @@
-import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:equatable/equatable.dart';
-import 'package:flutter/widgets.dart';
 
 class QueryableType<T extends Object> with Equatable {
   final String name;
@@ -18,21 +14,6 @@ class QueryableType<T extends Object> with Equatable {
   final FieldMetadata? keyField;
 
   Type get type => T;
-
-  Iterable<FieldMetadata> get filterableFields => fieldsMetadata.where(
-    (field) => !field.isCodeOnly && field.isEnabled,
-  );
-
-  Iterable<FieldMetadata> get orderableFields => filterableFields.where(
-    (field) => field.isOrderable,
-  );
-
-  StreamableDAO? get dao =>
-      isEnum ? null : DatabaseService.I.daosByType[T] as StreamableDAO?;
-
-  bool get isSelectableAsReference => isEnum || dao != null;
-
-  IconData get icon => ViewableObjectService.I.getDefaultIconFor<T>();
 
   @override
   List<Object?> get props => [
@@ -64,6 +45,9 @@ class QueryableType<T extends Object> with Equatable {
        fromJson = null,
        isEnum = true,
        keyField = null;
+
+  /// Calls [use] with the type this describes.
+  R withType<R>(R Function<E extends Object>() use) => use<T>();
 
   bool hasField(String fieldName) {
     return fieldsMetadataByName.containsKey(fieldName);

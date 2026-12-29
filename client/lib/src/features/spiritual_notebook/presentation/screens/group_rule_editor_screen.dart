@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
@@ -91,7 +92,7 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
     if (ref
         .read(spiritualNotebookBootstrapCubitProvider)
         .state
-        .hasRuleQuestions) {
+        .hasRuleQuestionsWith(ref.read(featureFlagsRepoProvider))) {
       final questions = _questions = RuleQuestionsCubit(
         questionsApi: ref.read(coreQuestionsApiProvider),
       );
@@ -148,7 +149,7 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
               locksVerses: !ref
                   .read(spiritualNotebookBootstrapCubitProvider)
                   .state
-                  .hasRuleVerses,
+                  .hasRuleVersesWith(ref.read(featureFlagsRepoProvider)),
               onStandingQuestions: _questions == null
                   ? null
                   : () => unawaited(_openStandingQuestions()),
@@ -222,6 +223,7 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
   Future<void> _addItem() async {
     if (!context.isCurrentRoute) return;
     final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
+    final featureFlags = ref.read(featureFlagsRepoProvider);
     final item = await AddRuleItemSheet.pickNewItem(
       context,
       writeQuestion: () =>
@@ -239,7 +241,7 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
           booksFailed: state.bibleBooks is BibleBooksFailed,
           onLoadBooks: () => unawaited(_cubit.loadBooks()),
           offersQuestions: _questions != null,
-          offersVerses: bootstrap.state.hasRuleVerses,
+          offersVerses: bootstrap.state.hasRuleVersesWith(featureFlags),
         ),
       ),
     );

@@ -13,7 +13,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
@@ -90,7 +89,7 @@ class Class extends ViewableWithIDAndImage
 
   @override
   ObjectImageInfo get imageInfo =>
-      FunctionsObjectImageInfo('classes', id, lastUpdatedTime: photoUpdatedAt);
+      ObjectImageInfo('classes', id, lastUpdatedTime: photoUpdatedAt);
 
   @override
   String get typeName => AdvancedQueriesMetadata().$class.name;

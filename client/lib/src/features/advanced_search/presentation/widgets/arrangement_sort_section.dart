@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
@@ -10,11 +12,15 @@ import 'package:material_ui/material_ui.dart';
 
 class ArrangementSortSection extends StatelessWidget {
   final QueryableType queryableType;
+  final QueryableFields fields;
+  final SearchableTypes searchableTypes;
   final ListArrangement arrangement;
   final ValueChanged<ListArrangement> onChanged;
 
   const ArrangementSortSection({
     required this.queryableType,
+    required this.fields,
+    required this.searchableTypes,
     required this.arrangement,
     required this.onChanged,
     super.key,
@@ -32,6 +38,8 @@ class ArrangementSortSection extends StatelessWidget {
         ...orderBy.mapIndexed(
           (i, row) => OrderByWidget(
             selectedQueryableType: queryableType,
+            fields: fields,
+            searchableTypes: searchableTypes,
             orderBy: row,
             labelText: i == 0 ? 'حسب' : 'ثم حسب',
             onChanged: (newValue) => onChanged(
@@ -52,16 +60,19 @@ class ArrangementSortSection extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           child: TextButton.icon(
             key: ArrangementSortSectionKeys.addSort,
-            onPressed: queryableType.orderableFields.isEmpty
+            onPressed: fields.orderableOf(queryableType).isEmpty
                 ? null
                 : () => onChanged(
                     arrangement.withOrderBy([
                       ...orderBy,
                       OrderBy(
-                        field: queryableType.orderableFields.firstWhere(
-                          (f) => f != queryableType.keyField,
-                          orElse: () => queryableType.orderableFields.first,
-                        ),
+                        field: fields
+                            .orderableOf(queryableType)
+                            .firstWhere(
+                              (f) => f != queryableType.keyField,
+                              orElse: () =>
+                                  fields.orderableOf(queryableType).first,
+                            ),
                       ),
                     ]),
                   ),

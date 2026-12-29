@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
@@ -17,10 +18,12 @@ class ImageUrlCacheService {
 
   final SyncKVStore<String> box;
   final BaseCacheManager cacheManager;
+  final FunctionsService _functionsService;
 
   ImageUrlCacheService({
     required this.box,
     required this.cacheManager,
+    required this._functionsService,
   });
 
   Future<File> getImageFile(ObjectImageInfo imageInfo) async {
@@ -84,7 +87,10 @@ class ImageUrlCacheService {
   }
 
   Future<String> _getUrlAndSaveToCache(ObjectImageInfo imageInfo) async {
-    final downloadUrl = await imageInfo.getDownloadUrl();
+    final downloadUrl = await _functionsService.getDownloadUrl(
+      imageInfo.table,
+      imageInfo.id,
+    );
 
     await _updateFileAndUrlCache(imageInfo, downloadUrl);
 

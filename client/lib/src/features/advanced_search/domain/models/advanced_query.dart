@@ -8,8 +8,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
-import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -46,11 +44,6 @@ class AdvancedQuery with _$AdvancedQuery implements ToJson, SerializableExtra {
 
   @override
   Map<String, dynamic> toJson() => _$AdvancedQueryToJson(this);
-
-  AdvancedQuery withEnabledFields() => copyWith(
-    filters: filters.whereEnabled(),
-    orderBy: orderBy.whereEnabled(),
-  );
 
   Json serializeFilter() =>
       logicalOperator.queryToJson(const DotField(), filters);

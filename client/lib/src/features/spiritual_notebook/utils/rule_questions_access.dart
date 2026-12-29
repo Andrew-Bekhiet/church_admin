@@ -4,22 +4,27 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
 
 extension RuleQuestionsAccess on SpiritualNotebookBootstrapState {
-  bool get hasRuleQuestions => profile?.hasRuleQuestions ?? false;
+  bool hasRuleQuestionsWith(FeatureFlagsRepository featureFlags) =>
+      profile?.hasRuleQuestionsWith(featureFlags) ?? false;
 
-  bool get hasOwnItems => profile?.hasOwnItems ?? false;
+  bool hasOwnItemsWith(FeatureFlagsRepository featureFlags) =>
+      profile?.hasOwnItemsWith(featureFlags) ?? false;
 
-  bool get hasRuleVerses => profile?.hasRuleVerses ?? false;
+  bool hasRuleVersesWith(FeatureFlagsRepository featureFlags) =>
+      profile?.hasRuleVersesWith(featureFlags) ?? false;
 }
 
 /// Each needs both the app's flag and the Core's feature.
 extension ProfileRuleQuestionsAccess on CoreProfile {
-  bool get hasRuleQuestions => _hasOn(CoreFeature.ruleQuestions);
+  bool hasRuleQuestionsWith(FeatureFlagsRepository featureFlags) =>
+      _hasOn(CoreFeature.ruleQuestions, featureFlags);
 
-  bool get hasOwnItems => _hasOn(CoreFeature.ownRule);
+  bool hasOwnItemsWith(FeatureFlagsRepository featureFlags) =>
+      _hasOn(CoreFeature.ownRule, featureFlags);
 
-  bool get hasRuleVerses => _hasOn(CoreFeature.ruleVerses);
+  bool hasRuleVersesWith(FeatureFlagsRepository featureFlags) =>
+      _hasOn(CoreFeature.ruleVerses, featureFlags);
 
-  bool _hasOn(CoreFeature feature) =>
-      FeatureFlagsRepository.I.enableSpiritualNotebookRuleQuestions &&
-      hasFeature(feature);
+  bool _hasOn(CoreFeature feature, FeatureFlagsRepository featureFlags) =>
+      featureFlags.enableSpiritualNotebookRuleQuestions && hasFeature(feature);
 }

@@ -11,6 +11,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sembast/sembast_memory.dart';
 
 import '../../../fakes/fake_box.dart';
+import '../../../fakes/mock_functions_service.dart';
 
 void main() {
   final person = Person(
@@ -90,6 +91,7 @@ void main() {
 
     expect(
       ImageUrlCacheService(
+        functionsService: MockFunctionsService(),
         box: box,
         cacheManager: cacheManager,
       ).getCachedImageUrl(person.imageInfo),
@@ -108,6 +110,7 @@ void main() {
 
     expect(
       ImageUrlCacheService(
+        functionsService: MockFunctionsService(),
         box: box,
         cacheManager: cacheManager,
       ).getCachedImageUrl(updatedPerson.imageInfo),

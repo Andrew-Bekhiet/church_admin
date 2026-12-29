@@ -1,3 +1,5 @@
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/filter_builder.dart';
@@ -7,12 +9,16 @@ import 'package:material_ui/material_ui.dart';
 
 class FiltersBuilder extends StatelessWidget {
   final QueryableType queryableType;
+  final QueryableFields fields;
+  final SearchableTypes searchableTypes;
   final List<Filter> filters;
   final void Function(List<Filter>) onChanged;
   final bool canAddManyFilters;
 
   const FiltersBuilder({
     required this.queryableType,
+    required this.fields,
+    required this.searchableTypes,
     required this.filters,
     required this.onChanged,
     this.canAddManyFilters = true,
@@ -21,7 +27,7 @@ class FiltersBuilder extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final filterableFields = queryableType.filterableFields;
+    final filterableFields = fields.filterableOf(queryableType);
 
     return Column(
       mainAxisSize: MainAxisSize.min,
@@ -30,20 +36,17 @@ class FiltersBuilder extends StatelessWidget {
         ...filters.mapIndexed(
           (i, filter) => FilterBuilder(
             queryableType: queryableType,
+            fields: fields,
+            searchableTypes: searchableTypes,
             filter: filter,
             onFieldChanged: (field) {
               final Filter newFilter;
               final fieldType = field.fieldQueryableType;
-              if (fieldType != null &&
-                  (field.operators.isEmpty ||
-                      !fieldType.isSelectableAsReference)) {
+              if (fieldType != null && searchableTypes.needsSubField(field)) {
                 final newField = field.redirectTo(
-                  fieldType.filterableFields.firstWhere(
-                    (f) =>
-                        f.operators.isNotEmpty ||
-                        (f.fieldQueryableType?.isSelectableAsReference ??
-                            false),
-                  ),
+                  fields
+                      .filterableOf(fieldType)
+                      .firstWhere(searchableTypes.canStandAlone),
                 );
                 newFilter = Filter(
                   newField,
