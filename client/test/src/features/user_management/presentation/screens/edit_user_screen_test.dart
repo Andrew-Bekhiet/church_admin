@@ -1,7 +1,26 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/presentation/screens/edit_user_screen.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_scope_action_buttons.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_admin_scope_widget.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/service_admin_scope_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
-import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
@@ -11,6 +30,8 @@ import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
+import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 class _MockUsersDAO extends Mock implements UsersDAO {}
@@ -80,15 +101,8 @@ void main() {
 
   Future<void> openFormOf(WidgetTester tester, User servant) =>
       tester.pumpWidget(
-        MaterialApp(
-          locale: const Locale('ar', 'EG'),
-          supportedLocales: const [Locale('ar', 'EG')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
-          ),
-          home: EditUserScreen(intent: UpdateUser(user: servant)),
+        MaterialUiTestApp.withThemeAndLocale(
+          child: EditUserScreen(intent: UpdateUser(user: servant)),
         ),
       );
 
@@ -101,8 +115,9 @@ void main() {
     await tester.pump();
 
     expect(
-      tester.widget<Text>(find.byKey(EditUserScreenKeys.errorMessage)).data,
-      contains(sundaySchool.name),
+      tester.textIn(find.byKey(EditUserScreenKeys.errorMessage)),
+      'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة '
+      'محددة في نفس الخدمة. احذف إحداهما من: ${sundaySchool.name}',
     );
   });
 
@@ -120,9 +135,7 @@ void main() {
 
     expect(scopeCards, findsOne);
     expect(
-      tester
-          .widget<Text>(find.byKey(ServiceAdminScopeFieldsKeys.studyYearLabel))
-          .data,
+      tester.textIn(find.byKey(ServiceAdminScopeFieldsKeys.studyYearLabel)),
       thirdPrimary.name,
     );
   });

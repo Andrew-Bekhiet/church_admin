@@ -1,6 +1,6 @@
 import 'dart:ui' show Color;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
 
 class AttendanceBreakdownSlice {
   final AttendanceCounts counts;

@@ -1,6 +1,16 @@
 import 'dart:collection';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown_row.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/class_attendance_rate.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/study_year_servants_attendance.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:collection/collection.dart';
 
 /// A [MeetingsAttendanceAnalysis] scoped to a single day, where averages and
@@ -47,7 +57,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// each slice. Empty when the scope can't be mapped to classes (e.g. groups).
   final List<Class> classes;
 
-  final String wholeScopeServantsLabel;
+  final WholeScope wholeScope;
 
   late final AttendanceCounts counts = AttendanceCounts.ofDistinctPersons(
     rosterMembers,
@@ -90,7 +100,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
-    required this.wholeScopeServantsLabel,
+    required this.wholeScope,
     required super.title,
     required super.meetings,
     this.classes = const [],
@@ -106,12 +116,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
             rosterMembers.whereNot((member) => member.asServant),
           ),
           rows: [
-            for (final rate in classAttendanceRates)
-              AttendanceBreakdownRow(
-                name: rate.displayName,
-                counts: rate.counts,
-                color: rate.classColor,
-              ),
+            for (final rate in classAttendanceRates) ClassAttendanceRow(rate),
           ],
         ),
       if (servants.isNotEmpty)
@@ -120,11 +125,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
           counts: AttendanceCounts.ofDistinctPersons(servants),
           rows: [
             for (final attendance in servantsAttendanceByStudyYear)
-              AttendanceBreakdownRow(
-                name: attendance.studyYear?.name ?? wholeScopeServantsLabel,
-                counts: attendance.counts,
-                countsByGenderLabel: attendance.countsByGenderLabel,
-              ),
+              ServantsAttendanceRow(attendance, wholeScope: wholeScope),
           ],
         ),
     ];

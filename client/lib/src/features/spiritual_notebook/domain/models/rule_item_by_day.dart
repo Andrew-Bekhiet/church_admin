@@ -1,6 +1,7 @@
-import 'dart:math';
-
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -33,38 +34,12 @@ class RuleItemByDay extends Equatable {
 
   /// None when it differs by day.
   int? get commonTarget {
-    final targets = _targets;
+    final targets = this.targets;
 
     return targets.length == 1 ? targets.first : null;
   }
 
-  String get daysInWords =>
-      WeekdaySet.values
-          .firstWhereOrNull(
-            (set) => const SetEquality<CoreWeekday>().equals(days, set.days),
-          )
-          ?.label ??
-      days.map((day) => day.shortLabel).join('، ');
-
-  /// One number, or the least and the most when it differs by day.
-  String get targetInWords => switch (commonTarget) {
-    final target? => target.inArabicDigits,
-    null =>
-      '${_targets.reduce(min).inArabicDigits} لـ '
-          '${_targets.reduce(max).inArabicDigits}',
-  };
-
-  /// Each of its targets with the days that have it.
-  List<String> get targetsWithDaysInWords => [
-    for (final part in splitByNonNull((item) => item.target))
-      '${part.targetInWords}: ${part.daysInWords}',
-  ];
-
-  /// What its target counts, said of the most when it differs by day.
-  String? get unitInWords =>
-      NotebookItemCatalog.unitFor(key, count: _targets.reduce(max));
-
-  Set<int> get _targets => {for (final item in itemByDay.values) item.target};
+  Set<int> get targets => {for (final item in itemByDay.values) item.target};
 
   @override
   List<Object?> get props => [itemByDay];

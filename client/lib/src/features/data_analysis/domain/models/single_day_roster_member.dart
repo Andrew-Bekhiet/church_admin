@@ -1,6 +1,8 @@
-import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 
 /// A distinct roster person for a single day, as returned by the
 /// `meetingsRosterDemographics` query. Carries the class slice (study year +

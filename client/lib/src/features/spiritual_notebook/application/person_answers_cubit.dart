@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// Every read is logged as the reader's, so what was read is kept and one
@@ -7,10 +11,7 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
   static bool _always() => true;
 
   final String _personRef;
-  final CoreQuestionsApi? _givenQuestionsApi;
-  late final CoreQuestionsApi _questionsApi =
-      _givenQuestionsApi ??
-      globalProviderContainer.read(coreQuestionsApiProvider);
+  final CoreQuestionsApi _questionsApi;
 
   // Asked at each request: what turns them off may do so under an open page.
   final bool Function() _areAnswersAsked;
@@ -20,10 +21,9 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
 
   PersonAnswersCubit({
     required this._personRef,
+    required this._questionsApi,
     this._areAnswersAsked = _always,
-    CoreQuestionsApi? questionsApi,
-  }) : _givenQuestionsApi = questionsApi,
-       super(
+  }) : super(
          _areAnswersAsked()
              ? const PersonAnswersLoading()
              : const PersonAnswersHidden(),

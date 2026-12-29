@@ -1,6 +1,13 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/models/platform_value.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/application/this_device_push_registration.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:mocktail/mocktail.dart';
@@ -66,6 +73,7 @@ class PushRegistrationFixture {
   ThisDevicePushRegistration buildRegistration() => ThisDevicePushRegistration(
     firebaseMessaging: firebaseMessaging,
     functionsService: functionsService,
+    loggingService: FakeLoggingService(),
   );
 
   NotificationsService buildNotificationsService(
@@ -86,6 +94,10 @@ class PushRegistrationFixture {
       thisDevicePushRegistration: registration,
       storage: _MockNotificationsStorage(),
       settings: _AcceptingNotificationsSettingsStorage(),
+      currentPlatformService: const CurrentPlatformService(
+        PlatformValue.android,
+      ),
+      getPhotoFile: (_) => throw UnimplementedError(),
     );
   }
 

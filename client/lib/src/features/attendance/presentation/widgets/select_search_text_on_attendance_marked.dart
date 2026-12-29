@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_marked_notification.dart';
 import 'package:flutter/widgets.dart';
 
 class SelectSearchTextOnAttendanceMarked extends StatelessWidget {

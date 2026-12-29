@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/class_attendance_rate_name.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_grid.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +14,7 @@ class SingleDayKpisSummaryGrid extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataAnalysis;
     final topClass = analysis.topClass;
     final lowestClass = analysis.lowestClass;
 
@@ -17,28 +23,28 @@ class SingleDayKpisSummaryGrid extends StatelessWidget {
       children: [
         AttendanceKpiTile(
           icon: const Icon(Symbols.percent),
-          label: 'نسبة الحضور',
+          label: texts.singleDayKpis.rate,
           value: analysis.counts.rateLabel,
           emphasized: true,
         ),
         AttendanceKpiTile(
           key: SingleDayKpisSummaryGridKeys.attendedTile,
           icon: const Icon(Symbols.groups),
-          label: 'إجمالي الحضور',
+          label: texts.singleDayKpis.total,
           value: analysis.counts.attended.toString(),
-          caption: 'من أصل ${analysis.counts.expected}',
+          caption: texts.singleDayKpis.outOf(count: analysis.counts.expected),
         ),
         if (analysis.hasClassRanking) ...[
           AttendanceKpiTile(
             icon: const Icon(Symbols.workspace_premium),
-            label: 'أعلى فصل حضورًا',
-            value: topClass?.displayName ?? '—',
+            label: texts.singleDayKpis.topClass,
+            value: topClass?.displayNameIn(Translations.of(context)) ?? '—',
             caption: topClass?.counts.rateLabel,
           ),
           AttendanceKpiTile(
             icon: const Icon(Symbols.trending_down),
-            label: 'أقل فصل حضورًا',
-            value: lowestClass?.displayName ?? '—',
+            label: texts.singleDayKpis.lowestClass,
+            value: lowestClass?.displayNameIn(Translations.of(context)) ?? '—',
             caption: lowestClass?.counts.rateLabel,
           ),
         ],

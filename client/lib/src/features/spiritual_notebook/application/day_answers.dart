@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
 import 'package:equatable/equatable.dart';
 
 /// Where the answers of one day of a member stand, out of what was read of

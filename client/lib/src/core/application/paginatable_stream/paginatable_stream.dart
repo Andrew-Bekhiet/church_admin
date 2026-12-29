@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_data.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 

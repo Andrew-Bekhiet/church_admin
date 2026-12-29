@@ -1,0 +1,89 @@
+editObject:
+  name: الاسم
+  save: حفظ
+  delete: حذف
+  deleted: تم الحذف بنجاح
+  movedOutOfSight: تم النقل
+  saved: تم بنجاح
+  savedButPhotoFailed: تم الحفظ لكن تعذر رفع الصورة
+saveProgress:
+  uploadingPhoto: جار رفع الصورة ...
+  deleting: جار الحذف ...
+  saving: جار الحفظ ...
+editError(context=ObjectEditError, param=error):
+  nameRequired: برجاء إدخال الاسم
+  areaRequired: يجب اختيار منطقة واحدة على الأقل
+  familyIsItsOwnParent: لا يمكن أن تكون عائلة أب أو أم لنفسها
+  familyIsItsOwnChild: لا يمكن أن تكون عائلة أبن أو أبنة لنفسها
+  familyOrLocationRequired: يجب اختيار عائلة أو تحديد الموقع
+  serviceRequired: يجب اختيار الخدمة
+  studyYearsRequired: برجاء ادخال السنتين الدراسيتين
+  studyYearsReversed: السنة الدراسية الأولى لا يمكن أن تكون أكبر من الثانية
+  defaultMeetingNameRequired: برجاء إدخال اسم الاجتماع
+  studyYearsOutsideService: السنة الدراسية يجب ان تكون بين سنوات الخدمة
+discardChangesDialog:
+  title: هل تريد تجاهل التغييرات؟
+  explanation: التغييرات التي لم يتم حفظها سيتم فقدانها.
+  confirm: تجاهل
+  cancel: متابعة التعديل
+deleteConfirmationDialog:
+  title: "هل تريد حذف ${objectName: String}؟"
+  explanation: لا يمكن التراجع عن الحذف.
+  confirm: حذف
+moveOutOfSightDialog:
+  title: لن تتمكن من رؤية البيانات بعد الحفظ
+  explanation: بعد الحفظ ستصبح هذه البيانات خارج المناطق والخدمات التي تتابعها، ولن تتمكن من رؤيتها أو تعديلها.
+  confirm: حفظ
+imagePicker:
+  camera: الكاميرا
+  gallery: من المعرض
+  deletePhotoQuestion: هل تريد حذف الصورة؟
+  'no': لا
+  'yes': نعم
+  deletePhotoTooltip: حذف الصورة
+  cropTitle: قص الصورة
+copiableProperty:
+  copyTooltip: نسخ
+  incompleteData: بيانات غير كاملة
+selectAllOrNone:
+  selectNone: تحديد لا شئ
+  selectAll: تحديد الكل
+viewableObjectList:
+  empty: لا يوجد بيانات
+genderField:
+  label: النوع
+  male: ذكر
+  female: أنثى
+  any: غير معين
+gender(context=Gender, param=gender):
+  male: ذكر
+  female: أنثى
+  any: غير محدد
+genderGroup(context=Gender, param=gender):
+  male: بنين
+  female: بنات
+  any: بنين و بنات
+colorField:
+  label: اللون
+  clearTooltip: حذف اللون
+colorPicker:
+  title: اختيار اللون
+  shade: درجة اللون ١
+  tonalShade: درجة اللون ٢
+  presets: ألوان جاهزة
+  advanced: متقدم
+dateFields:
+  clearTooltip: حذف التاريخ
+  rangeFrom: من
+  rangeTo: إلى
+objectSelection:
+  choose: "اختيار ${label: String}"
+  add: "إضافة ${name: String}"
+  done: تم
+  clearTooltip: حذف القيمة
+requiredField:
+  message: هذا الحقل مطلوب
+  enterMissing: "برجاء ادخال ${label: String}"
+  chooseMissing: "برجاء اختيار ${label: String}"
+showMore:
+  title: اظهار المزيد

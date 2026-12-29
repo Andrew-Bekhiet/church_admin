@@ -1,8 +1,16 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
+import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_object_points_map.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:uuid/uuid.dart';
 
-class SelectPolygon extends StatelessWidget {
+class SelectPolygon extends ConsumerWidget {
   final Polygon? initialValue;
   final void Function(Polygon? value) onValueChanged;
 
@@ -13,7 +21,10 @@ class SelectPolygon extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).advancedSearch;
+    final viewableObjectService = ref.read(viewableObjectServiceProvider);
+
     return TappableFormField<Polygon?>(
       onTap: (state) async {
         final initialArea = Area(
@@ -54,11 +65,11 @@ class SelectPolygon extends StatelessWidget {
         }
       },
       decoration: (_, _) => InputDecoration(
-        prefixIcon: Icon(ViewableObjectService.I.getDefaultIconFor<Area>()),
+        prefixIcon: Icon(viewableObjectService.getDefaultIconFor<Area>()),
       ),
       initialValue: initialValue,
       builder: (_, state) => state.value != null
-          ? const ListTile(title: Text('مساحة على الخريطة'))
+          ? ListTile(title: Text(texts.polygon.areaOnMap))
           : null,
     );
   }

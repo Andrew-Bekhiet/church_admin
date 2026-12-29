@@ -1,5 +1,24 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/domain/create_user_request.dart';
+import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
+import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
+import 'package:church_admin/src/features/user_management/domain/user_form_validation_error.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -34,6 +53,7 @@ void main() {
       initial: initial ?? validDraft,
       functions: functions,
       analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+      loggingService: FakeLoggingService(),
     );
 
     setUpAll(() {

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One answer as somebody who follows its writer reads it.
@@ -20,6 +22,7 @@ class FollowedAnswerText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
     final textTheme = TextTheme.of(context);
     final questionThen = answer.questionText;
 
@@ -29,7 +32,7 @@ class FollowedAnswerText extends StatelessWidget {
       children: [
         if (questionThen.isNotEmpty && questionThen != questionShown)
           Text(
-            'السؤال وقتها: $questionThen',
+            texts.person.questionThen(question: questionThen),
             key: FollowedAnswerTextKeys.questionThen,
             style: textTheme.labelMedium,
           ),
@@ -44,8 +47,8 @@ class FollowedAnswerText extends StatelessWidget {
         else if (answer.verse == null)
           Text(
             isUnderAnswered
-                ? 'كلام الإجابة مش ظاهر ليك'
-                : 'جاوب، وكلام الإجابة مش ظاهر ليك',
+                ? texts.person.wordsWithheld
+                : texts.person.answeredWordsWithheld,
             key: FollowedAnswerTextKeys.words,
           ),
       ],

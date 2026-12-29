@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_action_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_joined_by_link_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_link_request_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -34,12 +44,14 @@ class ServantJoinRequestsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
+
     if (requests.isEmpty) {
-      return const CoreStatusView(
+      return CoreStatusView(
         key: ServantJoinRequestsListKeys.empty,
         icon: Symbols.check_circle,
-        title: 'مفيش طلبات انضمام دلوقتي',
-        subtitle: 'أول ما حد يطلب ينضم لفصل من فصولك أو يدخل من لينك الفصل، هيظهر هنا.',
+        title: texts.link.emptyTitle,
+        subtitle: texts.link.emptyHint,
       );
     }
 
@@ -54,7 +66,7 @@ class ServantJoinRequestsList extends StatelessWidget {
               key: ServantJoinRequestsListKeys.approveAllButton,
               onPressed: isSubmitting ? null : onApproveAll,
               child: ServantProgressButtonLabel.keepingSize(
-                label: 'أكّد المطابقين',
+                label: texts.link.approveAll,
                 isInProgress:
                     runningAction?.$1 ==
                     ServantRequestsActionKind.approveAllLinks,

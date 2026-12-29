@@ -1,26 +1,18 @@
-import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
 
 extension PeopleCountedWords on int {
   /// This many people with the noun of [audiences].
   String peopleInWords(List<GroupAudience> audiences) {
-    final (one, two, few) = switch ((
+    final people = t.notebookRules.people;
+
+    return switch ((
       audiences.contains(GroupAudience.members),
       audiences.contains(GroupAudience.servants),
     )) {
-      (true, true) => ('مخدوم وخادم', 'مخدومين وخدام', 'مخدومين وخدام'),
-      (false, true) => ('خادم', 'خادمين', 'خدام'),
-      _ => ('مخدوم', 'مخدومين', 'مخدومين'),
+      (true, true) => people.everyone(count: this),
+      (false, true) => people.servants(count: this),
+      _ => people.members(count: this),
     };
-    final noun = Intl.plural(
-      this,
-      one: one,
-      two: two,
-      few: few,
-      other: one,
-      locale: 'ar_EG',
-    );
-
-    return '$inArabicDigits $noun';
   }
 }

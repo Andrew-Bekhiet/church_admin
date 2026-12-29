@@ -1,7 +1,18 @@
-import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/core/services/database/data_checks_document_transformer.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/models/viewables_enum.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/history/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/history/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
+import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:gql/ast.dart';
 import 'package:graphql/client.dart';
 
@@ -22,7 +33,7 @@ class HistoryDAO {
   }) => PaginatableStream<LastRecordedByInfo, void>.simple(
     factory: (request) => graphQLClient.subscribeAndReturnParsed(
       SubscriptionOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           document,
         ),
         operationName: operationName,
@@ -174,7 +185,7 @@ class HistoryDAO {
   }) {
     return graphQLClient.mutateAndReturnParsed(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationinsertPersonLastCall,
         ),
         operationName: 'insertPersonLastCall',
@@ -196,7 +207,7 @@ class HistoryDAO {
   }) {
     return graphQLClient.mutateAndReturnParsed(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationinsertPersonLastConfession,
         ),
         operationName: 'insertPersonLastConfession',
@@ -215,7 +226,7 @@ class HistoryDAO {
   Stream<List<KodasRecord>> streamDayKodas({required DateTime day}) {
     return graphQLClient.subscribeAndReturnParsed(
       SubscriptionOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeSubscriptionwatchDayKodas,
         ),
         operationName: 'watchDayKodas',
@@ -233,7 +244,7 @@ class HistoryDAO {
   }) {
     return graphQLClient.mutateAndReturnParsedNullable(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationrecordKodas,
         ),
         operationName: 'recordKodas',
@@ -254,7 +265,7 @@ class HistoryDAO {
   Future<KodasRecord> deleteKodas({required String kodasRecordId}) {
     return graphQLClient.mutateAndReturnParsed(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationdeleteKodas,
         ),
         operationName: 'deleteKodas',
@@ -277,7 +288,7 @@ class HistoryDAO {
   }) {
     return graphQLClient.mutateAndReturnParsed(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationinsertPersonLastVisit,
         ),
         operationName: 'insertPersonLastVisit',
@@ -301,7 +312,7 @@ class HistoryDAO {
   }) {
     return graphQLClient.mutateAndReturnParsed(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationinsertFamilyLastVisit,
         ),
         operationName: 'insertFamilyLastVisit',
@@ -325,7 +336,7 @@ class HistoryDAO {
   }) {
     return graphQLClient.mutateAndReturnParsed(
       MutationOptions(
-        document: DataChecksDocumentTransformer.removeDataChecksIfDisabled(
+        document: db.dataChecksDocuments.removeDataChecksIfDisabled(
           documentNodeMutationinsertStreetLastVisit,
         ),
         operationName: 'insertStreetLastVisit',

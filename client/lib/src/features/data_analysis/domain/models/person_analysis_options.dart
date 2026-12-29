@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 
 class PersonAnalysisOptions {
   final DateTimeRange dateRange;

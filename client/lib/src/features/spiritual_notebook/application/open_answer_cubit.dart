@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/open_answer_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_to_answer.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -8,10 +12,8 @@ class OpenAnswerCubit extends Cubit<OpenAnswerState> {
   final String _profileId;
   final CoreNotebookApi _notebookApi;
 
-  OpenAnswerCubit({required this._profileId, CoreNotebookApi? notebookApi})
-    : _notebookApi =
-          notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-      super(const OpenAnswerIdle());
+  OpenAnswerCubit({required this._profileId, required this._notebookApi})
+    : super(const OpenAnswerIdle());
 
   /// Nothing while this one is being read or any is open. A second choice
   /// wins over the first.

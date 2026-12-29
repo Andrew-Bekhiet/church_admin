@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_state.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// `asServant`: `null` includes both member and servant rows; `true`
@@ -14,10 +16,9 @@ class PersonAttendanceAnalysisCubit
   PersonAttendanceAnalysisCubit({
     required this._personId,
     required PersonAnalysisOptions options,
+    required this._dao,
     this._asServant,
-    MeetingsDAO? dao,
-  }) : _dao = dao ?? DatabaseService.I.meetings,
-       super(const PersonAttendanceAnalysisLoading()) {
+  }) : super(const PersonAttendanceAnalysisLoading()) {
     unawaited(load(options));
   }
 

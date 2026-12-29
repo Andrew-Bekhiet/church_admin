@@ -1,5 +1,8 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -32,7 +35,7 @@ void main() {
         setUp: () async {
           await AuthBlocFixture.cacheExpiredAuthUser();
 
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           when(mockRepo.refreshToken()).thenAnswer(
@@ -53,7 +56,7 @@ void main() {
         setUp: () async {
           await AuthBlocFixture.cacheExpiredAuthUser();
 
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           when(mockRepo.refreshToken()).thenAnswer(
@@ -73,7 +76,7 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'a session with a fresh token stays signed in when the app reconnects',
         setUp: () {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           when(mockRepo.refreshToken()).thenAnswer(
@@ -109,9 +112,11 @@ void main() {
                 },
               );
 
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.initialAuthUser,
-          );
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.initialAuthUser,
+              );
         },
         build: AuthBlocFixture.createAuthBloc,
         act: (bloc) async {
@@ -161,9 +166,11 @@ void main() {
                 },
               );
 
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.initialAuthUser,
-          );
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.initialAuthUser,
+              );
         },
         build: () =>
             withClock(Clock.fixed(now), AuthBlocFixture.createAuthBloc),
@@ -181,7 +188,7 @@ void main() {
           ),
         ],
         verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           verify(mockRepo.refreshToken()).called(1);
