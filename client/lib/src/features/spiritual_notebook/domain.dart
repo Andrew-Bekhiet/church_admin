@@ -1,6 +1,7 @@
 export 'domain/models/add_book_error.dart';
 export 'domain/models/add_book_sheet_result.dart';
 export 'domain/models/add_rule_item_choice.dart';
+export 'domain/models/add_rule_item_result.dart';
 export 'domain/models/answer_counts.dart';
 export 'domain/models/answer_draft.dart';
 export 'domain/models/answer_kind.dart';
@@ -101,6 +102,7 @@ export 'domain/models/program_levels_def.dart';
 export 'domain/models/program_streak_def.dart';
 export 'domain/models/program_tree_stage_def.dart';
 export 'domain/models/progress_snapshot.dart';
+export 'domain/models/question_error.dart';
 export 'domain/models/queued_mark.dart';
 export 'domain/models/reaching_group_rule.dart';
 export 'domain/models/reading_range_error.dart';

@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/church_admin.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +22,9 @@ class AdvancedTextInput<E extends Object> extends StatelessWidget {
   final String? counterText;
   final int? errorMaxLines;
   final int? maxLines;
+
+  /// With it the error is announced, under this key.
+  final Key? errorKey;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
 
@@ -43,6 +47,7 @@ class AdvancedTextInput<E extends Object> extends StatelessWidget {
     this.maxLength,
     this.counterText,
     this.errorMaxLines,
+    this.errorKey,
     this.onChanged,
     this.onSubmitted,
     super.key,
@@ -79,7 +84,16 @@ class AdvancedTextInput<E extends Object> extends StatelessWidget {
             suffixIcon: suffixIcon,
             counterText: counterText,
             errorMaxLines: errorMaxLines,
-            errorText: error == null ? null : translateError(error),
+            errorText: error == null || errorKey != null
+                ? null
+                : translateError(error),
+            error: switch ((error, errorKey)) {
+              (final error?, final key?) => AnnouncedErrorText(
+                translateError(error),
+                textKey: key,
+              ),
+              _ => null,
+            },
           ),
         );
       },

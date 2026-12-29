@@ -1,0 +1,96 @@
+import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_feature_flags_repo.dart';
+import '../support/fake_core_server.dart';
+
+class MockCoreGroupRulesApi extends Mock implements CoreGroupRulesApi {}
+
+void main() {
+  const private = RuleQuestion(
+    text: 'موقف حسّيت فيه بربنا؟',
+    answerKind: AnswerKind.text,
+    visibility: AnswerVisibility.private,
+    countsInPoints: true,
+  );
+
+  late FakeCoreServer server;
+
+  setUp(() => server = FakeCoreServer());
+
+  Future<T> onTheDay<T>(Future<T> Function() body) =>
+      withClock(Clock.fixed(DateTime.utc(2026, 12, 26, 10)), body);
+
+  ServantMemberRuleCubit build() {
+    server.reply('/v1/people/person-1/rule', const [
+      FakeCoreReply(200, {
+        'source': 'personal',
+        'weekdays': [
+          {
+            'weekday': 0,
+            'items': [
+              {
+                'key': 'q_0a1b2c3d',
+                'title': 'موقف حسّيت فيه بربنا؟',
+                'question': {
+                  'text': 'موقف حسّيت فيه بربنا؟',
+                  'answer_kind': 'text',
+                  'visibility': 'shared',
+                  'counts_in_points': true,
+                },
+                'source': {'kind': 'personal'},
+              },
+            ],
+          },
+        ],
+      }),
+    ]);
+
+    return ServantMemberRuleCubit(
+      personRef: 'person-1',
+      cohort: const CoreCohort(
+        id: 'cohort-1',
+        ref: 'cls:class-1',
+        name: 'فصل رابعة',
+        kind: CoreCohortKind.classCohort,
+        deleted: false,
+      ),
+      supervisionApi: CoreSupervisionApi(http: server.httpClient),
+      groupRulesApi: MockCoreGroupRulesApi(),
+      role: const CoreUserRole(
+        isPriest: false,
+        churchWide: {},
+        byCohortRef: {
+          'cls:class-1': {CoreServantPermission.setRule},
+        },
+      ),
+      featureFlags: FakeFeatureFlagsRepo(
+        enableSpiritualNotebookSupervision: true,
+      ),
+    );
+  }
+
+  blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
+    'a question is added on the days it was written for',
+    build: build,
+    act: (cubit) => onTheDay(() async {
+      await cubit.loadRule();
+      cubit.addItem(
+        const NewQuestionItem(
+          private,
+          days: {CoreWeekday.sunday, CoreWeekday.wednesday},
+        ),
+      );
+    }),
+    verify: (cubit) {
+      final added = (cubit.state as ServantMemberRuleLoaded).draft.items
+          .singleWhere((grouped) => grouped.key != 'q_0a1b2c3d');
+      expect(added.days, {CoreWeekday.sunday, CoreWeekday.wednesday});
+      expect(added.onFirstDay.question, private);
+      expect(added.onFirstDay.isStandingQuestion, isFalse);
+    },
+  );
+}

@@ -35,6 +35,8 @@ class MemberRuleScreenHarness {
   Future<void> pumpScreen(
     WidgetTester tester, {
     bool groupRulesOn = false,
+    bool questionsOn = false,
+    Set<CoreFeature> features = const {},
     ThemeData? theme,
     bool disableAnimations = false,
   }) async {
@@ -54,6 +56,13 @@ class MemberRuleScreenHarness {
       initialState: SpiritualNotebookBootstrapLoaded(
         cohorts: [cohort],
         selectedCohort: cohort,
+        profile: CoreProfile(
+          id: 'profile-1',
+          displayName: 'مينا',
+          role: CoreProfileRole.self,
+          features: features,
+          pinProtected: false,
+        ),
       ),
     );
     when(() => bootstrap.load(force: true)).thenAnswer((_) async {});
@@ -64,12 +73,16 @@ class MemberRuleScreenHarness {
       coreGroupRulesApiProvider.overrideWithValue(
         CoreGroupRulesApi(http: server.httpClient),
       ),
+      coreQuestionsApiProvider.overrideWithValue(
+        CoreQuestionsApi(http: server.httpClient),
+      ),
       authBlocProvider.overrideWithValue(authBloc),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
       featureFlagsRepoProvider.overrideWithValue(
         FakeFeatureFlagsRepo(
           enableSpiritualNotebookSupervision: true,
           enableSpiritualNotebookGroupRules: groupRulesOn,
+          enableSpiritualNotebookRuleQuestions: questionsOn,
         ),
       ),
     ]);

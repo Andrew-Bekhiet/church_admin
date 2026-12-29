@@ -14,10 +14,17 @@ class RuleSectionsView extends StatelessWidget {
   /// None on a rule that is read, and while an edited one waits for a save.
   final ValueChanged<RuleEntry>? onTap;
 
+  final bool showsAnswerReader;
+
+  /// Questions are shown and take no tap.
+  final bool locksQuestions;
+
   const RuleSectionsView({
     required this.entries,
     required this.onTap,
     this.knownCohorts = const [],
+    this.showsAnswerReader = false,
+    this.locksQuestions = false,
     super.key,
   }) : isReadOnly = false;
 
@@ -26,7 +33,9 @@ class RuleSectionsView extends StatelessWidget {
     this.knownCohorts = const [],
     super.key,
   }) : isReadOnly = true,
-       onTap = null;
+       onTap = null,
+       showsAnswerReader = false,
+       locksQuestions = false;
 
   @override
   Widget build(BuildContext context) {
@@ -50,7 +59,8 @@ class RuleSectionsView extends StatelessWidget {
                     entries: entries,
                     isReadOnly: isReadOnly,
                     knownCohorts: knownCohorts,
-                    onTap: onTap,
+                    onTap: locksQuestions ? null : onTap,
+                    showsAnswerReader: showsAnswerReader,
                   )
                 else
                   RuleEntryGrid(

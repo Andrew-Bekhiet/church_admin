@@ -64,9 +64,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   void editItem(RuleItemEdit edit) =>
       _changeDraft((loaded) => _edited(loaded, edit));
 
-  /// Puts [newItem] on every day of the week, or one taken out back on the
-  /// days it had. A free item or a reading takes
-  /// its key now, one no item of his rules has, and keeps it.
+  /// Puts [newItem] on its days; one taken out goes back on the days it had.
+  /// A new one takes its key now, one no item of his rules has, and keeps it.
   void addItem(NewRuleItem newItem) => _changeDraft((loaded) {
     final item = newItem.toRuleItemAmong(
       [
@@ -78,9 +77,13 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       newKeyHex: uuid.ruleItemKeyHex,
     );
 
-    return loaded.withChanges(
-      loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
-    );
+    return switch (newItem) {
+      // A question is asked on the days chosen for it.
+      NewQuestionItem(:final days) => _edited(loaded, SetRuleItem(item, days)),
+      _ => loaded.withChanges(
+        loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
+      ),
+    };
   });
 
   void chooseStart(CairoDay day) => _changeDraft((loaded) {

@@ -4,9 +4,7 @@ extension CoreText on String {
   String get asCoreKeeps => replaceAll(RegExp(r'\r\n?'), '\n').trim();
 
   /// The Core counts code points: an emoji is one.
-  bool fitsCoreLength(int max) {
-    final length = asCoreKeeps.runes.length;
+  int get coreLength => asCoreKeeps.runes.length;
 
-    return length > 0 && length <= max;
-  }
+  bool fitsCoreLength(int max) => coreLength > 0 && coreLength <= max;
 }

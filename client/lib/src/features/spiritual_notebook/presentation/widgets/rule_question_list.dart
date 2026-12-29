@@ -7,10 +7,13 @@ class RuleQuestionList extends StatelessWidget {
   final List<CoreCohort> knownCohorts;
   final ValueChanged<RuleEntry>? onTap;
 
+  final bool showsAnswerReader;
+
   const RuleQuestionList({
     required this.entries,
     required this.isReadOnly,
     this.knownCohorts = const [],
+    this.showsAnswerReader = false,
     this.onTap,
     super.key,
   });
@@ -28,6 +31,7 @@ class RuleQuestionList extends StatelessWidget {
             entry: entry,
             isReadOnly: isReadOnly,
             knownCohorts: knownCohorts,
+            showsAnswerReader: showsAnswerReader,
             onTap: onTap == null ? null : () => onTap(entry),
           ),
       ],
