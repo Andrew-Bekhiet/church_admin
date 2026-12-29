@@ -11,7 +11,6 @@ extension LeftToRightText on String {
   static const String _popDirectionalFormatting = '\u202C';
   static const String _popDirectionalIsolate = '\u2069';
 
-  /// How the app writes days for people.
   static const String _dayPattern = 'yyyy/M/d';
   static const String _dayLocale = 'ar_EG';
 

@@ -17,7 +17,7 @@ class AdvancedCheckboxTile<E extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdvancedFieldBuilder<bool, E>(
       field: field,
-      builder: (context, state, _) => CheckboxListTile(
+      builder: (_, state, _) => CheckboxListTile(
         title: Text(title),
         value: state.value,
         focusNode: field.focusNode,

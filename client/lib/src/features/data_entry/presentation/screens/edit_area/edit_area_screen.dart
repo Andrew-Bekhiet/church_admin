@@ -31,7 +31,7 @@ class _EditAreaScreenState extends State<EditAreaScreen> {
     return EditObjectScaffold<Area>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (area) => ViewAreaRoute(id: area.id, area: area),
       fields: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -85,6 +85,6 @@ class _EditAreaScreenState extends State<EditAreaScreen> {
   }
 }
 
-abstract final class EditAreaScreenKeys {
-  static const Key boundsButton = ValueKey('Edit Area Bounds Button Key');
+abstract final class EditAreaScreenKeys extends WidgetKeys {
+  static const Key boundsButton = ValueKey((EditAreaScreenKeys, #boundsButton));
 }

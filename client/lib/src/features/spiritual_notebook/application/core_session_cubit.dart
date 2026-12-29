@@ -13,8 +13,8 @@ class CoreSessionCubit extends Cubit<CoreSessionState> {
   Timer? _rateLimitWait;
   int _generation = 0;
 
-  /// Whether the Core asked to wait before it is asked again; the cubit asks
-  /// again by itself once the wait is over.
+  // Whether the Core asked to wait before it is asked again; the cubit asks
+  // again by itself once the wait is over.
   bool get _isWaitingOutRateLimit => _rateLimitWait?.isActive ?? false;
 
   CoreSessionCubit({

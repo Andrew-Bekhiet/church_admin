@@ -13,9 +13,13 @@ class ServantSacramentButtons extends StatelessWidget {
   /// Records confession; without it «الاعتراف» is not offered.
   final VoidCallback? onConfessionTap;
 
+  /// The one being recorded: both wait for it.
+  final SacramentKind? recording;
+
   const ServantSacramentButtons({
     required this.onCommunionTap,
     this.onConfessionTap,
+    this.recording,
     super.key,
   });
 
@@ -28,6 +32,8 @@ class ServantSacramentButtons extends StatelessWidget {
         icon: Symbols.church,
         label: 'التناول',
         onTap: onCommunionTap,
+        kind: SacramentKind.communion,
+        progressKey: ServantSacramentButtonsKeys.communionProgress,
       ),
       if (onConfessionTap case final onTap?)
         (
@@ -35,6 +41,8 @@ class ServantSacramentButtons extends StatelessWidget {
           icon: Symbols.favorite,
           label: 'الاعتراف',
           onTap: onTap,
+          kind: SacramentKind.confession,
+          progressKey: ServantSacramentButtonsKeys.confessionProgress,
         ),
     ];
 
@@ -45,7 +53,7 @@ class ServantSacramentButtons extends StatelessWidget {
           Expanded(
             child: OutlinedButton(
               key: entry.buttonKey,
-              onPressed: entry.onTap,
+              onPressed: recording == null ? entry.onTap : null,
               style: OutlinedButton.styleFrom(
                 minimumSize: const Size(48, _minButtonHeight),
                 padding: const EdgeInsetsDirectional.symmetric(
@@ -61,7 +69,13 @@ class ServantSacramentButtons extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 6,
                 children: [
-                  Icon(entry.icon, size: _iconSize),
+                  if (entry.kind == recording)
+                    ServantInlineProgress(
+                      progressKey: entry.progressKey,
+                      dimension: _iconSize,
+                    )
+                  else
+                    Icon(entry.icon, size: _iconSize),
                   Flexible(
                     child: Text(
                       entry.label,
@@ -84,6 +98,12 @@ class ServantSacramentButtons extends StatelessWidget {
 abstract final class ServantSacramentButtonsKeys extends WidgetKeys {
   static const Key communionButton = ValueKey(
     (ServantSacramentButtonsKeys, #communionButton),
+  );
+  static const Key communionProgress = ValueKey(
+    (ServantSacramentButtonsKeys, #communionProgress),
+  );
+  static const Key confessionProgress = ValueKey(
+    (ServantSacramentButtonsKeys, #confessionProgress),
   );
   static const Key confessionButton = ValueKey(
     (ServantSacramentButtonsKeys, #confessionButton),

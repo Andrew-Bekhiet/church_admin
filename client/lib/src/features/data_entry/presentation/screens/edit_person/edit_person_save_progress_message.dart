@@ -11,15 +11,18 @@ class EditPersonSaveProgressMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return ValueListenableBuilder<PersonSaveProgress>(
       valueListenable: progress,
-      builder: (context, progress, _) => Row(
+      builder: (_, progress, _) => Row(
         children: [
           Expanded(
-            child: Text(switch (progress) {
-              UploadingPhoto() => 'جار رفع الصورة ...',
-              NotSaving() ||
-              AwaitingMoveConfirmation() ||
-              SavingPerson() => 'جار الحفظ ...',
-            }),
+            child: Text(
+              switch (progress) {
+                UploadingPhoto() => 'جار رفع الصورة ...',
+                NotSaving() ||
+                AwaitingMoveConfirmation() ||
+                SavingPerson() => 'جار الحفظ ...',
+              },
+              key: EditPersonSaveProgressMessageKeys.message,
+            ),
           ),
           CircularProgressIndicator(
             value: switch (progress) {
@@ -33,4 +36,11 @@ class EditPersonSaveProgressMessage extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class EditPersonSaveProgressMessageKeys extends WidgetKeys {
+  static const Key message = ValueKey((
+    EditPersonSaveProgressMessageKeys,
+    #message,
+  ));
 }

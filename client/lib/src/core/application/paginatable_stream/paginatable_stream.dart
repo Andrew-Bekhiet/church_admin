@@ -99,7 +99,7 @@ class PaginatableStream<T, P> extends PaginatableStreamBase<T> {
           null,
         )
         .doOnData((_) => _onLoadingChanged.add(true))
-        .switchMap(_loadPagesFor(factory))
+        .switchMap((parameter) => _loadPages(factory, parameter))
         .map(_mapPageResult)
         .doOnData((_) => _onLoadingChanged.add(false))
         .listen(
@@ -113,7 +113,7 @@ class PaginatableStream<T, P> extends PaginatableStreamBase<T> {
     required PaginatableStreamFactory<T, P?> factory,
     this.pageSize = defaultPageSize,
   }) : _onDispose = null {
-    _subjectSubscription = _loadPagesFor(factory)(null)
+    _subjectSubscription = _loadPages(factory, null)
         .map(_mapPageResult)
         .doOnData((_) => _onLoadingChanged.add(false))
         .listen(
@@ -123,25 +123,25 @@ class PaginatableStream<T, P> extends PaginatableStreamBase<T> {
         );
   }
 
-  Stream<_PageResult<T>> Function(({P? value, bool changed})? parameter)
-  _loadPagesFor(PaginatableStreamFactory<T, P> factory) {
-    return (parameter) {
-      var replaceItemsOnNextPage = parameter?.changed ?? false;
+  Stream<_PageResult<T>> _loadPages(
+    PaginatableStreamFactory<T, P> factory,
+    ({P? value, bool changed})? parameter,
+  ) {
+    bool replaceItemsOnNextPage = parameter?.changed ?? false;
 
-      return _pageIndex.doOnData((_) => _onLoadingChanged.add(true)).switchMap((
+    return _pageIndex.doOnData((_) => _onLoadingChanged.add(true)).switchMap((
+      pageIndex,
+    ) {
+      final replaceItems = replaceItemsOnNextPage;
+      replaceItemsOnNextPage = false;
+
+      return _loadPage(
+        factory,
         pageIndex,
-      ) {
-        final replaceItems = replaceItemsOnNextPage;
-        replaceItemsOnNextPage = false;
-
-        return _loadPage(
-          factory,
-          pageIndex,
-          parameter?.value,
-          replaceItems: replaceItems,
-        );
-      });
-    };
+        parameter?.value,
+        replaceItems: replaceItems,
+      );
+    });
   }
 
   Stream<_PageResult<T>> _loadPage(
@@ -184,13 +184,16 @@ class PaginatableStream<T, P> extends PaginatableStreamBase<T> {
     final int start = currentPageIndex * pageSize;
     final int end = start + math.min(pageSize, currentItems.length);
 
-    final combined = start < currentItems.length
-        ? (currentItems.sublist(0)..replaceRange(
-            start,
-            math.min(end, currentItems.length),
-            newItems,
-          ))
-        : [...currentItems, ...newItems];
+    final List<T> combined = [...currentItems];
+    if (start < currentItems.length) {
+      combined.replaceRange(
+        start,
+        math.min(end, currentItems.length),
+        newItems,
+      );
+    } else {
+      combined.addAll(newItems);
+    }
 
     return PaginatableStreamData<T>(
       items: combined.toList(),

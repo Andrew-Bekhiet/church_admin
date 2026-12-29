@@ -35,5 +35,11 @@ void main() {
 
       expect(day.dayAndMonth, '٢٥ ديسمبر');
     });
+
+    test('writes a month with its year in Arabic', () {
+      const day = CairoDay(year: 2026, month: 12, day: 1);
+
+      expect(day.monthAndYear, 'ديسمبر ٢٠٢٦');
+    });
   });
 }

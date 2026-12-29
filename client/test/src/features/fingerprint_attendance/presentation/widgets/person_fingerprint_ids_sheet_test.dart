@@ -7,6 +7,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/in_memory_fingerprint_ids_dao.dart';
 import '../../../../material_ui_test_app.dart';
 
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
@@ -33,14 +34,13 @@ void main() {
     when(() => dao.remove(any())).thenAnswer((_) async {});
   });
 
-  Future<void> pumpSheetWhileLoading(
+  Future<void> pumpSheetOver(
     WidgetTester tester,
-    Stream<List<PersonFingerprintId>> fingerprintIds,
+    FingerprintIdsDAO fingerprintIdsDao,
   ) async {
-    when(() => dao.streamOfPerson(person.id)).thenAnswer((_) => fingerprintIds);
     final cubit = PersonFingerprintIdsCubit(
       personId: person.id,
-      fingerprintIdsDao: dao,
+      fingerprintIdsDao: fingerprintIdsDao,
     );
     addTearDown(cubit.close);
 
@@ -55,6 +55,15 @@ void main() {
         ),
       ),
     );
+  }
+
+  Future<void> pumpSheetWhileLoading(
+    WidgetTester tester,
+    Stream<List<PersonFingerprintId>> fingerprintIds,
+  ) {
+    when(() => dao.streamOfPerson(person.id)).thenAnswer((_) => fingerprintIds);
+
+    return pumpSheetOver(tester, dao);
   }
 
   Future<void> pumpSheetShowing(
@@ -180,10 +189,13 @@ void main() {
   testWidgets('confirming the removal removes only that number', (
     tester,
   ) async {
-    await pumpSheetShowing(
-      tester,
-      Stream.value([oldFingerprintId, newFingerprintId]),
+    final server = InMemoryFingerprintIdsDAO(
+      idsByPersonId: {
+        person.id: [oldFingerprintId, newFingerprintId],
+      },
     );
+    await pumpSheetOver(tester, server);
+    await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(
         PersonFingerprintIdTileKeys.removeButtonFor(oldFingerprintId.id),
@@ -194,15 +206,19 @@ void main() {
     await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
-    verify(() => dao.remove(oldFingerprintId.id));
-    verifyNever(() => dao.remove(newFingerprintId.id));
+    expect(server.employeeCodesOf(person.id), [
+      newFingerprintId.employeeCode,
+    ]);
   });
 
   testWidgets('cancelling the removal keeps the number', (tester) async {
-    await pumpSheetShowing(
-      tester,
-      Stream.value([oldFingerprintId, newFingerprintId]),
+    final server = InMemoryFingerprintIdsDAO(
+      idsByPersonId: {
+        person.id: [oldFingerprintId, newFingerprintId],
+      },
     );
+    await pumpSheetOver(tester, server);
+    await tester.pumpAndSettle();
     await tester.tap(
       find.byKey(
         PersonFingerprintIdTileKeys.removeButtonFor(oldFingerprintId.id),
@@ -213,6 +229,9 @@ void main() {
     await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
     await tester.pumpAndSettle();
 
-    verifyNever(() => dao.remove(any()));
+    expect(server.employeeCodesOf(person.id), [
+      oldFingerprintId.employeeCode,
+      newFingerprintId.employeeCode,
+    ]);
   });
 }

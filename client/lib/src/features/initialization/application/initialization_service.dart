@@ -4,7 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:riverpod/riverpod.dart';
 
 final initializationServiceProvider = Provider<InitializationService>(
-  (ref) => InitializationService(),
+  (_) => InitializationService(),
 );
 
 class InitializationService {

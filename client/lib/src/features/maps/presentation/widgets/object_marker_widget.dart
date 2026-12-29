@@ -4,6 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
 class ObjectMarkerWidget extends StatelessWidget {
+  static const int _focusedBrightening = 18;
+  static const int _focusedSaturation = 8;
+
   final Viewable object;
   final bool isFocused;
   final bool enableTap;
@@ -22,7 +25,7 @@ class ObjectMarkerWidget extends StatelessWidget {
     final objectColor = object.color ?? Theme.of(context).colorScheme.primary;
 
     final color = isFocused
-        ? objectColor.brighten(18).saturate(8)
+        ? objectColor.brighten(_focusedBrightening).saturate(_focusedSaturation)
         : objectColor;
 
     final child = Stack(

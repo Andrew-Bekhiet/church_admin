@@ -27,7 +27,7 @@ class SembastInit implements Initializer {
       for (final legacyStoreName in UserPreferencesService.legacyStoreNames) {
         await mainSembastInstance.kv<Json>(legacyStoreName).clear();
       }
-      await SyncKVStore.load(
+      await SyncKVStore.load<Object?>(
         mainSembastInstance.kv(UserPreferencesService.storeName),
       );
 
@@ -41,7 +41,7 @@ class SembastInit implements Initializer {
           toJson: (n) => n.toJson(),
         ),
       );
-      await SyncKVStore.load<Map>(
+      await SyncKVStore.load<Map<dynamic, dynamic>>(
         mainSembastInstance.kv('HomeDailyDataIndexes'),
       );
     } catch (e, stackTrace) {

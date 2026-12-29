@@ -22,6 +22,7 @@ class SingleDayKpisSummaryGrid extends StatelessWidget {
           emphasized: true,
         ),
         AttendanceKpiTile(
+          key: SingleDayKpisSummaryGridKeys.attendedTile,
           icon: const Icon(Symbols.groups),
           label: 'إجمالي الحضور',
           value: analysis.counts.attended.toString(),
@@ -44,4 +45,11 @@ class SingleDayKpisSummaryGrid extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class SingleDayKpisSummaryGridKeys extends WidgetKeys {
+  static const Key attendedTile = ValueKey((
+    SingleDayKpisSummaryGridKeys,
+    #attendedTile,
+  ));
 }

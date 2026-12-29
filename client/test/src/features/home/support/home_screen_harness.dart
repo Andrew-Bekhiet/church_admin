@@ -63,10 +63,8 @@ class HomeScreenHarness {
 
   String get currentLocation => router.router.stack.last.routeName;
 
-  Finder destinationOf(HomeTab tab) => find.descendant(
-    of: find.byType(NavigationBar),
-    matching: find.byIcon(tab.icon),
-  );
+  Finder destinationOf(HomeTab tab) =>
+      find.byKey(HomeBottomNavBarKeys.destinationFor(tab));
 
   int selectedIndexOf(WidgetTester tester) {
     return tester

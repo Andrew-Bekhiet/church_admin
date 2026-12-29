@@ -85,6 +85,6 @@ class UserInvitationCodeTile extends StatelessWidget {
   }
 }
 
-abstract final class UserInvitationCodeTileKeys {
-  static const Key code = ValueKey('Invitation Code Key');
+abstract final class UserInvitationCodeTileKeys extends WidgetKeys {
+  static const Key code = ValueKey((UserInvitationCodeTileKeys, #code));
 }

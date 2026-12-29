@@ -105,5 +105,5 @@ abstract final class EditUserFormKeys extends WidgetKeys {
   static Key permissionsSectionFor(UserPermissionSection section) =>
       ValueKey((EditUserFormKeys, #permissionsSectionFor, section));
   static Key permission(UserPermission permission) =>
-      ValueKey(('User Permission Key', permission));
+      ValueKey((EditUserFormKeys, #permission, permission));
 }

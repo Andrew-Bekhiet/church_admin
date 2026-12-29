@@ -1,21 +1,14 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mocktail/mocktail.dart';
-
-abstract class _AddEmployeeCode {
-  Future<void> call(String employeeCode);
-}
-
-class _MockAddEmployeeCode extends Mock implements _AddEmployeeCode {}
 
 void main() {
   const typedCode = '1042';
 
-  late _MockAddEmployeeCode addEmployeeCode;
+  late List<String> submittedCodes;
 
   FingerprintEmployeeCodeFormController formWithTyped(String input) {
     final form = FingerprintEmployeeCodeFormController(
-      addEmployeeCode: addEmployeeCode.call,
+      addEmployeeCode: (code) async => submittedCodes.add(code),
     );
     addTearDown(form.dispose);
     form.employeeCode.textController.text = input;
@@ -23,17 +16,14 @@ void main() {
     return form;
   }
 
-  setUp(() {
-    addEmployeeCode = _MockAddEmployeeCode();
-    when(() => addEmployeeCode(any())).thenAnswer((_) async {});
-  });
+  setUp(() => submittedCodes = []);
 
   test('a typed code is submitted without the spaces around it', () async {
     final form = formWithTyped(' $typedCode ');
 
     await form.submitIfValid();
 
-    verify(() => addEmployeeCode(typedCode));
+    expect(submittedCodes, [typedCode]);
   });
 
   test('a code made only of spaces counts as blank', () {
@@ -70,7 +60,7 @@ void main() {
 
     await form.submitIfValid();
 
-    verifyNever(() => addEmployeeCode(any()));
+    expect(submittedCodes, isEmpty);
   });
 
   test('the field empties once the code is added', () {

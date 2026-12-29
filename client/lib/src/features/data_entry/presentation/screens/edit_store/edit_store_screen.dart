@@ -40,7 +40,7 @@ class _EditStoreScreenState extends State<EditStoreScreen> {
     return EditObjectScaffold<Store>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (store) => ViewStoreRoute(id: store.id, store: store),
       movedOutOfSightMessage: EditStoreScreen.movedOutOfSightMessage,
       fields: Column(
@@ -94,6 +94,6 @@ class _EditStoreScreenState extends State<EditStoreScreen> {
   }
 }
 
-abstract final class EditStoreScreenKeys {
-  static const Key familyField = ValueKey('Edit Store Family Field Key');
+abstract final class EditStoreScreenKeys extends WidgetKeys {
+  static const Key familyField = ValueKey((EditStoreScreenKeys, #familyField));
 }

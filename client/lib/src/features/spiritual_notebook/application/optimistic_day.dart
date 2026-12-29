@@ -16,16 +16,15 @@ typedef _WaitingTap = ({QueuedMark tap, DayView shownBefore});
 /// answer cannot take back a mark still waiting or already answered, and
 /// the day's completion, progress and place in the week come from one day.
 class OptimisticDay {
-  /// The latest tap on each item that the Core has not answered yet, kept
-  /// offline or not, and the day shown before it.
+  // The latest tap on each item that the Core has not answered yet, kept
+  // offline or not, and the day shown before it.
   final Map<_ItemOfDay, _WaitingTap> _waitingTaps = {};
 
-  /// The newest day the Core sent.
   DayView? _coreDay;
 
-  /// The mark [_coreDay] answered, when the Core sent it since the day
-  /// started loading again.
-  QueuedMark? _answeredSinceReload;
+  // The item [_coreDay] answered a write of, when the Core sent it since the
+  // day started loading again.
+  String? _answeredSinceReload;
 
   /// The day starts loading again: no tap made before is drawn any more,
   /// and the day read replaces any answer kept before.
@@ -35,11 +34,11 @@ class OptimisticDay {
   }
 
   /// [day] has loaded. It replaces the day kept unless that day answers a
-  /// mark made since the reload began that [day] lacks: [day] was read
-  /// before the mark was written.
+  /// write made since the reload began that [day] lacks: [day] was read
+  /// before it.
   void load(DayView day) {
-    if ((_coreDay, _answeredSinceReload) case (final kept?, final mark?)
-        when day.lacksMarkOf(kept, itemKey: mark.item)) {
+    if ((_coreDay, _answeredSinceReload) case (final kept?, final item?)
+        when day.lacksMarkOf(kept, itemKey: item)) {
       return;
     }
     _coreDay = day;
@@ -66,15 +65,15 @@ class OptimisticDay {
     return waiting?.shownBefore;
   }
 
-  /// Keeps [answer], the Core's day right after [mark], unless the day kept
-  /// is newer.
-  void keepIfNewer(DayView answer, QueuedMark mark) {
+  /// Keeps [answer], the Core's day right after a write of [itemKey], unless
+  /// the day kept is newer.
+  void keepIfNewer(DayView answer, {required String itemKey}) {
     if (_coreDay case final kept?
-        when answer.isOlderAnswerThan(kept, itemKey: mark.item)) {
+        when answer.isOlderAnswerThan(kept, itemKey: itemKey)) {
       return;
     }
     _coreDay = answer;
-    _answeredSinceReload = mark;
+    _answeredSinceReload = itemKey;
   }
 
   /// [shown] with the Core's newest day, each tap still waiting drawn over

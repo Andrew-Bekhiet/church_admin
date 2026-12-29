@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:church_admin/church_admin.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -15,13 +13,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart' hide Notification;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart'
     hide FileSystem;
-import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
-import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:image_cropper/image_cropper.dart';
 import 'package:image_picker/image_picker.dart';
-import 'package:local_auth/local_auth.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 import 'package:riverpod/riverpod.dart';
@@ -75,75 +70,8 @@ final deviceInfoServiceProvider = FutureProvider<DeviceInfoService>(
   },
 );
 
-final encryptionServiceProvider = Provider<EncryptionService>(
-  (ref) => EncryptionService(),
-);
-
-final Provider<DatabaseService> databaseServiceProvider =
-    Provider<DatabaseService>(
-      (ref) => DatabaseService(ref.watch(graphQLClientProvider)),
-    );
-
-final graphQLClientProvider = Provider<DBGraphQLClient>(
-  (ref) {
-    final loggingService = ref.read(loggingServiceProvider);
-
-    return DBGraphQLClient(
-      defaultPolicies: DefaultPolicies(
-        query: Policies(fetch: FetchPolicy.cacheAndNetwork),
-        watchQuery: Policies(fetch: FetchPolicy.cacheAndNetwork),
-        subscribe: Policies(fetch: FetchPolicy.cacheAndNetwork),
-      ),
-      link: Link.concat(
-        loggingService.loggingLink,
-        ref.watch(addAuthLinkProvider),
-      ),
-      cache: GraphQLCache(
-        store: ref.watch(graphQLCacheStore),
-        typePolicies: GqlTypePolicies.policies,
-      ),
-      connectivityStream: ref
-          .watch(connectivityServiceProvider)
-          .connectivityStream,
-    );
-  },
-);
-
-final addAuthLinkProvider = Provider<AddAuthLink>(
-  (ref) => AddAuthLink(
-    credentialsStream: ref
-        .watch(authStorageProvider)
-        .getAuthDataFromCache()
-        .asStream()
-        .concatWith([ref.watch(authRepositoryProvider).userChanges])
-        .map(
-          (user) => switch (user) {
-            AuthUser(:final uid, :final hasuraUserId, :final idToken) =>
-              AuthLinkCredentials(
-                uid: uid,
-                hasuraUserId: hasuraUserId,
-                idToken: idToken,
-              ),
-            null => null,
-          },
-        ),
-    url: ref.watch(secretsServiceProvider).hasuraServer,
-  ),
-);
-
-final graphQLCacheStore = Provider<GqlKvStore>((ref) {
-  final store = GqlKvStore(
-    SyncKVStore.fromLoaded<Json>(GqlKvStore.storeName),
-  );
-  ref.read(userDataWiperProvider).register(store.reset);
-
-  ref.onDispose(store.close);
-
-  return store;
-});
-
 final connectivityPluginProvider = Provider<Connectivity>(
-  (ref) => Connectivity(),
+  (_) => Connectivity(),
 );
 
 final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
@@ -159,30 +87,11 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
 });
 
 final secretsServiceProvider = Provider<SecretsService>(
-  (ref) => const SecretsService(),
+  (_) => const SecretsService(),
 );
 
-final authBlocProvider = Provider<AuthBloc>((ref) {
-  final authBloc = AuthBloc(
-    authRepository: ref.watch(authRepositoryProvider),
-    authStorage: ref.watch(authStorageProvider),
-    databaseService: ref.watch(databaseServiceProvider),
-    connectivityStream: ref
-        .watch(connectivityServiceProvider)
-        .connectivityStream,
-    functionsService: ref.watch(functionsServiceProvider),
-    featureFlagsRepository: ref.watch(featureFlagsRepoProvider),
-    analyticsService: ref.watch(analyticsServiceProvider),
-    loggingService: ref.watch(loggingServiceProvider),
-  );
-
-  ref.onDispose(authBloc.close);
-
-  return authBloc;
-});
-
 final loggingSettingsStoreProvider = Provider<LoggingSettingsStore>(
-  (ref) => SharedPreferencesLoggingSettingsStore(),
+  (_) => SharedPreferencesLoggingSettingsStore(),
 );
 
 final loggingServiceProvider = Provider<LoggingService>(
@@ -202,7 +111,7 @@ final loggingServiceProvider = Provider<LoggingService>(
 );
 
 final postHogClientProvider = Provider<PostHogClient>(
-  (ref) => PostHogClient(Posthog()),
+  (_) => PostHogClient(Posthog()),
 );
 
 final analyticsServiceProvider = Provider<AnalyticsService>(
@@ -268,7 +177,7 @@ final geocoderProvider = Provider<Geocoder>(
 );
 
 final secureStorageProvider = Provider<FlutterSecureStorage>(
-  (ref) => const FlutterSecureStorage(
+  (_) => const FlutterSecureStorage(
     aOptions: AndroidOptions(storageNamespace: 'secure_storage'),
     webOptions: WebOptions(
       dbName: 'secure_storage',
@@ -276,84 +185,6 @@ final secureStorageProvider = Provider<FlutterSecureStorage>(
     ),
   ),
 );
-
-final localNotificationsPluginProvider =
-    Provider<FlutterLocalNotificationsPlugin>(
-      (ref) => FlutterLocalNotificationsPlugin(),
-    );
-
-final thisDevicePushRegistrationProvider = Provider<ThisDevicePushRegistration>(
-  (ref) => ThisDevicePushRegistration(
-    firebaseMessaging: ref.watch(firebaseMessagingProvider),
-    functionsService: ref.watch(functionsServiceProvider),
-  ),
-);
-
-final notificationsServiceProvider = Provider<NotificationsService>((ref) {
-  final notificationsService = NotificationsService(
-    localNotificationsPlugin: ref.watch(localNotificationsPluginProvider),
-    firebaseMessaging: ref.watch(firebaseMessagingProvider),
-    authRepository: ref.watch(authRepositoryProvider),
-    analyticsService: ref.watch(analyticsServiceProvider),
-    thisDevicePushRegistration: ref.watch(thisDevicePushRegistrationProvider),
-    storage: ref.watch(notificationsStorageProvider),
-    onForegroundMessageStream: FirebaseMessaging.onMessage,
-    onMessageOpenedAppStream: FirebaseMessaging.onMessageOpenedApp,
-  );
-
-  ref.onDispose(notificationsService.dispose);
-
-  return notificationsService;
-});
-
-final notificationsStorageProvider = Provider<NotificationsStorage>(
-  (ref) => NotificationsStorageImpl(
-    ref
-        .read(sembastProvider(KvDatabase.shared))
-        .requireValue
-        .serializableKv(
-          'Notifications',
-          fromJson: Notification.fromJson,
-          toJson: (n) => n.toJson(),
-        ),
-    userDataWiper: ref.read(userDataWiperProvider),
-  ),
-);
-
-final notificationsSettingsProvider = Provider<NotificationsSettingsStorage>(
-  (ref) => NotificationsSettingsStorage(
-    SyncKVStore.fromLoaded<NotificationSetting>('NotificationsSettings'),
-  ),
-);
-
-final localAuthServiceProvider = Provider<LocalAuthService>((ref) {
-  final localAuthBloc = LocalAuthService(
-    localAuthPlugin: ref.watch(localAuthPluginProvider),
-    authRepository: ref.watch(authRepositoryProvider),
-    notificationService: ref.watch(notificationsServiceProvider),
-    userDataWiper: ref.watch(userDataWiperProvider),
-  );
-
-  ref.onDispose(localAuthBloc.dispose);
-
-  return localAuthBloc;
-});
-
-final localAuthPluginProvider = Provider<LocalAuthentication>(
-  (ref) => LocalAuthentication(),
-);
-
-final userPersistenceServiceProvider = Provider<UserPersistenceService>((ref) {
-  final userPersistenceService = UserPersistenceService(
-    auth: ref.watch(authBlocProvider),
-    connectivityService: ref.watch(connectivityServiceProvider),
-    firebaseDatabase: ref.watch(firebaseDatabaseProvider),
-  );
-
-  ref.onDispose(userPersistenceService.dispose);
-
-  return userPersistenceService;
-});
 
 final screenCaptureAttemptsRecorderProvider =
     Provider<ScreenCaptureAttemptsRecorder>(
@@ -369,35 +200,18 @@ final screenCaptureAttemptsRecorderProvider =
       ),
     );
 
-final routerRefreshStreamProvider = Provider<RouterRefreshStream>((ref) {
-  final authBloc = ref.watch(authBlocProvider);
-
-  final routerRefreshStream = RouterRefreshStream(
-    Rx.combineLatest3(
-      authBloc.stream.startWith(authBloc.state),
-      ref.watch(localAuthServiceProvider).refreshUIStream.startWith(null),
-      ref.watch(featureFlagsRepoProvider).onConfigChanged.startWith(null),
-      //Just notify when any stream emits
-      (_, _, _) => Object(),
-    ),
-  );
-
-  ref.onDispose(routerRefreshStream.dispose);
-
-  return routerRefreshStream;
-});
-
 final viewableObjectServiceProvider = Provider<ViewableObjectService>(
-  (ref) => kIsWeb
+  (_) => kIsWeb
       ? throw Exception('Web version does not support viewing data')
       : ViewableObjectService(router: $appRouter.router),
 );
 
 final baseCacheManagerProvider = Provider<BaseCacheManager>((ref) {
+  const maxCachedImages = 500;
   final cacheManager = CacheManager(
     Config(
       'cachedImages',
-      maxNrOfCacheObjects: 500,
+      maxNrOfCacheObjects: maxCachedImages,
       stalePeriod: const Duration(days: 365),
     ),
   );
@@ -417,23 +231,23 @@ final imageUrlCacheServiceProvider = Provider<ImageUrlCacheService>(
 );
 
 final launcherServiceProvider = Provider<LauncherService>(
-  (ref) => LauncherService(),
+  (_) => LauncherService(),
 );
 
 final smsComposerApiProvider = Provider<SmsComposerApi>(
-  (ref) => SmsComposerApi(),
+  (_) => SmsComposerApi(),
 );
 
 final bulkActionsRegistryProvider = Provider<BulkActionsRegistry>(
-  (ref) => BulkActionsRegistry.standard,
+  (_) => BulkActionsRegistry.standard,
 );
 
 final locationParsingServiceProvider = Provider<LocationParsingService>(
-  (ref) => const LocationParsingService(),
+  (_) => const LocationParsingService(),
 );
 
 final packageInfoPluginProvider = FutureProvider<PackageInfo>(
-  (ref) => PackageInfo.fromPlatform(),
+  (_) => PackageInfo.fromPlatform(),
 );
 
 final aboutAppServiceProvider = Provider<AboutAppService>(
@@ -463,18 +277,18 @@ final imagePickerServiceProvider = Provider<ImagePickerService>(
   ),
 );
 
-final imagePickerPluginProvider = Provider<ImagePicker>((ref) => ImagePicker());
+final imagePickerPluginProvider = Provider<ImagePicker>((_) => ImagePicker());
 
 final imageCropperPluginProvider = Provider<ImageCropper>(
-  (ref) => ImageCropper(),
+  (_) => ImageCropper(),
 );
 
 final contactsServiceProvider = Provider<ContactsService>(
-  (ref) => const ContactsService(),
+  (_) => const ContactsService(),
 );
 
 final phoneNumberServiceProvider = Provider<PhoneNumberService>(
-  (ref) => const PhoneNumberService(),
+  (_) => const PhoneNumberService(),
 );
 
 final themingServiceProvider = Provider<ThemingService>(
@@ -484,74 +298,19 @@ final themingServiceProvider = Provider<ThemingService>(
 );
 
 final shareServiceProvider = Provider<ShareService>(
-  (ref) => const ShareService(),
-);
-
-final authRepositoryProvider = Provider<AuthRepository>(
-  (ref) {
-    final firebaseAuthRepository = FirebaseAuthRepository(
-      auth: ref.watch(firebaseAuthProvider),
-      // Read at sign-out, not watched: the notebook's Core client registers
-      // with the user data wiper, which watches this repository.
-      beforeSignOut: () =>
-          ref.read(offlineMarksAtSignOutProvider).sendThenForget(),
-    );
-    ref.onDispose(firebaseAuthRepository.dispose);
-
-    return firebaseAuthRepository;
-  },
-);
-
-final authStorageProvider = Provider<AuthStorage>(
-  (ref) => AuthStorage(
-    secureStorage: ref.watch(secureStorageProvider),
-    userDataWiper: ref.watch(userDataWiperProvider),
-  ),
-);
-
-final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
-  (ref) {
-    final wiper =
-        UserDataWiper(
-            userChangesStream: ref.watch(authRepositoryProvider).userChanges,
-          )
-          ..register(SyncKVStore.clearAllLoaded)
-          ..register(
-            () => unawaited(
-              ref
-                  .read(coreSessionManagerProvider)
-                  .signOut()
-                  .catchError(
-                    (Object error, StackTrace stackTrace) => ref
-                        .read(loggingServiceProvider)
-                        .exception(
-                          LogRecord(
-                            moduleName: '$CoreSessionManager',
-                            error: error,
-                            stackTrace: stackTrace,
-                          ),
-                        ),
-                  ),
-            ),
-          )
-          ..register(
-            () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
-          );
-
-    ref.onDispose(wiper.dispose);
-
-    return wiper;
-  },
+  (_) => const ShareService(),
 );
 
 final currentPlatformServiceProvider = Provider<CurrentPlatformService>(
-  (ref) => const CurrentPlatformService(),
+  (_) => const CurrentPlatformService(),
 );
 
 final homeDailyDataRepositoryProvider = Provider<HomeDailyDataRepository>(
   (ref) => HomeDailyDataRepository(
     advancedQueryParser: ref.watch(databaseServiceProvider).advancedQueryParser,
-    currentIndexes: SyncKVStore.fromLoaded<Map>('HomeDailyDataIndexes'),
+    currentIndexes: SyncKVStore.fromLoaded<Map<dynamic, dynamic>>(
+      'HomeDailyDataIndexes',
+    ),
     versesData: kVersesData,
     // Chunks the sneksar data into a list of list of 30 strings or less
     // each corresponding to a day in the coptic calendar month
@@ -559,7 +318,7 @@ final homeDailyDataRepositoryProvider = Provider<HomeDailyDataRepository>(
       [[]],
       (acc, c) => [
         ...acc.take(acc.length - 1),
-        if (acc.last.length < 30)
+        if (acc.last.length < ToCopticDate.daysInCopticMonth)
           [...acc.last, c]
         else ...[
           acc.last,
@@ -593,131 +352,5 @@ final homeCubitProvider = Provider<HomeCubit>(
 );
 
 final fileSystemProvider = Provider<FileSystem>(
-  (ref) => const LocalFileSystem(),
+  (_) => const LocalFileSystem(),
 );
-
-final coreApiConfigProvider = Provider<CoreApiConfig>(
-  (ref) => CoreApiConfig.fromEnvironment(),
-);
-
-final coreSessionStorageProvider = Provider<CoreSessionStorage>(
-  (ref) => CoreSessionStorage(storage: ref.watch(secureStorageProvider)),
-);
-
-final coreSessionManagerProvider = Provider<CoreSessionManager>(
-  (ref) {
-    final firebaseAuth = ref.watch(firebaseAuthProvider);
-    final dio = CoreDio.create();
-    ref.onDispose(dio.close);
-    dio.interceptors.add(
-      CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
-    );
-    final manager = CoreSessionManager(
-      dio: dio,
-      config: ref.watch(coreApiConfigProvider),
-      storage: ref.watch(coreSessionStorageProvider),
-      fetchIdToken: ({required forceRefresh}) async =>
-          firebaseAuth.currentUser?.getIdToken(forceRefresh),
-      currentFirebaseUid: () => firebaseAuth.currentUser?.uid,
-    );
-    ref.onDispose(manager.dispose);
-
-    return manager;
-  },
-);
-
-final coreHttpClientProvider = Provider<CoreHttpClient>(
-  (ref) {
-    final version = ref.read(packageInfoPluginProvider).requireValue.version;
-    final dio = CoreDio.create();
-    ref.onDispose(dio.close);
-    dio.interceptors.addAll([
-      CoreAuthInterceptor(
-        dio: dio,
-        sessionManager: ref.watch(coreSessionManagerProvider),
-        appVersion: version.split('+').first,
-      ),
-      CoreLoggingInterceptor(loggingService: ref.read(loggingServiceProvider)),
-    ]);
-
-    final client = CoreHttpClient(
-      dio: dio,
-      config: ref.watch(coreApiConfigProvider),
-    );
-    ref.onDispose(client.dispose);
-
-    return client;
-  },
-);
-
-final coreNotebookApiProvider = Provider<CoreNotebookApi>(
-  (ref) {
-    final api = CoreNotebookApi(http: ref.watch(coreHttpClientProvider));
-    ref.read(userDataWiperProvider).register(api.clearCache);
-
-    return api;
-  },
-);
-
-final coreSupervisionApiProvider = Provider<CoreSupervisionApi>(
-  (ref) => CoreSupervisionApi(http: ref.watch(coreHttpClientProvider)),
-);
-
-final coreGroupRulesApiProvider = Provider<CoreGroupRulesApi>(
-  (ref) => CoreGroupRulesApi(http: ref.watch(coreHttpClientProvider)),
-);
-
-final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
-  (ref) => OfflineMarkQueue(),
-);
-
-final offlineMarksAtSignOutProvider = Provider<OfflineMarksAtSignOut>(
-  (ref) => OfflineMarksAtSignOut(
-    offlineMarkQueue: ref.watch(offlineMarkQueueProvider),
-    notebookApi: ref.watch(coreNotebookApiProvider),
-    loggingService: ref.watch(loggingServiceProvider),
-  ),
-);
-
-final coreSessionCubitProvider = Provider<CoreSessionCubit>(
-  (ref) {
-    final cubit = CoreSessionCubit(
-      sessionManager: ref.watch(coreSessionManagerProvider),
-      connectivity: ref.watch(connectivityServiceProvider).connectivityStream,
-    );
-    ref.read(userDataWiperProvider).register(cubit.reset);
-    ref.onDispose(cubit.close);
-
-    return cubit;
-  },
-);
-
-final personDirectoryResolverProvider = Provider<PersonDirectoryResolver>(
-  (ref) {
-    final resolver = PersonDirectoryResolver(
-      databaseService: ref.watch(databaseServiceProvider),
-    );
-    ref.read(userDataWiperProvider).register(resolver.clear);
-
-    return resolver;
-  },
-);
-
-final spiritualNotebookBootstrapCubitProvider =
-    Provider<SpiritualNotebookBootstrapCubit>(
-      (ref) {
-        final cubit = SpiritualNotebookBootstrapCubit(
-          notebookApi: ref.watch(coreNotebookApiProvider),
-          supervisionApi: ref.watch(coreSupervisionApiProvider),
-          forbiddenResponses: ref
-              .watch(coreHttpClientProvider)
-              .forbiddenResponses,
-          currentRole: () =>
-              CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
-        );
-        ref.read(userDataWiperProvider).register(cubit.reset);
-        ref.onDispose(cubit.close);
-
-        return cubit;
-      },
-    );
