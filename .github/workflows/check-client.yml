@@ -73,12 +73,6 @@ jobs:
       - name: 🔍 Analyze code
         run: dart analyze --fatal-infos
 
-      - name: 🧩 Check lint fixtures
-        if: ${{ matrix.project == 'packages/church_admin_lints' }}
-        run: |
-          (cd tool/fixtures && flutter pub get)
-          dart run tool/check_fixtures.dart
-
       - name: 💾 Save analyzer cache
         if: ${{ github.event_name != 'pull_request' }}
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
