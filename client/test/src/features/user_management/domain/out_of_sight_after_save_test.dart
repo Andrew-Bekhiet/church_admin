@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';

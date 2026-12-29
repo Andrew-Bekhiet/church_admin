@@ -3,7 +3,7 @@ import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/contacts/domain/models/contact_call_prompt_choice.dart';
 import 'package:church_admin/src/features/contacts/domain/models/device_contact_create_outcome.dart';
 import 'package:church_admin/src/features/contacts/domain/models/device_contacts_import_outcome.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 

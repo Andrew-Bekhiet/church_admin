@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';

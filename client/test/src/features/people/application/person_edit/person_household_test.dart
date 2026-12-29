@@ -2,8 +2,8 @@ import 'package:church_admin/src/features/contacts/domain/models/family_phone_co
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_error.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_label.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_form_controller.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';

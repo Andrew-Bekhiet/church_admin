@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/home/domain/home_container_visibility.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';

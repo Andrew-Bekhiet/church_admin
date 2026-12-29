@@ -1,7 +1,7 @@
 import 'dart:async';
 
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_form_controller.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';

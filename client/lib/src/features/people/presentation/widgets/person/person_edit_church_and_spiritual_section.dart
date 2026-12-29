@@ -1,11 +1,11 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/families/domain/models/church.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_church_and_spiritual_form_controller.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';

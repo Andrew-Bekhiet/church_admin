@@ -25,9 +25,9 @@ import 'package:church_admin/src/core/services/database/gql_definintions/user_pr
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_parser.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/church.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';

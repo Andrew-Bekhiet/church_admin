@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/group_edit/group_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';

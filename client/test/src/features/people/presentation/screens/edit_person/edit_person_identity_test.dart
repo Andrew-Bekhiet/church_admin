@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_date_field.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/people/presentation/widgets/person/person_edit_identity_section.dart';

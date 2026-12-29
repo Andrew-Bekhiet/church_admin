@@ -1,7 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_enum_with_id.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
@@ -9,6 +7,8 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_f
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_result.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
+import 'package:church_admin/src/features/families/domain/models/martial_status.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_marital_status_and_type_form_controller.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart';

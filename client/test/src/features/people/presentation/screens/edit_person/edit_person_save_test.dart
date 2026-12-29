@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_save_button.dart';

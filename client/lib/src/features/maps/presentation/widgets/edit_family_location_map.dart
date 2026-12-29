@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/edit_object_location_map.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';

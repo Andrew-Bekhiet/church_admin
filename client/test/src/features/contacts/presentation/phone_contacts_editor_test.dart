@@ -10,7 +10,7 @@ import 'package:church_admin/src/features/contacts/presentation/widgets/family_p
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contact_field.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contact_label_picker.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contacts_editor.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';

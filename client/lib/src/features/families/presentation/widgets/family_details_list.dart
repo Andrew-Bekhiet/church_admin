@@ -1,0 +1,158 @@
+import 'dart:async';
+
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/copied_entity_property.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/copiable_property_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/history/domain/models/history_kind.dart';
+import 'package:church_admin/src/features/history/domain/models/history_tracking.dart';
+import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata_map.dart';
+import 'package:intl/intl.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:material_ui/material_ui.dart';
+
+class FamilyDetailsList extends StatelessWidget {
+  final Family family;
+
+  const FamilyDetailsList({required this.family, super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return SliverList(
+      delegate: SliverChildListDelegate([
+        PhoneBookCard(
+          owner: family,
+          family: family.contacts,
+          onCall: (n, {required isFamilyNumber}) {
+            AnalyticsService.I.track(
+              ContactDialerOpen(family, isFamilyNumber: isFamilyNumber),
+            );
+            unawaited(
+              LauncherService.I.launchCall(
+                PhoneNumberService.I.formatInternational(n),
+              ),
+            );
+          },
+        ),
+        CopiablePropertyWidget(
+          'العنوان والموقع',
+          family.address?.toString(),
+          onCopied: () => AnalyticsService.I.track(
+            const EntityPropertyCopy(CopiedEntityProperty.address),
+          ),
+          additionalOptions: [
+            if (family.geolocation != null)
+              IconButton(
+                icon: const Icon(Symbols.map),
+                onPressed: () {
+                  AnalyticsService.I.track(EntityMapShow(family));
+                  Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ViewGeodataMap(
+                        initialGeomapOptions: GeomapOptions(
+                          selectedFamilies: {family},
+                        ),
+                      ),
+                    ),
+                  );
+                },
+                tooltip: 'إظهار على الخريطة',
+              ),
+          ],
+        ),
+        ListTile(
+          title: const Text('الكنيسة'),
+          subtitle: Text(family.church?.name ?? ''),
+        ),
+        ListTile(
+          title: const Text('الحالة الاجتماعية'),
+          subtitle: Text(family.status.label),
+        ),
+        if (family.marriageDate case final marriageDate?)
+          ListTile(
+            title: const Text('تاريخ الزواج'),
+            subtitle: Text(DateFormat('yyyy/M/d').format(marriageDate)),
+          ),
+        if (family.deceasedSpouseName case final deceasedSpouseName?)
+          ListTile(
+            title: const Text('اسم المتوفي/ـة'),
+            subtitle: Text(deceasedSpouseName),
+          ),
+        CopiablePropertyWidget(
+          'ملاحظات',
+          family.notes,
+          onCopied: () => AnalyticsService.I.track(
+            const EntityPropertyCopy(CopiedEntityProperty.notes),
+          ),
+          showErrorIfEmpty: false,
+        ),
+        ListTile(
+          title: const Text('المنطقة'),
+          subtitle: switch (family.address?.area) {
+            final area? => ViewableObjectCard(area),
+            null => null,
+          },
+        ),
+        ListTile(
+          title: const Text('الشارع'),
+          subtitle: switch (family.address?.street) {
+            final street? => ViewableObjectCard(street),
+            null => null,
+          },
+        ),
+        HistoryProperty(
+          name: 'أخر افتقاد',
+          trackedAs: TrackedHistory(HistoryKind.visit, family),
+          value: family.lastVisit?.time,
+          getHistoryListController: () => ViewableObjectListController(
+            objectsPaginatableStream: DatabaseService.I.history
+                .paginateFamilyVisitHistory(
+                  familyId: family.id,
+                ),
+          ),
+          onRecordNow: () => DatabaseService.I.history.updateFamilyLastVisit(
+            familyId: family.id,
+            lastVisit: DateTime.now(),
+          ),
+        ),
+        HistoryProperty(
+          name: 'أخر افتقاد للأب الكاهن',
+          trackedAs: TrackedHistory(HistoryKind.fatherVisit, family),
+          value: family.lastFatherVisit?.time,
+          getHistoryListController: () => ViewableObjectListController(
+            objectsPaginatableStream: DatabaseService.I.history
+                .paginateFamilyVisitHistory(
+                  familyId: family.id,
+                  fatherVisit: true,
+                ),
+          ),
+          onRecordNow: () => DatabaseService.I.history.updateFamilyLastVisit(
+            familyId: family.id,
+            lastVisit: DateTime.now(),
+            isFatherVisit: true,
+          ),
+        ),
+        HistoryProperty(
+          name: 'أخر تحديث للبيانات',
+          trackedAs: TrackedHistory(HistoryKind.edit, family),
+          value: family.lastEdit?.time,
+          getHistoryListController: () => ViewableObjectListController(
+            objectsPaginatableStream: DatabaseService.I.history
+                .paginateEditHistory<Family>(
+                  id: family.id,
+                ),
+          ),
+        ),
+      ]),
+    );
+  }
+}
