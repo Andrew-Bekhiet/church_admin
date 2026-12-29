@@ -32,6 +32,81 @@ void main() {
   );
 
   group('ServantCohortContent', () {
+    testWidgets("a class's follow-up holds its place while it is read", (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no figure stands as a real one while it is read', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.figuresLoading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
+    });
+
+    testWidgets('a screen reader hears that it is loading once', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.semantics.byLabel(NotebookSkeleton.semanticLabel),
+        findsOne,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('a class shows its board and «شجّع المحتاجين»', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
@@ -277,7 +352,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: const ServantCohortLoading(),
+          state: _ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: picked.add,
           onMemberTap: (_) {},
@@ -297,7 +372,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: const ServantCohortLoading(),
+          state: _ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: picked.add,
           onMemberTap: (_) {},
@@ -325,6 +400,39 @@ void main() {
       );
 
       expect(find.byKey(ServantCohortContentKeys.loadFailed), findsOneWidget);
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
+    });
+
+    testWidgets('no figure stands as a real one once the load has failed', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoadFailed(
+            CoreServerException(code: 'internal', message: ''),
+          ),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+        ServantCohortContentKeys.figuresLoading,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
     });
   });
 }

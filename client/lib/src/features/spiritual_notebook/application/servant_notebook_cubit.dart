@@ -83,6 +83,15 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
 
   Future<void> refresh() => sendQueuedMarksThenLoadDay(state.selectedDay);
 
+  /// Draws [day], returned by a write of [itemKey] made elsewhere, so that it
+  /// shows even if loading it again fails or brings an older day.
+  void showDay(DayView day, {required String itemKey}) {
+    final shown = state;
+    if (shown is! ServantNotebookLoaded || shown.dayView.day != day.day) return;
+    _optimisticDay.keepIfNewer(day, itemKey: itemKey);
+    emit(_optimisticDay.drawOver(shown));
+  }
+
   /// Sends the marks kept offline first, so the day comes back with them,
   /// then loads [day]. Answers to marks still in flight are ignored from
   /// here on: the day loaded now is newer.
@@ -209,6 +218,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     try {
       await runCoreWrite(
         action: (#recordSacrament, kind, date),
+        content: null,
         write: (opId) => _notebookApi.recordSacrament(
           profileId: profileId,
           opId: opId,
@@ -310,7 +320,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     final shown = _shownDayOf(mark, loadId);
     if (shown == null) return;
 
-    _optimisticDay.keepIfNewer(updated, mark);
+    _optimisticDay.keepIfNewer(updated, itemKey: mark.item);
     if (!shown.showsPickedDay) return;
     final loaded = _optimisticDay
         .drawOver(shown)

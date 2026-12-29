@@ -2,8 +2,9 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The marks of one day: its water, the counted items as rings, the other
-/// items as buttons, then communion and, on today, confession. A free item
+/// The marks of one day: its water, the counted items as rings, its
+/// questions, its verses, the other items as buttons, then communion and, on today,
+/// confession. A free item
 /// shows its title, a reading the day's chapters, and an item a rule from
 /// above put in the day who put it there.
 class ServantNotebookDaySection extends StatelessWidget {
@@ -19,12 +20,22 @@ class ServantNotebookDaySection extends StatelessWidget {
   /// Records confession; without it «الاعتراف» is not offered.
   final VoidCallback? onRecordConfession;
 
+  /// Without it no question shows.
+  final ValueChanged<DayItem>? onOpenQuestion;
+  final Set<String> waitingQuestions;
+
+  /// The sacrament being recorded, if one is.
+  final SacramentKind? recording;
+
   const ServantNotebookDaySection({
     required this.dayView,
     required this.dayName,
     required this.onMarkItem,
     required this.onRecordCommunion,
+    this.waitingQuestions = const {},
     this.onRecordConfession,
+    this.onOpenQuestion,
+    this.recording,
     super.key,
   });
 
@@ -33,6 +44,8 @@ class ServantNotebookDaySection extends StatelessWidget {
     final water = dayView.waterItems;
     final counters = dayView.counterItems;
     final checks = dayView.checkItems;
+    final questions = dayView.questionItems;
+    final verses = dayView.verseItems;
     final editable = dayView.editable;
     final doneChecks = {
       for (final item in checks)
@@ -84,10 +97,27 @@ class ServantNotebookDaySection extends StatelessWidget {
               if (row.length < _countersPerRow) const Spacer(),
             ],
           ),
+        if (onOpenQuestion case final open? when questions.isNotEmpty)
+          ServantDayQuestions(
+            questions: questions,
+            dayName: dayName,
+            onOpen: open,
+            canWrite: editable,
+            waiting: waitingQuestions,
+          ),
+        if (verses.isNotEmpty)
+          ServantDayVerses(
+            key: ServantNotebookDaySectionKeys.verses,
+            items: verses,
+            dayName: dayName,
+            onToggle: editable
+                ? (item) => onMarkItem(item.key, item.isCompleted ? 0 : 1)
+                : null,
+          ),
         if (checks.isNotEmpty)
           ServantPrayerButtons(
             key: ServantNotebookDaySectionKeys.prayers,
-            title: checks.every((item) => item.key.startsWith('prayer_'))
+            title: checks.every((item) => item.isPrayer)
                 ? 'باقي الصلوات'
                 : 'باقي القانون',
             prayers: [
@@ -107,6 +137,7 @@ class ServantNotebookDaySection extends StatelessWidget {
         ServantSacramentButtons(
           onCommunionTap: onRecordCommunion,
           onConfessionTap: onRecordConfession,
+          recording: recording,
         ),
       ],
     );
@@ -131,6 +162,7 @@ class ServantNotebookDaySection extends StatelessWidget {
 
 abstract final class ServantNotebookDaySectionKeys extends WidgetKeys {
   static const Key water = ValueKey((ServantNotebookDaySectionKeys, #water));
+  static const Key verses = ValueKey((ServantNotebookDaySectionKeys, #verses));
   static const Key prayers = ValueKey(
     (ServantNotebookDaySectionKeys, #prayers),
   );

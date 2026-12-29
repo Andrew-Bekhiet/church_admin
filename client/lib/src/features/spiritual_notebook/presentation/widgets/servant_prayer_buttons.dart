@@ -14,10 +14,15 @@ class ServantPrayerButtons extends StatelessWidget {
   final ValueChanged<String>? onToggle;
   final String? title;
 
+  final ButtonStyle? markedStyle;
+  final Color? unmarkedColor;
+
   const ServantPrayerButtons({
     required this.prayers,
     required this.onToggle,
     this.title = 'باقي الصلوات',
+    this.markedStyle,
+    this.unmarkedColor,
     super.key,
   });
 
@@ -60,7 +65,7 @@ class ServantPrayerButtons extends StatelessWidget {
                   child: prayer.done
                       ? FilledButton.icon(
                           key: ServantPrayerButtonsKeys.buttonFor(prayer.id),
-                          style: buttonStyle,
+                          style: buttonStyle.merge(markedStyle),
                           onPressed: toggle == null
                               ? null
                               : () => toggle(prayer.id),
@@ -73,7 +78,11 @@ class ServantPrayerButtons extends StatelessWidget {
                         )
                       : OutlinedButton(
                           key: ServantPrayerButtonsKeys.buttonFor(prayer.id),
-                          style: buttonStyle,
+                          style: buttonStyle.copyWith(
+                            foregroundColor: OutlinedButton.styleFrom(
+                              foregroundColor: unmarkedColor,
+                            ).foregroundColor,
+                          ),
                           onPressed: toggle == null
                               ? null
                               : () => toggle(prayer.id),

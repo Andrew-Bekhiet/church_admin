@@ -120,6 +120,9 @@ final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
           )
           ..register(
             () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
+          )
+          ..register(
+            () => unawaited(ref.read(answerDraftStoreProvider).clear()),
           );
 
     ref.onDispose(wiper.dispose);

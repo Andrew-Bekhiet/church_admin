@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 class ServantMemberContent extends StatelessWidget {
   static const double _medalArtSize = 40;
 
+  /// The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final ResolvedPersonInfo person;
   final PersonSummary summary;
 
@@ -21,16 +24,26 @@ class ServantMemberContent extends StatelessWidget {
   /// Where his rule comes from, for «قانونه الروحي»; none while it is not
   /// read.
   final String? ruleSummary;
+
+  final PersonAnswersState answers;
+  final VoidCallback onRetryAnswers;
+  final VoidCallback onOpenAnswers;
   final Future<void> Function() onRefresh;
 
   /// Null hides «ابعتله تشجيع» (a servants cohort has no encouragement).
   final VoidCallback? onSendEncouragement;
   final VoidCallback onOpenMedals;
 
-  /// Opens his rule from «قانونه الروحي»; null hides the card (group rules
-  /// off).
-  final VoidCallback? onOpenRule;
+  final VoidCallback onOpenRule;
+  final String? levelName;
+  final bool isSavingLevel;
+
+  /// Null when the servant may not set it.
+  final VoidCallback? onEditLevel;
   final ValueChanged<String> onDaySelected;
+
+  /// The day whose marks are being read.
+  final String? openingDay;
   final ValueChanged<String> onCall;
 
   const ServantMemberContent({
@@ -44,9 +57,16 @@ class ServantMemberContent extends StatelessWidget {
     required this.onOpenMedals,
     required this.onDaySelected,
     required this.onCall,
+    required this.onOpenRule,
+    required this.answers,
+    required this.onRetryAnswers,
+    required this.onOpenAnswers,
     this.treeStages = const [],
+    this.isSavingLevel = false,
+    this.openingDay,
     this.ruleSummary,
-    this.onOpenRule,
+    this.levelName,
+    this.onEditLevel,
     this.onSendEncouragement,
     super.key,
   });
@@ -78,14 +98,15 @@ class ServantMemberContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ServantStatCardRow(
+            key: ServantMemberContentKeys.stats,
             cards: [
               ServantStatCard(
                 value: (summary.streak ?? 0).inArabicDigits,
                 label: 'سلسلة الأيام',
               ),
               ServantStatCard(
-                value: (summary.level ?? 1).inArabicDigits,
-                label: 'المستوى (ج${(summary.part ?? 1).inArabicDigits})',
+                value: summary.levelAndPart.level.inArabicDigits,
+                label: 'المستوى (ج${summary.levelAndPart.part.inArabicDigits})',
               ),
               ServantStatCard(
                 value: (summary.medals ?? 0).inArabicDigits,
@@ -99,8 +120,13 @@ class ServantMemberContent extends StatelessWidget {
             const SizedBox(height: 12),
             FilledButton.icon(
               key: ServantMemberContentKeys.encourageButton,
-              onPressed: isSendingEncouragement ? null : send,
-              icon: const Icon(Symbols.favorite),
+              onPressed: isSendingEncouragement || isSavingLevel ? null : send,
+              icon: isSendingEncouragement
+                  ? const ServantInlineProgress(
+                      progressKey: ServantMemberContentKeys.encourageProgress,
+                      dimension: _iconSize,
+                    )
+                  : const Icon(Symbols.favorite),
               label: Text(
                 isSendingEncouragement ? 'جاري الإرسال...' : 'ابعتله تشجيع',
               ),
@@ -132,13 +158,9 @@ class ServantMemberContent extends StatelessWidget {
                   : const SizedBox.shrink(),
             ),
           ],
-          if (onOpenRule case final openRule?) ...[
-            const SizedBox(height: 12),
-            ServantMemberRuleCard(summary: ruleSummary, onTap: openRule),
-            const SizedBox(height: 12),
-          ] else
-            const SizedBox(height: 14),
+          const SizedBox(height: 12),
           Card.outlined(
+            key: ServantMemberContentKeys.lastSevenDays,
             color: colorScheme.surfaceContainerLowest,
             child: Padding(
               padding: const EdgeInsetsDirectional.symmetric(
@@ -177,10 +199,31 @@ class ServantMemberContent extends StatelessWidget {
                     days: lastSevenDays,
                     daySemanticHint: 'اضغط لعرض علامات اليوم',
                     onDaySelected: onDaySelected,
+                    busyDay: openingDay,
                   ),
                 ],
               ),
             ),
+          ),
+          const SizedBox(height: 12),
+          // While they are read, their card's shape holds the place.
+          if (answers is! PersonAnswersHidden) ...[
+            PersonAnswersCard(
+              state: answers,
+              onRetry: onRetryAnswers,
+              onOpenAll: onOpenAnswers,
+            ),
+            const SizedBox(height: 12),
+          ],
+          ServantMemberRuleCard(summary: ruleSummary, onTap: onOpenRule),
+          const SizedBox(height: 12),
+          ServantLevelCard(
+            level: summary.levelAndPart.level,
+            part: summary.levelAndPart.part,
+            levelName: levelName,
+            isSaving: isSavingLevel,
+            isEditEnabled: !isSendingEncouragement && !isSavingLevel,
+            onEdit: onEditLevel,
           ),
           const SizedBox(height: 12),
           Card.outlined(
@@ -206,6 +249,7 @@ class ServantMemberContent extends StatelessWidget {
           ),
           const SizedBox(height: 12),
           ServantMemberContactCard(
+            key: ServantMemberContentKeys.contact,
             lastCommunion: summary.lastCommunion,
             lastConfession: summary.lastConfession,
             birthDate: person.birthDate ?? contact?.birthDate,
@@ -217,19 +261,9 @@ class ServantMemberContent extends StatelessWidget {
             onCall: onCall,
           ),
           const SizedBox(height: 12),
-          Row(
-            spacing: 8,
-            children: [
-              Icon(Symbols.lock, size: 16, color: colorScheme.onSurfaceVariant),
-              Expanded(
-                child: Text(
-                  'مش بتشوف كتابته ولا خزنته ولا مراجعة نفسه.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
+          ServantMemberPrivacyLine(
+            key: ServantMemberContentKeys.privacyLine,
+            showsAnswers: answers.isShownOnPage,
           ),
         ],
       ),
@@ -239,8 +273,19 @@ class ServantMemberContent extends StatelessWidget {
 
 abstract final class ServantMemberContentKeys extends WidgetKeys {
   static const Key tree = ValueKey((ServantMemberContentKeys, #tree));
+  static const Key stats = ValueKey((ServantMemberContentKeys, #stats));
+  static const Key lastSevenDays = ValueKey(
+    (ServantMemberContentKeys, #lastSevenDays),
+  );
+  static const Key contact = ValueKey((ServantMemberContentKeys, #contact));
+  static const Key privacyLine = ValueKey(
+    (ServantMemberContentKeys, #privacyLine),
+  );
   static const Key encourageButton = ValueKey(
     (ServantMemberContentKeys, #encourageButton),
+  );
+  static const Key encourageProgress = ValueKey(
+    (ServantMemberContentKeys, #encourageProgress),
   );
   static const Key encouragementSentBanner = ValueKey(
     (ServantMemberContentKeys, #encouragementSentBanner),

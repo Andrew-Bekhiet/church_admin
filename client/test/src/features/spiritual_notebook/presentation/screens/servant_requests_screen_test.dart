@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -98,6 +100,36 @@ void main() {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('the requests hold their place while they are read', (
+      tester,
+    ) async {
+      for (final cohort in [firstClass, secondClass]) {
+        when(
+          () => supervisionApi.getLinkRequests(cohort.id),
+        ).thenAnswer((_) => Completer<Never>().future);
+        when(
+          () => supervisionApi.getEditRequests(cohort.id),
+        ).thenAnswer((_) => Completer<Never>().future);
+      }
+      await bootstrap.load();
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        BlocProvider.value(
+          value: bootstrap,
+          child: const ServantRequestsScreen(),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(ServantRequestsViewKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('lists the join requests of all his classes, each with its '
         'class', (tester) async {
@@ -231,7 +263,9 @@ void main() {
 
       expect(
         tester
-            .widget<Text>(find.byKey(ServantRequestsScreenKeys.outcomeMessage))
+            .widget<Text>(
+              find.byKey(ServantRequestsOutcomeListenerKeys.outcomeMessage),
+            )
             .data,
         'تم تأكيد طلبين',
       );
@@ -281,7 +315,7 @@ void main() {
             tester
                 .widget<Text>(
                   find.byKey(
-                    ServantRequestsScreenKeys.candidateDetailFor(
+                    ServantRequestsViewKeys.candidateDetailFor(
                       candidate.personRef ?? '',
                     ),
                   ),

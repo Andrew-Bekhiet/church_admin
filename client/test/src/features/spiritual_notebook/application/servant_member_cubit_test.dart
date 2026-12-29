@@ -189,8 +189,14 @@ void main() {
         personRef: linkedSummary.personRef,
         text: 'وحشتنا',
       ),
-      verify: (cubit) =>
-          expect(cubit.state, ServantMemberEncouraged.from(loaded)),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantMemberLoaded.from(
+          loaded,
+          encouragementSent: true,
+          outcome: const EncouragementSent(),
+        ),
+      ),
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
@@ -222,7 +228,10 @@ void main() {
       ),
       verify: (cubit) => expect(
         cubit.state,
-        ServantMemberEncouragementSkipped.from(loaded, 'outside_assignment'),
+        ServantMemberLoaded.from(
+          loaded,
+          outcome: const EncouragementSkipped('outside_assignment'),
+        ),
       ),
     );
 
@@ -252,8 +261,8 @@ void main() {
       ),
       verify: (cubit) => expect(
         cubit.state,
-        isA<ServantMemberEncourageFailed>().having(
-          (failed) => failed.error,
+        isA<ServantMemberLoaded>().having(
+          (page) => (page.outcome! as EncouragementFailed).error,
           'error',
           isA<CoreRateLimitedException>(),
         ),

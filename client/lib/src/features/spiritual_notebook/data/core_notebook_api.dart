@@ -95,6 +95,38 @@ class CoreNotebookApi {
   Future<RuleView> getRule(String profileId) =>
       _http.getRuleOf(['profiles', profileId]);
 
+  Future<OwnItems> getOwnItems(String profileId) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      _profilePath(profileId, ['own-rule']),
+    );
+
+    return OwnItems.fromJson(response.data ?? const {});
+  }
+
+  /// Replaces what he added, from [effectiveDate] (today or later) on. The
+  /// Core takes all seven weekdays.
+  Future<OwnItems> setOwnItems({
+    required String profileId,
+    required String opId,
+    required String effectiveDate,
+    required List<RuleWeekday> weekdays,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'PUT',
+      _profilePath(profileId, ['own-rule']),
+      data: {
+        'op_id': opId,
+        'effective_date': effectiveDate,
+        'weekdays': [
+          for (final day in RuleWeek.of(weekdays).weekdays) day.toWriteJson(),
+        ],
+      },
+    );
+
+    return OwnItems.fromJson(response.data ?? const {});
+  }
+
   Future<SacramentResult> recordSacrament({
     required String profileId,
     required String opId,
