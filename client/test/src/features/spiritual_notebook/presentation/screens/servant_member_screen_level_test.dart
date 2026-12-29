@@ -34,6 +34,14 @@ void main() {
       'level_since': levelSince,
     });
 
+    final programWithNamedLevels = ProgramCatalog.fromJson(const {
+      'levels': {
+        'count': 8,
+        'parts_per_level': 3,
+        'names': ['البداية'],
+      },
+    });
+
     Future<void> openDialog(WidgetTester tester) async {
       await harness.pumpPage(tester);
       await tester.tapKey(ServantLevelCardKeys.edit);
@@ -239,13 +247,26 @@ void main() {
     testWidgets('a level the Core forbids reads his classes again', (
       tester,
     ) async {
+      SpiritualNotebookBootstrapState bootstrapState = harness.bootstrap.state;
+      when(() => harness.bootstrap.state).thenAnswer((_) => bootstrapState);
+      when(() => harness.bootstrap.load(force: true)).thenAnswer((_) async {
+        bootstrapState = SpiritualNotebookBootstrapLoaded(
+          cohorts: const [MemberScreenHarness.classCohort],
+          program: programWithNamedLevels,
+        );
+      });
       harness.server.reply(harness.levelPath, [
         FakeCoreReply.error(403, 'forbidden'),
       ]);
       await openDialog(tester);
       await tester.tapKey(ServantLevelDialogKeys.saveButton);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await harness.pumpPage(tester);
 
-      verify(() => harness.bootstrap.load(force: true));
+      expect(
+        tester.widget<Text>(find.byKey(ServantLevelCardKeys.value)).data,
+        'البداية، الجزء ١',
+      );
     });
 
     testWidgets('the dialog opens on his level and part', (tester) async {
@@ -271,15 +292,7 @@ void main() {
     testWidgets("the card reads the program's name for his level", (
       tester,
     ) async {
-      harness.useProgram(
-        ProgramCatalog.fromJson(const {
-          'levels': {
-            'count': 8,
-            'parts_per_level': 3,
-            'names': ['البداية'],
-          },
-        }),
-      );
+      harness.useProgram(programWithNamedLevels);
 
       await harness.pumpPage(tester);
 
