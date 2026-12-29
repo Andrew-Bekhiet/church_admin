@@ -1,10 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/scalars/date.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 
 enum DateRangeOperator implements Operator<DateTimeRange> {
   isBetween;
-
-  @override
-  String get label => 'بين تاريخين';
 
   @override
   String get serializationId => 'DateRangeOperator.$name';

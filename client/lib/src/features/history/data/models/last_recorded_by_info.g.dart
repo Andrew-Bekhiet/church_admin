@@ -21,7 +21,7 @@ class LastRecordedByInfoFields {
     getValue: (obj) => obj is LastRecordedByInfo ? obj.time : null,
     parentType: LastRecordedByInfo,
     name: 'time',
-    label: 'الوقت',
+    label: t.history.lastRecordedByInfoFields.time,
     isCodeOnly: false,
     operators: {...DateTimeOperator.values, ...DateRangeOperator.values},
   );
@@ -30,7 +30,7 @@ class LastRecordedByInfoFields {
     getValue: (obj) => obj is LastRecordedByInfo ? obj.user : null,
     parentType: LastRecordedByInfo,
     name: 'user',
-    label: 'بيانات الخادم',
+    label: t.history.lastRecordedByInfoFields.user,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -43,7 +43,7 @@ class LastRecordedByInfoFields {
     getValue: (obj) => obj is LastRecordedByInfo ? obj.isFatherVisit : null,
     parentType: LastRecordedByInfo,
     name: 'isFatherVisit',
-    label: 'زيارة أب كاهن',
+    label: t.history.lastRecordedByInfoFields.isFatherVisit,
     isCodeOnly: true,
     isOrderable: false,
     operators: {...BooleanOperator.values},

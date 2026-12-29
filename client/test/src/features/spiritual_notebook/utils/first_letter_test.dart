@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

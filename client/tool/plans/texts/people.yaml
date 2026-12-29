@@ -1,0 +1,13 @@
+keys:
+  presentation/screens/edit_person/edit_person_screen.dart:
+    تم بنجاح: people.editPersonScreen.saved
+  presentation/widgets/person/person_edit_hobbies_tags_and_notes_section.dart:
+    الهوايات: people.fields.hobbies
+    الشارات: people.fields.tags
+  presentation/widgets/person/person_edit_identity_section.dart:
+    الاسم: people.personFields.name
+  presentation/widgets/person_contact_section.dart:
+    تم بنجاح: people.personContactSection.saved
+  presentation/widgets/person_tags_section.dart:
+    الهوايات: people.fields.hobbies
+    الشارات: people.fields.tags

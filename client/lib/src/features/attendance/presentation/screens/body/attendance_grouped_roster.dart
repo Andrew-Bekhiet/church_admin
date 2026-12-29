@@ -1,5 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_roster_row.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_group_header.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +33,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
         RecordAttendanceLoading() => false,
       },
     );
+    final texts = Translations.of(context).attendance;
     final sections = widget.entries.groupListsBy((e) => e.person.studyYear);
 
     return SliverMainAxisGroup(
@@ -44,7 +51,7 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
           children: [
             SliverPinnedHeader(
               child: AttendanceGroupHeader(
-                groupName: studyYear?.name ?? 'بدون سنة دراسية',
+                groupName: studyYear?.name ?? texts.groupedRoster.noStudyYear,
                 presentCount: presentCount,
                 absentCount: switch (presentCount) {
                   final presentCount? => entries.length - presentCount,

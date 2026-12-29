@@ -1,12 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_kodas_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_kodas_toggle.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_marked_notification.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_presence_toggle.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_communion_mark.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_presence_mark.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceRosterRow extends StatelessWidget {
-  static const String _openDetailsHint = 'فتح البيانات';
-
   final MeetingRosterEntry entry;
   final bool removeEndPadding;
 
@@ -18,6 +30,7 @@ class AttendanceRosterRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final person = entry.person;
     final (mode, haveDayRecordsArrived) = context
         .select<RecordAttendanceCubit, (AttendanceRecordingMode, bool)>(
@@ -71,14 +84,14 @@ class AttendanceRosterRow extends StatelessWidget {
 
       AttendanceRecordingMode.withoutRight => (
         onTap: () => _openDetails(context),
-        onTapHint: _openDetailsHint,
+        onTapHint: texts.rosterRow.openDetailsHint,
         communion: communionToggle,
         presence: presenceMark,
       ),
 
       AttendanceRecordingMode.viewingOldDay => (
         onTap: () => _openDetails(context),
-        onTapHint: _openDetailsHint,
+        onTapHint: texts.rosterRow.openDetailsHint,
         communion: AttendanceViewOnlyCommunionMark(
           key: communionKey,
           tookCommunion: tookCommunion,

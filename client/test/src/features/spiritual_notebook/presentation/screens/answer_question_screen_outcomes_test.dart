@@ -1,6 +1,25 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_to_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/seen_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/stored_answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/answer_question_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/verse_picker_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_question_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -11,6 +30,7 @@ import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
 void main() {
+  late ProviderContainer container;
   const seen = SeenQuestion(
     text: 'موقف حسّيت فيه بربنا؟',
     visibility: AnswerVisibility.shared,
@@ -62,14 +82,16 @@ void main() {
   AnswerDraftStore? store;
   // Built inside the test: a store built in setUp would queue on a future of
   // the real zone, which the test's fake clock never runs.
-  AnswerDraftStore drafts() => store ??= AnswerDraftStore();
+  AnswerDraftStore drafts() => store ??= AnswerDraftStore(
+    loggingService: container.read(loggingServiceProvider),
+  );
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     store = null;
     server = FakeCoreServer()
       ..reply(followersPath, [const FakeCoreReply(200, {})]);
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       coreQuestionsApiProvider.overrideWithValue(
         CoreQuestionsApi(http: server.httpClient),
       ),

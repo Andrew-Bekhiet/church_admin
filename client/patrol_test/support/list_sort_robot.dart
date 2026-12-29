@@ -1,12 +1,30 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/app_router.dart';
+import 'package:church_admin/src/core/widgets/lazy_tab_page.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/chip_tab_bar.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/tab_aware_sort_button.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list_indexed_item.dart';
+import 'package:church_admin/src/features/families/presentation/screens/view_object_details/view_family.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_service.dart';
+import 'package:church_admin/src/features/places/presentation/screens/view_object_details/view_area.dart';
+import 'package:church_admin/src/features/places/presentation/screens/view_object_details/view_street.dart';
+import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'e2e_backend.dart';
 import 'e2e_widget_tester.dart';
+import 'running_app.dart';
 
 class ListSortRobot {
   static const _storedSortTimeout = Duration(seconds: 30);
@@ -234,7 +252,7 @@ class ListSortRobot {
 
   Future<void> _push(AppRoute route, Finder screen) async {
     final navigatorContext =
-        $appRouter.navigatorKey.currentContext ??
+        RunningApp.read(AppRouter.provider).navigatorKey.currentContext ??
         (throw StateError('The app router is not mounted'));
     unawaited(route.push(navigatorContext));
     await tester.waitFor(screen);

@@ -1,10 +1,21 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/utils/snackbar_icons.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/user_management/application/password_reset_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/password_reset_state.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SendPasswordResetButton extends StatelessWidget {
+class SendPasswordResetButton extends ConsumerWidget {
   final String userId;
   final String email;
 
@@ -15,9 +26,13 @@ class SendPasswordResetButton extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return BlocProvider(
-      create: (_) => PasswordResetCubit(),
+      create: (_) => PasswordResetCubit(
+        authRepository: ref.read(authRepositoryProvider),
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       child: BlocConsumer<PasswordResetCubit, PasswordResetState>(
         listener: _listenToPasswordResetState,
         builder: (context, _) => ListTile(
@@ -25,7 +40,9 @@ class SendPasswordResetButton extends StatelessWidget {
           title: FilledButton.tonalIcon(
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             icon: const Icon(Symbols.lock_reset),
-            label: const Text('إرسال رابط إعادة تعيين كلمة المرور'),
+            label: Text(
+              Translations.of(context).userManagement.passwordReset.button,
+            ),
             onPressed: () => _confirmAndSend(context),
           ),
         ),
@@ -50,7 +67,7 @@ class SendPasswordResetButton extends StatelessWidget {
           ..showSnackBar(
             SnackBar(
               content: Text(
-                'تم إرسال رابط إعادة تعيين كلمة المرور إلى $isolatedEmail',
+                t.userManagement.passwordReset.sent(email: isolatedEmail),
               ),
               duration: const Duration(seconds: 3),
             ),
@@ -58,22 +75,24 @@ class SendPasswordResetButton extends StatelessWidget {
 
       case PasswordResetFailed():
         scaffoldMessenger?.showErrorSnackBar(
-          'حدث خطأ أثناء إرسال رابط إعادة تعيين كلمة المرور، يرجى المحاولة لاحقا',
+          t.userManagement.passwordReset.failed,
         );
     }
   }
 
   Future<void> _confirmAndSend(BuildContext context) async {
+    final texts = Translations.of(context).userManagement;
     final isolatedEmail = '${Unicode.LRI}$email${Unicode.PDI}';
     final cubit = context.read<PasswordResetCubit>();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'إرسال رابط إعادة تعيين كلمة المرور؟',
-        explanation:
-            'سيتم إرسال رابط إعادة تعيين كلمة المرور إلى $isolatedEmail',
-        confirmLabel: 'إرسال',
+        title: texts.passwordReset.confirmTitle,
+        explanation: texts.passwordReset.confirmExplanation(
+          email: isolatedEmail,
+        ),
+        confirmLabel: texts.passwordReset.confirm,
       ),
     );
 

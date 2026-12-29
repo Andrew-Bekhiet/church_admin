@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/search_field.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart_ext/single.dart';
@@ -51,8 +52,8 @@ void main() {
           await tester.pumpWidget(
             MaterialUiTestApp(
               theme: ThemingService.getDefault(
-                isDarkOverride: false,
-                greatFeastThemeOverride: false,
+                isDark: false,
+                greatFeastTheme: false,
               ),
               child: Scaffold(
                 body: SearchField(

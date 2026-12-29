@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/person_answers_page.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

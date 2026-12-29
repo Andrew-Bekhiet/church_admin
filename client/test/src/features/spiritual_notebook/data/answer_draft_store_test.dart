@@ -1,8 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_verse.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/seen_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/stored_answer_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../fakes/fake_logging_service.dart';
 
 void main() {
   const day = '2026-12-10';
@@ -16,7 +25,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    drafts = AnswerDraftStore();
+    drafts = AnswerDraftStore(loggingService: FakeLoggingService());
   });
 
   group('AnswerDraftStore', () {
@@ -54,6 +63,7 @@ void main() {
 
             return SharedPreferences.getInstance();
           },
+          loggingService: FakeLoggingService(),
         );
 
         final write = store.write(id, stored);

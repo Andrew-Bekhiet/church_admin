@@ -3,10 +3,8 @@ part of 'package:church_admin/src/core/services/router/app_route.dart';
 class HomeScreenWebRoute extends AppRoute {
   static const String routePath = '/';
 
-  static AppRoute? maybeRedirectToAccountSetup() {
-    final AuthState authState = AuthBloc.I.state.unwrapped;
-
-    switch (authState) {
+  static AppRoute? maybeRedirectToAccountSetup(AuthState authState) {
+    switch (authState.unwrapped) {
       case AuthUnauthenticated():
         return const LoginRoute();
 
@@ -37,5 +35,6 @@ class HomeScreenWebRoute extends AppRoute {
   Widget build(BuildContext context) => const DownloadAppScreen();
 
   @override
-  AppRoute? redirect() => maybeRedirectToAccountSetup();
+  AppRoute? redirect(RouteGuardInputs inputs) =>
+      maybeRedirectToAccountSetup(inputs.authBloc.state);
 }

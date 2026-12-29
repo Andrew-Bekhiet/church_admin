@@ -1,5 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/record_attendance_loaded_view.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_presence_toggle.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -362,7 +369,7 @@ void main() {
       expect(chip.icon, Symbols.visibility);
       expect(
         chip.explanation,
-        contains(AttendanceOverflowMenu.startOldDayEditingLabel),
+        contains('«تعديل حضور هذا اليوم»'),
       );
     },
   );

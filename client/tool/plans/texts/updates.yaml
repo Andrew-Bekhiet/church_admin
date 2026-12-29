@@ -1,0 +1,10 @@
+keys:
+  presentation/screens/force_update_screen.dart:
+    يوجد تحديث جديد متاح!: updates.forceUpdate.title
+    تحديث الآن: updates.forceUpdate.updateNow
+    ما الجديد؟: updates.forceUpdate.whatsNew
+  presentation/screens/outdated_feature_screen.dart:
+    تحديث الآن: updates.outdatedFeature.updateNow
+  presentation/widgets/update_available_widget.dart:
+    يوجد تحديث جديد متاح!: updates.updateBanner.title
+    ما الجديد؟: updates.updateBanner.whatsNew

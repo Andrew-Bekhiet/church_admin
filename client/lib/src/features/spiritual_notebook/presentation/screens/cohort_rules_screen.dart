@@ -1,7 +1,33 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_rules_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_cohort_kind_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_end_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/opens_one_page_at_a_time.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/end_group_rule_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,9 +38,7 @@ import 'package:material_ui/material_ui.dart';
 /// route wires, with the program items a rule on the cohort may hold (none
 /// from an older Core); the list is read again when the editor returns.
 /// Without them there is no «قانون جديد» and no «تعديل».
-class CohortRulesScreen extends StatefulWidget {
-  static const String featureOffMessage = 'الميزة دي لسه مش متاحة';
-
+class CohortRulesScreen extends ConsumerStatefulWidget {
   final CoreCohort cohort;
 
   /// Opens the editor on a new rule; completes when it closes.
@@ -34,12 +58,16 @@ class CohortRulesScreen extends StatefulWidget {
   });
 
   @override
-  State<CohortRulesScreen> createState() => _CohortRulesScreenState();
+  ConsumerState<CohortRulesScreen> createState() => _CohortRulesScreenState();
 }
 
-class _CohortRulesScreenState extends State<CohortRulesScreen>
+class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
     with OpensOnePageAtATime {
-  late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
+  late final CohortRulesCubit _cubit = CohortRulesCubit(
+    cohort: widget.cohort,
+    groupRulesApi: ref.read(coreGroupRulesApiProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
+  );
 
   final _pending = PendingActionsCubit();
 
@@ -51,6 +79,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final onCreate = widget.onCreate;
     final onEdit = widget.onEdit;
     final onOpen = widget.onOpen;
@@ -60,7 +89,13 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       child: BlocConsumer<CohortRulesCubit, CohortRulesState>(
         listener: _reportOutcome,
         builder: (_, state) => Scaffold(
-          appBar: AppBar(title: Text('قانون ${widget.cohort.name}')),
+          appBar: AppBar(
+            title: Text(
+              texts.notebookRules.groupRules.title(
+                cohortName: widget.cohort.name,
+              ),
+            ),
+          ),
           floatingActionButton: switch (state) {
             CohortRulesLoaded(canSetRule: true, :final offered)
                 when onCreate != null =>
@@ -69,7 +104,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
                 onPressed: () =>
                     unawaited(_openEditor(() => onCreate(offered))),
                 icon: const Icon(Symbols.add),
-                label: const Text('قانون جديد'),
+                label: Text(texts.notebookRules.groupRules.add),
               ),
             _ => null,
           },
@@ -81,13 +116,15 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
             CohortRulesFeatureDisabled() => CoreStatusView(
               key: CohortRulesScreenKeys.featureDisabled,
               icon: Symbols.schedule,
-              title: widget.cohort.kind.rulesLabel ?? 'القوانين',
-              subtitle: CohortRulesScreen.featureOffMessage,
+              title:
+                  widget.cohort.kind.rulesLabelIn(texts) ??
+                  texts.notebookRules.groupRules.fallbackTitle,
+              subtitle: texts.notebookRules.groupRules.featureOff,
             ),
             CohortRulesLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: CohortRulesScreenKeys.loadFailed,
-                title: 'تعذر تحميل القوانين',
+                title: texts.notebookRules.groupRules.loadFailed,
                 message: error.userMessage,
                 onRetry: () => unawaited(_cubit.load()),
               ),
@@ -120,9 +157,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
 
   void _reportOutcome(BuildContext context, CohortRulesState state) {
     final message = switch (state) {
-      CohortRuleEnded() => 'تم إنهاء القانون',
+      CohortRuleEnded() => Translations.of(
+        context,
+      ).notebookRules.groupRules.ended,
       CohortRuleEndFailed(error: CoreFeatureDisabledException()) =>
-        CohortRulesScreen.featureOffMessage,
+        Translations.of(context).notebookRules.groupRules.featureOff,
       CohortRuleEndFailed(:final error) ||
       CohortRulesEndedLoadFailed(:final error) => error.userMessage,
       _ => null,
@@ -137,10 +176,14 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       openPageUnlessOneIsOpen(open, onClosed: (_) => _cubit.load());
 
   Future<void> _endRule(GroupRule rule) async {
+    final texts = Translations.of(context);
+
     if (!context.isCurrentRoute) return;
     if (rule.earliestLastDayOn(CairoDay.today()) == null) {
       return _sayRuleIsOver();
     }
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
+    final featureFlags = ref.read(featureFlagsRepoProvider);
     var lastDay = await EndGroupRuleDialog.show(context, rule: rule);
     var isDayChanged = false;
     while (lastDay != null) {
@@ -152,24 +195,26 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       if (lastDay.daysSince(earliest) < 0) lastDay = earliest;
       // What tells a cohort's rules apart: the kind and whom it reaches.
       final which = [
-        rule.currentMode.label,
+        texts.notebookRules.groupRules.mode(mode: rule.currentMode),
         ?rule.audiences.inWords,
-      ].join('، ');
+      ].join(texts.notebook.listSeparator);
       final words = rule.endInWords(
         lastDay,
         today: today,
-        keepsAnswers: SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
+        keepsAnswers: bootstrap.state.hasRuleQuestionsWith(featureFlags),
       );
       final isConfirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(
-          title: 'تنهي ${rule.title}؟',
+          title: texts.notebookRules.endDialog.confirmTitle(
+            rule: rule.titleIn(texts),
+          ),
           explanation: [
             which,
-            if (isDayChanged) 'اليوم اتغيّر، راجع وأكّد تاني.',
+            if (isDayChanged) texts.notebookRules.endDialog.dayChanged,
             words,
           ].join('\n'),
-          confirmLabel: 'أنهيه',
+          confirmLabel: texts.notebookRules.endDialog.confirm,
         ),
       );
       if (isConfirmed != true || !mounted) return;
@@ -185,8 +230,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
 
   Future<void> _sayRuleIsOver() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('القانون خلص', key: CohortRulesScreenKeys.outcome),
+      SnackBar(
+        content: Text(
+          Translations.of(context).notebookRules.groupRules.over,
+          key: CohortRulesScreenKeys.outcome,
+        ),
       ),
     );
 

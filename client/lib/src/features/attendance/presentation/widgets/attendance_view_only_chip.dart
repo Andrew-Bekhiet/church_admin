@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/tooltip_chip.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceViewOnlyChip extends StatelessWidget {
@@ -21,7 +23,7 @@ class AttendanceViewOnlyChip extends StatelessWidget {
       excludeSemantics: true,
       child: TooltipChip(
         icon: icon,
-        text: 'للعرض',
+        text: Translations.of(context).attendance.viewOnlyChip.label,
         tooltip: explanation,
         tooltipShowDuration: _explanationShowDuration,
       ),

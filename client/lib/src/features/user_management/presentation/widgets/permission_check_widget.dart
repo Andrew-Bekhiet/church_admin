@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PermissionCheckWidget extends StatelessWidget {

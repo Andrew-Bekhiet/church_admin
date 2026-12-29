@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/graphql_visitors/nested_selection_builder.dart';
+import 'package:church_admin/src/core/services/database/graphql_visitors/root_field_selections_appender.dart';
+import 'package:church_admin/src/core/services/database/graphql_visitors/selection_merger.dart';
+import 'package:church_admin/src/core/services/database/graphql_visitors/typename_adder.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
 import 'package:gql/ast.dart';
 
 /// A list document that also selects what its arrangement needs: every sort

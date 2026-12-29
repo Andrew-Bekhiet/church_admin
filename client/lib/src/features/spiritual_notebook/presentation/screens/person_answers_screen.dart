@@ -1,6 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/scroll_when_too_tall.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,6 +41,7 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final person = widget.person;
     final hasNoName =
         person.displayName == person.personRef ||
@@ -38,7 +50,11 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
     final cubit = widget.answers;
     final screen = Scaffold(
       appBar: AppBar(
-        title: Text(hasNoName ? 'إجاباته' : 'إجابات ${person.firstName}'),
+        title: Text(
+          hasNoName
+              ? texts.notebookAnswers.person.title
+              : texts.notebookAnswers.person.titleOf(name: person.firstName),
+        ),
       ),
       body: BlocConsumer<PersonAnswersCubit, PersonAnswersState>(
         listener: (context, state) {
@@ -63,27 +79,29 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
             final PersonAnswersLoadFailed failed => ScrollWhenTooTall(
               child: CoreStatusView(
                 icon: Symbols.error_outline,
-                title: 'تعذر تحميل الإجابات',
+                title: texts.notebookAnswers.cohort.loadFailed,
                 subtitle: failed.error.userMessage,
-                actionLabel: failed.canRetry ? 'إعادة المحاولة' : null,
+                actionLabel: failed.canRetry
+                    ? texts.notebook.actions.retry
+                    : null,
                 onAction: () => unawaited(cubit.load()),
                 isActionInProgress: failed is PersonAnswersRetrying,
               ),
             ),
-            PersonAnswersHidden() => const ScrollWhenTooTall(
+            PersonAnswersHidden() => ScrollWhenTooTall(
               child: CoreStatusView(
                 key: PersonAnswersScreenKeys.off,
                 icon: Symbols.visibility_off,
-                title: 'الأسئلة مش مفعّلة',
-                subtitle: 'ميزة الأسئلة مش مفعّلة حالياً.',
+                title: texts.notebookAnswers.question.offTitle,
+                subtitle: texts.notebookAnswers.question.offHint,
               ),
             ),
-            PersonAnswersLoaded(hasNoAnswers: true) => const ScrollWhenTooTall(
+            PersonAnswersLoaded(hasNoAnswers: true) => ScrollWhenTooTall(
               child: CoreStatusView(
                 key: PersonAnswersScreenKeys.empty,
                 icon: Symbols.edit_note,
-                title: 'لسه مفيش إجابات',
-                subtitle: 'أول ما يجاوب سؤال هتلاقيه هنا.',
+                title: texts.notebookAnswers.person.emptyTitle,
+                subtitle: texts.notebookAnswers.person.emptyHint,
               ),
             ),
             final PersonAnswersLoaded loaded => ListView.separated(
@@ -119,7 +137,7 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
                           ? null
                           : () => unawaited(cubit.loadMore()),
                       child: ServantProgressButtonLabel.keepingSize(
-                        label: 'المزيد',
+                        label: texts.notebook.actions.more,
                         isInProgress: loaded is PersonAnswersLoadingMore,
                         progressKey: PersonAnswersScreenKeys.moreProgress,
                       ),

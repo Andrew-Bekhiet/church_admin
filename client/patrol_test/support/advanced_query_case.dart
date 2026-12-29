@@ -1,5 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:graphql/client.dart';
+
+import 'running_app.dart';
 
 class AdvancedQueryCase {
   static const _firstResultsTimeout = Duration(seconds: 20);
@@ -15,9 +21,8 @@ class AdvancedQueryCase {
   Future<String?> failureAgainstBackend() async {
     PaginatableStreamBase<ViewableWithID>? results;
     try {
-      results = DatabaseService.I.advancedQueryParser.createPaginatableStream(
-        query,
-      );
+      results = RunningApp.read(databaseServiceProvider).advancedQueryParser
+          .createPaginatableStream(query);
       await results.first.timeout(_firstResultsTimeout);
 
       return null;

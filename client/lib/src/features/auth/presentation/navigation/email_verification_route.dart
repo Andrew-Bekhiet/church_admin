@@ -14,8 +14,8 @@ class EmailVerificationRoute extends AppRoute {
   }
 
   @override
-  AppRoute? redirect() {
-    final authState = AuthBloc.I.state.unwrapped;
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    final authState = inputs.authBloc.state.unwrapped;
 
     switch (authState) {
       case AuthUnauthenticated():

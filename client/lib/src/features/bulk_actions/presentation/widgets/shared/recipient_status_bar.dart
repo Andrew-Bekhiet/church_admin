@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/bulk_actions/utils/recipient_status_color.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 

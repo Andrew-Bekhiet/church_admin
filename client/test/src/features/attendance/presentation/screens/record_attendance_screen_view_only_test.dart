@@ -1,6 +1,15 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_group_header.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_bar.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -200,7 +209,7 @@ void main() {
         );
         expect(summaryOf(tester, AttendancePresenceFilter.present), '– حاضر');
         expect(summaryOf(tester, AttendancePresenceFilter.absent), '– غائب');
-        expect(studyYearCountsOf(tester), '– حاضر | – غائب | 1 الكل');
+        expect(studyYearCountsOf(tester), '– حاضر | – غائب | ١ الكل');
 
         dayRecords.add(const []);
         await tester.pumpAndSettle();
@@ -209,9 +218,9 @@ void main() {
           tester.getSemantics(RecordAttendanceScreenHarness.cardOf(mina)),
           isSemantics(label: '${mina.name}\nغائب'),
         );
-        expect(summaryOf(tester, AttendancePresenceFilter.present), '0 حاضر');
-        expect(summaryOf(tester, AttendancePresenceFilter.absent), '1 غائب');
-        expect(studyYearCountsOf(tester), '0 حاضر | 1 غائب | 1 الكل');
+        expect(summaryOf(tester, AttendancePresenceFilter.present), '٠ حاضر');
+        expect(summaryOf(tester, AttendancePresenceFilter.absent), '١ غائب');
+        expect(studyYearCountsOf(tester), '٠ حاضر | ١ غائب | ١ الكل');
       },
     );
 
@@ -220,7 +229,7 @@ void main() {
       AttendancePresenceFilter.absent,
     ]) {
       RecordAttendanceScreenHarness.testScreen(
-        'the «${filter.label}» filter waits for the records of the day',
+        'the ${filter.name} filter waits for the records of the day',
         (tester) async {
           harness.install(
             permissions: RecordAttendanceScreenHarness.viewerPermissions,

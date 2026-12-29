@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_levels_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_rule_card.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +36,7 @@ class ServantMemberWithoutPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final state = this.state;
     final status = switch (state) {
       ServantMemberLoading() => const NotebookSkeleton.page(
@@ -35,29 +46,29 @@ class ServantMemberWithoutPageView extends StatelessWidget {
       ServantMemberComingSoon() => CoreStatusView.followUpComingSoon(
         key: ServantMemberScreenKeys.comingSoon,
       ),
-      ServantMemberNotSynced() => const CoreStatusView(
+      ServantMemberNotSynced() => CoreStatusView(
         key: ServantMemberScreenKeys.notSynced,
         icon: Symbols.hourglass_top,
-        title: 'لسه بيتجهز، جرّب بعدين',
-        subtitle: 'بيانات المخدوم لسه موصلتش للنوتة الروحية.',
+        title: texts.notebookClass.member.notSyncedTitle,
+        subtitle: texts.notebookClass.member.notSyncedHint,
       ),
-      ServantMemberFeatureDisabled() => const CoreStatusView(
+      ServantMemberFeatureDisabled() => CoreStatusView(
         key: ServantMemberScreenKeys.featureDisabled,
         icon: Symbols.visibility_off,
-        title: 'النوتة مقفولة للخدمة دي',
-        subtitle: 'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.',
+        title: texts.notebookClass.member.notebookOffTitle,
+        subtitle: texts.notebookClass.member.notebookOffHint,
       ),
       ServantMemberLoadFailed(:final error) => CoreStatusView.retryableError(
         key: ServantMemberScreenKeys.loadFailed,
-        title: 'تعذر تحميل بيانات المخدوم',
+        title: texts.notebookClass.member.loadFailed,
         message: error.userMessage,
         onRetry: onRetry,
       ),
-      ServantMemberUnlinked() => const CoreStatusView(
+      ServantMemberUnlinked() => CoreStatusView(
         key: ServantMemberScreenKeys.unlinked,
         icon: Symbols.smartphone,
-        title: 'لسه مفعّلش الأبلكيشن',
-        subtitle: 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.',
+        title: texts.notebookClass.member.notLinkedTitle,
+        subtitle: texts.notebookClass.member.notLinkedHint,
       ),
     };
     final openRule = onOpenRule;
@@ -78,7 +89,10 @@ class ServantMemberWithoutPageView extends StatelessWidget {
               level: levelAndPart?.level,
               part: levelAndPart?.part,
               levelName: switch (levelAndPart) {
-                final known? => levels?.nameForLevel(known.level),
+                final known? => levels?.levelNameIn(
+                  texts,
+                  known.level,
+                ),
                 null => null,
               },
               isSaving: writeOnItsWay != null,

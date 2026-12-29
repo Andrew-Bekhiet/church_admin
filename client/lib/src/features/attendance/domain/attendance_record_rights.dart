@@ -1,19 +1,24 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/record_attendance_scope.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:equatable/equatable.dart';
 
 final class AttendanceRecordRights with Equatable {
-  final Meeting _meeting;
+  final Meeting meeting;
   final bool canRecordPersons;
   final bool canRecordServants;
 
   bool get canToggleAudience =>
-      _meeting.audience == MeetingAudience.personsAndServants &&
+      meeting.audience == MeetingAudience.personsAndServants &&
       canRecordPersons &&
       canRecordServants;
 
   AttendanceRosterAudienceView get initialView {
-    if (_meeting.audience != MeetingAudience.personsAndServants) {
-      return AttendanceRosterAudienceView.defaultFor(_meeting.audience);
+    if (meeting.audience != MeetingAudience.personsAndServants) {
+      return AttendanceRosterAudienceView.defaultFor(meeting.audience);
     }
 
     if (canRecordServants && !canRecordPersons) {
@@ -23,14 +28,11 @@ final class AttendanceRecordRights with Equatable {
     return AttendanceRosterAudienceView.persons;
   }
 
-  String get openRosterLabel =>
-      '${canRecord(initialView) ? 'تسجيل' : 'عرض'} الحضور ل${_meeting.name}';
-
   @override
-  List<Object?> get props => [_meeting, canRecordPersons, canRecordServants];
+  List<Object?> get props => [meeting, canRecordPersons, canRecordServants];
 
   const AttendanceRecordRights({
-    required this._meeting,
+    required this.meeting,
     required this.canRecordPersons,
     required this.canRecordServants,
   });
@@ -63,7 +65,7 @@ final class AttendanceRecordRights with Equatable {
   }
 
   AttendanceRecordRights resolvedAgainFor(User? user) =>
-      AttendanceRecordRights.resolve(user: user, meeting: _meeting);
+      AttendanceRecordRights.resolve(user: user, meeting: meeting);
 
   bool canRecord(AttendanceRosterAudienceView audience) => switch (audience) {
     AttendanceRosterAudienceView.persons => canRecordPersons,

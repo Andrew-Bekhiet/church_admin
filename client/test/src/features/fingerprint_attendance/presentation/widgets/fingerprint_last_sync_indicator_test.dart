@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
+import 'package:church_admin/src/core/widgets/tooltip_chip.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_state.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';

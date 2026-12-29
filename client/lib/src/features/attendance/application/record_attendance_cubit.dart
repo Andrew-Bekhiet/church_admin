@@ -1,15 +1,33 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/attendance/application/arranged_roster.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_mark_writer.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_past.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_save_tracking.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_search.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
-import 'package:church_admin/src/features/attendance/application/live_records.dart';
+import 'package:church_admin/src/features/attendance/application/live_attendance.dart';
 import 'package:church_admin/src/features/attendance/application/meeting_roster.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_analytics.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/application/right_guarded_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_access.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
@@ -22,6 +40,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   final MeetingsDAO _dao;
   final AttendanceMarkWriter _markWriter;
   final AttendancePast _past;
+  final LoggingService _loggingService;
   final MeetingRoster _meetingRoster;
   final AuthBloc _authBloc;
   final AttendanceUndoPresenter _presenter;
@@ -43,8 +62,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   int _streakWindowDays = defaultStreakWindowDays;
 
   StreamSubscription<List<AttendanceRecord>>? _attendanceSub;
-  final LiveRecords<(String personId, bool asServant), AttendanceRecord>
-  _liveAttendance = LiveRecords(keyOf: (r) => (r.personId, r.asServant));
+  final LiveAttendance _liveAttendance = LiveAttendance();
 
   ArrangedRoster _roster = ArrangedRoster.empty;
 
@@ -52,21 +70,20 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
 
   RecordAttendanceCubit({
     required this._meeting,
+    required this._dao,
+    required this._authBloc,
+    required AnalyticsService analyticsService,
+    required this._loggingService,
     DateTime? initialDate,
-    MeetingsDAO? dao,
-    AuthBloc? authBloc,
     AttendanceUndoPresenter? presenter,
-    AnalyticsService? analyticsService,
-  }) : _dao = dao ?? DatabaseService.I.meetings,
-       _markWriter = AttendanceMarkWriter(dao ?? DatabaseService.I.meetings),
-       _past = AttendancePast(dao ?? DatabaseService.I.meetings),
-       _meetingRoster = MeetingRoster(dao ?? DatabaseService.I.meetings),
-       _authBloc = authBloc ?? AuthBloc.I,
+  }) : _markWriter = AttendanceMarkWriter(_dao),
+       _past = AttendancePast(_dao),
+       _meetingRoster = MeetingRoster(_dao),
        _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        _analytics = RecordAttendanceAnalytics(analyticsService),
        _selectedDate = DateUtils.dateOnly(initialDate ?? clock.now()),
        _access = AttendanceRosterAccess.of(
-         user: (authBloc ?? AuthBloc.I).currentUserData,
+         user: _authBloc.currentUserData,
          meeting: _meeting,
          day: DateUtils.dateOnly(initialDate ?? clock.now()),
        ),
@@ -218,7 +235,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     if (newDatetime == record.datetime) return;
 
     if (newDatetime.isAfter(clock.now())) {
-      _presenter.showError('لا يمكن تسجيل الحضور في وقت لم يأت بعد');
+      _presenter.showError(t.attendance.failure.timeInFuture);
       _analytics.trackRejectedTimeEdit(_meeting, record);
 
       return;
@@ -244,16 +261,11 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     final key = (entry.person.id, _asServant);
     if (_liveAttendance.isPending(key)) return;
 
-    _liveAttendance.beginOptimistic(key, switch (optimisticTime) {
-      null => null,
-      final time => AttendanceRecord(
-        id: _meeting.id,
-        meetingId: _meeting.id,
-        personId: entry.person.id,
-        datetime: time,
-        asServant: _asServant,
-      ),
-    });
+    _liveAttendance.beginOptimisticMark(
+      key,
+      meetingId: _meeting.id,
+      time: optimisticTime,
+    );
     if (optimisticTime != null) _past.addRecordedDay(_selectedDate);
     _emitLoaded();
 
@@ -265,7 +277,9 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       _liveAttendance.rollbackOptimistic(key);
       _logError(error, stackTrace);
 
-      if (!isClosed) _presenter.showError('تعذر حفظ الحضور، حاول مرة أخرى');
+      if (!isClosed) {
+        _presenter.showError(t.attendance.failure.attendanceNotSaved);
+      }
     } finally {
       _liveAttendance.endInFlight(key);
       _emitLoaded();
@@ -340,16 +354,8 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   void _emitLoaded() {
     if (isClosed) return;
 
-    final allEligibleEntries = _meetingRoster.entries
-        .map(
-          (entry) => entry.copyWith(
-            attendanceRecord: _liveAttendance.effectiveRecord((
-              entry.person.id,
-              entry.asServant,
-            )),
-            personAttendanceAnalysis: _past.trackRecordOf(entry.person.id),
-          ),
-        )
+    final allEligibleEntries = _liveAttendance
+        .applyTo(_meetingRoster.entries, personsAnalyses: _past.trackRecords)
         .where(_access.audienceView.matches)
         .toList();
 
@@ -391,7 +397,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   }
 
   void _logError(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(
+    _loggingService.exception(
       LogRecord(
         moduleName: '$RecordAttendanceCubit',
         error: error,

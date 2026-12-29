@@ -1,6 +1,12 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_category_chips.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_sections.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medals_summary_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A profile's medals: the summary, the category chips and a grid per

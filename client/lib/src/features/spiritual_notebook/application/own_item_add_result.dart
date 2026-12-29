@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 
 sealed class OwnItemAddResult {
   const OwnItemAddResult();
