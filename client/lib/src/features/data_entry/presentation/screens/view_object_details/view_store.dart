@@ -52,14 +52,14 @@ class _ViewStoreState extends State<ViewStore> {
       objectStream: stream,
       childrenTypes: const [Person],
       tabsContentBuilders: {
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
       },
       sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
         filtersWidget: Builder(
-          builder: (context) => IconButton(
+          builder: (_) => IconButton(
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             icon: const Icon(Symbols.sort),
@@ -102,7 +102,7 @@ class _ViewStoreState extends State<ViewStore> {
                     AnalyticsService.I.track(EntityMapShow(store));
                     Navigator.of(context).push(
                       MaterialPageRoute<void>(
-                        builder: (context) => ViewGeodataMap(
+                        builder: (_) => ViewGeodataMap(
                           initialGeomapOptions: GeomapOptions(
                             selectedStores: {store},
                           ),

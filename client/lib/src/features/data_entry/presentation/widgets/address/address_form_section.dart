@@ -23,7 +23,7 @@ class AddressFormSection extends StatelessWidget {
 
     return AdvancedFieldBuilder<Point?, AddressFieldError>(
       field: form.geolocation,
-      builder: (context, state, child) => InputDecorator(
+      builder: (_, state, child) => InputDecorator(
         decoration: InputDecoration(
           labelText: label,
           enabled: !state.readOnly,
@@ -62,7 +62,7 @@ class AddressFormSection extends StatelessWidget {
           ),
           ValueListenableBuilder<AddressSuggestion>(
             valueListenable: form.suggestion,
-            builder: (context, suggestion, _) => SuggestedAddressCard(
+            builder: (_, suggestion, _) => SuggestedAddressCard(
               suggestedAddress: switch (suggestion) {
                 AddressSuggested(:final address) => address,
                 NoAddressSuggestion() => null,
@@ -74,7 +74,7 @@ class AddressFormSection extends StatelessWidget {
           AddressFormUnitFields(form: form),
           AdvancedFieldBuilder<Point?, AddressFieldError>(
             field: form.geolocation,
-            builder: (context, state, _) => ListenableBuilder(
+            builder: (_, state, _) => ListenableBuilder(
               listenable: form.staleLocationInputsChanged,
               builder: (context, _) => LocationUpdateReminderCard(
                 isShown:
@@ -91,7 +91,7 @@ class AddressFormSection extends StatelessWidget {
           ),
           ListenableBuilder(
             listenable: form.onValuesChanged,
-            builder: (context, _) => AddressPreview(address: form.toAddress()),
+            builder: (_, _) => AddressPreview(address: form.toAddress()),
           ),
         ],
       ),

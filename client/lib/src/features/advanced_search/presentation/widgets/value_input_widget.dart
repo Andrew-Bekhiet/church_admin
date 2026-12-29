@@ -112,7 +112,7 @@ class ValueInputWidget extends StatelessWidget {
                   s,
                 ),
           ),
-          builder: (context, state) => switch (state.value) {
+          builder: (_, state) => switch (state.value) {
             final selected? => SelectedNamesText(selected: selected),
             null => null,
           },
@@ -130,7 +130,7 @@ class ValueInputWidget extends StatelessWidget {
           listController: (s) => ViewableObjectListController(
             objectsPaginatableStream: dao.streamAll(searchQuery: s),
           ),
-          builder: (context, state) => switch (state.value) {
+          builder: (_, state) => switch (state.value) {
             final selected? => SelectedNamesText(selected: selected),
             null => null,
           },

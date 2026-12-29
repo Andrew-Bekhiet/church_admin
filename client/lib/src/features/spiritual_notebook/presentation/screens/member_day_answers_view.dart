@@ -20,7 +20,7 @@ class MemberDayAnswersView extends StatefulWidget {
       showDragHandle: true,
       isScrollControlled: showsAnswers,
       useSafeArea: true,
-      builder: (context) => showsAnswers
+      builder: (_) => showsAnswers
           ? MemberDayAnswersView(
               day: day,
               knownCohorts: knownCohorts,
@@ -60,7 +60,7 @@ class _MemberDayAnswersViewState extends State<MemberDayAnswersView> {
   Widget build(BuildContext context) =>
       BlocBuilder<PersonAnswersCubit, PersonAnswersState>(
         bloc: widget.answers,
-        builder: (context, state) => MemberDaySheet(
+        builder: (_, state) => MemberDaySheet(
           day: widget.day,
           knownCohorts: widget.knownCohorts,
           answers: state.answersFor(widget.day),

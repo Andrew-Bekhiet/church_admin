@@ -17,7 +17,7 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
   Widget build(BuildContext context) {
     return BlocBuilder<AuthBloc, AuthState>(
       bloc: AuthBloc.I,
-      builder: (context, state) => Form(
+      builder: (_, state) => Form(
         key: _formKey,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,

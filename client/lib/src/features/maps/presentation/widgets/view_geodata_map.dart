@@ -73,7 +73,7 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
             child: StreamBuilder<GeomapOptions>(
               initialData: _mapOptions.value,
               stream: _mapOptions,
-              builder: (context, snapshot) => EditGeomapOptionsWidget(
+              builder: (_, snapshot) => EditGeomapOptionsWidget(
                 mapOptions: snapshot.requireData,
                 sheetScrollController: _sheetScrollController,
                 apply: _mapOptions.add,

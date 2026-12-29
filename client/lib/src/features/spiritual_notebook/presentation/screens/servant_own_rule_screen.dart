@@ -51,7 +51,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
       child: Scaffold(
         appBar: AppBar(title: const Text('قانوني الروحي')),
         body: BlocBuilder<ServantOwnRuleCubit, ServantOwnRuleState>(
-          builder: (context, state) {
+          builder: (_, state) {
             return AnimatedSwitcher(
               duration: switchDuration,
               switchInCurve: Easing.standard,
@@ -92,7 +92,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       if (_ownItems case final ownItems?)
                         BlocBuilder<OwnItemsCubit, OwnItemsState>(
                           bloc: ownItems,
-                          builder: (context, own) => Column(
+                          builder: (_, own) => Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: 16,
                             children: [

@@ -30,7 +30,7 @@ class _RuleSuggestionsState extends State<RuleSuggestions> {
   Widget build(BuildContext context) =>
       BlocBuilder<RuleQuestionsCubit, RuleQuestionsState>(
         bloc: widget.questions,
-        builder: (context, state) => QuestionSuggestionChips(
+        builder: (_, state) => QuestionSuggestionChips(
           suggestions: state.suggestions,
           onChosen: widget.onChosen,
         ),

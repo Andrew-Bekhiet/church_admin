@@ -21,7 +21,7 @@ class SpiritDataDateField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TappableFormField<DateTime?>(
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      decoration: (context, state) => InputDecoration(
+      decoration: (_, state) => InputDecoration(
         errorText: state.errorText,
         labelText: label,
         suffixIcon: state.isValid
@@ -38,7 +38,7 @@ class SpiritDataDateField extends StatelessWidget {
           state.didChange(picked);
         }
       },
-      builder: (context, state) => switch (state.value) {
+      builder: (_, state) => switch (state.value) {
         final value? => Text(DateFormat('yyyy/M/d').format(value)),
         null => null,
       },

@@ -11,7 +11,7 @@ class RejectEditRequestDialog extends StatefulWidget {
     required String displayName,
   }) => showDialog<EditRequestRejection>(
     context: context,
-    builder: (context) => RejectEditRequestDialog(displayName: displayName),
+    builder: (_) => RejectEditRequestDialog(displayName: displayName),
   );
 
   final String displayName;

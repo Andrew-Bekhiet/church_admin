@@ -27,7 +27,7 @@ class ChipTabBar extends StatelessWidget {
     return SessionReplayUnmask(
       child: AnimatedBuilder(
         animation: tabController.animation!,
-        builder: (context, _) {
+        builder: (_, _) {
           final isScrollable = tabs.length > 2;
 
           final row = Row(

@@ -191,7 +191,7 @@ sealed class GroupRuleDraft extends Equatable {
           addedItems: _listing(item),
         );
 
-  GroupRuleDraft withAudienceToggled(GroupAudience audience) => copyWith();
+  GroupRuleDraft withAudienceToggled(GroupAudience _) => copyWith();
 
   /// No first day comes before [earliestStart].
   GroupRuleDraft startingOn(CairoDay day) =>

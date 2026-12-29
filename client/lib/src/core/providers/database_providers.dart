@@ -4,7 +4,7 @@ import 'package:riverpod/riverpod.dart';
 import 'package:rxdart/rxdart.dart';
 
 final encryptionServiceProvider = Provider<EncryptionService>(
-  (ref) => EncryptionService(),
+  (_) => EncryptionService(),
 );
 
 final Provider<DatabaseService> databaseServiceProvider =

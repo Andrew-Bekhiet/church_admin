@@ -20,7 +20,7 @@ class PersonEditMembershipsSection extends StatelessWidget {
       children: [
         ValueListenableBuilder<MembershipsLoadState>(
           valueListenable: form.loadState,
-          builder: (context, loadState, _) =>
+          builder: (_, loadState, _) =>
               AdvancedFieldBuilder<PersonMemberships, PersonEditError>(
                 field: form.memberships,
                 builder: (context, state, _) {
@@ -70,7 +70,7 @@ class PersonEditMembershipsSection extends StatelessWidget {
   Future<void> _select(BuildContext context) async {
     final result = await Navigator.of(context).push<Set<Service>>(
       MaterialPageRoute(
-        builder: (context) => PersonServiceSelectionPage(
+        builder: (_) => PersonServiceSelectionPage(
           selected: form.servicesWithTheirSelectedGroups.toSet(),
         ),
       ),

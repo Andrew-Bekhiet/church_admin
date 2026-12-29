@@ -11,8 +11,7 @@ class RuleItemSheet extends StatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) =>
-        RuleItemSheet(key: RuleItemSheetKeys.self, entry: entry),
+    builder: (_) => RuleItemSheet(key: RuleItemSheetKeys.self, entry: entry),
   );
 
   final RuleEntry entry;
@@ -58,7 +57,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
             AdvancedFieldBuilder<Set<CoreWeekday>, RuleItemError>(
               key: _daysSection,
               field: _form.days,
-              builder: (context, state, _) => WeekdayChips(
+              builder: (_, state, _) => WeekdayChips(
                 days: state.value,
                 error: state.error?.messageFor(item),
                 onChanged: _form.days.setValue,

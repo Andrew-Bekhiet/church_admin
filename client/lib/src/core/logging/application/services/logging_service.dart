@@ -200,7 +200,7 @@ class LoggingService {
   ) async {
     showDialog<void>(
       context: context,
-      builder: (context) => CAErrorDialog(exception: record.error!),
+      builder: (_) => CAErrorDialog(exception: record.error!),
     );
 
     await error(record);

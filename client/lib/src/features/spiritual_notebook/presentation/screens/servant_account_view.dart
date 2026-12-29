@@ -32,7 +32,7 @@ class _ServantAccountViewState extends State<ServantAccountView> {
           ).showSnackBar(SnackBar(content: Text(notice.message)));
         }
       },
-      builder: (context, state) => switch (state) {
+      builder: (_, state) => switch (state) {
         ServantAccountLoading() => const NotebookSkeleton.page(
           key: ServantAccountScreenKeys.loading,
           shape: NotebookSkeletonShape.cards,
@@ -46,7 +46,7 @@ class _ServantAccountViewState extends State<ServantAccountView> {
         final ServantAccountLoaded loaded =>
           BlocBuilder<PendingActionsCubit, Set<Object>>(
             bloc: _pending,
-            builder: (context, pending) => ServantAccountContent(
+            builder: (_, pending) => ServantAccountContent(
               profile: profile,
               showsWhoReadsAnswers: profile.hasRuleQuestions,
               state: loaded,

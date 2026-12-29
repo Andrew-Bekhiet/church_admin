@@ -23,7 +23,7 @@ class PersonEditChurchAndSpiritualSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([form.isServant, form.isShammas, gender]),
-      builder: (context, _) => Column(
+      builder: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedSingleObjectSelectionField<Church, PersonEditError>(

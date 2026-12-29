@@ -27,7 +27,7 @@ class UpdateAvailableWidget extends StatelessWidget {
         stream: featureFlagRepo.onConfigChanged
             .startWith(null)
             .map(
-              (e) =>
+              (_) =>
                   featureFlagRepo.latestVersion >
                   Version.parse(packageInfo.version),
             )
@@ -38,7 +38,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                 isUpdateAvailable: isUpdateAvailable,
               ),
             ),
-        builder: (context, snapshot) {
+        builder: (_, snapshot) {
           final releaseNotesUrl = featureFlagRepo.releaseNotesUrl;
 
           return AnimatedSize(

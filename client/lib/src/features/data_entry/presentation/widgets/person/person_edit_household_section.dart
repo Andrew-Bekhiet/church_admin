@@ -21,7 +21,7 @@ class PersonEditHouseholdSection extends StatelessWidget {
       children: [
         ListenableBuilder(
           listenable: form.family,
-          builder: (context, _) => switch (form.showsAddress) {
+          builder: (_, _) => switch (form.showsAddress) {
             true => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [

@@ -27,7 +27,7 @@ class FamilyPhoneContactMenuButton extends StatelessWidget {
             child: Text(RolePhoneContactLabel(role).text),
           ),
       ],
-      builder: (context, controller, child) => OutlinedButton.icon(
+      builder: (_, controller, _) => OutlinedButton.icon(
         key: FamilyPhoneContactMenuButtonKeys.button,
         icon: const Icon(Symbols.family_restroom),
         label: Text(label),

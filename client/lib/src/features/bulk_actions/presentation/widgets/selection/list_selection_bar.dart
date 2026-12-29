@@ -27,7 +27,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
     return BlocProvider(
       create: (_) => BulkActionInvocationCubit(),
       child: BlocBuilder<ListSelectionCubit, ListSelectionState>(
-        builder: (context, state) => switch (state) {
+        builder: (_, state) => switch (state) {
           ListSelectionInactive() => const SizedBox.shrink(),
           final ListSelectionActive state => AppBar(
             key: ListSelectionBarKeys.bar,
@@ -51,7 +51,7 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
               StreamBuilder<List<Viewable>>(
                 initialData: list.currentFilteredObjectsOrNull,
                 stream: list.filteredObjectsStream,
-                builder: (context, shownItemsSnapshot) {
+                builder: (_, shownItemsSnapshot) {
                   final shownItems =
                       shownItemsSnapshot.data ?? const <Viewable>[];
 

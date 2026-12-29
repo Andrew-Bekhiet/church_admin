@@ -31,7 +31,7 @@ class _EditAreaScreenState extends State<EditAreaScreen> {
     return EditObjectScaffold<Area>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (area) => ViewAreaRoute(id: area.id, area: area),
       fields: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

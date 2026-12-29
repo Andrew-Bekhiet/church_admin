@@ -47,7 +47,7 @@ class PersonContactSection extends StatelessWidget {
                   AnalyticsService.I.track(EntityMapShow(person));
                   Navigator.of(context).push(
                     MaterialPageRoute<void>(
-                      builder: (context) => ViewGeodataMap(
+                      builder: (_) => ViewGeodataMap(
                         initialPerson: person,
                         initialGeomapOptions: GeomapOptions(),
                       ),
@@ -151,7 +151,7 @@ class PersonContactSection extends StatelessWidget {
   Future<bool> _askToRecordCallDate(BuildContext context) async {
     final recordLastCall = await showDialog<bool>(
       context: context,
-      builder: (context) => const ConfirmationDialog(
+      builder: (_) => const ConfirmationDialog(
         title: 'هل تريد تسجيل تاريخ هذه المكالمة؟',
         confirmLabel: 'تسجيل',
         cancelLabel: 'تخطي',

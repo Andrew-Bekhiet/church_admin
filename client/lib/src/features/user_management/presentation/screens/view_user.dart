@@ -178,7 +178,7 @@ class _ViewUserState extends State<ViewUser> {
   Future<void> _confirmDeleteMyAccount() async {
     bool? dialogResult = await showDialog(
       context: context,
-      builder: (context) => const ConfirmationDialog(
+      builder: (_) => const ConfirmationDialog(
         title: 'هل تريد حقا حذف حسابك وجميع البيانات المتعلقة به؟',
         confirmLabel: 'متابعة',
         isDestructive: true,
@@ -195,7 +195,7 @@ class _ViewUserState extends State<ViewUser> {
 
     dialogResult = await showDialog(
       context: context,
-      builder: (context) => const ConfirmationDialog(
+      builder: (_) => const ConfirmationDialog(
         title: 'تأكيد حذف الحساب',
         explanation: 'سيتم حذف حسابك في التطبيق ولا يمكن استرجاعه ولا البيانات المتعلقة به',
         confirmLabel: 'حذف حسابي نهائيًا',
@@ -271,7 +271,7 @@ class _ViewUserState extends State<ViewUser> {
   Future<void> _unapproveUser(User user) async {
     final bool? dialogResult = await showDialog(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'هل تريد إلغاء تفعيل هذا الحساب؟',
         explanation:
             'سيتم إلغاء تفعيل حساب ${user.name} ولن يتمكن من الوصول إلى التطبيق',

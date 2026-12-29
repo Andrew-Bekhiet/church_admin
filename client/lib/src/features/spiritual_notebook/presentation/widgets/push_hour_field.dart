@@ -24,7 +24,7 @@ class PushHourField<E extends Object> extends StatelessWidget {
     BuildContext context,
   ) => AdvancedFieldBuilder<String?, E>(
     field: field,
-    builder: (context, state, _) => InputDecorator(
+    builder: (_, state, _) => InputDecorator(
       decoration: const InputDecoration(labelText: 'ساعة الإشعار'),
       child: DropdownButtonHideUnderline(
         child: DropdownButton<String?>(

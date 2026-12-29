@@ -92,7 +92,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
     return Column(
       children: [
         LayoutBuilder(
-          builder: (context, constraints) {
+          builder: (_, constraints) {
             final isScrollable =
                 hasLargeText || !_doLabelsFit(constraints.maxWidth);
 

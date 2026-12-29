@@ -59,7 +59,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       value: _cubit,
       child: BlocConsumer<CohortRulesCubit, CohortRulesState>(
         listener: _reportOutcome,
-        builder: (context, state) => Scaffold(
+        builder: (_, state) => Scaffold(
           appBar: AppBar(title: Text('قانون ${widget.cohort.name}')),
           floatingActionButton: switch (state) {
             CohortRulesLoaded(canSetRule: true, :final offered)
@@ -95,7 +95,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
               BlocBuilder<PendingActionsCubit, Set<Object>>(
                 key: CohortRulesScreenKeys.content,
                 bloc: _pending,
-                builder: (context, pending) => CohortRulesView(
+                builder: (_, pending) => CohortRulesView(
                   cohort: widget.cohort,
                   state: loaded,
                   endingRuleIds: pending.whereType<String>().toSet(),

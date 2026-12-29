@@ -78,7 +78,7 @@ class DownloadAppScreen extends StatelessWidget {
 
     showDialog<void>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (_) => AlertDialog(
         title: FutureBuilder(
           future: future,
           builder: (context, snapshot) {

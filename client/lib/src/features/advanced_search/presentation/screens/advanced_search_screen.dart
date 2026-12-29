@@ -87,7 +87,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               StreamBuilder<AdvancedQuery>(
                 initialData: controller.query,
                 stream: controller.queryStream,
-                builder: (context, snapshot) {
+                builder: (_, snapshot) {
                   final query = snapshot.requireData;
 
                   final canAddManyConditions =
@@ -105,7 +105,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               StreamBuilder<AdvancedQuery>(
                 stream: controller.queryStream,
                 initialData: controller.query,
-                builder: (context, orderByData) {
+                builder: (_, orderByData) {
                   final query = orderByData.requireData;
                   final selectedQueryableType = query.queryableType;
                   final orderByStatements = query.orderBy;
@@ -186,7 +186,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
 
     await Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (context) {
+        builder: (_) {
           return ListSelectionHost(
             child: Scaffold(
               appBar: SelectionAwareAppBar(

@@ -50,7 +50,7 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
       expand: false,
       initialChildSize: 0.6,
       maxChildSize: 0.9,
-      builder: (context, scrollController) => Column(
+      builder: (_, scrollController) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -65,7 +65,7 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
           Expanded(
             child: StreamBuilder<List<Meeting>>(
               stream: _meetingsStream,
-              builder: (context, snapshot) {
+              builder: (_, snapshot) {
                 if (snapshot.hasError) {
                   return const Center(child: Text('تعذر تحميل الاجتماعات'));
                 }

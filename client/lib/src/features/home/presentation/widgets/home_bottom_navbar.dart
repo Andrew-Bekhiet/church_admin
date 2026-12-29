@@ -15,7 +15,7 @@ class HomeBottomNavBar extends StatelessWidget {
         buildWhen: (previous, current) =>
             previous.currentTabIndex != current.currentTabIndex ||
             !listEquals(previous.tabs, current.tabs),
-        builder: (context, homeState) {
+        builder: (_, homeState) {
           return NavigationBar(
             labelBehavior: NavigationDestinationLabelBehavior.onlyShowSelected,
             selectedIndex: homeState.currentTabIndex,

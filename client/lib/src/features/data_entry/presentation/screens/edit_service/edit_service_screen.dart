@@ -38,7 +38,7 @@ class _EditServiceScreenState extends State<EditServiceScreen> {
     return EditObjectScaffold<Service>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (service) =>
           ViewServiceRoute(id: service.id, service: service),
       nameHint: 'اسم الخدمة',

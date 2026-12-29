@@ -10,8 +10,12 @@ class FamilyUpdateHelper {
 
   final Map<String, dynamic> _familyDelta;
 
-  late final IterableDifferenceResult<ID> _childrenDiff;
-  late final IterableDifferenceResult<ID> _parentsDiff;
+  late final IterableDifferenceResult<ID> _childrenDiff = _getDifferenceUsing(
+    (p) => p.children,
+  );
+  late final IterableDifferenceResult<ID> _parentsDiff = _getDifferenceUsing(
+    (p) => p.parents,
+  );
 
   late final PhoneContactChanges _contactChanges = PhoneContactChanges.between(
     initialFamily: oldFamily.contacts,
@@ -84,10 +88,7 @@ class FamilyUpdateHelper {
     : _familyDelta = computeObjectDelta(
         newFamily.toJson(),
         oldFamily.toJson(),
-      ) {
-    _childrenDiff = _getDifferenceUsing((p) => p.children);
-    _parentsDiff = _getDifferenceUsing((p) => p.parents);
-  }
+      );
 
   IterableDifferenceResult<ID> _getDifferenceUsing(
     Iterable<ID>? Function(Family) selector,

@@ -61,7 +61,7 @@ class DatedPassageFields extends StatelessWidget {
       ),
       AdvancedFieldBuilder<BibleBook?, DatedVersesError>(
         field: form.book,
-        builder: (context, picked, _) => switch (picked.value) {
+        builder: (_, picked, _) => switch (picked.value) {
           null => Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,

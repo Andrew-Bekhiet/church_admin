@@ -73,7 +73,7 @@ class UserPersonLinkField extends StatelessWidget {
 
               cubit.selectPerson(LinkExistingPerson(selected));
             },
-            builder: (context, state) => switch (state.value) {
+            builder: (_, state) => switch (state.value) {
               final person? => ObjectSelectionPreview(person),
               null => null,
             },

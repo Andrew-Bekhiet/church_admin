@@ -45,7 +45,7 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
                 listControllerFor(DatabaseService.I.metadata.districts, s),
             initialValue: address.district,
             dialogFieldLabel: 'الحي',
-            builder: (context, state) {
+            builder: (_, state) {
               if (state.value == null) {
                 return null;
               }
@@ -77,7 +77,7 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             ),
             initialValue: address.street,
             dialogFieldLabel: 'الشارع الرئيسي',
-            builder: (context, state) {
+            builder: (_, state) {
               if (state.value == null) {
                 return null;
               }
@@ -109,7 +109,7 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             ),
             initialValue: address.area,
             dialogFieldLabel: 'المنطقة',
-            builder: (context, state) {
+            builder: (_, state) {
               if (state.value == null) {
                 return null;
               }

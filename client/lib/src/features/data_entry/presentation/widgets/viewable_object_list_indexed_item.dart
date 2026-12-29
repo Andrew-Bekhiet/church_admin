@@ -20,7 +20,7 @@ class ViewableObjectListIndexedItem<T extends Viewable>
     if (index >= items.length) {
       return StreamBuilder(
         stream: list.objectsController.onLoadingChanged,
-        builder: (context, state) =>
+        builder: (_, state) =>
             state.hasData &&
                 state.requireData &&
                 (list.type != ViewableObjectListType.list ||

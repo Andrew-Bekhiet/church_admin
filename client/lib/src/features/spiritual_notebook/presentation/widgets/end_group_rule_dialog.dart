@@ -10,7 +10,7 @@ class EndGroupRuleDialog extends StatelessWidget {
     required GroupRule rule,
   }) => showDialog<CairoDay>(
     context: context,
-    builder: (context) => EndGroupRuleDialog(rule: rule),
+    builder: (_) => EndGroupRuleDialog(rule: rule),
   );
 
   final GroupRule rule;

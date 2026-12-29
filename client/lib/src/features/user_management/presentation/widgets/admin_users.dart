@@ -20,7 +20,7 @@ class AdminUsers extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: const ZoomPageTransitionsBuilder().buildTransitions(
             MaterialPageRoute<void>(
-              builder: (context) => const SizedBox.shrink(),
+              builder: (_) => const SizedBox.shrink(),
               allowSnapshotting: false,
             ),
             context,
@@ -34,7 +34,7 @@ class AdminUsers extends StatelessWidget {
                 shrinkWrap: true,
                 padding: const EdgeInsets.all(8),
                 itemCount: users.length,
-                itemBuilder: (context, i) => ViewableObjectWidget(
+                itemBuilder: (_, i) => ViewableObjectWidget(
                   users[i],
                   wrapInCard: false,
                 ),
@@ -66,7 +66,7 @@ class AdminUsers extends StatelessWidget {
         shrinkWrap: true,
         itemCount: min(users.length, 7),
         physics: const NeverScrollableScrollPhysics(),
-        itemBuilder: (context, i) {
+        itemBuilder: (_, i) {
           final user = users[i];
 
           if (users.length > 6 && i == 6) {

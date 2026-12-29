@@ -25,6 +25,12 @@ solid_lints:
       exclude:
         - method_name: initState
         - method_name: dispose
+    avoid_late_keyword:
+      ignored_types:
+        - AnimationController
+        - AppLifecycleListener
+        - StreamSubscription
+        - Timer
     avoid_multiple_declarations_per_file:
       ignored_types:
         - State

@@ -208,7 +208,7 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
               )
             : NestedScrollView(
                 controller: _scrollController,
-                headerSliverBuilder: (context, isBodyScrolled) => [
+                headerSliverBuilder: (context, _) => [
                   SliverOverlapAbsorber(
                     handle: NestedScrollView.sliverOverlapAbsorberHandleFor(
                       context,

@@ -91,7 +91,7 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
             ),
             Expanded(
               child: BlocBuilder<ServantRequestsCubit, ServantRequestsState>(
-                builder: (context, requests) => ServantClassTabs(
+                builder: (_, requests) => ServantClassTabs(
                   views: {
                     ServantClassTab.followUp: followUp,
                     if (showsAnswers)

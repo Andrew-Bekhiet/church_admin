@@ -24,7 +24,7 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
 
     return AdvancedFieldBuilder<Gender, E>(
       field: field,
-      builder: (context, state, _) => InputDecorator(
+      builder: (_, state, _) => InputDecorator(
         decoration: InputDecoration(
           labelText: label,
           enabled: !state.readOnly,

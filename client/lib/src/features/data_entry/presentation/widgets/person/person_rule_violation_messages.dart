@@ -20,7 +20,7 @@ class PersonRuleViolationMessages extends StatelessWidget {
 
     return ValueListenableBuilder<Set<PersonRuleViolation>>(
       valueListenable: violations,
-      builder: (context, shown, _) {
+      builder: (_, shown, _) {
         final messages = shown.where((v) => v.section == section);
         if (messages.isEmpty) return const SizedBox.shrink();
 

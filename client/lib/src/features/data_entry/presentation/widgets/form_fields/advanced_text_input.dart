@@ -57,7 +57,7 @@ class AdvancedTextInput<E extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdvancedFieldBuilder<String, E>(
       field: field,
-      builder: (context, state, _) {
+      builder: (_, state, _) {
         final error = state.error;
 
         return TextField(

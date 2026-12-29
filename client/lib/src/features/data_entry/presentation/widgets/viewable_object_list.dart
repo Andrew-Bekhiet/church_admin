@@ -58,7 +58,7 @@ class _ViewableObjectListState<T extends Viewable>
       child: StreamBuilder<List<T>>(
         initialData: objectsController.currentFilteredObjectsOrNull,
         stream: objectsController.filteredObjectsStream,
-        builder: (context, snapshot) {
+        builder: (_, snapshot) {
           if (snapshot.hasError) {
             return ErrorWidget.builder(
               FlutterErrorDetails(exception: snapshot.error!),

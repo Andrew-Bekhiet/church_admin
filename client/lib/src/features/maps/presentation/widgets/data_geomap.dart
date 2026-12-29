@@ -212,7 +212,7 @@ class DataGeomapState extends State<DataGeomap> {
 
     return widget.createMapOptions?.call(center) ??
         MapOptions(
-          onTap: (pos, point) => _onTapLocation(null),
+          onTap: (_, _) => _onTapLocation(null),
           maxZoom: 18,
           initialZoom: 14,
           interactionOptions: const InteractionOptions(
@@ -270,18 +270,7 @@ class DataGeomapState extends State<DataGeomap> {
               options.selectedServices.isEmpty
           ? widget.initialPerson?.id
           : null,
-      getAreas: options.layers.contains(GeoMapLayer.areas),
-      getFamilies: options.layers.contains(GeoMapLayer.families),
-      getStreets: options.layers.contains(GeoMapLayer.streets),
-      getPersons: options.layers.contains(GeoMapLayer.persons),
-      getStores: options.layers.contains(GeoMapLayer.stores),
-      areasIds: options.selectedAreas.map((e) => e.id.toUuid()).toList(),
-      streetsIds: options.selectedStreets.map((e) => e.id.toUuid()).toList(),
-      familiesIds: options.selectedFamilies.map((e) => e.id.toUuid()).toList(),
-      storesIds: options.selectedStores.map((e) => e.id.toUuid()).toList(),
-      classesIds: options.selectedClasses.map((e) => e.id.toUuid()).toList(),
-      servicesIds: options.selectedServices.map((e) => e.id.toUuid()).toList(),
-      groupsIds: options.selectedGroups.map((e) => e.id.toUuid()).toList(),
+      options: options,
     );
   }
 }

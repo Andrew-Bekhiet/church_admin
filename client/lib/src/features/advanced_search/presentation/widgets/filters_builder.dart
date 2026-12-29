@@ -78,7 +78,7 @@ class FiltersBuilder extends StatelessWidget {
               );
             },
             onFilterRemoved: () {
-              onChanged(filters.whereIndexed((j, e) => i != j).toList());
+              onChanged(filters.whereIndexed((j, _) => i != j).toList());
             },
           ),
         ),

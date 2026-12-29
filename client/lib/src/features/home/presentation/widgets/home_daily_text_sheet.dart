@@ -19,7 +19,7 @@ class HomeDailyTextSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * _maxHeightFraction,
       ),
-      builder: (context) => BlocProvider.value(
+      builder: (_) => BlocProvider.value(
         value: homeCubit,
         child: HomeDailyTextSheet(type: type),
       ),
@@ -37,7 +37,7 @@ class HomeDailyTextSheet extends StatelessWidget {
 
     return BlocSelector<HomeCubit, HomeState, String?>(
       selector: (state) => state.dailyData?.select(type),
-      builder: (context, text) {
+      builder: (_, text) {
         if (text == null) return const SizedBox.shrink();
 
         return SingleChildScrollView(

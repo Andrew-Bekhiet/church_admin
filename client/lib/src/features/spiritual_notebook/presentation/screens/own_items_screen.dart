@@ -63,7 +63,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     return BlocConsumer<OwnRuleCubit, OwnRuleState>(
       bloc: _cubit,
       listener: _onState,
-      builder: (context, state) => UnsavedChangesGuard(
+      builder: (_, state) => UnsavedChangesGuard(
         hasUnsavedChanges: state is OwnRuleEditing && state.hasUnsavedChanges,
         isSaving: state is OwnRuleSaving,
         words: LeavingWords.ruleEditor(isSaving: state is OwnRuleSaving),
@@ -118,7 +118,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     );
   }
 
-  void _onState(BuildContext context, OwnRuleState state) {
+  void _onState(BuildContext _, OwnRuleState state) {
     switch (state) {
       case OwnRuleSaved(:final leftOut):
         _say(switch (leftOut) {
@@ -195,7 +195,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
       ),
       sheet: (_) => BlocBuilder<OwnRuleCubit, OwnRuleState>(
         bloc: _cubit,
-        builder: (context, state) {
+        builder: (_, state) {
           final own = switch (state) {
             final OwnRuleEditing own => own,
             _ => null,
@@ -203,7 +203,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
 
           return BlocBuilder<BibleBooksCubit, BibleBooksState>(
             bloc: _books,
-            builder: (context, books) => AddRuleItemSheet(
+            builder: (_, books) => AddRuleItemSheet(
               programItems: own?.programItemsToAdd ?? const [],
               books: books.books,
               booksFailed: books is BibleBooksFailed,

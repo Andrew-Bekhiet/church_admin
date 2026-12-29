@@ -143,19 +143,19 @@ class _ViewFamilyState extends State<ViewFamily> {
       objectStream: stream,
       childrenTypes: const [Person, _ChildrenFamily, _ParentFamily, Store],
       tabsContentBuilders: {
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
-        _ChildrenFamily: (context) => OrderedViewableObjectList(
+        _ChildrenFamily: (_) => OrderedViewableObjectList(
           arrangementController: _childrenFamiliesArrangement,
           objectsController: _childrenFamiliesController,
         ),
-        _ParentFamily: (context) => OrderedViewableObjectList(
+        _ParentFamily: (_) => OrderedViewableObjectList(
           arrangementController: _parentFamiliesArrangement,
           objectsController: _parentFamiliesController,
         ),
-        Store: (context) => OrderedViewableObjectList(
+        Store: (_) => OrderedViewableObjectList(
           arrangementController: _storesArrangement,
           objectsController: _storesController,
         ),
@@ -181,7 +181,7 @@ class _ViewFamilyState extends State<ViewFamily> {
           ),
         ],
       ),
-      detailsBuilder: (context, family) => FamilyDetailsList(family: family),
+      detailsBuilder: (_, family) => FamilyDetailsList(family: family),
       notFoundBuilder: (context) => Center(
         child: Text(
           'لم يتم العثور على العائلة',
@@ -195,7 +195,7 @@ class _ViewFamilyState extends State<ViewFamily> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      bottomNavBarBuilder: (context, tabController) => TabbedTotalCountLabel(
+      bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
           _personsController: 'مخدوم',

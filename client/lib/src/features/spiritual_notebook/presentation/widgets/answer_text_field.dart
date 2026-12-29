@@ -20,7 +20,7 @@ class AnswerTextField extends StatelessWidget {
   Widget build(BuildContext context) =>
       AdvancedFieldBuilder<String, AnswerTextError>(
         field: field,
-        builder: (context, text, _) => TextField(
+        builder: (_, text, _) => TextField(
           key: AnswerQuestionScreenKeys.text,
           controller: field.textController,
           focusNode: field.focusNode,

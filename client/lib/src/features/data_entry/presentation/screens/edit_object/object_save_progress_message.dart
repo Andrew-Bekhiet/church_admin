@@ -11,7 +11,7 @@ class ObjectSaveProgressMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<StateStreamable<ObjectSaveProgress>, ObjectSaveProgress>(
       bloc: progress,
-      builder: (context, progress) => Row(
+      builder: (_, progress) => Row(
         children: [
           Expanded(
             child: Text(progress.message),

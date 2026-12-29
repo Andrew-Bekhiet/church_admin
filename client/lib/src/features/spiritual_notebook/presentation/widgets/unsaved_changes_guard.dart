@@ -50,7 +50,7 @@ class UnsavedChangesGuard extends StatelessWidget {
   ) async {
     final leaves = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: words.title,
         explanation: words.explanation,
         confirmLabel: words.confirmLabel,

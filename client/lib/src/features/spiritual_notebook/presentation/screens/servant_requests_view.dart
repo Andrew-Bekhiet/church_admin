@@ -75,7 +75,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
             classes.firstOrNull;
 
         return BlocBuilder<ServantRequestsCubit, ServantRequestsState>(
-          builder: (context, state) => switch (state) {
+          builder: (_, state) => switch (state) {
             final ServantRequestsLoaded loaded => ServantRequestsContent(
               listsAllClasses: widget.cohort == null,
               invite: switch (inviteClass) {
@@ -194,7 +194,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
     if (!context.isCurrentRoute) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'ترفض طلب ${request.typedName}؟',
         explanation:
             'هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.',
@@ -218,7 +218,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
       if (!context.isCurrentRoute) return;
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ConfirmationDialog(
+        builder: (_) => ConfirmationDialog(
           title: 'تشيل ${request.typedName} من الفصل؟',
           explanation: 'هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.',
           confirmLabel: 'شيله من الفصل',

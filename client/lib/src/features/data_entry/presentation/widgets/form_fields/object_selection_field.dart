@@ -54,7 +54,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
               ? (_) => null
               : (v) => v == null ? 'برجاء اختيار $effectiveFieldLabel' : null),
       onTap: enabled ? (state) => _select(context, state) : null,
-      decoration: (context, state) {
+      decoration: (_, state) {
         final inputDecoration = InputDecoration(
           enabled: enabled,
           labelText: effectiveFieldLabel,
@@ -89,7 +89,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
     final focusScope = FocusScope.of(context);
     final result = await showDialog<ObjectSelectionResult<T>>(
       context: state.context,
-      builder: (context) => ObjectSelectionDialog<T>(
+      builder: (_) => ObjectSelectionDialog<T>(
         fieldLabel: dialogFieldLabel,
         listController: listController,
         canCreateFromSearch:

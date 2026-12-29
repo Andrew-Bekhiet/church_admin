@@ -11,7 +11,7 @@ class QuestionTextField extends StatelessWidget {
   Widget build(BuildContext context) =>
       AdvancedFieldBuilder<String, QuestionError>(
         field: field,
-        builder: (context, state, _) => AdvancedTextInput(
+        builder: (_, state, _) => AdvancedTextInput(
           key: QuestionSheetKeys.text,
           field: field,
           labelText: 'السؤال',

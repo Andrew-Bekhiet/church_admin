@@ -77,7 +77,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
               previous.runtimeType != current.runtimeType ||
               current.outcome != null && previous.outcome != current.outcome,
           listener: _reportOutcome,
-          builder: (context, state) => AnimatedSwitcher(
+          builder: (_, state) => AnimatedSwitcher(
             duration: switchDuration,
             switchInCurve: Easing.standard,
             switchOutCurve: Easing.standard,
@@ -105,7 +105,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                 BlocConsumer<PersonAnswersCubit, PersonAnswersState>(
                   bloc: _answers,
                   listener: _sayAnswersNotReloaded,
-                  builder: (context, answers) =>
+                  builder: (_, answers) =>
                       BlocBuilder<PendingActionsCubit, Set<Object>>(
                         bloc: _openingDay,
                         builder: (context, opening) => ServantMemberContent(

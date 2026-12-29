@@ -62,7 +62,7 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
       ],
       child: BlocConsumer<ServantMemberRuleCubit, ServantMemberRuleState>(
         listener: _reportOutcome,
-        builder: (context, state) => UnsavedChangesGuard(
+        builder: (_, state) => UnsavedChangesGuard(
           hasUnsavedChanges:
               state is ServantMemberRuleLoaded && state.hasUnsavedChanges,
           isSaving: state is ServantMemberRuleSaving,

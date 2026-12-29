@@ -29,7 +29,7 @@ class SwitchingFAB extends StatelessWidget {
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: animation,
-      builder: (context, child) {
+      builder: (_, _) {
         final double offset = getOffset();
         final int currentIndex = getIndex();
 

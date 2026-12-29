@@ -40,7 +40,7 @@ class _ExportEntitiesSelectionScreenState
           ),
         DataExportException(:final error) => showDialog<void>(
           context: context,
-          builder: (context) => CAErrorDialog(exception: error),
+          builder: (_) => CAErrorDialog(exception: error),
         ),
       },
       buildWhen: (_, current) => current is DataExportStateBuilder,

@@ -73,12 +73,12 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
         BlocProvider.value(value: _bootstrapCubit),
       ],
       child: BlocConsumer<CoreSessionCubit, CoreSessionState>(
-        listener: (context, sessionState) {
+        listener: (_, sessionState) {
           if (sessionState is CoreSessionReady) {
             unawaited(_bootstrapCubit.load());
           }
         },
-        builder: (context, sessionState) {
+        builder: (_, sessionState) {
           final status = switch (sessionState) {
             CoreSessionInitial() ||
             CoreSessionLoading() => switch (widget.loadingShape) {

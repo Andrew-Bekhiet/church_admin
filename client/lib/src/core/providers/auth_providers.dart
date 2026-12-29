@@ -38,7 +38,7 @@ final localAuthServiceProvider = Provider<LocalAuthService>((ref) {
 });
 
 final localAuthPluginProvider = Provider<LocalAuthentication>(
-  (ref) => LocalAuthentication(),
+  (_) => LocalAuthentication(),
 );
 
 final userPersistenceServiceProvider = Provider<UserPersistenceService>((ref) {

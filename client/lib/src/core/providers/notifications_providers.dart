@@ -5,7 +5,7 @@ import 'package:riverpod/riverpod.dart';
 
 final localNotificationsPluginProvider =
     Provider<FlutterLocalNotificationsPlugin>(
-      (ref) => FlutterLocalNotificationsPlugin(),
+      (_) => FlutterLocalNotificationsPlugin(),
     );
 
 final thisDevicePushRegistrationProvider = Provider<ThisDevicePushRegistration>(
@@ -47,7 +47,7 @@ final notificationsStorageProvider = Provider<NotificationsStorage>(
 );
 
 final notificationsSettingsProvider = Provider<NotificationsSettingsStorage>(
-  (ref) => NotificationsSettingsStorage(
+  (_) => NotificationsSettingsStorage(
     SyncKVStore.fromLoaded<NotificationSetting>('NotificationsSettings'),
   ),
 );

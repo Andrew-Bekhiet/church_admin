@@ -40,7 +40,7 @@ class _EditStoreScreenState extends State<EditStoreScreen> {
     return EditObjectScaffold<Store>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (store) => ViewStoreRoute(id: store.id, store: store),
       movedOutOfSightMessage: EditStoreScreen.movedOutOfSightMessage,
       fields: Column(

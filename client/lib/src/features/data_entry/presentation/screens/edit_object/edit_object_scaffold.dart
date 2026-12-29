@@ -46,10 +46,10 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   Widget build(BuildContext context) {
     return BlocListener<ObjectSaveCubit<T>, ObjectSaveProgress>(
       bloc: widget.saveCubit,
-      listener: (context, progress) => _showSaveProgressWhileSaving(progress),
+      listener: (_, progress) => _showSaveProgressWhileSaving(progress),
       child: ValueListenableBuilder<AdvancedFormState>(
         valueListenable: _form,
-        builder: (context, formState, scaffold) => PopScope(
+        builder: (_, formState, scaffold) => PopScope(
           canPop: !formState.wasModified,
           onPopInvokedWithResult: _confirmExit,
           child: scaffold!,
@@ -71,7 +71,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
                 ],
                 flexibleSpace: ListenableBuilder(
                   listenable: Listenable.merge([_form.name, _form.color]),
-                  builder: (context, _) => AdvancedPhotoField<ObjectEditError>(
+                  builder: (_, _) => AdvancedPhotoField<ObjectEditError>(
                     field: _form.photo,
                     object: _form.toObject(),
                     canDelete: !_form.isCreate,
@@ -214,7 +214,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   Future<bool> _confirmMoveOutOfSight() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => const MoveOutOfSightConfirmationDialog(),
+      builder: (_) => const MoveOutOfSightConfirmationDialog(),
     );
 
     return confirmed ?? false;

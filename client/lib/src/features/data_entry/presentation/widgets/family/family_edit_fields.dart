@@ -40,7 +40,7 @@ class FamilyEditFields extends StatelessWidget {
         ),
         ListenableBuilder(
           listenable: form.status,
-          builder: (context, _) => form.isWidowed
+          builder: (_, _) => form.isWidowed
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: AdvancedTextInput<ObjectEditError>(
@@ -72,7 +72,7 @@ class FamilyEditFields extends StatelessWidget {
         ),
         const Divider(),
         BlocBuilder<FamilyRelativesCubit, FamilyRelativesLoadState>(
-          builder: (context, loadState) => switch (loadState) {
+          builder: (_, loadState) => switch (loadState) {
             FamilyRelativesLoading() => const LinearProgressIndicator(),
             FamilyRelativesLoaded() ||
             FamilyRelativesFailedToLoad() => const SizedBox.shrink(),

@@ -40,7 +40,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
           actions: const [ManageUsersViewToggle()],
         ),
         body: BlocBuilder<ManageUsersCubit, ManageUsersState>(
-          builder: (context, state) {
+          builder: (_, state) {
             if (state.error case final error?) {
               return Center(child: Text(error.toString()));
             }
