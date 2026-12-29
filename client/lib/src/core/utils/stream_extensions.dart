@@ -40,7 +40,7 @@ extension StreamExtensions<T> on Stream<T> {
         completer.complete(data);
         await subscription.cancel();
       },
-      onError: (data) async {
+      onError: (Object data) async {
         if (completer.isCompleted) return;
 
         completer.completeError(data);

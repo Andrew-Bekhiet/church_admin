@@ -24,7 +24,7 @@ class FieldMetadata<T extends Object> with Equatable {
   final String label;
   final bool isOrderable;
   final bool isCodeOnly;
-  final Set<Operator> operators;
+  final Set<Operator<Object?>> operators;
   final Object? Function(Object) getValue;
 
   Type get type => _type ?? T;
@@ -34,7 +34,8 @@ class FieldMetadata<T extends Object> with Equatable {
       FeatureFlagsRepository.I.enableDataChecks;
 
   QueryableType get parentQueryableType =>
-      AdvancedQueriesMetadata().allQueryablesByType[parentType]!;
+      AdvancedQueriesMetadata().allQueryablesByType[parentType] ??
+      (throw StateError('$parentType is not a registered queryable type'));
 
   QueryableType<T>? get fieldQueryableType =>
       AdvancedQueriesMetadata().allQueryablesByType[type] as QueryableType<T>?;
@@ -83,8 +84,8 @@ class FieldMetadata<T extends Object> with Equatable {
 
     return {
       name:
-          name == 'id' ||
-              name == 'uid' ||
+          KnownFieldName.id.isNameOf(this) ||
+              KnownFieldName.uid.isNameOf(this) ||
               serializedValue is Map ||
               serializedValue is List
           ? serializedValue

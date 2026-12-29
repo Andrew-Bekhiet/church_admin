@@ -17,10 +17,11 @@ class PersonEditWorkSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: Listenable.merge([form.workStatus, form.studyYear]),
-      builder: (context, _) => Column(
+      builder: (_, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           AdvancedDropdownField<WorkStatus, PersonEditError>(
+            key: PersonEditWorkSectionKeys.workStatus,
             field: form.workStatus,
             label: 'حالة العمل',
             options: WorkStatus.values,
@@ -28,6 +29,7 @@ class PersonEditWorkSection extends StatelessWidget {
           ),
           if (form.isStudent) ...[
             AdvancedSingleObjectSelectionField<StudyYear, PersonEditError>(
+              key: PersonEditWorkSectionKeys.studyYear,
               field: form.studyYear,
               label: 'السنة الدراسية',
               translateError: PersonEditError.messageOf,
@@ -37,6 +39,7 @@ class PersonEditWorkSection extends StatelessWidget {
             if ((form.studyYear.fieldValue?.order ?? 0) >=
                 firstUniversityStudyYear)
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
+                key: PersonEditWorkSectionKeys.college,
                 field: form.college,
                 label: 'الكلية',
                 translateError: PersonEditError.messageOf,
@@ -46,6 +49,7 @@ class PersonEditWorkSection extends StatelessWidget {
               )
             else
               AdvancedSingleObjectSelectionField<School, PersonEditError>(
+                key: PersonEditWorkSectionKeys.school,
                 field: form.school,
                 label: 'المدرسة',
                 translateError: PersonEditError.messageOf,
@@ -55,6 +59,7 @@ class PersonEditWorkSection extends StatelessWidget {
               ),
           ] else
             AdvancedSingleObjectSelectionField<Qualification, PersonEditError>(
+              key: PersonEditWorkSectionKeys.qualification,
               field: form.qualification,
               label: 'المؤهل',
               translateError: PersonEditError.messageOf,
@@ -65,6 +70,7 @@ class PersonEditWorkSection extends StatelessWidget {
           if (form.workStatus.fieldValue
               case WorkStatus.employed || WorkStatus.retired) ...[
             AdvancedSingleObjectSelectionField<Job, PersonEditError>(
+              key: PersonEditWorkSectionKeys.job,
               field: form.job,
               label: 'الوظيفة',
               translateError: PersonEditError.messageOf,
@@ -75,6 +81,7 @@ class PersonEditWorkSection extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
               child: AdvancedTextInput<PersonEditError>(
+                key: PersonEditWorkSectionKeys.jobDescription,
                 field: form.jobDescription,
                 translateError: PersonEditError.messageOf,
                 labelText: 'تفاصيل الوظيفة',
@@ -85,4 +92,26 @@ class PersonEditWorkSection extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
+  static const Key workStatus = ValueKey((
+    PersonEditWorkSectionKeys,
+    #workStatus,
+  ));
+  static const Key studyYear = ValueKey((
+    PersonEditWorkSectionKeys,
+    #studyYear,
+  ));
+  static const Key college = ValueKey((PersonEditWorkSectionKeys, #college));
+  static const Key school = ValueKey((PersonEditWorkSectionKeys, #school));
+  static const Key qualification = ValueKey((
+    PersonEditWorkSectionKeys,
+    #qualification,
+  ));
+  static const Key job = ValueKey((PersonEditWorkSectionKeys, #job));
+  static const Key jobDescription = ValueKey((
+    PersonEditWorkSectionKeys,
+    #jobDescription,
+  ));
 }

@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,7 +22,7 @@ class SpiritDataDateField extends StatelessWidget {
   Widget build(BuildContext context) {
     return TappableFormField<DateTime?>(
       autovalidateMode: AutovalidateMode.onUserInteraction,
-      decoration: (context, state) => InputDecoration(
+      decoration: (_, state) => InputDecoration(
         errorText: state.errorText,
         labelText: label,
         suffixIcon: state.isValid
@@ -32,20 +33,20 @@ class SpiritDataDateField extends StatelessWidget {
       onTap: (state) async {
         final picked = await _maybePickDate(
           context,
-          state.value ?? DateTime.now(),
+          state.value ?? clock.now(),
         );
         if (picked != null) {
           state.didChange(picked);
         }
       },
-      builder: (context, state) => switch (state.value) {
+      builder: (_, state) => switch (state.value) {
         final value? => Text(DateFormat('yyyy/M/d').format(value)),
         null => null,
       },
       onSaved: onSaved,
       validator: (value) => value == null
           ? 'برجاء اختيار $label'
-          : value.isBefore(DateTime.now().subtract(Person.maxSpiritDataAge))
+          : value.isBefore(clock.now().subtract(Person.maxSpiritDataAge))
           ? 'يجب أن يكون التاريخ منذ شهرين على الأكثر'
           : null,
     );
@@ -61,7 +62,7 @@ class SpiritDataDateField extends StatelessWidget {
       context: context,
       initialDate: initialDate,
       firstDate: DateTime(_earliestSelectableYear),
-      lastDate: DateTime.now(),
+      lastDate: clock.now(),
     );
 
     return picked == initialDate ? null : picked;

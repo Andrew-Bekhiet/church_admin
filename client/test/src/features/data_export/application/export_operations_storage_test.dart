@@ -52,6 +52,7 @@ void main() {
 
       final mockResponse = MockResponse();
       when(() => mockResponse.statusCode).thenReturn(200);
+
       return mockResponse;
     });
 

@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 enum DateRangeOperator implements Operator<DateTimeRange> {
   isBetween;
 
+  static const int _offsetPartDigits = 2;
+
   @override
   String get label => 'بين تاريخين';
 
@@ -28,19 +30,22 @@ enum DateRangeOperator implements Operator<DateTimeRange> {
     };
   }
 
-  /// A `date` column reads the calendar day and drops the offset, where a UTC
-  /// instant would name the day before; a `timestamptz` column reads the
-  /// instant.
+  // A `date` column reads the calendar day and drops the offset, where a UTC
+  // instant would name the day before; a `timestamptz` column reads the
+  // instant.
   String _startOfDayWithOffset(DateTime date) {
     final startOfDay = DateUtils.dateOnly(date);
     final offset = startOfDay.timeZoneOffset;
     final sign = offset.isNegative ? '-' : '+';
-    final hours = offset.inHours.abs().toString().padLeft(2, '0');
+    final hours = offset.inHours.abs().toString().padLeft(
+      _offsetPartDigits,
+      '0',
+    );
     final minutes = offset.inMinutes
         .abs()
         .remainder(Duration.minutesPerHour)
         .toString()
-        .padLeft(2, '0');
+        .padLeft(_offsetPartDigits, '0');
 
     return '${startOfDay.toIso8601String()}$sign$hours:$minutes';
   }

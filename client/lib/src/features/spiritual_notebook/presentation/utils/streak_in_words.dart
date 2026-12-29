@@ -5,8 +5,8 @@ extension StreakInWords on int {
   /// words.
   String get streakInWords => switch (this) {
     1 => 'أول يوم',
-    2 => 'يومين ورا بعض',
-    <= 10 => '$inArabicDigits أيام ورا بعض',
+    ArabicCountNoun.dualCount => 'يومين ورا بعض',
+    <= ArabicCountNoun.largestPluralCount => '$inArabicDigits أيام ورا بعض',
     _ => '$inArabicDigits يوم ورا بعض',
   };
 }

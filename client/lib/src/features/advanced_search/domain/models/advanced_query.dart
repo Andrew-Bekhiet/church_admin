@@ -47,13 +47,13 @@ class AdvancedQuery with _$AdvancedQuery implements ToJson, SerializableExtra {
 List<Json> conditionsToJson(List<Filter> data) =>
     data.map((c) => c.toJson()).toList();
 
-List<Filter> conditionsFromJson(List data) =>
+List<Filter> conditionsFromJson(List<dynamic> data) =>
     data.map((d) => Filter.fromJson((d as Map).cast())).toList();
 
 List<Json> orderBysToJson(List<OrderBy> data) =>
     data.map((o) => o.toJson()).toList();
 
-List<OrderBy> orderBysFromJson(List data) =>
+List<OrderBy> orderBysFromJson(List<dynamic> data) =>
     data.map((d) => OrderBy.fromJson((d as Map).cast())).toList();
 
 QueryableType queryableTypeFromJson(String data) =>

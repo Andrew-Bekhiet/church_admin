@@ -5,11 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
-import '../../support/pump_spiritual_notebook.dart';
+import '../../support/group_rule_editor_screen_harness.dart';
+import '../../support/tap_key.dart';
 
-/// «قانون جديد» / «تعديل القانون» against a fake Core: the kind, «لمين؟»,
-/// «+ بند», and saving after «هيوصل لـ …». The clock is fixed on 10
-/// December 2026 in Cairo.
 void main() {
   final noon = Clock.fixed(DateTime.utc(2026, 12, 10, 10));
   const today = CairoDay(year: 2026, month: 12, day: 10);
@@ -67,6 +65,7 @@ void main() {
     'next': null,
   };
 
+  late GroupRuleEditorScreenHarness harness;
   late FakeCoreServer server;
   late List<GroupRule> saved;
 
@@ -74,127 +73,113 @@ void main() {
     WidgetTester tester, {
     CoreCohort cohort = classCohort,
     GroupRule? rule,
-  }) async {
-    initGlobalProviderContainer([
-      coreGroupRulesApiProvider.overrideWithValue(
-        CoreGroupRulesApi(http: server.httpClient),
-      ),
-    ]);
-    await SpiritualNotebookTestApp.pump(
-      tester,
-      GroupRuleEditorScreen(
-        cohort: cohort,
-        rule: rule,
-        offered: const [bible, prime],
-        onSaved: saved.add,
-      ),
-    );
-    await tester.pumpAndSettle();
-  }
+    List<RuleItem> offered = const [bible, prime],
+  }) => harness.pumpEditor(
+    tester,
+    cohort: cohort,
+    rule: rule,
+    offered: offered,
+  );
 
-  Future<void> tapKey(WidgetTester tester, Key key) async {
-    await tester.ensureVisible(find.byKey(key));
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(key));
-    await tester.pumpAndSettle();
-  }
-
-  Future<void> addFreeItem(WidgetTester tester, String title) async {
-    await tapKey(tester, GroupRuleEditorViewKeys.addItem);
-    await tapKey(
-      tester,
-      AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.custom),
-    );
-    await tester.enterText(find.byKey(CustomItemFormKeys.title), title);
-    await tapKey(tester, CustomItemFormKeys.submit);
-  }
-
-  Future<void> saveAndConfirm(WidgetTester tester) async {
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
-    await tapKey(tester, ConfirmationDialogKeys.confirmButton);
-  }
-
-  String? confirmationTitle(WidgetTester tester) =>
-      tester.widget<ConfirmationDialog>(find.byType(ConfirmationDialog)).title;
-
-  List<RuleItem> listedItems(WidgetTester tester) => [
-    for (final tile in tester.widgetList<ServantRuleItemTile>(
-      find.byType(ServantRuleItemTile),
-    ))
-      tile.offered,
-  ];
+  List<RuleEntry> entries(WidgetTester tester) => tester
+      .widget<GroupRuleEditorView>(
+        find.byKey(GroupRuleEditorScreenKeys.content),
+      )
+      .state
+      .draft
+      .entries;
 
   setUp(() {
-    server = FakeCoreServer();
-    saved = [];
+    harness = GroupRuleEditorScreenHarness();
+    server = harness.server;
+    saved = harness.saved;
   });
   tearDown(defaultTearDown);
 
-  testWidgets('«قانون كامل» lists the stage program items, on for the day', (
+  testWidgets('«قانون كامل» has the stage program items on every day', (
     tester,
   ) async {
     await withClock(noon, () => pumpEditor(tester));
-    await tapKey(
-      tester,
-      GroupRuleEditorViewKeys.modeFor(GroupRuleMode.replace),
-    );
+    await tester.chooseKind(GroupRuleMode.replace);
 
     expect(
-      tester
-          .widget<SwitchListTile>(
-            find.byKey(ServantRuleItemTileKeys.toggleFor(bible.key)),
-          )
-          .value,
-      isTrue,
+      tester.textOf(RuleEntryTileKeys.daysFor(bible.key)),
+      'كل يوم',
     );
   });
 
-  testWidgets('a free item added through «+ بند» is listed by its title', (
+  testWidgets('a free item added through «ضيف بند» is listed by its title', (
     tester,
   ) async {
     await withClock(noon, () => pumpEditor(tester));
-    await addFreeItem(tester, 'صلاة للفصل');
+    await tester.addFreeItem('صلاة للفصل');
 
-    expect(listedItems(tester).map((item) => item.name), ['صلاة للفصل']);
+    final added = entries(tester).whereType<HeldRuleEntry>().single.item;
+    expect(
+      tester.textOf(RuleEntryTileKeys.nameFor(added.key)),
+      'صلاة للفصل',
+    );
   });
 
   testWidgets('«لمين؟» is asked on a service', (tester) async {
-    await withClock(noon, () => pumpEditor(tester, cohort: service));
+    await withClock(noon, () async {
+      await pumpEditor(tester, cohort: service);
+      await tester.tapKey(GroupRuleSettingsCardKeys.change);
+    });
 
     expect(
-      find.byKey(GroupRuleEditorViewKeys.audienceFor(GroupAudience.servants)),
-      findsOneWidget,
+      tester
+          .widget<NotebookChoiceChip>(
+            find.byKey(
+              GroupRuleSettingsSheetKeys.audienceFor(GroupAudience.servants),
+            ),
+          )
+          .onSelected,
+      isNotNull,
     );
   });
 
-  testWidgets('«لمين؟» is not asked on a class', (tester) async {
-    await withClock(noon, () => pumpEditor(tester));
+  testWidgets('who a class rule reaches shows, and cannot change', (
+    tester,
+  ) async {
+    await withClock(noon, () async {
+      await pumpEditor(tester);
+      await tester.tapKey(GroupRuleSettingsCardKeys.change);
+    });
 
     expect(
-      find.byKey(GroupRuleEditorViewKeys.audienceFor(GroupAudience.servants)),
+      tester.textOf(GroupRuleSettingsSheetKeys.fixedAudiences),
+      'المخدومين',
+    );
+    expect(
+      find.byKey(
+        GroupRuleSettingsSheetKeys.audienceFor(GroupAudience.members),
+      ),
       findsNothing,
     );
   });
 
-  testWidgets('saving with no item says so and asks nothing', (tester) async {
+  testWidgets('saving with no item says so beside the items and asks '
+      'nothing', (tester) async {
     await withClock(noon, () => pumpEditor(tester));
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(RuleSaveBarKeys.save);
 
     expect(
-      tester.widget<Text>(find.byKey(GroupRuleEditorScreenKeys.outcome)).data,
+      tester.textOf(GroupRuleEditorViewKeys.itemsProblem),
       GroupRuleDraftProblem.noItems.message,
     );
-    expect(find.byType(ConfirmationDialog), findsNothing);
+    expect(find.byKey(ConfirmationDialogKeys.confirmButton), findsNothing);
+    expect(server.requestsTo(rulesPath), isEmpty);
   });
 
   testWidgets('a new rule asks to reach the whole class before it is sent', (
     tester,
   ) async {
     await withClock(noon, () => pumpEditor(tester));
-    await addFreeItem(tester, 'صلاة للفصل');
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.addFreeItem('صلاة للفصل');
+    await tester.tapKey(RuleSaveBarKeys.save);
 
-    expect(confirmationTitle(tester), 'هيوصل للفصل كله');
+    expect(tester.textOf(ConfirmationDialogKeys.title), 'هيوصل للفصل كله');
     expect(server.requestsTo(rulesPath), isEmpty);
   });
 
@@ -204,8 +189,8 @@ void main() {
     server.reply(rulesPath, [FakeCoreReply(200, ruleJson)]);
     await withClock(noon, () async {
       await pumpEditor(tester);
-      await addFreeItem(tester, 'صلاة للفصل');
-      await saveAndConfirm(tester);
+      await tester.addFreeItem('صلاة للفصل');
+      await tester.saveAndConfirm();
     });
 
     final body = server.requestsTo(rulesPath).single.data as Map;
@@ -213,16 +198,16 @@ void main() {
     expect(saved.single.id, ruleJson['id']);
   });
 
-  testWidgets('editing a rule tells how many members it reaches', (
+  testWidgets('editing a rule asks with how many members it reaches', (
     tester,
   ) async {
     await withClock(
       noon,
       () => pumpEditor(tester, rule: GroupRule.fromJson(ruleJson)),
     );
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await tester.tapKey(RuleSaveBarKeys.save);
 
-    expect(confirmationTitle(tester), 'هيوصل لـ ٢٨ مخدوم');
+    expect(tester.textOf(ConfirmationDialogKeys.title), 'هيوصل لـ ٢٨ مخدوم');
   });
 
   testWidgets('a confirmed edit puts a new version of the same rule', (
@@ -231,24 +216,23 @@ void main() {
     server.reply('$rulesPath/rule-1', [FakeCoreReply(200, ruleJson)]);
     await withClock(noon, () async {
       await pumpEditor(tester, rule: GroupRule.fromJson(ruleJson));
-      await saveAndConfirm(tester);
+      await tester.saveAndConfirm();
     });
 
     expect(server.requestsTo('$rulesPath/rule-1').single.method, 'PUT');
   });
 
-  testWidgets('a refused save says the feature is not there yet', (
-    tester,
-  ) async {
+  testWidgets('a refused save says beside the button that the feature is '
+      'not there yet', (tester) async {
     server.reply(rulesPath, [FakeCoreReply.error(403, 'feature_disabled')]);
     await withClock(noon, () async {
       await pumpEditor(tester);
-      await addFreeItem(tester, 'صلاة للفصل');
-      await saveAndConfirm(tester);
+      await tester.addFreeItem('صلاة للفصل');
+      await tester.saveAndConfirm();
     });
 
     expect(
-      tester.widget<Text>(find.byKey(GroupRuleEditorScreenKeys.outcome)).data,
+      tester.textOf(RuleSaveBarKeys.error),
       CohortRulesScreen.featureOffMessage,
     );
     expect(saved, isEmpty);
@@ -263,12 +247,9 @@ void main() {
     ]);
     await withClock(noon, () async {
       await pumpEditor(tester);
-      await addFreeItem(tester, 'صلاة للفصل');
-      await saveAndConfirm(tester);
-      // The lost answer's snackbar goes before «حفظ» is tapped again.
-      await tester.pump(const Duration(seconds: 5));
-      await tester.pumpAndSettle();
-      await saveAndConfirm(tester);
+      await tester.addFreeItem('صلاة للفصل');
+      await tester.saveAndConfirm();
+      await tester.saveAndConfirm();
     });
 
     expect(
@@ -276,61 +257,50 @@ void main() {
       hasLength(1),
     );
   });
+
   testWidgets('an edit turned into «قانون كامل» says it becomes their whole '
       'rule', (tester) async {
-    await withClock(
-      noon,
-      () => pumpEditor(tester, rule: GroupRule.fromJson(ruleJson)),
-    );
-    await tapKey(
-      tester,
-      GroupRuleEditorViewKeys.modeFor(GroupRuleMode.replace),
-    );
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+    await withClock(noon, () async {
+      await pumpEditor(tester, rule: GroupRule.fromJson(ruleJson));
+      await tester.chooseKind(GroupRuleMode.replace);
+      await tester.tapKey(RuleSaveBarKeys.save);
+    });
 
     expect(
-      tester
-          .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
-          .explanation,
+      tester.textOf(ConfirmationDialogKeys.explanation),
       'ده هيبقى قانونهم كله.',
     );
   });
 
   testWidgets('an edit turned into «زوّد بنود» asks with no line of its own, '
       'as a new rule does', (tester) async {
-    await withClock(
-      noon,
-      () => pumpEditor(
+    await withClock(noon, () async {
+      await pumpEditor(
         tester,
         rule: GroupRule.fromJson({...ruleJson, 'mode': 'replace'}),
-      ),
-    );
-    await tapKey(tester, GroupRuleEditorViewKeys.modeFor(GroupRuleMode.add));
-    await tapKey(tester, GroupRuleEditorViewKeys.save);
+      );
+      await tester.chooseKind(GroupRuleMode.add);
+      await tester.tapKey(RuleSaveBarKeys.save);
+    });
 
-    expect(
-      tester
-          .widget<ConfirmationDialog>(find.byType(ConfirmationDialog))
-          .explanation,
-      isNull,
-    );
+    expect(find.byKey(ConfirmationDialogKeys.explanation), findsNothing);
   });
 
   testWidgets('an edit picks its first day no earlier than the rule starts', (
     tester,
   ) async {
-    await withClock(
-      noon,
-      () => pumpEditor(
+    await withClock(noon, () async {
+      await pumpEditor(
         tester,
         rule: GroupRule.fromJson({
           ...ruleJson,
           'starts_on': '2026-12-20',
           'current': const {'effective_date': '2026-12-20', 'weekdays': []},
         }),
-      ),
-    );
-    await tapKey(tester, GroupRuleEditorViewKeys.startOtherDay);
+      );
+      await tester.tapKey(GroupRuleSettingsCardKeys.change);
+      await tester.tapKey(RuleStartChipsKeys.otherDay);
+    });
 
     expect(
       tester.widget<DatePickerDialog>(find.byType(DatePickerDialog)).firstDate,

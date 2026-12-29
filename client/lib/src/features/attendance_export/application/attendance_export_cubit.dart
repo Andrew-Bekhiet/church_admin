@@ -23,12 +23,11 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   AttendanceExportOptions _options;
   bool _hasLoadFailed = false;
 
-  /// Null until it loads.
-  ExportableAttendance? _exportable;
+  ExportableAttendance? _loadedExportable;
 
   AttendanceExportForecast get _forecast {
     if (_options.isPeriodTooLong) return const AttendanceExportPeriodTooLong();
-    if (_exportable case final exportable?) {
+    if (_loadedExportable case final exportable?) {
       return exportable.forecastFor(_options);
     }
 
@@ -230,7 +229,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
         _rosterUnlessArchived(),
       ).wait;
 
-      _exportable = ExportableAttendance(
+      _loadedExportable = ExportableAttendance(
         meeting: meeting,
         heldDays: analysis.heldDays,
         attendeeDemographicDays: attendeeDemographicDays,
@@ -273,15 +272,14 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     }
   }
 
-  /// The server's [refusal] stands in for the forecast it proved wrong.
-  void _emitChoosing([AttendanceExportForecast? refusal]) {
+  void _emitChoosing([AttendanceExportForecast? forecastCorrectedByServer]) {
     _maybeTrackBlock();
     emit(
       AttendanceExportChoosing(
         options: _options,
-        studyYears: _exportable?.studyYears ?? const [],
-        heldDays: _exportable?.heldDays ?? const {},
-        forecast: refusal ?? _forecast,
+        studyYears: _loadedExportable?.studyYears ?? const [],
+        heldDays: _loadedExportable?.heldDays ?? const {},
+        forecast: forecastCorrectedByServer ?? _forecast,
       ),
     );
   }

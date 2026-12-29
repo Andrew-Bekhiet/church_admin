@@ -5,11 +5,11 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   static const Color _successSeed = Color(0xFF15803D);
   static const Color _warningSeed = Color(0xFFB45309);
 
-  /// The blue of the tree's water (`Notebook.dc.html`).
+  // The blue of the tree's water (`Notebook.dc.html`).
   static const Color _waterSeed = Color(0xFF2F72B3);
 
-  /// The grades' disc and ribbon on the light card, as the owner approved
-  /// them.
+  // The grades' disc and ribbon on the light card, as the owner approved
+  // them.
   static const MedalArtColors _bronzeLight = MedalArtColors(
     disc: Color(0xFFC98A5A),
     ribbon: Color(0xFF9C5F2E),
@@ -27,7 +27,7 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
     ribbon: Color(0xFF5FA9C2),
   );
 
-  /// The same hues on the dark card, lighter, so the ribbon too keeps 3:1.
+  // The same hues on the dark card, lighter, so the ribbon too keeps 3:1.
   static const MedalArtColors _bronzeDark = MedalArtColors(
     disc: Color(0xFFD9A27A),
     ribbon: Color(0xFFB9804F),
@@ -60,6 +60,9 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   Color get warningContainer => _warningRoles.primaryContainer;
   Color get onWarningContainer => _warningRoles.onPrimaryContainer;
 
+  Color get accent => _warningRoles.primary;
+  Color get onAccent => _warningRoles.onPrimary;
+
   Color get water => _waterRoles.primary;
   Color get onWater => _waterRoles.onPrimary;
   Color get waterContainer => _waterRoles.primaryContainer;
@@ -74,6 +77,14 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   Color get onNeutral => _base.surface;
   Color get neutralContainer => _base.surfaceContainerHighest;
   Color get onNeutralContainer => _base.onSurfaceVariant;
+
+  /// Of a [FilledButton] that ends an edit of a rule.
+  ButtonStyle get submitButtonStyle => FilledButton.styleFrom(
+    backgroundColor: accent,
+    foregroundColor: onAccent,
+    disabledBackgroundColor: neutralContainer,
+    disabledForegroundColor: onNeutralContainer,
+  );
 
   /// A locked medal's muted art, under its lock.
   MedalArtColors get lockedMedal => MedalArtColors(

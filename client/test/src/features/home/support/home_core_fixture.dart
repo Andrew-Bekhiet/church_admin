@@ -57,6 +57,19 @@ class HomeCoreFixture {
     }),
   );
 
+  /// [servant] as the priest: the whole church's data and its users.
+  static final User priest = User(
+    uid: servant.uid,
+    name: servant.name,
+    person: servant.person,
+    permissions: const PermissionsSet.fromSet({
+      UserPermission.approved,
+      UserPermission.readAllData,
+      UserPermission.writeAllData,
+      UserPermission.manageAllUsers,
+    }),
+  );
+
   /// باكر and الكتاب done, النوم not yet: two of three drops.
   static final DayView twoDropsDay = dayWith(sleepDone: false);
 
@@ -110,6 +123,9 @@ class HomeCoreFixture {
 
   /// What the Core answers for today, read at each load.
   DayView today = twoDropsDay;
+
+  /// Today's answer when a test gives it itself, instead of [today].
+  Completer<DayView>? todayAnswer;
 
   /// What the Core answers for a class's summary: two members, one done
   /// today, the other's tree thirsty.
@@ -174,6 +190,7 @@ class HomeCoreFixture {
 
       return Future.value(classSummary);
     });
+    when(_supervisionApi.getLibraryBooks).thenAnswer((_) async => const []);
     when(
       () => _supervisionApi.getLinkRequests(any()),
     ).thenAnswer((_) async => const []);
@@ -275,7 +292,7 @@ class HomeCoreFixture {
     });
     when(
       () => _notebookApi.getDay(any(), any()),
-    ).thenAnswer((_) async => today);
+    ).thenAnswer((_) async => todayAnswer?.future ?? today);
     when(
       () => _notebookApi.getDayRange(
         any(),

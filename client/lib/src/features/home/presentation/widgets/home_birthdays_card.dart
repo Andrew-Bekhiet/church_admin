@@ -28,6 +28,7 @@ class HomeBirthdaysCard extends StatelessWidget {
         ),
         subtitle: Text(
           birthdays.preview,
+          key: HomeBirthdaysCardKeys.preview,
           maxLines: 2,
           overflow: TextOverflow.ellipsis,
         ),
@@ -35,4 +36,8 @@ class HomeBirthdaysCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class HomeBirthdaysCardKeys extends WidgetKeys {
+  static const Key preview = ValueKey((HomeBirthdaysCardKeys, #preview));
 }
