@@ -152,7 +152,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
           RuleVersesSheet.showNew(context, startsOn: state.firstDay),
       sheet: (_) => BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
         bloc: cubit,
-        builder: (context, state) {
+        builder: (_, state) {
           final loaded = switch (state) {
             final ServantMemberRuleLoaded loaded => loaded,
             _ => null,

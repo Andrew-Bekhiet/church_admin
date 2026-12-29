@@ -64,9 +64,8 @@ class OwnAnswersLoadedView extends StatelessWidget {
                   ),
                   SliverList.separated(
                     itemCount: answers.length,
-                    separatorBuilder: (context, index) =>
-                        const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
+                    separatorBuilder: (_, _) => const SizedBox(height: 10),
+                    itemBuilder: (_, index) {
                       final answer = answers[index];
 
                       return OwnAnswerCard(

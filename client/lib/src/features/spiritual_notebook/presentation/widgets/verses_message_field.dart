@@ -19,7 +19,7 @@ class VersesMessageField<E extends Object> extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AdvancedFieldBuilder<String, E>(
     field: field,
-    builder: (context, message, _) => AdvancedTextInput<E>(
+    builder: (_, message, _) => AdvancedTextInput<E>(
       key: inputKey,
       field: field,
       labelText: 'رسالة (لو حابب)',

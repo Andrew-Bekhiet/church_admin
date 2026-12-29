@@ -41,7 +41,7 @@ class _OwnAnswersScreenState extends State<OwnAnswersScreen> {
       BlocConsumer<OpenAnswerCubit, OpenAnswerState>(
         bloc: _opening,
         listener: (_, opening) => _openOrSayWhyNot(opening),
-        builder: (context, opening) => Scaffold(
+        builder: (_, opening) => Scaffold(
           appBar: AppBar(
             title: const Text(OwnAnswersScreen.title),
             bottom: opening is OpenAnswerReading
@@ -55,7 +55,7 @@ class _OwnAnswersScreenState extends State<OwnAnswersScreen> {
           ),
           body: BlocBuilder<OwnAnswersCubit, OwnAnswersState>(
             bloc: _cubit,
-            builder: (context, state) => switch (state) {
+            builder: (_, state) => switch (state) {
               OwnAnswersLoading() => const NotebookSkeleton.page(
                 key: OwnAnswersScreenKeys.loading,
                 shape: NotebookSkeletonShape.cards,

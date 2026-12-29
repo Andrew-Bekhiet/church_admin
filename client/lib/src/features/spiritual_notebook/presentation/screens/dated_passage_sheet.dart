@@ -20,7 +20,7 @@ class DatedPassageSheet extends StatefulWidget {
     useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => DatedPassageSheet(
+    builder: (_) => DatedPassageSheet(
       books: books,
       window: window,
       takenDates: takenDates,
@@ -82,7 +82,7 @@ class _DatedPassageSheetState extends State<DatedPassageSheet> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: _form,
-    builder: (context, form, child) => UnsavedChangesGuard(
+    builder: (_, form, child) => UnsavedChangesGuard(
       hasUnsavedChanges: form.wasModified,
       isSaving: false,
       words: LeavingWords.ruleEditor(isSaving: false),
@@ -124,7 +124,7 @@ class _DatedPassageSheetState extends State<DatedPassageSheet> {
             ),
             BlocBuilder<BibleBooksCubit, BibleBooksState>(
               bloc: widget.books,
-              builder: (context, books) => DatedPassageFields(
+              builder: (_, books) => DatedPassageFields(
                 form: _form,
                 books: books,
                 onRetryBooks: () => unawaited(widget.books.load()),

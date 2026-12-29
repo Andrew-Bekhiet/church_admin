@@ -96,10 +96,10 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
           final ServantNotebookLoaded loaded =>
             BlocBuilder<WaitingAnswersCubit, Set<String>>(
               bloc: _waiting,
-              builder: (context, waiting) =>
+              builder: (_, waiting) =>
                   BlocBuilder<PendingActionsCubit, Set<Object>>(
                     bloc: _pending,
-                    builder: (context, pending) => ServantNotebookContent(
+                    builder: (_, pending) => ServantNotebookContent(
                       recording: pending.whereType<SacramentKind>().firstOrNull,
                       state: loaded,
                       tree: treeMapping.inputOf(loaded.dayView.progress.tree),

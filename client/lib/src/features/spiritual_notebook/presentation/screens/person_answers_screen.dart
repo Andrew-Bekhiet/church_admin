@@ -53,7 +53,7 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
             );
           }
         },
-        builder: (context, state) => RefreshIndicator(
+        builder: (_, state) => RefreshIndicator(
           key: PersonAnswersScreenKeys.refresh,
           onRefresh: cubit.reload,
           child: switch (state) {
@@ -92,7 +92,7 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
               itemCount:
                   loaded.answers.length + (loaded.nextCursor == null ? 0 : 1),
               separatorBuilder: (_, _) => const Divider(height: 24),
-              itemBuilder: (context, index) {
+              itemBuilder: (_, index) {
                 if (index < loaded.answers.length) {
                   final answer = loaded.answers[index];
 

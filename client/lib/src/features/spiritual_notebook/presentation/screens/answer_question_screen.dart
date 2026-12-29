@@ -72,7 +72,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
           case _:
         }
       },
-      builder: (context, state) {
+      builder: (_, state) {
         final page = state.page;
         final question = page.question;
 
@@ -104,23 +104,22 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
                               AnswerFollowersState
                             >(
                               bloc: _followers,
-                              builder: (context, followers) =>
-                                  AnswerQuestionHeader(
-                                    question: question.seen.text,
-                                    askedBy: question.source?.tagInWords(
-                                      toItsWriter: true,
-                                    ),
-                                    visibility: question.seen.visibility,
-                                    followers: followers,
-                                    newerAnswer: page.newerAnswer,
-                                    onRetryFollowers: () =>
-                                        unawaited(_followers.load()),
-                                  ),
+                              builder: (_, followers) => AnswerQuestionHeader(
+                                question: question.seen.text,
+                                askedBy: question.source?.tagInWords(
+                                  toItsWriter: true,
+                                ),
+                                visibility: question.seen.visibility,
+                                followers: followers,
+                                newerAnswer: page.newerAnswer,
+                                onRetryFollowers: () =>
+                                    unawaited(_followers.load()),
+                              ),
                             ),
                       ),
                       AdvancedFieldBuilder<AnswerVerse?, AnswerTextError>(
                         field: _form.verse,
-                        builder: (context, verse, _) =>
+                        builder: (_, verse, _) =>
                             question.answerKind != AnswerKind.verseText &&
                                 verse.value == null
                             ? const SizedBox.shrink()

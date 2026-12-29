@@ -28,7 +28,7 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: _form.book,
-    builder: (context, _) => switch ((_form.book.fieldValue, widget.books)) {
+    builder: (_, _) => switch ((_form.book.fieldValue, widget.books)) {
       (final book?, _) => ReadingChaptersForm(
         form: _form,
         book: book,

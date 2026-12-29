@@ -22,7 +22,7 @@ class RuleVersesSheet extends StatefulWidget {
     useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => HeldRuleVersesSheet(
+    builder: (_) => HeldRuleVersesSheet(
       entry: entry,
       sheetWith: (books) => RuleVersesSheet(
         entry: entry,
@@ -46,7 +46,7 @@ class RuleVersesSheet extends StatefulWidget {
     useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => RuleVersesSheet(
+    builder: (_) => RuleVersesSheet(
       startsOn: startsOn,
       endsOn: endsOn,
       isOwn: isOwn,
@@ -130,7 +130,7 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([_form, _dated]),
-    builder: (context, child) => UnsavedChangesGuard(
+    builder: (_, child) => UnsavedChangesGuard(
       hasUnsavedChanges: _form.value.wasModified || _dated.value.wasModified,
       isSaving: false,
       words: LeavingWords.ruleEditor(isSaving: false),
@@ -169,17 +169,17 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
               VersesWay.split => [
                 BlocBuilder<BibleBooksCubit, BibleBooksState>(
                   bloc: _books,
-                  builder: (context, books) => SplitVersesFields(
+                  builder: (_, books) => SplitVersesFields(
                     form: _form,
                     books: books,
                     onRetryBooks: () => unawaited(_books.load()),
                     sections: _sections,
                     preview: ListenableBuilder(
                       listenable: _form.onValuesChanged,
-                      builder: (context, _) =>
+                      builder: (_, _) =>
                           BlocBuilder<VerseSplitCubit, VerseSplitState>(
                             bloc: _split,
-                            builder: (context, state) => SplitVersesOutcome(
+                            builder: (_, state) => SplitVersesOutcome(
                               state: state,
                               onRetry: _split.retry,
                               recountedFrom: _form.recountedFrom,
@@ -215,7 +215,7 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
                 ),
                 ListenableBuilder(
                   listenable: _dated.onValuesChanged,
-                  builder: (context, _) =>
+                  builder: (_, _) =>
                       switch (_dated.passages.fieldValue.firstOrNull) {
                         final passage? => VersesDayPreview(
                           words: passage.inWords,

@@ -20,7 +20,7 @@ class QuestionSheet extends StatefulWidget {
     useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => QuestionSheet(
+    builder: (_) => QuestionSheet(
       key: QuestionSheetKeys.self,
       entry: entry,
       oldAnswers: oldAnswers,
@@ -39,7 +39,7 @@ class QuestionSheet extends StatefulWidget {
     useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => QuestionSheet(
+    builder: (_) => QuestionSheet(
       key: QuestionSheetKeys.self,
       suggestions: suggestions,
       isOwn: isOwn,
@@ -78,7 +78,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: _form,
-    builder: (context, form, child) => UnsavedChangesGuard(
+    builder: (_, form, child) => UnsavedChangesGuard(
       hasUnsavedChanges: form.wasModified,
       isSaving: false,
       words: LeavingWords.ruleEditor(isSaving: false),
@@ -115,7 +115,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
               if (widget.suggestions case final suggestions?)
                 AdvancedFieldBuilder<String, QuestionError>(
                   field: _form.text,
-                  builder: (context, text, _) => text.value.coreLength == 0
+                  builder: (_, text, _) => text.value.coreLength == 0
                       ? suggestions(_form.text.setValue)
                       : const SizedBox.shrink(),
                 ),
@@ -143,7 +143,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
               ),
               AdvancedFieldBuilder<bool, QuestionError>(
                 field: _form.countsInPoints,
-                builder: (context, counts, _) => SwitchListTile(
+                builder: (_, counts, _) => SwitchListTile(
                   key: QuestionSheetKeys.countsInPoints,
                   contentPadding: EdgeInsets.zero,
                   title: const Text('يحسب في النقط'),
@@ -155,7 +155,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
             AdvancedFieldBuilder<Set<CoreWeekday>, QuestionError>(
               key: _daysSection,
               field: _form.days,
-              builder: (context, days, _) => WeekdayChips(
+              builder: (_, days, _) => WeekdayChips(
                 days: days.value,
                 error: days.error?.message,
                 onChanged: _form.days.setValue,
@@ -163,7 +163,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
             ),
             ListenableBuilder(
               listenable: _form.onValuesChanged,
-              builder: (context, _) => QuestionChangePreview(
+              builder: (_, _) => QuestionChangePreview(
                 question: _form.question,
                 oldAnswers: widget.oldAnswers,
                 isOwn: widget.isOwn,

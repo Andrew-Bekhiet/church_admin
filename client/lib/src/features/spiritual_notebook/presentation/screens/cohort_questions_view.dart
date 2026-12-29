@@ -36,7 +36,7 @@ class _CohortQuestionsViewState extends State<CohortQuestionsView> {
         // Another cohort starts from the cubit's state now, not the last built.
         key: ValueKey(widget.cohort.id),
         bloc: _cubit,
-        builder: (context, state) => switch (state) {
+        builder: (_, state) => switch (state) {
           CohortQuestionsLoading() => const NotebookSkeleton.page(
             shape: NotebookSkeletonShape.cards,
           ),

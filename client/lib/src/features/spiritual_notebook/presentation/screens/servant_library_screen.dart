@@ -37,7 +37,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
       value: _cubit,
       child: BlocConsumer<ServantLibraryCubit, ServantLibraryState>(
         listener: _reportOutcome,
-        builder: (context, state) => AnimatedSwitcher(
+        builder: (_, state) => AnimatedSwitcher(
           duration: switchDuration,
           switchInCurve: Easing.standard,
           switchOutCurve: Easing.standard,

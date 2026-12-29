@@ -14,7 +14,7 @@ class VersePickerSheet extends StatefulWidget {
         isScrollControlled: true,
         useSafeArea: true,
         showDragHandle: true,
-        builder: (context) => const VersePickerSheet(),
+        builder: (_) => const VersePickerSheet(),
       );
 
   const VersePickerSheet({super.key});
@@ -46,7 +46,7 @@ class _VersePickerSheetState extends State<VersePickerSheet> {
       builder: (context, picked, _) => switch (picked.value) {
         null => BlocBuilder<BibleBooksCubit, BibleBooksState>(
           bloc: _books,
-          builder: (context, state) => switch (state) {
+          builder: (_, state) => switch (state) {
             BibleBooksLoaded(:final books) => BibleBookPicker(
               books: books,
               onPicked: _form.book.setValue,
@@ -110,7 +110,7 @@ class _VersePickerSheetState extends State<VersePickerSheet> {
             ),
             ListenableBuilder(
               listenable: Listenable.merge([_form.chapter, _form.verse]),
-              builder: (context, _) {
+              builder: (_, _) {
                 final wrong = [
                   if (_form.chapter.error != null)
                     _range('الأصحاح', book.chapters),

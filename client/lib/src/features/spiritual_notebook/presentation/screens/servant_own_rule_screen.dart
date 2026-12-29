@@ -92,7 +92,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       if (_ownItems case final ownItems?)
                         BlocBuilder<OwnItemsCubit, OwnItemsState>(
                           bloc: ownItems,
-                          builder: (context, own) => Column(
+                          builder: (_, own) => Column(
                             crossAxisAlignment: CrossAxisAlignment.stretch,
                             spacing: 16,
                             children: [

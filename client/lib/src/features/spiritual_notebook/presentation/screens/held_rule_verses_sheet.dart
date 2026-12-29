@@ -33,7 +33,7 @@ class _HeldRuleVersesSheetState extends State<HeldRuleVersesSheet> {
   Widget build(BuildContext context) =>
       BlocBuilder<BibleBooksCubit, BibleBooksState>(
         bloc: _books,
-        builder: (context, state) => switch (state) {
+        builder: (_, state) => switch (state) {
           BibleBooksLoaded(:final books) => widget.sheetWith(books),
           _ => SingleChildScrollView(
             padding: const EdgeInsetsDirectional.only(

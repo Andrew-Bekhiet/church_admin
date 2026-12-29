@@ -77,7 +77,7 @@ class _StandingQuestionsScreenState extends State<StandingQuestionsScreen> {
             ),
             body: BlocBuilder<RuleQuestionsCubit, RuleQuestionsState>(
               bloc: _catalog,
-              builder: (context, read) => switch (read) {
+              builder: (_, read) => switch (read) {
                 RuleQuestionsLoading() => const NotebookSkeleton.page(
                   shape: NotebookSkeletonShape.rule,
                 ),

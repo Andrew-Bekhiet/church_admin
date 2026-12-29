@@ -18,7 +18,7 @@ class RuleItemTargetField extends StatelessWidget {
       children: [
         ListenableBuilder(
           listenable: form.target,
-          builder: (context, _) => NotebookStepper(
+          builder: (_, _) => NotebookStepper(
             crossAxisAlignment: CrossAxisAlignment.start,
             decrementKey: RuleItemTargetFieldKeys.decrement,
             incrementKey: RuleItemTargetFieldKeys.increment,

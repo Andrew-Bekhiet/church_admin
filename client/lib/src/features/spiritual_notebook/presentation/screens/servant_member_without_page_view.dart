@@ -98,7 +98,7 @@ class ServantMemberWithoutPageView extends StatelessWidget {
     }
 
     return LayoutBuilder(
-      builder: (context, constraints) => SingleChildScrollView(
+      builder: (_, constraints) => SingleChildScrollView(
         child: ConstrainedBox(
           constraints: BoxConstraints(minHeight: constraints.maxHeight),
           child: Column(

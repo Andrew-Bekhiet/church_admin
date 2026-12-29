@@ -30,7 +30,7 @@ class SplitVersesFields extends StatelessWidget {
     BuildContext context,
   ) => AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
     field: form.book,
-    builder: (context, picked, _) => switch (picked.value) {
+    builder: (_, picked, _) => switch (picked.value) {
       null => BibleBooksChooser(
         books: books,
         onPicked: form.book.setValue,
@@ -72,7 +72,7 @@ class SplitVersesFields extends StatelessWidget {
           AdvancedFieldBuilder<Set<CoreWeekday>, SplitVersesError>(
             key: sections.days,
             field: form.days,
-            builder: (context, days, _) => WeekdayChips(
+            builder: (_, days, _) => WeekdayChips(
               days: days.value,
               error: days.error?.messageFor(book),
               onChanged: form.days.setValue,

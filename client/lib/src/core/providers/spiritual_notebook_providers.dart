@@ -77,7 +77,7 @@ final coreQuestionsApiProvider = Provider<CoreQuestionsApi>(
 );
 
 final answerDraftStoreProvider = Provider<AnswerDraftStore>(
-  (ref) => AnswerDraftStore(),
+  (_) => AnswerDraftStore(),
 );
 
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(

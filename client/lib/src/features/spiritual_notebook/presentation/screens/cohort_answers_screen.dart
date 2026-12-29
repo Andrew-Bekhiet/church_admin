@@ -38,7 +38,7 @@ class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
       appBar: AppBar(title: const Text('الإجابات')),
       body: BlocBuilder<CohortAnswersCubit, CohortAnswersState>(
         bloc: _cubit,
-        builder: (context, state) {
+        builder: (_, state) {
           final items = switch (state) {
             CohortAnswersLoaded(:final answers) => answers.items,
             _ => const <FollowedAnswer>[],
@@ -51,7 +51,7 @@ class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: const EdgeInsetsDirectional.all(16),
               itemCount: items.length + 1,
-              itemBuilder: (context, index) {
+              itemBuilder: (_, index) {
                 if (index == 0) {
                   return CohortAnswersHeaderView(
                     questionText: questionText,

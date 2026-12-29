@@ -34,7 +34,7 @@ class FollowServantsDrawerEntry extends StatelessWidget {
           [?bootstrap.selectedCohort, ...bootstrap.cohorts].firstWhereOrNull(
             (cohort) => !cohort.deleted && role.canFollowServantsCohort(cohort),
           ),
-      builder: (context, servants) => switch (servants) {
+      builder: (_, servants) => switch (servants) {
         final servants? => ListTile(
           key: FollowServantsDrawerEntryKeys.self,
           leading: const Icon(Symbols.shield_person),
