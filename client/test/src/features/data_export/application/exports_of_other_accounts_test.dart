@@ -11,10 +11,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+import 'package:universal_io/universal_io.dart' show HttpException;
 
 import '../../../fakes/fake_logging_service.dart';
-
-import 'package:universal_io/universal_io.dart' show HttpException;
 
 void main() {
   late MemoryFileSystem fileSystem;
