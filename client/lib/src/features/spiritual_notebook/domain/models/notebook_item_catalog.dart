@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_shape.dart';
