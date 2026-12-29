@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_medals_cubit.dart';

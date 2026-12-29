@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';

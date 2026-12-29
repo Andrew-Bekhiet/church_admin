@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -22,13 +21,14 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/utils/request_cohorts_while_shown.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One cohort of the class page: its header over its tabs. It owns the list of
 /// the cohort's requests, which their tab shows and counts. While follow-up is
 /// off that list is read only once the tab is opened.
-class ServantClassCohortView extends StatefulWidget {
+class ServantClassCohortView extends ConsumerStatefulWidget {
   final CoreCohort cohort;
 
   /// The cohorts he may switch between.
@@ -41,23 +41,25 @@ class ServantClassCohortView extends StatefulWidget {
   });
 
   @override
-  State<ServantClassCohortView> createState() => _ServantClassCohortViewState();
+  ConsumerState<ServantClassCohortView> createState() =>
+      _ServantClassCohortViewState();
 }
 
-class _ServantClassCohortViewState extends State<ServantClassCohortView> {
-  final bool _isFollowUpOn =
-      FeatureFlagsRepository.I.enableSpiritualNotebookSupervision;
-  final bool _areGroupRulesOn =
-      FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules;
+class _ServantClassCohortViewState
+    extends ConsumerState<ServantClassCohortView> {
+  late final bool _isFollowUpOn = ref
+      .read(featureFlagsRepoProvider)
+      .enableSpiritualNotebookSupervision;
+  late final bool _areGroupRulesOn = ref
+      .read(featureFlagsRepoProvider)
+      .enableSpiritualNotebookGroupRules;
   late final SpiritualNotebookBootstrapCubit _bootstrap = context
       .read<SpiritualNotebookBootstrapCubit>();
   late final ServantRequestsCubit _requests = ServantRequestsCubit(
     onDecided: _bootstrap.lowerOrRecountPendingRequests,
     onDecidedCountUnknown: () => unawaited(_bootstrap.recountPendingRequests()),
-    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
-    personResolver: globalProviderContainer.read(
-      personDirectoryResolverProvider,
-    ),
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    personResolver: ref.read(personDirectoryResolverProvider),
   );
   bool _isFollowingRequests = false;
 

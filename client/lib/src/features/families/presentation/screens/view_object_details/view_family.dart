@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -65,7 +66,21 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
     ),
   );
 
-  late final ListArrangementController _personsArrangement;
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().person,
+    defaultOrderBy: () => [
+      OrderBy(
+        field: PersonFields().personType.redirectTo(
+          PersonTypeFields().isFamilyAdmin,
+        ),
+        value: OrderByValue.desc,
+      ),
+      OrderBy(
+        field: PersonFields().personType.redirectTo(PersonTypeFields().order),
+      ),
+    ],
+  );
 
   late final _childrenFamiliesController = _ensureWillDispose(
     ViewableObjectListController(
@@ -90,7 +105,13 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
     ),
   );
 
-  late final ListArrangementController _childrenFamiliesArrangement;
+  late final _childrenFamiliesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().family,
+    defaultOrderBy: () => [
+      OrderBy(field: FamilyFields().name),
+    ],
+  );
 
   late final _parentFamiliesController = _ensureWillDispose(
     ViewableObjectListController(
@@ -115,7 +136,13 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
     ),
   );
 
-  late final ListArrangementController _parentFamiliesArrangement;
+  late final _parentFamiliesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().family,
+    defaultOrderBy: () => [
+      OrderBy(field: FamilyFields().name),
+    ],
+  );
 
   late final _storesController = _ensureWillDispose(
     ViewableObjectListController(
@@ -138,7 +165,13 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
     ),
   );
 
-  late final ListArrangementController _storesArrangement;
+  late final _storesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().store,
+    defaultOrderBy: () => [
+      OrderBy(field: StoreFields().name),
+    ],
+  );
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
@@ -152,67 +185,31 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
       );
 
   @override
-  void initState() {
-    super.initState();
-    _personsArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().person,
-      defaultOrderBy: () => [
-        OrderBy(
-          field: PersonFields().personType.redirectTo(
-            PersonTypeFields().isFamilyAdmin,
-          ),
-          value: OrderByValue.desc,
-        ),
-        OrderBy(
-          field: PersonFields().personType.redirectTo(PersonTypeFields().order),
-        ),
-      ],
-    );
-    _childrenFamiliesArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().family,
-      defaultOrderBy: () => [
-        OrderBy(field: FamilyFields().name),
-      ],
-    );
-    _parentFamiliesArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().family,
-      defaultOrderBy: () => [
-        OrderBy(field: FamilyFields().name),
-      ],
-    );
-    _storesArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().store,
-      defaultOrderBy: () => [
-        OrderBy(field: StoreFields().name),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
+    final personsArrangement = _personsArrangement;
+    final childrenFamiliesArrangement = _childrenFamiliesArrangement;
+    final parentFamiliesArrangement = _parentFamiliesArrangement;
+    final storesArrangement = _storesArrangement;
+
     return ViewObjectDetails<Family>(
       objectId: widget.familyId,
       object: widget.family,
       objectStream: stream,
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
         _ChildrenFamily: (_) => OrderedViewableObjectList(
-          arrangementController: _childrenFamiliesArrangement,
+          arrangementController: childrenFamiliesArrangement,
           objectsController: _childrenFamiliesController,
         ),
         _ParentFamily: (_) => OrderedViewableObjectList(
-          arrangementController: _parentFamiliesArrangement,
+          arrangementController: parentFamiliesArrangement,
           objectsController: _parentFamiliesController,
         ),
         Store: (_) => OrderedViewableObjectList(
-          arrangementController: _storesArrangement,
+          arrangementController: storesArrangement,
           objectsController: _storesController,
         ),
       },

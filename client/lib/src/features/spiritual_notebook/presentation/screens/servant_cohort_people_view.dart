@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';

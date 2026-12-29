@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
@@ -80,7 +81,14 @@ class _ViewServiceState extends ConsumerState<ViewService> {
     ),
   );
 
-  late final ListArrangementController _classesArrangement;
+  late final _classesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().$class,
+    defaultOrderBy: () => [
+      OrderBy(field: ClassFields().studyYear),
+      OrderBy(field: ClassFields().name),
+    ],
+  );
 
   late final _groupsController = _ensureWillDispose(
     ViewableObjectListController(
@@ -103,7 +111,13 @@ class _ViewServiceState extends ConsumerState<ViewService> {
     ),
   );
 
-  late final ListArrangementController _groupsArrangement;
+  late final _groupsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().group,
+    defaultOrderBy: () => [
+      OrderBy(field: GroupFields().name),
+    ],
+  );
 
   late final _personsController = _ensureWillDispose(
     ViewableObjectListController(
@@ -128,7 +142,15 @@ class _ViewServiceState extends ConsumerState<ViewService> {
     ),
   );
 
-  late final ListArrangementController _personsArrangement;
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().person,
+    inServiceContext: true,
+    defaultOrderBy: () => [
+      OrderBy(field: PersonFields().studyYear),
+      OrderBy(field: PersonFields().name),
+    ],
+  );
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
@@ -142,37 +164,11 @@ class _ViewServiceState extends ConsumerState<ViewService> {
       );
 
   @override
-  void initState() {
-    super.initState();
-    _classesArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().$class,
-      defaultOrderBy: () => [
-        OrderBy(field: ClassFields().studyYear),
-        OrderBy(field: ClassFields().name),
-      ],
-    );
-    _groupsArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().group,
-      defaultOrderBy: () => [
-        OrderBy(field: GroupFields().name),
-      ],
-    );
-    _personsArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().person,
-      inServiceContext: true,
-      defaultOrderBy: () => [
-        OrderBy(field: PersonFields().studyYear),
-        OrderBy(field: PersonFields().name),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     final databaseService = ref.read(databaseServiceProvider);
+    final classesArrangement = _classesArrangement;
+    final groupsArrangement = _groupsArrangement;
+    final personsArrangement = _personsArrangement;
 
     return ViewObjectDetails(
       objectId: widget.serviceId,
@@ -255,8 +251,8 @@ class _ViewServiceState extends ConsumerState<ViewService> {
       ),
       tabsContentBuilders: {
         Class: (_) => StreamBuilder(
-          stream: _classesArrangement.stream,
-          initialData: _classesArrangement.value,
+          stream: classesArrangement.stream,
+          initialData: classesArrangement.value,
           builder: (context, arrangementSnapshot) => ViewableObjectList(
             itemBuilder: (_, class_, config) => ViewableObjectCard<Class>(
               class_,
@@ -278,11 +274,11 @@ class _ViewServiceState extends ConsumerState<ViewService> {
           ),
         ),
         Group: (_) => OrderedViewableObjectList(
-          arrangementController: _groupsArrangement,
+          arrangementController: groupsArrangement,
           objectsController: _groupsController,
         ),
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
       },

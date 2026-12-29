@@ -5,7 +5,6 @@ import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:collection/collection.dart';
 
 import 'declared_names.dart';
-import 'eager_field_edits.dart';
 import 'lazy_field_uses.dart';
 import 'locator_accessors.dart';
 import 'locator_read.dart';
@@ -52,9 +51,10 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
       }
       convertedWidgets++;
       _replaceReads(reads);
-      EagerFieldEdits(source, owner).assignInInitState([
-        for (final read in reads) ?read.access.thisOrAncestorOfType(),
-      ]);
+      _makeLate({
+        for (final read in reads)
+          ?read.access.thisOrAncestorOfType<FieldDeclaration>(),
+      });
     }
   }
 
@@ -94,6 +94,10 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
           when fields.lateKeyword != null &&
               LazyFieldUses.mayFirstBeReadByDispose(fields) =>
         'a lazy field that dispose may be the first to read',
+      FieldDeclaration(:final fields)
+          when fields.lateKeyword == null &&
+              !LazyFieldUses.areSurelyReadBeforeDispose(fields) =>
+        'an eager field that initState and build may not read',
       FieldDeclaration() when needsLocal =>
         'a closure in a field, which may run when ref is gone',
       _ when RefTiming.isInStoredClosure(read.access) =>
@@ -123,8 +127,14 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
               declaration.namePart.typeName.lexeme ==
               (widgetType as NamedType).name.lexeme,
         );
-    final base = state.extendsClause!.superclass;
-    if (widget?.extendsClause?.superclass case final widgetBase?
+    final base = state.extendsClause?.superclass;
+    if (base == null) return false;
+
+    if (widget
+        case ClassDeclaration(
+          extendsClause: ExtendsClause(superclass: final widgetBase),
+          :final body,
+        )
         when base.name.lexeme == 'State' &&
             widgetBase.name.lexeme == 'StatefulWidget') {
       source
@@ -134,7 +144,7 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
           widgetBase.name.end,
           'ConsumerStatefulWidget',
         );
-      final createState = widget!.body.members
+      final createState = body.members
           .whereType<MethodDeclaration>()
           .firstWhereOrNull((method) => method.name.lexeme == 'createState');
       if (createState?.returnType case final NamedType returned
@@ -183,13 +193,15 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
         grew = true;
       }
     }
-    if (build == null || needingRef.contains(null)) return false;
+    final base = widget.extendsClause?.superclass.name;
+    if (build == null || base == null || needingRef.contains(null)) {
+      return false;
+    }
 
-    final base = widget.extendsClause!.superclass.name;
     source.replace(base.offset, base.end, 'ConsumerWidget');
-    _insertFirst(build.parameters!, _refParameter);
+    _insertFirst(build.parameters, _refParameter);
     for (final MapEntry(key: method, value: invocations) in calls.entries) {
-      _insertFirst(method.parameters!, _refParameter);
+      _insertFirst(method.parameters, _refParameter);
       for (final invocation in invocations) {
         _insertArgument(method, invocation.argumentList);
       }
@@ -198,10 +210,12 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
     return true;
   }
 
-  bool _takesContextFirst(FormalParameterList parameters) =>
-      parameters.parameters.firstOrNull?.name?.lexeme == 'context';
+  bool _takesContextFirst(FormalParameterList? parameters) =>
+      parameters?.parameters.firstOrNull?.name?.lexeme == 'context';
 
-  void _insertFirst(FormalParameterList parameters, String text) {
+  void _insertFirst(FormalParameterList? parameters, String text) {
+    if (parameters == null) return;
+
     if (_takesContextFirst(parameters)) {
       source.insert(parameters.parameters.first.end, ', $text');
     } else {
@@ -214,7 +228,7 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
   }
 
   void _insertArgument(MethodDeclaration method, ArgumentList arguments) {
-    if (_takesContextFirst(method.parameters!)) {
+    if (_takesContextFirst(method.parameters)) {
       source.insert(arguments.arguments.first.end, ', ref');
     } else {
       source.insert(
@@ -224,8 +238,17 @@ class WidgetRefEdits extends RecursiveAstVisitor<void> {
     }
   }
 
-  /// Reads a service into a local where one of its uses may outlive the widget,
-  /// and in place everywhere else.
+  // A State has its ref from initState on, so a field that reads it is late.
+  void _makeLate(Set<FieldDeclaration> fieldsThatReadRef) {
+    for (final field in fieldsThatReadRef) {
+      if (field.fields.lateKeyword != null) continue;
+
+      source.insert(field.fields.offset, 'late ');
+    }
+  }
+
+  // Reads a service into a local where one of its uses may outlive the widget,
+  // and in place everywhere else.
   void _replaceReads(List<LocatorRead> reads) {
     final locals = RefLocals(reads);
     for (final read in reads) {

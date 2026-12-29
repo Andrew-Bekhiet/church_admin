@@ -18,11 +18,22 @@ Future<void> main() => ReadProvidersThroughRef(p.current).run();
 
 class ReadProvidersThroughRef {
   static const _riverpod = 'package:flutter_riverpod/flutter_riverpod.dart';
-  static const _providers = 'package:church_admin/src/core/providers.dart';
+  static const _appPackage = 'package:church_admin/';
+  static const _providersUri = 'src/core/providers';
 
-  /// Presentation calls these two directly, by the maintainer's ruling.
+  // Presentation calls these two directly, by the maintainer's ruling.
   static const _keptAccessors = {'AnalyticsService', 'LoggingService'};
   final String _root;
+
+  // A rewritten file imports them all, and the fix for unused imports drops
+  // those it does not need.
+  late final Set<String> _providerLibraries = {
+    '$_appPackage$_providersUri.dart',
+    for (final file in Directory(
+      p.join(_root, 'lib', _providersUri),
+    ).listSync())
+      '$_appPackage$_providersUri/${p.basename(file.path)}',
+  };
 
   ReadProvidersThroughRef(this._root);
 
@@ -64,7 +75,7 @@ class ReadProvidersThroughRef {
   void _import(ResolvedUnitResult unit, WidgetRefEdits edits) {
     final imports = unit.unit.directives.whereType<ImportDirective>();
     final present = {for (final import in imports) import.uri.stringValue};
-    final missing = {_riverpod, _providers}.difference(present);
+    final missing = {_riverpod, ..._providerLibraries}.difference(present);
     if (missing.isEmpty) return;
 
     final offset = imports.isEmpty ? 0 : imports.last.end;

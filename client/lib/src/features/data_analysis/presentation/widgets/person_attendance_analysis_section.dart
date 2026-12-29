@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';

@@ -32,7 +32,7 @@ class LocatorRead {
     final parts = provider.split('.');
     final last = parts.last;
     final name = last == 'provider' && parts.length > 1
-        ? parts[parts.length - 2]
+        ? parts[parts.indexOf(last) - 1]
         : last.endsWith('Provider')
         ? last.substring(0, last.length - 'Provider'.length)
         : last;

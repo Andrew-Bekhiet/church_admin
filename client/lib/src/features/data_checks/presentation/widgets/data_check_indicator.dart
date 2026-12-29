@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_emblem.dart';
 import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_report_dialog.dart';

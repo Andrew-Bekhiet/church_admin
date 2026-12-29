@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -16,21 +15,23 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/scroll_when_too_tall.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class CohortQuestionsView extends StatefulWidget {
+class CohortQuestionsView extends ConsumerStatefulWidget {
   final CoreCohort cohort;
 
   const CohortQuestionsView({required this.cohort, super.key});
 
   @override
-  State<CohortQuestionsView> createState() => _CohortQuestionsViewState();
+  ConsumerState<CohortQuestionsView> createState() =>
+      _CohortQuestionsViewState();
 }
 
-class _CohortQuestionsViewState extends State<CohortQuestionsView> {
+class _CohortQuestionsViewState extends ConsumerState<CohortQuestionsView> {
   late final CohortQuestionsCubit _cubit = CohortQuestionsCubit(
-    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+    questionsApi: ref.read(coreQuestionsApiProvider),
   );
   bool _isAnswersOpen = false;
 

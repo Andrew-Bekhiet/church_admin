@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
@@ -25,11 +24,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_app_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_content.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's own notebook once his profile is known: one state of
 /// [ServantNotebookScreen].
-class ServantNotebookView extends StatefulWidget {
+class ServantNotebookView extends ConsumerStatefulWidget {
   final CoreProfile profile;
   final ProgramCatalog? program;
 
@@ -50,12 +50,13 @@ class ServantNotebookView extends StatefulWidget {
   });
 
   @override
-  State<ServantNotebookView> createState() => _ServantNotebookViewState();
+  ConsumerState<ServantNotebookView> createState() =>
+      _ServantNotebookViewState();
 }
 
-class _ServantNotebookViewState extends State<ServantNotebookView> {
-  final _waiting = WaitingAnswersCubit(
-    drafts: globalProviderContainer.read(answerDraftStoreProvider),
+class _ServantNotebookViewState extends ConsumerState<ServantNotebookView> {
+  late final _waiting = WaitingAnswersCubit(
+    drafts: ref.read(answerDraftStoreProvider),
   );
   final _pending = PendingActionsCubit();
   DayView? _waitingFor;
@@ -70,6 +71,7 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
   @override
   Widget build(BuildContext context) {
     final cubit = context.read<ServantNotebookCubit>();
+    final waitingAnswers = _waiting;
     final profile = widget.profile;
     final program = widget.program;
     final treeMapping = CoreTreeMapping(
@@ -120,7 +122,7 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
             ),
           final ServantNotebookLoaded loaded =>
             BlocBuilder<WaitingAnswersCubit, Set<String>>(
-              bloc: _waiting,
+              bloc: waitingAnswers,
               builder: (_, waiting) =>
                   BlocBuilder<PendingActionsCubit, Set<Object>>(
                     bloc: _pending,

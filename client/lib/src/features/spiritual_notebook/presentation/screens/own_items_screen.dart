@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
@@ -11,7 +10,6 @@ import 'package:church_admin/src/features/spiritual_notebook/application/own_ite
 import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
-import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
@@ -36,11 +34,12 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the servant changes the items he added to his own rule.
-class OwnItemsScreen extends StatefulWidget {
+class OwnItemsScreen extends ConsumerStatefulWidget {
   final String profileId;
 
   /// The item to open once his items are read.
@@ -56,17 +55,17 @@ class OwnItemsScreen extends StatefulWidget {
   });
 
   @override
-  State<OwnItemsScreen> createState() => _OwnItemsScreenState();
+  ConsumerState<OwnItemsScreen> createState() => _OwnItemsScreenState();
 }
 
-class _OwnItemsScreenState extends State<OwnItemsScreen> {
+class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
   late final OwnRuleCubit _cubit = OwnRuleCubit(
     profileId: widget.profileId,
-    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    notebookApi: ref.read(coreNotebookApiProvider),
   );
 
   late final BibleBooksCubit _books = BibleBooksCubit(
-    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+    api: ref.read(coreGroupRulesApiProvider),
   );
 
   // None while questions are off, so nothing is asked of the Core.
@@ -90,9 +89,12 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
   void initState() {
     super.initState();
     unawaited(_cubit.load());
-    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+    if (ref
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .state
+        .hasRuleQuestions) {
       final questions = _questions = RuleQuestionsCubit(
-        questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+        questionsApi: ref.read(coreQuestionsApiProvider),
       );
       unawaited(questions.load());
     }
@@ -100,6 +102,8 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final bibleBooks = _books;
+
     return BlocConsumer<OwnRuleCubit, OwnRuleState>(
       bloc: _cubit,
       listener: _onState,
@@ -147,10 +151,12 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
               entries: own.entries,
               isSaving: own is OwnRuleSaving,
               asksQuestions: _questions != null,
-              locksVerses:
-                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              locksVerses: !ref
+                  .read(spiritualNotebookBootstrapCubitProvider)
+                  .state
+                  .hasRuleVerses,
               onEditItem: (entry) => unawaited(_editItem(entry)),
-              onAddItem: () => unawaited(_addItem()),
+              onAddItem: () => unawaited(_addItem(bibleBooks)),
             ),
           },
         ),
@@ -196,7 +202,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
       RuleItem(question: _?) => _questions == null,
       RuleItem(verses: UnknownVerses()) => true,
       RuleItem(verses: _?) =>
-        !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+        !ref.read(spiritualNotebookBootstrapCubitProvider).state.hasRuleVerses,
       _ => false,
     };
     if (isLocked) return;
@@ -219,8 +225,9 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     if (edit != null) _cubit.editItem(edit);
   }
 
-  Future<void> _addItem() async {
+  Future<void> _addItem(BibleBooksCubit bibleBooks) async {
     if (!_isOpenToTaps) return;
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
     final item = await AddRuleItemSheet.pickNewItem(
       context,
       writeQuestion: () => QuestionSheet.showNew(
@@ -242,15 +249,14 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
           };
 
           return BlocBuilder<BibleBooksCubit, BibleBooksState>(
-            bloc: _books,
+            bloc: bibleBooks,
             builder: (_, books) => AddRuleItemSheet(
               programItems: own?.programItemsToAdd ?? const [],
               books: books.books,
               booksFailed: books is BibleBooksFailed,
-              onLoadBooks: () => unawaited(_books.load()),
+              onLoadBooks: () => unawaited(bibleBooks.load()),
               offersQuestions: _questions != null,
-              offersVerses:
-                  SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              offersVerses: bootstrap.state.hasRuleVerses,
             ),
           );
         },

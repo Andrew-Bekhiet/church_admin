@@ -128,8 +128,8 @@ abstract final class RefTiming {
     };
   }
 
-  /// A widget of a package calls its callbacks while it is in the tree. One of
-  /// ours may hand them to a dialog.
+  // A widget of a package calls its callbacks while it is in the tree. One of
+  // ours may hand them to a dialog.
   static bool _runsWithWidget(
     ConstructorElement? constructor, {
     required bool runsInBuild,

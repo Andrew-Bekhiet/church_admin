@@ -1,6 +1,8 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/diff.dart';
 import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';

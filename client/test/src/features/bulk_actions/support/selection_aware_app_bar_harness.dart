@@ -24,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_viewable_object_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
+import '../../../test_provider_scope.dart';
 
 class SelectionAwareAppBarHarness {
   static const screenTitle = 'عنوان الشاشة';
@@ -124,10 +125,12 @@ class SelectionAwareAppBarHarness {
 
     if (isPushedOverAnotherScreen) {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Text(
-            'previous',
-            key: SelectionAwareAppBarTestKeys.previousScreen,
+        const TestProviderScope(
+          child: MaterialApp(
+            home: Text(
+              'previous',
+              key: SelectionAwareAppBarTestKeys.previousScreen,
+            ),
           ),
         ),
       );
@@ -135,7 +138,9 @@ class SelectionAwareAppBarHarness {
           .state<NavigatorState>(find.byType(Navigator))
           .push(MaterialPageRoute<void>(builder: (_) => screen));
     } else {
-      await tester.pumpWidget(MaterialApp(home: screen));
+      await tester.pumpWidget(
+        TestProviderScope(child: MaterialApp(home: screen)),
+      );
     }
     await tester.pumpAndSettle();
   }

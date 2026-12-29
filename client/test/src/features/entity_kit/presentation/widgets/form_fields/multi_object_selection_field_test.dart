@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 import '../../../../../test_provider_scope.dart';
 import '../../../../../utils.dart';
 
@@ -70,7 +71,10 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(MultiObjectSelectionField<Person>), findsNothing);
-    expect(find.text('إضافة $newName'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(MultiObjectSelectionFieldKeys.addCustomButton)),
+      'إضافة $newName',
+    );
 
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();

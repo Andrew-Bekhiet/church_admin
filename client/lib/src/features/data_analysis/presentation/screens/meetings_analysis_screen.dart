@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';

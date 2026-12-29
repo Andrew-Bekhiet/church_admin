@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/snackbar_icons.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';

@@ -1,8 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_list_tile.dart';
@@ -37,8 +36,8 @@ class SelectMeetingBottomSheet extends ConsumerStatefulWidget {
 
 class _SelectMeetingBottomSheetState
     extends ConsumerState<SelectMeetingBottomSheet> {
-  late final DatabaseService _databaseService;
-  late final PaginatableStreamBase<Meeting> _meetingsStream = _databaseService
+  late final PaginatableStreamBase<Meeting> _meetingsStream = ref
+      .read(databaseServiceProvider)
       .meetings
       .streamAll(
         orderBy: Stream.value([
@@ -53,14 +52,9 @@ class _SelectMeetingBottomSheetState
       );
 
   @override
-  void initState() {
-    super.initState();
-    _databaseService = ref.read(databaseServiceProvider);
-  }
-
-  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final meetingsStream = _meetingsStream;
 
     return DraggableScrollableSheet(
       expand: false,
@@ -80,7 +74,7 @@ class _SelectMeetingBottomSheetState
           ),
           Expanded(
             child: StreamBuilder<List<Meeting>>(
-              stream: _meetingsStream,
+              stream: meetingsStream,
               builder: (_, snapshot) {
                 if (snapshot.hasError) {
                   return const Center(child: Text('تعذر تحميل الاجتماعات'));

@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -22,10 +21,11 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DatedPassageSheet extends StatefulWidget {
+class DatedPassageSheet extends ConsumerStatefulWidget {
   static Future<DatedPassage?> show(
     BuildContext context, {
     required BibleBooksCubit books,
@@ -64,12 +64,12 @@ class DatedPassageSheet extends StatefulWidget {
   });
 
   @override
-  State<DatedPassageSheet> createState() => _DatedPassageSheetState();
+  ConsumerState<DatedPassageSheet> createState() => _DatedPassageSheetState();
 }
 
-class _DatedPassageSheetState extends State<DatedPassageSheet> {
-  final _counts = VerseCountsCubit(
-    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+class _DatedPassageSheetState extends ConsumerState<DatedPassageSheet> {
+  late final _counts = VerseCountsCubit(
+    api: ref.read(coreGroupRulesApiProvider),
   );
   final PassageSections _sections = (
     date: GlobalKey(),

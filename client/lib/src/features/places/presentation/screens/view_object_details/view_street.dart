@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/switching_fab.dart';
@@ -71,7 +72,13 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
     ),
   );
 
-  late final ListArrangementController _familiesArrangement;
+  late final _familiesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().family,
+    defaultOrderBy: () => [
+      OrderBy(field: FamilyFields().name),
+    ],
+  );
 
   late final _storesController = _ensureWillDispose(
     ViewableObjectListController(
@@ -94,7 +101,13 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
     ),
   );
 
-  late final ListArrangementController _storesArrangement;
+  late final _storesArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().store,
+    defaultOrderBy: () => [
+      OrderBy(field: StoreFields().name),
+    ],
+  );
 
   late final _personsController = _ensureWillDispose(
     ViewableObjectListController(
@@ -117,7 +130,13 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
     ),
   );
 
-  late final ListArrangementController _personsArrangement;
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().person,
+    defaultOrderBy: () => [
+      OrderBy(field: PersonFields().name),
+    ],
+  );
 
   final Set<ViewableObjectListController> _controllersToDispose = {};
 
@@ -131,34 +150,11 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
       );
 
   @override
-  void initState() {
-    super.initState();
-    _familiesArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().family,
-      defaultOrderBy: () => [
-        OrderBy(field: FamilyFields().name),
-      ],
-    );
-    _storesArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().store,
-      defaultOrderBy: () => [
-        OrderBy(field: StoreFields().name),
-      ],
-    );
-    _personsArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().person,
-      defaultOrderBy: () => [
-        OrderBy(field: PersonFields().name),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
     final databaseService = ref.read(databaseServiceProvider);
+    final familiesArrangement = _familiesArrangement;
+    final storesArrangement = _storesArrangement;
+    final personsArrangement = _personsArrangement;
 
     return ViewObjectDetails(
       objectId: widget.streetId,
@@ -166,15 +162,15 @@ class _ViewStreetState extends ConsumerState<ViewStreet> {
       objectStream: stream,
       tabsContentBuilders: {
         Family: (_) => OrderedViewableObjectList(
-          arrangementController: _familiesArrangement,
+          arrangementController: familiesArrangement,
           objectsController: _familiesController,
         ),
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
         Store: (_) => OrderedViewableObjectList(
-          arrangementController: _storesArrangement,
+          arrangementController: storesArrangement,
           objectsController: _storesController,
         ),
       },

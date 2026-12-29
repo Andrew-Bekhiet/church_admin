@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

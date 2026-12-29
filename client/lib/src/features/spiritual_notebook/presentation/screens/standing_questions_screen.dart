@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -25,9 +24,10 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class StandingQuestionsScreen extends StatefulWidget {
+class StandingQuestionsScreen extends ConsumerStatefulWidget {
   /// The rule's week as saved, and as the editor has it.
   final RuleWeek saved;
   final RuleWeek week;
@@ -51,17 +51,18 @@ class StandingQuestionsScreen extends StatefulWidget {
   });
 
   @override
-  State<StandingQuestionsScreen> createState() =>
+  ConsumerState<StandingQuestionsScreen> createState() =>
       _StandingQuestionsScreenState();
 }
 
-class _StandingQuestionsScreenState extends State<StandingQuestionsScreen> {
+class _StandingQuestionsScreenState
+    extends ConsumerState<StandingQuestionsScreen> {
   late final StandingQuestionsCubit _cubit = StandingQuestionsCubit(
     saved: widget.saved,
     week: widget.week,
   );
-  final RuleQuestionsCubit _catalog = RuleQuestionsCubit(
-    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+  late final RuleQuestionsCubit _catalog = RuleQuestionsCubit(
+    questionsApi: ref.read(coreQuestionsApiProvider),
   );
   final Map<String, GlobalKey> _cards = {};
 

@@ -3,6 +3,8 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
@@ -36,8 +38,11 @@ class EditFamilyScreen extends ConsumerStatefulWidget {
 }
 
 class _EditFamilyScreenState extends ConsumerState<EditFamilyScreen> {
-  late final User? _currentUser;
-  late final PersonMetadataCatalog _metadata;
+  late final User? _currentUser = ref.read(authBlocProvider).currentUserData;
+  late final PersonMetadataCatalog _metadata = PersonMetadataCatalog(
+    ref.read(databaseServiceProvider).metadata,
+    AnalyticsService.I,
+  );
   late final FamilyFormController _form = FamilyFormController(
     intent: widget.intent,
     familiesDAO: ref.read(databaseServiceProvider).families,
@@ -69,12 +74,6 @@ class _EditFamilyScreenState extends ConsumerState<EditFamilyScreen> {
   @override
   void initState() {
     super.initState();
-    _currentUser = ref.read(authBlocProvider).currentUserData;
-    _metadata = PersonMetadataCatalog(
-      ref.read(databaseServiceProvider).metadata,
-      AnalyticsService.I,
-    );
-
     unawaited(_relatives.loadSavedRelatives());
     unawaited(_familyRoles.load());
   }

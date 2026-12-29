@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -44,7 +44,7 @@ class ViewClass extends ConsumerStatefulWidget {
 }
 
 class _ViewClassState extends ConsumerState<ViewClass> {
-  late final DatabaseService _databaseService;
+  late final _databaseService = ref.read(databaseServiceProvider);
   late final _personsController = ViewableObjectListController(
     objectsPaginatableStream: _databaseService.persons.streamAll(
       where: Stream.value([
@@ -59,7 +59,15 @@ class _ViewClassState extends ConsumerState<ViewClass> {
     ),
   );
 
-  late final ListArrangementController _personsArrangement;
+  late final _personsArrangement = ListArrangementController(
+    preferences: ref.read(userPreferencesServiceProvider),
+    type: AdvancedQueriesMetadata().person,
+    inServiceContext: true,
+    defaultOrderBy: () => [
+      OrderBy(field: PersonFields().studyYear),
+      OrderBy(field: PersonFields().name),
+    ],
+  );
 
   late final stream = ref
       .read(databaseServiceProvider)
@@ -69,23 +77,9 @@ class _ViewClassState extends ConsumerState<ViewClass> {
       );
 
   @override
-  void initState() {
-    super.initState();
-    _databaseService = ref.read(databaseServiceProvider);
-    _personsArrangement = ListArrangementController(
-      preferences: ref.read(userPreferencesServiceProvider),
-      type: AdvancedQueriesMetadata().person,
-      inServiceContext: true,
-      defaultOrderBy: () => [
-        OrderBy(field: PersonFields().studyYear),
-        OrderBy(field: PersonFields().name),
-      ],
-    );
-  }
-
-  @override
   Widget build(BuildContext context) {
-    final databaseService = ref.read(databaseServiceProvider);
+    final databaseService = _databaseService;
+    final personsArrangement = _personsArrangement;
 
     return ViewObjectDetails(
       objectId: widget.classId,
@@ -93,7 +87,7 @@ class _ViewClassState extends ConsumerState<ViewClass> {
       objectStream: stream,
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
-          arrangementController: _personsArrangement,
+          arrangementController: personsArrangement,
           objectsController: _personsController,
         ),
       },

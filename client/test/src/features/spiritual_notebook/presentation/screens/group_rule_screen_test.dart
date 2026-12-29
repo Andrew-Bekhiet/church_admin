@@ -19,6 +19,7 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/tap_key.dart';
@@ -130,15 +131,17 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('ar', 'EG')],
-        locale: const Locale('ar', 'EG'),
-        theme: ThemeData(
-          extensions: [
-            SpiritualNotebookColors.forBrightness(Brightness.light),
-          ],
+      TestProviderScope(
+        child: MaterialApp.router(
+          routerConfig: router,
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('ar', 'EG')],
+          locale: const Locale('ar', 'EG'),
+          theme: ThemeData(
+            extensions: [
+              SpiritualNotebookColors.forBrightness(Brightness.light),
+            ],
+          ),
         ),
       ),
     );
