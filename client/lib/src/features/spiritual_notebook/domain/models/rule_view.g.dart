@@ -38,6 +38,13 @@ RuleView _$RuleViewFromJson(Map json) => RuleView(
           )
           .toList() ??
       [],
+  ownItemsWeekdays:
+      (CoreJson.objects(json, 'own_weekdays') as List<dynamic>?)
+          ?.map(
+            (e) => RuleWeekday.fromJson(Map<String, dynamic>.from(e as Map)),
+          )
+          .toList() ??
+      [],
   setByName: RuleView._inSetBy(json, 'name') as String?,
   effectiveDate: json['effective_date'] as String?,
   upcoming: CoreJson.objectOrNull(json, 'upcoming') == null
@@ -60,4 +67,5 @@ const _$RuleSourceEnumMap = {
   RuleSource.program: 'program',
   RuleSource.personal: 'personal',
   RuleSource.cohort: 'cohort',
+  RuleSource.own: 'own',
 };

@@ -17,8 +17,8 @@ class MapCoordinatesCalculator {
     double z = 0;
 
     for (final geoCoordinate in geoCoordinates) {
-      final latitude = geoCoordinate.latitude * math.pi / 180;
-      final longitude = geoCoordinate.longitude * math.pi / 180;
+      final latitude = geoCoordinate.latitudeInRad;
+      final longitude = geoCoordinate.longitudeInRad;
 
       x += math.cos(latitude) * math.cos(longitude);
       y += math.cos(latitude) * math.sin(longitude);
@@ -36,8 +36,8 @@ class MapCoordinatesCalculator {
     final centralLatitude = math.atan2(z, centralSquareRoot);
 
     return LatLng(
-      centralLatitude * 180 / math.pi,
-      centralLongitude * 180 / math.pi,
+      radianToDeg(centralLatitude),
+      radianToDeg(centralLongitude),
     );
   }
 
@@ -75,9 +75,10 @@ LatLng getMapCenter({
   } else if (areas.where((o) => o.bounds != null).isNotEmpty) {
     return MapCoordinatesCalculator.central(
       areas
-          .where((o) => o.bounds != null)
+          .map((o) => o.bounds)
+          .nonNulls
           .expand(
-            (a) => a.bounds!.coordinates.map(
+            (bounds) => bounds.coordinates.map(
               (e) => LatLng(e.latitude, e.longitude),
             ),
           ),
@@ -85,9 +86,10 @@ LatLng getMapCenter({
   } else if (streets.where((o) => o.line != null).isNotEmpty) {
     return MapCoordinatesCalculator.central(
       streets
-          .where((o) => o.line != null)
+          .map((o) => o.line)
+          .nonNulls
           .expand(
-            (s) => s.line!.coordinates.map(
+            (line) => line.coordinates.map(
               (e) => LatLng(e.latitude, e.longitude),
             ),
           ),
@@ -120,9 +122,11 @@ Marker markerFromPoint(
   Widget child, {
   Alignment? alignment,
 }) {
+  const markerSize = 50.0;
+
   return Marker(
-    height: 50,
-    width: 50,
+    height: markerSize,
+    width: markerSize,
     alignment: alignment ?? Alignment.topCenter,
     child: child,
     point: LatLng(

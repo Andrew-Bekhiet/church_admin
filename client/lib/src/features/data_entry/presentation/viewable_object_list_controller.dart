@@ -5,6 +5,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ViewableObjectListController<T extends Viewable> {
+  static const int _recentPageRequestsWindow = 50;
+
   final PaginatableStreamBase<T> _objectsPaginatableStream;
 
   final Stream<String?>? filterStream;
@@ -37,40 +39,41 @@ class ViewableObjectListController<T extends Viewable> {
     required PaginatableStreamBase<T> objectsPaginatableStream,
     this.filterStream,
   }) : _objectsPaginatableStream = objectsPaginatableStream {
-    _itemsSubjectSubscription = filterStream == null
-        ? _objectsPaginatableStream.listen(
-            _itemsSubject.add,
-            onError: _itemsSubject.addError,
-            onDone: _itemsSubject.close,
-          )
-        : _objectsPaginatableStream
-              .switchMap(
-                (objects) => filterStream!
-                    .distinct(
-                      (previous, next) => (previous ?? '') == (next ?? ''),
-                    )
-                    .map(
-                      (search) => objects
-                          .where(
-                            (object) => normalizeString(
-                              object.name,
-                            ).contains(normalizeString(search ?? '')),
-                          )
-                          .toList(),
-                    ),
-              )
-              .listen(
-                _itemsSubject.add,
-                onError: _itemsSubject.addError,
-                onDone: _itemsSubject.close,
-              );
+    _itemsSubjectSubscription = switch (filterStream) {
+      null => _objectsPaginatableStream.listen(
+        _itemsSubject.add,
+        onError: _itemsSubject.addError,
+        onDone: _itemsSubject.close,
+      ),
+      final searchStream =>
+        _objectsPaginatableStream
+            .switchMap(
+              (objects) => searchStream
+                  .distinct(
+                    (previous, next) => (previous ?? '') == (next ?? ''),
+                  )
+                  .map(
+                    (search) => objects
+                        .where(
+                          (object) => object.name.withPlainAlef.contains(
+                            (search ?? '').withPlainAlef,
+                          ),
+                        )
+                        .toList(),
+                  ),
+            )
+            .listen(
+              _itemsSubject.add,
+              onError: _itemsSubject.addError,
+              onDone: _itemsSubject.close,
+            ),
+    };
 
     _loadPageThrottlerListener = _loadPageThrottler
         .buffer(_loadPageThrottlerTimer)
         .map(
           (b) => b
-              // Last 50 items
-              .skip(max(b.length - 50, 0))
+              .skip(max(b.length - _recentPageRequestsWindow, 0))
               .toList(growable: false)
               .maxFrequencyOrNull,
         )
@@ -106,8 +109,5 @@ class ViewableObjectListController<T extends Viewable> {
     await _itemsSubject.close();
   }
 }
-
-String normalizeString(String s) =>
-    s.trim().toLowerCase().replaceAll(RegExp('أ|إ|آ'), 'ا');
 
 int defaultOffsetFromIndex(int limit, int index) => (index / limit).floor();

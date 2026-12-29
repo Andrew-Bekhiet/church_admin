@@ -50,16 +50,15 @@ class _ViewStoreState extends State<ViewStore> {
       objectId: widget.storeId,
       object: widget.store,
       objectStream: stream,
-      childrenTypes: const [Person],
       tabsContentBuilders: {
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
       },
       sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
         filtersWidget: Builder(
-          builder: (context) => IconButton(
+          builder: (_) => IconButton(
             visualDensity: VisualDensity.compact,
             padding: EdgeInsets.zero,
             icon: const Icon(Symbols.sort),
@@ -101,8 +100,8 @@ class _ViewStoreState extends State<ViewStore> {
                   onPressed: () {
                     AnalyticsService.I.track(EntityMapShow(store));
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (context) => ViewGeodataMap(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ViewGeodataMap(
                           initialGeomapOptions: GeomapOptions(
                             selectedStores: {store},
                           ),
@@ -116,24 +115,27 @@ class _ViewStoreState extends State<ViewStore> {
           ),
           ListTile(
             title: const Text('المنطقة'),
-            subtitle: store.address?.area != null
-                ? ViewableObjectCard(store.address!.area!)
-                : null,
+            subtitle: switch (store.address?.area) {
+              final area? => ViewableObjectCard(area),
+              null => null,
+            },
           ),
           ListTile(
             title: const Text('الشارع'),
-            subtitle: store.address?.street != null
-                ? ViewableObjectCard(store.address!.street!)
-                : null,
+            subtitle: switch (store.address?.street) {
+              final street? => ViewableObjectCard(street),
+              null => null,
+            },
           ),
           ListTile(
             title: const Text('العائلة المسؤولة'),
-            subtitle: store.family != null
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ViewableObjectCard(store.family!),
-                  )
-                : const Text('لا يوجد'),
+            subtitle: switch (store.family) {
+              final family? => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ViewableObjectCard(family),
+              ),
+              null => const Text('لا يوجد'),
+            },
           ),
           HistoryProperty(
             name: 'أخر تحديث للبيانات',
@@ -152,15 +154,15 @@ class _ViewStoreState extends State<ViewStore> {
     );
   }
 
+  Future<void> _showArrangementSheet() async {
+    await _personsArrangement.edit(context);
+  }
+
   @override
   void dispose() {
     unawaited(_personsController.dispose());
     _personsArrangement.dispose();
 
     super.dispose();
-  }
-
-  Future<void> _showArrangementSheet() async {
-    await _personsArrangement.edit(context);
   }
 }

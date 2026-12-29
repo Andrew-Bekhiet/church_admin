@@ -11,6 +11,11 @@ sealed class PlusCode {
   static const int _encodingBase = 20;
   static const int _latitudeSpan = 180;
   static const int _longitudeSpan = 360;
+  static const int _maxLatitude = 90;
+  static const int _maxLongitude = 180;
+  static const int _digitsPerPair = 2;
+  static const int _globeResolutionExponent = 2;
+  static const double _cellMidpointFraction = 0.5;
   static const int _pairCodeLength = 10;
   static const int _maxDigitCount = 15;
   static const int _gridRows = 5;
@@ -103,13 +108,19 @@ class FullPlusCode extends PlusCode {
         .toList();
     final pairDigitCount = min(digits.length, PlusCode._pairCodeLength);
 
-    var pairLatitude = -PlusCode._latitudeSpan ~/ 2 * _pairPrecision;
-    var pairLongitude = -PlusCode._longitudeSpan ~/ 2 * _pairPrecision;
+    var pairLatitude = -PlusCode._maxLatitude * _pairPrecision;
+    var pairLongitude = -PlusCode._maxLongitude * _pairPrecision;
     var pairPlaceValue = _pairFirstPlaceValue;
-    for (var index = 0; index < pairDigitCount; index += 2) {
+    for (
+      var index = 0;
+      index < pairDigitCount;
+      index += PlusCode._digitsPerPair
+    ) {
       pairLatitude += digits[index] * pairPlaceValue;
       pairLongitude += digits[index + 1] * pairPlaceValue;
-      if (index < pairDigitCount - 2) pairPlaceValue ~/= PlusCode._encodingBase;
+      if (index < pairDigitCount - PlusCode._digitsPerPair) {
+        pairPlaceValue ~/= PlusCode._encodingBase;
+      }
     }
 
     var latitudeHeight = pairPlaceValue / _pairPrecision;
@@ -137,7 +148,10 @@ class FullPlusCode extends PlusCode {
       code,
       southWest: Point(south, west),
       northEast: Point(south + latitudeHeight, west + longitudeWidth),
-      center: Point(south + latitudeHeight / 2, west + longitudeWidth / 2),
+      center: Point(
+        south + latitudeHeight * PlusCode._cellMidpointFraction,
+        west + longitudeWidth * PlusCode._cellMidpointFraction,
+      ),
     );
   }
 
@@ -154,11 +168,12 @@ class ShortPlusCode extends PlusCode {
         PlusCode._separatorPosition - code.indexOf(PlusCode._separator);
     final resolution = pow(
       PlusCode._encodingBase,
-      2 - missingDigitCount / 2,
+      PlusCode._globeResolutionExponent -
+          missingDigitCount / PlusCode._digitsPerPair,
     ).toDouble();
     final referenceLatitude = reference.latitude.clamp(
-      -PlusCode._latitudeSpan / 2,
-      PlusCode._latitudeSpan / 2,
+      -PlusCode._maxLatitude.toDouble(),
+      PlusCode._maxLatitude.toDouble(),
     );
     final referenceLongitude = _normalizedLongitude(reference.longitude);
     final candidate = FullPlusCode._decode(
@@ -168,19 +183,27 @@ class ShortPlusCode extends PlusCode {
 
     final latitude = switch (candidate.latitude) {
       final latitude
-          when referenceLatitude + resolution / 2 < latitude &&
-              latitude - resolution >= -PlusCode._latitudeSpan / 2 =>
+          when referenceLatitude + resolution * PlusCode._cellMidpointFraction <
+                  latitude &&
+              latitude - resolution >= -PlusCode._maxLatitude =>
         latitude - resolution,
       final latitude
-          when referenceLatitude - resolution / 2 > latitude &&
-              latitude + resolution <= PlusCode._latitudeSpan / 2 =>
+          when referenceLatitude - resolution * PlusCode._cellMidpointFraction >
+                  latitude &&
+              latitude + resolution <= PlusCode._maxLatitude =>
         latitude + resolution,
       final latitude => latitude,
     };
     final longitude = switch (candidate.longitude) {
-      final longitude when referenceLongitude + resolution / 2 < longitude =>
+      final longitude
+          when referenceLongitude +
+                  resolution * PlusCode._cellMidpointFraction <
+              longitude =>
         longitude - resolution,
-      final longitude when referenceLongitude - resolution / 2 > longitude =>
+      final longitude
+          when referenceLongitude -
+                  resolution * PlusCode._cellMidpointFraction >
+              longitude =>
         longitude + resolution,
       final longitude => longitude,
     };
@@ -189,18 +212,17 @@ class ShortPlusCode extends PlusCode {
   }
 
   double _normalizedLongitude(double longitude) =>
-      (longitude + PlusCode._longitudeSpan / 2) % PlusCode._longitudeSpan -
-      PlusCode._longitudeSpan / 2;
+      (longitude + PlusCode._maxLongitude) % PlusCode._longitudeSpan -
+      PlusCode._maxLongitude;
 
   String _pairDigitsOf(double latitude, double longitude, int digitCount) {
     final latitudeValue = min(
-      ((latitude + PlusCode._latitudeSpan / 2) * FullPlusCode._pairPrecision)
+      ((latitude + PlusCode._maxLatitude) * FullPlusCode._pairPrecision)
           .floor(),
       PlusCode._latitudeSpan * FullPlusCode._pairPrecision - 1,
     );
     final longitudeValue =
-        ((longitude + PlusCode._longitudeSpan / 2) *
-                FullPlusCode._pairPrecision)
+        ((longitude + PlusCode._maxLongitude) * FullPlusCode._pairPrecision)
             .floor();
 
     return [
@@ -208,7 +230,10 @@ class ShortPlusCode extends PlusCode {
         var placeValue = FullPlusCode._pairFirstPlaceValue;
         placeValue >
             FullPlusCode._pairFirstPlaceValue ~/
-                pow(PlusCode._encodingBase, digitCount ~/ 2);
+                pow(
+                  PlusCode._encodingBase,
+                  digitCount ~/ PlusCode._digitsPerPair,
+                );
         placeValue ~/= PlusCode._encodingBase
       ) ...[
         PlusCode._alphabet[latitudeValue ~/

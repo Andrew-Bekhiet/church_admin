@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -34,7 +35,7 @@ void main() {
     await tester.tap(
       find.descendant(
         of: find.byType(AlertDialog),
-        matching: find.text(maadi.name),
+        matching: find.byKey(ViewableObjectWidgetKeys.titleFor(maadi.id)),
       ),
     );
     await tester.pumpAndSettle();
@@ -104,6 +105,11 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(EditFamilyScreen.movedOutOfSightMessage), findsWidgets);
+    final savedMessage = find.byKey(EditObjectScaffoldKeys.savedMessage);
+    expect(savedMessage, findsWidgets);
+    expect(
+      tester.textsIn(savedMessage),
+      everyElement(EditFamilyScreen.movedOutOfSightMessage),
+    );
   });
 }

@@ -19,7 +19,7 @@ class HomeDailyTextSheet extends StatelessWidget {
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * _maxHeightFraction,
       ),
-      builder: (context) => BlocProvider.value(
+      builder: (_) => BlocProvider.value(
         value: homeCubit,
         child: HomeDailyTextSheet(type: type),
       ),
@@ -37,7 +37,7 @@ class HomeDailyTextSheet extends StatelessWidget {
 
     return BlocSelector<HomeCubit, HomeState, String?>(
       selector: (state) => state.dailyData?.select(type),
-      builder: (context, text) {
+      builder: (_, text) {
         if (text == null) return const SizedBox.shrink();
 
         return SingleChildScrollView(
@@ -50,7 +50,11 @@ class HomeDailyTextSheet extends StatelessWidget {
                 spacing: 8,
                 children: [
                   Icon(type.icon),
-                  Text(type.title, style: textTheme.titleLarge),
+                  Text(
+                    type.title,
+                    key: HomeDailyTextSheetKeys.title,
+                    style: textTheme.titleLarge,
+                  ),
                 ],
               ),
               switch (type) {
@@ -63,6 +67,7 @@ class HomeDailyTextSheet extends StatelessWidget {
                   ),
                   child: Text(
                     text,
+                    key: HomeDailyTextSheetKeys.text,
                     textAlign: TextAlign.center,
                     style: textTheme.displaySmall,
                   ),
@@ -101,7 +106,15 @@ class HomeDailyTextSheet extends StatelessWidget {
   }
 }
 
-abstract final class HomeDailyTextSheetKeys {
-  static const Key shareButtonKey = Key('share_button');
-  static const Key newItemButtonKey = Key('new_item_button');
+abstract final class HomeDailyTextSheetKeys extends WidgetKeys {
+  static const Key title = ValueKey((HomeDailyTextSheetKeys, #title));
+  static const Key text = ValueKey((HomeDailyTextSheetKeys, #text));
+  static const Key shareButtonKey = ValueKey((
+    HomeDailyTextSheetKeys,
+    #shareButtonKey,
+  ));
+  static const Key newItemButtonKey = ValueKey((
+    HomeDailyTextSheetKeys,
+    #newItemButtonKey,
+  ));
 }

@@ -10,8 +10,12 @@ class FamilyUpdateHelper {
 
   final Map<String, dynamic> _familyDelta;
 
-  late final IterableDifferenceResult<ID> _childrenDiff;
-  late final IterableDifferenceResult<ID> _parentsDiff;
+  late final IterableDifferenceResult<ID> _childrenDiff = _getDifferenceUsing(
+    (p) => p.children,
+  );
+  late final IterableDifferenceResult<ID> _parentsDiff = _getDifferenceUsing(
+    (p) => p.parents,
+  );
 
   late final PhoneContactChanges _contactChanges = PhoneContactChanges.between(
     initialFamily: oldFamily.contacts,
@@ -56,7 +60,10 @@ class FamilyUpdateHelper {
         newFamily: newFamily.toUpdateInput(oldFamily),
         updateFamily: _updateFamily,
         addressId: newFamily.address?.id?.toUuid() ?? Namespace.nil.uuidValue,
-        newAddress: newFamily.address?.toUpdateInput(oldFamily.address!),
+        newAddress: newFamily.address?.toUpdateInput(
+          oldFamily.address ??
+              (throw ObjectUpdateNotSavedException(newFamily.id)),
+        ),
         updateAddress: newFamily.address != oldFamily.address,
         addRelatedFamilies: _addRelatedFamilies,
         insertRelatedFamilies: _insertRelatedFamilies,
@@ -84,10 +91,7 @@ class FamilyUpdateHelper {
     : _familyDelta = computeObjectDelta(
         newFamily.toJson(),
         oldFamily.toJson(),
-      ) {
-    _childrenDiff = _getDifferenceUsing((p) => p.children);
-    _parentsDiff = _getDifferenceUsing((p) => p.parents);
-  }
+      );
 
   IterableDifferenceResult<ID> _getDifferenceUsing(
     Iterable<ID>? Function(Family) selector,

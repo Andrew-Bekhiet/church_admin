@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class ValueInputWidget extends StatelessWidget {
   final QueryableType? queryableType;
   final FieldMetadata field;
-  final Operator operator;
+  final Operator<Object?> operator;
   final Object? value;
   final void Function(Object?) onChanged;
 
@@ -28,7 +28,7 @@ class ValueInputWidget extends StatelessWidget {
     final Widget widget;
 
     switch (field) {
-      case FieldMetadata(:final name) when name == 'birthday':
+      case _ when KnownFieldName.birthday.isNameOf(field):
         widget = BirthdayFilter(
           value: value as String?,
           onChanged: onChanged,
@@ -112,7 +112,7 @@ class ValueInputWidget extends StatelessWidget {
                   s,
                 ),
           ),
-          builder: (context, state) => switch (state.value) {
+          builder: (_, state) => switch (state.value) {
             final selected? => SelectedNamesText(selected: selected),
             null => null,
           },
@@ -130,7 +130,7 @@ class ValueInputWidget extends StatelessWidget {
           listController: (s) => ViewableObjectListController(
             objectsPaginatableStream: dao.streamAll(searchQuery: s),
           ),
-          builder: (context, state) => switch (state.value) {
+          builder: (_, state) => switch (state.value) {
             final selected? => SelectedNamesText(selected: selected),
             null => null,
           },
@@ -180,6 +180,6 @@ class ValueInputWidget extends StatelessWidget {
   }
 }
 
-abstract final class ValueInputWidgetKeys {
-  static const Key textField = ValueKey('Value Input Text Field');
+abstract final class ValueInputWidgetKeys extends WidgetKeys {
+  static const Key textField = ValueKey((ValueInputWidgetKeys, #textField));
 }

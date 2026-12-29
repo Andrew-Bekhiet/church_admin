@@ -32,7 +32,7 @@ class _RecordAttendanceScreenState extends State<RecordAttendanceScreen> {
       child: SelectSearchTextOnAttendanceMarked(
         controller: _searchController,
         child: BlocListener<RecordAttendanceCubit, RecordAttendanceState>(
-          listener: (context, state) {
+          listener: (_, state) {
             if (state is! RecordAttendanceLoaded) return;
 
             _kodasCubit.follow(meeting: state.meeting, day: state.selectedDate);
@@ -42,7 +42,7 @@ class _RecordAttendanceScreenState extends State<RecordAttendanceScreen> {
             body: SafeArea(
               bottom: false,
               child: BlocBuilder<RecordAttendanceCubit, RecordAttendanceState>(
-                builder: (context, state) => switch (state) {
+                builder: (_, state) => switch (state) {
                   RecordAttendanceLoading() => const Center(
                     child: CircularProgressIndicator(),
                   ),

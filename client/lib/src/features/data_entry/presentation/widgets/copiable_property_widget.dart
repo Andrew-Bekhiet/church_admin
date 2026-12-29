@@ -21,14 +21,16 @@ class CopiablePropertyWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final value = this.value;
+    final additionalOptions = this.additionalOptions;
     final Widget? copyOrError;
-    if (value != null && value!.isNotEmpty) {
+    if (value != null && value.isNotEmpty) {
       copyOrError = IconButton(
         icon: const Icon(Symbols.content_copy),
         tooltip: 'نسخ',
         onPressed: () {
           onCopied?.call();
-          unawaited(Clipboard.setData(ClipboardData(text: value!)));
+          unawaited(Clipboard.setData(ClipboardData(text: value)));
         },
       );
     } else if (showErrorIfEmpty) {
@@ -44,7 +46,7 @@ class CopiablePropertyWidget extends StatelessWidget {
         ? Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              ...additionalOptions!,
+              ...additionalOptions,
               ?copyOrError,
             ],
           )
@@ -52,7 +54,7 @@ class CopiablePropertyWidget extends StatelessWidget {
 
     return ListTile(
       title: Text(propName),
-      subtitle: value != null ? Text(value!) : null,
+      subtitle: value != null ? Text(value) : null,
       trailing: trailing,
     );
   }

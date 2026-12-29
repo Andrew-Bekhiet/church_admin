@@ -2,18 +2,22 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
 void main() {
-  const discardDialogTitle = EditPersonScreenHarness.discardDialogTitle;
+  const renamed = 'مينا جرجس';
   final person = Person(id: 'person-id', name: 'مينا');
 
   late EditPersonScreenHarness harness;
 
   Future<void> renameAndPressBack(WidgetTester tester) async {
     await harness.open(tester, UpdatePerson(person: person));
-    await tester.enterText(find.widgetWithText(TextField, 'مينا'), 'مينا جرجس');
+    await tester.enterText(
+      find.byKey(PersonEditIdentitySectionKeys.nameField),
+      renamed,
+    );
     await harness.pressBack(tester);
   }
 
@@ -28,40 +32,43 @@ void main() {
   ) async {
     await renameAndPressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsOneWidget);
+    harness.expectDiscardDialogShown(tester);
   });
 
   testWidgets('choosing to stay keeps the screen and the edit', (tester) async {
     await renameAndPressBack(tester);
 
-    await tester.tap(find.text('متابعة التعديل'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
     await tester.pumpAndSettle();
 
-    expect(find.widgetWithText(TextField, 'مينا جرجس'), findsOneWidget);
+    expect(
+      tester.inputIn(find.byKey(PersonEditIdentitySectionKeys.nameField)),
+      renamed,
+    );
   });
 
   testWidgets('choosing to discard leaves the screen', (tester) async {
     await renameAndPressBack(tester);
 
-    await tester.tap(find.text('تجاهل'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 
   testWidgets('leaving after typing the name back does not ask', (
     tester,
   ) async {
     await harness.open(tester, UpdatePerson(person: person));
-    final name = find.widgetWithText(TextField, 'الاسم');
-    await tester.enterText(name, 'مينا جرجس');
+    final name = find.byKey(PersonEditIdentitySectionKeys.nameField);
+    await tester.enterText(name, renamed);
     await tester.enterText(name, 'مينا');
 
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(ConfirmationDialogKeys.title), findsNothing);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 
   testWidgets('without edits the back gesture previews the page below', (
@@ -85,8 +92,8 @@ void main() {
       await harness.open(tester, UpdatePerson(person: person));
 
       await tester.enterText(
-        find.widgetWithText(TextField, 'مينا'),
-        'مينا جرجس',
+        find.byKey(PersonEditIdentitySectionKeys.nameField),
+        renamed,
       );
       await tester.pump();
 

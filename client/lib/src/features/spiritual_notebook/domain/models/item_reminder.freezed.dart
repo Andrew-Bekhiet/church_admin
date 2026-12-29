@@ -25,7 +25,8 @@ mixin _$ItemReminder {
                 other.enabled == _this.enabled) &&
             (identical(other.time, _this.time) || other.time == _this.time) &&
             (identical(other.defaultTime, _this.defaultTime) ||
-                other.defaultTime == _this.defaultTime));
+                other.defaultTime == _this.defaultTime) &&
+            (identical(other.name, _this.name) || other.name == _this.name));
   }
 
   @JsonKey(includeFromJson: false, includeToJson: false)
@@ -38,12 +39,13 @@ mixin _$ItemReminder {
       _this.enabled,
       _this.time,
       _this.defaultTime,
+      _this.name,
     );
   }
 
   @override
   String toString() {
     final _this = this as ItemReminder;
-    return 'ItemReminder(key: ${_this.key}, enabled: ${_this.enabled}, time: ${_this.time}, defaultTime: ${_this.defaultTime})';
+    return 'ItemReminder(key: ${_this.key}, enabled: ${_this.enabled}, time: ${_this.time}, defaultTime: ${_this.defaultTime}, name: ${_this.name})';
   }
 }

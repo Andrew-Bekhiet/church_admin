@@ -88,7 +88,11 @@ class ServantRequestsLoaded extends ServantRequestsState {
 
 /// A decision or an invite is on its way: every action waits for it.
 final class ServantRequestsSubmitting extends ServantRequestsLoaded {
-  ServantRequestsSubmitting.from(super.loaded) : super.from();
+  /// What runs. It does not count in equality: a second action never starts
+  /// before the list is loaded again.
+  final ServantRequestsAction? action;
+
+  ServantRequestsSubmitting.from(super.loaded, {this.action}) : super.from();
 }
 
 /// The last action went through; the screen says so once.

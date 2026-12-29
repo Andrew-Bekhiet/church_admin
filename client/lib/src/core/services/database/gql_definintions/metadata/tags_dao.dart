@@ -15,7 +15,7 @@ class TagsDAO extends DAOBase<Tag> with StreamableDAO<Tag>, CreatableDAO<Tag> {
   CreateObjectConfig<Tag> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateTag,
     varsConstructor: _createTagVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson, 'insertTagsOne'),
+    parserFn: (data) => db.parser.parseSingle(data, fromJson, 'insertTagsOne'),
   );
 
   TagsDAO({

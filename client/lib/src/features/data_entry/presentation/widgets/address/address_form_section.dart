@@ -23,7 +23,7 @@ class AddressFormSection extends StatelessWidget {
 
     return AdvancedFieldBuilder<Point?, AddressFieldError>(
       field: form.geolocation,
-      builder: (context, state, child) => InputDecorator(
+      builder: (_, state, child) => InputDecorator(
         decoration: InputDecoration(
           labelText: label,
           enabled: !state.readOnly,
@@ -56,13 +56,18 @@ class AddressFormSection extends StatelessWidget {
                 onTap: state.readOnly
                     ? null
                     : () => _chooseLocationOnMap(context, form.useLocation),
-                child: location == null ? null : const Text('تم تحديد الموقع'),
+                child: location == null
+                    ? null
+                    : const Text(
+                        'تم تحديد الموقع',
+                        key: AddressFormSectionKeys.locationChosen,
+                      ),
               );
             },
           ),
           ValueListenableBuilder<AddressSuggestion>(
             valueListenable: form.suggestion,
-            builder: (context, suggestion, _) => SuggestedAddressCard(
+            builder: (_, suggestion, _) => SuggestedAddressCard(
               suggestedAddress: switch (suggestion) {
                 AddressSuggested(:final address) => address,
                 NoAddressSuggestion() => null,
@@ -74,7 +79,7 @@ class AddressFormSection extends StatelessWidget {
           AddressFormUnitFields(form: form),
           AdvancedFieldBuilder<Point?, AddressFieldError>(
             field: form.geolocation,
-            builder: (context, state, _) => ListenableBuilder(
+            builder: (_, state, _) => ListenableBuilder(
               listenable: form.staleLocationInputsChanged,
               builder: (context, _) => LocationUpdateReminderCard(
                 isShown:
@@ -91,7 +96,7 @@ class AddressFormSection extends StatelessWidget {
           ),
           ListenableBuilder(
             listenable: form.onValuesChanged,
-            builder: (context, _) => AddressPreview(address: form.toAddress()),
+            builder: (_, _) => AddressPreview(address: form.toAddress()),
           ),
         ],
       ),
@@ -108,6 +113,10 @@ class AddressFormSection extends StatelessWidget {
   }
 }
 
-abstract final class AddressFormSectionKeys {
-  static const Key location = ValueKey('Address Form Location Field Key');
+abstract final class AddressFormSectionKeys extends WidgetKeys {
+  static const Key location = ValueKey((AddressFormSectionKeys, #location));
+  static const Key locationChosen = ValueKey((
+    AddressFormSectionKeys,
+    #locationChosen,
+  ));
 }

@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:clock/clock.dart';
 
 typedef AttendanceStreak = ({int length, DateTimeRange? range});
 
@@ -32,7 +33,8 @@ class PersonMeetingAttendanceAnalysis {
 
   int? get weeksSinceLastAttended {
     if (lastAttended case final lastAttended?) {
-      return DateTime.now().difference(lastAttended).inDays ~/ 7;
+      return clock.now().difference(lastAttended).inDays ~/
+          DateTime.daysPerWeek;
     }
 
     return null;
@@ -81,8 +83,7 @@ class PersonMeetingAttendanceAnalysis {
 
   AttendanceStreak _computeLongestStreak() {
     var longest = 0;
-    DateTime? longestStart;
-    DateTime? longestEnd;
+    DateTimeRange? longestRange;
     var current = 0;
     DateTime? currentStart;
 
@@ -92,8 +93,7 @@ class PersonMeetingAttendanceAnalysis {
         current++;
         if (current > longest) {
           longest = current;
-          longestStart = currentStart;
-          longestEnd = heldDay;
+          longestRange = DateTimeRange(start: currentStart, end: heldDay);
         }
       } else {
         current = 0;
@@ -103,9 +103,7 @@ class PersonMeetingAttendanceAnalysis {
 
     return (
       length: longest,
-      range: longestStart == null
-          ? null
-          : DateTimeRange(start: longestStart, end: longestEnd!),
+      range: longestRange,
     );
   }
 }

@@ -1,11 +1,10 @@
 import 'dart:async';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:dio/dio.dart';
 
 class CoreHttpClient {
-  static const int notModified = 304;
-
   /// The path of [segments] under the Core's `/v1`, each segment encoded.
   static String pathOf(List<String> segments) =>
       Uri(pathSegments: ['', 'v1', ...segments]).path;
@@ -38,8 +37,9 @@ class CoreHttpClient {
           headers: extraHeaders,
           validateStatus: (status) =>
               status != null &&
-              ((status >= 200 && status < 300) ||
-                  (allowNotModified && status == notModified)),
+              ((status >= HttpStatus.ok &&
+                      status < HttpStatus.multipleChoices) ||
+                  (allowNotModified && status == HttpStatus.notModified)),
         ),
       );
     } on DioException catch (exception) {

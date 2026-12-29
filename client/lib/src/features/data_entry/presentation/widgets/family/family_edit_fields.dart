@@ -40,7 +40,7 @@ class FamilyEditFields extends StatelessWidget {
         ),
         ListenableBuilder(
           listenable: form.status,
-          builder: (context, _) => form.isWidowed
+          builder: (_, _) => form.isWidowed
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: AdvancedTextInput<ObjectEditError>(
@@ -72,7 +72,7 @@ class FamilyEditFields extends StatelessWidget {
         ),
         const Divider(),
         BlocBuilder<FamilyRelativesCubit, FamilyRelativesLoadState>(
-          builder: (context, loadState) => switch (loadState) {
+          builder: (_, loadState) => switch (loadState) {
             FamilyRelativesLoading() => const LinearProgressIndicator(),
             FamilyRelativesLoaded() ||
             FamilyRelativesFailedToLoad() => const SizedBox.shrink(),
@@ -113,8 +113,11 @@ class FamilyEditFields extends StatelessWidget {
   }
 }
 
-abstract final class FamilyEditFieldsKeys {
-  static const Key deceasedSpouseName = ValueKey('Family Deceased Spouse Key');
-  static const Key parents = ValueKey('Family Parents Field Key');
-  static const Key children = ValueKey('Family Children Field Key');
+abstract final class FamilyEditFieldsKeys extends WidgetKeys {
+  static const Key deceasedSpouseName = ValueKey((
+    FamilyEditFieldsKeys,
+    #deceasedSpouseName,
+  ));
+  static const Key parents = ValueKey((FamilyEditFieldsKeys, #parents));
+  static const Key children = ValueKey((FamilyEditFieldsKeys, #children));
 }
