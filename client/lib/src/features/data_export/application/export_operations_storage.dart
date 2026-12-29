@@ -142,10 +142,10 @@ class ExportOperationsStorage {
     return path;
   }
 
-  /// Null while nobody is signed in. Each account has its own directory, so
-  /// that files a sign-out has not deleted yet, or could not delete, never show
-  /// up for the next account. Files saved before accounts had directories do
-  /// not say whose they are: they go to the account that is signed in.
+  // Each account has its own directory, so that files a sign-out has not
+  // deleted yet, or could not delete, never show up for the next account. Files
+  // saved before accounts had directories do not say whose they are: they go to
+  // the account that is signed in.
   Future<Directory?> _createAccountDirectoryAndMoveOldFilesIfSignedIn() async {
     final accountId = _readAccountId();
     if (accountId == null) return null;
