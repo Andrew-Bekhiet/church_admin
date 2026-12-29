@@ -105,7 +105,10 @@ class Address with _$Address implements ToJson {
       _$AddressFromJson(json);
 
   factory Address.fromNominatimResponse(Map<String, Object?> data) {
-    final addressData = data['address']! as Map<String, Object?>;
+    final addressData = switch (data['address']) {
+      final Map<String, Object?> address => address,
+      _ => const <String, Object?>{},
+    };
 
     final String? houseCode = switch ((addressData['house_number'] as String?)
         ?.trim()) {

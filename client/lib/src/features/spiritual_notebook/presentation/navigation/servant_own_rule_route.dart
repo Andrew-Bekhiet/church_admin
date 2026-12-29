@@ -22,6 +22,7 @@ class ServantOwnRuleRoute extends HomeChildRoute {
   @override
   Widget build(BuildContext context) {
     return CoreSessionGate(
+      loadingShape: NotebookSkeletonShape.rule,
       title: 'قانوني الروحي',
       child: ServantOwnRuleScreen(
         profileId: profileId,

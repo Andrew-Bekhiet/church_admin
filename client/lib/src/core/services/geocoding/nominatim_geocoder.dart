@@ -44,7 +44,8 @@ class NominatimGeocoder implements Geocoder {
     }
 
     return switch (response.data) {
-      final Map<String, Object?> data when data['address'] != null =>
+      final Map<String, Object?> data
+          when data['address'] is Map<String, Object?> =>
         Address.fromNominatimResponse(data),
       _ => null,
     };

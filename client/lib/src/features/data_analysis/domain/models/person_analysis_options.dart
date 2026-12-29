@@ -1,14 +1,6 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:freezed_annotation/freezed_annotation.dart';
 
-part 'person_analysis_options.g.dart';
-
-@JsonSerializable()
 class PersonAnalysisOptions {
-  @JsonKey(
-    fromJson: dateRangeFromNonNullString,
-    toJson: dateRangeToNonNullString,
-  )
   final DateTimeRange dateRange;
 
   final List<Meeting> meetings;
@@ -28,11 +20,6 @@ class PersonAnalysisOptions {
     this.callHistoryAnalysis = true,
     this.editHistoryAnalysis = false,
   });
-
-  factory PersonAnalysisOptions.fromJson(Json json) =>
-      _$PersonAnalysisOptionsFromJson(json);
-
-  Map<String, dynamic> toJson() => _$PersonAnalysisOptionsToJson(this);
 
   PersonAnalysisOptions copyWith({
     DateTimeRange? dateRange,
@@ -54,8 +41,3 @@ class PersonAnalysisOptions {
     );
   }
 }
-
-DateTimeRange dateRangeFromNonNullString(dynamic data) =>
-    dateRangeFromString(data)!;
-String dateRangeToNonNullString(DateTimeRange? range) =>
-    dateRangeToString(range)!;

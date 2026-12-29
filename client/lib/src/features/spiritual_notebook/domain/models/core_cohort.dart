@@ -49,6 +49,9 @@ class CoreCohort with _$CoreCohort {
 
   bool get isServantsCohort => kind == CoreCohortKind.servants;
 
+  GroupAudience get ownAudience =>
+      isServantsCohort ? GroupAudience.servants : GroupAudience.members;
+
   /// Whether the caller may add a rule for the whole cohort: on a servants
   /// cohort that is the servants' rule, the priest's alone.
   bool get canSetGroupRule =>

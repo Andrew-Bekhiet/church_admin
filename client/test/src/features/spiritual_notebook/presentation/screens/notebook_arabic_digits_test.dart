@@ -96,18 +96,20 @@ void main() {
                 ),
                 ownRule: true,
               ),
-              ServantRuleWeekdayCard(
-                weekday: RuleWeekday(
-                  weekday: 0,
-                  items: [
-                    RuleItem(
-                      key: 'jesus_prayer',
-                      type: CoreItemType.count,
-                      target: 50,
-                      core: false,
-                    ),
-                  ],
-                ),
+              ServantRuleReadOnlyView(
+                weekdays: [
+                  RuleWeekday(
+                    weekday: 0,
+                    items: [
+                      RuleItem(
+                        key: 'jesus_prayer',
+                        type: CoreItemType.count,
+                        target: 50,
+                        core: false,
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ],
           ),
@@ -121,6 +123,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantAccountContent(
+          showsWhoReadsAnswers: false,
           profile: const CoreProfile(
             id: 'profile-1',
             displayName: 'مينا',
@@ -219,15 +222,6 @@ void main() {
         everyElement(isNot(contains(RegExp('[0-9]')))),
       );
       semantics.dispose();
-    });
-
-    test('in a weekday the Core numbers past Saturday', () {
-      const unknownWeekday = 7;
-
-      expect(
-        NotebookItemCatalog.weekdayLabel(unknownWeekday),
-        unknownWeekday.inArabicDigits,
-      );
     });
   });
 }

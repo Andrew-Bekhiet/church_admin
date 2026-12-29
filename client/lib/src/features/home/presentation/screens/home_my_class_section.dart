@@ -7,7 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// «فصلي» on the home, for a servant with a class: how it did today, opening
 /// «فصلي», while follow-up is on (`spiritual_notebook_supervision`);
 /// «قريبا» while it is off, with nothing asked of the Core. While the
-/// class's figures load, or when they cannot, it still opens «فصلي».
+/// class's figures load, their shape stands in their place; then, and when
+/// they cannot load, it still opens the class page.
 ///
 /// Goes under [CoreSessionGate.quiet], which provides the bootstrap.
 class HomeMyClassSection extends StatefulWidget {
@@ -36,7 +37,7 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
       CoreCohort?
     >(
       selector: (bootstrap) => bootstrap.myClass,
-      builder: (context, myClass) => switch (myClass) {
+      builder: (_, myClass) => switch (myClass) {
         final myClass? =>
           BlocBuilder<ServantClassFiguresCubit, ServantClassFiguresState>(
             bloc: _figures,
@@ -52,7 +53,11 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
                 className: myClass.name,
                 tag: const SpiritualNotebookTag.comingSoon(),
               ),
-              ServantClassFiguresLoading() || ServantClassFiguresLoadFailed() =>
+              ServantClassFiguresLoading() => HomeMyClassCard.loading(
+                className: myClass.name,
+                onOpen: () => _openClass(context, myClass),
+              ),
+              ServantClassFiguresLoadFailed() =>
                 HomeMyClassCard.openWithoutFigures(
                   className: myClass.name,
                   onOpen: () => _openClass(context, myClass),
@@ -64,8 +69,6 @@ class _HomeMyClassSectionState extends State<HomeMyClassSection> {
     );
   }
 
-  /// Opens «فصلي» on [myClass], the class the card names, even when «فصلي»
-  /// was left on another cohort.
   void _openClass(BuildContext context, CoreCohort myClass) {
     context.read<SpiritualNotebookBootstrapCubit>().selectCohort(myClass);
     unawaited(const ServantClassRoute().push(context));

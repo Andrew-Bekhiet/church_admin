@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -110,8 +111,7 @@ void main() {
     test(
       'weeksSinceLastAttended counts whole weeks from the last attendance',
       () {
-        final now = DateTime.now();
-        final today = DateTime(now.year, now.month, now.day);
+        final today = DateTime(2026, 12, 7);
         final threeWeeksAgo = today.subtract(const Duration(days: 21));
 
         final a = analysis(
@@ -119,7 +119,10 @@ void main() {
           attended: [threeWeeksAgo],
         );
 
-        expect(a.weeksSinceLastAttended, 3);
+        withClock(
+          Clock.fixed(today),
+          () => expect(a.weeksSinceLastAttended, 3),
+        );
       },
     );
 

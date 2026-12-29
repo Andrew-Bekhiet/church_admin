@@ -7,7 +7,6 @@ part 'core_profile.g.dart';
 @coreModel
 @coreFromJson
 class CoreProfile with _$CoreProfile {
-  /// The features at [key] that this version knows.
   static Object? _knownFeatures(Map<dynamic, dynamic> json, String key) =>
       CoreJson.list(json, key)
           ?.where(

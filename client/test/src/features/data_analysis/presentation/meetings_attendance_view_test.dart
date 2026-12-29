@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../shown_texts.dart';
+
 void main() {
   setUpAll(() async {
     await initializeDateFormatting('ar');
@@ -71,7 +73,10 @@ void main() {
 
       await pumpView(tester, analysis);
 
-      expect(find.text('لا يوجد سجل حضور خلال هذه الفترة'), findsOne);
+      expect(
+        tester.textIn(find.byKey(EmptyAttendanceMessageKeys.message)),
+        'لا يوجد سجل حضور خلال هذه الفترة',
+      );
       expect(find.byType(MeetingKpisSummaryGrid), findsNothing);
     },
   );

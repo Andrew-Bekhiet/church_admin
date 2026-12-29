@@ -10,19 +10,18 @@ extension ValueListenableAsStream<T> on ValueListenable<T> {
   /// returned stream's subscription is cancelled, since a [ValueListenable]
   /// has no lifecycle event of its own to close it on.
   Stream<T> asStream() {
-    late final StreamController<T> controller;
+    final controller = StreamController<T>();
 
     void listener() {
       controller.add(value);
     }
 
-    controller = StreamController<T>(
-      onListen: () => addListener(listener),
-      onCancel: () {
+    controller
+      ..onListen = (() => addListener(listener))
+      ..onCancel = () {
         removeListener(listener);
         unawaited(controller.close());
-      },
-    );
+      };
 
     return controller.stream.startWith(value);
   }

@@ -48,9 +48,8 @@ class _ViewClassState extends State<ViewClass> {
       objectId: widget.classId,
       object: widget.$class,
       objectStream: stream,
-      childrenTypes: const [Person],
       tabsContentBuilders: {
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
@@ -114,30 +113,29 @@ class _ViewClassState extends State<ViewClass> {
           ),
         ],
       ),
-      bottomNavBarBuilder: (context, tabController) => TotalCountLabel(
+      bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(
           (c) => '$c مخدوم',
         ),
       ),
-      floatingActionButtonBuilder: (context, tabController, class$) =>
-          FloatingActionButton(
-            key: ViewClassKeys.addPersonButton,
-            onPressed: () {
-              AnalyticsService.I.track(
-                EntityRelatedCreateTap(
-                  class$,
-                  AnalyticsEntityType.person,
-                  relation: EntityRelation.member,
-                ),
-              );
-              unawaited(
-                EditPersonRoute(
-                  intent: CreatePersonInClass(class$: class$),
-                ).push(context),
-              );
-            },
-            child: const Icon(Symbols.person_add),
-          ),
+      floatingActionButtonBuilder: (context, _, class$) => FloatingActionButton(
+        key: ViewClassKeys.addPersonButton,
+        onPressed: () {
+          AnalyticsService.I.track(
+            EntityRelatedCreateTap(
+              class$,
+              AnalyticsEntityType.person,
+              relation: EntityRelation.member,
+            ),
+          );
+          unawaited(
+            EditPersonRoute(
+              intent: CreatePersonInClass(class$: class$),
+            ).push(context),
+          );
+        },
+        child: const Icon(Symbols.person_add),
+      ),
     );
   }
 
@@ -154,8 +152,9 @@ class _ViewClassState extends State<ViewClass> {
   }
 }
 
-abstract final class ViewClassKeys {
-  static const Key addPersonButton = ValueKey(
-    'View Class Add Person Button Key',
-  );
+abstract final class ViewClassKeys extends WidgetKeys {
+  static const Key addPersonButton = ValueKey((
+    ViewClassKeys,
+    #addPersonButton,
+  ));
 }

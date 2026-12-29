@@ -131,7 +131,7 @@ class Service extends ViewableWithIDAndImage
             ),
             null => null,
           },
-          color: color?.argbValue,
+          color: color?.toARGB32(),
         ),
       );
 
@@ -153,7 +153,7 @@ class Service extends ViewableWithIDAndImage
       result = result.copyWith(defaultMeetingId: defaultMeeting?.id.toUuid());
     }
     if (color != oldService.color) {
-      result = result.copyWith(color: color?.argbValue);
+      result = result.copyWith(color: color?.toARGB32());
     }
 
     return Variables_Mutation_updateService(

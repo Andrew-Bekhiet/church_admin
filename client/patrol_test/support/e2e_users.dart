@@ -1,10 +1,12 @@
 import 'dart:convert';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:http/http.dart' as http;
 
 import 'e2e_admin_scope.dart';
 import 'e2e_backend.dart';
+import 'e2e_clock.dart';
 import 'e2e_user.dart';
 
 /// Creates users the way inviting and claiming would leave them, without
@@ -59,7 +61,7 @@ abstract final class E2eUsers {
     required String personId,
     required String recordedBy,
   }) async {
-    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final today = E2eClock.now().toIso8601String().split('T').first;
 
     await E2eBackend.hasuraQuery(
       r'''
@@ -262,7 +264,7 @@ abstract final class E2eUsers {
       body: jsonEncode(body),
     );
 
-    if (response.statusCode != 200) {
+    if (response.statusCode != HttpStatus.ok) {
       throw StateError('Auth emulator $method failed: ${response.body}');
     }
 

@@ -7,7 +7,7 @@ part 'leaderboard_data.g.dart';
 @coreModel
 @coreFromJson
 class LeaderboardData with _$LeaderboardData {
-  /// The numbers at [key], skipping anything else in it.
+  // The numbers at [key], skipping anything else in it.
   static Object? _numbers(Map<dynamic, dynamic> json, String key) =>
       CoreJson.list(json, key)?.whereType<num>().toList();
 

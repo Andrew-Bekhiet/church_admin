@@ -369,6 +369,7 @@ PaginatableStreamResponse<String> _paginateData(
         countTaken == 0 &&
             (request.cursor == null || item.compareTo(request.cursor!) > 0)) {
       countTaken++;
+
       return true;
     }
 

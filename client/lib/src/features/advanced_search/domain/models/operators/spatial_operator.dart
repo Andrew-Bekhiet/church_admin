@@ -21,7 +21,8 @@ enum SpatialOperator implements Operator<Polygon> {
 
   @override
   Object serializeValue(Polygon value) {
-    return value.asPostGISPolygon()!;
+    return value.asPostGISPolygon() ??
+        (throw StateError('A spatial filter has a non-empty polygon'));
   }
 
   @override

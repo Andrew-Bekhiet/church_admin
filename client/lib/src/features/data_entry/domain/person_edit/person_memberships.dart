@@ -11,11 +11,12 @@ class PersonMemberships {
   List<Service> get servicesWithTheirSelectedGroups =>
       EqualitySet<Service>.from(
         EqualityBy((service) => service.id),
-        groups
-            .where((group) => group.service != null)
-            .groupListsBy((group) => group.service!)
-            .entries
-            .map((entry) => entry.key.copyWith(groups: entry.value)),
+        [
+          for (final MapEntry(key: groupService, value: serviceGroups)
+              in groups.groupListsBy((group) => group.service).entries)
+            if (groupService case final service?)
+              service.copyWith(groups: serviceGroups),
+        ],
       ).union(services).toList();
 
   Iterable<ViewableWithID> get servicesAndGroups => [...services, ...groups];

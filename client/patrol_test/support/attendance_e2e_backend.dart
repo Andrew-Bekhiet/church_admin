@@ -15,7 +15,7 @@ abstract final class AttendanceE2eBackend {
       variables: {'meetingName': meetingName},
     );
 
-    return (data['historyMeetings'] as List).single['id'] as String;
+    return ((data['historyMeetings'] as List).single as Map)['id'] as String;
   }
 
   static Future<String> insertServiceMeeting(

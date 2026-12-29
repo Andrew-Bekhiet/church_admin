@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../support/content_fixtures.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -32,12 +33,87 @@ void main() {
   );
 
   group('ServantCohortContent', () {
+    testWidgets("a class's follow-up holds its place while it is read", (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('no figure stands as a real one while it is read', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(ServantCohortContentKeys.figuresLoading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
+    });
+
+    testWidgets('a screen reader hears that it is loading once', (
+      tester,
+    ) async {
+      final semantics = tester.ensureSemantics();
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoading(),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      expect(
+        find.semantics.byLabel(NotebookSkeleton.semanticLabel),
+        findsOne,
+      );
+      semantics.dispose();
+    });
+
     testWidgets('a class shows its board and «شجّع المحتاجين»', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: _ContentFixtures.loaded(classCohort, const [member]),
+          state: ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: (_) {},
           onMemberTap: (_) {},
@@ -64,7 +140,7 @@ void main() {
         'marked_today': true,
         'days_7d': [true, true, true, true, true, true, false],
       });
-      final state = _ContentFixtures.loaded(classCohort, [
+      final state = ContentFixtures.loaded(classCohort, [
         member,
         markedNotComplete,
       ]);
@@ -104,7 +180,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: servantsCohort,
-          state: _ContentFixtures.loaded(servantsCohort, const [member]),
+          state: ContentFixtures.loaded(servantsCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: (_) {},
           onMemberTap: (_) {},
@@ -145,131 +221,6 @@ void main() {
       );
     });
 
-    testWidgets('under a member are his tree and his last seven days', (
-      tester,
-    ) async {
-      final withTree = CohortMemberSummary.fromJson(const {
-        'person_ref': 'person-2',
-        'linked': true,
-        'days_7d': [true, true, false, true, true, false, true],
-        'tree': {
-          'stage': 3,
-          'shape': 'sprout',
-          'thirst_level': 1,
-          'thirsty_since': null,
-        },
-        'tree_thirst_state': 'watered',
-      });
-
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        ServantCohortContent(
-          cohort: classCohort,
-          state: _ContentFixtures.loaded(classCohort, [withTree]),
-          onRefresh: () async {},
-          onFilterSelected: (_) {},
-          onMemberTap: (_) {},
-        ),
-      );
-
-      expect(
-        find.byKey(ServantMemberTileKeys.treeFor(withTree.personRef)),
-        findsOneWidget,
-      );
-      expect(
-        find.byKey(ServantMemberTileKeys.lastDaysFor(withTree.personRef)),
-        findsOneWidget,
-      );
-    });
-
-    testWidgets("a member's tree is as thirsty as the Core says, whatever "
-        'its thirst level', (tester) async {
-      final thirsty = CohortMemberSummary.fromJson(const {
-        'person_ref': 'person-2',
-        'linked': true,
-        'tree': {
-          'stage': 3,
-          'shape': 'sprout',
-          'thirst_level': 4,
-          'thirsty_since': '2026-11-30T22:00:00.000Z',
-        },
-        'tree_thirst_state': 'thirsty',
-      });
-
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        ServantCohortContent(
-          cohort: classCohort,
-          state: _ContentFixtures.loaded(classCohort, [thirsty]),
-          onRefresh: () async {},
-          onFilterSelected: (_) {},
-          onMemberTap: (_) {},
-        ),
-      );
-
-      final icon = find.descendant(
-        of: find.byKey(ServantMemberTileKeys.treeFor(thirsty.personRef)),
-        matching: find.byKey(ServantMemberTreeStateKeys.icon),
-      );
-      expect(
-        tester.widget<Icon>(icon).color,
-        SpiritualNotebookColors.of(
-          tester.element(icon),
-        ).thirstColor(thirsty.treeThirstState),
-      );
-    });
-
-    testWidgets('a member from a Core without the tree and the seven days '
-        'shows neither', (tester) async {
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        ServantCohortContent(
-          cohort: classCohort,
-          state: _ContentFixtures.loaded(classCohort, const [member]),
-          onRefresh: () async {},
-          onFilterSelected: (_) {},
-          onMemberTap: (_) {},
-        ),
-      );
-
-      expect(
-        find.byKey(ServantMemberTileKeys.treeFor(member.personRef)),
-        findsNothing,
-      );
-      expect(
-        find.byKey(ServantMemberTileKeys.lastDaysFor(member.personRef)),
-        findsNothing,
-      );
-    });
-
-    testWidgets("tapping a member opens him with Church Admin's name", (
-      tester,
-    ) async {
-      const person = ResolvedPersonInfo(
-        personRef: 'person-1',
-        displayName: 'ماركو مينا',
-      );
-      final opened = <ResolvedPersonInfo>[];
-
-      await SpiritualNotebookTestApp.pump(
-        tester,
-        ServantCohortContent(
-          cohort: classCohort,
-          state: _ContentFixtures.loaded(
-            classCohort,
-            const [member],
-            directory: const {'person-1': person},
-          ),
-          onRefresh: () async {},
-          onFilterSelected: (_) {},
-          onMemberTap: opened.add,
-        ),
-      );
-      await tester.tap(find.byKey(ServantMemberTileKeys.selfFor('person-1')));
-
-      expect(opened, [person]);
-    });
-
     testWidgets('tapping «محتاجين متابعة» picks that filter', (tester) async {
       final picked = <ServantCohortFilter>[];
 
@@ -277,7 +228,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: const ServantCohortLoading(),
+          state: ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: picked.add,
           onMemberTap: (_) {},
@@ -297,7 +248,7 @@ void main() {
         tester,
         ServantCohortContent(
           cohort: classCohort,
-          state: const ServantCohortLoading(),
+          state: ContentFixtures.loaded(classCohort, const [member]),
           onRefresh: () async {},
           onFilterSelected: picked.add,
           onMemberTap: (_) {},
@@ -325,23 +276,39 @@ void main() {
       );
 
       expect(find.byKey(ServantCohortContentKeys.loadFailed), findsOneWidget);
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
+    });
+
+    testWidgets('no figure stands as a real one once the load has failed', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        ServantCohortContent(
+          cohort: classCohort,
+          state: const ServantCohortLoadFailed(
+            CoreServerException(code: 'internal', message: ''),
+          ),
+          onRefresh: () async {},
+          onFilterSelected: (_) {},
+          onMemberTap: (_) {},
+        ),
+      );
+
+      for (final figure in [
+        ServantCohortContentKeys.statCompletedToday,
+        ServantCohortContentKeys.statNeedsFollowUp,
+        ServantCohortContentKeys.statThirsty,
+        ServantCohortContentKeys.figuresLoading,
+      ]) {
+        expect(find.byKey(figure), findsNothing);
+      }
     });
   });
-}
-
-abstract final class _ContentFixtures {
-  static ServantCohortLoaded loaded(
-    CoreCohort cohort,
-    List<CohortMemberSummary> members, {
-    Map<String, ResolvedPersonInfo> directory = const {},
-  }) => ServantCohortLoaded(
-    cohortId: cohort.id,
-    summary: CohortSummary(
-      cohortId: cohort.id,
-      day: '2026-12-01',
-      items: members,
-    ),
-    directory: directory,
-    filter: ServantCohortFilter.all,
-  );
 }

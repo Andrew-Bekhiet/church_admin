@@ -67,9 +67,10 @@ class AdminOnServiceWidget extends StatelessWidget {
                     forceShowSecondLine: false,
                     wrapInCard: false,
                     onTap: onTap,
-                    trailing: trailingBuilder == null
-                        ? AdminOnDataIndicator(adminOnData: adminOnData)
-                        : trailingBuilder!(context, class$),
+                    trailing: switch (trailingBuilder) {
+                      final buildTrailing? => buildTrailing(context, class$),
+                      null => AdminOnDataIndicator(adminOnData: adminOnData),
+                    },
                   ),
                 ),
               ),

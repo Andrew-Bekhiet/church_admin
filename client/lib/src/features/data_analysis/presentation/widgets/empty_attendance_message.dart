@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EmptyAttendanceMessage extends StatelessWidget {
@@ -10,9 +11,14 @@ class EmptyAttendanceMessage extends StatelessWidget {
       child: Center(
         child: Text(
           'لا يوجد سجل حضور خلال هذه الفترة',
+          key: EmptyAttendanceMessageKeys.message,
           style: Theme.of(context).textTheme.titleMedium,
         ),
       ),
     );
   }
+}
+
+abstract final class EmptyAttendanceMessageKeys extends WidgetKeys {
+  static const Key message = ValueKey((EmptyAttendanceMessageKeys, #message));
 }

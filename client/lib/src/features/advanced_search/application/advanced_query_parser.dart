@@ -11,7 +11,9 @@ class AdvancedQueryParser {
     Stream<String?>? searchStream,
   ]) {
     final enabledQuery = query.withEnabledFields();
-    final streamableDAO = enabledQuery.queryableType.dao!;
+    final streamableDAO =
+        enabledQuery.queryableType.dao ??
+        (throw StateError('Only a queryable type with a DAO is searchable'));
 
     return streamableDAO.streamAllWithConfig(
       overrideTotalLimit: enabledQuery.limit,

@@ -31,7 +31,8 @@ class SelectPolygon extends StatelessWidget {
                 getObjectPoints: (p0) => p0.bounds?.coordinates,
                 overrideResponseObjects: (response, areaStream) {
                   return areaStream.map(
-                    (value) => response!.copyWith(areas: {value}),
+                    (value) => (response ?? const PersonsGeolocationsResponse())
+                        .copyWith(areas: {value}),
                   );
                 },
                 onModify: (newCoords, resultArea) =>
@@ -52,11 +53,11 @@ class SelectPolygon extends StatelessWidget {
           onValueChanged(newArea.bounds);
         }
       },
-      decoration: (context, state) => InputDecoration(
+      decoration: (_, _) => InputDecoration(
         prefixIcon: Icon(ViewableObjectService.I.getDefaultIconFor<Area>()),
       ),
       initialValue: initialValue,
-      builder: (context, state) => state.value != null
+      builder: (_, state) => state.value != null
           ? const ListTile(title: Text('مساحة على الخريطة'))
           : null,
     );
