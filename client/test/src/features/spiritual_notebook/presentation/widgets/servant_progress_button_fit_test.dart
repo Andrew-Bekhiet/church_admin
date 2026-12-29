@@ -7,7 +7,7 @@ import '../../support/pump_spiritual_notebook.dart';
 /// The spinner of a button has no more room than the button's padding, which
 /// is narrow on a text button and narrower still with large text.
 void main() {
-  const progressKey = ValueKey('progress');
+  const progressKey = ValueKey(#progress);
   const label = 'المزيد';
 
   for (final textScale in [1.0, 2.0]) {

@@ -8,9 +8,9 @@ import '../../material_ui_test_app.dart';
 
 void main() {
   group('ConfirmationDialog', () {
-    const screenUnder = ValueKey('screen under the dialog');
-    const openScreen = ValueKey('open the screen');
-    const openDialog = ValueKey('open the dialog');
+    const screenUnder = ValueKey(#screenUnderDialog);
+    const openScreen = ValueKey(#openScreen);
+    const openDialog = ValueKey(#openDialog);
 
     late List<bool?> answers;
 
@@ -119,7 +119,7 @@ void main() {
 
     testWidgets('with its own confirm, cancelling answers null to a caller '
         'of any type', (tester) async {
-      const field = ValueKey('the field');
+      const field = ValueKey(#field);
       final given = <int?>[];
       await tester.pumpWidget(
         MaterialUiTestApp.withThemeAndLocale(

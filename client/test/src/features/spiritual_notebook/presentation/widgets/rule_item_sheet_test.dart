@@ -21,7 +21,7 @@ void main() {
     target: 1,
     core: true,
   );
-  const open = Key('open');
+  const open = ValueKey(#open);
 
   Future<List<RuleItemEdit?>> openSheet(
     WidgetTester tester,

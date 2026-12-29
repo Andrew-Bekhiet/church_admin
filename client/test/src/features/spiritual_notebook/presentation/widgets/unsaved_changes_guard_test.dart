@@ -8,8 +8,8 @@ import '../../../../utils.dart';
 import '../../support/tap_key.dart';
 
 void main() {
-  const editor = ValueKey('editor');
-  const open = ValueKey('open');
+  const editor = ValueKey(#editor);
+  const open = ValueKey(#open);
 
   late RecordingAnalyticsProvider analytics;
   late List<Future<Object?>> results;

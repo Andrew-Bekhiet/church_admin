@@ -34,7 +34,7 @@ void main() {
       countsInPoints: false,
     ),
   );
-  const openKey = ValueKey('open');
+  const openKey = ValueKey(#open);
 
   late List<Object?> closedWith;
 

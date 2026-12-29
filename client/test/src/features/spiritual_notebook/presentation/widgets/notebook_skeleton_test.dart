@@ -8,7 +8,7 @@ import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
   group('NotebookSkeleton', () {
-    const key = ValueKey('skeleton');
+    const key = ValueKey(#skeleton);
     const pulseStep = Duration(milliseconds: 450);
     const cards = NotebookSkeleton(
       key: key,
