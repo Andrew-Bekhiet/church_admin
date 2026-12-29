@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:riverpod/riverpod.dart';

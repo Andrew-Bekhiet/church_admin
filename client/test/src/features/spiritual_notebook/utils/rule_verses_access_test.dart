@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
@@ -7,11 +6,8 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/rule_question
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
-import '../../../utils.dart';
 
 void main() {
-  tearDown(defaultTearDown);
-
   CoreProfile profileWith(Set<CoreFeature> features) => CoreProfile(
     id: 'profile-1',
     displayName: 'مينا',
@@ -20,31 +16,27 @@ void main() {
     pinProtected: false,
   );
 
-  void useFlag({required bool isOn}) => initGlobalProviderContainer([
-    featureFlagsRepoProvider.overrideWithValue(
-      FakeFeatureFlagsRepo(enableSpiritualNotebookRuleQuestions: isOn),
-    ),
-  ]);
+  FakeFeatureFlagsRepo flags({required bool isOn}) =>
+      FakeFeatureFlagsRepo(enableSpiritualNotebookRuleQuestions: isOn);
 
-  bool offered(Set<CoreFeature> features) => SpiritualNotebookBootstrapLoaded(
-    cohorts: const [],
-    profile: profileWith(features),
-  ).hasRuleVerses;
+  bool offered(Set<CoreFeature> features, {required bool isFlagOn}) =>
+      SpiritualNotebookBootstrapLoaded(
+        cohorts: const [],
+        profile: profileWith(features),
+      ).hasRuleVersesWith(flags(isOn: isFlagOn));
 
   test('verses are not offered while the flag is off', () {
-    useFlag(isOn: false);
-
-    expect(offered({CoreFeature.ruleVerses}), isFalse);
+    expect(offered({CoreFeature.ruleVerses}, isFlagOn: false), isFalse);
   });
 
   test('verses are offered only with their own feature of the Core', () {
-    useFlag(isOn: true);
-
     expect(
       (
-        offered({CoreFeature.ruleVerses}),
-        offered({CoreFeature.ruleQuestions}),
-        profileWith({CoreFeature.ruleVerses}).hasRuleVerses,
+        offered({CoreFeature.ruleVerses}, isFlagOn: true),
+        offered({CoreFeature.ruleQuestions}, isFlagOn: true),
+        profileWith({
+          CoreFeature.ruleVerses,
+        }).hasRuleVersesWith(flags(isOn: true)),
       ),
       (true, false, true),
     );

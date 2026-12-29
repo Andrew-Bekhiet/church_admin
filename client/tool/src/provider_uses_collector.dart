@@ -32,7 +32,9 @@ class ProviderUsesCollector extends RecursiveAstVisitor<void> {
     required String? className,
   }) {
     final collector = ProviderUsesCollector(
-      refName: create.parameters!.parameters.first.name!.lexeme,
+      refName:
+          create.parameters?.parameters.firstOrNull?.name?.lexeme ??
+          (throw StateError('A provider takes a ref: $create')),
       className: className,
     );
     create.body.accept(collector);

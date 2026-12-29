@@ -376,7 +376,7 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     questionsApi: questionsApi,
     areAnswersAsked: () =>
         featureFlags.enableSpiritualNotebookSupervision &&
-        bootstrap.state.hasRuleQuestions,
+        bootstrap.state.hasRuleQuestionsWith(featureFlags),
   );
 
   @override

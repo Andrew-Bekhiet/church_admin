@@ -1,6 +1,5 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
@@ -147,10 +146,8 @@ void main() {
           person.imageInfo.cacheKey,
           '${person.imageInfo.lastUpdatedTime!.toIso8601String()}|$expiredUrl',
         );
-      registerFunctionsService(getMockedFunctionsSrvc('id', 'freshUrl'));
-
       final unit = ImageUrlCacheService(
-        functionsService: MockFunctionsService(),
+        functionsService: getMockedFunctionsSrvc('id', 'freshUrl'),
         box: box,
         cacheManager: getMockedCacheManager(person.imageInfo.photoCacheKey),
       );
@@ -160,11 +157,11 @@ void main() {
   );
 
   test('a photo whose update time is unknown is still shown', () async {
-    const imageInfo = FunctionsObjectImageInfo('persons', 'id');
+    const imageInfo = ObjectImageInfo('persons', 'id');
     const downloadUrl = 'https://example.com/file.jpg';
-    registerFunctionsService(getMockedFunctionsSrvc('id', downloadUrl));
 
     final unit = ImageUrlCacheService(
+      functionsService: getMockedFunctionsSrvc('id', downloadUrl),
       box: FakeSyncKVStore(),
       cacheManager: getMockedCacheManager('cachedUrl'),
     );
@@ -195,12 +192,6 @@ MockBaseCacheManager getMockedCacheManager(String cachedUrl) {
   when(() => baseCacheManager.removeFile(any())).thenAnswer((_) async {});
 
   return baseCacheManager;
-}
-
-void registerFunctionsService(MockFunctionsService mockFunctionsService) {
-  initGlobalProviderContainer(
-    [functionsServiceProvider.overrideWithValue(mockFunctionsService)],
-  );
 }
 
 MockFunctionsService getMockedFunctionsSrvc(

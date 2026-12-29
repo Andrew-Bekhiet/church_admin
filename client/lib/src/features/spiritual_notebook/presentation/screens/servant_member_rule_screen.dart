@@ -77,7 +77,7 @@ class _ServantMemberRuleScreenState
     if (ref
         .read(spiritualNotebookBootstrapCubitProvider)
         .state
-        .hasRuleQuestions) {
+        .hasRuleQuestionsWith(ref.read(featureFlagsRepoProvider))) {
       final questions = _questions = RuleQuestionsCubit(
         questionsApi: ref.read(coreQuestionsApiProvider),
       );
@@ -157,7 +157,7 @@ class _ServantMemberRuleScreenState
                   locksVerses: !ref
                       .read(spiritualNotebookBootstrapCubitProvider)
                       .state
-                      .hasRuleVerses,
+                      .hasRuleVersesWith(ref.read(featureFlagsRepoProvider)),
                   problemKey: _problemKey,
                   onStandingQuestions: _questions == null
                       ? null

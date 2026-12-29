@@ -169,6 +169,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       return _sayRuleIsOver();
     }
     final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
+    final featureFlags = ref.read(featureFlagsRepoProvider);
     var lastDay = await EndGroupRuleDialog.show(context, rule: rule);
     var isDayChanged = false;
     while (lastDay != null) {
@@ -186,7 +187,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       final words = rule.endInWords(
         lastDay,
         today: today,
-        keepsAnswers: bootstrap.state.hasRuleQuestions,
+        keepsAnswers: bootstrap.state.hasRuleQuestionsWith(featureFlags),
       );
       final isConfirmed = await showDialog<bool>(
         context: context,

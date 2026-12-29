@@ -44,21 +44,18 @@ class AdvancedSearchScreen extends ConsumerStatefulWidget {
 }
 
 class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
-  late final AdvancedSearchController controller;
-  late final SearchableTypes _searchableTypes;
+  late final controller = AdvancedSearchController(
+    analyticsService: AnalyticsService.I,
+    queryableFields: ref.read(QueryableFields.provider),
+    configChanges: ref.read(featureFlagsRepoProvider).onConfigChanged,
+  );
+  late final _searchableTypes = ref.read(SearchableTypes.provider);
 
   QueryableType get selectedQueryableType => controller.selectedQueryableType;
 
   @override
   void initState() {
     super.initState();
-    _searchableTypes = ref.read(SearchableTypes.provider);
-    controller = AdvancedSearchController(
-      analyticsService: AnalyticsService.I,
-      queryableFields: ref.read(QueryableFields.provider),
-      configChanges: ref.read(featureFlagsRepoProvider).onConfigChanged,
-    );
-
     final hasInitialQuery = widget.initialQuery != null;
     controller.trackOpen(
       hasInitialQuery: hasInitialQuery,

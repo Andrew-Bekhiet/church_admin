@@ -77,10 +77,11 @@ class _ServantClassCohortViewState
   @override
   Widget build(BuildContext context) {
     final cohort = widget.cohort;
+    final featureFlags = ref.read(featureFlagsRepoProvider);
     final showsAnswers =
         _isFollowUpOn &&
         context.select<SpiritualNotebookBootstrapCubit, bool>(
-          (bootstrap) => bootstrap.state.hasRuleQuestions,
+          (bootstrap) => bootstrap.state.hasRuleQuestionsWith(featureFlags),
         );
     final followUp = ServantCohortFollowUpView(
       cohort: cohort,
