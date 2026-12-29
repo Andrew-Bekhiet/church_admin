@@ -31,6 +31,7 @@ class AdminUsersRemainingAdmins extends StatelessWidget {
             Center(
               child: Text(
                 '+$remainingCount',
+                key: AdminUsersRemainingAdminsKeys.count,
                 style: Theme.of(context).primaryTextTheme.titleMedium,
               ),
             ),
@@ -39,4 +40,8 @@ class AdminUsersRemainingAdmins extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AdminUsersRemainingAdminsKeys extends WidgetKeys {
+  static const Key count = ValueKey((AdminUsersRemainingAdminsKeys, #count));
 }

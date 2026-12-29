@@ -53,7 +53,7 @@ class UserIdentityFields extends StatelessWidget {
   }
 }
 
-abstract final class UserIdentityFieldsKeys {
-  static const Key nameField = ValueKey('User Name Field Key');
-  static const Key emailField = ValueKey('User Email Field Key');
+abstract final class UserIdentityFieldsKeys extends WidgetKeys {
+  static const Key nameField = ValueKey((UserIdentityFieldsKeys, #nameField));
+  static const Key emailField = ValueKey((UserIdentityFieldsKeys, #emailField));
 }

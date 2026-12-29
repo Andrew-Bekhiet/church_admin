@@ -29,6 +29,10 @@ class LoggingLink extends Link {
       dev.log(request.toString());
     }
 
-    return forward!(request);
+    if (forward == null) {
+      throw StateError('LoggingLink must be followed by a terminating link');
+    }
+
+    return forward(request);
   }
 }

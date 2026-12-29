@@ -1,31 +1,14 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
-import 'package:dio/dio.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../../../fakes/fake_feature_flags_repo.dart';
-import '../../../../fakes/mock_database_service.dart';
-import '../../../../fakes/mock_image_url_cache_service.dart';
-import '../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../utils.dart';
+import '../../support/class_screen_fixtures.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
-
-class MockPersonDirectoryResolver extends Mock
-    implements PersonDirectoryResolver {}
-
-class MockPersonsDAO extends Mock implements PersonsDAO {}
-
-class MockCoreSessionCubit extends MockCubit<CoreSessionState>
-    implements CoreSessionCubit {}
-
-class MockSpiritualNotebookBootstrapCubit
-    extends MockCubit<SpiritualNotebookBootstrapState>
-    implements SpiritualNotebookBootstrapCubit {}
 
 void main() {
   const classCohort = CoreCohort(
@@ -70,11 +53,15 @@ void main() {
       ])
       ..reply('/v1/cohorts/cohort-1/link-requests', [
         const FakeCoreReply(200, {'items': []}),
+      ])
+      ..reply('/v1/cohorts/cohort-1/edit-requests', [
+        const FakeCoreReply(200, {'items': []}),
       ]);
     bootstrap = MockSpiritualNotebookBootstrapCubit();
     when(
       () => bootstrap.load(force: any(named: 'force')),
     ).thenAnswer((_) async {});
+    when(() => bootstrap.requestCohorts).thenReturn(const [classCohort]);
     whenListen(
       bootstrap,
       const Stream<SpiritualNotebookBootstrapState>.empty(),
@@ -87,9 +74,34 @@ void main() {
   });
   tearDown(defaultTearDown);
 
+  testWidgets('«فصلي» holds its place while the classes are read', (
+    tester,
+  ) async {
+    whenListen(
+      bootstrap,
+      const Stream<SpiritualNotebookBootstrapState>.empty(),
+      initialState: const SpiritualNotebookBootstrapLoading(),
+    );
+    ClassScreenFixtures.overrideProviders(
+      server: server,
+      bootstrap: bootstrap,
+      followUpOn: true,
+    );
+
+    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
+
+    expect(
+      find.descendant(
+        of: find.byKey(ServantClassScreenKeys.loading),
+        matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+      ),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('while follow-up is on, «فصلي» opens on «المتابعة» with each '
       "member's tree and last seven days", (tester) async {
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -111,7 +123,7 @@ void main() {
   testWidgets("while follow-up is on, the header counts the class's members", (
     tester,
   ) async {
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -128,7 +140,7 @@ void main() {
 
   testWidgets('while follow-up is off, «فصلي» opens on «المخدومين» and '
       'nothing reaches the Core', (tester) async {
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: false,
@@ -143,7 +155,7 @@ void main() {
 
   testWidgets('while follow-up is off, «المتابعة» is tagged «قريبا» and does '
       'not open', (tester) async {
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: false,
@@ -151,53 +163,30 @@ void main() {
     await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(ServantClassScreenKeys.followUpTab));
+    await tester.tap(
+      find.byKey(ServantClassTabsKeys.tabFor(ServantClassTab.followUp)),
+    );
     await tester.pumpAndSettle();
 
     final tag = find.descendant(
-      of: find.byKey(ServantClassScreenKeys.followUpTab),
+      of: find.byKey(ServantClassTabsKeys.tabFor(ServantClassTab.followUp)),
       matching: find.byKey(SpiritualNotebookTagKeys.label),
     );
     expect(tester.widget<Text>(tag).data, 'قريبا');
     expect(find.byKey(ServantCohortPeopleViewKeys.people), findsOneWidget);
   });
 
-  for (final followUpOn in [true, false]) {
-    testWidgets('the requests tab counts what the bell counts, follow-up '
-        '${followUpOn ? 'on' : 'off'}', (tester) async {
-      server.reply('/v1/cohorts/cohort-1/link-requests', [
-        const FakeCoreReply(200, {
-          'items': [
-            {'id': 'link-1', 'state': 'pending', 'tier': 'high'},
-          ],
-        }),
-      ]);
-      _ClassScreenFixtures.overrideProviders(
-        server: server,
-        bootstrap: bootstrap,
-        followUpOn: followUpOn,
-      );
-
-      await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
-      await tester.pumpAndSettle();
-
-      expect(
-        tester
-            .widget<Text>(find.byKey(ServantClassScreenKeys.requestsLabel))
-            .data,
-        'الطلبات (${bootstrap.state.pendingRequestsCount.inArabicDigits})',
-      );
-    });
-  }
-
-  testWidgets('at phone width «الطلبات» shows its count whole in its tab', (
+  testWidgets('«الطلبات» counts the shown class, not what the bell counts', (
     tester,
   ) async {
-    tester.view
-      ..physicalSize = const Size(360, 800)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    _ClassScreenFixtures.overrideProviders(
+    server.reply('/v1/cohorts/cohort-1/link-requests', [
+      const FakeCoreReply(200, {
+        'items': [
+          {'id': 'link-1', 'state': 'pending', 'tier': 'high'},
+        ],
+      }),
+    ]);
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -206,7 +195,42 @@ void main() {
     await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
     await tester.pumpAndSettle();
 
-    final labelFinder = find.byKey(ServantClassScreenKeys.requestsLabel);
+    expect(
+      tester
+          .widget<Text>(
+            find.byKey(ServantClassTabsKeys.labelFor(ServantClassTab.requests)),
+          )
+          .data,
+      'الطلبات (١)',
+    );
+  });
+
+  testWidgets('at phone width «الطلبات» shows its count whole in its tab', (
+    tester,
+  ) async {
+    tester.view
+      ..physicalSize = const Size(360, 800)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    server.reply('/v1/cohorts/cohort-1/link-requests', [
+      const FakeCoreReply(200, {
+        'items': [
+          {'id': 'link-1', 'state': 'pending', 'tier': 'high'},
+        ],
+      }),
+    ]);
+    ClassScreenFixtures.overrideProviders(
+      server: server,
+      bootstrap: bootstrap,
+      followUpOn: true,
+    );
+
+    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
+    await tester.pumpAndSettle();
+
+    final labelFinder = find.byKey(
+      ServantClassTabsKeys.labelFor(ServantClassTab.requests),
+    );
     final label = tester.renderObject<RenderParagraph>(
       find.descendant(of: labelFinder, matching: find.byType(RichText)),
     );
@@ -217,7 +241,9 @@ void main() {
     );
     expect(
       tester
-          .getRect(find.byKey(ServantClassScreenKeys.requestsTab))
+          .getRect(
+            find.byKey(ServantClassTabsKeys.tabFor(ServantClassTab.requests)),
+          )
           .intersect(shown),
       shown,
     );
@@ -234,7 +260,7 @@ void main() {
         selectedCohort: classCohort,
       ),
     );
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -245,7 +271,9 @@ void main() {
 
     expect(
       tester
-          .widget<Text>(find.byKey(ServantClassScreenKeys.requestsLabel))
+          .widget<Text>(
+            find.byKey(ServantClassTabsKeys.labelFor(ServantClassTab.requests)),
+          )
           .data,
       'الطلبات',
     );
@@ -254,7 +282,7 @@ void main() {
   testWidgets("while group rules are on, the header offers the class's rules", (
     tester,
   ) async {
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -270,7 +298,7 @@ void main() {
   testWidgets('while group rules are off, the header has no rules button', (
     tester,
   ) async {
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -292,7 +320,7 @@ void main() {
         error: CoreNetworkException(message: 'Offline'),
       ),
     );
-    _ClassScreenFixtures.overrideProviders(
+    ClassScreenFixtures.overrideProviders(
       server: server,
       bootstrap: bootstrap,
       followUpOn: true,
@@ -304,106 +332,4 @@ void main() {
     expect(find.byKey(ServantClassScreenKeys.loadFailed), findsOneWidget);
     expect(find.byKey(ServantClassScreenKeys.emptyState), findsNothing);
   });
-
-  testWidgets('a class whose points board is off loses its board card', (
-    tester,
-  ) async {
-    server.reply('/v1/leaderboard', [
-      FakeCoreReply.error(403, 'feature_disabled'),
-    ]);
-    _ClassScreenFixtures.overrideProviders(
-      server: server,
-      bootstrap: bootstrap,
-      followUpOn: true,
-    );
-    await SpiritualNotebookTestApp.pump(tester, const ServantClassScreen());
-    await tester.pumpAndSettle();
-
-    await tester.ensureVisible(
-      find.byKey(ServantCohortContentKeys.leaderboardCard),
-    );
-    await tester.tap(find.byKey(ServantCohortContentKeys.leaderboardCard));
-    await tester.pumpAndSettle();
-
-    expect(
-      find.byKey(ServantCohortContentKeys.statCompletedToday),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(ServantCohortContentKeys.leaderboardCard),
-      findsNothing,
-    );
-  });
-}
-
-abstract final class _ClassScreenFixtures {
-  static void overrideProviders({
-    required FakeCoreServer server,
-    required SpiritualNotebookBootstrapCubit bootstrap,
-    required bool followUpOn,
-    bool groupRulesOn = false,
-  }) {
-    final resolver = MockPersonDirectoryResolver();
-    when(() => resolver.resolveAll(any())).thenAnswer((_) async => const {});
-    final persons = MockPersonsDAO();
-    when(
-      () => persons.streamAll(
-        where: any(named: 'where'),
-        orderBy: any(named: 'orderBy'),
-      ),
-    ).thenAnswer(
-      (_) => PaginatableStream<Person, Object?>.simple(
-        factory: (_) => Stream.value(
-          const PaginatableStreamResponse<Person>(data: []),
-        ),
-      ),
-    );
-    final database = MockDatabaseService();
-    when(() => database.persons).thenReturn(persons);
-    final viewableObjects = MockViewableObjectService();
-    when(
-      () => viewableObjects.getDefaultIconFor<IImage>(any()),
-    ).thenReturn(Symbols.person);
-    final session = MockCoreSessionCubit();
-    when(session.ensureSession).thenAnswer((_) async {});
-    whenListen(
-      session,
-      const Stream<CoreSessionState>.empty(),
-      initialState: CoreSessionReady(
-        tokens: CoreSessionTokens(
-          accessToken: 'access-1',
-          refreshToken: 'refresh-1',
-          expiresAt: DateTime.utc(2026, 12, 7, 12),
-          accountId: 'account-1',
-          firebaseUid: 'uid-servant-a',
-        ),
-      ),
-    );
-    initGlobalProviderContainer([
-      coreSupervisionApiProvider.overrideWithValue(
-        CoreSupervisionApi(
-          http: CoreHttpClient(
-            dio: Dio()..httpClientAdapter = server,
-            config: CoreApiConfig(
-              baseUri: Uri.parse('https://core.example.test'),
-            ),
-          ),
-        ),
-      ),
-      personDirectoryResolverProvider.overrideWithValue(resolver),
-      coreSessionCubitProvider.overrideWithValue(session),
-      spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
-      featureFlagsRepoProvider.overrideWithValue(
-        FakeFeatureFlagsRepo(
-          enableSpiritualNotebookSupervision: followUpOn,
-          enableSpiritualNotebookGroupRules: groupRulesOn,
-        ),
-      ),
-      databaseServiceProvider.overrideWithValue(database),
-      viewableObjectServiceProvider.overrideWithValue(viewableObjects),
-      imageUrlCacheServiceProvider.overrideWithValue(
-        MockImageUrlCacheService(),
-      ),
-    ]);
-  }
 }

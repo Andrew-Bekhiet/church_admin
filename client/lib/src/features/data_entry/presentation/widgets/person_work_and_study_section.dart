@@ -19,8 +19,8 @@ class PersonWorkAndStudySection extends StatelessWidget {
             title: const Text('السنة الدراسية'),
             subtitle: Text(person.studyYear?.name ?? ''),
           ),
-          if ((person.studyYearId ?? person.studyYear?.order) != null &&
-              (person.studyYearId ?? person.studyYear?.order)! > 12)
+          if (person.studyYearId ?? person.studyYear?.order
+              case final studyYearOrder? when studyYearOrder > 12)
             ListTile(
               title: const Text('الكلية'),
               subtitle: Text(person.college?.name ?? ''),

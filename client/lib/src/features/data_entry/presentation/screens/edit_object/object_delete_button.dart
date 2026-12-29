@@ -40,8 +40,7 @@ class ObjectDeleteButton<T extends ViewableWithIDAndImage>
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) =>
-          DeleteConfirmationDialog(objectName: savedObject.name),
+      builder: (_) => DeleteConfirmationDialog(objectName: savedObject.name),
     );
     if (confirmed != true || !context.mounted) return;
 
@@ -86,6 +85,9 @@ class ObjectDeleteButton<T extends ViewableWithIDAndImage>
   }
 }
 
-abstract final class ObjectDeleteButtonKeys {
-  static const Key deleteButton = ValueKey('Object Delete Button Key');
+abstract final class ObjectDeleteButtonKeys extends WidgetKeys {
+  static const Key deleteButton = ValueKey((
+    ObjectDeleteButtonKeys,
+    #deleteButton,
+  ));
 }

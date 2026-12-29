@@ -31,6 +31,7 @@ class EditPersonScrollView extends StatelessWidget {
           actions: [
             if (onDelete case final onDelete?)
               IconButton(
+                key: EditPersonScrollViewKeys.deleteButton,
                 onPressed: onDelete,
                 icon: const Icon(Symbols.delete),
                 tooltip: 'حذف',
@@ -41,7 +42,7 @@ class EditPersonScrollView extends StatelessWidget {
               form.identity.name,
               form.color,
             ]),
-            builder: (context, _) => AdvancedPhotoField<PersonEditError>(
+            builder: (_, _) => AdvancedPhotoField<PersonEditError>(
               field: form.photo,
               object: form.personForPhotoPreview,
               canDelete: !form.isCreate,
@@ -101,4 +102,11 @@ class EditPersonScrollView extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class EditPersonScrollViewKeys extends WidgetKeys {
+  static const Key deleteButton = ValueKey((
+    EditPersonScrollViewKeys,
+    #deleteButton,
+  ));
 }

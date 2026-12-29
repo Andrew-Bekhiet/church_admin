@@ -12,8 +12,8 @@ class AttendanceExportPeriodField extends StatelessWidget {
   final Color? heldDayColor;
   final ValueChanged<DateTimeRangePreset> onChanged;
 
-  /// Any period of one day is shown as «يوم واحد», however it was chosen.
-  DateTimeRangePreset get _selected => period.range.isSingleDay
+  DateTimeRangePreset get _periodWithOneDayAsSingleDay =>
+      period.range.isSingleDay
       ? SingleDayDateTimeRangePreset(day: period.range.start)
       : period;
 
@@ -27,8 +27,8 @@ class AttendanceExportPeriodField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final selected = _selected;
-    final editDates = _dateEditorFor(context, selected);
+    final selected = _periodWithOneDayAsSingleDay;
+    final hasDatesToChoose = _hasDatesToChoose(selected);
 
     return Column(
       children: [
@@ -77,29 +77,33 @@ class AttendanceExportPeriodField extends StatelessWidget {
                 : Symbols.date_range,
           ),
           title: Text(period.range.inWords),
-          trailing: editDates == null ? null : const Icon(Symbols.edit),
-          onTap: editDates,
+          trailing: hasDatesToChoose ? const Icon(Symbols.edit) : null,
+          onTap: hasDatesToChoose
+              ? () => unawaited(_maybePickDates(context, selected))
+              : null,
         ),
       ],
     );
   }
 
-  /// Null for a period that has no dates of its own to choose.
-  VoidCallback? _dateEditorFor(
-    BuildContext context,
-    DateTimeRangePreset preset,
-  ) => switch (preset) {
-    SingleDayDateTimeRangePreset(:final day) => () => unawaited(
-      _pickDay(context, day),
-    ),
-    CustomDateTimeRangePreset(:final range) => () => unawaited(
-      _pickRange(context, range),
-    ),
+  bool _hasDatesToChoose(DateTimeRangePreset preset) => switch (preset) {
+    SingleDayDateTimeRangePreset() || CustomDateTimeRangePreset() => true,
     TodayDateTimeRangePreset() ||
     PastMonthDateTimeRangePreset() ||
     PastQuarterDateTimeRangePreset() ||
-    PastYearDateTimeRangePreset() => null,
+    PastYearDateTimeRangePreset() => false,
   };
+
+  Future<void> _maybePickDates(
+    BuildContext context,
+    DateTimeRangePreset preset,
+  ) async {
+    if (preset case SingleDayDateTimeRangePreset(:final day)) {
+      await _pickDay(context, day);
+    } else if (preset case CustomDateTimeRangePreset(:final range)) {
+      await _pickRange(context, range);
+    }
+  }
 
   Future<void> _pickDay(BuildContext context, DateTime initialDay) async {
     final day = await AttendanceDayPicker.show(

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MarkerClusterBadge extends StatelessWidget {
@@ -20,6 +21,7 @@ class MarkerClusterBadge extends StatelessWidget {
       child: Center(
         child: Text(
           count.toString(),
+          key: MarkerClusterBadgeKeys.count,
           style: TextTheme.of(
             context,
           ).labelLarge?.copyWith(color: colorScheme.onPrimary),
@@ -27,4 +29,8 @@ class MarkerClusterBadge extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class MarkerClusterBadgeKeys extends WidgetKeys {
+  static const Key count = ValueKey((MarkerClusterBadgeKeys, #count));
 }

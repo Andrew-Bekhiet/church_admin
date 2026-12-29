@@ -1,11 +1,13 @@
-part of 'data_geomap.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 
 @immutable
-class _MapStreamResponse {
+class MapStreamResponse {
   final Position? location;
   final PersonsGeolocationsResponse? personsGeolocationsResponse;
 
-  const _MapStreamResponse(
+  const MapStreamResponse(
     this.location,
     this.personsGeolocationsResponse,
   );

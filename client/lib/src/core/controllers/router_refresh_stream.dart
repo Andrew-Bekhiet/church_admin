@@ -15,8 +15,8 @@ class RouterRefreshStream with ChangeNotifier {
   }
 
   @override
-  Future<void> dispose() async {
-    await _listener.cancel();
+  void dispose() {
+    unawaited(_listener.cancel());
 
     super.dispose();
   }

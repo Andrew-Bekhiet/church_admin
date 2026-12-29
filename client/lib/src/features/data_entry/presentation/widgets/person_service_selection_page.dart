@@ -49,7 +49,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
         showClasses: false,
         groupBuilder:
             (
-              context, {
+              _, {
               required service,
               required group,
             }) => StreamBuilder<bool>(
@@ -57,7 +57,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
               stream: selected.map(
                 (selection) => _isGroupSelected(selection, service, group),
               ),
-              builder: (context, entryChecked) => CheckboxListTile(
+              builder: (_, entryChecked) => CheckboxListTile(
                 onChanged: (c) {
                   if (c ?? false) {
                     selected.add({
@@ -71,11 +71,14 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
                           ),
                     });
                   } else {
+                    final selectedService = selected.value[service.id];
+                    if (selectedService == null) return;
+
                     selected.add({
                       ...selected.value,
-                      service.id: selected.value[service.id]!.copyWith(
-                        groups: selected.value[service.id]!.groups!
-                            .where((o) => o.id != group.id)
+                      service.id: selectedService.copyWith(
+                        groups: selectedService.groups
+                            ?.where((o) => o.id != group.id)
                             .toList(),
                       ),
                     });
@@ -88,7 +91,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
             ),
         serviceTrailingBuilder:
             (
-              context,
+              _,
               s, {
               onLongPress,
               onTap,
@@ -99,7 +102,7 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
               stream: selected.map(
                 (selection) => selection.containsKey(s.id),
               ),
-              builder: (context, entryChecked) => Checkbox(
+              builder: (_, entryChecked) => Checkbox(
                 key: PersonServiceSelectionPageKeys.checkboxFor(s.id),
                 onChanged: (c) {
                   if (c ?? false) {
@@ -144,11 +147,12 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
   }
 }
 
-abstract final class PersonServiceSelectionPageKeys {
-  static const Key confirmButton = ValueKey(
-    'Person Service Selection Confirm Button Key',
-  );
+abstract final class PersonServiceSelectionPageKeys extends WidgetKeys {
+  static const Key confirmButton = ValueKey((
+    PersonServiceSelectionPageKeys,
+    #confirmButton,
+  ));
 
   static Key checkboxFor(String serviceId) =>
-      ValueKey('Person Service Selection Checkbox $serviceId');
+      ValueKey((PersonServiceSelectionPageKeys, #checkboxFor, serviceId));
 }

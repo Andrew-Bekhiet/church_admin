@@ -7,8 +7,13 @@ class StoreFormController extends ObjectFormController<Store> {
   final Store? savedObject;
 
   final FamiliesDAO _familiesDAO;
+  final AddressFormServices _addressServices;
 
-  late final AddressFormController address;
+  late final address = AddressFormController(
+    initialAddress: initialDraft.address,
+    services: _addressServices,
+    isRequired: () => true,
+  );
   late final family = AdvancedFieldController<Family?, ObjectEditError>(
     initialValue: initialDraft.family,
     validator: (family) =>
@@ -20,7 +25,7 @@ class StoreFormController extends ObjectFormController<Store> {
   StoreFormController({
     required StoreEditIntent intent,
     required this._familiesDAO,
-    required AddressFormServices addressServices,
+    required this._addressServices,
     required super.currentUserId,
   }) : savedObject = switch (intent) {
          UpdateStore(:final store) => store,
@@ -33,11 +38,6 @@ class StoreFormController extends ObjectFormController<Store> {
          },
          debugName: 'store',
        ) {
-    address = AddressFormController(
-      initialAddress: initialDraft.address,
-      services: addressServices,
-      isRequired: () => true,
-    );
     registerFields([photo, name, family, color]);
     addSubform(address);
     family.subscribeToFields([address.geolocation]);
@@ -45,11 +45,11 @@ class StoreFormController extends ObjectFormController<Store> {
 
   ViewableObjectListController<Family> familiesMatching(
     Stream<String?> search,
-  ) => SearchableDaoListController.over(_familiesDAO)(search);
+  ) => SearchableDaoListController.over(_familiesDAO, search);
 
   @override
   Store toObject() => initialDraft.copyWith(
-    name: editedName,
+    name: PersonFormValues.text(initialDraft.name, name.fieldValue),
     address: address.toAddress(),
     family: family.fieldValue,
     familyId: family.fieldValue?.id,

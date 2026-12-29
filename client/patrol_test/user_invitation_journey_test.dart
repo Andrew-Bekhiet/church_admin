@@ -5,6 +5,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_widget_tester.dart';
 import 'support/user_management_robot.dart';
 
@@ -28,11 +29,11 @@ void main() {
       final verificationScreen = find.byKey(
         EmailVerificationScreenKeys.confirmEmailButtonKey,
       );
-      final existingPersonId = await E2eBackend.insertPerson(
+      final existingPersonId = await E2eSeed.insertPerson(
         existingPerson,
         serviceName: serviceName,
       );
-      final replacementPersonId = await E2eBackend.insertPerson(
+      final replacementPersonId = await E2eSeed.insertPerson(
         replacementPerson,
         serviceName: serviceName,
       );

@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -43,7 +44,10 @@ void main() {
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text(ObjectEditError.serviceRequired.message), findsOneWidget);
+    expect(
+      tester.errorIn(find.byKey(EditGroupScreenKeys.serviceField)),
+      ObjectEditError.serviceRequired.message,
+    );
     expect(harness.groupsDAO.createdObjects, isEmpty);
   });
 }
