@@ -2,12 +2,8 @@ import { getAuth } from "firebase-admin/auth";
 import { getRemoteConfig } from "firebase-admin/remote-config";
 import { https } from "firebase-functions/v2";
 import { assertUserEmailVerified, defaultHasuraClaims } from "../common";
-import {
-  findUserDataByEmail,
-  getHasuraUID,
-  linkAuthAccount,
-  UserData,
-} from "../hasura_interface";
+import { nullIfHasuraFails } from "../hasura/null_if_hasura_fails";
+import { findUserByEmail, getUidOfAuthId, tryLinkAuthAccount } from "./data/accounts";
 
 const enableAccountClaimingByEmailKey = "enableAccountClaimingByEmail";
 
@@ -36,7 +32,7 @@ export const tryClaimAccount = https.onCall({}, async (request) => {
   }
 
   const hasuraUid = authUser.customClaims?.["x-hasura-user-id"] ??
-    await getHasuraUID(authUser.uid);
+    await nullIfHasuraFails(getUidOfAuthId(authUser.uid));
   if (hasuraUid) {
     console.error(
       "Firebase account already has a Hasura user with uid",
@@ -65,16 +61,16 @@ export const tryClaimAccount = https.onCall({}, async (request) => {
 
   await getAuth().setCustomUserClaims(
     authUser.uid,
-    defaultHasuraClaims(claimed.hasura_uid),
+    defaultHasuraClaims(claimed.uid),
   );
 });
 
 export async function maybeClaimUserData(authUser: {
   email: string;
   uid: string;
-}): Promise<UserData | null> {
+}): Promise<{ uid: string } | null> {
   try {
-    const userData = await findUserDataByEmail(authUser.email);
+    const userData = await findUserByEmail(authUser.email);
 
     if (!userData) {
       console.log("No user data found for email", authUser.email);
@@ -82,10 +78,10 @@ export async function maybeClaimUserData(authUser: {
       return null;
     }
 
-    if (userData?.auth_id && userData.auth_id !== authUser.uid) {
+    if (userData.authId && userData.authId !== authUser.uid) {
       console.warn(
         "User data already linked to a different Firebase account",
-        userData.auth_id,
+        userData.authId,
         "!=",
         authUser.uid,
       );
@@ -93,14 +89,14 @@ export async function maybeClaimUserData(authUser: {
       return null;
     }
 
-    const claimed = await linkAuthAccount(userData.hasura_uid, authUser.uid);
+    const isLinked = await tryLinkAuthAccount({ uid: userData.uid, authId: authUser.uid });
 
-    if (!claimed) {
+    if (!isLinked) {
       console.error("Could not link auth account for user", authUser.uid);
       return null;
     }
 
-    return claimed;
+    return { uid: userData.uid };
   } catch (e) {
     console.error(e);
   }

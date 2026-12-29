@@ -1,28 +1,21 @@
 import { DateTime } from "luxon";
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { HasuraGraphqlError, HasuraRefusal, hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { CoreEvent } from "../domain/core_event";
 
 const INBOX_PRIMARY_KEY_CONSTRAINT = "khen_etfi_core_events_pkey";
 
-interface HasuraError {
-  message?: string;
-  extensions?: { code?: string };
-}
-
 export async function isCoreEventRecorded(id: string): Promise<boolean> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiCoreEventRecorded($id: String!) {
-          integrationKhenEtfiCoreEventsByPk(id: $id) {
-            id
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiCoreEventRecorded($id: String!) {
+        integrationKhenEtfiCoreEventsByPk(id: $id) {
+          id
         }
-      `,
-      variables: { id },
-      operationName: "khenEtfiCoreEventRecorded",
-    }),
-  );
+      }
+    `,
+    variables: { id },
+    operationName: "khenEtfiCoreEventRecorded",
+  });
 
   return data["integrationKhenEtfiCoreEventsByPk"] != null;
 }
@@ -36,29 +29,27 @@ export async function fieldsChangedByPersonEventsOccurredAfter({
   personRef: string;
   occurredAt: string;
 }): Promise<Set<string>> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiEventsOfPersonOccurredAfter(
-          $type: String!
-          $personRef: jsonb!
-          $occurredAt: timestamptz!
-        ) {
-          integrationKhenEtfiCoreEvents(
-            where: {
-              type: { _eq: $type }
-              occurredAt: { _gt: $occurredAt }
-              data: { _contains: $personRef }
-            }
-          ) {
-            data
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiEventsOfPersonOccurredAfter(
+        $type: String!
+        $personRef: jsonb!
+        $occurredAt: timestamptz!
+      ) {
+        integrationKhenEtfiCoreEvents(
+          where: {
+            type: { _eq: $type }
+            occurredAt: { _gt: $occurredAt }
+            data: { _contains: $personRef }
           }
+        ) {
+          data
         }
-      `,
-      variables: { type, personRef: { person_ref: personRef }, occurredAt },
-      operationName: "khenEtfiEventsOfPersonOccurredAfter",
-    }),
-  );
+      }
+    `,
+    variables: { type, personRef: { person_ref: personRef }, occurredAt },
+    operationName: "khenEtfiEventsOfPersonOccurredAfter",
+  });
   const laterEvents: { data: { changes?: Record<string, unknown> } }[] =
     data["integrationKhenEtfiCoreEvents"];
 
@@ -84,59 +75,60 @@ export async function recordCoreEventWithChangesUnlessRecorded(
     asUser,
   }: ChangesRecordedWithTheEvent,
 ): Promise<"recorded" | "already_recorded"> {
-  const response = await makeGraphqlRequest({
-    query: `
-      mutation ${operationName}(
-        $coreEvent: IntegrationKhenEtfiCoreEventsInsertInput!
-        ${variableDefinitions}
-      ) {
-        recordedCoreEvent: insertIntegrationKhenEtfiCoreEventsOne(object: $coreEvent) {
-          id
+  try {
+    await hasuraDataOrThrow({
+      query: `
+        mutation ${operationName}(
+          $coreEvent: IntegrationKhenEtfiCoreEventsInsertInput!
+          ${variableDefinitions}
+        ) {
+          recordedCoreEvent: insertIntegrationKhenEtfiCoreEventsOne(object: $coreEvent) {
+            id
+          }
+          ${fields}
         }
-        ${fields}
-      }
-    `,
-    variables: {
-      ...variables,
-      coreEvent: {
-        id: event.id,
-        type: event.type,
-        occurredAt: event.occurred_at,
-        data: event.data,
-        appliedAt: appliedAt?.toUTC().toISO() ?? null,
+      `,
+      variables: {
+        ...variables,
+        coreEvent: {
+          id: event.id,
+          type: event.type,
+          occurredAt: event.occurred_at,
+          data: event.data,
+          appliedAt: appliedAt?.toUTC().toISO() ?? null,
+        },
       },
-    },
-    operationName,
-    asUser,
-  });
-  const errors: HasuraError[] | undefined = response.data?.["errors"];
+      operationName,
+      asUser,
+    });
+  } catch (e) {
+    if (e instanceof HasuraRefusal && e.graphqlErrors.some(isInboxPrimaryKeyViolation)) {
+      return "already_recorded";
+    }
 
-  if (errors?.some(isInboxPrimaryKeyViolation)) return "already_recorded";
-
-  dataOrThrow(response);
+    throw e;
+  }
 
   return "recorded";
 }
 
 export async function deleteCoreEventsReceivedBefore(receivedBefore: DateTime): Promise<number> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        mutation deleteKhenEtfiCoreEventsReceivedBefore($receivedBefore: timestamptz!) {
-          deleteIntegrationKhenEtfiCoreEvents(where: { receivedAt: { _lt: $receivedBefore } }) {
-            affectedRows
-          }
+  const data = await hasuraDataOrThrow({
+    query: `
+      mutation deleteKhenEtfiCoreEventsReceivedBefore($receivedBefore: timestamptz!) {
+        deleteIntegrationKhenEtfiCoreEvents(where: { receivedAt: { _lt: $receivedBefore } }) {
+          affectedRows
         }
-      `,
-      variables: { receivedBefore: receivedBefore.toUTC().toISO() },
-      operationName: "deleteKhenEtfiCoreEventsReceivedBefore",
-    }),
-  );
+      }
+    `,
+    variables: { receivedBefore: receivedBefore.toUTC().toISO() },
+    operationName: "deleteKhenEtfiCoreEventsReceivedBefore",
+  });
 
   return data["deleteIntegrationKhenEtfiCoreEvents"].affectedRows;
 }
 
-function isInboxPrimaryKeyViolation(error: HasuraError): boolean {
+function isInboxPrimaryKeyViolation(error: HasuraGraphqlError): boolean {
   return error.extensions?.code === "constraint-violation" &&
-    (error.message ?? "").includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);
+    error.message.includes(`"${INBOX_PRIMARY_KEY_CONSTRAINT}"`);
 }

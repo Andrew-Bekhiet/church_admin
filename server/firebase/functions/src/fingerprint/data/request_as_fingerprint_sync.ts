@@ -1,4 +1,4 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 
 const FINGERPRINT_SYNC_ROLE = "fingerprint_sync";
 
@@ -7,12 +7,10 @@ export async function requestAsFingerprintSync(
   variables: object,
   operationName: string,
 ) {
-  return dataOrThrow(
-    await makeGraphqlRequest({
-      query,
-      variables,
-      operationName,
-      asRole: FINGERPRINT_SYNC_ROLE,
-    }),
-  );
+  return await hasuraDataOrThrow({
+    query,
+    variables,
+    operationName,
+    asRole: FINGERPRINT_SYNC_ROLE,
+  });
 }

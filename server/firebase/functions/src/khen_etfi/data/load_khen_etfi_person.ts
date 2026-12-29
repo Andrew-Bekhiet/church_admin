@@ -1,4 +1,4 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import {
   KhenEtfiContact,
   KhenEtfiFamilyAdminContact,
@@ -20,28 +20,26 @@ interface FamilyAdminContactRow extends ContactRow {
 export async function loadKhenEtfiPersonFields(
   personId: string,
 ): Promise<KhenEtfiPersonFields | null> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiPersonFields($personId: uuid!) {
-          personsByPk(id: $personId) {
-            id
-            name
-            gender
-            birthdate
-            studyYearId
-            familyId
-            personType {
-              isFamilyAdmin
-            }
-            deletedAt
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiPersonFields($personId: uuid!) {
+        personsByPk(id: $personId) {
+          id
+          name
+          gender
+          birthdate
+          studyYearId
+          familyId
+          personType {
+            isFamilyAdmin
           }
+          deletedAt
         }
-      `,
-      variables: { personId },
-      operationName: "khenEtfiPersonFields",
-    }),
-  );
+      }
+    `,
+    variables: { personId },
+    operationName: "khenEtfiPersonFields",
+  });
   const person = data["personsByPk"];
 
   if (!person) return null;
@@ -62,44 +60,42 @@ export async function loadKhenEtfiPersonContacts(
   personId: string,
   familyId: string | null,
 ): Promise<KhenEtfiPersonContacts> {
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiPersonContacts(
-          $personId: uuid!
-          $familyId: uuid
-          $hasFamily: Boolean!
-        ) {
-          contacts(where: { personId: { _eq: $personId } }) {
-            id
-            phone
-            isMainPhone
-            createdAt
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiPersonContacts(
+        $personId: uuid!
+        $familyId: uuid
+        $hasFamily: Boolean!
+      ) {
+        contacts(where: { personId: { _eq: $personId } }) {
+          id
+          phone
+          isMainPhone
+          createdAt
+        }
+        resolvedContacts(
+          where: {
+            effectiveFamilyId: { _eq: $familyId }
+            personType: { isFamilyAdmin: { _eq: true } }
+            _or: [
+              { personId: { _isNull: true } }
+              { personId: { _neq: $personId } }
+            ]
           }
-          resolvedContacts(
-            where: {
-              effectiveFamilyId: { _eq: $familyId }
-              personType: { isFamilyAdmin: { _eq: true } }
-              _or: [
-                { personId: { _isNull: true } }
-                { personId: { _neq: $personId } }
-              ]
-            }
-          ) @include(if: $hasFamily) {
-            id
-            phone
-            isMainPhone
-            createdAt
-            personType {
-              name
-            }
+        ) @include(if: $hasFamily) {
+          id
+          phone
+          isMainPhone
+          createdAt
+          personType {
+            name
           }
         }
-      `,
-      variables: { personId, familyId, hasFamily: familyId !== null },
-      operationName: "khenEtfiPersonContacts",
-    }),
-  );
+      }
+    `,
+    variables: { personId, familyId, hasFamily: familyId !== null },
+    operationName: "khenEtfiPersonContacts",
+  });
   const familyAdminRows: FamilyAdminContactRow[] = data["resolvedContacts"] ?? [];
 
   return {

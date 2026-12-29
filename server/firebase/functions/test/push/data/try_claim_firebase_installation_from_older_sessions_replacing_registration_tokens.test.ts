@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import {
   tryClaimFirebaseInstallationFromOlderSessionsReplacingRegistrationTokens,
-} from "../../src/hasura_interface";
+} from "../../../src/push/data/push_targets";
 import {
   newPushToken,
   ownersOfInstallationId,
@@ -10,7 +10,7 @@ import {
   seedHumanUser,
   seedPushTarget,
   sortedByKindThenToken,
-} from "../support/local_hasura";
+} from "../../support/local_hasura";
 
 const earlierSession = new Date("2026-11-20T10:00:00Z");
 const middleSession = new Date("2026-11-20T11:00:00Z");

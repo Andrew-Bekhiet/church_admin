@@ -2,8 +2,8 @@ import { getAuth } from "firebase-admin/auth";
 import { https } from "firebase-functions/v2";
 import * as z from "zod";
 import { assertUserAuthenticated, defaultHasuraClaims } from "../common";
-import { claimInvitation } from "../hasura_interface";
 import { hasuraAdminSecret } from "../secrets";
+import { tryClaimInvitation } from "./data/accounts";
 import { recordInvitationAttemptOrThrow } from "./invitation_attempt_limiter";
 import { InviteCode } from "./invitation_code_normalizer";
 
@@ -47,13 +47,13 @@ export const applyInvitationCode = https.onCall<
 
   let hasuraUID: string | null;
   try {
-    const newUser = await claimInvitation({
+    const claimedUser = await tryClaimInvitation({
       code,
-      firebaseAuthUID: authUser.uid,
+      authId: authUser.uid,
       email: authUser.email,
     });
 
-    hasuraUID = newUser?.hasuraUid ?? null;
+    hasuraUID = claimedUser?.uid ?? null;
   } catch (e) {
     console.error("Could not claim invitation", authUser.uid, e);
     throwNotFound();

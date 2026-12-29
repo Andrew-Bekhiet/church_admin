@@ -1,6 +1,6 @@
 import { getAuth } from "firebase-admin/auth";
 import { https } from "firebase-functions/v2";
-import { getHasuraUIDOrThrow, releaseUserAccount } from "../hasura_interface";
+import { getUidOfAuthId, releaseUserAccount } from "./data/accounts";
 
 export const deleteMyAccount = https.onCall(async (data) => {
   const uid = data.auth?.uid;
@@ -10,7 +10,7 @@ export const deleteMyAccount = https.onCall(async (data) => {
   }
 
   try {
-    const hasuraUID = await getHasuraUIDOrThrow(uid);
+    const hasuraUID = await getUidOfAuthId(uid);
 
     if (hasuraUID) await releaseUserAccount(hasuraUID);
 

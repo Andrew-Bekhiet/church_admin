@@ -1,17 +1,12 @@
 import { getAuth, UserRecord } from "firebase-admin/auth";
 import { https } from "firebase-functions/v2";
 import { AuthData } from "firebase-functions/v2/tasks";
-import {
-  checkUserApproved,
-  getUserPermissionsByFirebaseUID,
-} from "./hasura_interface";
+import { CallerGrants, getCallerApproval, getCallerGrants } from "./auth/data/callers";
+import { nullIfHasuraFails } from "./hasura/null_if_hasura_fails";
 
-export function requiredName(value: unknown): string {
-  if (typeof value !== "string" || value.trim().length === 0) {
-    throw new https.HttpsError("invalid-argument", "invalid name");
-  }
-
-  return value.trim();
+export interface ApprovedCaller {
+  authUser: UserRecord;
+  uidLinkedToAuthId: string | null;
 }
 
 export function defaultHasuraClaims(hasuraUID: string) {
@@ -52,32 +47,36 @@ export async function assertUserEmailVerified(
 
 export async function assertUserAuthenticatedAndApproved(
   authData: AuthData | undefined,
-): Promise<UserRecord> {
+): Promise<ApprovedCaller> {
   const { token } = assertAuthenticated(authData);
   const authUser = await assertUserEmailVerified(authData);
+  const claimedUid = token["x-hasura-user-id"];
+  const approval = await nullIfHasuraFails(
+    getCallerApproval({ claimedUid, authId: authUser.uid }),
+  );
 
-  if (!(await checkUserApproved(token["x-hasura-user-id"]))) {
-    console.error("User is not approved", token["x-hasura-user-id"]);
+  if (!approval?.isApproved) {
+    console.error("User is not approved", claimedUid);
     throw new https.HttpsError("unauthenticated", "unauthenticated");
   }
 
-  return authUser;
+  return { authUser, uidLinkedToAuthId: approval.uidLinkedToAuthId };
 }
 
 export async function assertUserCanOnboard(
   authData: AuthData | undefined,
-): Promise<UserRecord> {
+): Promise<CallerGrants> {
   const authUser = await assertUserEmailVerified(authData);
-  const permissions = await getUserPermissionsByFirebaseUID(authUser.uid);
+  const caller = await nullIfHasuraFails(getCallerGrants(authUser.uid));
 
   if (
-    !permissions.includes("approved") ||
-    (!permissions.includes("manageAllUsers") &&
-      !permissions.includes("onboardUsers"))
+    !caller?.permissions.includes("approved") ||
+    (!caller.permissions.includes("manageAllUsers") &&
+      !caller.permissions.includes("onboardUsers"))
   ) {
     console.error("User cannot onboard accounts", authUser.uid);
     throw new https.HttpsError("permission-denied", "permission-denied");
   }
 
-  return authUser;
+  return caller;
 }

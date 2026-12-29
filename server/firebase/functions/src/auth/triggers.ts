@@ -1,11 +1,12 @@
 import { getAuth } from "firebase-admin/auth";
 import { HttpsError } from "firebase-functions/v2/https";
 import { beforeUserCreated } from "firebase-functions/v2/identity";
+import { nullIfHasuraFails } from "../hasura/null_if_hasura_fails";
 import {
     createAdminUser,
-    createPerson,
+    createServantPersonOfUser,
     getAllAvailablePermissions,
-} from "../hasura_interface";
+} from "./data/created_users";
 
 export const beforeUserSignUp = beforeUserCreated(async (event) => {
     const users = (await getAuth().listUsers(2)).users;
@@ -16,24 +17,24 @@ export const beforeUserSignUp = beforeUserCreated(async (event) => {
     const authUser = event.data!;
 
     try {
-        const allPermissions = await getAllAvailablePermissions();
-        const dbUser = await createAdminUser({
+        const allPermissions = await nullIfHasuraFails(getAllAvailablePermissions());
+        const dbUser = await nullIfHasuraFails(createAdminUser({
             authId: authUser.uid,
             email: authUser.email!,
-            permissions: allPermissions,
-        });
+            permissions: allPermissions ?? [],
+        }));
 
         if (!dbUser) {
             console.error("Could not insert user into database");
             throw new HttpsError("unknown", "");
         }
 
-        const { hasuraUid } = dbUser;
+        const { uid: hasuraUid } = dbUser;
 
-        await createPerson({
+        await nullIfHasuraFails(createServantPersonOfUser({
             name: authUser.displayName ?? authUser.email ?? "Admin",
             uid: hasuraUid,
-        });
+        }));
 
         return {
             emailVerified: true,

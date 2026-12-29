@@ -1,4 +1,4 @@
-import { getPushTargetsForAnyOfPermissions } from "../hasura_interface";
+import { getPushTargetsForAnyOfPermissions } from "./data/push_targets";
 import { PushTarget } from "./push_target";
 import {
   PushDelivery,

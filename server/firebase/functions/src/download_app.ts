@@ -13,7 +13,7 @@ type Version = {
 const expiryWindowMillis = 1000 * 60 * 20;
 
 export const getAppDownloadLink = https.onCall({}, async (context) => {
-  const currentUser = await assertUserAuthenticatedAndApproved(context.auth);
+  const { authUser } = await assertUserAuthenticatedAndApproved(context.auth);
   const platform = context.data.platform ?? "android";
   const extension = platform === "android" ? "apk" : "ipa";
 
@@ -24,7 +24,7 @@ export const getAppDownloadLink = https.onCall({}, async (context) => {
 
   console.log(
     "Generating download link for user",
-    currentUser.uid,
+    authUser.uid,
     "platform",
     platform,
   );

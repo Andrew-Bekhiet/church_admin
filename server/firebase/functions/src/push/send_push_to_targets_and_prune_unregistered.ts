@@ -4,7 +4,7 @@ import {
   Message,
   SendResponse,
 } from "firebase-admin/messaging";
-import { deletePushTargetsOfAnyOwner } from "../hasura_interface";
+import { deletePushTargetsOfAnyOwner } from "./data/push_targets";
 import { PushTarget, PushTargetKind } from "./push_target";
 
 export type PushPayload = Pick<Message, "notification" | "data" | "android" | "apns">;

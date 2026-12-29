@@ -5,7 +5,7 @@ import * as fs from "fs";
 import * as path from "path";
 import * as z from "zod";
 import { assertUserAuthenticatedAndApproved } from "../common";
-import { makeGraphqlRequest } from "../hasura_interface";
+import { HasuraRefusal, hasuraDataOrThrow } from "../hasura/hasura_data_or_throw";
 import { buildExportVariables } from "./build_export_variables";
 import { buildWorkbookBuffer, type ExportPayload } from "./to_excel";
 
@@ -83,22 +83,13 @@ export async function exportDataHandler(
 
   const { areasIds, servicesIds, classesIds, groupsIds } = requestData.data;
 
-  const result = await fetchExportData({
+  const payload = await fetchExportData({
     hasuraUID,
     areasIds,
     servicesIds,
     classesIds,
     groupsIds,
   });
-
-  const payload = result.data?.["data"] as ExportPayload | undefined;
-  if (!payload) {
-    const errors = result.data?.["errors"];
-    console.error("Failed to fetch export data", errors);
-
-    throw new https.HttpsError("internal", "Failed to fetch export data");
-  }
-
   const workbookDataBuffer = buildWorkbookBuffer(payload);
 
   const file = getStorage()
@@ -132,29 +123,14 @@ async function authenticateExportRequest({
   canExportAllClasses: boolean;
   canExportAllGroups: boolean;
 }> {
-  const response = await makeGraphqlRequest({
-    query: await getAuthorizeExportRequestGQLQuery(),
-    variables: {
-      uid: hasuraUID,
-      areasIds: exportDataRequest.areasIds,
-      servicesIds: exportDataRequest.servicesIds,
-      classesIds: exportDataRequest.classesIds,
-      groupsIds: exportDataRequest.groupsIds,
-    },
-    operationName: "authorizeExportRequest",
+  const permissions = await fetchExportPermissionsOrNoneWhenRefused({
+    hasuraUID,
+    exportDataRequest,
   });
 
-  const data = response.data?.["data"]?.["authUsersPermissionsByEntityId"] ??
-    [];
-
-  type PermissionRecordResponse = {
-    allowExport: boolean;
-    entityId: string | null;
-    entityType: string;
-  };
   type EntityType = "any" | "area" | "service" | "class" | "group";
 
-  const entitiesIdsByType: Record<EntityType, Set<string | null>> = data.reduce(
+  const entitiesIdsByType: Record<EntityType, Set<string | null>> = permissions.reduce(
     (
       acc: Record<EntityType, Set<string | null>>,
       p: PermissionRecordResponse,
@@ -200,6 +176,42 @@ async function authenticateExportRequest({
   };
 }
 
+interface PermissionRecordResponse {
+  allowExport: boolean;
+  entityId: string | null;
+  entityType: string;
+}
+
+async function fetchExportPermissionsOrNoneWhenRefused({
+  hasuraUID,
+  exportDataRequest,
+}: {
+  hasuraUID: string;
+  exportDataRequest: z.infer<typeof ExportDataRequestData>;
+}): Promise<PermissionRecordResponse[]> {
+  try {
+    const data = await hasuraDataOrThrow({
+      query: await getAuthorizeExportRequestGQLQuery(),
+      variables: {
+        uid: hasuraUID,
+        areasIds: exportDataRequest.areasIds,
+        servicesIds: exportDataRequest.servicesIds,
+        classesIds: exportDataRequest.classesIds,
+        groupsIds: exportDataRequest.groupsIds,
+      },
+      operationName: "authorizeExportRequest",
+    });
+
+    return data["authUsersPermissionsByEntityId"];
+  } catch (e) {
+    if (!(e instanceof HasuraRefusal)) throw e;
+
+    console.error("Failed to authorize the export", e);
+
+    return [];
+  }
+}
+
 async function fetchExportData({
   hasuraUID,
   areasIds,
@@ -212,7 +224,7 @@ async function fetchExportData({
   servicesIds: string[];
   classesIds: string[];
   groupsIds: string[];
-}) {
+}): Promise<ExportPayload> {
   const exportDataGQLQuery = await getExportDataGQLQuery();
   const variables = buildExportVariables({
     areasIds,
@@ -221,13 +233,21 @@ async function fetchExportData({
     groupsIds,
   });
 
-  return makeGraphqlRequest({
-    query: exportDataGQLQuery,
-    variables,
-    operationName: "exportData",
-    asUser: hasuraUID,
-    asRole: "user",
-  });
+  try {
+    return await hasuraDataOrThrow({
+      query: exportDataGQLQuery,
+      variables,
+      operationName: "exportData",
+      asUser: hasuraUID,
+      asRole: "user",
+    });
+  } catch (e) {
+    if (!(e instanceof HasuraRefusal)) throw e;
+
+    console.error("Failed to fetch export data", e);
+
+    throw new https.HttpsError("internal", "Failed to fetch export data");
+  }
 }
 
 async function getAuthorizeExportRequestGQLQuery() {

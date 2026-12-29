@@ -1,4 +1,4 @@
-import { dataOrThrow, makeGraphqlRequest } from "../../hasura_interface";
+import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
 import { PushTarget, distinctPushTargetsOf } from "../../push/push_target";
 import { KhenEtfiPermissionHolder, holdsKhenEtfiPermission } from "../domain/khen_etfi_permission_holder";
 import { KhenEtfiPush } from "../domain/khen_etfi_push";
@@ -57,37 +57,35 @@ async function loadApprovedRecipientCandidates(
     { authId: { _in: namedAuthIds } },
     ...(permission === null ? [] : anyPermissionHolder),
   ];
-  const data = dataOrThrow(
-    await makeGraphqlRequest({
-      query: `
-        query khenEtfiPushRecipients(
-          $approved: String!
-          $candidates: [AuthUsersDataBoolExp!]!
-          $permissions: [String!]!
+  const data = await hasuraDataOrThrow({
+    query: `
+      query khenEtfiPushRecipients(
+        $approved: String!
+        $candidates: [AuthUsersDataBoolExp!]!
+        $permissions: [String!]!
+      ) {
+        authUsersData(
+          where: { permissions: { permission: { _eq: $approved } }, _or: $candidates }
         ) {
-          authUsersData(
-            where: { permissions: { permission: { _eq: $approved } }, _or: $candidates }
-          ) {
-            ${GRANT_HOLDER_FIELDS}
-            authId
-            adminOn {
-              ${ADMIN_ON_SCOPE_FIELDS}
-            }
-            fcmTokens {
-              kind
-              token
-            }
+          ${GRANT_HOLDER_FIELDS}
+          authId
+          adminOn {
+            ${ADMIN_ON_SCOPE_FIELDS}
+          }
+          fcmTokens {
+            kind
+            token
           }
         }
-      `,
-      variables: {
-        approved: APPROVED_PERMISSION,
-        candidates: candidateConditions,
-        permissions: PERMISSIONS_DECIDING_ASSIGNMENTS,
-      },
-      operationName: "khenEtfiPushRecipients",
-    }),
-  );
+      }
+    `,
+    variables: {
+      approved: APPROVED_PERMISSION,
+      candidates: candidateConditions,
+      permissions: PERMISSIONS_DECIDING_ASSIGNMENTS,
+    },
+    operationName: "khenEtfiPushRecipients",
+  });
 
   return data["authUsersData"];
 }

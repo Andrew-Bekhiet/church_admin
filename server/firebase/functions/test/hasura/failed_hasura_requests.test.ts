@@ -1,13 +1,12 @@
+import { storageBucket } from "firebase-functions/params";
 import assert from "node:assert/strict";
 import { createServer, Server } from "node:http";
 import { AddressInfo } from "node:net";
 import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { inspect } from "node:util";
-import {
-  getHasuraUID,
-  getHasuraUIDOrThrow,
-  updatePhotoTime,
-} from "../../src/hasura_interface";
+import { getUidOfAuthId } from "../../src/auth/data/accounts";
+import { nullIfHasuraFails } from "../../src/hasura/null_if_hasura_fails";
+import { onPhotoUploaded } from "../../src/storage_triggers";
 import { closedLocalhostUrl } from "../support/fake_khen_etfi_core";
 
 const ADMIN_SECRET = "admin-secret-of-the-failed-requests-test";
@@ -49,15 +48,15 @@ describe("a failed Hasura request", () => {
   });
 
   it("logs the operation and the status without the admin secret when it falls back", async () => {
-    assert.equal(await getHasuraUID("some-auth-id"), null);
+    assert.equal(await nullIfHasuraFails(getUidOfAuthId("some-auth-id")), null);
 
     const log = everythingIn(logged);
-    assert.match(log, /getUserByFirebaseUID.*500/);
+    assert.match(log, /getUidOfAuthId.*500/);
     assert.equal(log.includes(ADMIN_SECRET), false);
   });
 
   it("logs and throws without the admin secret when it rethrows", async () => {
-    const thrown = await updatePhotoTime("persons", PHOTO_OWNER_ID, null)
+    const thrown = await uploadPhotoOf(PHOTO_OWNER_ID)
       .then(() => assert.fail("expected a failure"), (e: unknown) => e);
 
     assert.match(everythingIn(logged), /updatePhotoTime.*500/);
@@ -67,13 +66,21 @@ describe("a failed Hasura request", () => {
   it("throws the connection failure without the admin secret when Hasura cannot be reached", async () => {
     process.env.HASURA_SERVER = `${await closedLocalhostUrl()}/v1/graphql`;
 
-    const thrown = await getHasuraUIDOrThrow("some-auth-id")
+    const thrown = await getUidOfAuthId("some-auth-id")
       .then(() => assert.fail("expected a failure"), (e: unknown) => e);
 
-    assert.match(everythingIn(thrown), /getUserByFirebaseUID.*ECONNREFUSED/);
+    assert.match(everythingIn(thrown), /getUidOfAuthId.*ECONNREFUSED/);
     assert.equal(everythingIn(thrown).includes(ADMIN_SECRET), false);
   });
 });
+
+async function uploadPhotoOf(personId: string): Promise<void> {
+  const path = `persons/${personId}`;
+
+  await (onPhotoUploaded.run as (event: unknown) => unknown)({
+    data: { id: `${storageBucket.value()}/${path}/1`, name: path, updated: "2026-12-24T10:00:00.000Z" },
+  });
+}
 
 function restoreEnvironmentVariable(name: string, value: string | undefined): void {
   if (value === undefined) {

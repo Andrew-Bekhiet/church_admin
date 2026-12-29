@@ -4,12 +4,8 @@ import { storageBucket } from "firebase-functions/params";
 import { storage as functions_storage } from "firebase-functions/v2";
 import { RESET_VALUE } from "firebase-functions/v2/options";
 import * as sharp from "sharp";
-import {
-  PhotoTable,
-  photoTables,
-  updatePhotoBlurHash,
-  updatePhotoTime,
-} from "./hasura_interface";
+import { updatePhotoBlurHash, updatePhotoTime } from "./photos/data/photos";
+import { PhotoTable, photoTables } from "./photos/photo_table";
 
 export const onPhotoUploaded = functions_storage.onObjectFinalized(
   { bucket: storageBucket, maxInstances: RESET_VALUE },
@@ -55,7 +51,7 @@ function _checkIsValidObject(
   object: functions_storage.StorageObjectData,
 ): { table: PhotoTable; file: string } | null {
   const regexp = RegExp(
-    `^church-data-admin\\.appspot\\.com\\/(?<table>(${
+    `^${storageBucket.value().replace(/\./g, "\\.")}\\/(?<table>(${
       photoTables
         .map((s) => `(${s})`)
         .join(
