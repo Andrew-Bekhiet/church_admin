@@ -8,41 +8,39 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
   static const int _pageSize = 1000;
 
   final BehaviorSubject<String?> _search = BehaviorSubject.seeded(null);
-  late final PaginatableStreamBase<User> _users;
   late final StreamSubscription<List<User>> _usersSubscription;
   late final StreamSubscription<String> _searchTrackingSubscription;
+  final UsersDAO _usersDao;
   final AnalyticsService _analyticsService;
   final LoggingService _loggingService;
+  late final PaginatableStreamBase<User> _users = _usersDao.streamAllWithConfig(
+    streamAllConfig: _usersDao.baseStreamAllConfig,
+    searchQuery: _search.stream,
+    where: Stream.value([
+      Filter(const DotField(), LogicalOperator.or, [
+        Filter(
+          UserFields().currentUserCanManageThisUser,
+          PrimitiveOperator.eq,
+          true,
+        ),
+        Filter(
+          UserFields().userType,
+          MultiSelectOperator.noneOf,
+          [UserType.human.storedName],
+        ),
+      ]),
+    ]),
+    overrideTotalLimit: _pageSize,
+  );
 
   ManageUsersCubit({
     UsersDAO? usersDao,
     AnalyticsService? analyticsService,
     LoggingService? loggingService,
-  }) : _analyticsService = analyticsService ?? AnalyticsService.I,
+  }) : _usersDao = usersDao ?? DatabaseService.I.users,
+       _analyticsService = analyticsService ?? AnalyticsService.I,
        _loggingService = loggingService ?? LoggingService.I,
        super(const ManageUsersState()) {
-    final dao = usersDao ?? DatabaseService.I.users;
-
-    _users = dao.streamAllWithConfig(
-      streamAllConfig: dao.baseStreamAllConfig,
-      searchQuery: _search.stream,
-      where: Stream.value([
-        Filter(const DotField(), LogicalOperator.or, [
-          Filter(
-            UserFields().currentUserCanManageThisUser,
-            PrimitiveOperator.eq,
-            true,
-          ),
-          Filter(
-            UserFields().userType,
-            MultiSelectOperator.noneOf,
-            [UserType.human.storedName],
-          ),
-        ]),
-      ]),
-      overrideTotalLimit: _pageSize,
-    );
-
     _usersSubscription = _users.listen(
       _loadNextPage,
       onError: _reportAndShowLoadError,

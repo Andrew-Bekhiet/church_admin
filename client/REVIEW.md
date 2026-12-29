@@ -76,15 +76,13 @@ Review each test for what it proves:
 - Flag implementation tests, as `client/AGENTS.md` defines them under Tests: counting calls, testing wiring, or pinning a JSON shape in a test that is not about JSON.
 - Flag a test that only pins structure, such as which metadata fields a type offers or which type a list holds. It restates the implementation and breaks on any refactor. Ask for the observable output instead: the query produced, the state reached, or what the user sees.
 - Build fixtures from model objects, not raw JSON maps. Assert against the injected fixture value and keep any unit conversion (`percent / 100`). Key seeded data on the same objects, `nile.id` rather than `'nile'`. For a computed result, write the expected value independently instead of reusing the code under test. A product value the test does not own, such as a default template or a placeholder token, comes from the code that owns it, not a copied literal.
-- Find widgets through the widget's own `<Widget>Keys` members, never by text or by rebuilding a `ValueKey` value. A new Keys member whose value is a string rather than a `(<Widget>Keys, #member)` record is a finding (see `client/AGENTS.md`).
-- Test cubits and blocs with `blocTest`.
+- Find widgets through the widget's own `<Widget>Keys` members, never by rebuilding a `ValueKey` value. The analyzer refuses finders by text, icon and tooltip. When a test moves from such a finder to a key, check that the text it asserted is still asserted.
 - When the code branches on a permission variant, such as a manager scoped to some areas versus one who manages all users, check that a test covers each branch.
 - Ask for semantics assertions only when the change alters a label, role, or state. Not every widget test needs one.
 
 ## Not findings here
 
 - Channel wording (the open label, the failure text, the SMS-only labels and the queue's channel icon) lives in the presentation-side `MessageChannelLabels` switch over the sealed `MessageChannel`, by the owner's ruling on ENG-318. Do not move it onto the channel classes, which would give them a second reason to change, or onto the bulk actions, which are selection-bar commands. A bulk action never references another action. "Let the type answer for itself" does not apply here: the bulk actions are not members of the channel family, and wording is what the consumer decides.
-- `!` and magic numbers are unenforced house style (`client/AGENTS.md`). Raise them only in code the PR adds, as a single Trivial finding listing every location, and never in moved code.
 - Established conventions that are not findings: a `<Widget>Keys` companion class in the widget's file, a sealed family kept in one file, `*Fields` extensions beside their models with a reasoned lint ignore, and private mocks and fakes inside the test file that uses them, as long as `test/src/fakes/` has no shared copy of the same class.
 - Arrange and Act steps written out again in each test. In tests, visible setup is worth more than shared helpers, so leave the repetition.
 - `.g.dart` output. Review the generator in `packages/church_admin_generator` instead.

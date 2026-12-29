@@ -83,18 +83,20 @@ class PersonContactSectionFixture {
   );
 
   Future<void> tapCall(WidgetTester tester) async {
-    await tester.tap(find.byTooltip('اجراء مكالمة'));
+    await tester.tap(find.byKey(PhoneNumberPropertyWidgetKeys.callButton));
     await tester.pumpAndSettle();
   }
 
   Future<void> addOwnNumberToDeviceContacts(WidgetTester tester) async {
     await pumpSection(tester);
     await runZonedGuarded(
-      () => tester.tap(find.byTooltip('اضافة الى جهات الاتصال')),
+      () => tester.tap(
+        find.byKey(PhoneNumberPropertyWidgetKeys.addToContactsButton),
+      ),
       (error, _) => uncaughtErrors.add(error),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حفظ جهة الاتصال'));
+    await tester.tap(find.byKey(PersonContactSectionKeys.saveContactButton));
     await tester.pumpAndSettle();
   }
 }

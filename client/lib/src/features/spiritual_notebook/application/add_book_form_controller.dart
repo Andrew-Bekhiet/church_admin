@@ -64,7 +64,7 @@ class AddBookFormController extends AdvancedFormController {
     );
   }
 
-  /// A Google Drive file over https; the Core checks the exact shape.
+  // A Google Drive file over https; the Core checks the exact shape.
   AddBookError? _validateDriveUrl(String value) {
     final uri = Uri.tryParse(value.trim());
     if (uri == null ||
@@ -86,8 +86,8 @@ class AddBookFormController extends AdvancedFormController {
     return null;
   }
 
-  /// [value] as a count, typed in Latin digits or, on a phone set to
-  /// Arabic, in Arabic-Indic or Persian ones.
+  // [value] as a count, typed in Latin digits or, on a phone set to
+  // Arabic, in Arabic-Indic or Persian ones.
   int? _pageCountOf(String value) => value.asTypedWholeNumber;
 
   String? _textOrNull(AdvancedTextFieldController<AddBookError> field) {

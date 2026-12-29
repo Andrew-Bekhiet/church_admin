@@ -1,9 +1,11 @@
+import 'dart:io' show HttpStatus;
+
 import 'package:church_admin/church_admin.dart';
 
 class CoreNotebookApi {
   final CoreHttpClient _http;
 
-  /// The last program answer per program id, with the `ETag` it came with.
+  // The last program answer per program id, with the `ETag` it came with.
   final Map<String, ({String etag, ProgramCatalog catalog})> _cachedPrograms =
       {};
 
@@ -32,7 +34,7 @@ class CoreNotebookApi {
       extraHeaders: cached != null ? {'If-None-Match': cached.etag} : null,
       allowNotModified: cached != null,
     );
-    if (cached != null && response.statusCode == CoreHttpClient.notModified) {
+    if (cached != null && response.statusCode == HttpStatus.notModified) {
       return cached.catalog;
     }
 
@@ -94,6 +96,38 @@ class CoreNotebookApi {
 
   Future<RuleView> getRule(String profileId) =>
       _http.getRuleOf(['profiles', profileId]);
+
+  Future<OwnItems> getOwnItems(String profileId) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      _profilePath(profileId, ['own-rule']),
+    );
+
+    return OwnItems.fromJson(response.data ?? const {});
+  }
+
+  /// Replaces what he added, from [effectiveDate] (today or later) on. The
+  /// Core takes all seven weekdays.
+  Future<OwnItems> setOwnItems({
+    required String profileId,
+    required String opId,
+    required String effectiveDate,
+    required List<RuleWeekday> weekdays,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'PUT',
+      _profilePath(profileId, ['own-rule']),
+      data: {
+        'op_id': opId,
+        'effective_date': effectiveDate,
+        'weekdays': [
+          for (final day in RuleWeek.of(weekdays).weekdays) day.toWriteJson(),
+        ],
+      },
+    );
+
+    return OwnItems.fromJson(response.data ?? const {});
+  }
 
   Future<SacramentResult> recordSacrament({
     required String profileId,
@@ -219,7 +253,7 @@ class CoreNotebookApi {
     return ClaimCodeResult.fromJson(response.data ?? const {});
   }
 
-  /// `/v1/profiles/{profileId}/…`, each segment percent-encoded.
+  // `/v1/profiles/{profileId}/…`, each segment percent-encoded.
   String _profilePath(String profileId, [List<String> rest = const []]) =>
       CoreHttpClient.pathOf(['profiles', profileId, ...rest]);
 }

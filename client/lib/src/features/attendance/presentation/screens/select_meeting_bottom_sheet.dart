@@ -28,7 +28,7 @@ class SelectMeetingBottomSheet extends StatelessWidget {
       expand: false,
       initialChildSize: 0.6,
       maxChildSize: 0.9,
-      builder: (context, scrollController) => Column(
+      builder: (_, scrollController) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -44,7 +44,7 @@ class SelectMeetingBottomSheet extends StatelessWidget {
             child: BlocProvider(
               create: (_) => SelectMeetingCubit(),
               child: BlocBuilder<SelectMeetingCubit, SelectMeetingState>(
-                builder: (context, state) => switch (state) {
+                builder: (_, state) => switch (state) {
                   SelectMeetingLoading() => const Center(
                     child: CircularProgressIndicator(),
                   ),
@@ -62,7 +62,9 @@ class SelectMeetingBottomSheet extends StatelessWidget {
                       final meeting = meetings[index];
 
                       return MeetingListTile(
-                        key: SelectMeetingBottomSheetKeys.meeting(meeting.id),
+                        key: SelectMeetingBottomSheetKeys.meetingFor(
+                          meeting.id,
+                        ),
                         meeting: meeting,
                         selected: meeting.id == currentMeeting.id,
                         onTap: () => Navigator.of(context).pop(meeting),
@@ -79,7 +81,7 @@ class SelectMeetingBottomSheet extends StatelessWidget {
   }
 }
 
-abstract final class SelectMeetingBottomSheetKeys {
-  static Key meeting(String meetingId) =>
-      ValueKey('Select Meeting Bottom Sheet $meetingId Key');
+abstract final class SelectMeetingBottomSheetKeys extends WidgetKeys {
+  static Key meetingFor(String meetingId) =>
+      ValueKey((SelectMeetingBottomSheetKeys, #meetingFor, meetingId));
 }

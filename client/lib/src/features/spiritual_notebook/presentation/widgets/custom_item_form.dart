@@ -1,5 +1,4 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «بند حر»: a title the servant writes, done («علامة») or counted
@@ -68,29 +67,28 @@ class _CustomItemFormState extends State<CustomItemForm> {
               Expanded(
                 child: Text('الهدف اليومي', style: textTheme.bodyMedium),
               ),
-              IconButton(
-                key: CustomItemFormKeys.decrementTarget,
-                tooltip: 'تقليل الهدف',
-                icon: const Icon(Symbols.remove),
-                onPressed: _target <= 1
+              NotebookStepper(
+                decrementKey: CustomItemFormKeys.decrementTarget,
+                incrementKey: CustomItemFormKeys.incrementTarget,
+                decrementTooltip: 'تقليل الهدف',
+                incrementTooltip: 'زيادة الهدف',
+                onDecrement: _target <= 1
                     ? null
                     : () => setState(() => _target--),
-              ),
-              Text(
-                _target.inArabicDigits,
-                key: CustomItemFormKeys.target,
-                style: textTheme.titleMedium,
-              ),
-              IconButton(
-                key: CustomItemFormKeys.incrementTarget,
-                tooltip: 'زيادة الهدف',
-                icon: const Icon(Symbols.add),
-                onPressed: () => setState(() => _target++),
+                onIncrement: _target < RuleItem.maxDailyTarget
+                    ? () => setState(() => _target++)
+                    : null,
+                child: Text(
+                  _target.inArabicDigits,
+                  key: CustomItemFormKeys.target,
+                  style: textTheme.titleMedium,
+                ),
               ),
             ],
           ),
         FilledButton(
           key: CustomItemFormKeys.submit,
+          style: SpiritualNotebookColors.of(context).submitButtonStyle,
           onPressed: _submit,
           child: const Text('ضيف البند'),
         ),

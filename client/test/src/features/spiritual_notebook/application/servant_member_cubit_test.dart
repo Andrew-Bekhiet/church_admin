@@ -189,8 +189,14 @@ void main() {
         personRef: linkedSummary.personRef,
         text: 'وحشتنا',
       ),
-      verify: (cubit) =>
-          expect(cubit.state, ServantMemberEncouraged.from(loaded)),
+      verify: (cubit) => expect(
+        cubit.state,
+        ServantMemberLoaded.from(
+          loaded,
+          encouragementSent: true,
+          outcome: const EncouragementSent(),
+        ),
+      ),
     );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
@@ -222,7 +228,12 @@ void main() {
       ),
       verify: (cubit) => expect(
         cubit.state,
-        ServantMemberEncouragementSkipped.from(loaded, 'outside_assignment'),
+        ServantMemberLoaded.from(
+          loaded,
+          outcome: const EncouragementSkipped(
+            EncouragementSkipReason.outsideAssignment,
+          ),
+        ),
       ),
     );
 
@@ -252,28 +263,30 @@ void main() {
       ),
       verify: (cubit) => expect(
         cubit.state,
-        isA<ServantMemberEncourageFailed>().having(
-          (failed) => failed.error,
+        isA<ServantMemberLoaded>().having(
+          (page) => (page.outcome! as EncouragementFailed).error,
           'error',
           isA<CoreRateLimitedException>(),
         ),
       ),
     );
 
-    test('one day that cannot be read gives nothing to show', () async {
-      when(
-        () => supervisionApi.getPersonDay('person-1', '2026-12-07'),
-      ).thenThrow(const CoreForbiddenException(message: ''));
-      final cubit = ServantMemberCubit(
-        supervisionApi: supervisionApi,
-        featureFlags: followUpOn,
-      );
-      addTearDown(cubit.close);
+    blocTest<ServantMemberCubit, ServantMemberState>(
+      'one day that cannot be read gives nothing to show',
+      build: () {
+        when(
+          () => supervisionApi.getPersonDay('person-1', '2026-12-07'),
+        ).thenThrow(const CoreForbiddenException(message: ''));
 
-      final day = await cubit.tryFetchPersonDay('person-1', '2026-12-07');
-
-      expect(day, isNull);
-    });
+        return ServantMemberCubit(
+          supervisionApi: supervisionApi,
+          featureFlags: followUpOn,
+        );
+      },
+      act: (cubit) async =>
+          dayGiven = await cubit.tryFetchPersonDay('person-1', '2026-12-07'),
+      verify: (_) => expect(dayGiven, isNull),
+    );
 
     blocTest<ServantMemberCubit, ServantMemberState>(
       'one day that is read is given to show',

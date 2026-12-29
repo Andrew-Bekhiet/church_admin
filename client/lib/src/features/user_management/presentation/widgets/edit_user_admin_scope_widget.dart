@@ -76,6 +76,7 @@ class EditUserAdminScopeWidget extends StatelessWidget {
   }
 }
 
-abstract final class EditUserAdminScopeWidgetKeys {
-  static Key scope(String objectId) => ValueKey(('Admin Scope Key', objectId));
+abstract final class EditUserAdminScopeWidgetKeys extends WidgetKeys {
+  static Key scope(String objectId) =>
+      ValueKey((EditUserAdminScopeWidgetKeys, #scope, objectId));
 }

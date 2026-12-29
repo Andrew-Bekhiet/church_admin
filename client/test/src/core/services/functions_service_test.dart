@@ -81,7 +81,7 @@ void main() {
       final result = MockExportResult();
       when(() => result.data).thenReturn({'downloadUrl': downloadUrl});
       when(
-        () => exportAttendanceCallable.call<dynamic>(any()),
+        () => exportAttendanceCallable.call<Object?>(any()),
       ).thenAnswer((_) async => result);
 
       final url = await unit.exportAttendance(
@@ -97,7 +97,7 @@ void main() {
 
       expect(url, downloadUrl);
       verify(
-        () => exportAttendanceCallable.call<dynamic>({
+        () => exportAttendanceCallable.call<Object?>({
           'meetingId': 'meeting',
           'audience': 'onlyPersons',
           'dayFrom': '2026-10-01',
@@ -113,4 +113,4 @@ void main() {
 class MockHttpsCallableResult extends Mock
     implements HttpsCallableResult<void> {}
 
-class MockExportResult extends Mock implements HttpsCallableResult<dynamic> {}
+class MockExportResult extends Mock implements HttpsCallableResult<Object?> {}

@@ -45,8 +45,14 @@ class UserPermissionsUpdateHelper {
   final List<AdminOnData> newAdminOn;
   final List<AdminOnData> oldAdminOn;
 
-  late final IterableDifferenceResult<AdminOnData> _adminOnDiff;
-  late final IterableDifferenceResult<UserPermission> _permissionsDiff;
+  late final IterableDifferenceResult<AdminOnData> _adminOnDiff = diff(
+    oldAdminOn.toSet(),
+    newAdminOn.toSet(),
+  );
+  late final IterableDifferenceResult<UserPermission> _permissionsDiff = diff(
+    oldPermissions.toSet(),
+    newPermissions.toSet(),
+  );
 
   bool get hasChanges =>
       _adminOnDiff.added.isNotEmpty ||
@@ -94,8 +100,5 @@ class UserPermissionsUpdateHelper {
     required this.newAdminOn,
     required this.oldAdminOn,
     required this.userId,
-  }) {
-    _permissionsDiff = diff(oldPermissions.toSet(), newPermissions.toSet());
-    _adminOnDiff = diff(oldAdminOn.toSet(), newAdminOn.toSet());
-  }
+  });
 }

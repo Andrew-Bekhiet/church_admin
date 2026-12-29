@@ -3,17 +3,18 @@ import 'package:material_ui/material_ui.dart';
 
 class ChipTabBarPersistentHeaderDelegate
     extends SliverPersistentHeaderDelegate {
+  static const double _collapsedHeightReduction = 6;
+  static const double _expandedHeightFactor = 1.2;
+
   final Widget? filtersWidget;
   final ViewableObjectService viewableObjectService;
   final List<({String label, IconData icon})> tabs;
 
-  bool get _hasFilters => filtersWidget != null;
+  @override
+  double get minExtent => kToolbarHeight - _collapsedHeightReduction;
 
   @override
-  double get minExtent => kToolbarHeight - 6;
-
-  @override
-  double get maxExtent => kToolbarHeight * 1.2;
+  double get maxExtent => kToolbarHeight * _expandedHeightFactor;
 
   ChipTabBarPersistentHeaderDelegate({
     required this.tabs,
@@ -28,6 +29,7 @@ class ChipTabBarPersistentHeaderDelegate
     bool overlapsContent,
   ) {
     final theme = Theme.of(context);
+    final filtersWidget = this.filtersWidget;
 
     return Material(
       surfaceTintColor: theme.colorScheme.surfaceTint,
@@ -37,7 +39,7 @@ class ChipTabBarPersistentHeaderDelegate
       color: theme.scaffoldBackgroundColor,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: _hasFilters
+        child: filtersWidget != null
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -58,7 +60,7 @@ class ChipTabBarPersistentHeaderDelegate
                       child: ChipTabBar(tabs: tabs),
                     ),
                   ),
-                  filtersWidget!,
+                  filtersWidget,
                 ],
               )
             : ChipTabBar(tabs: tabs),

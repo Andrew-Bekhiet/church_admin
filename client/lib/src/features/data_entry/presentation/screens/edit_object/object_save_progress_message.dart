@@ -11,10 +11,13 @@ class ObjectSaveProgressMessage extends StatelessWidget {
   Widget build(BuildContext context) {
     return BlocBuilder<StateStreamable<ObjectSaveProgress>, ObjectSaveProgress>(
       bloc: progress,
-      builder: (context, progress) => Row(
+      builder: (_, progress) => Row(
         children: [
           Expanded(
-            child: Text(progress.message),
+            child: Text(
+              progress.message,
+              key: ObjectSaveProgressMessageKeys.message,
+            ),
           ),
           CircularProgressIndicator(
             value: switch (progress) {
@@ -29,4 +32,11 @@ class ObjectSaveProgressMessage extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ObjectSaveProgressMessageKeys extends WidgetKeys {
+  static const Key message = ValueKey((
+    ObjectSaveProgressMessageKeys,
+    #message,
+  ));
 }

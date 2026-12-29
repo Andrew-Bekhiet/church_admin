@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 class MessageTemplateEditingController extends TextEditingController {
   static const int _firstPlaceholderCodeUnit = 0xE000;
+  static const int _hexadecimalRadix = 16;
 
   final List<FieldMetadata> fields;
   late final RegExp _placeholderCharacterPattern = RegExp(
@@ -36,7 +37,7 @@ class MessageTemplateEditingController extends TextEditingController {
     final lastPlaceholderCodeUnit =
         _firstPlaceholderCodeUnit + fields.length - 1;
 
-    return '[\\u{E000}-\\u{${lastPlaceholderCodeUnit.toRadixString(16)}}]';
+    return '[\\u{E000}-\\u{${lastPlaceholderCodeUnit.toRadixString(_hexadecimalRadix)}}]';
   }
 
   MessageTemplateEditingController({required MessageTemplate template})

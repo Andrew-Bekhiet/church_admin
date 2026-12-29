@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
+import '../../../../shown_texts.dart';
 import 'admin_users_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -34,7 +35,10 @@ void main() {
 
       expect(find.byType(AdminUsers), findsOneWidget);
       expect(find.byType(ImageObjectWidget), findsNWidgets(7));
-      expect(find.text('+4'), findsOneWidget);
+      expect(
+        tester.textIn(find.byKey(AdminUsersRemainingAdminsKeys.count)),
+        '+4',
+      );
     });
 
     testWidgets('Displays all when <= 7', (tester) async {
@@ -50,7 +54,7 @@ void main() {
 
       expect(find.byType(AdminUsers), findsOneWidget);
       expect(find.byType(ImageObjectWidget), findsNWidgets(5));
-      expect(find.textContaining('+'), findsNothing);
+      expect(find.byKey(AdminUsersRemainingAdminsKeys.count), findsNothing);
     });
 
     testWidgets('Shows remaining in dialog', (tester) async {

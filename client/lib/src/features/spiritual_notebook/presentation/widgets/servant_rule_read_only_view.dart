@@ -1,38 +1,84 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// A rule's seven weekdays, read only: on «قانوني», and on a member's rule
-/// for a servant who may not change it. An item a class's or service's rule
-/// put there says where it comes from.
-class ServantRuleReadOnlyView extends StatelessWidget {
-  final RuleView rule;
+class ServantRuleReadOnlyView extends StatefulWidget {
+  final List<RuleWeekday> weekdays;
 
   /// The cohorts the app holds: they say whether the cohort an item comes
   /// from is a class or a service.
   final List<CoreCohort> knownCohorts;
 
+  /// Whether the items he added stand elsewhere, out of the whole week.
+  final bool hidesOwnItems;
+
+  /// Whether the reader is the one whose rule it is.
+  final bool isReadersOwn;
+
+  final CairoDay? today;
+
   const ServantRuleReadOnlyView({
-    required this.rule,
+    required this.weekdays,
     this.knownCohorts = const [],
+    this.hidesOwnItems = false,
+    this.isReadersOwn = false,
+    this.today,
     super.key,
   });
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 12,
-    children: [
-      for (final weekday in rule.weekdays)
-        ServantRuleWeekdayCard(
-          key: ServantRuleReadOnlyViewKeys.weekdayFor(weekday.weekday),
-          weekday: weekday,
-          knownCohorts: knownCohorts,
+  State<ServantRuleReadOnlyView> createState() =>
+      _ServantRuleReadOnlyViewState();
+}
+
+class _ServantRuleReadOnlyViewState extends State<ServantRuleReadOnlyView> {
+  CoreWeekday? _pickedDay;
+
+  @override
+  void didUpdateWidget(ServantRuleReadOnlyView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!listEquals(widget.weekdays, oldWidget.weekdays)) _pickedDay = null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final week = RuleWeek.of(widget.weekdays);
+    final entries =
+        (widget.hidesOwnItems && _pickedDay == null
+                ? week.withoutOwnItems()
+                : week)
+            .entriesOn(_pickedDay);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 16,
+      children: [
+        RuleDayStrip(
+          selected: _pickedDay,
+          onSelected: (day) => setState(() => _pickedDay = day),
         ),
-    ],
-  );
+        if (entries.isEmpty)
+          Padding(
+            padding: const EdgeInsetsDirectional.symmetric(vertical: 24),
+            child: Text(
+              'مفيش بنود هنا.',
+              key: ServantRuleReadOnlyViewKeys.empty,
+              style: TextTheme.of(context).bodyLarge,
+              textAlign: TextAlign.center,
+            ),
+          )
+        else
+          RuleSectionsView.readOnly(
+            entries: entries,
+            knownCohorts: widget.knownCohorts,
+            isReadersOwn: widget.isReadersOwn,
+            today: widget.today,
+          ),
+      ],
+    );
+  }
 }
 
 abstract final class ServantRuleReadOnlyViewKeys extends WidgetKeys {
-  static Key weekdayFor(int weekday) =>
-      ValueKey((ServantRuleReadOnlyViewKeys, #weekdayFor, weekday));
+  static const Key empty = ValueKey((ServantRuleReadOnlyViewKeys, #empty));
 }

@@ -42,15 +42,18 @@ class ViewableObjectCard<T extends Viewable> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tapObject = _onTap;
+    final longPressObject = _onLongPress;
+
     return SizedBox.square(
       dimension: size,
       child: Card.filled(
         elevation: selected ?? config.selected ? 4 : 1,
         color: object.color,
         child: InkWell(
-          onTap: _onTap != null ? () => _onTap!(object) : null,
-          onLongPress: _onLongPress != null
-              ? () => _onLongPress!(object)
+          onTap: tapObject != null ? () => tapObject(object) : null,
+          onLongPress: longPressObject != null
+              ? () => longPressObject(object)
               : null,
           child: Padding(
             padding: const EdgeInsets.all(8),

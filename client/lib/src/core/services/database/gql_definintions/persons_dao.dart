@@ -38,14 +38,16 @@ class PersonsDAO extends FullCRUDDAO<Person>
       UpdateObjectConfig(
         document: documentNodeMutationupdatePerson,
         varsConstructor: _updatePersonVarsConstructor,
-        parserFn: db.parser.singleOrNullParser(fromJson, 'updatePersonsByPk'),
+        parserFn: (data) =>
+            db.parser.parseSingleOrNull(data, fromJson, 'updatePersonsByPk'),
       );
   @override
   late final CreateObjectConfig<Person> baseCreateObjectConfig =
       CreateObjectConfig(
         document: documentNodeMutationinsertPerson,
         varsConstructor: _createPersonVarsConstructor,
-        parserFn: db.parser.singleParser(fromJson, 'insertPersonsOne'),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, fromJson, 'insertPersonsOne'),
       );
 
   PersonsDAO({required super.db}) : super(fromJson: Person.fromJson);
@@ -103,7 +105,7 @@ class PersonsDAO extends FullCRUDDAO<Person>
       variables: Variables_Query_personServicesClassesGroups(
         id: personId.toUuid(),
       ).toJson(),
-      parserFn: db.parser.singleOrNullParser(Person.fromJson),
+      parserFn: (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsed(queryOptions);
@@ -118,41 +120,42 @@ class PersonsDAO extends FullCRUDDAO<Person>
       variables: Variables_Query_personsPhoneContacts(
         ids: personsIds.map((id) => id.toUuid()).toList(),
       ).toJson(),
-      parserFn: db.parser.listParser(Person.fromJson),
+      parserFn: (data) => db.parser.parseList(data, Person.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsed(queryOptions, onlineFirst: true);
   }
 
   Future<PersonsGeolocationsResponse?> personsGeolocations({
-    List<UuidValue> areasIds = const [],
-    List<UuidValue> streetsIds = const [],
-    List<UuidValue> familiesIds = const [],
-    List<UuidValue> storesIds = const [],
-    List<UuidValue> servicesIds = const [],
-    List<UuidValue> classesIds = const [],
-    List<UuidValue> groupsIds = const [],
-    bool getAreas = false,
-    bool getStreets = false,
-    bool getFamilies = false,
-    bool getStores = false,
-    bool getPersons = false,
+    required GeomapOptions options,
     String? personId,
   }) {
-    assert(
-      getAreas || getStreets || getFamilies || getStores || getPersons,
-      'At lease one type should be fetched',
-    );
+    final GeomapOptions(:layers) = options;
+    final areasIds = options.selectedAreas.map((e) => e.id.toUuid()).toList();
+    final streetsIds = options.selectedStreets
+        .map((e) => e.id.toUuid())
+        .toList();
+    final familiesIds = options.selectedFamilies
+        .map((e) => e.id.toUuid())
+        .toList();
+    final storesIds = options.selectedStores.map((e) => e.id.toUuid()).toList();
+    final servicesIds = options.selectedServices
+        .map((e) => e.id.toUuid())
+        .toList();
+    final classesIds = options.selectedClasses
+        .map((e) => e.id.toUuid())
+        .toList();
+    final groupsIds = options.selectedGroups.map((e) => e.id.toUuid()).toList();
 
     final queryOptions = QueryOptions(
       document: transformDocument(documentNodeQuerypersonsGeolocations),
       operationName: 'personsGeolocations',
       variables: Variables_Query_personsGeolocations(
-        getAreas: getAreas,
-        getStreets: getStreets,
-        getFamilies: getFamilies,
-        getStores: getStores,
-        getPersons: getPersons,
+        getAreas: layers.contains(GeoMapLayer.areas),
+        getStreets: layers.contains(GeoMapLayer.streets),
+        getFamilies: layers.contains(GeoMapLayer.families),
+        getStores: layers.contains(GeoMapLayer.stores),
+        getPersons: layers.contains(GeoMapLayer.persons),
         areasIds: areasIds,
         familiesIds: familiesIds,
         storesIds: storesIds,
@@ -237,7 +240,7 @@ class PersonsDAO extends FullCRUDDAO<Person>
         visitHistory: options.visitHistoryAnalysis,
         editHistory: options.editHistoryAnalysis,
       ).toJson(),
-      parserFn: db.parser.singleOrNullParser(Person.fromJson),
+      parserFn: (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsedNullable(queryOptions);
@@ -258,7 +261,11 @@ class PersonsDAO extends FullCRUDDAO<Person>
           lastConfession: lastConfession,
         ).toJson(),
         parserFn: (data) {
-          final value = data.values.whereType<Map?>().lastOrNull?['person'];
+          final value =
+              data.values
+                      .whereType<Map<Object?, Object?>?>()
+                      .lastOrNull?['person']
+                  as Map<Object?, Object?>?;
           if (value == null) return null;
 
           return Person.fromJson(value.cast<String, Object?>());

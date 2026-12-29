@@ -8,8 +8,8 @@ class HomeDailySneksarBody extends StatelessWidget {
   static final NumberFormat _numberFormat = NumberFormat('#', 'ar_EG');
   static final RegExp _digit = RegExp(r'\d');
 
-  /// Writes each digit of [text] through [_numberFormat], one by one, so a
-  /// leading zero stays.
+  // Writes each digit of [text] through [_numberFormat], one by one, so a
+  // leading zero stays.
   static String _formatDigits(String text) => text.replaceAllMapped(
     _digit,
     (match) => _numberFormat.format(
@@ -70,6 +70,7 @@ class HomeDailySneksarBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     _formatDigits(commemoration),
+                    key: HomeDailySneksarBodyKeys.commemorationFor(index),
                     style: textTheme.bodyLarge,
                   ),
                 ),
@@ -84,6 +85,9 @@ class HomeDailySneksarBody extends StatelessWidget {
 
 abstract final class HomeDailySneksarBodyKeys extends WidgetKeys {
   static const Key date = ValueKey((HomeDailySneksarBodyKeys, #date));
+
+  static Key commemorationFor(int index) =>
+      ValueKey((HomeDailySneksarBodyKeys, #commemorationFor, index));
 
   static Key numberFor(int index) =>
       ValueKey((HomeDailySneksarBodyKeys, #numberFor, index));

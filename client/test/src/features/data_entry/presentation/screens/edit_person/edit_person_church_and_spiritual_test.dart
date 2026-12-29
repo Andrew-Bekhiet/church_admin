@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -25,20 +26,43 @@ void main() {
     tester,
   ) async {
     await harness.open(tester, UpdatePerson(person: boy));
-    expect(find.text('الكنيسة التي يخدم بها'), findsNothing);
+    expect(
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.servingChurch),
+      findsNothing,
+    );
 
-    await harness.scrollTo(tester, find.text('خادم؟'));
-    await tester.tap(find.text('خادم؟'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isServant),
+    );
+    await tester.tap(
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isServant),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('الكنيسة التي يخدم بها'), findsOneWidget);
-    expect(find.text('نوع الخدمة'), findsOneWidget);
+    expect(
+      tester.labelIn(
+        find.byKey(PersonEditChurchAndSpiritualSectionKeys.servingChurch),
+      ),
+      'الكنيسة التي يخدم بها',
+    );
+    expect(
+      tester.labelIn(
+        find.byKey(PersonEditChurchAndSpiritualSectionKeys.serviceType),
+      ),
+      'نوع الخدمة',
+    );
   });
 
   testWidgets('a man can be a shammas', (tester) async {
     await harness.open(tester, UpdatePerson(person: boy));
 
-    expect(find.text('شماس؟'), findsOneWidget);
+    expect(
+      tester.textIn(
+        find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+      ),
+      'شماس؟',
+    );
   });
 
   testWidgets('a woman cannot be a shammas', (tester) async {
@@ -48,60 +72,116 @@ void main() {
     );
 
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
-    expect(find.text('شماس؟'), findsNothing);
+    expect(
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+      findsNothing,
+    );
   });
 
   testWidgets('choosing female hides the shammas checkbox', (tester) async {
     await harness.open(tester, UpdatePerson(person: boy));
 
-    await harness.scrollTo(tester, find.text('أنثى'));
-    await tester.tap(find.text('أنثى'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(
+        PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(Gender.female),
+      ),
+    );
+    await tester.tap(
+      find.byKey(
+        PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(Gender.female),
+      ),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('شماس؟'), findsNothing);
+    expect(
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+      findsNothing,
+    );
   });
 
   testWidgets('ticking shammas asks for the shammas level', (tester) async {
     await harness.open(tester, UpdatePerson(person: boy));
 
-    await harness.scrollTo(tester, find.text('شماس؟'));
-    await tester.tap(find.text('شماس؟'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+    );
+    await tester.tap(
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text('رتبة الشموسية'), findsOneWidget);
+    expect(
+      tester.labelIn(
+        find.byKey(PersonEditChurchAndSpiritualSectionKeys.shammasLevel),
+      ),
+      'رتبة الشموسية',
+    );
   });
 
   testWidgets('saving a shammas without a level is refused', (tester) async {
     await harness.open(tester, UpdatePerson(person: boy));
-    await harness.scrollTo(tester, find.text('شماس؟'));
-    await tester.tap(find.text('شماس؟'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+    );
+    await tester.tap(
+      find.byKey(PersonEditChurchAndSpiritualSectionKeys.isShammas),
+    );
     await tester.pumpAndSettle();
 
     await harness.tapSave(tester);
 
     expect(harness.persons.updatedPeople, isEmpty);
-    expect(find.text('برجاء اختيار رتبة الشموسية'), findsOneWidget);
+    expect(
+      tester.errorIn(
+        find.byKey(PersonEditChurchAndSpiritualSectionKeys.shammasLevel),
+      ),
+      'برجاء اختيار رتبة الشموسية',
+    );
   });
 
   testWidgets('choosing a marital status shows it', (tester) async {
     await harness.open(tester, UpdatePerson(person: boy));
 
-    await harness.scrollTo(tester, find.text('الحالة الاجتماعية'));
-    await tester.tap(find.text('الحالة الاجتماعية'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditMaritalStatusAndTypeSectionKeys.martialStatusField),
+    );
+    await tester.tap(
+      find.byKey(PersonEditMaritalStatusAndTypeSectionKeys.martialStatusField),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(MartialStatus.married.label));
+    await tester.tap(
+      find.byKey(ViewableObjectWidgetKeys.titleFor(MartialStatus.married.name)),
+    );
     await tester.pumpAndSettle();
 
-    expect(find.text(MartialStatus.married.label), findsOneWidget);
+    expect(
+      tester.textIn(
+        find.byKey(
+          PersonEditMaritalStatusAndTypeSectionKeys.martialStatusValue,
+        ),
+      ),
+      MartialStatus.married.label,
+    );
   });
 
   testWidgets('the chosen marital status is saved', (tester) async {
     await harness.open(tester, UpdatePerson(person: boy));
 
-    await harness.scrollTo(tester, find.text('الحالة الاجتماعية'));
-    await tester.tap(find.text('الحالة الاجتماعية'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditMaritalStatusAndTypeSectionKeys.martialStatusField),
+    );
+    await tester.tap(
+      find.byKey(PersonEditMaritalStatusAndTypeSectionKeys.martialStatusField),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(MartialStatus.married.label));
+    await tester.tap(
+      find.byKey(ViewableObjectWidgetKeys.titleFor(MartialStatus.married.name)),
+    );
     await tester.pumpAndSettle();
     await harness.tapSave(tester);
 

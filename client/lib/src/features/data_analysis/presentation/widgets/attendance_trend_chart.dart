@@ -7,6 +7,21 @@ import 'package:material_ui/material_ui.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
 class AttendanceTrendChart extends StatelessWidget {
+  static const int _fewestPointsForTrend = 2;
+  static const int _lightShadeLightening = 14;
+  static const int _lightShadeSaturation = 12;
+  static const int _deepShadeSaturation = 8;
+  static const double _subtleOpacity = 0.35;
+  static const double _borderOpacity = 0.18;
+  static const double _emptyChartMaxY = 10;
+  static const int _yAxisIntervals = 5;
+  static const int _labelEveryPointUpTo = 7;
+  static const int _labelEveryOtherPointUpTo = 14;
+  static const int _labelEveryFourthPointUpTo = 30;
+  static const int _everyOtherPoint = 2;
+  static const int _everyFourthPoint = 4;
+  static const int _mostXLabels = 6;
+
   final Color? color;
 
   final List<(DateTime day, int value)> points;
@@ -15,32 +30,34 @@ class AttendanceTrendChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (points.length < 2) return const SizedBox.shrink();
+    if (points.length < _fewestPointsForTrend) return const SizedBox.shrink();
 
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final chartColor = color ?? colorScheme.primary;
-    final chartColorLight = chartColor.lighten(14).saturate(12);
-    final chartColorDeep = chartColor.darken().saturate(8);
-    final subtleColor = colorScheme.onSurface.withValues(alpha: 0.35);
-    final borderColor = colorScheme.onSurface.withValues(alpha: 0.18);
+    final chartColorLight = chartColor
+        .lighten(_lightShadeLightening)
+        .saturate(_lightShadeSaturation);
+    final chartColorDeep = chartColor.darken().saturate(_deepShadeSaturation);
+    final subtleColor = colorScheme.onSurface.withValues(alpha: _subtleOpacity);
+    final borderColor = colorScheme.onSurface.withValues(alpha: _borderOpacity);
 
     // Reversed sorting because the app is RTL and fl_chart doesn't support
     // RTL yet. https://github.com/imaNNeo/fl_chart/issues/2001
     final sorted = points.sorted((a, b) => -a.$1.compareTo(b.$1));
     final maxCount = sorted.map((p) => p.$2).reduce(max).toDouble();
-    final maxY = maxCount > 0 ? maxCount : 10.0;
-    final yInterval = (maxY / 5).ceilToDouble();
+    final maxY = maxCount > 0 ? maxCount : _emptyChartMaxY;
+    final yInterval = (maxY / _yAxisIntervals).ceilToDouble();
 
     final spots = [
       for (int i = 0; i < sorted.length; i++)
         FlSpot(i.toDouble(), sorted[i].$2.toDouble()),
     ];
     final xLabelsInterval = switch (sorted.length) {
-      <= 7 => 1,
-      <= 14 => 2,
-      <= 30 => 4,
-      _ => (sorted.length / 6).ceil(),
+      <= _labelEveryPointUpTo => 1,
+      <= _labelEveryOtherPointUpTo => _everyOtherPoint,
+      <= _labelEveryFourthPointUpTo => _everyFourthPoint,
+      _ => (sorted.length / _mostXLabels).ceil(),
     }.toDouble();
 
     final xLabelsDateFormat = DateFormat.Md('ar-EG');
@@ -118,7 +135,7 @@ class AttendanceTrendChart extends StatelessWidget {
                   showTitles: true,
                   reservedSize: 30,
                   interval: xLabelsInterval,
-                  getTitlesWidget: (value, meta) {
+                  getTitlesWidget: (value, _) {
                     final idx = value.toInt();
                     if (idx < 0 || idx >= sorted.length) {
                       return const SizedBox.shrink();
@@ -154,22 +171,21 @@ class AttendanceTrendChart extends StatelessWidget {
               ),
             ),
             lineTouchData: LineTouchData(
-              getTouchedSpotIndicator: (barData, indicators) => indicators
+              getTouchedSpotIndicator: (_, indicators) => indicators
                   .map(
-                    (index) => TouchedSpotIndicatorData(
+                    (_) => TouchedSpotIndicatorData(
                       FlLine(
                         color: chartColorDeep.withValues(alpha: 0.6),
                         strokeWidth: 1.5,
                         dashArray: [4, 4],
                       ),
                       FlDotData(
-                        getDotPainter: (spot, percent, bar, index) =>
-                            FlDotCirclePainter(
-                              radius: 5,
-                              strokeWidth: 2,
-                              color: colorScheme.surface,
-                              strokeColor: chartColor,
-                            ),
+                        getDotPainter: (_, _, _, _) => FlDotCirclePainter(
+                          radius: 5,
+                          strokeWidth: 2,
+                          color: colorScheme.surface,
+                          strokeColor: chartColor,
+                        ),
                       ),
                     ),
                   )
@@ -187,13 +203,14 @@ class AttendanceTrendChart extends StatelessWidget {
 
                   return LineTooltipItem(
                     '${tooltipDateFormat.format(point.$1)}\n',
-                    textTheme.bodySmall!.copyWith(
-                      color: colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
+                    (textTheme.bodySmall ?? DefaultTextStyle.of(context).style)
+                        .copyWith(
+                          color: colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
                     children: [
                       TextSpan(
                         text: point.$2.toString(),
-                        style: textTheme.titleMedium!.copyWith(
+                        style: textTheme.titleMedium?.copyWith(
                           color: chartColor,
                           fontWeight: FontWeight.bold,
                         ),

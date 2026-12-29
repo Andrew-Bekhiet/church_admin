@@ -2,6 +2,10 @@ import 'dart:async';
 
 import 'package:async/async.dart';
 import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/features/maps/presentation/widgets/areas_layer.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/locations_layer.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/map_stream_response.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/streets_layer.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:geolocator/geolocator.dart';
@@ -9,11 +13,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
-
-part 'areas_layer.dart';
-part 'locations_layer.dart';
-part 'map_stream_response.dart';
-part 'streets_layer.dart';
 
 class DataGeomap extends StatefulWidget {
   final Person? initialPerson;
@@ -46,12 +45,15 @@ class DataGeomap extends StatefulWidget {
 }
 
 class DataGeomapState extends State<DataGeomap> {
+  static const double _maxZoom = 18;
+  static const double _initialZoom = 14;
+
   final _locationMemoizer = AsyncMemoizer<Position?>();
 
-  late final Stream<_MapStreamResponse> _stream = Rx.combineLatest2(
+  late final Stream<MapStreamResponse> _stream = Rx.combineLatest2(
     _getUserLocationStream(),
     _getObjectsLocationsStream(),
-    _MapStreamResponse.new,
+    MapStreamResponse.new,
   );
 
   late final _userLocationStream = const LocationMarkerDataStreamFactory()
@@ -70,23 +72,24 @@ class DataGeomapState extends State<DataGeomap> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<_MapStreamResponse>(
-      initialData: _MapStreamResponse(
+    return StreamBuilder<MapStreamResponse>(
+      initialData: MapStreamResponse(
         null,
-        widget.initialPerson != null
-            ? PersonsGeolocationsResponse(
-                persons: {widget.initialPerson!},
-                streets: _currentMapOptions.selectedStreets,
-                families: _currentMapOptions.selectedFamilies,
-                stores: _currentMapOptions.selectedStores,
-                areas: _currentMapOptions.selectedAreas,
-              )
-            : PersonsGeolocationsResponse(
-                streets: _currentMapOptions.selectedStreets,
-                families: _currentMapOptions.selectedFamilies,
-                stores: _currentMapOptions.selectedStores,
-                areas: _currentMapOptions.selectedAreas,
-              ),
+        switch (widget.initialPerson) {
+          final initialPerson? => PersonsGeolocationsResponse(
+            persons: {initialPerson},
+            streets: _currentMapOptions.selectedStreets,
+            families: _currentMapOptions.selectedFamilies,
+            stores: _currentMapOptions.selectedStores,
+            areas: _currentMapOptions.selectedAreas,
+          ),
+          null => PersonsGeolocationsResponse(
+            streets: _currentMapOptions.selectedStreets,
+            families: _currentMapOptions.selectedFamilies,
+            stores: _currentMapOptions.selectedStores,
+            areas: _currentMapOptions.selectedAreas,
+          ),
+        },
       ),
       stream: _stream,
       builder: (context, data) {
@@ -130,9 +133,9 @@ class DataGeomapState extends State<DataGeomap> {
                   ': ${CurrentPlatformService.I.effectiveValue.name}',
             ),
             if (_currentMapOptions.layers.contains(GeoMapLayer.areas))
-              _AreasLayer(areas: areas),
+              AreasLayer(areas: areas),
             if (_currentMapOptions.layers.contains(GeoMapLayer.streets))
-              _StreetsLayer(streets: streets),
+              StreetsLayer(streets: streets),
             if (currentLocation != null)
               CurrentLocationLayer(
                 positionStream: _userLocationStream,
@@ -143,7 +146,7 @@ class DataGeomapState extends State<DataGeomap> {
               GeoMapLayer.families,
               GeoMapLayer.persons,
             }).isNotEmpty)
-              _LocationsLayer(
+              LocationsLayer(
                 objects: {
                   if (_currentMapOptions.layers.contains(GeoMapLayer.stores))
                     ...stores,
@@ -212,9 +215,9 @@ class DataGeomapState extends State<DataGeomap> {
 
     return widget.createMapOptions?.call(center) ??
         MapOptions(
-          onTap: (pos, point) => _onTapLocation(null),
-          maxZoom: 18,
-          initialZoom: 14,
+          onTap: (_, _) => _onTapLocation(null),
+          maxZoom: _maxZoom,
+          initialZoom: _initialZoom,
           interactionOptions: const InteractionOptions(
             flags: InteractiveFlag.all & ~InteractiveFlag.flingAnimation,
           ),
@@ -250,11 +253,16 @@ class DataGeomapState extends State<DataGeomap> {
   }
 
   Stream<PersonsGeolocationsResponse?> _getObjectsLocationsStream() {
-    return widget.overrideResponseObjects != null
-        ? widget.geomapOptionsStream
-              .asyncMap(_getPersonsLocations)
-              .switchMap(widget.overrideResponseObjects!)
-        : widget.geomapOptionsStream.asyncMap(_getPersonsLocations);
+    final personsLocations = widget.geomapOptionsStream.asyncMap(
+      _getPersonsLocations,
+    );
+
+    return switch (widget.overrideResponseObjects) {
+      final overrideResponseObjects? => personsLocations.switchMap(
+        overrideResponseObjects,
+      ),
+      null => personsLocations,
+    };
   }
 
   Future<PersonsGeolocationsResponse?> _getPersonsLocations(
@@ -270,18 +278,7 @@ class DataGeomapState extends State<DataGeomap> {
               options.selectedServices.isEmpty
           ? widget.initialPerson?.id
           : null,
-      getAreas: options.layers.contains(GeoMapLayer.areas),
-      getFamilies: options.layers.contains(GeoMapLayer.families),
-      getStreets: options.layers.contains(GeoMapLayer.streets),
-      getPersons: options.layers.contains(GeoMapLayer.persons),
-      getStores: options.layers.contains(GeoMapLayer.stores),
-      areasIds: options.selectedAreas.map((e) => e.id.toUuid()).toList(),
-      streetsIds: options.selectedStreets.map((e) => e.id.toUuid()).toList(),
-      familiesIds: options.selectedFamilies.map((e) => e.id.toUuid()).toList(),
-      storesIds: options.selectedStores.map((e) => e.id.toUuid()).toList(),
-      classesIds: options.selectedClasses.map((e) => e.id.toUuid()).toList(),
-      servicesIds: options.selectedServices.map((e) => e.id.toUuid()).toList(),
-      groupsIds: options.selectedGroups.map((e) => e.id.toUuid()).toList(),
+      options: options,
     );
   }
 }
