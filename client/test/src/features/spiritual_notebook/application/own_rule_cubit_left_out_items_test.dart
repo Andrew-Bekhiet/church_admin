@@ -1,7 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -84,7 +89,10 @@ void main() {
         for (var day = 1; day < 7; day++) {
           expect(keysOn(puts().single, day), contains('c_0a1b2c3d'));
         }
-        expect((cubit.state as OwnRuleSaved).leftOut, ['زيارة مريض']);
+        expect(
+          (cubit.state as OwnRuleSaved).leftOut.map((item) => item.title),
+          ['زيارة مريض'],
+        );
       },
     );
 

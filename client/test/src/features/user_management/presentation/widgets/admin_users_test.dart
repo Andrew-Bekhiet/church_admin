@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_users.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_users_remaining_admins.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -7,6 +18,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
 import '../../../../shown_texts.dart';
+import '../../../../test_provider_scope.dart';
 import 'admin_users_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -26,9 +38,13 @@ void main() {
       );
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AdminUsers(users: users),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AdminUsers(users: users),
+              ),
+            ),
           ),
         ),
       );
@@ -45,9 +61,13 @@ void main() {
       final users = List.generate(5, (i) => User(uid: 'uid$i', name: 'name$i'));
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AdminUsers(users: users),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AdminUsers(users: users),
+              ),
+            ),
           ),
         ),
       );
@@ -61,9 +81,13 @@ void main() {
       final users = List.generate(5, (i) => User(uid: 'uid$i', name: 'name$i'));
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AdminUsers(users: users),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AdminUsers(users: users),
+              ),
+            ),
           ),
         ),
       );

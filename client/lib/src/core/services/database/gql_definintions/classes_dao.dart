@@ -1,8 +1,22 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/classes/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/classes/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/classes/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:graphql/client.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 class ClassesDAO extends FullCRUDDAO<Class> {
   @override

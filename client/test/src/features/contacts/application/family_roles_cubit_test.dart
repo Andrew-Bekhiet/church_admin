@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_person_types_dao.dart';

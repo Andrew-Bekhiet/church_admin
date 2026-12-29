@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_mode_chip.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,8 +34,8 @@ void main() {
       isSemantics(
         isButton: true,
         hasTapAction: true,
-        label: mode.label,
-        tooltip: 'تبديل إلى ${mode.other.label}',
+        label: 'مدارس الأحد',
+        tooltip: 'تبديل إلى الافتقاد',
       ),
     );
     handle.dispose();

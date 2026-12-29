@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, DateUtils;
 
 /// What was recorded for a meeting on the days before the one on the screen.

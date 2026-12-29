@@ -1,4 +1,19 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_outcome.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/encouragement_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/encouragement_skip_reason.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_update_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/future_pair_wait.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -14,16 +29,13 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   @override
   final Uuid uuid;
   final CoreCohort? _cohort;
-  final CoreUserRole? _role;
+  final CoreUserRole Function()? _readRole;
   int _loadSeq = 0;
   int _answeredWrites = 0;
 
-  bool get _maySetLevel => switch (_cohort) {
-    final cohort? =>
-      (_role ?? CoreUserRole.of(AuthBloc.I.currentUserData)).canSetRuleOf(
-        cohort,
-      ),
-    null => false,
+  bool get _maySetLevel => switch ((_cohort, _readRole)) {
+    (final cohort?, final readRole?) => readRole().canSetRuleOf(cohort),
+    _ => false,
   };
 
   /// Whether the way to his rule shows on a page with or without progress.
@@ -38,19 +50,15 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
       !_featureFlags.enableSpiritualNotebookGroupRules,
   };
 
-  /// `cohort` is the one the servant follows him through; without it no level
-  /// is offered.
+  /// `cohort` is the one the servant follows him through; without it or
+  /// `readRole` no level is offered.
   ServantMemberCubit({
+    required this._supervisionApi,
+    required this._featureFlags,
     this.uuid = const Uuid(),
     this._cohort,
-    this._role,
-    CoreSupervisionApi? supervisionApi,
-    FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const ServantMemberLoading());
+    this._readRole,
+  }) : super(const ServantMemberLoading());
 
   /// Reads his page; one already shown stays while it is read again.
   Future<void> loadPerson(String personRef) async {

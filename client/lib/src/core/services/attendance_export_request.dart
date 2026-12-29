@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/scalars/date.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'day_verses.freezed.dart';
@@ -38,13 +40,6 @@ class DayVerses with _$DayVerses {
   final int toVerse;
 
   final String? message;
-
-  String get inWords {
-    final to = fromVerse == toVerse ? '' : ' لـ ${toVerse.inArabicDigits}';
-
-    return '${bookName ?? book} ${chapter.inArabicDigits}: '
-        '${fromVerse.inArabicDigits}$to';
-  }
 
   const DayVerses({
     required this.book,

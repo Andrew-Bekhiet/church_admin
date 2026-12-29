@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_user.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:flutter/widgets.dart';
 
 abstract interface class AnalyticsProvider {

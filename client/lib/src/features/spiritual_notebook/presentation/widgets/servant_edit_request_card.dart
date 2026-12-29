@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/edit_request_field_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/resolved_person_info_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// An edit request: each field asked for, next to the value it has now.
@@ -33,6 +40,7 @@ class ServantEditRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -75,7 +83,12 @@ class ServantEditRequestCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.all(8),
                         child: Text(
-                          '${field.label} دلوقتي: ${_currentValueOf(field) ?? '—'}',
+                          texts.notebookRequests.edit.current(
+                            field: texts.notebookRequests.edit.field(
+                              field: field,
+                            ),
+                            value: _currentValueOf(field) ?? '—',
+                          ),
                           key: ServantEditRequestCardKeys.currentFor(
                             request.id,
                             field,
@@ -91,7 +104,11 @@ class ServantEditRequestCard extends StatelessWidget {
                       child: Padding(
                         padding: const EdgeInsetsDirectional.all(8),
                         child: Text(
-                          'عايز يبقى: ${field.display(asked) ?? 'مسح'}',
+                          texts.notebookRequests.edit.asked(
+                            value:
+                                field.valueIn(texts, asked) ??
+                                texts.notebookRequests.edit.cleared,
+                          ),
                           key: ServantEditRequestCardKeys.askedFor(
                             request.id,
                             field,
@@ -106,7 +123,10 @@ class ServantEditRequestCard extends StatelessWidget {
                 ],
               ),
             if (request.note case final note? when note.isNotEmpty)
-              Text('ملاحظة: $note', style: textTheme.bodySmall),
+              Text(
+                texts.notebookRequests.edit.note(note: note),
+                style: textTheme.bodySmall,
+              ),
             Row(
               spacing: 10,
               children: [
@@ -115,7 +135,7 @@ class ServantEditRequestCard extends StatelessWidget {
                     key: ServantEditRequestCardKeys.approveFor(request.id),
                     onPressed: isSubmitting ? null : onApprove,
                     child: ServantProgressButtonLabel.keepingSize(
-                      label: 'وافق',
+                      label: texts.notebookRequests.edit.approve,
                       isInProgress: isApproving,
                       progressKey:
                           ServantEditRequestCardKeys.approveProgressFor(
@@ -132,7 +152,7 @@ class ServantEditRequestCard extends StatelessWidget {
                     ),
                     onPressed: isSubmitting ? null : onReject,
                     child: ServantProgressButtonLabel.keepingSize(
-                      label: 'ارفض',
+                      label: texts.notebook.actions.reject,
                       isInProgress: isRejecting,
                       progressKey: ServantEditRequestCardKeys.rejectProgressFor(
                         request.id,
@@ -153,8 +173,8 @@ class ServantEditRequestCard extends StatelessWidget {
   String? _currentValueOf(EditRequestField field) =>
       switch (churchAdminRecord) {
         final record? when field.isHeldOnlyByChurchAdmin =>
-          record.churchAdminValueOf(field),
-        _ => field.display(request.current[field]),
+          record.churchAdminValueIn(t, field),
+        _ => field.valueIn(t, request.current[field]),
       };
 }
 

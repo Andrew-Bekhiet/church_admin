@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/features/families/presentation/screens/view_object_details/view_family.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -104,7 +106,10 @@ void main() {
       );
       expect(numberedFamilyContacts, [
         allOf(
-          containsPair('phone', PhoneNumberService.I.toE164(newFamilyPhone)),
+          containsPair(
+            'phone',
+            const PhoneNumberService().toE164(newFamilyPhone),
+          ),
           containsPair('personTypeId', fatherRoleId),
         ),
       ]);
@@ -137,7 +142,7 @@ void main() {
         allOf(
           containsPair(
             'phone',
-            PhoneNumberService.I.toE164(existingFamilyPhone),
+            const PhoneNumberService().toE164(existingFamilyPhone),
           ),
           containsPair('personTypeId', fatherRoleId),
         ),

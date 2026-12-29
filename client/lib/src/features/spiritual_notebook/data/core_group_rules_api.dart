@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_http_client.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/book_verse_counts.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_rules.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/ends_on_change.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/verse_split.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_answer_items.dart';
 import 'package:collection/collection.dart';
 
 /// A class's or service's rules («قانون <الفصل>») and the books a reading

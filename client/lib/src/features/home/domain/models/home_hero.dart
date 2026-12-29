@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/liturgy_season.dart';
 import 'package:equatable/equatable.dart';
 
 class HomeHero extends Equatable {

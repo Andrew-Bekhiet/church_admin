@@ -1,6 +1,8 @@
+import 'package:church_admin_generator/src/model/label.dart';
+
 final class RegistryEntry {
   final String typeName;
-  final String label;
+  final Label label;
   final bool isEnum;
   final String? keyFieldMemberName;
 

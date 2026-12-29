@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -36,6 +39,7 @@ class ServantRingCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -44,8 +48,6 @@ class ServantRingCounter extends StatelessWidget {
         ? (isComplete ? 1 : 0)
         : (count / target).clamp(0, 1).toDouble();
     final ringColor = isComplete ? notebookColors.success : colorScheme.primary;
-    final countArabic = count.inArabicDigits;
-    final targetArabic = target.inArabicDigits;
 
     return Card.outlined(
       color: colorScheme.surfaceContainerLowest,
@@ -59,9 +61,17 @@ class ServantRingCounter extends StatelessWidget {
               key: ServantRingCounterKeys.ringSemantics,
               container: true,
               excludeSemantics: true,
-              label:
-                  '$label: $countArabic من $targetArabic'
-                  '${isComplete ? '، مكتمل' : ''}',
+              label: isComplete
+                  ? texts.notebookDay.ringCounter.completeSemantics(
+                      label: label,
+                      count: count,
+                      target: target,
+                    )
+                  : texts.notebookDay.ringCounter.semantics(
+                      label: label,
+                      count: count,
+                      target: target,
+                    ),
               child: SizedBox.square(
                 dimension: _ringDimension,
                 child: Stack(
@@ -81,7 +91,7 @@ class ServantRingCounter extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          countArabic,
+                          count.inArabicDigits,
                           key: ServantRingCounterKeys.count,
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -125,7 +135,10 @@ class ServantRingCounter extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
               ),
             Text(
-              '$countArabic من $targetArabic',
+              texts.notebook.valueOfGoal(
+                value: count,
+                goal: target,
+              ),
               key: ServantRingCounterKeys.progressText,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -140,7 +153,7 @@ class ServantRingCounter extends StatelessWidget {
               children: [
                 IconButton.outlined(
                   key: ServantRingCounterKeys.decrementButton,
-                  tooltip: 'إنقاص $label',
+                  tooltip: texts.notebookDay.ringCounter.decrease(label: label),
                   onPressed: count > 0 ? onDecrement : null,
                   style: IconButton.styleFrom(
                     minimumSize: const Size.square(_decrementButtonSize),
@@ -150,7 +163,7 @@ class ServantRingCounter extends StatelessWidget {
                 ),
                 IconButton.filled(
                   key: ServantRingCounterKeys.incrementButton,
-                  tooltip: 'زيادة $label',
+                  tooltip: texts.notebookDay.ringCounter.increase(label: label),
                   onPressed: isComplete ? null : onIncrement,
                   style: IconButton.styleFrom(
                     minimumSize: const Size.square(_incrementButtonSize),

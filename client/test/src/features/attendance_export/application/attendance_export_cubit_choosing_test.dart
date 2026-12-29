@@ -1,10 +1,18 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:mocktail/mocktail.dart';
 
-import '../../../fakes/fake_logging_service.dart';
-import '../../../utils.dart';
 import '../support/attendance_export_fixture.dart';
 
 void main() {
@@ -34,12 +42,7 @@ void main() {
 
     setUp(() {
       fixture = AttendanceExportFixture(user: churchWideExporter);
-      initGlobalProviderContainer([
-        loggingServiceProvider.overrideWithValue(FakeLoggingService()),
-      ]);
     });
-
-    tearDown(defaultTearDown);
 
     AttendanceExportCubit createCubit({
       AttendanceExportOptions? initialOptions,

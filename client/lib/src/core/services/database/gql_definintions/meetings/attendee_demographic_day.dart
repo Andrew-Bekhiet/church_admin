@@ -1,5 +1,6 @@
-import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attendee_demographic_days.gql.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 

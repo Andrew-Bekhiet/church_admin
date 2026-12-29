@@ -1,13 +1,11 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:meta/meta.dart';
 
 class UserPersistenceService {
-  static UserPersistenceService get I =>
-      globalProviderContainer.read(userPersistenceServiceProvider);
-
   bool recordPersistence = true;
 
   final ConnectivityService _connectivity;
@@ -26,10 +24,9 @@ class UserPersistenceService {
 
   UserPersistenceService({
     required this._firebaseDatabase,
-    ConnectivityService? connectivityService,
-    AuthBloc? auth,
-  }) : _connectivity = connectivityService ?? ConnectivityService.I,
-       _auth = auth ?? AuthBloc.I {
+    required ConnectivityService connectivityService,
+    required this._auth,
+  }) : _connectivity = connectivityService {
     _connectivitySubscription = _connectivity.connectivityStream.listen(
       _onConnectivityChanged,
     );

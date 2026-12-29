@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
@@ -31,7 +32,8 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
         children: [
           Text(title),
           Text(
-            BulkActionsPhrases.selectedInWords(selectedCount),
+            Translations.of(context).bulkActions
+                .selectedCount(count: selectedCount),
             key: MessageRunAppBarKeys.selectedCount,
             style: TextTheme.of(
               context,
@@ -44,7 +46,7 @@ class MessageRunAppBar extends StatelessWidget implements PreferredSizeWidget {
           key: MessageRunAppBarKeys.cancelButton,
           style: TextButton.styleFrom(foregroundColor: colorScheme.onSurface),
           onPressed: onCancel,
-          child: const Text('إلغاء'),
+          child: Text(Translations.of(context).bulkActions.runAppBar.cancel),
         ),
       ],
     );

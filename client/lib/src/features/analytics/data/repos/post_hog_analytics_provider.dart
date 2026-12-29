@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_user.dart';
+import 'package:church_admin/src/core/analytics/domain/repos/analytics_provider.dart';
+import 'package:church_admin/src/core/services/post_hog_client.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
+import 'package:church_admin/src/core/utils/json_non_null_pairs.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:flutter/widgets.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 
@@ -7,6 +13,7 @@ class PostHogAnalyticsProvider implements AnalyticsProvider {
       false;
 
   final PostHogClient _postHogClient;
+  final SecretsService _secretsService;
 
   @override
   late final List<NavigatorObserver> navigatorObservers = [
@@ -15,17 +22,16 @@ class PostHogAnalyticsProvider implements AnalyticsProvider {
 
   Posthog get _postHog => _postHogClient.sdk;
 
-  PostHogAnalyticsProvider(this._postHogClient);
+  PostHogAnalyticsProvider(
+    this._postHogClient, {
+    required this._secretsService,
+  });
 
   @override
   Future<void> initialize() async {
-    final secretsService = globalProviderContainer.read(
-      secretsServiceProvider,
-    );
-
     await _postHogClient.setupUnlessAlreadySetUp(
-      PostHogConfig(secretsService.postHogToken)
-        ..host = secretsService.postHogHost,
+      PostHogConfig(_secretsService.postHogToken)
+        ..host = _secretsService.postHogHost,
     );
   }
 
