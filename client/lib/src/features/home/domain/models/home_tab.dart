@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';

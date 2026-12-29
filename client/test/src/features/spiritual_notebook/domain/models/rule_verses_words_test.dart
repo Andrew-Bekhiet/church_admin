@@ -7,6 +7,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_i
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_verses.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/dated_verses_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_verses_in_words.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';

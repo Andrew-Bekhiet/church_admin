@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/places/application/address/address_area_autofiller.dart';
 import 'package:church_admin/src/features/places/application/address/address_field_validators.dart';

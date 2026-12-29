@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 

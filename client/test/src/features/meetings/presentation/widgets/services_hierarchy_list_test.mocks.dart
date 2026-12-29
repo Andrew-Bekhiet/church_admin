@@ -20,8 +20,6 @@ import 'package:church_admin/src/features/entity_kit/application/image_url_cache
     as _i9;
 import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart'
     as _i10;
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart'
-    as _i14;
 import 'package:church_admin/src/features/meetings/domain/models/service.dart'
     as _i7;
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart'
@@ -32,6 +30,8 @@ import 'package:church_admin/src/features/settings/domain/theme_choice.dart'
     as _i12;
 import 'package:church_admin/src/features/settings/domain/theme_preferences.dart'
     as _i13;
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart'
+    as _i14;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart' as _i4;
 import 'package:mockito/mockito.dart' as _i1;
 import 'package:mockito/src/dummies.dart' as _i8;

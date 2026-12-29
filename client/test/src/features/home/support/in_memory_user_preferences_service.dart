@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:mocktail/mocktail.dart';
 
 class InMemoryUserPreferencesService extends Mock

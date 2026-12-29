@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/church_admin_app.dart';
+import 'package:church_admin/src/app/church_admin_app.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/controllers/router_refresh_stream.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';

@@ -2,7 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef ActiveListSelection = ({

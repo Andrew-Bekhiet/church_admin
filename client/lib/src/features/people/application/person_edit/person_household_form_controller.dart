@@ -3,7 +3,7 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_form_section.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';

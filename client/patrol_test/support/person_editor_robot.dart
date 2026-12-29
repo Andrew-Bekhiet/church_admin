@@ -8,7 +8,6 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_f
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
 import 'package:church_admin/src/features/families/presentation/screens/view_object_details/view_family.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_service.dart';
@@ -20,6 +19,7 @@ import 'package:church_admin/src/features/people/presentation/widgets/person/per
 import 'package:church_admin/src/features/people/presentation/widgets/person/person_edit_memberships_section.dart';
 import 'package:church_admin/src/features/people/presentation/widgets/person_service_selection_page.dart';
 import 'package:church_admin/src/features/places/presentation/widgets/address/address_form_place_fields.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

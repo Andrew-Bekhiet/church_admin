@@ -9,7 +9,7 @@ import 'package:church_admin/src/features/bulk_actions/presentation/bulk_actions
 import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/select_all_or_none_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

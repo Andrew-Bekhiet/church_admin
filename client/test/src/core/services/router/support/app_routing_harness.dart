@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/church_admin_app.dart';
+import 'package:church_admin/src/app/church_admin_app.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';

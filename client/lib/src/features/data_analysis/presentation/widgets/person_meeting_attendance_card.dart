@@ -9,7 +9,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/person_mee
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_grid.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meeting_attendance_calendar.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_avatar.dart';

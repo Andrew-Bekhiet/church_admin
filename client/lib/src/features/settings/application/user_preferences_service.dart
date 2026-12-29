@@ -13,11 +13,11 @@ import 'package:church_admin/src/features/advanced_search/domain/models/order_by
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
 import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
 import 'package:church_admin/src/features/settings/domain/theme_preferences.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_preferences.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 

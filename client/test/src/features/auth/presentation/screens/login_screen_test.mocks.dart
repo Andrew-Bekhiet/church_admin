@@ -85,8 +85,6 @@ import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart'
     as _i37;
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i31;
-import 'package:church_admin/src/features/home/domain/models/home_mode.dart'
-    as _i45;
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
     as _i49;
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
@@ -103,6 +101,8 @@ import 'package:church_admin/src/features/settings/domain/theme_preferences.dart
     as _i44;
 import 'package:church_admin/src/features/user_management/data/models/user.dart'
     as _i32;
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart'
+    as _i45;
 import 'package:dio/dio.dart' as _i27;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     as _i52;

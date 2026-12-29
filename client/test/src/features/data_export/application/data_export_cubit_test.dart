@@ -16,12 +16,11 @@ import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/data_export/application/data_export_cubit.dart';
+import 'package:church_admin/src/features/data_export/application/data_export_state.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
-import 'package:church_admin/src/features/data_export/cubit/data_export_cubit.dart';
-import 'package:church_admin/src/features/data_export/cubit/data_export_state.dart';
 import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
-import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
@@ -45,7 +44,7 @@ void main() {
     const downloadUrl = 'https://example.com/export.xlsx';
     const area = Area(id: 'area-id', name: 'Area');
     const searchQuery = 'Mary';
-    final searchSettleDuration = HomeSearchCubit.debounceDuration * 1.5;
+    final searchSettleDuration = DataExportCubit.searchTrackingDebounce * 1.5;
     final exportedFile = DataExportFile(
       path: '/exports/export.xlsx',
       lastModified: DateTime.utc(2026, 12, 7),
