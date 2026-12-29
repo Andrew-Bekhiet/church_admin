@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 
 /// A field that refers to current field path, just like the (.) directory in file systems.
 ///

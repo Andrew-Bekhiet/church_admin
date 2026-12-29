@@ -1,6 +1,10 @@
 import 'dart:ui' show Color;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'meetings_analysis_subject.freezed.dart';

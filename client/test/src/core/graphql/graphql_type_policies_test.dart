@@ -1,8 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/gql_type_policies.dart';
+import 'package:church_admin/src/core/graphql/scalars/uuid.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql/client.dart';
 

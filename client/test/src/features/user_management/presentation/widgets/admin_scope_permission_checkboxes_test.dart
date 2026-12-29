@@ -1,9 +1,23 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_scope_permission_checkboxes.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/edit_admin_on_data_widget.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_admin_scope_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/fake_object_icons.dart';
+import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/admin_scope_fixture.dart';
 
@@ -26,23 +40,30 @@ void main() {
       WidgetTester tester,
       ViewableWithID object,
     ) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: AdminScopePermissionCheckboxes(
-              userAdminScope: switch (object) {
-                final Service service => AdminScopeFixture.withoutPermissions(
-                  service,
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: AdminScopePermissionCheckboxes(
+                  userAdminScope: switch (object) {
+                    final Service service =>
+                      AdminScopeFixture.withoutPermissions(
+                        service,
+                      ),
+                    final Group group => AdminScopeFixture.withoutPermissions(
+                      group,
+                    ),
+                    final Area area => AdminScopeFixture.withoutPermissions(
+                      area,
+                    ),
+                    _ => throw ArgumentError.value(object),
+                  },
+                  objectLabel: object.name,
+                  canGiveAttendanceExport: true,
+                  onChanged: changes.add,
                 ),
-                final Group group => AdminScopeFixture.withoutPermissions(
-                  group,
-                ),
-                final Area area => AdminScopeFixture.withoutPermissions(area),
-                _ => throw ArgumentError.value(object),
-              },
-              objectLabel: object.name,
-              canGiveAttendanceExport: true,
-              onChanged: changes.add,
+              ),
             ),
           ),
         ),
@@ -81,6 +102,7 @@ void main() {
     setUp(() {
       changes = [];
       initGlobalProviderContainer([
+        databaseServiceProvider.overrideWithValue(MockDatabaseService()),
         imageUrlCacheServiceProvider.overrideWithValue(
           MockImageUrlCacheService(),
         ),
@@ -109,19 +131,23 @@ void main() {
         ],
       );
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: EditAdminOnDataWidget(
-                adminOn: [
-                  AdminOnData(
-                    permissionId: 'edited-scope',
-                    service: service,
-                    serviceAllowExportAttendance: isGiven,
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: SingleChildScrollView(
+                  child: EditAdminOnDataWidget(
+                    adminOn: [
+                      AdminOnData(
+                        permissionId: 'edited-scope',
+                        service: service,
+                        serviceAllowExportAttendance: isGiven,
+                      ),
+                    ],
+                    caller: caller,
+                    onAdminOnChanged: changes.add,
                   ),
-                ],
-                caller: caller,
-                onAdminOnChanged: changes.add,
+                ),
               ),
             ),
           ),

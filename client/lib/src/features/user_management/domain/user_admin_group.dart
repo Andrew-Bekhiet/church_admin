@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/user_admin_group_kind.dart';
+import 'package:church_admin/src/features/user_management/domain/user_admin_subgroup.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -41,7 +47,7 @@ class UserAdminGroup with Equatable {
         ),
       ...byScope.entries
           .map((e) => UserAdminGroup._forScope(e.key, e.value))
-          .sorted(_compareByKindThenTitle),
+          .sorted(_compareByKindThenScopeName),
       if (unscoped.isNotEmpty)
         UserAdminGroup.ofKind(UserAdminGroupKind.unscoped, users: unscoped),
       if (automatedAccounts.isNotEmpty)
@@ -55,11 +61,11 @@ class UserAdminGroup with Equatable {
   static bool _hasAreaOrService(AdminOnData adminOn) =>
       adminOn.area != null || adminOn.service != null;
 
-  static int _compareByKindThenTitle(UserAdminGroup a, UserAdminGroup b) {
+  static int _compareByKindThenScopeName(UserAdminGroup a, UserAdminGroup b) {
     final byKind = a.kind.index.compareTo(b.kind.index);
     if (byKind != 0) return byKind;
 
-    return a.title.compareTo(b.title);
+    return (a.scope?.name ?? '').compareTo(b.scope?.name ?? '');
   }
 
   static List<UserAdminSubgroup> _subgroupsByStudyYear(
@@ -83,7 +89,9 @@ class UserAdminGroup with Equatable {
             final studyYear = e.value.first.serviceStudyYearData;
 
             return UserAdminSubgroup(
-              title: studyYear?.name ?? 'كل السنوات الدراسية',
+              title:
+                  studyYear?.name ??
+                  t.userManagement.adminGroups.everyStudyYear,
               users: _distinctUsers(e.value),
             );
           },
@@ -102,8 +110,6 @@ class UserAdminGroup with Equatable {
   final List<UserAdminSubgroup> subgroups;
 
   String get key => scope?.id ?? kind.name;
-
-  String get title => scope?.name ?? kind.title ?? '';
 
   int get userCount => subgroups.map((s) => s.users.length).sum;
 

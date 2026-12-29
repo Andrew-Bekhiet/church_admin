@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_checks/presentation/data_check_colors.dart';
+import 'package:church_admin/src/features/data_checks/presentation/utils/data_check_completeness.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,7 +25,7 @@ class DataCheckEmblem extends StatelessWidget {
     final complete = DataCheckColors.of(context).complete;
 
     return Tooltip(
-      message: dataCheck.completenessLabel,
+      message: dataCheck.completenessIn(Translations.of(context)),
       child: dataCheck.isComplete
           ? Icon(
               Symbols.workspace_premium,

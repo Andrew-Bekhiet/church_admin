@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class DayAnswerState extends Equatable {

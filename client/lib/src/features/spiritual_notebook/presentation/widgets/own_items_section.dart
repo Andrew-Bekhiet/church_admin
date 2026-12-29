@@ -1,16 +1,21 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_items_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_section_title.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_sections_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// What the servant added to his own rule, as saved, under that rule.
 class OwnItemsSection extends StatelessWidget {
-  static const String title = 'بنودي أنا';
-  static const String readersNote =
-      'أبونا والمسؤولين بيشوفوا البنود والأسئلة اللي ضفتها، '
-      'بس إجاباتك ليك لوحدك';
-
-  static String invitation({required bool asksQuestions}) => asksQuestions
-      ? 'ضيف لنفسك بند أو قراية أو سؤال فوق قانونك.'
-      : 'ضيف لنفسك بند أو قراية فوق قانونك.';
+  static String invitationIn(
+    Translations texts, {
+    required bool asksQuestions,
+  }) => asksQuestions
+      ? texts.notebookRules.ownItems.invitationWithQuestions
+      : texts.notebookRules.ownItems.invitation;
 
   final OwnItemsState state;
   final bool asksQuestions;
@@ -29,6 +34,7 @@ class OwnItemsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final mutedStyle = textTheme.bodyMedium?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
@@ -45,14 +51,17 @@ class OwnItemsSection extends StatelessWidget {
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 8,
         children: [
-          Text('ما قدرناش نجيب بنودك.', style: mutedStyle),
+          Text(
+            texts.notebookRules.ownItems.sectionLoadFailed,
+            style: mutedStyle,
+          ),
           TextButton(
             key: OwnItemsSectionKeys.retry,
             style: TextButton.styleFrom(
               foregroundColor: ColorScheme.of(context).onSurface,
             ),
             onPressed: onRetry,
-            child: const Text('جرّب تاني'),
+            child: Text(texts.notebook.actions.tryAgain),
           ),
         ],
       ),
@@ -62,14 +71,14 @@ class OwnItemsSection extends StatelessWidget {
         spacing: 8,
         children: [
           RuleSectionTitle(
-            title: title,
+            title: texts.notebookRules.ownItems.title,
             trailing: TextButton(
               key: OwnItemsSectionKeys.add,
               style: TextButton.styleFrom(
                 foregroundColor: ColorScheme.of(context).onSurface,
               ),
               onPressed: onAdd,
-              child: const Text('+ ضيف'),
+              child: Text(texts.notebookRules.ownItems.add),
             ),
           ),
           if (own.savedWeek.entries case final entries when entries.isNotEmpty)
@@ -80,11 +89,15 @@ class OwnItemsSection extends StatelessWidget {
             )
           else
             Text(
-              invitation(asksQuestions: asksQuestions),
+              invitationIn(texts, asksQuestions: asksQuestions),
               key: OwnItemsSectionKeys.empty,
               style: textTheme.bodyLarge,
             ),
-          Text(readersNote, key: OwnItemsSectionKeys.note, style: mutedStyle),
+          Text(
+            texts.notebookRules.ownItems.readersNote,
+            key: OwnItemsSectionKeys.note,
+            style: mutedStyle,
+          ),
         ],
       ),
     };

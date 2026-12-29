@@ -1,0 +1,73 @@
+base_locale: ar-EG
+input_directory: lib/src
+input_file_pattern: .i18n.yaml
+output_directory: lib/src/core/l10n
+output_file_name: strings.g.dart
+namespaces: true
+timestamp: false
+statistics: false
+lazy: false
+translate_var: t
+flat_map: false
+format:
+  enabled: true
+  width: 80
+generate_enum: false
+imports:
+  - package:church_admin/src/features/attendance/application/attendance_presence_filter.dart
+  - package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart
+  - package:church_admin/src/features/attendance/application/attendance_undoable_change.dart
+  - package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart
+  - package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart
+  - package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart
+  - package:church_admin/src/features/data_checks/domain/models/data_check_group.dart
+  - package:church_admin/src/features/data_checks/domain/models/data_check_override.dart
+  - package:church_admin/src/features/data_checks/domain/models/data_check_rule.dart
+  - package:church_admin/src/features/entity_kit/domain/models/gender.dart
+  - package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart
+  - package:church_admin/src/features/families/domain/models/martial_status.dart
+  - package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_error.dart
+  - package:church_admin/src/features/home/domain/models/home_daily_data_type.dart
+  - package:church_admin/src/features/home/domain/models/home_tab.dart
+  - package:church_admin/src/features/maps/domain/models/geomap_options.dart
+  - package:church_admin/src/features/people/domain/models/work_status.dart
+  - package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart
+  - package:church_admin/src/features/places/domain/address/address_field_error.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/add_book_error.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/core_medal.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/follower_role.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_status.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_period.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/library_stage.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/link_request_source.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/link_request_state.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/link_request_tier.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/medal_grade.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/notification_kind.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/own_answers_filter.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/phone_match.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/program_item.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/servant_message_error.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/tree_shape.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/verses_way.dart
+  - package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart
+  - package:church_admin/src/features/user_management/data/models/user_permission.dart
+  - package:church_admin/src/features/user_management/data/models/user_permission_section.dart
+  - package:church_admin/src/features/user_management/domain/models/home_mode.dart
+  - package:church_admin/src/features/user_management/domain/user_account_status.dart

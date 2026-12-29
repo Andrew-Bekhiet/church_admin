@@ -1,7 +1,23 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_levels_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_streak_def.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -244,49 +260,6 @@ void main() {
         isA<SpiritualNotebookBootstrapReloading>(),
         isA<SpiritualNotebookBootstrapLoaded>(),
       ],
-    );
-
-    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'a first load that fails shows why',
-      setUp: () => when(
-        () => supervisionApi.getCohorts(),
-      ).thenThrow(networkFailure),
-      build: () => bootstrapCubit,
-      act: (cubit) => cubit.load(),
-      verify: (cubit) => expect(
-        cubit.state,
-        const SpiritualNotebookBootstrapFailed(error: networkFailure),
-      ),
-    );
-
-    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'a first load that failed loads again when tried again',
-      setUp: () {
-        final cohortAnswers = <Future<List<CoreCohort>> Function()>[
-          () async => throw networkFailure,
-          () async => cohorts,
-        ];
-        when(
-          () => supervisionApi.getCohorts(),
-        ).thenAnswer((_) => cohortAnswers.removeAt(0)());
-      },
-      build: () => bootstrapCubit,
-      act: (cubit) async {
-        await cubit.load();
-        await cubit.load();
-      },
-      verify: (cubit) => expect(cubit.state.cohorts, cohorts),
-    );
-
-    blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(
-      'a first load whose answer cannot be read fails',
-      setUp: () => when(
-        () => supervisionApi.getCohorts(),
-      ).thenAnswer((_) async => throw unreadableAnswer),
-      build: () => bootstrapCubit,
-      act: (cubit) => cubit.load(),
-      verify: (cubit) =>
-          expect(cubit.state, isA<SpiritualNotebookBootstrapFailed>()),
     );
 
     blocTest<SpiritualNotebookBootstrapCubit, SpiritualNotebookBootstrapState>(

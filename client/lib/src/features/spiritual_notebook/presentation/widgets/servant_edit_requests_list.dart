@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_action_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_edit_request_card.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,12 +34,14 @@ class ServantEditRequestsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
+
     if (requests.isEmpty) {
-      return const CoreStatusView(
+      return CoreStatusView(
         key: ServantEditRequestsListKeys.empty,
         icon: Symbols.check_circle,
-        title: 'مفيش طلبات تعديل دلوقتي',
-        subtitle: 'لما حد من فصولك يطلب يعدّل بياناته من الأبلكيشن، هيظهر هنا.',
+        title: texts.edit.emptyTitle,
+        subtitle: texts.edit.emptyHint,
       );
     }
 

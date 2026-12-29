@@ -23,7 +23,7 @@ class ServantOwnRuleRoute extends HomeChildRoute {
   Widget build(BuildContext context) {
     return CoreSessionGate(
       loadingShape: NotebookSkeletonShape.rule,
-      title: 'قانوني الروحي',
+      title: Translations.of(context).notebookRules.ownRule.title,
       child: ServantOwnRuleScreen(
         profileId: profileId,
         displayName: displayName,

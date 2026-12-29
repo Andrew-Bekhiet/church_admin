@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'notification_setting.freezed.dart';

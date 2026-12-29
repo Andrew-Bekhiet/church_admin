@@ -1,5 +1,33 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/reading_spec_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/member_day_mark_row.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/member_day_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_rule_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_week_strip_day.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -74,6 +102,9 @@ void main() {
     ),
     coreGroupRulesApiProvider.overrideWithValue(
       CoreGroupRulesApi(http: server.httpClient),
+    ),
+    coreQuestionsApiProvider.overrideWithValue(
+      CoreQuestionsApi(http: server.httpClient),
     ),
     spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
     authBlocProvider.overrideWithValue(authBloc),
@@ -238,7 +269,7 @@ void main() {
 
       expect(
         textOf(tester, MemberDayMarkRowKeys.nameFor('r_0000abcd')),
-        DayItem.fromJson(reading).reading?.dayInWords,
+        DayItem.fromJson(reading).reading?.dayIn(t),
       );
     });
 
@@ -249,7 +280,7 @@ void main() {
 
       expect(
         textOf(tester, MemberDayMarkRowKeys.raisedFor('bible')),
-        DayItem.fromJson(raised).raisedInWords(known: const [classCohort]),
+        DayItem.fromJson(raised).raisedIn(t, known: const [classCohort]),
       );
     });
   });
@@ -265,7 +296,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(ServantMemberRuleCardKeys.summary)).data,
-      RuleView.fromJson(ruleJson).summaryInWords(known: const [classCohort]),
+      RuleView.fromJson(ruleJson).summaryIn(t, known: const [classCohort]),
     );
   });
 

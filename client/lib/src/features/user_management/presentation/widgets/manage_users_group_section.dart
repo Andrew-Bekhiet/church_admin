@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/domain/user_admin_group.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_user_list_item.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_group_header.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_subgroup_header.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ManageUsersGroupSection extends StatelessWidget {

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 
 abstract final class AdminScopeFixture {
   static UserAdminScope<T> withEveryPermission<T extends ViewableWithID>(

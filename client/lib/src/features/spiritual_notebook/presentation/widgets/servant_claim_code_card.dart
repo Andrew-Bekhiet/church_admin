@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/claim_code_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -20,6 +23,7 @@ class ServantClaimCodeCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
@@ -35,13 +39,13 @@ class ServantClaimCodeCard extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              'افتح نوتتي في تطبيق المخدوم',
+              texts.claimCode.title,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
               ),
             ),
             Text(
-              'لو عندك تطبيق المخدوم (كولي أمر)، تقدر تفتح نوتتك كخادم هناك بكود صالح ١٠ دقائق.',
+              texts.claimCode.explanation,
               style: textTheme.bodySmall?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -67,14 +71,17 @@ class ServantClaimCodeCard extends StatelessWidget {
                         ),
                         subtitle: switch (code.expiresAt) {
                           final expiresAt? => Text(
-                            'صالح لحد الساعة ${DateFormat.jm('ar_EG').format(expiresAt.toLocal())}',
+                            texts.claimCode.validUntil(
+                              time: DateFormat.jm('ar_EG')
+                                  .format(expiresAt.toLocal()),
+                            ),
                             key: ServantClaimCodeCardKeys.expiry,
                           ),
                           null => null,
                         },
                         trailing: IconButton(
                           key: ServantClaimCodeCardKeys.copyButton,
-                          tooltip: 'نسخ الكود',
+                          tooltip: texts.claimCode.copy,
                           icon: const Icon(Symbols.content_copy),
                           onPressed: () async {
                             await Clipboard.setData(
@@ -82,7 +89,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                             );
                             if (!context.mounted) return;
                             ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(content: Text('تم نسخ الكود')),
+                              SnackBar(content: Text(texts.claimCode.copied)),
                             );
                           },
                         ),
@@ -91,7 +98,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                         key: ServantClaimCodeCardKeys.newCodeButton,
                         onPressed: isGenerating ? null : onGenerate,
                         child: ServantProgressButtonLabel.keepingSize(
-                          label: 'اعرض كود جديد',
+                          label: texts.claimCode.showNew,
                           isInProgress: isGenerating,
                           progressKey: ServantClaimCodeCardKeys.progress,
                         ),
@@ -103,7 +110,7 @@ class ServantClaimCodeCard extends StatelessWidget {
                   key: ServantClaimCodeCardKeys.generateButton,
                   onPressed: isGenerating ? null : onGenerate,
                   child: ServantProgressButtonLabel.keepingSize(
-                    label: 'اعرض كود الربط',
+                    label: texts.claimCode.show,
                     isInProgress: isGenerating,
                     progressKey: ServantClaimCodeCardKeys.progress,
                   ),

@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -51,20 +55,20 @@ void main() {
     const monday = CairoDay(year: 2026, month: 12, day: 7);
 
     test('calls today «النهارده»', () {
-      expect(monday.nameFrom(monday), 'النهارده');
+      expect(monday.nameIn(t, monday), 'النهارده');
     });
 
     test('calls the day before «امبارح»', () {
-      expect(monday.plusDays(-1).nameFrom(monday), 'امبارح');
+      expect(monday.plusDays(-1).nameIn(t, monday), 'امبارح');
     });
 
     test('names an earlier day of the past week by its weekday', () {
-      expect(monday.plusDays(-4).nameFrom(monday), 'يوم الخميس');
+      expect(monday.plusDays(-4).nameIn(t, monday), 'يوم الخميس');
     });
 
     test('names a day older than a week by its date, left to right', () {
       expect(
-        monday.plusDays(-7).nameFrom(monday),
+        monday.plusDays(-7).nameIn(t, monday),
         'يوم ${'2026-11-30'.leftToRightDate}',
       );
     });

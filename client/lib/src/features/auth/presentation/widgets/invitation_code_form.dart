@@ -1,22 +1,30 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class InvitationCodeForm extends StatefulWidget {
+class InvitationCodeForm extends ConsumerStatefulWidget {
   const InvitationCodeForm({super.key});
 
   @override
-  State<InvitationCodeForm> createState() => _InvitationCodeFormState();
+  ConsumerState<InvitationCodeForm> createState() => _InvitationCodeFormState();
 }
 
-class _InvitationCodeFormState extends State<InvitationCodeForm> {
+class _InvitationCodeFormState extends ConsumerState<InvitationCodeForm> {
   final _formKey = GlobalKey<FormState>();
   final _codeController = TextEditingController();
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
+
     return BlocBuilder<AuthBloc, AuthState>(
-      bloc: AuthBloc.I,
+      bloc: ref.read(authBlocProvider),
       builder: (_, state) => Form(
         key: _formKey,
         child: Column(
@@ -26,16 +34,16 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
             TextFormField(
               key: InvitationCodeFormKeys.codeField,
               controller: _codeController,
-              decoration: const InputDecoration(
-                labelText: 'كود الدعوة',
-                helperText: 'يمكنك أن تسأل أحد المشرفين ليعطيك كود دعوة',
+              decoration: InputDecoration(
+                labelText: texts.invitationCode.label,
+                helperText: texts.invitationCode.helper,
               ),
               maxLines: null,
               textInputAction: TextInputAction.done,
               onFieldSubmitted: (_) => _applyInvitationCode(),
               validator: (value) {
                 if (value?.trim().isEmpty ?? true) {
-                  return 'برجاء إدخال كود الدخول لتفعيل حسابك';
+                  return texts.invitationCode.required;
                 }
 
                 return null;
@@ -44,7 +52,7 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
             FilledButton(
               key: InvitationCodeFormKeys.applyButton,
               onPressed: state is AuthLoading ? null : _applyInvitationCode,
-              child: const Text('تفعيل الحساب بالكود'),
+              child: Text(texts.invitationCode.apply),
             ),
           ],
         ),
@@ -57,7 +65,9 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
       return;
     }
 
-    AuthBloc.I.add(ApplyInvitationCode(_codeController.text.trim()));
+    ref
+        .read(authBlocProvider)
+        .add(ApplyInvitationCode(_codeController.text.trim()));
   }
 
   @override

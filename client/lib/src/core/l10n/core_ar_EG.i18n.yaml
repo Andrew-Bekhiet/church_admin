@@ -1,0 +1,27 @@
+connectivity:
+  restored: تم استرجاع الاتصال بالانترنت
+  lost: لا يوجد اتصال بالانترنت!
+error:
+  title: حدث خطأ
+  titleWithSummary: "حدث خطأ:\n${summary: DiagnosticsNode}"
+  dismiss: حسنًا
+  changeRefused: "تعذر حفظ التغيير، ربما حُذفت هذه البيانات أو لم تعد لديك صلاحية تعديلها\nكود الخطأ: ${code: String}"
+splash:
+  loading: جاري التحميل...
+confirmationDialog:
+  cancel: إلغاء
+searchField:
+  hint: بحث ...
+elapsedTime:
+  now: الآن
+about:
+  appName: كنيسة السيدة العذراء مريم
+  openSource(rich): "التطبيق مفتوح المصدر ومتاح على ${sourceLink(GitHub)} تحت ترخيص Apache License 2.0"
+  legal(rich): "${termsLink(شروط الاستخدام)} • ${privacyLink(سياسة الخصوصية)}"
+"@@types":
+  wholeNumber: "NumberFormat('#')"
+  decimalNumber: "NumberFormat('#.##')"
+formattedValue:
+  unknown: غير محدد
+  'yes': نعم
+  'no': لا

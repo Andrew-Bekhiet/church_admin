@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store/kv_store.dart';
 import 'package:sembast/sembast.dart';
 
 class SembastKvStore<T> implements KVStore<T> {

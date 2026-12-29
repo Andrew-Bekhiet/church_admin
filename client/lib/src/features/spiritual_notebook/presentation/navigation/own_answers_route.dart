@@ -15,7 +15,7 @@ class OwnAnswersRoute extends HomeChildRoute {
 
   @override
   Widget build(BuildContext context) => CoreSessionGate(
-    title: OwnAnswersScreen.title,
+    title: Translations.of(context).notebookAnswers.own.title,
     child: OwnAnswersScreen(
       profileId: profileId,
       onOpenQuestion: (question) => AnswerQuestionRoute(

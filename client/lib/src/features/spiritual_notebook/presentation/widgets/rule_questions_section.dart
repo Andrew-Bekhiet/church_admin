@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_list.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_section_title.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_sections_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A rule's questions under their title, with the way to the standing ones.
@@ -31,32 +37,38 @@ class RuleQuestionsSection extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 8,
-    children: [
-      RuleSectionTitle(
-        title: RuleItemSection.questions.label,
-        trailing: onStandingQuestions == null
-            ? null
-            : TextButton(
-                key: RuleSectionsViewKeys.standingQuestions,
-                style: TextButton.styleFrom(
-                  foregroundColor: ColorScheme.of(context).onSurface,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 8,
+      children: [
+        RuleSectionTitle(
+          title: texts.notebookRules.itemSection(
+            section: RuleItemSection.questions,
+          ),
+          trailing: onStandingQuestions == null
+              ? null
+              : TextButton(
+                  key: RuleSectionsViewKeys.standingQuestions,
+                  style: TextButton.styleFrom(
+                    foregroundColor: ColorScheme.of(context).onSurface,
+                  ),
+                  onPressed: onTap == null ? null : onStandingQuestions,
+                  child: Text(texts.notebookAnswers.question.standingTitle),
                 ),
-                onPressed: onTap == null ? null : onStandingQuestions,
-                child: const Text('الأسئلة الثابتة'),
-              ),
-      ),
-      RuleQuestionList(
-        entries: entries,
-        knownCohorts: knownCohorts,
-        onTap: locksQuestions ? null : onTap,
-        showsAnswerReader: onStandingQuestions != null,
-        isReadOnly: isReadOnly,
-        isReadersOwn: isReadersOwn,
-        removedLabel: removedLabel,
-      ),
-    ],
-  );
+        ),
+        RuleQuestionList(
+          entries: entries,
+          knownCohorts: knownCohorts,
+          onTap: locksQuestions ? null : onTap,
+          showsAnswerReader: onStandingQuestions != null,
+          isReadOnly: isReadOnly,
+          isReadersOwn: isReadersOwn,
+          removedLabel: removedLabel,
+        ),
+      ],
+    );
+  }
 }

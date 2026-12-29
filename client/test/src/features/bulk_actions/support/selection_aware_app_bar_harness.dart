@@ -1,6 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/message_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/bulk_action.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/bulk_actions_registry.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/list_selection_bar.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_persistent_header_delegate.dart';
+import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,6 +26,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_viewable_object_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
+import '../../../test_provider_scope.dart';
 
 class SelectionAwareAppBarHarness {
   static const screenTitle = 'عنوان الشاشة';
@@ -108,10 +127,14 @@ class SelectionAwareAppBarHarness {
 
     if (isPushedOverAnotherScreen) {
       await tester.pumpWidget(
-        const MaterialApp(
-          home: Text(
-            'previous',
-            key: SelectionAwareAppBarTestKeys.previousScreen,
+        TestProviderScope(
+          child: TranslationProvider(
+            child: const MaterialApp(
+              home: Text(
+                'previous',
+                key: SelectionAwareAppBarTestKeys.previousScreen,
+              ),
+            ),
           ),
         ),
       );
@@ -119,7 +142,13 @@ class SelectionAwareAppBarHarness {
           .state<NavigatorState>(find.byType(Navigator))
           .push(MaterialPageRoute<void>(builder: (_) => screen));
     } else {
-      await tester.pumpWidget(MaterialApp(home: screen));
+      await tester.pumpWidget(
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(home: screen),
+          ),
+        ),
+      );
     }
     await tester.pumpAndSettle();
   }

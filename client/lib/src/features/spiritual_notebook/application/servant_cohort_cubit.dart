@@ -1,6 +1,13 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/person_directory_resolver.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -18,18 +25,11 @@ class ServantCohortCubit extends Cubit<ServantCohortState>
   StreamSubscription<CoreCohort>? _cohortsSubscription;
 
   ServantCohortCubit({
+    required this._supervisionApi,
+    required this._personResolver,
+    required this._featureFlags,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
-    PersonDirectoryResolver? personResolver,
-    FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _personResolver =
-           personResolver ??
-           globalProviderContainer.read(personDirectoryResolverProvider),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const ServantCohortLoading());
+  }) : super(const ServantCohortLoading());
 
   /// Loads each cohort [cohorts] gives, until closed.
   void followCohorts(Stream<CoreCohort> cohorts) {
