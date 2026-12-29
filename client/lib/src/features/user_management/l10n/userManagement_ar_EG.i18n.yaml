@@ -1,0 +1,218 @@
+adminOnDataFields:
+  title: صلاحيات الإدارة على البيانات
+  area: المنطقة
+  areaAllowExport: يمكنه تصدير بيانات المنطقة
+  areaAllowEdit: يمكنه تعديل المنطقة
+  areaAdminOnUsers: مسؤول عن خدام المنطقة
+  service: الخدمة
+  serviceStudyYearData: السنة الدراسية
+  serviceGender: نوع المخدومين المسؤول عنهم
+  serviceAllowExport: يمكنه تصدير بيانات الخدمة
+  serviceAllowEdit: يمكنه تعديل الخدمة
+  serviceAllowRecordAttendance: يمكنه تسجيل الحضور للمخدومين بالخدمة
+  serviceAllowRecordServantsAttendance: يمكنه تسجيل الحضور للخدام بالخدمة
+  serviceAdminOnUsers: مسؤول عن خدام الخدمة
+  serviceWriteRelatedFamilies: يمكنه رؤية وتعديل عائلات المخدومين بالخدمة
+  classes: الفصول
+  group: المجموعة
+  groupAllowExport: يمكنه تصدير بيانات المجموعة
+  groupAllowEdit: يمكنه تعديل المجموعة
+  groupAllowRecordAttendance: يمكنه تسجيل الحضور للمخدومين بالمجموعة
+  groupAllowRecordServantsAttendance: يمكنه تسجيل الحضور للخدام بالمجموعة
+  groupAdminOnUsers: مسؤول عن خدام المجموعة
+  groupWriteRelatedFamilies: يمكنه رؤية وتعديل عائلات المخدومين بالمجموعة
+  user: بيانات الخادم
+usersPermissionsRelFields:
+  title: صلاحيات المستخدم
+  user: بيانات الخادم
+  permission: الصلاحية
+userFields:
+  title: الخدام
+  uid: معرف المستخدم
+  name: الاسم
+  email: البريد الإلكتروني
+  photoUpdatedAt: أخر تحديث للصورة
+  adminOn: مسؤول عن
+  lastEdit: أخر تحديث البيانات
+  person: بيانات المخدوم
+  userType: نوع الحساب
+  authId: معرف حساب Firebase
+userPermissionFields:
+  title: صلاحيات المستخدمين
+adminGroups:
+  unscoped: بدون مسؤولية
+  automatedAccounts: حسابات آلية
+  everyStudyYear: كل السنوات الدراسية
+  superAdmins: مسؤولون
+manageUsers:
+  title: إدارة الخدام
+  empty: لا يوجد بيانات
+  addUser: إضافة خادم
+  showFlatList: عرض كقائمة
+  showGrouped: تجميع حسب المسؤولية
+editUser:
+  createTitle: إضافة خادم
+  updateTitle: تعديل بيانات الخادم
+  failure:
+    validation: برجاء إكمال البيانات المطلوبة
+    mixedServiceScopes: "لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services: String}"
+    servicesSeparator: "، "
+    personAlreadyLinked: هذا المخدوم مرتبط بحساب آخر بالفعل
+    emailTaken: البريد الإلكتروني مستخدم بحساب آخر
+    nameTaken: الاسم مستخدم بحساب آخر
+    scopeRequired: يجب تعيين المستخدم الجديد أميناً على منطقة أو خدمة أو مجموعة
+    scopeNotManageable: لا يمكنك إضافة مستخدم خارج نطاق صلاحياتك
+editUserForm:
+  person: المخدوم
+  account: الحساب
+  approvalHint: يجب تفعيل الحساب للسماح للمستخدم بالدخول
+  adminOn: أمين على
+  save: حفظ
+identityFields:
+  name: الاسم
+  email: البريد الإلكتروني
+  claimHint: سيتم ربط هذا الحساب تلقائياً بأول مستخدم يسجل ويؤكد هذا البريد الإلكتروني
+personLinkField:
+  linkExisting: ربط بمخدوم موجود
+  createNew: إنشاء مخدوم جديد
+  person: المخدوم
+invitationField:
+  create: إنشاء دعوة للانضمام
+invitationExpiry:
+  title: تاريخ انتهاء الدعوة
+  changeTooltip: تغيير تاريخ الانتهاء
+invitationCode:
+  title: كود الدعوة
+  claimedAt: "استُخدمت في ${date: String}"
+  expiredAt: "انتهت في ${date: String}"
+  validUntil: "صالحة حتى ${date: String}"
+  share: مشاركة
+  shareMessage: "كود الدعوة للانضمام إلى تطبيق خدمة الكنيسة: ${code: String}\nصالح حتى ${date: String}"
+  copy: نسخ
+accountCard:
+  title: الحساب
+accountBanner:
+  noEmail: بدون بريد إلكتروني
+accountStatus(context=UserAccountStatus, param=status):
+  claimed: حساب مرتبط
+  pendingInvitation: دعوة بانتظار القبول
+  expiredInvitation: انتهت صلاحية الدعوة
+  noAccount: لم يسجّل حسابه بعد
+  automated: حساب آلي
+userType:
+  fingerprintBot: يسجّل الحضور تلقائيًا من جهاز البصمة
+  maintenanceBot: يرسل تنبيهات صيانة التطبيق تلقائيًا
+  unknownNonHuman: يعمل تلقائيًا ولا يستخدمه أحد الخدام
+permission(context=UserPermission, param=permission):
+  approved: حساب مفعل
+  manageAllUsers: إدارة جميع الخدام
+  onboardUsers: إضافة حسابات الخدام
+  readAllData: رؤية جميع البيانات
+  writeAllData: تعديل جميع البيانات
+  exportAllData: تصدير جميع البيانات
+  recordAllAttendance: تسجيل الحضور لجميع المخدومين
+  recordAllServantsAttendance: تسجيل الحضور لجميع الخدام
+  deleteData: حذف البيانات
+  recoverDeleted: استرجاع المحذوفات
+  changeDataChecks: تعديل حالة اكتمال البيانات
+  manageFingerprintIds: إدارة أرقام البصمة
+  appMaintenance: صيانة التطبيق
+  screenCaptureNotifications: استلام إشعارات تصوير الشاشة
+permissionSection:
+  title(context=UserPermissionSection, param=section):
+    general: صلاحيات عامة
+    scopeBound: صلاحيات ضمن نطاق المستخدم
+  scopeBoundHelper: تُطبَّق فقط على الأشخاص الذين يستطيع المستخدم تعديل بياناتهم
+viewUser:
+  linkedPerson: المخدوم المرتبط
+  attendanceStats: احصائيات الحضور
+  lastEdit: أخر تحديث لبيانات الخادم
+  deleteMyAccount: حذف حسابي
+  notApproved: حساب غير مفعل
+  notApprovedHint: يجب تفعيل الحساب للسماح للمستخدم بالدخول
+  approve: تفعيل الحساب
+  unapprove: إلغاء تفعيل الحساب
+  edit: تعديل
+  notFound: لم يتم العثور على الخادم
+  deleteAccountFirstTitle: هل تريد حقا حذف حسابك وجميع البيانات المتعلقة به؟
+  deleteAccountFirstConfirm: متابعة
+  deleteAccountFinalTitle: تأكيد حذف الحساب
+  deleteAccountFinalExplanation: سيتم حذف حسابك في التطبيق ولا يمكن استرجاعه ولا البيانات المتعلقة به
+  deleteAccountFinalConfirm: حذف حسابي نهائيًا
+  deleteAccountFinalCancel: تراجع
+  deleteAccountFailed: حدث خطأ أثناء حذف الحساب، يرجى المحاولة لاحقا
+  accountDeleted: تم حذف الحساب بنجاح
+  accountApproved: تم تفعيل الحساب بنجاح
+  approveFailed: حدث خطأ أثناء تفعيل الحساب، يرجى المحاولة لاحقا
+  unapproveTitle: هل تريد إلغاء تفعيل هذا الحساب؟
+  unapproveExplanation: "سيتم إلغاء تفعيل حساب ${name: String} ولن يتمكن من الوصول إلى التطبيق"
+  unapproveConfirm: إلغاء التفعيل
+  accountUnapproved: تم إلغاء تفعيل الحساب بنجاح
+  unapproveFailed: حدث خطأ أثناء إلغاء تفعيل الحساب، يرجى المحاولة لاحقا
+  permissions: الصلاحيات
+  noPermissions: لا يملك هذا الخادم صلاحيات محددة
+adminOnDataIndicator:
+  manageUsers: ادارة وتعديل المستخدمين
+  writeRelatedFamilies: رؤية وتعديل عائلات المخدومين
+  edit: تعديل البيانات
+  export: تصدير البيانات
+  recordAttendance: تسجيل الحضور لجميع المخدومين
+  recordServantsAttendance: تسجيل الحضور لجميع الخدام
+  read: رؤية البيانات
+adminOnDataWidget:
+  areasTitle: أمين على مناطق
+  areasEmpty: لا يوجد مناطق محددة
+  servicesTitle: أمين على خدمات
+  servicesEmpty: لا يوجد خدمات محددة
+  groupsTitle: أمين على مجموعات
+  groupsEmpty: لا يوجد مجموعات محددة
+adminScopePermissions:
+  manageUsersTitle: ادارة المستخدمين
+  manageUsersSubtitle: "السماح بإضافة وتعديل وحذف المستخدمين في نفس ال${objectLabel: String}"
+  writeDataTitle: تعديل البيانات
+  writeDataSubtitle: "السماح بتعديل جميع البيانات داخل ال${objectLabel: String}"
+  recordAttendanceTitle: تسجيل الحضور لجميع المخدومين
+  recordAttendanceSubtitle: "السماح بتسجيل الحضور لجميع المخدومين في ال${objectLabel: String}"
+  recordServantsAttendanceTitle: تسجيل الحضور لجميع الخدام
+  recordServantsAttendanceSubtitle: "السماح بتسجيل الحضور لجميع الخدام في ال${objectLabel: String}"
+  exportTitle: تصدير البيانات
+  exportSubtitle: "السماح بتصدير جميع البيانات داخل ال${objectLabel: String}"
+  writeRelatedFamiliesTitle: رؤية وتعديل عائلات المخدومين
+  writeRelatedFamiliesSubtitle: "السماح برؤية وتعديل جميع أفراد عائلات المخدومين في ال${objectLabel: String}"
+adminScopeActions:
+  duplicate: نسخ الأمانة
+  remove: إزالة الأمانة
+adminScope:
+  area: منطقة
+  service: "خدمة (${scope: String})"
+  group: مجموعة
+  allStudyYears: جميع السنوات الدراسية
+  serviceScope: "${studyYear: String} ${gender: String} فقط"
+servicePermission:
+  everyStudyYear(context=Gender, param=gender):
+    any: (جميع البيانات داخل الخدمة)
+    male: (جميع البنين في الخدمة)
+    female: (جميع البنات داخل الخدمة)
+  oneStudyYear:
+    any: "(جميع بيانات ${studyYear: String})"
+serviceScopeFields:
+  allStudyYearsInService: جميع السنوات الدراسية في الخدمة
+  studyYear: السنة الدراسية
+editAdminOnData:
+  add: إضافة أمانة جديدة
+  tabAreas: المناطق
+  tabServices: الخدمات
+  tabGroups: المجموعات
+passwordReset:
+  button: إرسال رابط إعادة تعيين كلمة المرور
+  sent: "تم إرسال رابط إعادة تعيين كلمة المرور إلى ${email: String}"
+  failed: حدث خطأ أثناء إرسال رابط إعادة تعيين كلمة المرور، يرجى المحاولة لاحقا
+  confirmTitle: إرسال رابط إعادة تعيين كلمة المرور؟
+  confirmExplanation: "سيتم إرسال رابط إعادة تعيين كلمة المرور إلى ${email: String}"
+  confirm: إرسال
+homeMode(context=HomeMode, param=mode):
+  sundaySchool: مدارس الأحد
+  churchData: الافتقاد
+permissionsSet:
+  empty: لا يوجد صلاحيات
+  separator: "، "

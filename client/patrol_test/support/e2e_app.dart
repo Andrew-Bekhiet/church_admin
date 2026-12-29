@@ -1,13 +1,28 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/main.dart' as app;
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/invitation_code_form.dart';
+import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_bottom_navbar.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_drawer.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_mode_cards.dart';
+import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
+import 'package:church_admin/src/features/update_user_data/presentation/screens/update_user_spirit_data_screen.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:patrol/patrol.dart';
 
 import 'e2e_backend.dart';
 import 'e2e_widget_tester.dart';
+import 'running_app.dart';
 
 abstract final class E2eApp {
   static final List<Object> uncaughtAppErrors = [];
@@ -32,8 +47,9 @@ abstract final class E2eApp {
     WidgetController.hitTestWarningShouldBeFatal = true;
     await _runMainDismissingPermissionDialog($);
 
-    if (AuthBloc.I.state is! AuthUnauthenticated) {
-      AuthBloc.I.add(const SignOut(SignOutSource.signOutButton));
+    final authBloc = RunningApp.read(authBlocProvider);
+    if (authBloc.state is! AuthUnauthenticated) {
+      authBloc.add(const SignOut(SignOutSource.signOutButton));
     }
 
     await $.tester.waitFor(loginButton, timeout: const Duration(minutes: 1));
@@ -42,8 +58,6 @@ abstract final class E2eApp {
   /// The closest a single test gets to a process restart: the widget tree and
   /// every provider-held service are dropped and `main` runs again, so the
   /// relaunched app reads its state back from local storage and the backend.
-  /// The top-level `$appRouter` survives and still listens to the dropped
-  /// services, so it no longer redirects on sign-in or sign-out.
   static Future<void> relaunch(
     PatrolIntegrationTester $, {
     String password = E2eBackend.password,
@@ -183,9 +197,10 @@ abstract final class E2eApp {
   // the lock screen checks against, and a password submitted in between is
   // rejected as wrong. A person cannot type that fast; the test can.
   static Future<void> _waitForStoredPasswordHash(WidgetTester tester) async {
+    final authStorage = RunningApp.read(authStorageProvider);
     final stopwatch = Stopwatch()..start();
 
-    while (await AuthStorage.I.getPasswordHash() == null) {
+    while (await authStorage.getPasswordHash() == null) {
       if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'Sign-in did not store the password hash the lock screen checks',

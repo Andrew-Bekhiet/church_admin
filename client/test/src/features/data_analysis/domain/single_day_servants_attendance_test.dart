@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -29,7 +33,7 @@ void main() {
     required List<SingleDayRosterMember> rosterMembers,
   }) => SingleDayMeetingsAttendanceAnalysis(
     title: 'خدمة',
-    wholeScopeServantsLabel: WholeScope.service.servantsLabel,
+    wholeScope: WholeScope.service,
     rosterMembers: rosterMembers,
     meetings: const [],
   );

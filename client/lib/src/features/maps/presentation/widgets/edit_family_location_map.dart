@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_object_location_map.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditFamilyLocationMap extends StatelessWidget {

@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_data.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_parts.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_period.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_leaderboard_board.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,10 +30,12 @@ void main() {
       tester,
     ) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: ServantLeaderboardBoard(data: board, onEntryTap: (_) {}),
+        TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ServantLeaderboardBoard(data: board, onEntryTap: (_) {}),
+              ),
             ),
           ),
         ),
@@ -51,12 +59,14 @@ void main() {
       final tapped = <LeaderboardEntry>[];
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: ServantLeaderboardBoard(
-                data: board,
-                onEntryTap: tapped.add,
+        TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ServantLeaderboardBoard(
+                  data: board,
+                  onEntryTap: tapped.add,
+                ),
               ),
             ),
           ),
@@ -73,10 +83,12 @@ void main() {
       final handle = tester.ensureSemantics();
 
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SingleChildScrollView(
-              child: ServantLeaderboardBoard(data: board, onEntryTap: (_) {}),
+        TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: ServantLeaderboardBoard(data: board, onEntryTap: (_) {}),
+              ),
             ),
           ),
         ),

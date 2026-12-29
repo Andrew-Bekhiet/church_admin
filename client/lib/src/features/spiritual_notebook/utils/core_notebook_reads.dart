@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_http_client.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_answer_items.dart';
 
 /// The reads a servant's own notebook and a followed person's notebook
 /// share: the same paths under `/v1/profiles/{id}` and `/v1/people/{ref}`.

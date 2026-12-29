@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_settings_store.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -90,13 +99,15 @@ void main() {
     final logging = LoggingService([], InMemoryLoggingSettingsStore());
     late BuildContext context;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (homeContext) {
-            context = homeContext;
+      TranslationProvider(
+        child: MaterialApp(
+          home: Builder(
+            builder: (homeContext) {
+              context = homeContext;
 
-            return const Placeholder();
-          },
+              return const Placeholder();
+            },
+          ),
         ),
       ),
     );

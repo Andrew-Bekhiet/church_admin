@@ -1,6 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:dio/dio.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -11,6 +13,7 @@ class MockFirebaseFunctions extends Mock implements FirebaseFunctions {}
 class MockHttpsCallable extends Mock implements HttpsCallable {}
 
 void main() {
+  late ProviderContainer container;
   late MockHttpsCallable tryClaimAccountCallable;
   late FunctionsService unit;
 
@@ -21,10 +24,16 @@ void main() {
       () => functions.httpsCallable('tryClaimAccount'),
     ).thenReturn(tryClaimAccountCallable);
 
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       firebaseFunctionsProvider.overrideWithValue(functions),
     ]);
-    unit = FunctionsService(dio: Dio());
+    unit = FunctionsService(
+      dio: Dio(),
+      secretsService: container.read(secretsServiceProvider),
+      firebaseFunctions: container.read(
+        firebaseFunctionsProvider,
+      ),
+    );
   });
 
   tearDown(defaultTearDown);

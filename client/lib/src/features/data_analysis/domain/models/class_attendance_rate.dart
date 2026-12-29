@@ -1,6 +1,7 @@
 import 'dart:ui' show Color;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 
 /// Attendance for one class (study year + gender) on a single day: how many of
 /// its roster members attended, and the resulting rate.
@@ -15,23 +16,6 @@ class ClassAttendanceRate {
   final AttendanceCounts counts;
   final String? className;
   final Color? classColor;
-
-  String get displayName {
-    if (className case final name? when name.isNotEmpty) return name;
-
-    return _gradeGenderLabel;
-  }
-
-  String get _gradeGenderLabel {
-    final genderLabel = switch (gender) {
-      Gender.any => null,
-      Gender.male || Gender.female => gender.groupLabel,
-    };
-
-    final parts = [studyYearName, genderLabel].nonNulls;
-
-    return parts.isEmpty ? 'غير محدد' : parts.join(' - ');
-  }
 
   const ClassAttendanceRate({
     required this.studyYearId,

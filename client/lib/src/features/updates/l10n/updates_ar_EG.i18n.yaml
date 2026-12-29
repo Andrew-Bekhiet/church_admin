@@ -1,0 +1,11 @@
+forceUpdate:
+  title: يوجد تحديث جديد متاح!
+  updateNow: تحديث الآن
+  whatsNew: ما الجديد؟
+outdatedFeature:
+  message: يجب تحديث التطبيق لاستخدام هذه الخاصية
+  updateNow: تحديث الآن
+updateBanner:
+  title: يوجد تحديث جديد متاح!
+  updateNow: تحديث الآن!
+  whatsNew: ما الجديد؟

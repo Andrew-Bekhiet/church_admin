@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class AuthEvent extends Equatable {

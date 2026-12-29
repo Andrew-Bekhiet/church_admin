@@ -1,4 +1,21 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_card.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_attendance_trend_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_attendance_view.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -45,10 +62,12 @@ void main() {
     WidgetTester tester,
     SingleDayMeetingsAttendanceAnalysis analysis,
   ) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: SingleDayAttendanceView(analysis: analysis),
+    TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SingleDayAttendanceView(analysis: analysis),
+          ),
         ),
       ),
     ),
@@ -59,7 +78,7 @@ void main() {
     (tester) async {
       final analysis = SingleDayMeetingsAttendanceAnalysis(
         title: 'خدمة',
-        wholeScopeServantsLabel: WholeScope.service.servantsLabel,
+        wholeScope: WholeScope.service,
         rosterMembers: [
           member(
             'p1',
@@ -110,7 +129,7 @@ void main() {
   testWidgets('two classes of the same name are both listed', (tester) async {
     final analysis = SingleDayMeetingsAttendanceAnalysis(
       title: 'خدمة',
-      wholeScopeServantsLabel: WholeScope.service.servantsLabel,
+      wholeScope: WholeScope.service,
       rosterMembers: [member('p1', studyYearId: 1, attended: true)],
       classes: [
         for (final id in ['c1', 'c2'])
@@ -132,7 +151,7 @@ void main() {
     (tester) async {
       final analysis = SingleDayMeetingsAttendanceAnalysis(
         title: 'خدمة',
-        wholeScopeServantsLabel: WholeScope.service.servantsLabel,
+        wholeScope: WholeScope.service,
         rosterMembers: [
           member('p1', studyYearId: 1, gender: Gender.male),
           member('p2', studyYearId: 1, gender: Gender.male),
@@ -150,7 +169,7 @@ void main() {
             matching: find.byKey(AttendanceKpiTileKeys.caption),
           ),
         ),
-        'من أصل 2',
+        'من أصل ٢',
       );
       expect(find.byKey(EmptyAttendanceMessageKeys.message), findsNothing);
     },
@@ -161,7 +180,7 @@ void main() {
     (tester) async {
       final analysis = SingleDayMeetingsAttendanceAnalysis(
         title: 'خدمة',
-        wholeScopeServantsLabel: WholeScope.service.servantsLabel,
+        wholeScope: WholeScope.service,
         rosterMembers: const [],
         meetings: const [],
       );
@@ -201,7 +220,7 @@ void main() {
       List<SingleDayRosterMember> rosterMembers,
     ) => SingleDayMeetingsAttendanceAnalysis(
       title: 'خدمة',
-      wholeScopeServantsLabel: WholeScope.service.servantsLabel,
+      wholeScope: WholeScope.service,
       rosterMembers: rosterMembers,
       meetings: [summary(totalCount: 1)],
     );
@@ -229,9 +248,9 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(tester.textsIn(rowAt(0)), contains(first.name));
-      expect(tester.textsIn(rowAt(0)), contains('1 من 1'));
+      expect(tester.textsIn(rowAt(0)), contains('١ من ١'));
       expect(tester.textsIn(rowAt(1)), contains(second.name));
-      expect(tester.textsIn(rowAt(1)), contains('1 من 2'));
+      expect(tester.textsIn(rowAt(1)), contains('١ من ٢'));
     });
 
     testWidgets('have their total, each counted once, under the pie while the '
@@ -250,17 +269,17 @@ void main() {
       final lastLine = inServantsCard(AttendanceBreakdownCardKeys.totalLine);
       final header = inServantsCard(AttendanceBreakdownCardKeys.header);
 
-      expect(tester.textsIn(underPie), contains('1 من 2'));
+      expect(tester.textsIn(underPie), contains('١ من ٢'));
       expect(lastLine, findsNothing);
 
       await tester.tap(header);
       await tester.pumpAndSettle();
       expect(underPie, findsNothing);
-      expect(tester.textsIn(lastLine), contains('1 من 2'));
+      expect(tester.textsIn(lastLine), contains('١ من ٢'));
 
       await tester.tap(header);
       await tester.pumpAndSettle();
-      expect(tester.textsIn(underPie), contains('1 من 2'));
+      expect(tester.textsIn(underPie), contains('١ من ٢'));
       expect(lastLine, findsNothing);
     });
 
@@ -275,7 +294,7 @@ void main() {
           servant('absent', serves: [second], attended: false),
         ]),
       );
-      final total = find.semantics.byLabel(RegExp('2 من 3'));
+      final total = find.semantics.byLabel(RegExp('٢ من ٣'));
 
       expect(total, findsOne);
 
@@ -322,7 +341,7 @@ void main() {
         tester.textsIn(
           inServantsCard(AttendanceBreakdownCardKeys.totalUnderPie),
         ),
-        contains('0 من 2'),
+        contains('٠ من ٢'),
       );
       expect(
         tester

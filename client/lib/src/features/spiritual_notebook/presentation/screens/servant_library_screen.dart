@@ -1,12 +1,31 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/add_book_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_library_loaded_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «المكتبة»: every servant reads the list; only the priest adds and removes
 /// books.
-class ServantLibraryScreen extends StatefulWidget {
+class ServantLibraryScreen extends ConsumerStatefulWidget {
   /// Leaves the library once it answers that it is off for him; the drawer
   /// stops offering it by then.
   final VoidCallback? onFeatureDisabled;
@@ -14,11 +33,15 @@ class ServantLibraryScreen extends StatefulWidget {
   const ServantLibraryScreen({this.onFeatureDisabled, super.key});
 
   @override
-  State<ServantLibraryScreen> createState() => _ServantLibraryScreenState();
+  ConsumerState<ServantLibraryScreen> createState() =>
+      _ServantLibraryScreenState();
 }
 
-class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
-  late final ServantLibraryCubit _cubit = ServantLibraryCubit();
+class _ServantLibraryScreenState extends ConsumerState<ServantLibraryScreen> {
+  late final ServantLibraryCubit _cubit = ServantLibraryCubit(
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    role: CoreUserRole.of(ref.read(authBlocProvider).currentUserData),
+  );
   final _pending = PendingActionsCubit();
 
   @override
@@ -29,6 +52,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookLibrary;
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
@@ -52,7 +76,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
             ServantLibraryLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: ServantLibraryScreenKeys.loadFailed,
-                title: 'تعذر تحميل المكتبة',
+                title: texts.loadFailed,
                 message: error.userMessage,
                 onRetry: () => unawaited(_load()),
               ),
@@ -87,11 +111,14 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   }
 
   void _reportOutcome(BuildContext context, ServantLibraryState state) {
+    final texts = Translations.of(context).notebookLibrary;
     final message = switch (state) {
-      ServantLibraryBookAdded() => 'تمت إضافة الكتاب للمكتبة',
-      ServantLibraryBookDeleted(:final book) => 'اتمسح «${book.title}»',
+      ServantLibraryBookAdded() => texts.outcome.added,
+      ServantLibraryBookDeleted(:final book) => texts.outcome.deleted(
+        title: book.title,
+      ),
       ServantLibraryActionFailed(error: CoreForbiddenException()) =>
-        'إضافة الكتب ومسحها للأب الكاهن بس',
+        texts.outcome.forbidden,
       ServantLibraryActionFailed(:final error) => error.userMessage,
       _ => null,
     };
@@ -109,13 +136,14 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   }
 
   Future<void> _deleteBook(BuildContext context, LibraryBook book) async {
+    final texts = Translations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'امسح «${book.title}»؟',
-        explanation: 'هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.',
-        confirmLabel: 'امسح',
-        cancelLabel: 'رجوع',
+        title: texts.notebookLibrary.deleteDialog.title(title: book.title),
+        explanation: texts.notebookLibrary.deleteDialog.explanation,
+        confirmLabel: texts.notebookLibrary.deleteDialog.confirm,
+        cancelLabel: texts.notebook.actions.back,
         isDestructive: true,
       ),
     );
@@ -127,7 +155,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   void _openBook(LibraryBook book) {
     final uri = Uri.tryParse(book.driveUrl);
     if (uri == null || !uri.isScheme('https')) return;
-    unawaited(LauncherService.I.launchUrl(uri));
+    unawaited(ref.read(launcherServiceProvider).launchUrl(uri));
   }
 
   @override

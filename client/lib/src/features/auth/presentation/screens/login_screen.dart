@@ -1,23 +1,40 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/utils/snackbar_icons.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
+import 'package:church_admin/src/features/auth/domain/models/legal_document.dart';
+import 'package:church_admin/src/features/auth/domain/models/login_screen_mode.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/auth_form.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/auth_mode_switch.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/login_title.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class LoginScreen extends StatefulWidget {
+class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
   @override
-  State<LoginScreen> createState() => _LoginScreenState();
+  ConsumerState<LoginScreen> createState() => _LoginScreenState();
 }
 
 final emailRegex = RegExp(
   r'^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$',
 );
 
-class _LoginScreenState extends State<LoginScreen> {
-  final authBloc = AuthBloc.I;
+class _LoginScreenState extends ConsumerState<LoginScreen> {
+  late final authBloc = ref.read(authBlocProvider);
 
   bool _isLogin = true;
 
@@ -35,6 +52,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final screenSize = MediaQuery.sizeOf(context);
 
     return BlocConsumer<AuthBloc, AuthState>(
@@ -45,7 +63,7 @@ class _LoginScreenState extends State<LoginScreen> {
         final exception = state.exception;
         if (exception is EmailAlreadyInUseException) {
           ScaffoldMessenger.of(context).showInfoSnackBar(
-            'الحساب مسجل بالفعل. قم بتسجيل الدخول',
+            texts.login.accountExists,
           );
           setState(() => _isLogin = true);
 
@@ -54,18 +72,13 @@ class _LoginScreenState extends State<LoginScreen> {
 
         ScaffoldMessenger.of(context).showErrorSnackBar(
           switch (exception) {
-            IncorrectCredentialsException() =>
-              'كلمة سر أو بريد إلكتروني غير صحيح',
-            WeakPasswordException() =>
-              'كلمة السر ضعيفة. برجاء اختيار كلمة سر أقوى',
-            TooManyAttemptsException() =>
-              'محاولات كثيرة. برجاء المحاولة مرة أخرى بعد قليل',
-            AuthNetworkException() =>
-              'تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت',
-            _ when _isLogin => 'تعذر تسجيل الدخول. برجاء المحاولة مرة أخرى.',
-            UnknownAuthException() =>
-              'تعذر إنشاء الحساب. برجاء المحاولة مرة أخرى.',
-            _ => 'حدث خطأ غير متوقع. برجاء المحاولة مرة أخرى.',
+            IncorrectCredentialsException() => texts.login.incorrectCredentials,
+            WeakPasswordException() => texts.login.weakPassword,
+            TooManyAttemptsException() => texts.login.tooManyAttempts,
+            AuthNetworkException() => texts.login.network,
+            _ when _isLogin => texts.login.signInFailed,
+            UnknownAuthException() => texts.login.signUpFailed,
+            _ => texts.login.unexpected,
           },
         );
       },
@@ -120,7 +133,7 @@ class _LoginScreenState extends State<LoginScreen> {
   Future<void> _openLegalDocument(LegalDocument document) {
     AnalyticsService.I.track(LegalDocumentOpen(document));
 
-    return LauncherService.I.launchUrl(Uri.parse(document.url));
+    return ref.read(launcherServiceProvider).launchUrl(Uri.parse(document.url));
   }
 
   void _toggleMode() {

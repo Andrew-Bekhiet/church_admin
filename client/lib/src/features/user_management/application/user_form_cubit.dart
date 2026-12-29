@@ -1,6 +1,21 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
+import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
+import 'package:church_admin/src/features/user_management/domain/user_form_validation_error.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -10,11 +25,9 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
 
   UserFormCubit(
     UserDraft initial, {
-    AnalyticsService? analyticsService,
-    LoggingService? loggingService,
-  }) : _analyticsService = analyticsService ?? AnalyticsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       super(UserFormEditing(initial));
+    required this._analyticsService,
+    required this._loggingService,
+  }) : super(UserFormEditing(initial));
 
   void setName(String name) => _emitEditing(
     state.draft.copyWith(

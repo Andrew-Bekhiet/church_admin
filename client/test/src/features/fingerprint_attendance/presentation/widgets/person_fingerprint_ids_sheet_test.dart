@@ -1,12 +1,20 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_id_tile.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_ids_sheet.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/in_memory_fingerprint_ids_dao.dart';
 import '../../../../material_ui_test_app.dart';
 
@@ -41,6 +49,7 @@ void main() {
     final cubit = PersonFingerprintIdsCubit(
       personId: person.id,
       fingerprintIdsDao: fingerprintIdsDao,
+      loggingService: FakeLoggingService(),
     );
     addTearDown(cubit.close);
 

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

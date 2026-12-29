@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/models/local_date_time_converter.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_range_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_time_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -7,21 +18,21 @@ part 'last_recorded_by_info.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'بيانات آخر تسجيل')
+@Queryable()
 class LastRecordedByInfo extends ViewableWithID
     with _$LastRecordedByInfo
     implements SerializableExtra {
   @LocalDateTimeConverter()
-  @QueryableField(label: 'الوقت')
+  @QueryableField()
   final DateTime time;
 
   @JsonKey(readValue: readRecordedBy)
   final String? recordedBy;
 
-  @QueryableField(label: 'بيانات الخادم')
+  @QueryableField()
   final User? user;
 
-  @QueryableField(label: 'زيارة أب كاهن', codeOnly: true, orderable: false)
+  @QueryableField(codeOnly: true, orderable: false)
   final bool isFatherVisit;
 
   @override

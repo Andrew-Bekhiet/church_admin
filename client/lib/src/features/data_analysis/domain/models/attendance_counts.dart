@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
 
 /// How many of those expected attended, each counted once.
 class AttendanceCounts {
@@ -17,8 +17,6 @@ class AttendanceCounts {
     null => '—',
     final rate => '${(rate * percentScale).toStringAsFixed(0)}%',
   };
-
-  String get label => '$attended من $expected';
 
   const AttendanceCounts({required this.attended, required this.expected});
 

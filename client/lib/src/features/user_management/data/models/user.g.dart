@@ -16,7 +16,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.uid : null,
     parentType: User,
     name: 'uid',
-    label: 'معرف المستخدم',
+    label: t.userManagement.userFields.uid,
     isCodeOnly: true,
     operators: {...StringOperator.values},
   );
@@ -25,7 +25,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.name : null,
     parentType: User,
     name: 'name',
-    label: 'الاسم',
+    label: t.userManagement.userFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -34,7 +34,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.email : null,
     parentType: User,
     name: 'email',
-    label: 'البريد الإلكتروني',
+    label: t.userManagement.userFields.email,
     isCodeOnly: true,
     operators: {
       ...StringOperator.values,
@@ -47,7 +47,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.photoUpdatedAt : null,
     parentType: User,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.userManagement.userFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -61,7 +61,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.adminOn : null,
     parentType: User,
     name: 'adminOn',
-    label: 'مسؤول عن',
+    label: t.userManagement.userFields.adminOn,
     isCodeOnly: false,
     isOrderable: false,
   );
@@ -88,7 +88,7 @@ class _UserFields {
         getValue: (obj) => obj is User ? obj.lastEdit : null,
         parentType: User,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.userManagement.userFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -101,7 +101,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.person : null,
     parentType: User,
     name: 'person',
-    label: 'بيانات المخدوم',
+    label: t.userManagement.userFields.person,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -123,7 +123,7 @@ class _UserFields {
     getValue: (obj) => obj is User ? obj.userType : null,
     parentType: User,
     name: 'userType',
-    label: 'نوع الحساب',
+    label: t.userManagement.userFields.userType,
     isCodeOnly: true,
     operators: {...MultiSelectOperator.values},
   );

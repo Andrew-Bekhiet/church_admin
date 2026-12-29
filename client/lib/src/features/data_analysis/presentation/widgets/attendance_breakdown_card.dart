@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown_slice.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/servant_row_colors.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/attendance_counts_label.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_pie.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_row_tile.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:tinycolor2/tinycolor2.dart';
@@ -22,6 +30,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final breakdown = widget.breakdown;
@@ -50,7 +59,9 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
                       children: [
                         Expanded(
                           child: Text(
-                            breakdown.audience.label,
+                            texts.attendance.audience(
+                              audience: breakdown.audience,
+                            ),
                             style: textTheme.titleMedium,
                           ),
                         ),
@@ -90,7 +101,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
                                   style: textTheme.headlineSmall,
                                 ),
                                 Text(
-                                  breakdown.counts.label,
+                                  breakdown.counts.labelIn(texts),
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
@@ -133,9 +144,11 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
                       child: Row(
                         spacing: 16,
                         children: [
-                          const Expanded(child: Text('الإجمالي')),
+                          Expanded(
+                            child: Text(texts.dataAnalysis.breakdown.total),
+                          ),
                           Text(breakdown.counts.rateLabel),
-                          Text(breakdown.counts.label),
+                          Text(breakdown.counts.labelIn(texts)),
                         ],
                       ),
                     ),

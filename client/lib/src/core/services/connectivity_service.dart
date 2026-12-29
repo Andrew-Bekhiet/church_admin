@@ -1,15 +1,15 @@
 import 'dart:async';
 import 'dart:io' show HttpStatus;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
+import 'package:church_admin/src/core/utils/stream_extensions.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dio/dio.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ConnectivityService {
-  static ConnectivityService get I =>
-      globalProviderContainer.read(connectivityServiceProvider);
-
   final String urlToPing;
 
   final Connectivity _connectivityPlugin;
@@ -25,9 +25,8 @@ class ConnectivityService {
     required this._connectivityPlugin,
     required this._dio,
     required SecretsService secretsService,
-    LoggingService? loggingService,
-  }) : _loggingService = loggingService ?? LoggingService.I,
-       urlToPing = Uri.parse(
+    required this._loggingService,
+  }) : urlToPing = Uri.parse(
          secretsService.hasuraServer,
        ).replace(pathSegments: ['healthz']).toString() {
     _connectivityStreamSubscription = _createConnectivityStreamSubscription();
