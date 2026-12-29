@@ -1,0 +1,48 @@
+name: Storage deletion rules
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - ".github/workflows/deploy-storage-lifecycle.yml"
+      - "server/firebase/storage-lifecycle.json"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: deploy-storage-lifecycle-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    working-directory: server/firebase
+
+jobs:
+  apply:
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 1
+
+      - name: Authenticate to Google Cloud
+        uses: google-github-actions/auth@9f7340860df7cdfaba9f643d21e26ff0024a5e77 # v3
+        with:
+          project_id: ${{ secrets.FIREBASE_PROJECT_ID }}
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.FIREBASE_DEPLOYER_SERVICE_ACCOUNT_NAME }}
+          create_credentials_file: true
+          export_environment_variables: true
+
+      - name: Replace the bucket's deletion rules
+        env:
+          FIREBASE_STORAGE_BUCKET: ${{ secrets.FIREBASE_STORAGE_BUCKET }}
+        run: |
+          : "${FIREBASE_STORAGE_BUCKET:?Set the FIREBASE_STORAGE_BUCKET secret to the bucket name, without gs://}"
+          gcloud storage buckets update "gs://$FIREBASE_STORAGE_BUCKET" --lifecycle-file=storage-lifecycle.json
