@@ -4,6 +4,7 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/mark_send_order.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/optimistic_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notice.dart';
@@ -24,8 +25,6 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
 
-typedef _ItemOfDay = ({String day, String item});
-
 /// The servant's own notebook: one day and the week strip.
 ///
 /// It loads for the profile [SpiritualNotebookBootstrapCubit] holds, and
@@ -45,17 +44,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   @override
   final Uuid uuid;
 
-  // The `op_id` of the latest tap on each item of a day: an older tap that
-  // fails for want of network must not be queued over it.
-  final Map<_ItemOfDay, String> _latestOpIds = {};
-
   // The shown day as the Core last sent it, with each tap still waiting
   // for its answer drawn over it.
   final OptimisticDay _optimisticDay = OptimisticDay();
 
-  // The mark being sent for each item of a day: the next tap on the same
-  // item waits for it, so the Core gets the taps in order.
-  final Map<_ItemOfDay, Future<void>> _sendingMarks = {};
+  final MarkSendOrder _sendOrder = MarkSendOrder();
 
   StreamSubscription<CoreProfile>? _profileSubscription;
   StreamSubscription<bool>? _reconnectSubscription;
@@ -199,25 +192,15 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       value: value,
       createdAt: clock.now().toUtc(),
     );
-    final itemOfDay = (day: mark.day, item: mark.item);
-    _latestOpIds[itemOfDay] = mark.opId;
     _optimisticDay.draw(mark, shownBefore: shown.dayView);
     emit(
       shown.copyWith(dayView: shown.dayView.withOptimisticMark(itemKey, value)),
     );
 
-    final previousSend = _sendingMarks[itemOfDay];
-    final sending = Completer<void>();
-    _sendingMarks[itemOfDay] = sending.future;
-    try {
-      await previousSend;
-      await _sendMark(mark, loadId);
-    } finally {
-      sending.complete();
-      if (identical(_sendingMarks[itemOfDay], sending.future)) {
-        unawaited(_sendingMarks.remove(itemOfDay));
-      }
-    }
+    await _sendOrder.sendAfterEarlierTaps(
+      mark,
+      send: () => _sendMark(mark, loadId),
+    );
   }
 
   /// Records [kind] on the day shown. A second tap while one is being
@@ -272,9 +255,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       );
       _showMarkAnswer(updated, mark: mark, loadId: loadId);
     } on CoreNetworkException {
-      final isLatestTapOnItem =
-          _latestOpIds[(day: mark.day, item: mark.item)] == mark.opId;
-      if (!isLatestTapOnItem) return;
+      if (!_sendOrder.isLatestTapOnItem(mark)) return;
       await _offlineQueue.enqueue(mark);
       await _showQueuedCount();
     } on CoreApiException catch (error) {

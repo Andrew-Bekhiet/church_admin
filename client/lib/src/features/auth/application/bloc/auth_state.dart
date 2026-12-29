@@ -13,6 +13,22 @@ sealed class AuthState extends Equatable {
     ) => previousState?.unwrapped ?? this,
     _ => this,
   };
+
+  bool get isApproved => switch (unwrapped) {
+    AuthAuthenticated(:final isApproved) => isApproved,
+    _ => false,
+  };
+
+  AuthUser? get currentUser => switch (unwrapped) {
+    AuthAuthenticated(:final authUser) => authUser,
+    _ => null,
+  };
+
+  User? get currentUserData => switch (unwrapped) {
+    AuthAuthenticated(:final userData) => userData,
+    _ => null,
+  };
+
   const AuthState();
 }
 
@@ -38,6 +54,7 @@ final class AuthAuthenticated extends AuthState {
   final AuthUser authUser;
   final User? userData;
 
+  @override
   bool get isApproved =>
       authUser.hasuraUserId != null &&
       (userData?.permissions.approved ?? false);

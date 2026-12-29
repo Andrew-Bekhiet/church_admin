@@ -10,6 +10,7 @@ import 'package:church_admin/src/features/contacts/application/phone_contacts_ed
 import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/data_entry/application/object_edit/photo_uploader.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_church_and_spiritual_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_rules.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_hobbies_tags_and_notes_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_household_form_controller.dart';
@@ -20,8 +21,7 @@ import 'package:church_admin/src/features/data_entry/application/person_edit/per
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_work_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/data_entry/domain/out_of_sight_after_save.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/memberships_load_state.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
@@ -102,6 +102,14 @@ class PersonFormController extends AdvancedFormController {
     recordedByUserId: _currentUser?.uid,
   );
 
+  late final _rules = PersonFormRules(
+    household: household,
+    memberships: memberships,
+    work: work,
+    currentUser: _currentUser,
+    outOfSight: _outOfSight,
+  );
+
   List<PersonFormSection> get _sections => [
     identity,
     household,
@@ -123,13 +131,8 @@ class PersonFormController extends AdvancedFormController {
     _startingPerson.copyWith(color: color.fieldValue),
   );
 
-  Set<PersonRuleViolation> get ruleViolations => {
-    if (_nothingPlacesThePerson) const NothingPlacesThePerson(),
-    if (_addressChangeIsBlockedByMove) const AddressChangeBlockedByMove(),
-    if (_servicesAreOutsideStudyYear) const ServicesOutsideStudyYear(),
-    if (_noServiceOrGroupKeepsPersonEditable)
-      const NoServiceOrGroupToKeepPersonEditable(),
-  };
+  Set<PersonRuleViolation> get ruleViolations =>
+      _rules.violations(saved: savedPerson, readEdited: toPerson);
 
   PersonSaveOutcome? get _membershipsBlockingSave => isCreate
       ? null
@@ -138,44 +141,6 @@ class PersonFormController extends AdvancedFormController {
           MembershipsLoading() => const MembershipsNotLoadedYet(),
           MembershipsLoadFailed() => const MembershipsFailedToLoad(),
         };
-
-  bool get _nothingPlacesThePerson =>
-      household.hasNoAddress &&
-      household.family.fieldValue == null &&
-      memberships.memberships.fieldValue.servicesAndGroups.isEmpty;
-
-  bool get _addressChangeIsBlockedByMove {
-    final saved = savedPerson;
-    if (saved == null) return false;
-
-    final addressWasChangedInPlace =
-        household.family.fieldValue?.id == saved.family?.id &&
-        household.editedAddress != saved.address;
-
-    return addressWasChangedInPlace &&
-        _outOfSight.isMovedOutOfSightIgnoringAddress(saved, toPerson());
-  }
-
-  bool get _servicesAreOutsideStudyYear => switch (work.studyYear.fieldValue) {
-    StudyYear(:final order) when work.isStudent =>
-      memberships.memberships.fieldValue.services.any(
-        (service) => service.isOutsideStudyYearRangeOf(order),
-      ),
-    _ => false,
-  };
-
-  bool get _noServiceOrGroupKeepsPersonEditable {
-    final family = household.family.fieldValue;
-    final address = household.editedAddress;
-    final area = address?.area;
-    final canEditFamily = family == null || _currentUserCanEdit(family);
-    final canEditAddress =
-        area == null || address?.street == null || _currentUserCanEdit(area);
-
-    return !canEditFamily &&
-        !canEditAddress &&
-        memberships.memberships.fieldValue.servicesAndGroups.isEmpty;
-  }
 
   PersonFormController({
     required this.intent,
@@ -410,9 +375,6 @@ class PersonFormController extends AdvancedFormController {
       _shownViolations.value = violations;
     }
   }
-
-  bool _currentUserCanEdit(ViewableWithID object) =>
-      _currentUser?.canEditObject(object) ?? false;
 
   @override
   void dispose() {

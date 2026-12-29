@@ -92,26 +92,7 @@ sealed class GroupRuleDraft extends Equatable {
   }
 
   /// Why it cannot be saved yet; none when it can.
-  GroupRuleDraftProblem? get problem {
-    if (weekdays.every((day) => day.items.isEmpty)) {
-      return GroupRuleDraftProblem.noItems;
-    }
-    if (mode == GroupRuleMode.replace &&
-        weekdays.any(
-          (day) =>
-              day.items.isNotEmpty && !day.items.any(programItems.marksCore),
-        )) {
-      return GroupRuleDraftProblem.dayWithoutCoreItem;
-    }
-    if (endsOn case final end? when startsOn.daysSince(end) > 0) {
-      return GroupRuleDraftProblem.endsBeforeStart;
-    }
-    if (versesOutsideDates != null) {
-      return GroupRuleDraftProblem.versesOutsideDates;
-    }
-
-    return null;
-  }
+  GroupRuleDraftProblem? get problem => GroupRuleDraftProblem.firstOf(this);
 
   VersesOutsideDates? get versesOutsideDates => week.firstVersesOutside(
     saved: savedWeek,
