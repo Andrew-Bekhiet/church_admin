@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:flutter/services.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,22 +22,23 @@ class CopiablePropertyWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
     final value = this.value;
     final additionalOptions = this.additionalOptions;
     final Widget? copyOrError;
     if (value != null && value.isNotEmpty) {
       copyOrError = IconButton(
         icon: const Icon(Symbols.content_copy),
-        tooltip: 'نسخ',
+        tooltip: texts.copiableProperty.copyTooltip,
         onPressed: () {
           onCopied?.call();
           unawaited(Clipboard.setData(ClipboardData(text: value)));
         },
       );
     } else if (showErrorIfEmpty) {
-      copyOrError = const Tooltip(
-        message: 'بيانات غير كاملة',
-        child: Icon(Symbols.warning),
+      copyOrError = Tooltip(
+        message: texts.copiableProperty.incompleteData,
+        child: const Icon(Symbols.warning),
       );
     } else {
       copyOrError = null;

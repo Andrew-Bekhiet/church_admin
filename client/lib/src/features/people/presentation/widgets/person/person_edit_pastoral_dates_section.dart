@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_date_field.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_pastoral_dates_form_controller.dart';
@@ -11,6 +12,8 @@ class PersonEditPastoralDatesSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -18,31 +21,35 @@ class PersonEditPastoralDatesSection extends StatelessWidget {
         AdvancedDateField<PersonEditError>(
           key: PersonEditPastoralDatesSectionKeys.lastKodas,
           field: form.lastKodas,
-          label: 'أخر تناول',
+          label: texts.personFields.lastKodas,
           clearable: false,
-          translateError: PersonEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
         ),
         AdvancedDateField<PersonEditError>(
           field: form.lastConfession,
-          label: 'أخر اعتراف',
+          label: texts.personFields.lastConfession,
           clearable: false,
-          translateError: PersonEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
         ),
         const Divider(),
         AdvancedDateField<PersonEditError>(
           key: PersonEditPastoralDatesSectionKeys.lastVisit,
           field: form.lastVisit,
-          label: 'أخر افتقاد',
+          label: texts.personFields.lastVisit,
           clearable: false,
           withTime: true,
-          translateError: PersonEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
         ),
         AdvancedDateField<PersonEditError>(
           field: form.lastCall,
-          label: 'أخر مكالمة',
+          label: texts.fields.lastCall,
           clearable: false,
           withTime: true,
-          translateError: PersonEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).people.editError(error: error),
         ),
       ],
     );

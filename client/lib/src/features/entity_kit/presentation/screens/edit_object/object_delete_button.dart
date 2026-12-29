@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -35,12 +36,13 @@ class ObjectDeleteButton<T extends ViewableWithIDAndImage>
           UploadingObjectPhoto() => null,
         },
         icon: const Icon(Symbols.delete),
-        tooltip: 'حذف',
+        tooltip: Translations.of(context).entityKit.editObject.delete,
       ),
     );
   }
 
   Future<void> _delete(BuildContext context) async {
+    final texts = Translations.of(context).entityKit;
     final navigator = Navigator.of(context);
     final messenger = ScaffoldMessenger.of(context);
     final iconColor = Theme.of(context).primaryIconTheme.color;
@@ -80,7 +82,7 @@ class ObjectDeleteButton<T extends ViewableWithIDAndImage>
       SnackBar(
         content: Row(
           children: [
-            const Expanded(child: Text('تم الحذف بنجاح')),
+            Expanded(child: Text(texts.editObject.deleted)),
             Icon(Symbols.done, color: iconColor),
           ],
         ),

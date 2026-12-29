@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -76,6 +77,7 @@ class _ViewStoreState extends ConsumerState<ViewStore> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final databaseService = _databaseService;
     final personsArrangement = _personsArrangement;
 
@@ -100,7 +102,7 @@ class _ViewStoreState extends ConsumerState<ViewStore> {
         ),
         tabs: [
           (
-            label: 'المخدومين',
+            label: texts.placeTabs.persons,
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
         ],
@@ -108,12 +110,12 @@ class _ViewStoreState extends ConsumerState<ViewStore> {
       ),
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على المتجر',
+          texts.viewStore.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       editButtonBuilder: (context, store) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.placeDetails.edit,
         onPressed: () => EditStoreRoute(
           intent: UpdateStore(store: store),
         ).push(context),
@@ -122,7 +124,7 @@ class _ViewStoreState extends ConsumerState<ViewStore> {
       detailsBuilder: (context, store) => SliverList(
         delegate: SliverChildListDelegate([
           CopiablePropertyWidget(
-            'العنوان والموقع',
+            texts.viewStore.addressAndLocation,
             store.address?.toString(),
             onCopied: () => AnalyticsService.I.track(
               const EntityPropertyCopy(CopiedEntityProperty.address),
@@ -143,36 +145,36 @@ class _ViewStoreState extends ConsumerState<ViewStore> {
                       ),
                     );
                   },
-                  tooltip: 'إظهار على الخريطة',
+                  tooltip: texts.viewStore.showOnMap,
                 ),
             ],
           ),
           ListTile(
-            title: const Text('المنطقة'),
+            title: Text(texts.viewStore.area),
             subtitle: switch (store.address?.area) {
               final area? => ViewableObjectCard(area),
               null => null,
             },
           ),
           ListTile(
-            title: const Text('الشارع'),
+            title: Text(texts.viewStore.street),
             subtitle: switch (store.address?.street) {
               final street? => ViewableObjectCard(street),
               null => null,
             },
           ),
           ListTile(
-            title: const Text('العائلة المسؤولة'),
+            title: Text(texts.viewStore.responsibleFamily),
             subtitle: switch (store.family) {
               final family? => Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: ViewableObjectCard(family),
               ),
-              null => const Text('لا يوجد'),
+              null => Text(texts.viewStore.noResponsibleFamily),
             },
           ),
           HistoryProperty(
-            name: 'أخر تحديث للبيانات',
+            name: texts.placeDetails.lastEdit,
             trackedAs: TrackedHistory(HistoryKind.edit, store),
             value: store.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(

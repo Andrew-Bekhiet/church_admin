@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -48,6 +49,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).entityKit;
     final String effectiveFieldLabel =
         decoration?.labelText ?? dialogFieldLabel;
 
@@ -60,7 +62,11 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
           validator ??
           (nullable
               ? (_) => null
-              : (v) => v == null ? 'برجاء اختيار $effectiveFieldLabel' : null),
+              : (v) => v == null
+                    ? texts.requiredField.chooseMissing(
+                        label: effectiveFieldLabel,
+                      )
+                    : null),
       onTap: enabled ? (state) => _select(context, ref, state) : null,
       decoration: (_, state) {
         final inputDecoration = InputDecoration(
@@ -69,7 +75,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
           errorText: state.errorText,
           suffixIcon: nullable && state.value != null
               ? IconButton(
-                  tooltip: 'حذف القيمة',
+                  tooltip: texts.objectSelection.clearTooltip,
                   onPressed: enabled
                       ? () {
                           state.didChange(null);

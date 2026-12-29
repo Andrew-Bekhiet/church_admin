@@ -8,6 +8,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/places/application/address/area_of_geocoded_house.dart';
 import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
+import 'package:church_admin/src/features/places/domain/address/place_name_words.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/district.dart';
@@ -156,7 +157,7 @@ class AddressAutofill {
         );
 
   String? _withoutStreetPrefix(String? name) =>
-      name?.replaceAll(RegExp('(شارع)|(الشارع)'), '').trim();
+      name?.replaceAll(PlaceNameWords.street, '').trim();
 
   Future<District?> _firstDistrictNamed(String? name) async {
     if (name == null) return null;

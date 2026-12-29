@@ -1,9 +1,10 @@
 import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 
 enum Gender implements LabeledEnum {
-  male('ذكر', groupLabel: 'بنين'),
-  female('أنثى', groupLabel: 'بنات'),
-  any('غير محدد', groupLabel: 'بنين و بنات');
+  male,
+  female,
+  any;
 
   static Gender fromIsMale(bool? isMale) => switch (isMale) {
     true => male,
@@ -12,11 +13,9 @@ enum Gender implements LabeledEnum {
   };
 
   @override
-  final String label;
+  String get label => t.entityKit.gender(gender: this);
 
-  /// How people of this gender are named together, as in a class or a
-  /// service scope.
-  final String groupLabel;
+  String get groupLabel => t.entityKit.genderGroup(gender: this);
 
   bool? get isMale => switch (this) {
     male => true,
@@ -25,8 +24,6 @@ enum Gender implements LabeledEnum {
   };
 
   bool get canBeShammas => this == male;
-
-  const Gender(this.label, {required this.groupLabel});
 
   bool overlaps(Gender other) => this == any || other == any || this == other;
 }

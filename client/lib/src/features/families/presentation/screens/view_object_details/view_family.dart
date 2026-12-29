@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -186,6 +187,7 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).families;
     final personsArrangement = _personsArrangement;
     final childrenFamiliesArrangement = _childrenFamiliesArrangement;
     final parentFamiliesArrangement = _parentFamiliesArrangement;
@@ -217,19 +219,19 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
         filtersWidget: TabAwareSortButton(onPressed: _showArrangementSheet),
         tabs: [
           (
-            label: 'المخدومين',
+            label: texts.view.personsTab,
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
           (
-            label: 'الأبناء',
+            label: texts.view.childrenTab,
             icon: viewableObjectService.getDefaultIconFor<Family>(),
           ),
           (
-            label: 'الأباء',
+            label: texts.view.parentsTab,
             icon: viewableObjectService.getDefaultIconFor<Family>(),
           ),
           (
-            label: 'المتاجر',
+            label: texts.view.storesTab,
             icon: viewableObjectService.getDefaultIconFor<Store>(),
           ),
         ],
@@ -238,12 +240,12 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
       detailsBuilder: (_, family) => FamilyDetailsList(family: family),
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على العائلة',
+          texts.view.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       editButtonBuilder: (context, family) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.view.editTooltip,
         onPressed: () => EditFamilyRoute(
           intent: UpdateFamily(family: family),
         ).push(context),
@@ -252,10 +254,10 @@ class _ViewFamilyState extends ConsumerState<ViewFamily> {
       bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
-          _personsController: 'مخدوم',
-          _childrenFamiliesController: 'أبناء',
-          _parentFamiliesController: 'أباء',
-          _storesController: 'متجر',
+          _personsController: texts.view.personUnit,
+          _childrenFamiliesController: texts.view.childrenUnit,
+          _parentFamiliesController: texts.view.parentsUnit,
+          _storesController: texts.view.storeUnit,
         },
       ),
       floatingActionButtonBuilder: (context, tabController, family) =>

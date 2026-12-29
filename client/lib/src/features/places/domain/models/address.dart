@@ -10,6 +10,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/places/domain/address/place_name_words.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/district.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
@@ -28,10 +29,10 @@ class Address with _$Address implements ToJson {
   static const int houseCodeMaxLength = 5;
 
   static String? _streetNameWithoutPrefix(String? name) =>
-      _withoutPrefix(name, RegExp('شارع|الشارع'));
+      _withoutPrefix(name, PlaceNameWords.street);
 
   static String? _districtNameWithoutPrefix(String? name) =>
-      _withoutPrefix(name, RegExp('حي|الحي|حى|الحى'));
+      _withoutPrefix(name, PlaceNameWords.district);
 
   static String? _withoutPrefix(String? name, RegExp prefix) {
     if (name == null) return null;
@@ -86,17 +87,18 @@ class Address with _$Address implements ToJson {
   String get textComposedFromParts => [
     ?houseCode,
     if (_streetNameWithoutPrefix(street?.name) case final streetName?)
-      'ش $streetName',
+      t.places.addressText.street(name: streetName),
     if (_streetNameWithoutPrefix(substreetName) case final substreetName?)
-      'متفرع من $substreetName',
+      t.places.addressText.substreet(name: substreetName),
     if (_districtNameWithoutPrefix(district?.name) case final districtName?)
-      'حي $districtName',
+      t.places.addressText.district(name: districtName),
     ?specialLandmark,
     if (storeyNumber == 0)
-      'الدور الأرضي'
+      t.places.addressText.groundFloor
     else if (storeyNumber case final storeyNumber?)
-      'الدور $storeyNumber',
-    if (apartmentNumber case final apartmentNumber?) 'شقة $apartmentNumber',
+      t.places.addressText.storey(number: storeyNumber),
+    if (apartmentNumber case final apartmentNumber?)
+      t.places.addressText.apartment(number: apartmentNumber),
   ].join(' ').trim();
 
   const Address({

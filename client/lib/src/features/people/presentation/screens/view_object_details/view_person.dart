@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -47,6 +48,8 @@ class _ViewPersonState extends ConsumerState<ViewPerson> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return ViewObjectDetails<Person>(
       objectId: widget.personId,
       object: widget.person,
@@ -59,7 +62,7 @@ class _ViewPersonState extends ConsumerState<ViewPerson> {
       ),
       editButtonBuilder: (context, person) => IconButton(
         key: ViewPersonKeys.editButton,
-        tooltip: 'تعديل',
+        tooltip: texts.viewPerson.editTooltip,
         onPressed: () => EditPersonRoute(
           intent: UpdatePerson(person: person),
         ).push(context),
@@ -85,7 +88,7 @@ class _ViewPersonState extends ConsumerState<ViewPerson> {
 
               return IconButton(
                 key: ViewPersonKeys.spiritualNotebookButton,
-                tooltip: 'النوتة الروحية',
+                tooltip: texts.view.notebook,
                 onPressed: () => unawaited(
                   ServantMemberLookupRoute(
                     person: notebookPerson,
@@ -105,7 +108,7 @@ class _ViewPersonState extends ConsumerState<ViewPerson> {
       ],
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على المخدوم',
+          texts.viewPerson.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,7 +16,7 @@ class ClearableDateFieldDecoration {
       suffixIcon: nullable && state.value != null
           ? IconButton(
               icon: const Icon(Symbols.delete),
-              tooltip: 'حذف التاريخ',
+              tooltip: t.entityKit.dateFields.clearTooltip,
               onPressed: () {
                 state.didChange(null);
                 onChanged?.call(null);

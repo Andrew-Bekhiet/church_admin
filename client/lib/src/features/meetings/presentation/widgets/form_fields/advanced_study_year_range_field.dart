@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_result.dart';
@@ -27,6 +28,7 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
     final edgeLabelStyle = TextTheme.of(
       context,
     ).titleMedium?.copyWith(color: ColorScheme.of(context).primaryContainer);
@@ -45,7 +47,7 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
             errorText: error == null ? null : translateError(error),
             suffixIcon: clearable && hasAnyYear && !state.readOnly
                 ? IconButton(
-                    tooltip: 'حذف القيمة',
+                    tooltip: texts.studyYearRange.clearTooltip,
                     onPressed: () => field.setValue(null),
                     icon: const Icon(Symbols.delete),
                   )
@@ -54,7 +56,7 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
           child: Row(
             spacing: 8,
             children: [
-              Text('من', style: edgeLabelStyle),
+              Text(texts.studyYearRange.from, style: edgeLabelStyle),
               Expanded(
                 child: TappableInputField<StudyYear?>(
                   key: AdvancedStudyYearRangeFieldKeys.from,
@@ -64,14 +66,18 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
                   decoration: const InputDecoration(),
                   onTap: state.readOnly
                       ? null
-                      : () => _pick(context, 'السنة الدراسية من', isFrom: true),
+                      : () => _pick(
+                          context,
+                          texts.studyYearRange.pickFrom,
+                          isFrom: true,
+                        ),
                   child: Text(
                     range?.from?.name ?? '',
                     textAlign: TextAlign.center,
                   ),
                 ),
               ),
-              Text('إلى', style: edgeLabelStyle),
+              Text(texts.studyYearRange.to, style: edgeLabelStyle),
               Expanded(
                 child: TappableInputField<StudyYear?>(
                   key: AdvancedStudyYearRangeFieldKeys.to,
@@ -80,8 +86,11 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
                   decoration: const InputDecoration(),
                   onTap: state.readOnly
                       ? null
-                      : () =>
-                            _pick(context, 'السنة الدراسية إلى', isFrom: false),
+                      : () => _pick(
+                          context,
+                          texts.studyYearRange.pickTo,
+                          isFrom: false,
+                        ),
                   child: Text(
                     range?.to?.name ?? '',
                     textAlign: TextAlign.center,

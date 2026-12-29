@@ -4,14 +4,6 @@ sealed class ObjectSaveProgress extends Equatable {
   @override
   List<Object?> get props => const [];
 
-  String get message => switch (this) {
-    UploadingObjectPhoto() => 'جار رفع الصورة ...',
-    DeletingObject() => 'جار الحذف ...',
-    NotSavingObject() ||
-    AwaitingObjectMoveConfirmation() ||
-    SavingObject() => 'جار الحفظ ...',
-  };
-
   const ObjectSaveProgress();
 }
 

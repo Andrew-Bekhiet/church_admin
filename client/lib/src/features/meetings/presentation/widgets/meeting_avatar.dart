@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -8,7 +9,9 @@ class MeetingAvatar extends StatelessWidget {
   String get _initial {
     final trimmed = meeting.name.trim();
 
-    return trimmed.isEmpty ? '؟' : trimmed.substring(0, 1);
+    return trimmed.isEmpty
+        ? t.meetings.meetingAvatar.unknownInitial
+        : trimmed.substring(0, 1);
   }
 
   const MeetingAvatar({required this.meeting, this.radius = 22, super.key});

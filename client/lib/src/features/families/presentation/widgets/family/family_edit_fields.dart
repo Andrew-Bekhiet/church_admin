@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contacts_editor.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
@@ -34,6 +35,8 @@ class FamilyEditFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).families;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -44,49 +47,57 @@ class FamilyEditFields extends StatelessWidget {
         PhoneContactsEditor(form: form.phones),
         AdvancedSingleObjectSelectionField<Church, ObjectEditError>(
           field: form.church,
-          label: 'الكنيسة',
-          translateError: ObjectEditError.messageOf,
+          label: texts.familyFields.church,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
           listController: metadata.churches,
           onCreateCustom: metadata.createChurch,
           previewBuilder: (church) => Text(church.name),
         ),
         AdvancedDropdownField<MartialStatus, ObjectEditError>(
           field: form.status,
-          label: 'الحالة الاجتماعية',
+          label: texts.familyFields.status,
           options: MartialStatus.values,
-          translateError: ObjectEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
         ),
         ListenableBuilder(
           listenable: form.status,
-          builder: (_, _) => form.isWidowed
+          builder: (context, _) => form.isWidowed
               ? Padding(
                   padding: const EdgeInsets.symmetric(vertical: 8),
                   child: AdvancedTextInput<ObjectEditError>(
                     key: FamilyEditFieldsKeys.deceasedSpouseName,
                     field: form.deceasedSpouseName,
-                    translateError: ObjectEditError.messageOf,
-                    labelText: 'اسم المتوفي/ـة',
+                    translateError: (error) =>
+                        Translations.of(context).entityKit
+                            .editError(error: error),
+                    labelText: texts.formFields.deceasedSpouseName,
                   ),
                 )
               : AdvancedDateField<ObjectEditError>(
                   field: form.marriageDate,
-                  label: 'تاريخ الزواج',
-                  translateError: ObjectEditError.messageOf,
+                  label: texts.familyFields.marriageDate,
+                  translateError: (error) =>
+                      Translations.of(context).entityKit
+                          .editError(error: error),
                 ),
         ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 8),
           child: AdvancedTextInput<ObjectEditError>(
             field: form.notes,
-            translateError: ObjectEditError.messageOf,
-            labelText: 'ملاحظات',
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
+            labelText: texts.familyFields.notes,
             textInputAction: TextInputAction.newline,
             maxLines: null,
           ),
         ),
         AdvancedColorField<ObjectEditError>(
           field: form.color,
-          translateError: ObjectEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
         ),
         const Divider(),
         BlocBuilder<FamilyRelativesCubit, FamilyRelativesLoadState>(
@@ -99,32 +110,36 @@ class FamilyEditFields extends StatelessWidget {
         AdvancedMultiObjectSelectionField<Family, ObjectEditError>(
           key: FamilyEditFieldsKeys.parents,
           field: form.parents,
-          label: 'عائلات الأب والأم',
-          translateError: ObjectEditError.messageOf,
+          label: texts.editFields.parentFamilies,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
           listController: form.familiesMatching,
           previewBuilder: ObjectSelectionPreviewList.new,
         ),
         AdvancedMultiObjectSelectionField<Family, ObjectEditError>(
           key: FamilyEditFieldsKeys.children,
           field: form.children,
-          label: 'عائلات الأبناء',
-          translateError: ObjectEditError.messageOf,
+          label: texts.editFields.childrenFamilies,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
           listController: form.familiesMatching,
           previewBuilder: ObjectSelectionPreviewList.new,
         ),
         AdvancedDateField<ObjectEditError>(
           field: form.lastVisit,
-          label: 'أخر افتقاد',
+          label: texts.familyFields.lastVisit,
           clearable: false,
           withTime: true,
-          translateError: ObjectEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
         ),
         AdvancedDateField<ObjectEditError>(
           field: form.lastFatherVisit,
-          label: 'أخر افتقاد للأب الكاهن',
+          label: texts.formFields.lastFatherVisit,
           clearable: false,
           withTime: true,
-          translateError: ObjectEditError.messageOf,
+          translateError: (error) =>
+              Translations.of(context).entityKit.editError(error: error),
         ),
       ],
     );

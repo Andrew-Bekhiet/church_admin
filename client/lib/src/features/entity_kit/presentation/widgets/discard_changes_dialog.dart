@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,11 +36,13 @@ class DiscardChangesDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return const ConfirmationDialog(
-      title: 'هل تريد تجاهل التغييرات؟',
-      explanation: 'التغييرات التي لم يتم حفظها سيتم فقدانها.',
-      confirmLabel: 'تجاهل',
-      cancelLabel: 'متابعة التعديل',
+    final texts = Translations.of(context).entityKit;
+
+    return ConfirmationDialog(
+      title: texts.discardChangesDialog.title,
+      explanation: texts.discardChangesDialog.explanation,
+      confirmLabel: texts.discardChangesDialog.confirm,
+      cancelLabel: texts.discardChangesDialog.cancel,
       isDestructive: true,
     );
   }

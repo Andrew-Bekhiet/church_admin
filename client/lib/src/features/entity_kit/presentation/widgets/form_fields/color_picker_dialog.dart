@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -6,6 +7,7 @@ abstract final class ColorPickerDialog {
     BuildContext context, {
     required Color initial,
   }) async {
+    final texts = Translations.of(context).entityKit;
     final themeData = Theme.of(context);
     final primaryColor = themeData.primaryColor;
     Color? pickedColor;
@@ -13,10 +15,16 @@ abstract final class ColorPickerDialog {
     final confirmed = await ColorPicker(
       color: initial,
       onColorChanged: (newColor) => pickedColor = newColor,
-      title: Text('اختيار اللون', style: themeData.textTheme.titleLarge),
-      subheading: Text('درجة اللون ١', style: themeData.textTheme.bodyLarge),
+      title: Text(
+        texts.colorPicker.title,
+        style: themeData.textTheme.titleLarge,
+      ),
+      subheading: Text(
+        texts.colorPicker.shade,
+        style: themeData.textTheme.bodyLarge,
+      ),
       tonalSubheading: Text(
-        'درجة اللون ٢',
+        texts.colorPicker.tonalShade,
         style: themeData.textTheme.bodyLarge,
       ),
       spacing: 10,
@@ -25,9 +33,9 @@ abstract final class ColorPickerDialog {
       wheelDiameter: 165,
       enableTonalPalette: true,
       showColorCode: true,
-      pickerTypeLabels: const {
-        ColorPickerType.custom: 'ألوان جاهزة',
-        ColorPickerType.wheel: 'متقدم',
+      pickerTypeLabels: {
+        ColorPickerType.custom: texts.colorPicker.presets,
+        ColorPickerType.wheel: texts.colorPicker.advanced,
       },
       pickersEnabled: const <ColorPickerType, bool>{
         ColorPickerType.wheel: true,

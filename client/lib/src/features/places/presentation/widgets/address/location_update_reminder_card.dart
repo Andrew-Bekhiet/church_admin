@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -16,6 +17,7 @@ class LocationUpdateReminderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -65,14 +67,13 @@ class LocationUpdateReminderCard extends StatelessWidget {
                             spacing: 2,
                             children: [
                               Text(
-                                'هل تم نقل المنزل؟',
+                                texts.locationReminder.title,
                                 style: textTheme.titleSmall?.copyWith(
                                   color: colorScheme.onSurface,
                                 ),
                               ),
                               Text(
-                                'تغيّر العنوان لكن الموقع على الخريطة ما زال '
-                                'على المكان القديم',
+                                texts.locationReminder.body,
                                 style: textTheme.bodyMedium?.copyWith(
                                   color: colorScheme.onSurface,
                                 ),
@@ -92,13 +93,13 @@ class LocationUpdateReminderCard extends StatelessWidget {
                           style: TextButton.styleFrom(
                             foregroundColor: colorScheme.onSurface,
                           ),
-                          child: const Text('الموقع صحيح'),
+                          child: Text(texts.locationReminder.keepLocation),
                         ),
                         FilledButton.icon(
                           key: LocationUpdateReminderCardKeys.updateLocation,
                           onPressed: onUpdateLocation,
                           icon: const Icon(Symbols.edit_location_alt),
-                          label: const Text('تحديث الموقع'),
+                          label: Text(texts.locationReminder.updateLocation),
                         ),
                       ],
                     ),

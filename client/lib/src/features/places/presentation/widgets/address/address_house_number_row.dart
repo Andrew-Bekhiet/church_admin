@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:material_ui/material_ui.dart';
@@ -21,6 +22,8 @@ class AddressHouseNumberRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -31,7 +34,9 @@ class AddressHouseNumberRow extends StatelessWidget {
             child: TextFormField(
               key: ValueKey(textResetToken),
               initialValue: address.substreetName,
-              decoration: const InputDecoration(labelText: 'الشارع الفرعي'),
+              decoration: InputDecoration(
+                labelText: texts.addressFields.substreetName,
+              ),
               enabled: enabled,
               onChanged: (value) =>
                   onSubstreetNameChanged(value.isEmpty ? null : value),
@@ -44,9 +49,9 @@ class AddressHouseNumberRow extends StatelessWidget {
             child: TextFormField(
               key: ValueKey(textResetToken),
               initialValue: address.houseCode,
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 label: AutoSizeText(
-                  'رقم العمارة',
+                  texts.addressFields.houseCode,
                   maxLines: 1,
                   minFontSize: 9,
                 ),

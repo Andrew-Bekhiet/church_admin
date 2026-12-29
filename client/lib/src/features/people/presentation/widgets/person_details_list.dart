@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/copied_entity_property.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/copiable_property_widget.dart';
@@ -31,6 +32,8 @@ class PersonDetailsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).people;
+
     return SliverList(
       delegate: SliverChildListDelegate([
         PersonContactSection(person: person),
@@ -50,7 +53,7 @@ class PersonDetailsList extends StatelessWidget {
         const Divider(),
         PersonTagsSection(person: person),
         CopiablePropertyWidget(
-          'ملاحظات',
+          texts.personFields.notes,
           person.notes,
           onCopied: () => AnalyticsService.I.track(
             const EntityPropertyCopy(CopiedEntityProperty.notes),
@@ -62,7 +65,7 @@ class PersonDetailsList extends StatelessWidget {
         ListTile(
           title: FilledButton.icon(
             icon: const Icon(Symbols.query_stats),
-            label: const Text('احصائيات'),
+            label: Text(texts.personDetailsList.statistics),
             onPressed: () => _analysis(context, person),
           ),
         ),

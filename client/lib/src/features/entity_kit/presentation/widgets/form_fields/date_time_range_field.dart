@@ -1,4 +1,5 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/entity_kit/utils/clearable_date_field_decoration.dart';
 import 'package:collection/collection.dart';
@@ -36,6 +37,8 @@ class DateTimeRangeField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return TappableFormField<DateTimeRange?>(
       labelText: label,
       initialValue: initialValue,
@@ -85,7 +88,7 @@ class DateTimeRangeField extends StatelessWidget {
         if (state.value case final range?) {
           return Row(
             children: [
-              const Text('من'),
+              Text(texts.dateFields.rangeFrom),
               Expanded(
                 child: Text(
                   dateFormat.format(range.start),
@@ -93,7 +96,7 @@ class DateTimeRangeField extends StatelessWidget {
                 ),
               ),
               const SizedBox(width: 8),
-              const Text('إلى'),
+              Text(texts.dateFields.rangeTo),
               Expanded(
                 child: Text(
                   dateFormat.format(range.end),
@@ -108,7 +111,9 @@ class DateTimeRangeField extends StatelessWidget {
       },
       validator:
           validator ??
-          (v) => v == null && !nullable ? 'برجاء ادخال $label' : null,
+          (v) => v == null && !nullable
+              ? texts.requiredField.enterMissing(label: label)
+              : null,
     );
   }
 }

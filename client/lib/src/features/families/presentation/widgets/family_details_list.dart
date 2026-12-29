@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
@@ -27,6 +28,7 @@ class FamilyDetailsList extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).families;
     final launcherService = ref.read(launcherServiceProvider);
     final phoneNumberService = ref.read(phoneNumberServiceProvider);
     final databaseService = ref.read(databaseServiceProvider);
@@ -48,7 +50,7 @@ class FamilyDetailsList extends ConsumerWidget {
           },
         ),
         CopiablePropertyWidget(
-          'العنوان والموقع',
+          texts.location.title,
           family.address?.toString(),
           onCopied: () => AnalyticsService.I.track(
             const EntityPropertyCopy(CopiedEntityProperty.address),
@@ -69,30 +71,30 @@ class FamilyDetailsList extends ConsumerWidget {
                     ),
                   );
                 },
-                tooltip: 'إظهار على الخريطة',
+                tooltip: texts.location.showOnMap,
               ),
           ],
         ),
         ListTile(
-          title: const Text('الكنيسة'),
+          title: Text(texts.familyFields.church),
           subtitle: Text(family.church?.name ?? ''),
         ),
         ListTile(
-          title: const Text('الحالة الاجتماعية'),
+          title: Text(texts.familyFields.status),
           subtitle: Text(family.status.label),
         ),
         if (family.marriageDate case final marriageDate?)
           ListTile(
-            title: const Text('تاريخ الزواج'),
+            title: Text(texts.familyFields.marriageDate),
             subtitle: Text(DateFormat('yyyy/M/d').format(marriageDate)),
           ),
         if (family.deceasedSpouseName case final deceasedSpouseName?)
           ListTile(
-            title: const Text('اسم المتوفي/ـة'),
+            title: Text(texts.formFields.deceasedSpouseName),
             subtitle: Text(deceasedSpouseName),
           ),
         CopiablePropertyWidget(
-          'ملاحظات',
+          texts.familyFields.notes,
           family.notes,
           onCopied: () => AnalyticsService.I.track(
             const EntityPropertyCopy(CopiedEntityProperty.notes),
@@ -100,21 +102,21 @@ class FamilyDetailsList extends ConsumerWidget {
           showErrorIfEmpty: false,
         ),
         ListTile(
-          title: const Text('المنطقة'),
+          title: Text(texts.details.area),
           subtitle: switch (family.address?.area) {
             final area? => ViewableObjectCard(area),
             null => null,
           },
         ),
         ListTile(
-          title: const Text('الشارع'),
+          title: Text(texts.details.street),
           subtitle: switch (family.address?.street) {
             final street? => ViewableObjectCard(street),
             null => null,
           },
         ),
         HistoryProperty(
-          name: 'أخر افتقاد',
+          name: texts.familyFields.lastVisit,
           trackedAs: TrackedHistory(HistoryKind.visit, family),
           value: family.lastVisit?.time,
           getHistoryListController: () => ViewableObjectListController(
@@ -129,7 +131,7 @@ class FamilyDetailsList extends ConsumerWidget {
           ),
         ),
         HistoryProperty(
-          name: 'أخر افتقاد للأب الكاهن',
+          name: texts.formFields.lastFatherVisit,
           trackedAs: TrackedHistory(HistoryKind.fatherVisit, family),
           value: family.lastFatherVisit?.time,
           getHistoryListController: () => ViewableObjectListController(
@@ -146,7 +148,7 @@ class FamilyDetailsList extends ConsumerWidget {
           ),
         ),
         HistoryProperty(
-          name: 'أخر تحديث للبيانات',
+          name: texts.details.lastDataUpdate,
           trackedAs: TrackedHistory(HistoryKind.edit, family),
           value: family.lastEdit?.time,
           getHistoryListController: () => ViewableObjectListController(

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -37,8 +38,10 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return AlertDialog(
-      title: Text('اختيار ${widget.fieldLabel}'),
+      title: Text(texts.objectSelection.choose(label: widget.fieldLabel)),
       content: SizedBox(
         width: MediaQuery.sizeOf(context).width * 0.9,
         child: Column(
@@ -59,7 +62,7 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
                     icon: const Icon(Symbols.add),
                     onPressed: () =>
                         Navigator.of(context).pop(NewObjectNamed<T>(newName)),
-                    label: Text('إضافة $newName'),
+                    label: Text(texts.objectSelection.add(name: newName)),
                   ),
                   null => const SizedBox.shrink(),
                 },

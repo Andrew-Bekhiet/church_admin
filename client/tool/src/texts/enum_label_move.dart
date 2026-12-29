@@ -2,11 +2,14 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:collection/collection.dart';
 
 import 'arabic_literal.dart';
+import 'enum_labels_read_in_presentation.dart';
+import 'label_read.dart';
 import 'source_edits.dart';
 import 'text_index.dart';
 
-/// Turns a text every value of an enum passes to its constructor into a getter
-/// that reads the enum's texts.
+/// Takes a text that every value of an enum passes to its constructor out of the
+/// enum. When only presentation reads it, the field goes and the readers ask the
+/// texts themselves; otherwise a getter that asks the texts takes its place.
 class EnumLabelMove {
   static bool _isRemovable(ConstructorDeclaration constructor, int removed) =>
       constructor.parameters.parameters.length == removed &&
@@ -19,34 +22,63 @@ class EnumLabelMove {
   final SourceEdits _edits;
   final String _source;
 
+  ConstructorDeclaration? get _constructor =>
+      _enum.body.members.whereType<ConstructorDeclaration>().singleOrNull;
+
+  Map<EnumField, EnumTexts> get textsByField => {
+    for (final MapEntry(key: parameter, value: texts)
+        in _movableParameters().entries)
+      _fieldOf(parameter): texts,
+  };
+
+  Set<EnumField> get overriddenFields => {
+    for (final field in _enum.body.members.whereType<FieldDeclaration>())
+      if (field.metadata.any(
+        (annotation) => annotation.name.name == 'override',
+      ))
+        (
+          enumName: _enum.namePart.typeName.lexeme,
+          field: field.fields.variables.first.name.lexeme,
+        ),
+  };
+
   EnumLabelMove(this._enum, this._index, this._edits, this._source);
 
+  EnumField _fieldOf(FormalParameter parameter) => (
+    enumName: _enum.namePart.typeName.lexeme,
+    field: parameter.name?.lexeme ?? '',
+  );
+
   /// Edits the enum and returns the literals that are gone.
-  Set<StringLiteral> move() {
-    final constructor = _enum.body.members
-        .whereType<ConstructorDeclaration>()
-        .singleOrNull;
-    if (constructor == null) return const {};
+  Set<StringLiteral> move(EnumLabelsReadInPresentation labels) {
+    final constructor = _constructor;
+    final moved = _movableParameters();
+    if (constructor == null || moved.isEmpty) return const {};
 
-    final parameters = constructor.parameters.parameters;
-    final moved = <FormalParameter, EnumTexts>{};
-    final arguments = <FormalParameter, List<Argument>>{};
-    for (final parameter in parameters.whereType<FieldFormalParameter>()) {
-      final passed = _argumentsFor(parameter, parameters);
-      if (passed == null) continue;
-      if (_textsPassedAs(passed) case final texts?) {
-        moved[parameter] = texts;
-        arguments[parameter] = passed.values.toList();
-      }
-    }
-    if (moved.isEmpty) return const {};
-
-    _removeArguments(arguments.values.flattened.toSet());
-    _removeFieldsAndAddGetters(constructor, moved);
+    final arguments = {
+      for (final parameter in moved.keys)
+        ...?_argumentsFor(
+          parameter,
+          constructor.parameters.parameters,
+        )?.values,
+    };
+    _removeArguments(arguments);
+    _removeFieldsAndAddGetters(constructor, moved, labels);
 
     return {
-      for (final argument in arguments.values.flattened)
+      for (final argument in arguments)
         ...ArabicLiteral.allIn(argument).map((literal) => literal.node),
+    };
+  }
+
+  Map<FieldFormalParameter, EnumTexts> _movableParameters() {
+    final parameters =
+        _constructor?.parameters.parameters ?? const <FormalParameter>[];
+
+    return {
+      for (final parameter in parameters.whereType<FieldFormalParameter>())
+        if (_argumentsFor(parameter, parameters) case final passed?)
+          if (_textsPassedAs(passed) case final texts?) parameter: texts,
     };
   }
 
@@ -112,6 +144,7 @@ class EnumLabelMove {
   void _removeFieldsAndAddGetters(
     ConstructorDeclaration constructor,
     Map<FormalParameter, EnumTexts> moved,
+    EnumLabelsReadInPresentation labels,
   ) {
     final names = {
       for (final parameter in moved.keys) parameter.name?.lexeme ?? '',
@@ -126,19 +159,23 @@ class EnumLabelMove {
 
     final getters = [
       for (final MapEntry(key: parameter, value: texts) in moved.entries)
-        if (parameter.name?.lexeme case final name?)
-          [
-            if (overridden.contains(name)) '@override',
-            'String get $name => t.${texts.path}(${texts.parameter}: this);',
-          ].join('\n'),
+        if (labels.textsOf(_fieldOf(parameter)) == null)
+          if (parameter.name?.lexeme case final name?)
+            [
+              if (overridden.contains(name)) '@override',
+              'String get $name => t.${texts.path}(${texts.parameter}: this);',
+            ].join('\n'),
     ].join('\n\n');
     final firstGetter = _enum.body.members
         .whereType<MethodDeclaration>()
         .firstWhereOrNull((method) => method.isGetter && !method.isStatic);
-    if (firstGetter != null && firstGetter.offset < constructor.offset) {
-      _edits.insert(firstGetter.offset, '$getters\n\n');
-    } else {
-      _edits.insert(constructor.offset, '$getters\n\n');
+    final isBehindGetter =
+        firstGetter != null && firstGetter.offset < constructor.offset;
+    if (getters.isNotEmpty) {
+      _edits.insert(
+        isBehindGetter ? firstGetter.offset : constructor.offset,
+        '$getters\n\n',
+      );
     }
 
     if (_isRemovable(constructor, moved.length)) {

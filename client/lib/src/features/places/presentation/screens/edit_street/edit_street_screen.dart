@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -51,6 +52,8 @@ class _EditStreetScreenState extends ConsumerState<EditStreetScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
+
     return EditObjectScaffold<Street>(
       form: _form,
       saveCubit: _saveCubit,
@@ -65,16 +68,17 @@ class _EditStreetScreenState extends ConsumerState<EditStreetScreen> {
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             onPressed: () => unawaited(_drawLineOnMap()),
             icon: const Icon(Symbols.edit_location),
-            label: const Text('المكان على الخريطة'),
+            label: Text(texts.placeEdit.locationOnMap),
           ),
           AdvancedMultiObjectSelectionField<Area, ObjectEditError>(
             key: EditStreetScreenKeys.areasField,
             field: _form.areas,
-            label: 'المناطق',
-            translateError: ObjectEditError.messageOf,
+            label: texts.editStreet.areas,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
             listController: _form.areasMatching,
             previewBuilder: (areas) => areas.isEmpty
-                ? const Text('لا توجد مناطق')
+                ? Text(texts.editStreet.noAreas)
                 : Wrap(
                     spacing: 8,
                     runSpacing: 8,
@@ -85,14 +89,16 @@ class _EditStreetScreenState extends ConsumerState<EditStreetScreen> {
           ),
           AdvancedDateField<ObjectEditError>(
             field: _form.lastVisit,
-            label: 'أخر افتقاد',
+            label: texts.placeDetails.lastVisit,
             clearable: false,
             withTime: true,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,
-            translateError: ObjectEditError.messageOf,
+            translateError: (error) =>
+                Translations.of(context).entityKit.editError(error: error),
           ),
         ],
       ),

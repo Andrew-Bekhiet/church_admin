@@ -57,7 +57,10 @@ void main() {
       );
       await harness.scrollTo(tester, message);
       expect(message, findsOneWidget);
-      expect(tester.textIn(message), violation.message);
+      expect(
+        tester.textIn(message),
+        'يجب تحديد على الأقل واحد من الآتي:\n(العنوان - العائلة - خدمة أو أكثر - مجموعة أو أكثر)',
+      );
       expect(
         tester.getTopLeft(message).dy,
         greaterThan(
@@ -98,7 +101,10 @@ void main() {
     );
     await harness.scrollTo(tester, message);
     expect(message, findsOneWidget);
-    expect(tester.textIn(message), violation.message);
+    expect(
+      tester.textIn(message),
+      'بعض الخدمات لا تناسب السنة الدراسية للمخدوم\nيرجى تغيير السنة الدراسية او ازالة التحديد من احدى الخدمات',
+    );
     expect(
       tester.getTopLeft(message).dy,
       greaterThan(
@@ -161,7 +167,10 @@ void main() {
     );
     await harness.scrollTo(tester, message);
     expect(message, findsOneWidget);
-    expect(tester.textIn(message), violation.message);
+    expect(
+      tester.textIn(message),
+      'لا يمكن تعديل العنوان مع نقل المخدوم خارج نطاقك في نفس الحفظ. احفظ النقل أولاً أو تراجع عن تعديل العنوان',
+    );
     expect(
       tester.getTopLeft(message).dy,
       lessThan(

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/history/domain/models/history_kind.dart';
@@ -14,12 +15,13 @@ class PersonHistorySection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).people;
     final databaseService = ref.read(databaseServiceProvider);
 
     return Column(
       children: [
         HistoryProperty(
-          name: 'أخر تناول',
+          name: texts.personFields.lastKodas,
           trackedAs: TrackedHistory(HistoryKind.kodas, person),
           value: person.lastKodas?.time,
           showTime: false,
@@ -35,7 +37,7 @@ class PersonHistorySection extends ConsumerWidget {
           ),
         ),
         HistoryProperty(
-          name: 'أخر اعتراف',
+          name: texts.personFields.lastConfession,
           trackedAs: TrackedHistory(HistoryKind.confession, person),
           value: person.lastConfession?.time,
           showTime: false,
@@ -50,7 +52,7 @@ class PersonHistorySection extends ConsumerWidget {
         ),
         const Divider(thickness: 1),
         HistoryProperty(
-          name: 'أخر افتقاد',
+          name: texts.personFields.lastVisit,
           trackedAs: TrackedHistory(HistoryKind.visit, person),
           value: person.lastVisit?.time,
           getHistoryListController: () => ViewableObjectListController(
@@ -65,7 +67,7 @@ class PersonHistorySection extends ConsumerWidget {
           ),
         ),
         HistoryProperty(
-          name: 'أخر مكالمة',
+          name: texts.fields.lastCall,
           trackedAs: TrackedHistory(HistoryKind.call, person),
           value: person.lastCall?.time,
           getHistoryListController: () => ViewableObjectListController(
@@ -80,7 +82,7 @@ class PersonHistorySection extends ConsumerWidget {
           ),
         ),
         HistoryProperty(
-          name: 'أخر تحديث للبيانات',
+          name: texts.fields.lastDataUpdate,
           trackedAs: TrackedHistory(HistoryKind.edit, person),
           value: person.lastEdit?.time,
           getHistoryListController: () => ViewableObjectListController(

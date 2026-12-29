@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -47,20 +48,21 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
     final createCustom = widget.onCreateCustom;
     final canCreateFromSearch =
         createCustom != null &&
         ref.read(featureFlagsRepoProvider).canAddCustomObjects<T>();
 
     return AlertDialog(
-      title: Text('اختيار ${widget.fieldLabel}'),
+      title: Text(texts.objectSelection.choose(label: widget.fieldLabel)),
       actions: [
         OutlinedButton(
           key: MultiObjectSelectionDialogKeys.doneButton,
           onPressed: () => Navigator.of(
             context,
           ).pop(_selection.state.selectedOfType<T>()),
-          child: const Text('تم'),
+          child: Text(texts.objectSelection.done),
         ),
       ],
       content: SizedBox(
@@ -85,7 +87,7 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
                       icon: const Icon(Symbols.add),
                       onPressed: () =>
                           unawaited(_createAndSelect(createCustom, newName)),
-                      label: Text('إضافة $newName'),
+                      label: Text(texts.objectSelection.add(name: newName)),
                     ),
                   ),
                   null => const SizedBox.shrink(),

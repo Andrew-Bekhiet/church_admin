@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
 import 'package:church_admin/src/features/places/presentation/screens/edit_street/edit_street_screen.dart';
@@ -46,7 +45,7 @@ void main() {
 
     expect(
       tester.errorIn(find.byKey(EditStreetScreenKeys.areasField)),
-      ObjectEditError.areaRequired.message,
+      'يجب اختيار منطقة واحدة على الأقل',
     );
     expect(harness.streetsDAO.createdObjects, isEmpty);
   });

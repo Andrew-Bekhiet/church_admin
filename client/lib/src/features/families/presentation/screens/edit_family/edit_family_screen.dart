@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -27,8 +28,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditFamilyScreen extends ConsumerStatefulWidget {
-  static const String movedOutOfSightMessage = 'تم نقل العائلة';
-
   final FamilyEditIntent intent;
 
   const EditFamilyScreen({required this.intent, super.key});
@@ -91,7 +90,10 @@ class _EditFamilyScreenState extends ConsumerState<EditFamilyScreen> {
         canDelete: (_) => _currentUser?.canDeleteData() ?? false,
         detailsRouteOf: (family) =>
             ViewFamilyRoute(id: family.id, family: family),
-        movedOutOfSightMessage: EditFamilyScreen.movedOutOfSightMessage,
+        movedOutOfSightMessage: Translations.of(context)
+            .families
+            .edit
+            .movedOutOfSight,
         fields: FamilyEditFields(
           form: _form,
           metadata: _metadata,

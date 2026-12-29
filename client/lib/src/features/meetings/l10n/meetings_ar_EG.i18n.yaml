@@ -40,3 +40,57 @@ studyYearFields:
   title: السنوات الدراسية
   order: الترتيب
   name: الاسم
+editClass:
+  nameHint: اسم الفصل
+  male: بنيــن
+  female: بنات
+  any: بنيــن و بنات
+  currentService: الخدمة الحالية
+  studyYears: السنوات الدراسية
+  studyYearsOutsideService: "السنة الدراسية يجب ان تكون بين ${from: String} و${to: String}"
+editGroup:
+  validity: الصلاحية
+editService:
+  nameHint: اسم الخدمة
+  studyYears: السنوات الدراسية
+meetingDetails:
+  editTooltip: تعديل
+  lastDataUpdate: أخر تحديث للبيانات
+  statisticsTitle: "احصائيات ${name: String}"
+  recordAttendance: "تسجيل الحضور ل${name: String}"
+  personsCount: "${count: String} مخدوم"
+meetingTabs:
+  classes: الفصول
+  groups: المجموعات
+  persons: المخدومين
+meetingUnits:
+  schoolClass: فصل
+  group: مجموعة
+  person: مخدوم
+viewClass:
+  notFound: لم يتم العثور على الفصل
+  statistics: الاحصائيات
+viewGroup:
+  validity: الصلاحية
+  validityRange: "من ${start: String} إلى ${end: String}"
+  statistics: احصائيات
+  adminUsers: الخدام المسؤولين
+  noAdminUsers: لا يوجد خدام محددين للفصل
+  notFound: لم يتم العثور على المجموعة
+  none: لا يوجد
+viewService:
+  statistics: الاحصائيات
+  notFound: لم يتم العثور على الخدمة
+defaultMeeting:
+  createTitle: إنشاء اجتماع افتراضي
+  nameLabel: اسم الاجتماع
+  serviceWord: خدمة
+  meetingWord: اجتماع
+studyYearRange:
+  clearTooltip: حذف القيمة
+  from: من
+  to: إلى
+  pickFrom: السنة الدراسية من
+  pickTo: السنة الدراسية إلى
+meetingAvatar:
+  unknownInitial: ؟

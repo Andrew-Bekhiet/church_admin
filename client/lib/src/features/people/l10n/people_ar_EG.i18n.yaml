@@ -55,6 +55,8 @@ personFields:
   visitHistory: سجل الافتقاد
   editHistory: سجل تحديث البيانات
   geolocation: الموقع
+  uid: معرف حساب المستخدم
+  mainPhone: رقم الهاتف
 personStateFields:
   title: الحالات الروحية
   name: الاسم
@@ -95,3 +97,82 @@ tagFields:
   color: اللون
 workStatusFields:
   title: حالات العمل
+editPersonScreen:
+  savedAndMoved: تم نقل المخدوم
+  saved: تم بنجاح
+  savedWithoutPhoto: تم حفظ المخدوم لكن تعذر رفع الصورة
+viewPerson:
+  editTooltip: تعديل
+  notFound: لم يتم العثور على المخدوم
+fields:
+  nationalId: الرقم القومي
+  age: السن
+  confessionFather: أب الاعتراف
+  hobbies: الهوايات
+  tags: الشارات
+  lastCall: أخر مكالمة
+  lastDataUpdate: أخر تحديث للبيانات
+answers:
+  'yes': نعم
+  'no': لا
+personDetailsList:
+  statistics: احصائيات
+personServantTiles:
+  linkedUserTooltip: عرض بيانات الخادم
+personAffiliationsSection:
+  services: الخدمات التي يوجد بها
+  classes: الفصول التي يوجد بها
+  groups: المجموعات التي يشارك بها
+personContactSection:
+  addressAndLocation: العنوان والموقع
+  showOnMapTooltip: إظهار على الخريطة
+  callPromptTitle: هل تريد اجراء مكالمة الأن
+  callNow: اجراء مكالمة الأن
+  dialerOnly: نسخ في لوحة الاتصال فقط
+  saved: تم بنجاح
+  recordCallTitle: هل تريد تسجيل تاريخ هذه المكالمة؟
+  recordCall: تسجيل
+  skipRecording: تخطي
+  contactNamePrompt: "ادخل اسم جهة الاتصال:"
+  saveContact: حفظ جهة الاتصال
+personEditIdentitySection:
+  nameHint: اسم المخدوم
+personEditHouseholdSection:
+  addressAndLocation: عنوان وموقع العائلة
+personEditMembershipsSection:
+  label: الخدمات والمجموعات المشارك بها
+membershipsSummary:
+  empty: لا يوجد خدمات أو مجموعات
+personEditHobbiesTagsAndNotesSection:
+  noHobbies: لا يوجد هوايات
+  noTags: لا يوجد شارات
+editError(context=PersonEditError, param=error):
+  invalidNationalId: برجاء إدخال رقم قومي صالح
+  familyRequired: يجب تحديد العائلة
+  familyOrAddressRequired: يجب تحديد العائلة أو العنوان
+  shammasLevelRequired: برجاء اختيار رتبة الشموسية
+  cannotRemoveServicesOrGroups: ليس لديك الصلاحية لإزالة بعض الخدمات او المجموعات
+  nameRequired: برجاء إدخال الاسم
+ruleViolations:
+  addressChangeBlockedByMove: لا يمكن تعديل العنوان مع نقل المخدوم خارج نطاقك في نفس الحفظ. احفظ النقل أولاً أو تراجع عن تعديل العنوان
+  nothingPlacesThePerson: "يجب تحديد على الأقل واحد من الآتي:\n(العنوان - العائلة - خدمة أو أكثر - مجموعة أو أكثر)"
+  noServiceOrGroupToKeepPersonEditable: يجب اختيار خدمة أو مجموعة
+  servicesOutsideStudyYear: "بعض الخدمات لا تناسب السنة الدراسية للمخدوم\nيرجى تغيير السنة الدراسية او ازالة التحديد من احدى الخدمات"
+workStatus(context=WorkStatus, param=status):
+  student: طالب
+  employed: يعمل
+  unemployed: لا يعمل
+  retired: متقاعد
+edit:
+  save: حفظ
+  uploadingPhoto: جار رفع الصورة ...
+  saving: جار الحفظ ...
+  membershipsNotLoadedYet: جاري تحميل عضويات المخدوم، انتظر قليلاً ثم حاول مرة أخرى
+  membershipsFailedToLoad: تعذر تحميل عضويات المخدوم، لا يمكن الحفظ الآن
+  membershipsLoadFailed: تعذر تحميل الخدمات والمجموعات
+  delete: حذف
+  deleted: تم الحذف بنجاح
+view:
+  notebook: النوتة الروحية
+  area: المنطقة
+  street: الشارع

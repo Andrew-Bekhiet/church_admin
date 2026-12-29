@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -88,6 +89,7 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings;
     final databaseService = _databaseService;
     final personsArrangement = _personsArrangement;
 
@@ -105,7 +107,7 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
         tabs: [
           (
             icon: viewableObjectService.getDefaultIconFor<Person>(),
-            label: 'المخدومين',
+            label: texts.meetingTabs.persons,
           ),
         ],
         viewableObjectService: ref.read(viewableObjectServiceProvider),
@@ -120,24 +122,25 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
         delegate: SliverChildListDelegate(
           [
             ListTile(
-              title: const Text('الخدمة'),
+              title: Text(texts.groupFields.service),
               subtitle: switch (group.service) {
                 final service? => Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: ViewableObjectCard(service),
                 ),
-                null => const Text('لا يوجد'),
+                null => Text(texts.viewGroup.none),
               },
             ),
             ListTile(
-              title: const Text('الصلاحية'),
+              title: Text(texts.viewGroup.validity),
               subtitle: switch (group.validity) {
                 final validity? => Text(
-                  'من ${DateFormat('yyyy/M/d').format(validity.start)} '
-                  'إلى '
-                  '${DateFormat('yyyy/M/d').format(validity.end)}',
+                  texts.viewGroup.validityRange(
+                    start: DateFormat('yyyy/M/d').format(validity.start),
+                    end: DateFormat('yyyy/M/d').format(validity.end),
+                  ),
                 ),
-                null => const Text('لا يوجد'),
+                null => Text(texts.viewGroup.none),
               },
             ),
             if ([
@@ -150,7 +153,11 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
                 child: FilledButton.icon(
                   style: Theme.of(context).largeFilledButtonStyle,
                   icon: const Icon(Symbols.productivity),
-                  label: Text('تسجيل الحضور ل${defaultMeeting.name}'),
+                  label: Text(
+                    texts.meetingDetails.recordAttendance(
+                      name: defaultMeeting.name,
+                    ),
+                  ),
                   onPressed: () {
                     AnalyticsService.I.track(EntityAttendanceRecordOpen(group));
                     unawaited(
@@ -164,12 +171,14 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
             ListTile(
               title: FilledButton.icon(
                 icon: const Icon(Symbols.query_stats),
-                label: const Text('احصائيات'),
+                label: Text(texts.viewGroup.statistics),
                 onPressed: () {
                   AnalyticsService.I.track(EntityStatisticsOpen(group));
                   unawaited(
                     MeetingsAnalysisRoute(
-                      title: 'احصائيات ${group.name}',
+                      title: texts.meetingDetails.statisticsTitle(
+                        name: group.name,
+                      ),
                       initialRangePreset: PastQuarterDateTimeRangePreset(),
                       subject: GroupAnalysisSubject(group),
                     ).push(context),
@@ -178,7 +187,7 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
               ),
             ),
             HistoryProperty(
-              name: 'أخر تحديث للبيانات',
+              name: texts.meetingDetails.lastDataUpdate,
               trackedAs: TrackedHistory(HistoryKind.edit, group),
               value: group.lastEdit?.time,
               getHistoryListController: () => ViewableObjectListController(
@@ -187,12 +196,12 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
               ),
             ),
             ListTile(
-              title: const Text('الخدام المسؤولين'),
+              title: Text(texts.viewGroup.adminUsers),
               subtitle: switch (group.adminUsers) {
                 final adminUsers? when adminUsers.isNotEmpty => AdminUsers(
                   users: adminUsers,
                 ),
-                _ => const Text('لا يوجد خدام محددين للفصل'),
+                _ => Text(texts.viewGroup.noAdminUsers),
               },
             ),
           ],
@@ -200,12 +209,12 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
       ),
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على المجموعة',
+          texts.viewGroup.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
       editButtonBuilder: (context, group) => IconButton(
-        tooltip: 'تعديل',
+        tooltip: texts.meetingDetails.editTooltip,
         onPressed: () => EditGroupRoute(
           intent: UpdateGroup(group: group),
         ).push(context),
@@ -213,7 +222,7 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
       ),
       bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(
-          (c) => '$c مخدوم',
+          (c) => texts.meetingDetails.personsCount(count: '$c'),
         ),
       ),
       floatingActionButtonBuilder: (context, _, group) => FloatingActionButton(

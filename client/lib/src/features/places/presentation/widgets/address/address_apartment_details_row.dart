@@ -1,4 +1,5 @@
 import 'package:auto_size_text/auto_size_text.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:flutter/services.dart';
@@ -24,6 +25,8 @@ class AddressApartmentDetailsRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
+
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 10),
       child: Row(
@@ -35,8 +38,12 @@ class AddressApartmentDetailsRow extends StatelessWidget {
             child: TextFormField(
               key: ValueKey(textResetToken),
               initialValue: address.storeyNumber?.toString(),
-              decoration: const InputDecoration(
-                label: AutoSizeText('رقم الدور', maxLines: 1, minFontSize: 9),
+              decoration: InputDecoration(
+                label: AutoSizeText(
+                  texts.addressFields.storeyNumber,
+                  maxLines: 1,
+                  minFontSize: 9,
+                ),
               ),
               enabled: enabled,
               keyboardType: TextInputType.number,
@@ -49,7 +56,7 @@ class AddressApartmentDetailsRow extends StatelessWidget {
                   value != null &&
                       value.isNotEmpty &&
                       int.tryParse(value) == null
-                  ? 'برجاء ادخال رقم صحيح'
+                  ? texts.fieldError(error: .invalidNumber)
                   : null,
               onChanged: (value) {
                 final storeyNumber = int.tryParse(value);
@@ -67,8 +74,12 @@ class AddressApartmentDetailsRow extends StatelessWidget {
             child: TextFormField(
               key: ValueKey(textResetToken),
               initialValue: address.apartmentNumber?.toString(),
-              decoration: const InputDecoration(
-                label: AutoSizeText('رقم الشقة', maxLines: 1, minFontSize: 9),
+              decoration: InputDecoration(
+                label: AutoSizeText(
+                  texts.addressFields.apartmentNumber,
+                  maxLines: 1,
+                  minFontSize: 9,
+                ),
               ),
               enabled: enabled,
               keyboardType: TextInputType.number,
@@ -81,7 +92,7 @@ class AddressApartmentDetailsRow extends StatelessWidget {
                   value != null &&
                       value.isNotEmpty &&
                       int.tryParse(value) == null
-                  ? 'برجاء ادخال رقم صحيح'
+                  ? texts.fieldError(error: .invalidNumber)
                   : null,
               onChanged: (value) {
                 final apartmentNumber = int.tryParse(value);
@@ -98,7 +109,9 @@ class AddressApartmentDetailsRow extends StatelessWidget {
             child: TextFormField(
               key: ValueKey(textResetToken),
               initialValue: address.specialLandmark,
-              decoration: const InputDecoration(labelText: 'علامة مميزة'),
+              decoration: InputDecoration(
+                labelText: texts.addressFields.specialLandmark,
+              ),
               enabled: enabled,
               onChanged: (value) =>
                   onSpecialLandmarkChanged(value.isEmpty ? null : value),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,14 +16,16 @@ class SelectAllOrNoneButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return areAllShownItemsSelected
         ? IconButton(
-            tooltip: 'تحديد لا شئ',
+            tooltip: texts.selectAllOrNone.selectNone,
             icon: const Icon(Symbols.deselect),
             onPressed: onSelectNone,
           )
         : IconButton(
-            tooltip: 'تحديد الكل',
+            tooltip: texts.selectAllOrNone.selectAll,
             icon: const Icon(Symbols.select_all),
             onPressed: onSelectAll,
           );

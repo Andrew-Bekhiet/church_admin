@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -10,6 +11,7 @@ class AddressPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).places;
     final colors = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final composedText = address.textComposedFromParts;
@@ -45,7 +47,7 @@ class AddressPreview extends StatelessWidget {
                     color: colors.onSurfaceVariant,
                   ),
                   Text(
-                    'معاينة العنوان',
+                    texts.addressPreview.title,
                     style: textTheme.labelMedium?.copyWith(
                       color: colors.onSurfaceVariant,
                     ),
@@ -53,7 +55,7 @@ class AddressPreview extends StatelessWidget {
                 ],
               ),
               Text(
-                hasText ? composedText : 'اكتب العنوان لتظهر المعاينة هنا',
+                hasText ? composedText : texts.addressPreview.empty,
                 key: AddressPreviewKeys.composedText,
                 style: hasText
                     ? textTheme.bodyLarge

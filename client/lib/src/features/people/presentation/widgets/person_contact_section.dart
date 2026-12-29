@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
@@ -38,13 +39,14 @@ class PersonContactSection extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).people;
     final labelSmall = Theme.of(context).textTheme.labelSmall;
 
     return Column(
       children: [
         if (person.nationalId != null)
           ListTile(
-            title: const Text('الرقم القومي'),
+            title: Text(texts.fields.nationalId),
             subtitle: Text(person.nationalId?.toString() ?? ''),
           ),
         PhoneBookCard(
@@ -56,7 +58,7 @@ class PersonContactSection extends ConsumerWidget {
           onAddToContacts: (n) => _contactAdd(context, ref, n, person),
         ),
         CopiablePropertyWidget(
-          'العنوان والموقع',
+          texts.personContactSection.addressAndLocation,
           person.address?.toString(),
           onCopied: () => AnalyticsService.I.track(
             const EntityPropertyCopy(CopiedEntityProperty.address),
@@ -76,12 +78,12 @@ class PersonContactSection extends ConsumerWidget {
                     ),
                   );
                 },
-                tooltip: 'إظهار على الخريطة',
+                tooltip: texts.personContactSection.showOnMapTooltip,
               ),
           ],
         ),
         ListTile(
-          title: const Text('السن'),
+          title: Text(texts.fields.age),
           subtitle: switch (person.birthdate) {
             final birthdate? => Row(
               children: <Widget>[
@@ -107,18 +109,19 @@ class PersonContactSection extends ConsumerWidget {
     String number, {
     required bool isFamilyNumber,
   }) async {
+    final texts = Translations.of(context).people;
     final databaseService = ref.read(databaseServiceProvider);
     final launcherService = ref.read(launcherServiceProvider);
     final phoneNumberService = ref.read(phoneNumberServiceProvider);
     final dialogChoice = await showDialog<ContactCallPromptChoice>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('هل تريد اجراء مكالمة الأن'),
+        title: Text(texts.personContactSection.callPromptTitle),
         actions: [
           FilledButton.icon(
             key: PersonContactSectionKeys.callNowButton,
             icon: const Icon(Symbols.call),
-            label: const Text('اجراء مكالمة الأن'),
+            label: Text(texts.personContactSection.callNow),
             onPressed: () =>
                 Navigator.of(context).pop(ContactCallPromptChoice.call),
           ),
@@ -126,7 +129,7 @@ class PersonContactSection extends ConsumerWidget {
             key: PersonContactSectionKeys.dialerOnlyButton,
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             icon: const Icon(Symbols.dialpad),
-            label: const Text('نسخ في لوحة الاتصال فقط'),
+            label: Text(texts.personContactSection.dialerOnly),
             onPressed: () =>
                 Navigator.of(context).pop(ContactCallPromptChoice.dialerOnly),
           ),
@@ -161,7 +164,9 @@ class PersonContactSection extends ConsumerWidget {
       lastCall: DateTime.now(),
     );
 
-    scaffoldMessenger?.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
+    scaffoldMessenger?.showSnackBar(
+      SnackBar(content: Text(texts.personContactSection.saved)),
+    );
   }
 
   Future<void> _maybeLaunchCall(
@@ -177,12 +182,13 @@ class PersonContactSection extends ConsumerWidget {
   }
 
   Future<bool> _askToRecordCallDate(BuildContext context) async {
+    final texts = Translations.of(context).people;
     final recordLastCall = await showDialog<bool>(
       context: context,
-      builder: (_) => const ConfirmationDialog(
-        title: 'هل تريد تسجيل تاريخ هذه المكالمة؟',
-        confirmLabel: 'تسجيل',
-        cancelLabel: 'تخطي',
+      builder: (_) => ConfirmationDialog(
+        title: texts.personContactSection.recordCallTitle,
+        confirmLabel: texts.personContactSection.recordCall,
+        cancelLabel: texts.personContactSection.skipRecording,
       ),
     );
 
@@ -195,6 +201,7 @@ class PersonContactSection extends ConsumerWidget {
     String phone,
     Person person,
   ) async {
+    final texts = Translations.of(context).people;
     final contactsService = ref.read(contactsServiceProvider);
     final imageUrlCacheService = ref.read(imageUrlCacheServiceProvider);
     if (!(await Permission.contacts.request()).isGranted) {
@@ -215,7 +222,7 @@ class PersonContactSection extends ConsumerWidget {
     final dialogResult = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('ادخل اسم جهة الاتصال:'),
+        title: Text(texts.personContactSection.contactNamePrompt),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -229,7 +236,7 @@ class PersonContactSection extends ConsumerWidget {
           OutlinedButton(
             key: PersonContactSectionKeys.saveContactButton,
             onPressed: () => Navigator.of(context).pop(true),
-            child: const Text('حفظ جهة الاتصال'),
+            child: Text(texts.personContactSection.saveContact),
           ),
         ],
       ),

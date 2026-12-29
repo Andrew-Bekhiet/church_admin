@@ -1,5 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
@@ -28,6 +29,8 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).entityKit;
+
     return AdvancedFieldBuilder<DateTimeRange?, E>(
       field: field,
       builder: (context, state, _) {
@@ -43,7 +46,7 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
             errorText: error == null ? null : translateError(error),
             suffixIcon: range != null && !state.readOnly
                 ? IconButton(
-                    tooltip: 'حذف التاريخ',
+                    tooltip: texts.dateFields.clearTooltip,
                     onPressed: () => field.setValue(null),
                     icon: const Icon(Symbols.delete),
                   )
@@ -55,14 +58,14 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
             DateTimeRange(:final start, :final end) => Row(
               spacing: 8,
               children: [
-                const Text('من'),
+                Text(texts.dateFields.rangeFrom),
                 Expanded(
                   child: Text(
                     _dateFormat.format(start),
                     textAlign: TextAlign.center,
                   ),
                 ),
-                const Text('إلى'),
+                Text(texts.dateFields.rangeTo),
                 Expanded(
                   child: Text(
                     _dateFormat.format(end),

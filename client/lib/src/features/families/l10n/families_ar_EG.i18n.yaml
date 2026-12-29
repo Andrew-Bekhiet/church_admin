@@ -27,3 +27,36 @@ personTypeFields:
   isHidden: مخفي
 familiesFamiliesFields:
   title: العائلات
+edit:
+  movedOutOfSight: تم نقل العائلة
+view:
+  personsTab: المخدومين
+  childrenTab: الأبناء
+  parentsTab: الأباء
+  storesTab: المتاجر
+  notFound: لم يتم العثور على العائلة
+  editTooltip: تعديل
+  personUnit: مخدوم
+  childrenUnit: أبناء
+  parentsUnit: أباء
+  storeUnit: متجر
+formFields:
+  deceasedSpouseName: اسم المتوفي/ـة
+  lastFatherVisit: أخر افتقاد للأب الكاهن
+editFields:
+  parentFamilies: عائلات الأب والأم
+  childrenFamilies: عائلات الأبناء
+details:
+  area: المنطقة
+  street: الشارع
+  lastDataUpdate: أخر تحديث للبيانات
+location:
+  title: العنوان والموقع
+  showOnMap: إظهار على الخريطة
+maritalStatus(context=MartialStatus, param=status):
+  married: متزوج/متزوجة
+  separated: منفصل/منفصلة
+  divorced: مطلق/مطلقة
+  widowed: أرمل/أرملة مع أبناء
+  widowedWithoutChildren: أرمل/أرملة بدون أبناء
+  single: عازب/عزباء
