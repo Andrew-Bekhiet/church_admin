@@ -149,14 +149,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
                   label: 'احفظ',
                   isSaving: state is AnswerQuestionSaving,
                   // Room for the field while the keyboard is up.
-                  note: hasKeyboard
-                      ? null
-                      : switch (state) {
-                          AnswerQuestionSaved() => 'إجابتك اتحفظت',
-                          _ when state.isOpen =>
-                            'تقدر تعدّلها طول ما اليوم مفتوح',
-                          _ => null,
-                        },
+                  note: hasKeyboard ? null : state.noteInWords,
                   error: state.refusalInWords,
                   onSave: state.isLost || state is AnswerQuestionRestoring
                       ? null

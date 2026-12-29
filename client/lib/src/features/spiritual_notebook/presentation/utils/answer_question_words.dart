@@ -37,10 +37,10 @@ extension AnswerQuestionWords on AnswerQuestionState {
     AnswerQuestionChanged() =>
       'السؤال أو اللي بيقرا إجابتك اتغيّر، بص عليه فوق واحفظ تاني',
 
-    AnswerQuestionDayClosed() =>
+    AnswerQuestionDayClosed() when page.hasUnsavedWords =>
       'اليوم ده اتقفل وكلامك ما اتحفظش. انسخه لو محتاجه',
 
-    AnswerQuestionGone() =>
+    AnswerQuestionGone() when page.hasUnsavedWords =>
       'السؤال ده اتشال من يومك وكلامك ما اتحفظش. انسخه لو محتاجه',
 
     AnswerQuestionInvalid() =>
@@ -51,6 +51,21 @@ extension AnswerQuestionWords on AnswerQuestionState {
     AnswerQuestionEditing() ||
     AnswerQuestionRestored() ||
     AnswerQuestionSaving() ||
-    AnswerQuestionSaved() => null,
+    AnswerQuestionSaved() ||
+    AnswerQuestionDayClosed() ||
+    AnswerQuestionGone() => null,
+  };
+
+  /// What the save bar says when no refusal has to be told.
+  String? get noteInWords => switch (this) {
+    AnswerQuestionSaved() => 'إجابتك اتحفظت',
+    AnswerQuestionDayClosed() when !page.hasUnsavedWords =>
+      page.question.answer == null
+          ? 'اليوم ده اتقفل'
+          : 'اليوم ده اتقفل، وإجابتك محفوظة',
+    AnswerQuestionGone() when !page.hasUnsavedWords =>
+      'السؤال ده اتشال من يومك',
+    _ when isOpen => 'تقدر تعدّلها طول ما اليوم مفتوح',
+    _ => null,
   };
 }

@@ -33,7 +33,7 @@ class ServantNotebookView extends StatefulWidget {
 class _ServantNotebookViewState extends State<ServantNotebookView> {
   final _waiting = WaitingAnswersCubit();
   DayView? _waitingFor;
-  bool _isOpeningQuestion = false;
+  bool _isAway = false;
 
   @override
   void initState() {
@@ -62,10 +62,19 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
       builder: (context, state) => Scaffold(
         appBar: ServantNotebookAppBar(
           isBeta: widget.isBeta,
-          onOpenOwnRule: () => ServantOwnRuleRoute(
-            profileId: profile.id,
-            displayName: profile.displayName,
-          ).push(context),
+          onOpenOwnRule: () => unawaited(
+            _openThenReadAgain(
+              ServantOwnRuleRoute(
+                profileId: profile.id,
+                displayName: profile.displayName,
+              ),
+            ),
+          ),
+          onOpenOwnAnswers: widget.answersQuestions
+              ? () => unawaited(
+                  _openThenReadAgain(OwnAnswersRoute(profileId: profile.id)),
+                )
+              : null,
           onOpenMedals: () =>
               ServantOwnMedalsRoute(profileId: profile.id).push(context),
           onOpenAccount: () => const ServantAccountRoute().push(context),
@@ -104,7 +113,7 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
                 onOpenProgress: widget.onOpenProgress,
                 waitingQuestions: waiting,
                 onOpenQuestion: widget.answersQuestions
-                    ? (item) => unawaited(_answerThenRefresh(loaded, item))
+                    ? (item) => unawaited(_openQuestion(loaded, item))
                     : null,
               ),
             ),
@@ -127,12 +136,9 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
     unawaited(_waiting.dropSavedDraftsThenLoad(widget.profile.id, day));
   }
 
-  Future<void> _answerThenRefresh(
-    ServantNotebookLoaded loaded,
-    DayItem item,
-  ) async {
-    if (_isOpeningQuestion) return;
-    _isOpeningQuestion = true;
+  Future<void> _openQuestion(ServantNotebookLoaded loaded, DayItem item) async {
+    if (_isAway) return;
+    _isAway = true;
     final cubit = context.read<ServantNotebookCubit>();
     DayView? saved;
     try {
@@ -141,14 +147,30 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
         question: QuestionToAnswer.of(loaded.dayView, item),
       ).pushForResult<DayView>(context);
     } finally {
-      _isOpeningQuestion = false;
+      _isAway = false;
     }
     if (!mounted || cubit.isClosed) return;
     // Drawn before it loads again, so a failed loading keeps the saved day.
     if (saved case final day?) cubit.showDay(day, itemKey: item.key);
-    if (cubit.state case ServantNotebookLoaded(:final dayView)) {
-      _findWaiting(dayView);
+    await _readAgain(cubit);
+  }
+
+  /// Opens a page that can change what the day holds.
+  Future<void> _openThenReadAgain(AppRoute route) async {
+    if (_isAway) return;
+    _isAway = true;
+    final cubit = context.read<ServantNotebookCubit>();
+    try {
+      await route.pushForResult<void>(context);
+    } finally {
+      _isAway = false;
     }
+    if (mounted && !cubit.isClosed) await _readAgain(cubit);
+  }
+
+  Future<void> _readAgain(ServantNotebookCubit cubit) async {
+    _waitingFor = null;
+    _findWaitingIfDayChanged(cubit.state);
     await cubit.refresh();
   }
 
