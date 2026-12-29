@@ -202,6 +202,36 @@ void main() {
       expect(reopen(const CohortRulesRoute(cohort: classCohort)), [home]);
     });
 
+    test("a question's answers return home, as the address holds no text of "
+        'the question', () {
+      const classCohort = CoreCohort(
+        id: 'cohort-1',
+        ref: 'cls:class-1',
+        name: 'فصل رابعة',
+        kind: CoreCohortKind.classCohort,
+        deleted: false,
+      );
+      const route = CohortAnswersRoute(
+        cohort: classCohort,
+        question: CohortQuestion(
+          key: 'q_00000001',
+          question: RuleQuestion(
+            text: 'اتعلمت إيه؟',
+            answerKind: AnswerKind.text,
+            visibility: AnswerVisibility.shared,
+            countsInPoints: false,
+          ),
+          weekdays: {CoreWeekday.sunday},
+          ruleId: 'rule-1',
+          cohortName: 'رابعة',
+        ),
+      );
+
+      expect(codec.encode([route]), Uri(path: CohortAnswersRoute.routePath));
+      expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
+      expect(reopen(route), [home]);
+    });
+
     test("a class's rule editor returns home, as the address does not name "
         'the class', () {
       expect(

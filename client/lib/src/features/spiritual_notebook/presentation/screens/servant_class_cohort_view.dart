@@ -51,6 +51,11 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
   @override
   Widget build(BuildContext context) {
     final cohort = widget.cohort;
+    final showsAnswers =
+        _isFollowUpOn &&
+        context.select<SpiritualNotebookBootstrapCubit, bool>(
+          (bootstrap) => bootstrap.state.hasRuleQuestions,
+        );
     final followUp = ServantCohortFollowUpView(
       cohort: cohort,
       onSummaryLoaded: (summary) => setState(() => _followedSummary = summary),
@@ -87,19 +92,23 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
             Expanded(
               child: BlocBuilder<ServantRequestsCubit, ServantRequestsState>(
                 builder: (context, requests) => ServantClassTabs(
-                  views: cohort.isServantsCohort
-                      ? {ServantClassTab.followUp: followUp}
-                      : {
-                          ServantClassTab.followUp: followUp,
-                          ServantClassTab.requests: ServantRequestsView(
-                            key: ValueKey((ServantRequestsView, cohort.id)),
-                            cohort: cohort,
-                          ),
-                          ServantClassTab.people: ServantCohortPeopleView(
-                            key: ValueKey(cohort.id),
-                            cohort: cohort,
-                          ),
-                        },
+                  views: {
+                    ServantClassTab.followUp: followUp,
+                    if (showsAnswers)
+                      ServantClassTab.answers: CohortQuestionsView(
+                        cohort: cohort,
+                      ),
+                    if (!cohort.isServantsCohort) ...{
+                      ServantClassTab.requests: ServantRequestsView(
+                        key: ValueKey((ServantRequestsView, cohort.id)),
+                        cohort: cohort,
+                      ),
+                      ServantClassTab.people: ServantCohortPeopleView(
+                        key: ValueKey(cohort.id),
+                        cohort: cohort,
+                      ),
+                    },
+                  },
                   initial: cohort.isServantsCohort || _isFollowUpOn
                       ? ServantClassTab.followUp
                       : ServantClassTab.people,

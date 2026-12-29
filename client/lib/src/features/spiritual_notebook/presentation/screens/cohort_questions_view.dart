@@ -1,0 +1,145 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+class CohortQuestionsView extends StatefulWidget {
+  final CoreCohort cohort;
+
+  const CohortQuestionsView({required this.cohort, super.key});
+
+  @override
+  State<CohortQuestionsView> createState() => _CohortQuestionsViewState();
+}
+
+class _CohortQuestionsViewState extends State<CohortQuestionsView> {
+  late final CohortQuestionsCubit _cubit = CohortQuestionsCubit();
+  bool _isAnswersOpen = false;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_load());
+  }
+
+  @override
+  void didUpdateWidget(CohortQuestionsView oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (widget.cohort.id != oldWidget.cohort.id) unawaited(_load());
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      BlocBuilder<CohortQuestionsCubit, CohortQuestionsState>(
+        // Another cohort starts from the cubit's state now, not the last built.
+        key: ValueKey(widget.cohort.id),
+        bloc: _cubit,
+        builder: (context, state) => switch (state) {
+          CohortQuestionsLoading() => const NotebookSkeleton.page(
+            shape: NotebookSkeletonShape.cards,
+          ),
+          CohortQuestionsFeatureDisabled() => const ScrollWhenTooTall(
+            child: CoreStatusView(
+              key: CohortQuestionsViewKeys.off,
+              icon: Symbols.visibility_off,
+              title: 'الأسئلة مش مفعّلة',
+              subtitle: 'ميزة الأسئلة مش مفعّلة حالياً.',
+            ),
+          ),
+          CohortQuestionsLoadFailed(error: CoreForbiddenException()) =>
+            const ScrollWhenTooTall(
+              child: CoreStatusView(
+                key: CohortQuestionsViewKeys.forbidden,
+                icon: Symbols.visibility_off,
+                title: 'مش متاح ليك',
+                subtitle: 'ليست لديك صلاحية تشوف أسئلة الفصل ده.',
+              ),
+            ),
+          CohortQuestionsLoadFailed(:final error) => ScrollWhenTooTall(
+            child: CoreStatusView.retryableError(
+              title: 'تعذر تحميل الأسئلة',
+              message: error.userMessage,
+              onRetry: () => unawaited(_load()),
+            ),
+          ),
+          CohortQuestionsLoaded(questions: []) => const ScrollWhenTooTall(
+            child: CoreStatusView(
+              key: CohortQuestionsViewKeys.empty,
+              icon: Symbols.psychology_alt,
+              title: 'مفيش أسئلة دلوقتي',
+              subtitle: 'أول ما القانون يبقى فيه سؤال هيظهر هنا.',
+            ),
+          ),
+          CohortQuestionsLoaded(:final questions) => ListView.separated(
+            padding: const EdgeInsetsDirectional.all(16),
+            itemCount: questions.length,
+            separatorBuilder: (_, _) => const SizedBox(height: 10),
+            itemBuilder: (context, index) {
+              final question = questions[index];
+
+              return Card.outlined(
+                margin: EdgeInsets.zero,
+                color: ColorScheme.of(context).surfaceContainerLowest,
+                clipBehavior: Clip.antiAlias,
+                child: ListTile(
+                  key: CohortQuestionsViewKeys.questionFor(question.key),
+                  title: Text(
+                    question.question.text,
+                    key: CohortQuestionsViewKeys.textFor(question.key),
+                  ),
+                  subtitle: Text(
+                    key: CohortQuestionsViewKeys.lineFor(question.key),
+                    [
+                      switch (question.question.visibility) {
+                        AnswerVisibility.shared => 'الإجابات بتوصل للخدام',
+                        AnswerVisibility.private => 'بيظهر مين جاوب بس',
+                      },
+                      question.cohortName,
+                    ].join('، '),
+                  ),
+                  trailing: const Icon(Symbols.chevron_forward),
+                  onTap: () => unawaited(_openAnswers(question)),
+                ),
+              );
+            },
+          ),
+        },
+      );
+
+  Future<void> _load() => _cubit.load(widget.cohort);
+
+  Future<void> _openAnswers(CohortQuestion question) async {
+    if (_isAnswersOpen) return;
+    _isAnswersOpen = true;
+    try {
+      await CohortAnswersRoute(
+        cohort: widget.cohort,
+        question: question,
+      ).pushForResult<void>(context);
+    } finally {
+      _isAnswersOpen = false;
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+
+    super.dispose();
+  }
+}
+
+abstract final class CohortQuestionsViewKeys extends WidgetKeys {
+  static const Key empty = ValueKey((CohortQuestionsViewKeys, #empty));
+  static const Key off = ValueKey((CohortQuestionsViewKeys, #off));
+  static const Key forbidden = ValueKey((CohortQuestionsViewKeys, #forbidden));
+
+  static Key textFor(String itemKey) =>
+      ValueKey((CohortQuestionsViewKeys, #textFor, itemKey));
+  static Key lineFor(String itemKey) =>
+      ValueKey((CohortQuestionsViewKeys, #lineFor, itemKey));
+  static Key questionFor(String itemKey) =>
+      ValueKey((CohortQuestionsViewKeys, #questionFor, itemKey));
+}
