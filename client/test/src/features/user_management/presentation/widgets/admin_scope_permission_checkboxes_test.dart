@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
@@ -13,9 +14,10 @@ import 'package:church_admin/src/features/user_management/presentation/widgets/e
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../test_provider_scope.dart';
 import '../../../../fakes/fake_object_icons.dart';
+import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/admin_scope_fixture.dart';
 
@@ -100,6 +102,7 @@ void main() {
     setUp(() {
       changes = [];
       initGlobalProviderContainer([
+        databaseServiceProvider.overrideWithValue(MockDatabaseService()),
         imageUrlCacheServiceProvider.overrideWithValue(
           MockImageUrlCacheService(),
         ),

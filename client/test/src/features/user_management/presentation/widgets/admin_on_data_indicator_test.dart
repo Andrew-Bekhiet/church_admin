@@ -10,9 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../../test_provider_scope.dart';
 import '../../../../fakes/fake_object_icons.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/admin_scope_fixture.dart';
 
