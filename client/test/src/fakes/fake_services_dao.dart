@@ -4,7 +4,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/service
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uuid/uuid.dart' show Uuid;
 

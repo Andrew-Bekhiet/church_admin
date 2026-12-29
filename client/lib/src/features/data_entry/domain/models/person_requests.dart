@@ -3,8 +3,8 @@ import 'package:church_admin/src/core/graphql/scalars/color.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:uuid/uuid.dart';
 
 extension PersonRequests on Person {

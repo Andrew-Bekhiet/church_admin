@@ -9,9 +9,9 @@ import 'package:church_admin/src/features/attendance/application/record_attendan
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;

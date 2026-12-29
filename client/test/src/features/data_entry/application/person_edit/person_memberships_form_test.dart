@@ -1,10 +1,10 @@
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/memberships_load_state.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';

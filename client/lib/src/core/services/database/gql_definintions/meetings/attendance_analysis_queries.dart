@@ -2,14 +2,14 @@ import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart'
 import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:uuid/uuid.dart' show UuidValue;

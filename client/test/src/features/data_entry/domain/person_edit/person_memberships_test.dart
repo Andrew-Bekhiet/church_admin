@@ -1,6 +1,6 @@
-import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_memberships.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

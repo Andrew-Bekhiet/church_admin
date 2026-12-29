@@ -5,12 +5,12 @@ import 'package:church_admin/src/features/data_entry/domain/models/college.dart'
 import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/qualification.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_dropdown_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditWorkSection extends StatelessWidget {

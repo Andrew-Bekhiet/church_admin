@@ -18,7 +18,6 @@ import 'package:church_admin/src/features/attendance/application/sorting_directi
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_attempt_outcome.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
 import 'package:church_admin/src/features/auth/domain/models/legal_document.dart';
@@ -63,6 +62,7 @@ import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
 import 'package:church_admin/src/features/maps/domain/models/location_set_method.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';

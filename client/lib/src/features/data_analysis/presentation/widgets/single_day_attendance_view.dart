@@ -1,8 +1,8 @@
-import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_avatar.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/class_attendance_pie_chart.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single-day KPIs are roster-derived, so a day with a roster but zero

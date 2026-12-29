@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 
 sealed class MembershipsLoadState {
   const MembershipsLoadState();

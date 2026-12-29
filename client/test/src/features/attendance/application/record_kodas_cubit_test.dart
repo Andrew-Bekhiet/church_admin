@@ -4,8 +4,8 @@ import 'package:church_admin/src/features/attendance/application/record_kodas_cu
 import 'package:church_admin/src/features/attendance/application/record_kodas_state.dart';
 import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
 import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 

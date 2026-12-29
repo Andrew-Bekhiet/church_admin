@@ -111,14 +111,14 @@ import 'package:church_admin/src/features/data_analysis/domain/models/person_ana
     as _i66;
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart'
     as _i39;
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart'
-    as _i41;
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
     as _i67;
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart'
     as _i64;
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart'
     as _i65;
+import 'package:church_admin/src/features/meetings/domain/models/service.dart'
+    as _i41;
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
     as _i72;
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart'

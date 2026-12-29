@@ -1,5 +1,5 @@
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 
 import 'e2e_admin_scope.dart';
 import 'e2e_backend.dart';

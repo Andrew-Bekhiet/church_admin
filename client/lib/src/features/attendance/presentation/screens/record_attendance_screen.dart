@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/record_attendance_loaded_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_search_bar.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/select_search_text_on_attendance_marked.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_cubit.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -13,10 +13,10 @@ import 'package:church_admin/src/features/data_entry/domain/models/picker_object
 import 'package:church_admin/src/features/data_entry/domain/models/qualification.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/utils/searchable_dao_list_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:uuid/uuid.dart';
 
 typedef MetadataListController<T extends ViewableWithID> =

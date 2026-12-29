@@ -22,11 +22,9 @@ import 'package:church_admin/src/features/data_analysis/data/models/history_aggr
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
@@ -42,9 +40,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/relationships
 import 'package:church_admin/src/features/data_entry/domain/models/relationships/persons_services.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/relationships/persons_tags.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
@@ -54,6 +50,10 @@ import 'package:church_admin/src/features/entity_kit/domain/models/object_image_
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/address_detail_fields.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';

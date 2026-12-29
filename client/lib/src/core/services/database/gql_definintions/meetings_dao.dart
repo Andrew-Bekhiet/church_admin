@@ -16,9 +16,9 @@ import 'package:church_admin/src/core/services/database/methods_templates/update
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:graphql/client.dart';
 import 'package:uuid/uuid.dart' show UuidValue;
 

@@ -8,11 +8,11 @@ import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/memberships_load_state.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_memberships.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter/foundation.dart';
 

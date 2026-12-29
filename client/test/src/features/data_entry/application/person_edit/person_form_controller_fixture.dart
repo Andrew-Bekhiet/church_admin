@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/places/application/address/address_autofill.dart';
 import 'package:church_admin/src/features/places/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/places/application/address/address_place_catalog.dart';

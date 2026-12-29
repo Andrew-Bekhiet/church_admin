@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/services/phone_number_service.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_class.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_family.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 

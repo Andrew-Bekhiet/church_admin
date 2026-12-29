@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class PersonMeetingsState with Equatable {
