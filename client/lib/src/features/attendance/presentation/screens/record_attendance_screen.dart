@@ -26,8 +26,8 @@ class RecordAttendanceScreen extends StatefulWidget {
 
 class _RecordAttendanceScreenState extends State<RecordAttendanceScreen> {
   late final RecordAttendanceCubit _cubit = RecordAttendanceCubit(
-    meeting: widget.meeting,
     dao: DatabaseService.I.meetings,
+    meeting: widget.meeting,
     authBloc: AuthBloc.I,
     analyticsService: AnalyticsService.I,
   );

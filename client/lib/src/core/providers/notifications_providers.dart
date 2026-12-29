@@ -36,6 +36,7 @@ final notificationsServiceProvider = Provider<NotificationsService>((ref) {
     storage: ref.watch(notificationsStorageProvider),
     onForegroundMessageStream: FirebaseMessaging.onMessage,
     onMessageOpenedAppStream: FirebaseMessaging.onMessageOpenedApp,
+    settings: ref.watch(notificationsSettingsProvider),
   );
 
   ref.onDispose(notificationsService.dispose);
