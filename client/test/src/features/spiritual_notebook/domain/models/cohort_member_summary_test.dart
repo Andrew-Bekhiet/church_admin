@@ -98,7 +98,7 @@ void main() {
     });
   });
 
-  group('CohortMemberTree.thirstyForIn', () {
+  group('CohortMemberTree.thirstyForOn', () {
     // 22:00 UTC on 29 November is midnight on 30 November in Cairo.
     final thirstySince = DateTime.utc(2026, 11, 29, 22);
     final thirsty = CohortMemberTree(stage: 2, thirstySince: thirstySince);
@@ -107,30 +107,21 @@ void main() {
       const watered = CohortMemberTree(stage: 3);
 
       expect(
-        watered.thirstyForIn(
-          t,
-          today: const CairoDay(year: 2026, month: 12, day: 2),
-        ),
+        watered.thirstyForIn(t, const CairoDay(year: 2026, month: 12, day: 2)),
         isNull,
       );
     });
 
     test('counts the Cairo days since the thirst began', () {
       expect(
-        thirsty.thirstyForIn(
-          t,
-          today: const CairoDay(year: 2026, month: 12, day: 2),
-        ),
+        thirsty.thirstyForIn(t, const CairoDay(year: 2026, month: 12, day: 2)),
         'يومين',
       );
     });
 
     test('says «النهارده» on the Cairo day the thirst began', () {
       expect(
-        thirsty.thirstyForIn(
-          t,
-          today: const CairoDay(year: 2026, month: 11, day: 30),
-        ),
+        thirsty.thirstyForIn(t, const CairoDay(year: 2026, month: 11, day: 30)),
         'النهارده',
       );
     });

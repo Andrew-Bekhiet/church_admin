@@ -10,19 +10,19 @@ extension AnswerFollowersInWords on AnswerFollowersState {
     this,
   )) {
     (AnswerVisibility.private, _) => t.notebookAnswers.readers.nobodyElse(
-      visibility: visibility.label,
+      visibility: t.notebookAnswers.visibility(visibility: visibility),
     ),
 
     (_, AnswerFollowersLoading()) => t.notebookAnswers.readers.loading(
-      visibility: visibility.label,
+      visibility: t.notebookAnswers.visibility(visibility: visibility),
     ),
 
     (_, AnswerFollowersFailed()) => t.notebookAnswers.readers.loadFailed(
-      visibility: visibility.label,
+      visibility: t.notebookAnswers.visibility(visibility: visibility),
     ),
 
     (_, AnswerFollowersLoaded(:final followers)) => [
-      visibility.label,
+      t.notebookAnswers.visibility(visibility: visibility),
       followers.readersInWords ?? t.notebookAnswers.readers.nobodyFollows,
     ].join(t.notebook.listSeparator),
   };

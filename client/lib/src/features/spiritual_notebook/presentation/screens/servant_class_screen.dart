@@ -38,7 +38,9 @@ class ServantClassScreen extends ConsumerWidget {
                   bootstrap.selectedCohort?.isServantsCohort ?? false,
               builder: (_, isServants) => Text(
                 isServants
-                    ? CoreCohortKind.servants.label
+                    ? texts.notebookClass.cohortKind(
+                        kind: CoreCohortKind.servants,
+                      )
                     : texts.notebookClass.title,
                 key: ServantClassScreenKeys.title,
               ),

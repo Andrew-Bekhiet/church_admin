@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
@@ -6,6 +7,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_version_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -25,7 +28,7 @@ void main() {
   );
 
   test('a rule whose class the Core does not name is just «القانون»', () {
-    expect(ruleFor(const [], cohortName: '').title, 'القانون');
+    expect(ruleFor(const [], cohortName: '').titleIn(t), 'القانون');
   });
 
   for (final (audiences, words) in [
@@ -74,13 +77,13 @@ void main() {
     test('$count items are counted as «$items»', () {
       final keys = [for (int i = 0; i < count; i++) 'c_$i'];
 
-      expect(versionOf(keys).countsInWords, items);
+      expect(versionOf(keys).countsIn(t), items);
     });
 
     test('$count questions are counted as «$questions»', () {
       final keys = [for (int i = 0; i < count; i++) 'q_$i'];
 
-      expect(versionOf(keys).countsInWords, questions);
+      expect(versionOf(keys).countsIn(t), questions);
     });
   }
 
@@ -99,7 +102,7 @@ void main() {
       ],
     );
 
-    expect(version.countsInWords, 'بند واحد');
+    expect(version.countsIn(t), 'بند واحد');
   });
 
   test('items and questions are counted apart, parted by a comma', () {
@@ -126,6 +129,6 @@ void main() {
       ],
     );
 
-    expect(version.countsInWords, 'بند واحد، سؤال واحد');
+    expect(version.countsIn(t), 'بند واحد، سؤال واحد');
   });
 }

@@ -7,11 +7,9 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 extension CohortSummaryInWords on CohortSummary {
   /// How long [member]'s tree has been thirsty on this summary's [day], in
   /// words; null while watered or when either is unknown.
-  String? thirstyForIn(
-    Translations texts, {
-    required CohortMemberSummary member,
-  }) => switch ((member.tree, CairoDay.tryParseWire(day))) {
-    (final tree?, final today?) => tree.thirstyForIn(texts, today: today),
-    _ => null,
-  };
+  String? thirstyForIn(Translations texts, CohortMemberSummary member) =>
+      switch ((member.tree, CairoDay.tryParseWire(day))) {
+        (final tree?, final today?) => tree.thirstyForIn(texts, today),
+        _ => null,
+      };
 }

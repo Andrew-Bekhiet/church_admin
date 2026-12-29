@@ -124,11 +124,18 @@ void main() {
           isA<ServantMemberRuleSaveBlocked>().having(
             (state) => state.versesOutsideDates,
             'the date left out',
-            const VersesOutsideDates(
-              itemName: 'إنجيل متى ٥',
-              date: CairoDay(year: 2026, month: 12, day: 28),
-              isAfterEnd: false,
-            ),
+            isA<VersesOutsideDates>()
+                .having(
+                  (outside) => outside.item.ownNameInRule,
+                  'the verses',
+                  'إنجيل متى ٥',
+                )
+                .having(
+                  (outside) => outside.date,
+                  'their date',
+                  const CairoDay(year: 2026, month: 12, day: 28),
+                )
+                .having((outside) => outside.isAfterEnd, 'after end', isFalse),
           ),
         );
         verifyNothingSent();

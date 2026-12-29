@@ -1,4 +1,5 @@
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -9,7 +10,7 @@ void main() {
       (12, 'إصحاح'),
     ]) {
       test('$count beside the Bible counts «$unit»', () {
-        expect(NotebookItemCatalog.unitFor('bible', count: count), unit);
+        expect(NotebookItemCatalog.unitFor(t, 'bible', count: count), unit);
       });
     }
   });

@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
@@ -11,6 +12,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -74,7 +76,7 @@ void main() {
   OwnRuleEditing editing(OwnRuleCubit cubit) => cubit.state as OwnRuleEditing;
 
   List<String> titlesOf(OwnRuleCubit cubit) => [
-    for (final item in editing(cubit).draft.items) item.onFirstDay.name,
+    for (final item in editing(cubit).draft.items) item.onFirstDay.nameIn(t),
   ];
 
   List<Json> puts() => [
@@ -253,7 +255,7 @@ void main() {
       expect: () => contains(
         isA<OwnRuleChangedElsewhere>().having(
           (state) => [
-            for (final item in state.draft.items) item.onFirstDay.name,
+            for (final item in state.draft.items) item.onFirstDay.nameIn(t),
           ],
           'his item on what is there now',
           ['قراءة', 'مكالمة'],

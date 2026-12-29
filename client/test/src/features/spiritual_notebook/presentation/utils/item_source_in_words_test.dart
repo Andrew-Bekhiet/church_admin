@@ -11,6 +11,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -133,7 +134,10 @@ void main() {
           const ItemSource(kind: RuleSource.personal).originIn(t),
           const ItemSource(kind: RuleSource.program).originIn(t),
         ],
-        ['قانون شخصي', 'قانون المرحلة الافتراضي'],
+        [
+          'قانون شخصي',
+          'قانون المرحلة الافتراضي',
+        ],
       );
     });
 
@@ -249,7 +253,10 @@ void main() {
         offeredItems: [],
       );
 
-      expect(plain.summaryIn(t), 'قانون شخصي');
+      expect(
+        plain.summaryIn(t),
+        'قانون شخصي',
+      );
     });
 
     test("a person's own part leaves out what a class or service puts in", () {
@@ -377,7 +384,7 @@ void main() {
     });
 
     test("a program item is called by the program's name for it", () {
-      expect(dayItem().nameIn(t), 'قراءة الكتاب المقدس');
+      expect(dayItem().nameIn(t), NotebookItemCatalog.labelFor(t, 'bible'));
     });
   });
 }

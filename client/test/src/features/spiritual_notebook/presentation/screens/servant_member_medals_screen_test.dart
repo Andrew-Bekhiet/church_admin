@@ -6,6 +6,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal
 import 'package:church_admin/src/features/spiritual_notebook/presentation/painters/servant_medal_art_painter.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_medals_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_condition_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_category_chips.dart';
@@ -295,7 +296,7 @@ void main() {
       expect(textOf(tester, ServantMedalSheetKeys.grade), 'فضة');
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
-        medal.earnedByIn(t),
+        medal.condition?.earnedByIn(t),
       );
       expect(
         textOf(tester, ServantMedalSheetKeys.progress),
@@ -321,7 +322,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
-        medal.earnedByIn(t),
+        medal.condition?.earnedByIn(t),
       );
     });
 

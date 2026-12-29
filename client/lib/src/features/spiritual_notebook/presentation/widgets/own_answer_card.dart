@@ -14,6 +14,8 @@ class OwnAnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
 
@@ -36,10 +38,12 @@ class OwnAnswerCard extends StatelessWidget {
                   [
                         CairoDay.tryParseWire(answer.day)?.dayAndMonth ??
                             answer.day.withArabicDigits,
-                        answer.visibility.label,
+                        texts.notebookAnswers.visibility(
+                          visibility: answer.visibility,
+                        ),
                       ]
                       .where((part) => part.isNotEmpty)
-                      .join(Translations.of(context).notebook.listSeparator),
+                      .join(texts.notebook.listSeparator),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

@@ -171,9 +171,15 @@ class _GroupRuleEditorScreenState extends ConsumerState<GroupRuleEditorScreen> {
       showDragHandle: true,
       builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
-        builder: (_, state) => GroupRuleSettingsSheet(
+        builder: (context, state) => GroupRuleSettingsSheet(
           draft: state.draft,
-          error: state.datesProblem?.message,
+          error: switch (state.datesProblem) {
+            final problem? =>
+              Translations.of(context).notebookRules.groupRuleEditor.problem(
+                problem: problem,
+              ),
+            null => null,
+          },
           onModeChosen: _cubit.chooseMode,
           onAudienceToggled: _cubit.toggleAudience,
           onStartChosen: _cubit.chooseStart,

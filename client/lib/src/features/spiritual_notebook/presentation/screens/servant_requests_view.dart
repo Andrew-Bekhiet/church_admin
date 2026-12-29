@@ -207,7 +207,9 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
               subtitle: Text(
                 [
                   ?candidate.birthDate?.leftToRightDate,
-                  ?candidate.phoneMatches?.label,
+                  if (candidate.phoneMatches case final match?)
+                    Translations.of(context).notebookRequests.link
+                        .phoneMatch(match: match),
                 ].join(texts.listSeparator),
                 key: ServantRequestsViewKeys.candidateDetailFor(
                   candidate.personRef ?? '',

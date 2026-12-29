@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_verses_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/reading_spec_in_words.dart';
@@ -12,13 +13,8 @@ extension DayItemInWords on DayItem {
   String nameIn(Translations texts) =>
       title ??
       reading?.dayIn(texts) ??
+      verses?.passageIn(texts) ??
       NotebookItemCatalog.labelFor(texts, key);
-
-  /// [nameIn], with the program's short name where a button is narrow.
-  String shortNameIn(Translations texts) =>
-      title ??
-      reading?.dayIn(texts) ??
-      NotebookItemCatalog.shortLabelFor(texts, key);
 
   /// Who put it in the day when a class's or service's rule did («من
   /// أبونا»); none for an item of his own or the default rule.
@@ -29,11 +25,18 @@ extension DayItemInWords on DayItem {
     _ => null,
   };
 
+  /// [nameIn], with the program's short name where a button is narrow.
+  String shortNameIn(Translations texts) =>
+      title ??
+      reading?.dayIn(texts) ??
+      verses?.passageIn(texts) ??
+      NotebookItemCatalog.shortLabelFor(texts, key);
+
   /// What a class's or service's rule did to its target («زوّده قانون فصل
   /// رابعة لـ ٩»); none when no rule raised it. [known] are the cohorts the
   /// app holds.
   String? raisedIn(
     Translations texts, {
     Iterable<CoreCohort> known = const [],
-  }) => raisedBy?.raisedToIn(texts, target: target, known: known);
+  }) => raisedBy?.raisedToIn(texts, target, known: known);
 }

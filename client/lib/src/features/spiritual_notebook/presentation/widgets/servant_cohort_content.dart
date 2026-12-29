@@ -228,7 +228,7 @@ class ServantCohortContent extends StatelessWidget {
                 members: loaded.filteredMembers,
                 personOf: loaded.personOf,
                 thirstyForOf: (member) =>
-                    loaded.summary.thirstyForIn(texts, member: member),
+                    loaded.summary.thirstyForIn(texts, member),
                 onMemberTap: onMemberTap,
               ),
             },

@@ -1,8 +1,10 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_by_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_by_day_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -43,7 +45,7 @@ void main() {
       ({CoreWeekday.friday, CoreWeekday.saturday}, 'الويك إند'),
       ({CoreWeekday.sunday, CoreWeekday.wednesday}, 'أحد، أربع'),
     ]) {
-      test('$days reads «$words»', () => expect(on(days).daysInWords, words));
+      test('$days reads «$words»', () => expect(on(days).daysIn(t), words));
     }
 
     test('days held out of order read Sunday first', () {
@@ -52,11 +54,11 @@ void main() {
         CoreWeekday.sunday: jesusPrayer,
       });
 
-      expect(grouped.daysInWords, 'أحد، أربع');
+      expect(grouped.daysIn(t), 'أحد، أربع');
     });
 
     test('one target every day reads as that number', () {
-      expect(on({CoreWeekday.sunday, CoreWeekday.monday}).targetInWords, '٥٠');
+      expect(on({CoreWeekday.sunday, CoreWeekday.monday}).targetIn(t), '٥٠');
     });
 
     test('a target that differs by day reads from the least to the most', () {
@@ -65,7 +67,7 @@ void main() {
         CoreWeekday.monday: jesusPrayer,
       });
 
-      expect(grouped.targetInWords, '٥٠ لـ ١٠٠');
+      expect(grouped.targetIn(t), '٥٠ لـ ١٠٠');
     });
 
     test('each target is said once, with its days', () {
@@ -81,7 +83,7 @@ void main() {
         CoreWeekday.friday: jesusPrayer.copyWith(target: 9),
       });
 
-      expect(grouped.targetsWithDaysInWords, [
+      expect(grouped.targetsWithDaysIn(t), [
         '٥٠: أيام الأسبوع',
         '٩: جمعة',
       ]);

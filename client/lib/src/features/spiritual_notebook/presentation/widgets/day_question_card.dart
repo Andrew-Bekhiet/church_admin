@@ -76,7 +76,10 @@ class DayQuestionCard extends StatelessWidget {
                       child: Text(
                         [
                           ?askedBy,
-                          if (!isWithheld) visibility.label,
+                          if (!isWithheld)
+                            texts.notebookAnswers.visibility(
+                              visibility: visibility,
+                            ),
                         ].join(texts.notebook.listSeparator),
                         key: DayQuestionCardKeys.visibility,
                         style: quietStyle,

@@ -23,6 +23,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/own_rule_save_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
@@ -120,7 +121,7 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
               isSaving: own is OwnRuleSaving,
               error: switch ((own.overfullDay, own)) {
                 (final day?, _) => texts.notebookRules.ownItems.dayOverfull(
-                  day: day.label,
+                  day: texts.notebook.weekday(weekday: day),
                   max: OwnRuleEditing.maxItemsPerDay,
                 ),
                 (null, final OwnRuleNotSaved notSaved) => notSaved.inWords,
@@ -172,11 +173,13 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
       case OwnRuleSaved(:final leftOut):
         _say(switch (leftOut) {
           [] => texts.notebookRules.ownItems.saved,
-          [final name] => texts.notebookRules.ownItems.savedWithoutOne(
-            item: name,
+          [final item] => texts.notebookRules.ownItems.savedWithoutOne(
+            item: item.nameInRuleIn(texts),
           ),
           _ => texts.notebookRules.ownItems.savedWithoutSome(
-            items: leftOut.join(texts.notebook.listSeparator),
+            items: leftOut
+                .map((item) => item.nameInRuleIn(texts))
+                .join(texts.notebook.listSeparator),
           ),
         });
         widget.onSaved(state.saved);
@@ -283,7 +286,7 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
       case OwnItemDayFull(:final weekday):
         _say(
           texts.ownItems.dayFull(
-            day: weekday.label,
+            day: Translations.of(context).notebook.weekday(weekday: weekday),
             max: OwnRuleEditing.maxItemsPerDay,
           ),
         );

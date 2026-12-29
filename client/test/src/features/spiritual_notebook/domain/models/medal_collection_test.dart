@@ -11,8 +11,10 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_grade.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/locked_medal_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_condition_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_condition_type_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -171,17 +173,17 @@ void main() {
 
   group('MedalConditionType', () {
     test('what earns a known medal reads as the catalog words it', () {
-      for (final (key, type, atLeast) in [
-        ('streak_7', MedalConditionType.longestStreak, 7),
-        ('streak_365', MedalConditionType.longestStreak, 365),
-        ('complete_10', MedalConditionType.completeDays, 10),
-        ('complete_50', MedalConditionType.completeDays, 50),
-        ('fruit_1', MedalConditionType.fruits, 1),
-        ('level_2', MedalConditionType.level, 2),
-        ('level_8', MedalConditionType.level, 8),
+      for (final (key, condition) in [
+        ('streak_7', MedalConditionType.longestStreak.earnedByIn(t, 7)),
+        ('streak_365', MedalConditionType.longestStreak.earnedByIn(t, 365)),
+        ('complete_10', MedalConditionType.completeDays.earnedByIn(t, 10)),
+        ('complete_50', MedalConditionType.completeDays.earnedByIn(t, 50)),
+        ('fruit_1', MedalConditionType.fruits.earnedByIn(t, 1)),
+        ('level_2', MedalConditionType.level.earnedByIn(t, 2)),
+        ('level_8', MedalConditionType.level.earnedByIn(t, 8)),
       ]) {
         expect(
-          MedalCondition(type: type, atLeast: atLeast).earnedByIn(t),
+          condition,
           t.notebookMedals.description(medal: CoreMedal.of(key)),
           reason: key,
         );

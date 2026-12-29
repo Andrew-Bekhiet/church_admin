@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
@@ -6,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -57,7 +59,7 @@ void main() {
         );
 
         expect(
-          rule.groupItemsTitle(known: const [classCohort, serviceCohort]),
+          rule.groupItemsTitleIn(t, known: const [classCohort, serviceCohort]),
           title,
         );
       });
@@ -79,7 +81,7 @@ void main() {
       );
 
       expect(
-        rule.groupItemsTitle(known: const [classCohort, serviceCohort]),
+        rule.groupItemsTitleIn(t, known: const [classCohort, serviceCohort]),
         'من قوانين جماعية',
       );
     });

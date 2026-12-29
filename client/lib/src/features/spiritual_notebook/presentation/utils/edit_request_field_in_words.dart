@@ -8,12 +8,8 @@ extension EditRequestFieldInWords on EditRequestField {
   /// [raw] as the servant reads it; null when there is no value.
   String? valueIn(Translations texts, Object? raw) => switch ((this, raw)) {
     (_, null) => null,
-    (EditRequestField.gender, 'male') => texts.entityKit.gender(
-      gender: Gender.male,
-    ),
-    (EditRequestField.gender, 'female') => texts.entityKit.gender(
-      gender: Gender.female,
-    ),
+    (EditRequestField.gender, 'male') => Gender.male.label,
+    (EditRequestField.gender, 'female') => Gender.female.label,
     (EditRequestField.studyYear, final num year) =>
       NotebookItemCatalog.studyYearLabel(texts, year.toInt()),
     (EditRequestField.birthDate, final value) =>

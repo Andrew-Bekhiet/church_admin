@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
@@ -19,7 +20,8 @@ class GroupRuleTags extends StatelessWidget {
       children: [
         RuleTag(
           key: GroupRuleTagsKeys.modeFor(rule.id),
-          label: rule.currentMode.label,
+          label: Translations.of(context).notebookRules.groupRules
+              .mode(mode: rule.currentMode),
         ),
         if (rule.audiences.inWords case final audiences?)
           RuleTag(

@@ -68,11 +68,11 @@ class RuleWeek extends Equatable {
   bool writesSameAs(RuleWeek other) =>
       const DeepCollectionEquality().equals(_writesByDay, other._writesByDay);
 
-  /// The names of the items [sent] has on fewer days than this week.
-  List<String> namesLeftOutOf(RuleWeek sent) => [
+  /// The items [sent] has on fewer days than this week.
+  List<RuleItem> itemsLeftOutOf(RuleWeek sent) => [
     for (final grouped in items)
       if (sent.itemWith(grouped.key)?.days.length != grouped.days.length)
-        grouped.whole.nameInRule,
+        grouped.whole,
   ];
 
   RuleItemByDay? itemWith(String key) =>
@@ -98,14 +98,14 @@ class RuleWeek extends Equatable {
                       date.daysSince(savedEndsOn) > 0 &&
                       saved._holdsDate(item.key, passage.date)))
                 VersesOutsideDates(
-                  itemName: item.nameInRule,
+                  item: item,
                   date: date,
                   isAfterEnd: true,
                 )
               else if (date.daysSince(startsOn) < 0 &&
                   !saved._holdsDate(item.key, passage.date))
                 VersesOutsideDates(
-                  itemName: item.nameInRule,
+                  item: item,
                   date: date,
                   isAfterEnd: false,
                 ),

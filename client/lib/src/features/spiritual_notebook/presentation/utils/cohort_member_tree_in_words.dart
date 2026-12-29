@@ -9,7 +9,7 @@ extension CohortMemberTreeInWords on CohortMemberTree {
 
   /// How long it has been thirsty on [today], in words («يومين»); null while
   /// it is watered.
-  String? thirstyForIn(Translations texts, {required CairoDay today}) {
+  String? thirstyForIn(Translations texts, CairoDay today) {
     final since = thirstySince;
     if (since == null) return null;
 

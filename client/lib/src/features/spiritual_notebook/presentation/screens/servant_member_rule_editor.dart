@@ -16,6 +16,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/verses_outside_dates_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
@@ -56,7 +57,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookRules;
+    final texts = Translations.of(context);
     final rule = state.ruleOnFirstDay;
     final isSaving = state is ServantMemberRuleWriting;
     final mutedStyle = TextTheme.of(context).bodyMedium?.copyWith(
@@ -67,14 +68,19 @@ class ServantMemberRuleEditor extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 16,
       children: [
-        if (rule.ownRuleTakesOverInWords(known: knownCohorts)
+        if (rule.ownRuleTakesOverIn(
+              texts,
+              known: knownCohorts,
+            )
             case final takesOver?)
           Text(
             takesOver,
             key: ServantMemberRuleScreenKeys.ownRuleTakesOver,
             style: mutedStyle,
           ),
-        RuleSectionTitle(title: texts.memberRule.changeStartsFrom),
+        RuleSectionTitle(
+          title: texts.notebookRules.memberRule.changeStartsFrom,
+        ),
         RuleStartChips(
           today: state.today,
           startsOn: state.firstDay,
@@ -85,7 +91,9 @@ class ServantMemberRuleEditor extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              texts.memberRule.changesComingRule(date: since.dayAndMonth),
+              texts.notebookRules.memberRule.changesComingRule(
+                date: since.dayAndMonth,
+              ),
               key: ServantMemberRuleScreenKeys.comingRule,
               style: mutedStyle,
             ),
@@ -96,7 +104,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: problemKey,
             textKey: ServantMemberRuleScreenKeys.versesOutsideDates,
           ),
-        Text(texts.ruleEditor.tapHint, style: mutedStyle),
+        Text(texts.notebookRules.ruleEditor.tapHint, style: mutedStyle),
         RuleSectionsView(
           entries: state.entries,
           today: state.today,

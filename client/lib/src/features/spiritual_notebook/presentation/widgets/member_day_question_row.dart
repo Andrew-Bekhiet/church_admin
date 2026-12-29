@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_text.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -18,7 +19,7 @@ class MemberDayQuestionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final texts = Translations.of(context);
-    final questionShown = item.question?.text ?? item.name;
+    final questionShown = item.question?.text ?? item.nameIn(texts);
     final isAnswered = item.answerState is! Unanswered;
     final opens = answer?.text != null || answer?.verse != null;
     const icon = Icon(Symbols.psychology_alt);

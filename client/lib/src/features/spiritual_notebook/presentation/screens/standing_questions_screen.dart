@@ -17,6 +17,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/held_rule_entry_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
@@ -124,7 +125,8 @@ class _StandingQuestionsScreenState
                 cubit: _cubit,
                 lockedInWords: {
                   for (final entry in widget.locked)
-                    entry.item.key: entry.lockedInWords(
+                    entry.item.key: entry.lockedIn(
+                      texts,
                       known: widget.knownCohorts,
                     ),
                 },

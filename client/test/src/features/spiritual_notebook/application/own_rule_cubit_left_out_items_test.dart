@@ -89,7 +89,10 @@ void main() {
         for (var day = 1; day < 7; day++) {
           expect(keysOn(puts().single, day), contains('c_0a1b2c3d'));
         }
-        expect((cubit.state as OwnRuleSaved).leftOut, ['زيارة مريض']);
+        expect(
+          (cubit.state as OwnRuleSaved).leftOut.map((item) => item.title),
+          ['زيارة مريض'],
+        );
       },
     );
 

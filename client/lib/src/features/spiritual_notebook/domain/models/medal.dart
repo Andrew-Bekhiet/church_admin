@@ -32,6 +32,7 @@ sealed class Medal extends Equatable {
   @JsonKey(unknownEnumValue: JsonKey.nullForUndefinedEnumValue)
   final MedalGrade? grade;
 
+  /// Its name and description, looked up by [key].
   CoreMedal get definition => CoreMedal.of(key);
 
   @override

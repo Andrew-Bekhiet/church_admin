@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -193,7 +194,10 @@ class _ServantClassCohortViewState
                     : Symbols.groups,
               ),
               title: Text(cohort.name),
-              subtitle: Text(cohort.kind.label),
+              subtitle: Text(
+                Translations.of(context).notebookClass
+                    .cohortKind(kind: cohort.kind),
+              ),
               trailing: cohort.id == widget.cohort.id
                   ? const Icon(Symbols.check)
                   : null,

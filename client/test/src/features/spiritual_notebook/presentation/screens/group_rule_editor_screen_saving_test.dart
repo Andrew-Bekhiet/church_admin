@@ -4,7 +4,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/group_rule_editor_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/group_rule_editor_view.dart';
@@ -109,12 +108,12 @@ void main() {
 
     expect(
       tester.textOf(GroupRuleSettingsCardKeys.error),
-      GroupRuleDraftProblem.endsBeforeStart.message,
+      'آخر يوم مينفعش يكون قبل أول يوم',
     );
     await tester.tapKey(GroupRuleSettingsCardKeys.change);
     expect(
       tester.textOf(GroupRuleSettingsSheetKeys.error),
-      GroupRuleDraftProblem.endsBeforeStart.message,
+      'آخر يوم مينفعش يكون قبل أول يوم',
     );
   });
 

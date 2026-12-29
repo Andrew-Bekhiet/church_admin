@@ -9,6 +9,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/remove_rule_item_button.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_target_field.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/weekday_chips.dart';
@@ -41,6 +43,8 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final item = widget.entry.item;
 
     return Padding(
@@ -62,7 +66,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
           spacing: 16,
           children: [
             Text(
-              item.nameInRule,
+              item.nameInRuleIn(texts),
               key: RuleItemSheetKeys.name,
               style: TextTheme.of(context).titleLarge,
             ),
@@ -71,7 +75,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               field: _form.days,
               builder: (_, state, _) => WeekdayChips(
                 days: state.value,
-                error: state.error?.messageFor(item),
+                error: state.error?.messageIn(texts, item),
                 onChanged: _form.days.setValue,
               ),
             ),
@@ -83,7 +87,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               onPressed: () async {
                 await _submit();
               },
-              child: Text(Translations.of(context).notebook.actions.done),
+              child: Text(texts.notebook.actions.done),
             ),
             if (widget.entry is HeldRuleEntry)
               RemoveRuleItemButton(

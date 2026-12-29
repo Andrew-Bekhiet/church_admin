@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
@@ -7,6 +8,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_tags.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
@@ -214,7 +216,7 @@ void main() {
         'قانون ثالثة ثانوي بنين',
         'بنود زيادة',
         'المخدومين',
-        rule.datesInWords,
+        rule.datesIn(t),
       ])
         heard.indexOf(words),
     ];

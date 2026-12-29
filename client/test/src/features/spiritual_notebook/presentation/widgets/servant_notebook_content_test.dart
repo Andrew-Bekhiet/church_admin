@@ -179,7 +179,7 @@ void main() {
       final nextDay = today.plusDays(1);
       await pumpContent(tester, shownOn: nextDay);
 
-      final dayName = today.nameIn(t, today: nextDay);
+      final dayName = today.nameIn(t, nextDay);
       expect(
         tester.widget<Text>(find.byKey(ServantWaterTodayKeys.title)).data,
         'مية $dayName',

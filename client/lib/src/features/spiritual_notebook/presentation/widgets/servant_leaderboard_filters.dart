@@ -43,7 +43,10 @@ class ServantLeaderboardFilters extends StatelessWidget {
                   key: ServantLeaderboardFiltersKeys.studyYearFor(year),
                   selected: studyYear == year,
                   label: Text(
-                    NotebookItemCatalog.studyYearLabel(texts, year),
+                    NotebookItemCatalog.studyYearLabel(
+                      texts,
+                      year,
+                    ),
                   ),
                   onSelected: (_) => onStudyYearSelected(year),
                 ),

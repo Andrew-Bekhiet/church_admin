@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:collection/collection.dart';
 
 /// What the Core lets a servant switch notifications off for.
@@ -21,8 +20,6 @@ enum NotificationKind {
       values.firstWhereOrNull((known) => known.wireName == wireName);
 
   final String wireName;
-
-  String get label => t.notebookAccount.notifications.kind(kind: this);
 
   const NotificationKind(this.wireName);
 }

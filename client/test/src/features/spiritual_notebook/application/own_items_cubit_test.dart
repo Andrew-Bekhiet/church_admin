@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_items_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_items_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_core_server.dart';
@@ -37,7 +39,7 @@ void main() {
 
   List<String> titlesOf(OwnItemsCubit cubit) => [
     for (final item in (cubit.state as OwnItemsLoaded).savedWeek.items)
-      item.onFirstDay.name,
+      item.onFirstDay.nameIn(t),
   ];
 
   group('OwnItemsCubit', () {

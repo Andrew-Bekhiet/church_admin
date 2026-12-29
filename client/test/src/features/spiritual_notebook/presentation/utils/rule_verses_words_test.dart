@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
@@ -8,6 +9,9 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_v
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/dated_verses_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_verses_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_verses_in_words.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -157,7 +161,7 @@ void main() {
         toVerse: 14,
       );
 
-      expect(verses.inWords, 'إنجيل متى ٥: ١ لـ ١٤');
+      expect(verses.passageIn(t), 'إنجيل متى ٥: ١ لـ ١٤');
     });
 
     test('of one verse name it once', () {
@@ -169,7 +173,7 @@ void main() {
         toVerse: 3,
       );
 
-      expect(verses.inWords, 'إنجيل متى ٥: ٣');
+      expect(verses.passageIn(t), 'إنجيل متى ٥: ٣');
     });
 
     DayItem item({String? title}) => DayItem(
@@ -189,12 +193,12 @@ void main() {
     );
 
     test("name their item by the Core's title", () {
-      expect(item(title: 'آيات النهارده').name, 'آيات النهارده');
+      expect(item(title: 'آيات النهارده').nameIn(t), 'آيات النهارده');
     });
 
     test('name an item that has no title', () {
       expect(
-        (item().name, item().shortName),
+        (item().nameIn(t), item().shortNameIn(t)),
         ('إنجيل متى ٥: ١ لـ ٤', 'إنجيل متى ٥: ١ لـ ٤'),
       );
     });
@@ -213,7 +217,10 @@ void main() {
     test('is named by its verses, not by the pace in its title', () {
       final held = item(split(4), title: 'إنجيل متى ٥، ٤ آيات في اليوم');
 
-      expect((held.nameInRule, held.tileName), ('إنجيل متى ٥', 'إنجيل متى ٥'));
+      expect(
+        (held.nameInRuleIn(t), held.tileNameIn(t)),
+        ('إنجيل متى ٥', 'إنجيل متى ٥'),
+      );
     });
 
     test('by day is named by its earliest verses, not by «آيات»', () {
@@ -227,7 +234,7 @@ void main() {
         title: 'آيات',
       );
 
-      expect(held.nameInRule, 'إنجيل متى ٥');
+      expect(held.nameInRuleIn(t), 'إنجيل متى ٥');
     });
 
     test('in a mode this version does not know keeps its title', () {
@@ -237,7 +244,7 @@ void main() {
       );
 
       expect(
-        (held.nameInRule, held.tileName),
+        (held.nameInRuleIn(t), held.tileNameIn(t)),
         ('آيات الأسبوع', 'آيات الأسبوع'),
       );
     });

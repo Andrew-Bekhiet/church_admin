@@ -2,7 +2,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_settings_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_settings_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -33,7 +32,7 @@ void main() {
     title: 'قانون خدمة ابتدائي',
     draft: draft(),
     onChange: () {},
-    error: GroupRuleDraftProblem.endsBeforeStart.message,
+    error: 'آخر يوم مينفعش يكون قبل أول يوم',
   );
 
   Widget sheet() => GroupRuleSettingsSheet(
@@ -42,7 +41,7 @@ void main() {
     onAudienceToggled: (_) {},
     onStartChosen: (_) {},
     onEndChosen: (_) {},
-    error: GroupRuleDraftProblem.endsBeforeStart.message,
+    error: 'آخر يوم مينفعش يكون قبل أول يوم',
   );
 
   /// The nearest surface that is painted: a text button's own is clear.

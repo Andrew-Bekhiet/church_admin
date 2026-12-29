@@ -19,8 +19,4 @@ enum RuleSource {
   final String wireName;
 
   const RuleSource(this.wireName);
-
-  /// [label] as said to the person whose rule it is.
-  String get labelToItsWriter =>
-      this == own ? t.notebookRules.sourceToItsWriter.own : label;
 }

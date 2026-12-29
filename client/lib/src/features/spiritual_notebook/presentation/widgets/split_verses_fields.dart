@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/application/split_v
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/split_verses_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/split_verses_error_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_books_chooser.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/picked_book_row.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/push_hour_field.dart';
@@ -41,7 +42,7 @@ class SplitVersesFields extends StatelessWidget {
   Widget build(
     BuildContext context,
   ) {
-    final texts = Translations.of(context).notebookVerses;
+    final texts = Translations.of(context);
 
     return AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
       field: form.book,
@@ -69,17 +70,17 @@ class SplitVersesFields extends StatelessWidget {
                 AdvancedTextInput<SplitVersesError>(
                   key: SplitVersesFieldsKeys.chapter,
                   field: form.chapter,
-                  labelText: texts.split.chapter,
+                  labelText: texts.notebookVerses.split.chapter,
                   keyboardType: TextInputType.number,
-                  translateError: (error) => error.messageFor(book),
+                  translateError: (error) => error.messageIn(texts, book),
                   errorKey: SplitVersesFieldsKeys.chapterError,
                 ),
                 AdvancedTextInput<SplitVersesError>(
                   key: SplitVersesFieldsKeys.perDay,
                   field: form.perDay,
-                  labelText: texts.split.perDay,
+                  labelText: texts.notebookVerses.split.perDay,
                   keyboardType: TextInputType.number,
-                  translateError: (error) => error.messageFor(book),
+                  translateError: (error) => error.messageIn(texts, book),
                   errorKey: SplitVersesFieldsKeys.perDayError,
                 ),
               ],
@@ -89,7 +90,7 @@ class SplitVersesFields extends StatelessWidget {
               field: form.days,
               builder: (_, days, _) => WeekdayChips(
                 days: days.value,
-                error: days.error?.messageFor(book),
+                error: days.error?.messageIn(texts, book),
                 onChanged: form.days.setValue,
               ),
             ),
@@ -100,7 +101,7 @@ class SplitVersesFields extends StatelessWidget {
                   field: form.message,
                   inputKey: SplitVersesFieldsKeys.message,
                   errorKey: SplitVersesFieldsKeys.messageError,
-                  translateError: (error) => error.messageFor(book),
+                  translateError: (error) => error.messageIn(texts, book),
                 ),
               ),
             PushHourField(form.remindAt),

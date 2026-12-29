@@ -10,20 +10,26 @@ class RuleVersesHeader extends StatelessWidget {
   const RuleVersesHeader({required this.onClose, super.key});
 
   @override
-  Widget build(BuildContext context) => Row(
-    children: [
-      Expanded(
-        child: Text(
-          AddRuleItemChoice.verses.label,
-          style: TextTheme.of(context).titleLarge,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return Row(
+      children: [
+        Expanded(
+          child: Text(
+            texts.notebookRules.addItem.choice(
+              choice: AddRuleItemChoice.verses,
+            ),
+            style: TextTheme.of(context).titleLarge,
+          ),
         ),
-      ),
-      IconButton(
-        key: RuleVersesSheetKeys.close,
-        tooltip: Translations.of(context).notebook.actions.close,
-        icon: const Icon(Symbols.close),
-        onPressed: onClose,
-      ),
-    ],
-  );
+        IconButton(
+          key: RuleVersesSheetKeys.close,
+          tooltip: texts.notebook.actions.close,
+          icon: const Icon(Symbols.close),
+          onPressed: onClose,
+        ),
+      ],
+    );
+  }
 }

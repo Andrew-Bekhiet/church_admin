@@ -5,7 +5,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  group('ProgramLevelsDef.levelNameIn', () {
+  group('ProgramLevelsDef.nameForLevel', () {
     const levels = ProgramLevelsDef(
       count: 4,
       partsPerLevel: 2,

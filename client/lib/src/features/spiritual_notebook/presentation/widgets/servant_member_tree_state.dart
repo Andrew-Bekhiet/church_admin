@@ -31,14 +31,11 @@ class ServantMemberTreeState extends StatelessWidget {
     final iconColor = notebookColors.thirstColor(thirstState);
     final backgroundColor = notebookColors.thirstContainerColor(thirstState);
     final textColor = notebookColors.onThirstContainerColor(thirstState);
-    final texts = Translations.of(context);
-    final displayLabel = _displayLabelIn(texts);
+    final displayLabel = _displayLabel();
     final thirstyText = _thirstyText();
     final semanticLabel = thirstyText != null
-        ? texts.notebookClass.memberTree.semantics(
-            tree: displayLabel,
-            thirst: thirstyText,
-          )
+        ? Translations.of(context).notebookClass.memberTree
+              .semantics(tree: displayLabel, thirst: thirstyText)
         : displayLabel;
 
     return Semantics(
@@ -99,11 +96,11 @@ class ServantMemberTreeState extends StatelessWidget {
     );
   }
 
-  String _displayLabelIn(Translations texts) {
-    if (stage <= 0) return texts.notebookClass.memberTree.none;
+  String _displayLabel() {
+    if (stage <= 0) return t.notebookClass.memberTree.none;
     if (shapeLabel case final label? when label.isNotEmpty) return label;
 
-    return NotebookItemCatalog.treeShapeLabel(texts, null);
+    return NotebookItemCatalog.treeShapeLabel(t, null);
   }
 
   String? _thirstyText() {

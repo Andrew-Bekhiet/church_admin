@@ -18,7 +18,7 @@ void main() {
     offeredItems: const [],
   );
 
-  group('RuleView.setByIn', () {
+  group('RuleView.setByInWords', () {
     test('a rule a servant set names him, then the day it applies from', () {
       const servant = 'أبونا مينا';
 

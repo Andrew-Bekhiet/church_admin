@@ -1,8 +1,8 @@
 import 'package:collection/collection.dart';
 
-/// A medal the Core awards, found by its `key`: the Core sends keys only. The
-/// texts are those of the makhdoum app (`kCoreMedals` in skin_kit's
-/// `medal_catalog.dart`).
+/// A medal the Core awards, found by its `key`: the name and how it is
+/// earned, as the makhdoum app shows them (`kCoreMedals` in skin_kit's
+/// `medal_catalog.dart`). The Core sends keys only.
 enum CoreMedal {
   streak7('streak_7'),
   streak30('streak_30'),

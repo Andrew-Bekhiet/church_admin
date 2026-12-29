@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_prayer.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_prayer_buttons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,7 +23,7 @@ class ServantDayVerses extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookVerses;
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final mutedStyle = textTheme.bodySmall?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
@@ -33,14 +34,17 @@ class ServantDayVerses extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        Text(texts.ofDay(day: dayName), style: textTheme.titleMedium),
+        Text(
+          texts.notebookVerses.ofDay(day: dayName),
+          style: textTheme.titleMedium,
+        ),
         for (final item in items)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             spacing: 6,
             children: [
               Text(
-                item.name,
+                item.nameIn(texts),
                 key: ServantDayVersesKeys.versesFor(item.key),
                 style: textTheme.titleSmall,
               ),
@@ -50,7 +54,7 @@ class ServantDayVerses extends StatelessWidget {
                   key: ServantDayVersesKeys.messageFor(item.key),
                   style: textTheme.bodyMedium,
                 ),
-              if (item.cohortSourceBrief case final note?)
+              if (item.cohortSourceBriefIn(texts) case final note?)
                 Text(
                   note,
                   key: ServantDayVersesKeys.noteFor(item.key),
@@ -64,7 +68,7 @@ class ServantDayVerses extends StatelessWidget {
                 prayers: [
                   ServantPrayer(
                     id: item.key,
-                    label: texts.read,
+                    label: texts.notebookVerses.read,
                     done: item.isCompleted,
                   ),
                 ],
