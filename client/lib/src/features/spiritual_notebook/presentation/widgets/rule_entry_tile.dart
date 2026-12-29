@@ -15,6 +15,8 @@ class RuleEntryTile extends StatelessWidget {
 
   final CairoDay? today;
 
+  final CairoDay? endsOn;
+
   const RuleEntryTile({
     required this.entry,
     required this.isReadOnly,
@@ -22,6 +24,7 @@ class RuleEntryTile extends StatelessWidget {
     this.isReadersOwn = false,
     this.onTap,
     this.today,
+    this.endsOn,
     super.key,
   });
 
@@ -80,7 +83,10 @@ class RuleEntryTile extends StatelessWidget {
               style: muted,
               textAlign: TextAlign.center,
             ),
-          if (item.verses?.detailFrom(today ?? CairoDay.today())
+          if (item.verses?.detailFrom(
+                today ?? CairoDay.today(),
+                endsOn: endsOn,
+              )
               case final verses?)
             Text(
               verses,

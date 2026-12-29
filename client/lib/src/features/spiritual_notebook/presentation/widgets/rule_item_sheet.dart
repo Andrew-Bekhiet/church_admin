@@ -75,13 +75,9 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               child: const Text('تمام'),
             ),
             if (widget.entry is HeldRuleEntry)
-              TextButton(
+              RemoveRuleItemButton(
                 key: RuleItemSheetKeys.remove,
-                style: TextButton.styleFrom(
-                  foregroundColor: ColorScheme.of(context).error,
-                ),
                 onPressed: () => context.popIfCurrent(RemoveRuleItem(item)),
-                child: const Text('شيل البند'),
               ),
           ],
         ),

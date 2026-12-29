@@ -31,6 +31,8 @@ class RuleSectionsView extends StatelessWidget {
 
   final CairoDay? today;
 
+  final CairoDay? endsOn;
+
   const RuleSectionsView({
     required this.entries,
     required this.onTap,
@@ -40,6 +42,7 @@ class RuleSectionsView extends StatelessWidget {
     this.onStandingQuestions,
     this.removedQuestionLabel,
     this.today,
+    this.endsOn,
     super.key,
   }) : isReadOnly = false,
        isReadersOwn = false;
@@ -55,7 +58,8 @@ class RuleSectionsView extends StatelessWidget {
        locksQuestions = false,
        locksVerses = false,
        onStandingQuestions = null,
-       removedQuestionLabel = null;
+       removedQuestionLabel = null,
+       endsOn = null;
 
   @override
   Widget build(BuildContext context) {
@@ -99,6 +103,7 @@ class RuleSectionsView extends StatelessWidget {
                   onTap: onTap,
                   locksVerses: locksVerses,
                   today: today,
+                  endsOn: endsOn,
                 ),
               ],
             ),

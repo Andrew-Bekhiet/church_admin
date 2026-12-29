@@ -186,6 +186,7 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
                               bookName: _form.book.fieldValue?.name,
                               message: _form.writtenMessage,
                               isOwn: widget.isOwn,
+                              endsOn: widget.endsOn,
                             ),
                           ),
                     ),
