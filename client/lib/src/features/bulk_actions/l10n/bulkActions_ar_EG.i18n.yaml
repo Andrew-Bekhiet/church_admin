@@ -15,14 +15,14 @@ smsChannel:
   openFailedReason: لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.
   sendInstead: أرسلها رسالة نصية
   reachedBy: برسالة نصية
-  retry: "أرسل رسالة نصية لـ${count: String}"
+  retry: "أرسل رسالة نصية لـ${count: wholeNumber}"
 runAppBar:
   cancel: إلغاء
 compose:
   defaultMessage: "كل سنة وانت طيب يا ${firstName: String} 🎂"
   messageForAll: الرسالة للجميع
   previewForFirst: "معاينة لأول مخدوم: ${name: String}"
-  willOpenChats: "ستُفتح محادثة مع ${withPhone: String} من ${total: String}"
+  willOpenChats: "ستُفتح محادثة مع ${withPhone: wholeNumber} من ${total: wholeNumber}"
   autoOpenNext: افتح المحادثة التالية تلقائيًا
   people(plural, param=count):
     zero: "${count: wholeNumber} مخدومين"
@@ -64,7 +64,7 @@ loading:
 summary:
   skippedTitle: تخطّيتهم
   remainingTitle: لم يصلهم الدور
-  resume: "استأنف مع ${count: String}"
+  resume: "استأنف مع ${count: wholeNumber}"
   withoutPhoneTitle: بدون رقم هاتف
   addPhone: أضف رقمًا
   sentTitle: أُرسلت
@@ -86,7 +86,7 @@ summaryHeader:
     one: " لم تُرسل له — تابعه بالأسفل."
     two: " لم تُرسل لهما — تابعهما بالأسفل."
     other: " لم تُرسل لهم — تابعهم بالأسفل."
-  unreachedOfTotal: "${unreached: String} من ${total: String}"
+  unreachedOfTotal: "${unreached: wholeNumber} من ${total: wholeNumber}"
   phoneCounts: "${count: wholeNumber} @:bulkActions.haveAPhone · ${withoutPhone: wholeNumber} بدون رقم"
 foldIndicator:
   showAndFix: عرض وتصحيح
@@ -118,7 +118,7 @@ phoneSheet:
 phoneTile:
   openFailed: لم يُفتح
   tryAnother: جرّب رقمًا آخر
-  position: "${index: String} من ${total: String}"
+  position: "${index: wholeNumber} من ${total: wholeNumber}"
 selectedCount(plural, param=count):
   one: محدد واحد
   two: محددان

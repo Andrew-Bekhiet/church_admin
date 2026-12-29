@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -74,6 +73,5 @@ final class SmsChannelLabels extends MessageChannelLabels {
   const SmsChannelLabels();
 
   @override
-  String retryLabel(int count) =>
-      t.bulkActions.smsChannel.retry(count: count.inArabicDigits);
+  String retryLabel(int count) => t.bulkActions.smsChannel.retry(count: count);
 }

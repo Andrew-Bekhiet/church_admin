@@ -43,7 +43,7 @@ drawer:
   myAccount: حسابي
   about: حول
   signOut: تسجيل الخروج
-  lostNotebookMarks: "${count: String} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت"
+  lostNotebookMarks: "${count: wholeNumber} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت"
 listHeader:
   list: قائمة
   grid: شبكة
@@ -57,7 +57,7 @@ myClass:
 notebookToday:
   title: نوتتي النهارده
   open: افتح نوتتي
-  water: "مية النهارده ${done: String} من ${total: String}"
+  water: "مية النهارده ${done: wholeNumber} من ${total: wholeNumber}"
 search:
   barHint: بحث ...
   viewHint: ابحث عن مخدوم، منطقة، خدمة ...

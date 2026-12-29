@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
@@ -26,8 +25,8 @@ class MessageSummaryHeader extends StatelessWidget {
     final withPhoneCount = state.withPhone.length;
     final countSpan = TextSpan(
       text: texts.summaryHeader.unreachedOfTotal(
-        unreached: unreachedCount.inArabicDigits,
-        total: total.inArabicDigits,
+        unreached: unreachedCount,
+        total: total,
       ),
       style: textTheme.titleMedium,
     );

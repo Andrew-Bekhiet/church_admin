@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/current_chat_state.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
@@ -61,8 +60,8 @@ class RecipientPhoneTile extends StatelessWidget {
             hasOpenFailed
                 ? texts.phoneTile.tryAnother
                 : texts.phoneTile.position(
-                    index: (recipient.phones.indexOf(phone) + 1).inArabicDigits,
-                    total: recipient.phones.length.inArabicDigits,
+                    index: recipient.phones.indexOf(phone) + 1,
+                    total: recipient.phones.length,
                   ),
             style: textTheme.labelLarge?.copyWith(
               color: colorScheme.onSurfaceVariant,

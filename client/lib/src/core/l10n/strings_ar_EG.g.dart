@@ -929,8 +929,9 @@ class Translations$bulkActions$smsChannel$ar_EG {
   /// ar-EG: 'برسالة نصية'
   String get reachedBy => 'برسالة نصية';
 
-  /// ar-EG: 'أرسل رسالة نصية لـ${count: String}'
-  String retry({required String count}) => 'أرسل رسالة نصية لـ${count}';
+  /// ar-EG: 'أرسل رسالة نصية لـ${count: wholeNumber}'
+  String retry({required num count}) =>
+      'أرسل رسالة نصية لـ${_root.$meta.types['wholeNumber']!.format(count)}';
 }
 
 // Path: bulkActions.runAppBar
@@ -964,9 +965,9 @@ class Translations$bulkActions$compose$ar_EG {
   String previewForFirst({required String name}) =>
       'معاينة لأول مخدوم: ${name}';
 
-  /// ar-EG: 'ستُفتح محادثة مع ${withPhone: String} من ${total: String}'
-  String willOpenChats({required String withPhone, required String total}) =>
-      'ستُفتح محادثة مع ${withPhone} من ${total}';
+  /// ar-EG: 'ستُفتح محادثة مع ${withPhone: wholeNumber} من ${total: wholeNumber}'
+  String willOpenChats({required num withPhone, required num total}) =>
+      'ستُفتح محادثة مع ${_root.$meta.types['wholeNumber']!.format(withPhone)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
 
   /// ar-EG: 'افتح المحادثة التالية تلقائيًا'
   String get autoOpenNext => 'افتح المحادثة التالية تلقائيًا';
@@ -1099,8 +1100,9 @@ class Translations$bulkActions$summary$ar_EG {
   /// ar-EG: 'لم يصلهم الدور'
   String get remainingTitle => 'لم يصلهم الدور';
 
-  /// ar-EG: 'استأنف مع ${count: String}'
-  String resume({required String count}) => 'استأنف مع ${count}';
+  /// ar-EG: 'استأنف مع ${count: wholeNumber}'
+  String resume({required num count}) =>
+      'استأنف مع ${_root.$meta.types['wholeNumber']!.format(count)}';
 
   /// ar-EG: 'بدون رقم هاتف'
   String get withoutPhoneTitle => 'بدون رقم هاتف';
@@ -1172,9 +1174,9 @@ class Translations$bulkActions$summaryHeader$ar_EG {
         other: ' لم تُرسل لهم — تابعهم بالأسفل.',
       );
 
-  /// ar-EG: '${unreached: String} من ${total: String}'
-  String unreachedOfTotal({required String unreached, required String total}) =>
-      '${unreached} من ${total}';
+  /// ar-EG: '${unreached: wholeNumber} من ${total: wholeNumber}'
+  String unreachedOfTotal({required num unreached, required num total}) =>
+      '${_root.$meta.types['wholeNumber']!.format(unreached)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
 
   /// ar-EG: '${count: wholeNumber} (one) {لديه رقم} (two) {لديهما رقم} (other) {لديهم رقم} · ${withoutPhone: wholeNumber} بدون رقم'
   String phoneCounts({required num count, required num withoutPhone}) =>
@@ -1331,9 +1333,9 @@ class Translations$bulkActions$phoneTile$ar_EG {
   /// ar-EG: 'جرّب رقمًا آخر'
   String get tryAnother => 'جرّب رقمًا آخر';
 
-  /// ar-EG: '${index: String} من ${total: String}'
-  String position({required String index, required String total}) =>
-      '${index} من ${total}';
+  /// ar-EG: '${index: wholeNumber} من ${total: wholeNumber}'
+  String position({required num index, required num total}) =>
+      '${_root.$meta.types['wholeNumber']!.format(index)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
 }
 
 // Path: contacts.phoneBook
@@ -2049,9 +2051,9 @@ class Translations$home$drawer$ar_EG {
   /// ar-EG: 'تسجيل الخروج'
   String get signOut => 'تسجيل الخروج';
 
-  /// ar-EG: '${count: String} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت'
-  String lostNotebookMarks({required String count}) =>
-      '${count} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت';
+  /// ar-EG: '${count: wholeNumber} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت'
+  String lostNotebookMarks({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت';
 }
 
 // Path: home.listHeader
@@ -2111,9 +2113,9 @@ class Translations$home$notebookToday$ar_EG {
   /// ar-EG: 'افتح نوتتي'
   String get open => 'افتح نوتتي';
 
-  /// ar-EG: 'مية النهارده ${done: String} من ${total: String}'
-  String water({required String done, required String total}) =>
-      'مية النهارده ${done} من ${total}';
+  /// ar-EG: 'مية النهارده ${done: wholeNumber} من ${total: wholeNumber}'
+  String water({required num done, required num total}) =>
+      'مية النهارده ${_root.$meta.types['wholeNumber']!.format(done)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
 }
 
 // Path: home.search

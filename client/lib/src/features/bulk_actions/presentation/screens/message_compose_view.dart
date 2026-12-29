@@ -1,6 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
@@ -107,8 +106,8 @@ class MessageComposeView extends StatelessWidget {
                       Expanded(
                         child: Text(
                           texts.compose.willOpenChats(
-                            withPhone: withPhoneCount.inArabicDigits,
-                            total: state.recipients.length.inArabicDigits,
+                            withPhone: withPhoneCount,
+                            total: state.recipients.length,
                           ),
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurface,

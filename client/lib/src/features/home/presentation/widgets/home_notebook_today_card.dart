@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
@@ -132,8 +131,8 @@ class HomeNotebookTodayCard extends StatelessWidget {
                 if (water.isNotEmpty)
                   Semantics(
                     label: texts.notebookToday.water(
-                      done: doneCount.inArabicDigits,
-                      total: water.length.inArabicDigits,
+                      done: doneCount,
+                      total: water.length,
                     ),
                     child: ExcludeSemantics(
                       child: ServantWaterToday(
