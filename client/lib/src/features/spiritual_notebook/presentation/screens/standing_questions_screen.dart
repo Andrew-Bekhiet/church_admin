@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
@@ -58,7 +60,9 @@ class _StandingQuestionsScreenState extends State<StandingQuestionsScreen> {
     saved: widget.saved,
     week: widget.week,
   );
-  final RuleQuestionsCubit _catalog = RuleQuestionsCubit();
+  final RuleQuestionsCubit _catalog = RuleQuestionsCubit(
+    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+  );
   final Map<String, GlobalKey> _cards = {};
 
   @override

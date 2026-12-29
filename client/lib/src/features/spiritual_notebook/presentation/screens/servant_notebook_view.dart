@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
@@ -52,7 +54,9 @@ class ServantNotebookView extends StatefulWidget {
 }
 
 class _ServantNotebookViewState extends State<ServantNotebookView> {
-  final _waiting = WaitingAnswersCubit();
+  final _waiting = WaitingAnswersCubit(
+    drafts: globalProviderContainer.read(answerDraftStoreProvider),
+  );
   final _pending = PendingActionsCubit();
   DayView? _waitingFor;
   bool _isAway = false;

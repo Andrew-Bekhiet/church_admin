@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_items_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
@@ -12,10 +10,8 @@ class OwnItemsCubit extends Cubit<OwnItemsState> {
 
   int _loadSeq = 0;
 
-  OwnItemsCubit({required this._profileId, CoreNotebookApi? notebookApi})
-    : _notebookApi =
-          notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-      super(const OwnItemsLoading());
+  OwnItemsCubit({required this._profileId, required this._notebookApi})
+    : super(const OwnItemsLoading());
 
   /// A reload keeps what is shown until the new items come, and keeps it when
   /// the reload fails.

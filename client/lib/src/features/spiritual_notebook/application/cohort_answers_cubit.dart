@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/person_directory_resolver.dart';
@@ -48,15 +46,9 @@ class CohortAnswersCubit extends Cubit<CohortAnswersState> {
   CohortAnswersCubit({
     required this._cohortId,
     required CohortQuestion question,
-    CoreQuestionsApi? questionsApi,
-    PersonDirectoryResolver? resolver,
+    required this._questionsApi,
+    required this._resolver,
   }) : _question = question,
-       _questionsApi =
-           questionsApi ??
-           globalProviderContainer.read(coreQuestionsApiProvider),
-       _resolver =
-           resolver ??
-           globalProviderContainer.read(personDirectoryResolverProvider),
        super(
          CohortAnswersLoading(
            _latestAsked(CairoDay.today(), question.weekdays),

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -58,9 +60,14 @@ class OwnItemsScreen extends StatefulWidget {
 }
 
 class _OwnItemsScreenState extends State<OwnItemsScreen> {
-  late final OwnRuleCubit _cubit = OwnRuleCubit(profileId: widget.profileId);
+  late final OwnRuleCubit _cubit = OwnRuleCubit(
+    profileId: widget.profileId,
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+  );
 
-  late final BibleBooksCubit _books = BibleBooksCubit();
+  late final BibleBooksCubit _books = BibleBooksCubit(
+    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  );
 
   // None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
@@ -84,7 +91,9 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     super.initState();
     unawaited(_cubit.load());
     if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
-      final questions = _questions = RuleQuestionsCubit();
+      final questions = _questions = RuleQuestionsCubit(
+        questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+      );
       unawaited(questions.load());
     }
   }

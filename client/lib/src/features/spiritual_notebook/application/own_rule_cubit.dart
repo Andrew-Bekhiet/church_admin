@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_item_add_result.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
@@ -31,11 +29,9 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
 
   OwnRuleCubit({
     required this._profileId,
+    required this._notebookApi,
     this.uuid = const Uuid(),
-    CoreNotebookApi? notebookApi,
-  }) : _notebookApi =
-           notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-       super(const OwnRuleLoading());
+  }) : super(const OwnRuleLoading());
 
   Future<void> load() async {
     if (state is OwnRuleLoadFailed) emit(const OwnRuleLoading());

@@ -32,9 +32,9 @@ class ManageUsersScreen extends StatefulWidget {
 class _ManageUsersScreenState extends State<ManageUsersScreen> {
   final _search = BehaviorSubject<String?>.seeded(null);
   late final _cubit = ManageUsersCubit(
+    usersDao: DatabaseService.I.users,
     analyticsService: AnalyticsService.I,
     loggingService: LoggingService.I,
-    usersDao: DatabaseService.I.users,
   );
   late final StreamSubscription<String?> _searchSubscription;
 

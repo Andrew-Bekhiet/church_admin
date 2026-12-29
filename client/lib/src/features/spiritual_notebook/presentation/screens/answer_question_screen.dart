@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/answer_followers_cubit.dart';
@@ -45,9 +47,13 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
   late final AnswerQuestionCubit _cubit = AnswerQuestionCubit(
     profileId: widget.profileId,
     question: widget.question,
+    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    drafts: globalProviderContainer.read(answerDraftStoreProvider),
   );
   late final AnswerFollowersCubit _followers = AnswerFollowersCubit(
     profileId: widget.profileId,
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
   );
   late final AnswerFormController _form = AnswerFormController(
     _cubit.state.page.draft,
