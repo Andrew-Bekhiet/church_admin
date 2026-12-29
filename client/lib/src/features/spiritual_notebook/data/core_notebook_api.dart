@@ -1,3 +1,5 @@
+import 'dart:io' show HttpStatus;
+
 import 'package:church_admin/church_admin.dart';
 
 class CoreNotebookApi {
@@ -32,7 +34,7 @@ class CoreNotebookApi {
       extraHeaders: cached != null ? {'If-None-Match': cached.etag} : null,
       allowNotModified: cached != null,
     );
-    if (cached != null && response.statusCode == CoreHttpClient.notModified) {
+    if (cached != null && response.statusCode == HttpStatus.notModified) {
       return cached.catalog;
     }
 

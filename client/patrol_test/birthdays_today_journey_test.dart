@@ -18,7 +18,9 @@ void main() {
       void step(String description) => debugPrint('E2E STEP: $description');
 
       final now = E2eClock.now();
-      final isLeapDay = now.month == DateTime.february && now.day == 29;
+      const leapDayOfFebruary = 29;
+      final isLeapDay =
+          now.month == DateTime.february && now.day == leapDayOfFebruary;
       final otherMonthWithTodaysDay = now.month == DateTime.january
           ? DateTime.march
           : DateTime.january;

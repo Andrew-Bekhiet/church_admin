@@ -10,6 +10,13 @@ class CoreTreeMapping {
   // The Core counts thirst in levels 1 to 15 (the program's
   // `tree.thirst_levels`): 14 steps from the first to the last.
   static const double _thirstSteps = 14;
+  static const int _lastSeedStage = 2;
+  static const int _lastSproutStage = 5;
+  static const int _lastSeedlingStage = 8;
+  static const int _lastYoungTreeStage = 11;
+  static const int _lastLeafyTreeStage = 15;
+  static const int _lastBigTreeStage = 20;
+  static const int _lastFruitingTreeStage = 25;
 
   // Level 1 is also the first hours of thirst (core-api `thirstOf`): half a
   // step draws that tree drier than a watered one and wetter than level 2.
@@ -55,13 +62,13 @@ class CoreTreeMapping {
   // `program_v5_tree_rules`), for a tree that comes with neither a shape
   // nor its program.
   String _shapeAtStage(int stage) => switch (stage) {
-    <= 2 => 'seed',
-    <= 5 => 'sprout',
-    <= 8 => 'seedling',
-    <= 11 => 'young_tree',
-    <= 15 => 'leafy_tree',
-    <= 20 => 'big_tree',
-    <= 25 => 'fruiting_tree',
+    <= _lastSeedStage => 'seed',
+    <= _lastSproutStage => 'sprout',
+    <= _lastSeedlingStage => 'seedling',
+    <= _lastYoungTreeStage => 'young_tree',
+    <= _lastLeafyTreeStage => 'leafy_tree',
+    <= _lastBigTreeStage => 'big_tree',
+    <= _lastFruitingTreeStage => 'fruiting_tree',
     _ => 'perennial_tree',
   };
 

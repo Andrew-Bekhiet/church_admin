@@ -47,6 +47,7 @@ enum ViewableObjectListType {
 class _ViewableObjectListState<T extends Viewable>
     extends State<ViewableObjectList<T>> {
   static const _loadNextPageThreshold = 0.9;
+  static const _viewportMiddleFraction = 0.5;
 
   ViewableObjectListController<T> get objectsController =>
       widget.objectsController;
@@ -163,7 +164,7 @@ class _ViewableObjectListState<T extends Viewable>
     final metrics = notification.metrics;
 
     final middleItemScrollExtent =
-        metrics.pixels + metrics.viewportDimension / 2;
+        metrics.pixels + metrics.viewportDimension * _viewportMiddleFraction;
     final middleItemScrollFraction =
         (middleItemScrollExtent / metrics.extentTotal).clamp(
           0.0,

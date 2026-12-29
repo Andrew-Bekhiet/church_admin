@@ -14,6 +14,8 @@ class ScopedAttendanceSeed {
   static const String _userEmail = 'attendance-recorder@e2e.test';
   static const int _scopedStudyYear = 10;
   static const int _otherSecondaryStudyYear = 11;
+  static const int _preparatoryStudyYear = 8;
+  static const int _primaryStudyYear = 3;
 
   static Future<ScopedAttendanceSeed> insert() async {
     final secondaryId = await E2eBackend.serviceIdByName('خدمة ثانوي');
@@ -93,13 +95,13 @@ class ScopedAttendanceSeed {
       notRecordablePersonId: await AttendanceE2eBackend.insertServedPerson(
         'مخدوم اعدادي',
         serviceId: preparatoryId,
-        studyYear: 8,
+        studyYear: _preparatoryStudyYear,
         isMale: true,
       ),
       personsRightsPersonId: await AttendanceE2eBackend.insertServedPerson(
         'مخدوم ابتدائي',
         serviceId: primaryId,
-        studyYear: 3,
+        studyYear: _primaryStudyYear,
         isMale: true,
       ),
       user: await E2eUsers.createApprovedUser(

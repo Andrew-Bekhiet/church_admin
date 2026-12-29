@@ -17,11 +17,13 @@ class ViewPerson extends StatefulWidget {
 }
 
 class _ViewPersonState extends State<ViewPerson> {
+  static const int _collapsedListLimit = 4;
+
   final scrollController = ScrollController();
 
-  final _servicesLimit = BehaviorSubject<int?>.seeded(4);
-  final _classesLimit = BehaviorSubject<int?>.seeded(4);
-  final _groupsLimit = BehaviorSubject<int?>.seeded(4);
+  final _servicesLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
+  final _classesLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
+  final _groupsLimit = BehaviorSubject<int?>.seeded(_collapsedListLimit);
 
   late final stream =
       Rx.combineLatest3(

@@ -14,6 +14,14 @@ class ThemingService with WidgetsBindingObserver {
   static ThemingService get I =>
       globalProviderContainer.read(themingServiceProvider);
 
+  static const int _feastTertiaryDesaturation = 90;
+  static const int _seededColorCount = 7;
+  static const double _cornerRadius = 10;
+  static const double _chipIconSize = 22;
+  static const double _chipRadius = 5;
+  static const double _dividerInset = 16;
+  static const double _dividerOpacity = 0.54;
+
   static ThemeData getDefault({
     bool? isDarkOverride,
     bool? greatFeastThemeOverride,
@@ -61,7 +69,7 @@ class ThemingService with WidgetsBindingObserver {
     final flexSchemeColor = greatFeastSeed != null
         ? FlexSchemeColor.from(
             primary: greatFeastSeed,
-            tertiary: greatFeastSeed.desaturate(90),
+            tertiary: greatFeastSeed.desaturate(_feastTertiaryDesaturation),
           )
         : FlexSchemeColor.from(
             primary: AppColors.primary,
@@ -71,7 +79,7 @@ class ThemingService with WidgetsBindingObserver {
 
     final rawThemeData = flexThemeDataFactory(
       colors: isLight ? flexSchemeColor : flexSchemeColor.toDark(),
-      usedColors: 7,
+      usedColors: _seededColorCount,
       surfaceMode: isLight ? FlexSurfaceMode.level : null,
       blendLevel: isLight ? 1 : 0,
       surfaceTint: isLight ? const Color(0xFF98651E) : null,
@@ -83,7 +91,7 @@ class ThemingService with WidgetsBindingObserver {
             ? SchemeColor.tertiaryFixed
             : SchemeColor.onTertiary,
         useM2StyleDividerInM3: true,
-        defaultRadius: 10,
+        defaultRadius: _cornerRadius,
         switchThumbSchemeColor: SchemeColor.secondaryContainer,
         inputDecoratorBorderType: FlexInputBorderType.outline,
         inputDecoratorUnfocusedBorderIsColored: true,
@@ -101,8 +109,8 @@ class ThemingService with WidgetsBindingObserver {
         chipSchemeColor: SchemeColor.transparent,
         chipSelectedSchemeColor: SchemeColor.primary,
         chipSecondarySelectedSchemeColor: SchemeColor.primary,
-        chipIconSize: 22,
-        chipRadius: 5,
+        chipIconSize: _chipIconSize,
+        chipRadius: _chipRadius,
         alignedDropdown: true,
         dialogBackgroundSchemeColor: isLight
             ? SchemeColor.secondaryContainer
@@ -115,7 +123,7 @@ class ThemingService with WidgetsBindingObserver {
         bottomNavigationBarMutedUnselectedIcon: true,
         bottomNavigationBarBackgroundSchemeColor: SchemeColor.primary,
         bottomNavigationBarShowUnselectedLabels: false,
-        menuRadius: 10,
+        menuRadius: _cornerRadius,
         navigationRailUseIndicator: true,
         navigationRailLabelType: NavigationRailLabelType.all,
       ),
@@ -200,9 +208,9 @@ class ThemingService with WidgetsBindingObserver {
       dividerTheme: themeData.dividerTheme.copyWith(
         thickness: 1,
         space: 0,
-        indent: 16,
-        endIndent: 16,
-        color: colorScheme.secondary.withValues(alpha: 0.54),
+        indent: _dividerInset,
+        endIndent: _dividerInset,
+        color: colorScheme.secondary.withValues(alpha: _dividerOpacity),
       ),
       // colorScheme.onPrimary is white, computed under the assumption that
       // primary is a dark saturated tone; this app's primary is a light

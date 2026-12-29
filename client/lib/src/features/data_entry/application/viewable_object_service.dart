@@ -10,6 +10,8 @@ class ViewableObjectService {
   static ViewableObjectService get I =>
       globalProviderContainer.read(viewableObjectServiceProvider);
 
+  static const int _hexadecimalRadix = 16;
+
   final KaiselRouter<AppRoute> router;
 
   ViewableObjectService({required this.router});
@@ -139,8 +141,8 @@ class ViewableObjectService {
       case Viewable(:final name):
         return name;
 
-      case Color(:final argbValue):
-        return '#${argbValue.toRadixString(16)}';
+      case final Color color:
+        return '#${color.toARGB32().toRadixString(_hexadecimalRadix)}';
 
       case final DateTime dateTime:
         return '${dateTime.toDurationString(appendSince: false)}'

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -79,7 +80,7 @@ class ConnectivityService {
           .get<void>(urlToPing)
           .timeout(const Duration(seconds: 8));
 
-      return response.statusCode == 200;
+      return response.statusCode == HttpStatus.ok;
     } on Exception {
       return false;
     }

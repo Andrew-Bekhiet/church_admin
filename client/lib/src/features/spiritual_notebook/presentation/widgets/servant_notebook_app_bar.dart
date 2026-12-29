@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 class ServantNotebookAppBar extends StatelessWidget
     implements PreferredSizeWidget {
+  static const double _oneLineWidth = 400;
+
   final bool isBeta;
   final VoidCallback? onOpenOwnRule;
   final VoidCallback? onOpenOwnAnswers;
@@ -26,7 +28,8 @@ class ServantNotebookAppBar extends StatelessWidget
   Widget build(BuildContext context) {
     // Four buttons leave a narrow phone too little room for one line.
     final isTight =
-        onOpenOwnAnswers != null && MediaQuery.sizeOf(context).width < 400;
+        onOpenOwnAnswers != null &&
+        MediaQuery.sizeOf(context).width < _oneLineWidth;
     final title = [
       const Text('نوتتي', key: ServantNotebookAppBarKeys.title),
       if (isBeta)

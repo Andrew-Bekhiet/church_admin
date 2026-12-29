@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
@@ -11,8 +12,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 /// and each keeps the `op_id` of the tap that made it.
 class OfflineMarkQueue {
   static const String _storageKey = 'spiritualNotebook.offlineMarks.v1';
-  static const int _firstClientErrorStatus = 400;
-  static const int _firstServerErrorStatus = 500;
 
   final Future<SharedPreferences> Function() _getPreferences;
   Future<void> _lastChange = Future.value();
@@ -124,8 +123,8 @@ class OfflineMarkQueue {
     CoreFeatureDisabledException() ||
     CoreNotFoundException() => true,
     CoreServerException(:final statusCode?) =>
-      statusCode >= _firstClientErrorStatus &&
-          statusCode < _firstServerErrorStatus,
+      statusCode >= HttpStatus.badRequest &&
+          statusCode < HttpStatus.internalServerError,
     _ => false,
   };
 

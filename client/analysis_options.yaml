@@ -36,7 +36,6 @@ solid_lints:
   diagnostics:
     avoid_non_null_assertion: false
     cyclomatic_complexity: false
-    no_magic_number: false
 
 analyzer:
   exclude:

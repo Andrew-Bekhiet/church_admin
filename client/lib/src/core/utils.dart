@@ -1,6 +1,7 @@
+export 'utils/arabic_count_noun.dart';
 export 'utils/arabic_digits.dart';
 export 'utils/arabic_digits_in_text.dart';
-export 'utils/color_argb_value.dart';
+export 'utils/calendar_dialog_size.dart';
 export 'utils/current_route.dart';
 export 'utils/date_time_extensions.dart';
 export 'utils/globals.dart';

@@ -3,7 +3,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 
 class DatedPassageFormController extends AdvancedFormController {
-  static const int _anyVerse = 1 << 30;
+  static const int _anyVerse = 0x40000000;
 
   final DatedVersesWindow window;
   final Set<String> takenDates;

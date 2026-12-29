@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpStatus;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -76,7 +77,7 @@ abstract final class E2eJourney {
       body: jsonEncode(body),
     );
 
-    if (response.statusCode != 200) {
+    if (response.statusCode != HttpStatus.ok) {
       throw StateError(
         'Resetting the E2E backend failed at $uri: ${response.body}',
       );

@@ -24,6 +24,8 @@ class ViewableObjectAppBar extends StatefulWidget {
 }
 
 class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
+  static const double _collapsedTitleScale = 0.8;
+
   final _photoAlignTween = AlignmentTween(
     begin: Alignment.center,
     end: const Alignment(0.8, 0),
@@ -64,7 +66,9 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
     ),
     end: Theme.of(context).textTheme.titleLarge!.copyWith(
       color: widget.foregroundColor,
-      fontSize: Theme.of(context).textTheme.titleLarge!.fontSize! * 0.8,
+      fontSize:
+          Theme.of(context).textTheme.titleLarge!.fontSize! *
+          _collapsedTitleScale,
     ),
   );
 

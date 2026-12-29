@@ -17,8 +17,8 @@ class MapCoordinatesCalculator {
     double z = 0;
 
     for (final geoCoordinate in geoCoordinates) {
-      final latitude = geoCoordinate.latitude * math.pi / 180;
-      final longitude = geoCoordinate.longitude * math.pi / 180;
+      final latitude = geoCoordinate.latitudeInRad;
+      final longitude = geoCoordinate.longitudeInRad;
 
       x += math.cos(latitude) * math.cos(longitude);
       y += math.cos(latitude) * math.sin(longitude);
@@ -36,8 +36,8 @@ class MapCoordinatesCalculator {
     final centralLatitude = math.atan2(z, centralSquareRoot);
 
     return LatLng(
-      centralLatitude * 180 / math.pi,
-      centralLongitude * 180 / math.pi,
+      radianToDeg(centralLatitude),
+      radianToDeg(centralLongitude),
     );
   }
 
@@ -120,9 +120,11 @@ Marker markerFromPoint(
   Widget child, {
   Alignment? alignment,
 }) {
+  const markerSize = 50.0;
+
   return Marker(
-    height: 50,
-    width: 50,
+    height: markerSize,
+    width: markerSize,
     alignment: alignment ?? Alignment.topCenter,
     child: child,
     point: LatLng(

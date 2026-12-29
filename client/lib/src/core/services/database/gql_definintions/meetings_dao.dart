@@ -224,7 +224,7 @@ class MeetingsDAO extends DAOBase<Meeting>
     int? limit,
   }) {
     return PaginatableStream.simple(
-      pageSize: limit ?? 100,
+      pageSize: limit ?? PaginatableStream.defaultPageSize,
       factory: (request) {
         return graphQLClient.subscribeAndReturnParsed(
           SubscriptionOptions(

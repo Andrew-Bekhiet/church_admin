@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpStatus;
 
 import 'package:http/http.dart' as http;
 
@@ -40,7 +41,7 @@ abstract final class E2eBackend {
 
     final applied = await http.get(Uri.parse(codes.last['oobLink'] as String));
 
-    if (applied.statusCode != 200) {
+    if (applied.statusCode != HttpStatus.ok) {
       throw StateError(
         'Applying the verification link failed: ${applied.body}',
       );

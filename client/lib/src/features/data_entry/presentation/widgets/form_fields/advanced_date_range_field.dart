@@ -92,7 +92,8 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
       value: [field.fieldValue?.start, field.fieldValue?.end],
     );
     final pickedDates = picked?.nonNulls.toList() ?? const [];
-    if (pickedDates.length < 2 || field.isDisposed) return;
+    final hasBothEnds = pickedDates.length > 1;
+    if (!hasBothEnds || field.isDisposed) return;
 
     final range = DateTimeRange(start: pickedDates.min, end: pickedDates.max);
     if (range != field.fieldValue) field.setValue(range);

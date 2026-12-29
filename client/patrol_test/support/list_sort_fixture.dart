@@ -13,6 +13,8 @@ import 'e2e_clock.dart';
 class ListSortFixture {
   static const _uuid = Uuid();
   static const _letters = ['ب', 'ت', 'ث'];
+  static const _itemsPerSortedList = 3;
+  static const _firstParentFamilyHouseNumber = 5;
   static const _personTypeOrders = [3, 1, 2];
   static const _personStudyYears = [3, 1, 2];
   static const _streetVisitDaysAgo = [3, 2, 1];
@@ -81,19 +83,19 @@ class ListSortFixture {
 
   final String areaId = _uuid.v4();
   final String otherAreaId = _uuid.v4();
-  final List<String> streetIds = _newIds(3);
-  final List<String> otherAreaStreetIds = _newIds(3);
-  final List<String> childFamilyIds = _newIds(3);
+  final List<String> streetIds = _newIds(_itemsPerSortedList);
+  final List<String> otherAreaStreetIds = _newIds(_itemsPerSortedList);
+  final List<String> childFamilyIds = _newIds(_itemsPerSortedList);
   final String familyId = _uuid.v4();
-  final List<String> parentFamilyIds = _newIds(3);
-  final List<String> personIdsByName = _newIds(3);
-  final List<String> storeIds = _newIds(3);
+  final List<String> parentFamilyIds = _newIds(_itemsPerSortedList);
+  final List<String> personIdsByName = _newIds(_itemsPerSortedList);
+  final List<String> storeIds = _newIds(_itemsPerSortedList);
   final String serviceId = _uuid.v4();
   final String otherServiceId = _uuid.v4();
-  final List<String> classIds = _newIds(3);
-  final List<String> otherServiceClassIds = _newIds(3);
-  final List<String> groupIds = _newIds(3);
-  final List<String> otherServiceGroupIds = _newIds(3);
+  final List<String> classIds = _newIds(_itemsPerSortedList);
+  final List<String> otherServiceClassIds = _newIds(_itemsPerSortedList);
+  final List<String> groupIds = _newIds(_itemsPerSortedList);
+  final List<String> otherServiceGroupIds = _newIds(_itemsPerSortedList);
 
   String get streetId => streetIds.first;
 
@@ -177,7 +179,7 @@ class ListSortFixture {
                 'data': {
                   'areaId': otherAreaId,
                   'streetId': otherAreaStreetIds.first,
-                  'houseCode': '${i + 5}',
+                  'houseCode': '${i + _firstParentFamilyHouseNumber}',
                 },
               },
             },

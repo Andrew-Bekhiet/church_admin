@@ -8,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class PersonContactSection extends StatelessWidget {
-  static const int _maxDeviceContactPhotoBytes = 100 * 1024 * 1024;
+  static const int _maxDeviceContactPhotoMebibytes = 100;
+  static const int _bytesPerKibibyte = 1024;
+  static const int _maxDeviceContactPhotoBytes =
+      _maxDeviceContactPhotoMebibytes * _bytesPerKibibyte * _bytesPerKibibyte;
 
   final Person person;
 

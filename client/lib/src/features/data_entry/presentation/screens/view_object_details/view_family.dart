@@ -274,13 +274,12 @@ class _ViewFamilyState extends State<ViewFamily> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _personsArrangement,
-      1 => _childrenFamiliesArrangement,
-      2 => _parentFamiliesArrangement,
-      3 => _storesArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _personsArrangement,
+      _childrenFamiliesArrangement,
+      _parentFamiliesArrangement,
+      _storesArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }

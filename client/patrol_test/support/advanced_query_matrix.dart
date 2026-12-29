@@ -11,6 +11,7 @@ class AdvancedQueryMatrix {
   static const _sampleKey = '00000000-0000-4000-8000-000000000000';
   static final _sampleDate = DateTime.utc(2026, 10, 20);
   static const _samplePoint = Point(30.05, 31.23);
+  static const _sampleDouble = 1.5;
   static const _sampleRow = {
     'id': _sampleKey,
     'uid': _sampleKey,
@@ -147,7 +148,7 @@ class AdvancedQueryMatrix {
 
   Object _samplePrimitive(FieldMetadata field) => switch (field.type) {
     const (int) => 1,
-    const (double) || const (num) => 1.5,
+    const (double) || const (num) => _sampleDouble,
     const (bool) => true,
     const (DateTime) => _sampleDate,
     _ => 'e2e',

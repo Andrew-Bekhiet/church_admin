@@ -46,6 +46,9 @@ class DataGeomap extends StatefulWidget {
 }
 
 class DataGeomapState extends State<DataGeomap> {
+  static const double _maxZoom = 18;
+  static const double _initialZoom = 14;
+
   final _locationMemoizer = AsyncMemoizer<Position?>();
 
   late final Stream<_MapStreamResponse> _stream = Rx.combineLatest2(
@@ -213,8 +216,8 @@ class DataGeomapState extends State<DataGeomap> {
     return widget.createMapOptions?.call(center) ??
         MapOptions(
           onTap: (_, _) => _onTapLocation(null),
-          maxZoom: 18,
-          initialZoom: 14,
+          maxZoom: _maxZoom,
+          initialZoom: _initialZoom,
           interactionOptions: const InteractionOptions(
             flags: InteractiveFlag.all & ~InteractiveFlag.flingAnimation,
           ),

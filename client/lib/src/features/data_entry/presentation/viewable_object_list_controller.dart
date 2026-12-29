@@ -5,6 +5,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ViewableObjectListController<T extends Viewable> {
+  static const int _recentPageRequestsWindow = 50;
+
   final PaginatableStreamBase<T> _objectsPaginatableStream;
 
   final Stream<String?>? filterStream;
@@ -69,8 +71,7 @@ class ViewableObjectListController<T extends Viewable> {
         .buffer(_loadPageThrottlerTimer)
         .map(
           (b) => b
-              // Last 50 items
-              .skip(max(b.length - 50, 0))
+              .skip(max(b.length - _recentPageRequestsWindow, 0))
               .toList(growable: false)
               .maxFrequencyOrNull,
         )

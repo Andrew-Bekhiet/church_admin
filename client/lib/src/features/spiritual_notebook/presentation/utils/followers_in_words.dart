@@ -15,7 +15,7 @@ extension FollowersInWords on List<FollowerView> {
       if (nameless > 0)
         switch (nameless) {
           1 => names.isEmpty ? 'خادم' : 'خادم كمان',
-          2 => 'خادمين',
+          ArabicCountNoun.dualCount => 'خادمين',
           _ => '${nameless.inArabicDigits} خدام',
         },
     ].join(' و');

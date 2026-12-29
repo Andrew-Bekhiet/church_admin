@@ -2,6 +2,10 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceKpiTile extends StatelessWidget {
+  static const BorderRadius _borderRadius = BorderRadius.all(
+    Radius.circular(16),
+  );
+
   final Widget icon;
   final String label;
   final String value;
@@ -26,14 +30,13 @@ class AttendanceKpiTile extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final accent = accentColor ?? colorScheme.primary;
-    final borderRadius = BorderRadius.circular(16);
 
     return Material(
       color: colorScheme.surfaceContainerHigh,
-      borderRadius: borderRadius,
+      borderRadius: _borderRadius,
       child: InkWell(
         onTap: onTap,
-        borderRadius: borderRadius,
+        borderRadius: _borderRadius,
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: Row(
