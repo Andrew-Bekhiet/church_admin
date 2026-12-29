@@ -22,10 +22,19 @@ class ServantOwnRuleScreen extends StatefulWidget {
 class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
   late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit();
 
+  /// None while items of his own are off, so nothing is asked of the Core.
+  OwnItemsCubit? _ownItems;
+
+  bool _isEditorOpen = false;
+
   @override
   void initState() {
     super.initState();
     unawaited(_cubit.load(widget.profileId));
+    if (SpiritualNotebookBootstrapCubit.I.state.hasOwnItems) {
+      final ownItems = _ownItems = OwnItemsCubit(profileId: widget.profileId);
+      unawaited(ownItems.load());
+    }
   }
 
   @override
@@ -48,9 +57,9 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
               switchInCurve: Easing.standard,
               switchOutCurve: Easing.standard,
               child: switch (state) {
-                ServantOwnRuleLoading() => const Center(
+                ServantOwnRuleLoading() => const NotebookSkeleton.page(
                   key: ServantOwnRuleScreenKeys.loading,
-                  child: CircularProgressIndicator(),
+                  shape: NotebookSkeletonShape.rule,
                 ),
                 ServantOwnRuleLoadFailed(:final error) => CoreStatusView(
                   key: ServantOwnRuleScreenKeys.loadFailed,
@@ -62,7 +71,7 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                 ),
                 ServantOwnRuleLoaded(:final rule) => RefreshIndicator(
                   key: ServantOwnRuleScreenKeys.ruleFor(rule),
-                  onRefresh: () => _cubit.load(widget.profileId),
+                  onRefresh: _reload,
                   child: ListView(
                     padding: const EdgeInsetsDirectional.only(
                       start: 16,
@@ -71,19 +80,47 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                       bottom: 24,
                     ),
                     children: [
-                      ServantRuleHeader(
-                        displayName: widget.displayName,
-                        rule: rule,
-                        ownRule: true,
-                        knownCohorts: knownCohorts,
-                      ),
                       Padding(
-                        padding: const EdgeInsetsDirectional.only(top: 12),
-                        child: ServantRuleReadOnlyView(
+                        padding: const EdgeInsetsDirectional.only(bottom: 12),
+                        child: ServantRuleHeader(
+                          displayName: widget.displayName,
                           rule: rule,
+                          ownRule: true,
                           knownCohorts: knownCohorts,
                         ),
                       ),
+                      if (_ownItems case final ownItems?)
+                        BlocBuilder<OwnItemsCubit, OwnItemsState>(
+                          bloc: ownItems,
+                          builder: (context, own) => Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            spacing: 16,
+                            children: [
+                              ServantRuleReadOnlyView(
+                                key: ServantOwnRuleScreenKeys.dayView,
+                                weekdays: rule.weekdays,
+                                knownCohorts: knownCohorts,
+                                hidesOwnItems: own is OwnItemsLoaded,
+                                isReadersOwn: true,
+                              ),
+                              OwnItemsSection(
+                                state: own,
+                                asksQuestions: bootstrap.hasRuleQuestions,
+                                onAdd: () => unawaited(_openOwnItems()),
+                                onItemTapped: (entry) => unawaited(
+                                  _openOwnItems(entry.item.key),
+                                ),
+                                onRetry: () => unawaited(ownItems.load()),
+                              ),
+                            ],
+                          ),
+                        )
+                      else
+                        ServantRuleReadOnlyView(
+                          weekdays: rule.weekdays,
+                          knownCohorts: knownCohorts,
+                          isReadersOwn: true,
+                        ),
                     ],
                   ),
                 ),
@@ -95,9 +132,33 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
     );
   }
 
+  Future<void> _reload() async {
+    await (
+      _cubit.load(widget.profileId),
+      _ownItems?.load() ?? Future<void>.value(),
+    ).wait;
+  }
+
+  Future<void> _openOwnItems([String? itemKey]) async {
+    // This router shows a pushed page a frame late: a field, not the route.
+    if (_isEditorOpen) return;
+    _isEditorOpen = true;
+    try {
+      final saved = await OwnItemsRoute(
+        profileId: widget.profileId,
+        itemKey: itemKey,
+      ).pushForResult<OwnItems>(context);
+      if (saved != null) _ownItems?.show(saved);
+    } finally {
+      _isEditorOpen = false;
+    }
+    if (mounted) await _reload();
+  }
+
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_ownItems?.close());
 
     super.dispose();
   }
@@ -108,6 +169,7 @@ abstract final class ServantOwnRuleScreenKeys extends WidgetKeys {
   static const Key loadFailed = ValueKey(
     (ServantOwnRuleScreenKeys, #loadFailed),
   );
+  static const Key dayView = ValueKey((ServantOwnRuleScreenKeys, #dayView));
 
   static Key ruleFor(RuleView rule) => ValueKey((
     ServantOwnRuleScreenKeys,

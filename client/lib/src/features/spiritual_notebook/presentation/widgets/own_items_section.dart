@@ -1,0 +1,101 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// What the servant added to his own rule, as saved, under that rule.
+class OwnItemsSection extends StatelessWidget {
+  static const String title = 'بنودي أنا';
+  static const String readersNote =
+      'أبونا والمسؤولين بيشوفوا البنود والأسئلة اللي ضفتها، '
+      'بس إجاباتك ليك لوحدك';
+
+  static String invitation({required bool asksQuestions}) => asksQuestions
+      ? 'ضيف لنفسك بند أو قراية أو سؤال فوق قانونك.'
+      : 'ضيف لنفسك بند أو قراية فوق قانونك.';
+
+  final OwnItemsState state;
+  final bool asksQuestions;
+  final VoidCallback onAdd;
+  final ValueChanged<RuleEntry> onItemTapped;
+  final VoidCallback onRetry;
+
+  const OwnItemsSection({
+    required this.state,
+    required this.asksQuestions,
+    required this.onAdd,
+    required this.onItemTapped,
+    required this.onRetry,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final mutedStyle = textTheme.bodyMedium?.copyWith(
+      color: ColorScheme.of(context).onSurfaceVariant,
+    );
+
+    return switch (state) {
+      OwnItemsLoading() => const NotebookSkeleton(
+        key: OwnItemsSectionKeys.loading,
+        shape: NotebookSkeletonShape.section,
+      ),
+      OwnItemsHidden() => const SizedBox.shrink(),
+      OwnItemsLoadFailed() => Wrap(
+        alignment: WrapAlignment.spaceBetween,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 8,
+        children: [
+          Text('ما قدرناش نجيب بنودك.', style: mutedStyle),
+          TextButton(
+            key: OwnItemsSectionKeys.retry,
+            style: TextButton.styleFrom(
+              foregroundColor: ColorScheme.of(context).onSurface,
+            ),
+            onPressed: onRetry,
+            child: const Text('جرّب تاني'),
+          ),
+        ],
+      ),
+      final OwnItemsLoaded own => Column(
+        key: OwnItemsSectionKeys.self,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 8,
+        children: [
+          RuleSectionTitle(
+            title: title,
+            trailing: TextButton(
+              key: OwnItemsSectionKeys.add,
+              style: TextButton.styleFrom(
+                foregroundColor: ColorScheme.of(context).onSurface,
+              ),
+              onPressed: onAdd,
+              child: const Text('+ ضيف'),
+            ),
+          ),
+          if (own.savedWeek.entries case final entries when entries.isNotEmpty)
+            RuleSectionsView(
+              entries: entries,
+              locksQuestions: !asksQuestions,
+              onTap: onItemTapped,
+            )
+          else
+            Text(
+              invitation(asksQuestions: asksQuestions),
+              key: OwnItemsSectionKeys.empty,
+              style: textTheme.bodyLarge,
+            ),
+          Text(readersNote, key: OwnItemsSectionKeys.note, style: mutedStyle),
+        ],
+      ),
+    };
+  }
+}
+
+abstract final class OwnItemsSectionKeys extends WidgetKeys {
+  static const Key self = ValueKey((OwnItemsSectionKeys, #self));
+  static const Key loading = ValueKey((OwnItemsSectionKeys, #loading));
+  static const Key retry = ValueKey((OwnItemsSectionKeys, #retry));
+  static const Key add = ValueKey((OwnItemsSectionKeys, #add));
+  static const Key empty = ValueKey((OwnItemsSectionKeys, #empty));
+  static const Key note = ValueKey((OwnItemsSectionKeys, #note));
+}

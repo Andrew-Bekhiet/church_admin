@@ -8,6 +8,13 @@ sealed class CoreApiException implements Exception {
 
   bool get isTransient => false;
 
+  /// Whether the Core turned the request down for what it asks: sent again
+  /// as it is, it is turned down again.
+  bool get isRefusal => false;
+
+  /// Whether the Core may have done what was asked, its answer being lost.
+  bool get isAnswerLost => false;
+
   const CoreApiException({
     required this.code,
     required this.message,
@@ -45,6 +52,9 @@ final class CoreUserNotProvisionedException extends CoreApiException {
 }
 
 final class CoreForbiddenException extends CoreApiException {
+  @override
+  bool get isRefusal => true;
+
   const CoreForbiddenException({
     required super.message,
     super.requestId,
@@ -53,6 +63,9 @@ final class CoreForbiddenException extends CoreApiException {
 }
 
 final class CoreFeatureDisabledException extends CoreApiException {
+  /// One code stands for every feature; only the Core's words say which.
+  bool get isAboutVerses => message.startsWith('Verses are');
+
   const CoreFeatureDisabledException({
     required super.message,
     super.requestId,
@@ -61,6 +74,9 @@ final class CoreFeatureDisabledException extends CoreApiException {
 }
 
 final class CoreNotFoundException extends CoreApiException {
+  @override
+  bool get isRefusal => true;
+
   const CoreNotFoundException({
     required super.message,
     super.requestId,
@@ -77,6 +93,9 @@ final class CorePersonNotSyncedException extends CoreApiException {
 }
 
 final class CoreConflictException extends CoreApiException {
+  @override
+  bool get isRefusal => true;
+
   const CoreConflictException({
     required super.message,
     super.requestId,
@@ -86,6 +105,9 @@ final class CoreConflictException extends CoreApiException {
 
 final class CoreValidationException extends CoreApiException {
   final List<CoreFieldError> fields;
+
+  @override
+  bool get isRefusal => true;
 
   const CoreValidationException({
     required this.fields,
@@ -113,6 +135,9 @@ final class CoreServerException extends CoreApiException {
   @override
   bool get isTransient => true;
 
+  @override
+  bool get isAnswerLost => true;
+
   const CoreServerException({
     required super.code,
     required super.message,
@@ -130,6 +155,9 @@ final class CoreServerException extends CoreApiException {
 final class CoreNetworkException extends CoreApiException {
   @override
   bool get isTransient => true;
+
+  @override
+  bool get isAnswerLost => true;
 
   const CoreNetworkException({
     required super.message,

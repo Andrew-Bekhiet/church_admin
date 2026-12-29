@@ -6,6 +6,9 @@ import 'package:material_ui/material_ui.dart';
 /// class picker when he has several, then the link once he makes it. A person
 /// who joins from it is in the class at once.
 class ServantRequestsInvite extends StatelessWidget {
+  /// The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final List<CoreCohort> classes;
   final CoreCohort selected;
 
@@ -15,6 +18,9 @@ class ServantRequestsInvite extends StatelessWidget {
 
   /// Null while another action is on its way.
   final VoidCallback? onCreate;
+
+  /// The link for [selected] is being made.
+  final bool isCreating;
   final ValueChanged<String> onCopy;
   final ValueChanged<String> onShare;
 
@@ -26,6 +32,7 @@ class ServantRequestsInvite extends StatelessWidget {
     required this.onCreate,
     required this.onCopy,
     required this.onShare,
+    this.isCreating = false,
     super.key,
   });
 
@@ -72,7 +79,12 @@ class ServantRequestsInvite extends StatelessWidget {
           FilledButton.tonalIcon(
             key: ServantRequestsInviteKeys.createButton,
             onPressed: onCreate,
-            icon: const Icon(Symbols.qr_code_2),
+            icon: isCreating
+                ? const ServantInlineProgress(
+                    progressKey: ServantRequestsInviteKeys.progress,
+                    dimension: _iconSize,
+                  )
+                : const Icon(Symbols.qr_code_2),
             label: Text('اعمل لينك دعوة لـ${selected.name}'),
           ),
       ],
@@ -83,6 +95,10 @@ class ServantRequestsInvite extends StatelessWidget {
 abstract final class ServantRequestsInviteKeys extends WidgetKeys {
   static const Key createButton = ValueKey(
     (ServantRequestsInviteKeys, #createButton),
+  );
+
+  static const Key progress = ValueKey(
+    (ServantRequestsInviteKeys, #progress),
   );
 
   static Key classFor(String cohortId) =>

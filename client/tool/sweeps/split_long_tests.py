@@ -20,6 +20,7 @@ ROOT = pathlib.Path("test/src")
 PLAN = pathlib.Path(__file__).with_suffix(".json")
 TEST = re.compile(r"( *)(?:\w+\.)?(?:group|test\w*|blocTest(?:<.*>)?)\((?:$|(?=r?['\"]))")
 STRING = re.compile(r"r?'(?:\\.|[^'\\])*'|r?\"(?:\\.|[^\"\\])*\"")
+EMPTY_LOOP = re.compile(r"^ *for \(.*\) \{\n *\}\n+", re.MULTILINE)
 RELATIVE_IMPORT = re.compile(r"^(import ')(\.\.?/[^']+|[^:']+)(')", re.MULTILINE)
 
 
@@ -62,23 +63,25 @@ def split(step):
     source = ROOT / step["source"]
     lines = source.read_text().split("\n")
     wanted = tuple(step["titles"])
-    tests = list(titles_at(lines))
-    moved = [(index, indent) for index, indent, title in tests if title.startswith(wanted)]
+    blocks = [(range(index, end_of_block(lines, index) + 1), title) for index, _, title in titles_at(lines)]
+    named = [block for block, title in blocks if title.startswith(wanted)]
+    moved = [block for block in named if not any(block[0] in other for other in named if other != block)]
     if not moved:
         return
-    depth = min(indent for _, indent in moved)
-    moved_starts = {index for index, indent in moved if indent == depth}
-    kept, taken = list(lines), list(lines)
-    for index, indent, _ in reversed(tests):
-        if indent != depth:
-            continue
-        end = end_of_block(lines, index)
-        if end + 1 < len(lines) and lines[end + 1] == "":
-            end += 1
-        del (kept if index in moved_starts else taken)[index : end + 1]
+    left = [block for block, _ in blocks if not any(block[0] in taken or taken[0] in block for taken in moved)]
     target = ROOT / step["target"]
-    target.write_text(rebased(without_mock_annotation("\n".join(taken)), source, target))
-    source.write_text("\n".join(kept))
+    if target.exists():
+        raise FileExistsError(f"{target} would be overwritten")
+    taken_source = without_mock_annotation(without_blocks(lines, left))
+    target.write_text(rebased(taken_source, source, target))
+    source.write_text(without_blocks(lines, moved))
+
+
+def without_blocks(lines, blocks):
+    gone = {index for block in blocks for index in block}
+    gone |= {block[-1] + 1 for block in blocks if lines[block[-1] + 1 : block[-1] + 2] == [""]}
+    kept = "\n".join(line for index, line in enumerate(lines) if index not in gone)
+    return EMPTY_LOOP.sub("", kept)
 
 
 def without_mock_annotation(source):

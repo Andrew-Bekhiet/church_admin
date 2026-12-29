@@ -107,7 +107,7 @@ void main() {
             cubit.state.draft.mode,
             cubit.state.draft.startsOn,
             cubit.state.draft.endsOn,
-            cubit.state.draft.items.length,
+            cubit.state.draft.listedItems.length,
           ),
           (GroupRuleMode.add, today, null, 0),
         );
@@ -138,9 +138,26 @@ void main() {
         ..addItem(praying)
         ..chooseMode(GroupRuleMode.add),
       verify: (cubit) =>
-          expect(cubit.state.draft.items.map((item) => item.title), [
+          expect(cubit.state.draft.listedItems.map((item) => item.title), [
             praying.title,
           ]),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'a program item raised in a full rule stays, raised, in «زوّد بنود»',
+      build: buildCubit,
+      act: (cubit) => cubit
+        ..chooseMode(GroupRuleMode.replace)
+        ..editItem(SetRuleItem(bible, null, target: bible.target + 1))
+        ..chooseMode(GroupRuleMode.add),
+      verify: (cubit) {
+        final held = cubit.state.draft.week.items.single;
+        expect(
+          (held.onFirstDay.key, held.commonTarget),
+          (bible.key, bible.target + 1),
+        );
+        expect(held.days, WeekdaySet.everyDay.days);
+      },
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -148,7 +165,7 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit.addItem(praying),
       verify: (cubit) =>
-          expect(cubit.state.draft.items.single.key, matches(customKey)),
+          expect(cubit.state.draft.listedItems.single.key, matches(customKey)),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -156,7 +173,11 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(praying);
-        cubit.setTarget(3, cubit.state.draft.items.single, 5);
+        cubit.editItem(
+          SetRuleItem(cubit.state.draft.listedItems.single, const {
+            CoreWeekday.wednesday,
+          }, target: 5),
+        );
       },
       verify: (cubit) => expect(
         cubit.state.draft.weekdays[3].items.single,
@@ -164,7 +185,7 @@ void main() {
             .having(
               (item) => item.key,
               'key',
-              cubit.state.draft.items.single.key,
+              cubit.state.draft.listedItems.single.key,
             )
             .having((item) => item.target, 'target', 5),
       ),
@@ -184,12 +205,31 @@ void main() {
       build: buildCubit,
       act: (cubit) {
         cubit.addItem(readingActs);
-        cubit.setTarget(0, cubit.state.draft.items.single, 14);
+        cubit.editItem(
+          SetRuleItem(cubit.state.draft.listedItems.single, const {
+            CoreWeekday.sunday,
+          }, target: 14),
+        );
       },
       verify: (cubit) => expect(
         cubit.state.draft.weekdays[0].items.single.target,
         ReadingSpec.maxChaptersPerDay,
       ),
+    );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'a counted item asks at most 1000 a day',
+      build: buildCubit,
+      act: (cubit) {
+        cubit.addItem(praying);
+        cubit.editItem(
+          SetRuleItem(cubit.state.draft.listedItems.single, const {
+            CoreWeekday.sunday,
+          }, target: 1001),
+        );
+      },
+      verify: (cubit) =>
+          expect(cubit.state.draft.weekdays[0].items.single.target, 1000),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -204,7 +244,16 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..addItem(const NewProgramItem(bible))
-        ..setItemEnabled(5, bible, enabled: false),
+        ..editItem(
+          const SetRuleItem(bible, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.wednesday,
+            CoreWeekday.thursday,
+            CoreWeekday.saturday,
+          }),
+        ),
       verify: (cubit) => expect(keysByDay(cubit.state.draft), [
         for (final day in weekdays) [if (day != 5) bible.key],
       ]),
@@ -258,7 +307,7 @@ void main() {
         ..addItem(praying)
         ..addItem(praying),
       verify: (cubit) => expect(
-        {for (final item in cubit.state.draft.items) item.key},
+        {for (final item in cubit.state.draft.listedItems) item.key},
         hasLength(2),
       ),
     );
@@ -310,7 +359,7 @@ void main() {
         return buildCubit();
       },
       act: (cubit) => cubit.loadBooks(),
-      verify: (cubit) => expect(cubit.state.books, [acts]),
+      verify: (cubit) => expect(cubit.state.bibleBooks.books, [acts]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -323,8 +372,14 @@ void main() {
         return buildCubit();
       },
       act: (cubit) => cubit.loadBooks(),
-      verify: (cubit) =>
-          expect(cubit.state.booksError, isA<CoreNetworkException>()),
+      verify: (cubit) => expect(
+        cubit.state.bibleBooks,
+        isA<BibleBooksFailed>().having(
+          (books) => books.error,
+          'error',
+          isA<CoreNetworkException>(),
+        ),
+      ),
     );
   });
 }

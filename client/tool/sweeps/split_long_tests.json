@@ -176,5 +176,122 @@
     "target": "features/spiritual_notebook/support/readable_text.dart",
     "classes": ["_ReadableText"],
     "members": []
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/answer_question_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/answer_question_cubit_changed_day_test.dart",
+    "titles": [
+      "a question made private meanwhile", "saving again after he saw", "a day that closed",
+      "a day that came back closed", "a question taken off the day", "another refusal with the question",
+      "a conflict with nothing", "a day that cannot be read", "an answer saved elsewhere"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/own_rule_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/own_rule_cubit_left_out_items_test.dart",
+    "titles": [
+      "what his rule took", "his own item in his rule", "a coming rule that has started", "beside a coming rule",
+      "nothing is sent while his rule", "his items are asked for before"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/own_rule_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/own_rule_cubit_lost_answer_test.dart",
+    "titles": [
+      "a save after a lost answer", "a change taken back after", "an item found kept", "his kept write is not called",
+      "a save closed while it reads", "a save on the next day", "a second save and an edit wait",
+      "an answer after it closed", "a change that comes after it closed"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/own_rule_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/own_rule_cubit_conflict_test.dart",
+    "titles": [
+      "nothing is sent while his items", "items changed elsewhere", "a second save after that",
+      "items withdrawn from him", "an answer from another day", "an answer without the added item",
+      "an answer with the old text", "a conflict puts his edits", "after a conflict it could not read",
+      "a refused save keeps his edits"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/domain/models/rule_verses_week_test.dart",
+    "target": "features/spiritual_notebook/domain/models/split_verses_week_test.dart",
+    "titles": ["A split"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/core_session_gate_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/core_session_gate_offline_test.dart",
+    "titles": ["CoreSessionGate without a connection"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/held_rule_verses_sheet_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/held_dated_verses_sheet_test.dart",
+    "titles": ["held dates", "the sheet by day holds", "a held hour that is not offered"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/own_items_screen_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/own_items_screen_saving_test.dart",
+    "titles": [
+      "closes once what he added", "a second tap while saving", "leaving during a save", "an item tapped as he saves",
+      "an add tapped as he saves", "a save tapped as an item opens", "items changed elsewhere",
+      "a save answered with other items", "tells him", "a refused save says why"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_calendar_test.dart",
+    "titles": ["the calendar offers", "a second tap on the date", "a rule that ended takes no date", "a class rule"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_verse_numbers_test.dart",
+    "titles": ["asks the Core for the verse numbers", "waits for the verse numbers", "verse numbers that"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_small_screen_test.dart",
+    "titles": ["a date left out", "a book left out", "a chapter left out", "at 31 dates", "holds at 320 dp"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_editing_screens_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_class_rule_test.dart",
+    "titles": ["a class rule"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_editing_screens_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_own_items_test.dart",
+    "titles": ["his own items"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/servant_requests_screen_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/servant_requests_screen_invite_link_test.dart",
+    "titles": ["the invite link", "with a service of his", "copying the invite", "sharing the invite"]
+  },
+  {
+    "step": "fixture",
+    "source": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_test.dart",
+    "target": "features/spiritual_notebook/support/content_fixtures.dart",
+    "classes": ["_ContentFixtures"],
+    "members": []
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_test.dart",
+    "target": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_members_test.dart",
+    "titles": ["under a member", "a member", "tapping a member"]
   }
 ]
