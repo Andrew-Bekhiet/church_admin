@@ -28,13 +28,8 @@ class _ContactImportDialogState extends State<ContactImportDialog> {
               title: const Text('الاسم'),
               subtitle: Text(widget.contact.displayName ?? ''),
               value: _useContactName,
-              onChanged: (value) => setState(
-                () => _useContactName =
-                    value ??
-                    (throw StateError(
-                      'A two-state checkbox never reports null',
-                    )),
-              ),
+              onChanged: (value) =>
+                  setState(() => _useContactName = value ?? false),
             ),
             ...widget.contact.phones
                 .where(

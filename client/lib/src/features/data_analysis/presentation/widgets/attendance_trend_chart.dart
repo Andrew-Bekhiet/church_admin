@@ -203,10 +203,7 @@ class AttendanceTrendChart extends StatelessWidget {
 
                   return LineTooltipItem(
                     '${tooltipDateFormat.format(point.$1)}\n',
-                    (textTheme.bodySmall ??
-                            (throw StateError(
-                              'The app typography defines bodySmall',
-                            )))
+                    (textTheme.bodySmall ?? DefaultTextStyle.of(context).style)
                         .copyWith(
                           color: colorScheme.onSurface.withValues(alpha: 0.6),
                         ),

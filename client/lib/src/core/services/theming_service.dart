@@ -162,7 +162,7 @@ class ThemingService with WidgetsBindingObserver {
       (states) => states.contains(WidgetState.selected)
           ? themeData.colorScheme.onPrimary
           : themeData.textTheme.titleMedium?.color ??
-                (throw StateError('The app typography colours titleMedium')),
+                themeData.colorScheme.onSurface,
     );
 
     return themeData.copyWith(

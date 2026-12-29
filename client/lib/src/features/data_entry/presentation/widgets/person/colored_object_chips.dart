@@ -27,7 +27,7 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
               color:
                   object.color?.findInvert() ??
                   labelStyle?.color ??
-                  (throw StateError('The app typography colours labelSmall')),
+                  ColorScheme.of(context).onSurface,
             ),
             label: Text(
               object.name,

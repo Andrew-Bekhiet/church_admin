@@ -66,10 +66,10 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
     ),
     end: _titleLarge.copyWith(
       color: widget.foregroundColor,
-      fontSize:
-          (_titleLarge.fontSize ??
-              (throw StateError('The app typography sizes titleLarge'))) *
-          _collapsedTitleScale,
+      fontSize: switch (_titleLarge.fontSize) {
+        final fontSize? => fontSize * _collapsedTitleScale,
+        null => null,
+      },
     ),
   );
 
@@ -79,8 +79,7 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
   );
 
   TextStyle get _titleLarge =>
-      TextTheme.of(context).titleLarge ??
-      (throw StateError('The app typography defines titleLarge'));
+      TextTheme.of(context).titleLarge ?? DefaultTextStyle.of(context).style;
 
   @override
   Widget build(BuildContext context) {

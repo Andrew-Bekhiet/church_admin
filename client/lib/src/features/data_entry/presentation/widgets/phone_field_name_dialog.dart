@@ -42,10 +42,7 @@ class _PhoneFieldNameDialogState extends State<PhoneFieldNameDialog> {
             child: const Text('حذف'),
           ),
         OutlinedButton(
-          onPressed: () =>
-              (_formKey.currentState ??
-                      (throw StateError('The phone name form is not mounted')))
-                  .validate()
+          onPressed: () => _formKey.currentState?.validate() ?? false
               ? Navigator.of(context).pop(_name.text)
               : null,
           child: const Text('حفظ'),

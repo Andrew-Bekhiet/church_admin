@@ -225,7 +225,7 @@ class _ViewUserState extends State<ViewUser> {
         LogRecord(error: err, stackTrace: stkTrace),
       );
 
-      scaffoldMessenger.showErrorSnackBar(
+      scaffoldMessenger?.showErrorSnackBar(
         'حدث خطأ أثناء حذف الحساب، يرجى المحاولة لاحقا',
       );
 
@@ -233,7 +233,7 @@ class _ViewUserState extends State<ViewUser> {
     }
 
     scaffoldMessenger
-      ..hideCurrentSnackBar()
+      ?..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
           content: Text('تم حذف الحساب بنجاح'),
@@ -251,7 +251,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showSnackBar(
+      scaffoldMessenger?.showSnackBar(
         const SnackBar(
           content: Text('تم تفعيل الحساب بنجاح'),
           duration: Duration(seconds: 3),
@@ -264,7 +264,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showErrorSnackBar(
+      scaffoldMessenger?.showErrorSnackBar(
         'حدث خطأ أثناء تفعيل الحساب، يرجى المحاولة لاحقا',
       );
     }
@@ -292,7 +292,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showSnackBar(
+      scaffoldMessenger?.showSnackBar(
         const SnackBar(
           content: Text('تم إلغاء تفعيل الحساب بنجاح'),
           duration: Duration(seconds: 3),
@@ -305,7 +305,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showErrorSnackBar(
+      scaffoldMessenger?.showErrorSnackBar(
         'حدث خطأ أثناء إلغاء تفعيل الحساب، يرجى المحاولة لاحقا',
       );
     }

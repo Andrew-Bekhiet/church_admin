@@ -80,7 +80,7 @@ class RenderCenteredUnlessCrowdedTitleRow extends RenderBox
 
   BoxParentData _boxParentDataOf(RenderBox child) => switch (child.parentData) {
     final BoxParentData parentData => parentData,
-    _ => throw StateError('RenderBox.setupParentData gives BoxParentData'),
+    _ => BoxParentData(),
   };
 
   ({Size size, Offset titleOffset, Offset trailingOffset}) _arrange(

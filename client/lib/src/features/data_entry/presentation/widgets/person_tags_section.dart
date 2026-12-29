@@ -24,9 +24,7 @@ class PersonTagsSection extends StatelessWidget {
                     color:
                         hobby.color?.findInvert() ??
                         labelSmall?.color ??
-                        (throw StateError(
-                          'The app typography colours labelSmall',
-                        )),
+                        ColorScheme.of(context).onSurface,
                   ),
                   label: Text(
                     hobby.name,
@@ -50,9 +48,7 @@ class PersonTagsSection extends StatelessWidget {
                     color:
                         tag.color?.findInvert() ??
                         labelSmall?.color ??
-                        (throw StateError(
-                          'The app typography colours labelSmall',
-                        )),
+                        ColorScheme.of(context).onSurface,
                   ),
                   label: Text(
                     tag.name,

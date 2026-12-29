@@ -133,10 +133,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _save() async {
-    final form =
-        _formKey.currentState ??
-        (throw StateError('The settings form is not mounted'));
-    if (!form.validate()) return;
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
 
     form.save();
 

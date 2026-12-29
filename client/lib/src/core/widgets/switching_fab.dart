@@ -23,7 +23,7 @@ class SwitchingFAB extends StatelessWidget {
     super.key,
   }) : animation =
            tabController.animation ??
-           (throw StateError('A disposed TabController has no animation')),
+           AlwaysStoppedAnimation(tabController.index.toDouble()),
        getIndex = (() => tabController.index),
        getOffset = (() => tabController.offset);
 

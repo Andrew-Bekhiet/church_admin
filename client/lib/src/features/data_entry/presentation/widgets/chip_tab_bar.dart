@@ -15,7 +15,7 @@ class ChipTabBar extends StatelessWidget {
     final tabController = DefaultTabController.of(context);
     final tabAnimation =
         tabController.animation ??
-        (throw StateError('A disposed TabController has no animation'));
+        AlwaysStoppedAnimation(tabController.index.toDouble());
     final theme = Theme.of(context);
 
     final chipSide = WidgetStateBorderSide.resolveWith(

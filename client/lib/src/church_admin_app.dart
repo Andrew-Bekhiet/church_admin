@@ -92,7 +92,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     if (currentLifecycleState == AppLifecycleState.resumed &&
         isScaffoldMessengerMounted) {
       if (connected) {
-        scaffoldMessenger.showSnackBar(
+        scaffoldMessenger?.showSnackBar(
           SnackBar(
             backgroundColor: Colors.greenAccent,
             content: Row(
@@ -107,7 +107,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
           ),
         );
       } else {
-        scaffoldMessenger.showSnackBar(
+        scaffoldMessenger?.showSnackBar(
           SnackBar(
             backgroundColor: Colors.redAccent,
             content: Row(
@@ -143,12 +143,16 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     if (CoreNotificationRouter.maybeOpenFor(notification)) return;
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => showDialog<void>(
-        context:
-            widget.routerConfig.navigatorKey.currentContext ??
-            (throw StateError('The router navigator is not mounted')),
-        builder: (_) => NotificationDetailsDialog(notification: notification),
-      ),
+      (_) {
+        final navigatorContext =
+            widget.routerConfig.navigatorKey.currentContext;
+        if (navigatorContext == null) return;
+
+        showDialog<void>(
+          context: navigatorContext,
+          builder: (_) => NotificationDetailsDialog(notification: notification),
+        );
+      },
     );
   }
 

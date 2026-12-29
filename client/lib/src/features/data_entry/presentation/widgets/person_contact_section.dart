@@ -131,7 +131,7 @@ class PersonContactSection extends StatelessWidget {
       lastCall: DateTime.now(),
     );
 
-    scaffoldMessenger.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
+    scaffoldMessenger?.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
   }
 
   Future<void> _maybeLaunchCall(

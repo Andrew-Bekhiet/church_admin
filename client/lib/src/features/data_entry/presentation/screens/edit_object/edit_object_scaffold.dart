@@ -52,11 +52,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
         builder: (_, formState, scaffold) => PopScope(
           canPop: !formState.wasModified,
           onPopInvokedWithResult: _confirmExit,
-          child:
-              scaffold ??
-              (throw StateError(
-                'The form builder is always given the scaffold',
-              )),
+          child: scaffold ?? const SizedBox.shrink(),
         ),
         child: Scaffold(
           body: CustomScrollView(
