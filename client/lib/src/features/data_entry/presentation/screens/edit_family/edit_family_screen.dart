@@ -4,11 +4,9 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
-import 'package:church_admin/src/core/services/geocoding/geocoder.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
-import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/data_entry/application/family_edit/family_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/family_edit/family_relatives_cubit.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
@@ -22,6 +20,8 @@ import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_o
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/edit_family_location_map.dart';
+import 'package:church_admin/src/features/places/application/address/address_form_services.dart';
+import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

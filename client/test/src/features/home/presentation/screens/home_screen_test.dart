@@ -1,6 +1,5 @@
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
@@ -8,6 +7,7 @@ import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_list_header.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_search_bar.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

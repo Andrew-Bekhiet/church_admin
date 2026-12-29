@@ -1,17 +1,17 @@
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/district.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/copied_entity_property.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/district.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 

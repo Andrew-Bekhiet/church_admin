@@ -1,9 +1,9 @@
 import 'dart:convert';
 
 import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

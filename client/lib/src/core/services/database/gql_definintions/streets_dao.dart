@@ -11,8 +11,8 @@ import 'package:church_admin/src/core/services/database/methods_templates/stream
 import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:uuid/uuid.dart' show UuidValue;
 
 class StreetsDAO extends FullCRUDDAO<Street> {

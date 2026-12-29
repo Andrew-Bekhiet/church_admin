@@ -9,12 +9,12 @@ import 'package:church_admin/src/core/services/database/gql_definintions/service
 import 'package:church_admin/src/core/services/database/gql_definintions/stores_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/streets_dao.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
 

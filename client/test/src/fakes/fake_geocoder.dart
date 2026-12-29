@@ -1,9 +1,9 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/services/geocoding/geocoder.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 
 class FakeGeocoder implements Geocoder {
   Address? addressUnderEveryLocation;

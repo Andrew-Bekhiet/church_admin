@@ -7,7 +7,6 @@ import 'package:church_admin/src/core/logging/application/services/logging_servi
 import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_church_and_spiritual_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_rules.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
@@ -30,6 +29,7 @@ import 'package:church_admin/src/features/data_entry/domain/person_edit/person_s
 import 'package:church_admin/src/features/entity_kit/application/object_edit/photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
+import 'package:church_admin/src/features/places/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;

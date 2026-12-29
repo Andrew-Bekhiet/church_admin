@@ -26,11 +26,9 @@ import 'package:church_admin/src/core/services/database/gql_definintions/users_d
 import 'package:church_admin/src/core/services/database/gql_parser.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/district.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
@@ -43,10 +41,12 @@ import 'package:church_admin/src/features/data_entry/domain/models/qualification
 import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/district.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 
 class DatabaseService {

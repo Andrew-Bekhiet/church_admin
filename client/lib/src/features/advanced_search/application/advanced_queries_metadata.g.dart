@@ -55,24 +55,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: DataCheckFields().familyId,
   );
 
-  final address = QueryableType<Address>(
-    name: 'Address',
-    label: 'العنوان',
-    fieldsMetadata: AddressFields().allFields,
-    fieldsMetadataByName: AddressFields().allFieldsByName,
-    fromJson: Address.fromJson,
-    keyField: AddressFields().id,
-  );
-
-  final area = QueryableType<Area>(
-    name: 'Area',
-    label: 'المناطق',
-    fieldsMetadata: AreaFields().allFields,
-    fieldsMetadataByName: AreaFields().allFieldsByName,
-    fromJson: Area.fromJson,
-    keyField: AreaFields().id,
-  );
-
   final church = QueryableType<Church>(
     name: 'Church',
     label: 'الكنائس',
@@ -98,15 +80,6 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadataByName: CollegeFields().allFieldsByName,
     fromJson: College.fromJson,
     keyField: CollegeFields().id,
-  );
-
-  final district = QueryableType<District>(
-    name: 'District',
-    label: 'الأحياء السكنية',
-    fieldsMetadata: DistrictFields().allFields,
-    fieldsMetadataByName: DistrictFields().allFieldsByName,
-    fromJson: District.fromJson,
-    keyField: DistrictFields().id,
   );
 
   final family = QueryableType<Family>(
@@ -197,14 +170,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: QualificationFields().id,
   );
 
-  final areasStreets = QueryableType<AreasStreets>(
-    name: 'AreasStreets',
-    label: 'المنطقة',
-    fieldsMetadata: AreasStreetsFields().allFields,
-    fieldsMetadataByName: AreasStreetsFields().allFieldsByName,
-    fromJson: AreasStreets.fromJson,
-  );
-
   final classesPersons = QueryableType<ClassesPersons>(
     name: 'ClassesPersons',
     label: 'فصول المخدوم',
@@ -280,24 +245,6 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: ShammasLevelFields().id,
   );
 
-  final store = QueryableType<Store>(
-    name: 'Store',
-    label: 'المتاجر',
-    fieldsMetadata: StoreFields().allFields,
-    fieldsMetadataByName: StoreFields().allFieldsByName,
-    fromJson: Store.fromJson,
-    keyField: StoreFields().id,
-  );
-
-  final street = QueryableType<Street>(
-    name: 'Street',
-    label: 'الشوارع',
-    fieldsMetadata: StreetFields().allFields,
-    fieldsMetadataByName: StreetFields().allFieldsByName,
-    fromJson: Street.fromJson,
-    keyField: StreetFields().id,
-  );
-
   final studyYear = QueryableType<StudyYear>(
     name: 'StudyYear',
     label: 'السنوات الدراسية',
@@ -329,6 +276,59 @@ abstract final class _$AdvancedQueriesMetadata {
     fieldsMetadata: LastRecordedByInfoFields().allFields,
     fieldsMetadataByName: LastRecordedByInfoFields().allFieldsByName,
     fromJson: LastRecordedByInfo.fromJson,
+  );
+
+  final address = QueryableType<Address>(
+    name: 'Address',
+    label: 'العنوان',
+    fieldsMetadata: AddressFields().allFields,
+    fieldsMetadataByName: AddressFields().allFieldsByName,
+    fromJson: Address.fromJson,
+    keyField: AddressFields().id,
+  );
+
+  final area = QueryableType<Area>(
+    name: 'Area',
+    label: 'المناطق',
+    fieldsMetadata: AreaFields().allFields,
+    fieldsMetadataByName: AreaFields().allFieldsByName,
+    fromJson: Area.fromJson,
+    keyField: AreaFields().id,
+  );
+
+  final district = QueryableType<District>(
+    name: 'District',
+    label: 'الأحياء السكنية',
+    fieldsMetadata: DistrictFields().allFields,
+    fieldsMetadataByName: DistrictFields().allFieldsByName,
+    fromJson: District.fromJson,
+    keyField: DistrictFields().id,
+  );
+
+  final areasStreets = QueryableType<AreasStreets>(
+    name: 'AreasStreets',
+    label: 'المنطقة',
+    fieldsMetadata: AreasStreetsFields().allFields,
+    fieldsMetadataByName: AreasStreetsFields().allFieldsByName,
+    fromJson: AreasStreets.fromJson,
+  );
+
+  final store = QueryableType<Store>(
+    name: 'Store',
+    label: 'المتاجر',
+    fieldsMetadata: StoreFields().allFields,
+    fieldsMetadataByName: StoreFields().allFieldsByName,
+    fromJson: Store.fromJson,
+    keyField: StoreFields().id,
+  );
+
+  final street = QueryableType<Street>(
+    name: 'Street',
+    label: 'الشوارع',
+    fieldsMetadata: StreetFields().allFields,
+    fieldsMetadataByName: StreetFields().allFieldsByName,
+    fromJson: Street.fromJson,
+    keyField: StreetFields().id,
   );
 
   final adminOnData = QueryableType<AdminOnData>(
@@ -369,12 +369,9 @@ abstract final class _$AdvancedQueriesMetadata {
     aggregateData,
     historyAggregateData,
     dataCheck,
-    address,
-    area,
     church,
     $class,
     college,
-    district,
     family,
     father,
     group,
@@ -385,7 +382,6 @@ abstract final class _$AdvancedQueriesMetadata {
     personState,
     personType,
     qualification,
-    areasStreets,
     classesPersons,
     familiesFamilies,
     personsGroups,
@@ -395,12 +391,16 @@ abstract final class _$AdvancedQueriesMetadata {
     school,
     service,
     shammasLevel,
-    store,
-    street,
     studyYear,
     tag,
     workStatus,
     lastRecordedByInfo,
+    address,
+    area,
+    district,
+    areasStreets,
+    store,
+    street,
     adminOnData,
     usersPermissionsRel,
     user,
@@ -413,12 +413,9 @@ abstract final class _$AdvancedQueriesMetadata {
     AggregateData: aggregateData,
     HistoryAggregateData: historyAggregateData,
     DataCheck: dataCheck,
-    Address: address,
-    Area: area,
     Church: church,
     Class: $class,
     College: college,
-    District: district,
     Family: family,
     Father: father,
     Group: group,
@@ -429,7 +426,6 @@ abstract final class _$AdvancedQueriesMetadata {
     PersonState: personState,
     PersonType: personType,
     Qualification: qualification,
-    AreasStreets: areasStreets,
     ClassesPersons: classesPersons,
     FamiliesFamilies: familiesFamilies,
     PersonsGroups: personsGroups,
@@ -439,12 +435,16 @@ abstract final class _$AdvancedQueriesMetadata {
     School: school,
     Service: service,
     ShammasLevel: shammasLevel,
-    Store: store,
-    Street: street,
     StudyYear: studyYear,
     Tag: tag,
     WorkStatus: workStatus,
     LastRecordedByInfo: lastRecordedByInfo,
+    Address: address,
+    Area: area,
+    District: district,
+    AreasStreets: areasStreets,
+    Store: store,
+    Street: street,
     AdminOnData: adminOnData,
     UsersPermissionsRel: usersPermissionsRel,
     User: user,

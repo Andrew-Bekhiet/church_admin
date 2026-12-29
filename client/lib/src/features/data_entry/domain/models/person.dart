@@ -21,8 +21,6 @@ import 'package:church_admin/src/features/data_analysis/data/models/aggregate_da
 import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/address_detail_fields.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
@@ -46,7 +44,6 @@ import 'package:church_admin/src/features/data_entry/domain/models/relationships
 import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
@@ -57,6 +54,9 @@ import 'package:church_admin/src/features/entity_kit/domain/models/object_image_
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
+import 'package:church_admin/src/features/places/domain/models/address_detail_fields.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';

@@ -6,7 +6,6 @@ import 'package:church_admin/src/core/services/router/viewable_object_service.da
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
@@ -15,6 +14,7 @@ import 'package:church_admin/src/features/entity_kit/presentation/widgets/chip_t
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/loading_floating_action_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_app_bar.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
