@@ -2,7 +2,7 @@
 
 Loaded when working under `client/`. `packages/AGENTS.md` points here, so the same rules bind the Dart packages.
 
-The analyzer settings are the authority. `analysis_options.shared.yaml` at the repo root holds what every Dart package shares, `analysis_options.shared_test.yaml` what their tests change, and `client/analysis_options.yaml` what the client changes. They load two analyzer plugins: solid_lints 2 and `packages/church_admin_lints`, which holds this repository's own rules. What they enable (`member_ordering`, `avoid_multiple_declarations_per_file`, `document_ignores`, `avoid_nested_cascade`, …) is enforced by the analyzer and not restated here; the message of each finding says how to fix it.
+The analyzer settings are the authority. `analysis_options.shared.yaml` at the repo root holds what every Dart package shares, `analysis_options.shared_test.yaml` what their tests change, and `client/analysis_options.yaml` what the client changes. They load two analyzer plugins: solid_lints 2 and `packages/church_admin_lints`, which holds this repository's own rules. What they enable (`member_ordering`, `avoid_multiple_declarations_per_file`, `document_ignores`, `avoid_nested_cascade`, …) is enforced by the analyzer and not restated here; the message of each finding says how to fix it. A new rule of ours is tested with snippets that mark the expected finding in place (`packages/AGENTS.md`).
 
 Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.dart`, `**.gql.dart`, `**.graphql.dart` and `**/__generated__/**`, and `client/build.yaml` stamps every `source_gen` output with a `// ignore_for_file: type=lint` preamble. When generated output breaks a rule that matters, fix the generator rather than the output.
 

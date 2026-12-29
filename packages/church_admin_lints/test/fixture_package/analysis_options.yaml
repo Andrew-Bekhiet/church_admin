@@ -4,7 +4,3 @@ plugins:
 
 church_admin_lints:
   avoid_nested_cascade: true
-
-analyzer:
-  exclude:
-    - build/**
