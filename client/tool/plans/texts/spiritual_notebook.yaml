@@ -1,0 +1,140 @@
+keys:
+  domain/models/cairo_day.dart:
+    "يوم {}": notebook.day.onDate
+  domain/models/group_rule.dart:
+    "من {}": notebookRules.groupRuleCard.starts
+    "قانون {}": notebookRules.ruleName.named
+  domain/models/item_source.dart:
+    "من {}": notebookRules.origin.from
+    "قانون {}": notebookRules.ruleName.named
+  domain/models/medal_condition_type.dart:
+    "توصل للمستوى {}.": notebookMedals.earnedBy.level
+  domain/models/rule_item.dart:
+    "{}، {}": notebookRules.item.detail
+  presentation/navigation/servant_account_route.dart:
+    حسابي: notebookAccount.title
+  presentation/navigation/servant_own_rule_route.dart:
+    قانوني الروحي: notebookRules.ownRule.title
+  presentation/navigation/servant_requests_route.dart:
+    الطلبات: notebookRequests.title
+  presentation/screens/cohort_rules_screen.dart:
+    "قانون {}": notebookRules.groupRules.title
+    قانون جديد: notebookRules.groupRules.add
+  presentation/screens/group_rule_editor_screen.dart:
+    قانون جديد: notebookRules.groupRuleEditor.createTitle
+    "قانون {}": notebookRules.groupRules.title
+  presentation/screens/own_answers_screen.dart:
+    إجاباتي: notebookAnswers.own.title
+  presentation/screens/servant_account_screen.dart:
+    حسابي: notebookAccount.title
+  presentation/screens/servant_class_screen.dart:
+    الطلبات: notebookClass.tabs.requests
+  presentation/screens/servant_member_rule_screen.dart:
+    "قانون {}": notebookRules.memberRule.title
+    تعديل المستوى: notebookRules.memberRule.editLevel
+  presentation/screens/servant_member_screen.dart:
+    لسه مفعّلش الأبلكيشن: notebookClass.member.notLinkedTitle
+  presentation/screens/servant_member_without_page_view.dart:
+    لسه مفعّلش الأبلكيشن: notebookClass.member.notLinkedTitle
+  presentation/screens/servant_own_medals_screen.dart:
+    أوسمتي: notebookMedals.ownTitle
+  presentation/screens/servant_own_rule_screen.dart:
+    قانوني الروحي: notebookRules.ownRule.title
+  presentation/utils/group_rule_draft_words.dart:
+    "{}، {}": notebookRules.groupRuleDraft.kindAndAudiences
+    "من {}": notebookRules.groupRuleDraft.startsOn
+    "{} لحد {}": notebookRules.groupRuleDraft.until
+  presentation/utils/rule_verses_in_words.dart:
+    "{}، {}": notebookVerses.split.paceRuleEndsFirst
+  presentation/utils/streak_in_words.dart:
+    أول يوم: notebook.streak.first
+  presentation/utils/verses_outside_dates_in_words.dart:
+    أول يوم: notebookVerses.outsideDates.firstDay
+  presentation/widgets/custom_item_form.dart:
+    علامة: notebookRules.customItem.check
+    الهدف اليومي: notebookRules.customItem.dailyTarget
+  presentation/widgets/question_change_preview.dart:
+    هيظهر لك كده: notebookAnswers.question.previewOwn
+    هيظهر للمخدوم كده: notebookAnswers.question.previewMember
+  presentation/widgets/reading_chapters_form.dart:
+    إصحاحات في اليوم: notebookRules.readingItem.chaptersPerDay
+  presentation/widgets/reading_item_form.dart:
+    إصحاحات في اليوم: notebookRules.readingItem.chaptersPerDay
+  presentation/widgets/rule_item_target_field.dart:
+    الهدف اليومي: notebookRules.targetStepper.dailyTarget
+    إصحاحات في اليوم: notebookRules.targetStepper.chaptersPerDay
+  presentation/widgets/servant_class_tabs.dart:
+    "{}، {}": notebookClass.requestsTab.semantics
+  presentation/widgets/servant_level_card.dart:
+    تعديل المستوى: notebookRules.memberRule.editLevel
+  presentation/widgets/servant_level_dialog.dart:
+    تعديل المستوى: notebookRules.levelDialog.title
+  presentation/widgets/servant_member_content.dart:
+    سلسلة الأيام: notebookClass.memberStats.streak
+  presentation/widgets/servant_member_tile.dart:
+    "{}، {}": notebookClass.memberTile.semantics
+    لسه مفعّلش الأبلكيشن: notebookClass.memberTile.notLinked
+  presentation/widgets/servant_member_tree_state.dart:
+    "{}، {}": notebookClass.memberTree.semantics
+  presentation/widgets/servant_notebook_app_bar.dart:
+    حسابي: notebookDay.appBar.account
+    قانوني الروحي: notebookDay.appBar.ownRule
+    أوسمتي: notebookDay.appBar.medals
+    إجاباتي: notebookDay.appBar.answers
+  presentation/widgets/servant_progress_sheet.dart:
+    سلسلة الأيام: notebookDay.progressSheet.streak
+  presentation/widgets/servant_requests_bell.dart:
+    الطلبات: notebookRequests.title
+  presentation/widgets/servant_water_today.dart:
+    مكتمل: notebookDay.water.full
+  presentation/widgets/servant_week_strip_day.dart:
+    مكتمل: notebookDay.weekStrip.complete
+  presentation/widgets/verses_day_preview.dart:
+    هيظهر لك كده: notebookVerses.sheet.previewOwn
+    هيظهر للمخدوم كده: notebookVerses.sheet.previewMember
+rewritten:
+  العهد القديم: nothing read it
+  العهد الجديد: nothing read it
+  أيام: each plural form is one whole text
+  مراحل: each plural form is one whole text
+  ثمرات: each plural form is one whole text
+  مستويات: each plural form is one whole text
+  مخدوم: each plural form is one whole text
+  مخدومين: each plural form is one whole text
+  "{}: {} من {}{}": the complete ring has a text of its own
+  ، مكتمل: the complete ring has a text of its own
+  '[أإآ]': not a text, ArabicSpelling evens out the letters
+  ا: not a text, ArabicSpelling evens out the letters
+  ى: not a text, ArabicSpelling evens out the letters
+  ي: not a text, ArabicSpelling evens out the letters
+  ة: not a text, ArabicSpelling evens out the letters
+  ه: not a text, ArabicSpelling evens out the letters
+  "{}: {} من {}، مكتمل": the complete ring has a text of its own
+  "{}: {} من {}": the complete ring has a text of its own
+  "{} ثمرات": each plural form is one whole text
+  "{} ثمرة": each plural form is one whole text
+  "{} مستويات": each plural form is one whole text
+  "{} مستوى": each plural form is one whole text
+  "{} مراحل": each plural form is one whole text
+  "{} مرحلة": each plural form is one whole text
+  "مخدوم وخادم": each plural form is one whole text
+  "مخدومين وخدام": each plural form is one whole text
+  "{} مخدومين وخدام": each plural form is one whole text
+  "{} مخدوم وخادم": each plural form is one whole text
+  "{} مخدومين": each plural form is one whole text
+  "{} خادم": each plural form is one whole text
+  "{} خادمين": each plural form is one whole text
+  "{} آيات": each plural form is one whole text
+  "{} آية": each plural form is one whole text
+  "آية واحدة": each plural form is one whole text
+  "آيتين": each plural form is one whole text
+  "الإصحاح فيه {}": each plural form is one whole text
+  "الإصحاح فيه {} آيات": each plural form is one whole text
+  "الإصحاح فيه آية واحدة": each plural form is one whole text
+  "الإصحاح فيه {} آية": each plural form is one whole text
+  "الإصحاح فيه آيتين": each plural form is one whole text
+  " لـ {}": a passage of several verses has a text of its own
+  "{} {}: {} لـ {}": a passage of several verses has a text of its own
+  "الطلبات ({})": the tab with its count is one whole text
+  "الطلبات، {}": the tab with its count is one whole text
+  "{} مخدوم": each plural form is one whole text

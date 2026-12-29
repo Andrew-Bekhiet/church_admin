@@ -1,6 +1,11 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Point;
+import 'package:church_admin/src/features/maps/presentation/map_coordinates_calculator.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/clustered_marker_layer.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/object_marker_widget.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';

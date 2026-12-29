@@ -1,5 +1,6 @@
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:church_admin_generator/src/model/label.dart';
 import 'package:church_admin_generator/src/model/queryable_field.dart';
 import 'package:church_admin_generator/src/model/registry_entry.dart';
 import 'package:church_admin_generator/src/reading/annotation_checkers.dart';
@@ -56,7 +57,13 @@ final class RegistryEntriesCollector {
           .map(
             (queryable) => RegistryEntry(
               typeName: queryable.element.displayName,
-              label: queryable.annotation.read('label').stringValue,
+              label: switch (queryable.annotation.peek('label')) {
+                final label? => LiteralLabel(label.stringValue),
+                null => TextLabel.ofClass(
+                  library: library.uri,
+                  className: queryable.element.displayName,
+                ),
+              },
               isEnum: queryable.element is EnumElement,
               keyFieldMemberName: switch (queryable.element) {
                 final ClassElement element => _keyFieldMemberName(

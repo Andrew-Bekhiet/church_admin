@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:material_ui/material_ui.dart' hide Notification;
 
 class NotificationDetailsSender extends StatelessWidget {

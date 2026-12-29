@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/answer_visibility_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_entry_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_list.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Filled when the rule has its question, dashed when it does not.
@@ -26,18 +37,21 @@ class RuleQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final entry = this.entry;
     final item = entry.item;
     final itemKey = item.key;
     final isInRule = entry.isInRule;
     final bodyStyle = TextTheme.of(context).bodyLarge;
     final tags = [
-      if (entry.daysInWords case final days?)
+      if (entry.daysIn(texts) case final days?)
         RuleTag(
           key: RuleQuestionListKeys.daysFor(itemKey),
           label: days,
         ),
-      for (final source in entry.sources(
+      for (final source in entry.sourcesIn(
+        texts,
         known: knownCohorts,
         toItsWriter: isReadersOwn,
       ))
@@ -45,13 +59,13 @@ class RuleQuestionCard extends StatelessWidget {
       if (item.question case final question? when isInRule && showsAnswerReader)
         RuleTag(
           key: RuleQuestionCardKeys.answerReaderFor(itemKey),
-          label: question.visibility.followerLabel,
+          label: question.visibility.followerLabelIn(texts),
           isLocked: question.visibility == AnswerVisibility.private,
         ),
       if (entry.isRemoved)
         RuleTag(
           key: RuleQuestionListKeys.removedFor(itemKey),
-          label: removedLabel ?? 'اتشال',
+          label: removedLabel ?? texts.notebookRules.item.removed,
         ),
     ];
 
@@ -84,7 +98,7 @@ class RuleQuestionCard extends StatelessWidget {
             spacing: 8,
             children: [
               Text(
-                item.name,
+                item.nameIn(texts),
                 key: RuleQuestionCardKeys.textFor(itemKey),
                 style: entry.isRemoved
                     ? bodyStyle?.copyWith(

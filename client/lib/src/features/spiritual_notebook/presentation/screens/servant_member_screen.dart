@@ -1,12 +1,48 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_outcome.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/encouragement_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/member_day_answers_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_without_page_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/opens_one_page_at_a_time.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/servant_member_outcome_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_content.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A cohort member's page, the «كراسة». [cohort] is the one the servant follows
 /// him through: encouragement goes through it.
-class ServantMemberScreen extends StatefulWidget {
+class ServantMemberScreen extends ConsumerStatefulWidget {
   final CoreCohort cohort;
   final ResolvedPersonInfo person;
 
@@ -17,20 +53,20 @@ class ServantMemberScreen extends StatefulWidget {
   });
 
   @override
-  State<ServantMemberScreen> createState() => _ServantMemberScreenState();
+  ConsumerState<ServantMemberScreen> createState() =>
+      _ServantMemberScreenState();
 }
 
-class _ServantMemberScreenState extends State<ServantMemberScreen>
+class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     with OpensOnePageAtATime {
-  late final ServantMemberCubit _cubit = ServantMemberCubit(
-    cohort: widget.cohort,
+  late final ServantMemberCubit _cubit = _memberCubitForUserOf(
+    ref.read(authBlocProvider),
   );
 
-  late final PersonAnswersCubit _answers = PersonAnswersCubit(
-    personRef: widget.person.personRef,
-    areAnswersAsked: () =>
-        FeatureFlagsRepository.I.enableSpiritualNotebookSupervision &&
-        SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
+  late final PersonAnswersCubit _answers = _answersAskedWhileOnWith(
+    questionsApi: ref.read(coreQuestionsApiProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
+    bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
   );
   final _openingDay = PendingActionsCubit();
   bool _isSheetOpen = false;
@@ -43,12 +79,17 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    final launcherService = ref.read(launcherServiceProvider);
+
+    final answersCubit = _answers;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
-    final bootstrap = SpiritualNotebookBootstrapCubit.I.state;
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider).state;
     final treeStages =
         bootstrap.program?.treeStages ?? const <ProgramTreeStageDef>[];
     // They say whether the class or service a rule comes from is which.
@@ -103,7 +144,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                 ),
               final ServantMemberLoaded loaded =>
                 BlocConsumer<PersonAnswersCubit, PersonAnswersState>(
-                  bloc: _answers,
+                  bloc: answersCubit,
                   listener: _sayAnswersNotReloaded,
                   builder: (_, answers) =>
                       BlocBuilder<PendingActionsCubit, Set<Object>>(
@@ -120,7 +161,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                               loaded.writeOnItsWay ==
                               ServantMemberWrite.encouragement,
                           encouragementSent: loaded.encouragementSent,
-                          ruleSummary: loaded.rule?.summaryInWords(
+                          ruleSummary: loaded.rule?.summaryIn(
+                            texts,
                             known: knownCohorts,
                           ),
                           answers: answers,
@@ -136,7 +178,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                           onOpenMedals: () =>
                               unawaited(_openMedals(loaded.medals)),
                           onOpenRule: () => unawaited(_openRule()),
-                          levelName: bootstrap.program?.levels.nameForLevel(
+                          levelName: bootstrap.program?.levels.levelNameIn(
+                            texts,
                             loaded.summary.levelAndPart.level,
                           ),
                           isSavingLevel:
@@ -149,7 +192,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
                           onDaySelected: (day) =>
                               unawaited(_openDayDetails(day, knownCohorts)),
                           onCall: (phone) =>
-                              unawaited(LauncherService.I.launchCall(phone)),
+                              unawaited(launcherService.launchCall(phone)),
                         ),
                       ),
                 ),
@@ -160,15 +203,9 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     );
   }
 
-  void _sayAnswersNotReloaded(
-    BuildContext context,
-    PersonAnswersState state,
-  ) {
+  void _sayAnswersNotReloaded(BuildContext context, PersonAnswersState state) {
     // The list over this page says its own.
-    if (state
-        case PersonAnswersReloadFailed(
-          :final error,
-        )
+    if (state case PersonAnswersReloadFailed(:final error)
         when context.isCurrentRoute) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
@@ -201,20 +238,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
       _ => false,
     };
     if (isRefused) {
-      unawaited(SpiritualNotebookBootstrapCubit.I.load(force: true));
+      unawaited(
+        ref.read(spiritualNotebookBootstrapCubitProvider).load(force: true),
+      );
     }
-    final message = switch (outcome) {
-      RefreshFailed() => 'تعذر تحميل بيانات المخدوم',
-      EncouragementSkipped(reason: EncouragementSkipReason.notLinked) =>
-        'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش',
-      EncouragementSkipped() => 'تعذر إرسال التشجيع',
-      EncouragementFailed(error: CoreRateLimitedException()) =>
-        'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)',
-      EncouragementFailed(:final error) => error.userMessage,
-      LevelSaved(:final levelSince) => levelSince.levelSavedFromDayInWords,
-      LevelSaveFailed(:final error) => error.ruleOrLevelSaveErrorInWords,
-      EncouragementSent() || null => null,
-    };
+    final message = outcome?.messageInWords;
     if (message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message, key: ServantMemberScreenKeys.outcome)),
@@ -222,13 +250,17 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
   }
 
   Future<void> _sendEncouragement(BuildContext context) async {
+    final texts = Translations.of(context).notebookClass;
+
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     final String? text;
     try {
       text = await EncouragementSheet.show(
         context,
-        title: 'تشجيع لـ ${widget.person.firstName}',
+        title: texts.encouragement.forMemberTitle(
+          name: widget.person.firstName,
+        ),
       );
     } finally {
       _isSheetOpen = false;
@@ -262,7 +294,11 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     try {
       choice = await ServantLevelDialog.show(
         context,
-        levels: SpiritualNotebookBootstrapCubit.I.state.program?.levels,
+        levels: ref
+            .read(spiritualNotebookBootstrapCubitProvider)
+            .state
+            .program
+            ?.levels,
         current: current,
       );
     } finally {
@@ -275,7 +311,9 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
 
   Future<void> _openMedals(MedalCollection medals) => openPageUnlessOneIsOpen(
     () => ServantMemberMedalsRoute(
-      title: 'أوسمة ${widget.person.firstName}',
+      title: Translations.of(
+        context,
+      ).notebookMedals.memberTitle(name: widget.person.firstName),
       medals: medals,
     ).pushForResult<void>(context),
   );
@@ -294,6 +332,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     String day,
     List<CoreCohort> knownCohorts,
   ) async {
+    final texts = Translations.of(context).notebookClass;
+
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
@@ -309,7 +349,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
       final read = dayView;
       if (read == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر تحميل علامات اليوم')),
+          SnackBar(content: Text(texts.memberDay.loadFailed)),
         );
 
         return;
@@ -325,6 +365,28 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
       _isSheetOpen = false;
     }
   }
+
+  ServantMemberCubit _memberCubitForUserOf(AuthBloc authBloc) =>
+      ServantMemberCubit(
+        cohort: widget.cohort,
+        readRole: () => CoreUserRole.of(authBloc.currentUserData),
+        supervisionApi: ref.read(coreSupervisionApiProvider),
+        featureFlags: ref.read(featureFlagsRepoProvider),
+      );
+
+  // An answers page may outlive this one and still ask, so nothing here reads
+  // the ref later.
+  PersonAnswersCubit _answersAskedWhileOnWith({
+    required CoreQuestionsApi questionsApi,
+    required FeatureFlagsRepository featureFlags,
+    required SpiritualNotebookBootstrapCubit bootstrap,
+  }) => PersonAnswersCubit(
+    personRef: widget.person.personRef,
+    questionsApi: questionsApi,
+    areAnswersAsked: () =>
+        featureFlags.enableSpiritualNotebookSupervision &&
+        bootstrap.state.hasRuleQuestionsWith(featureFlags),
+  );
 
   @override
   void dispose() {

@@ -1,25 +1,54 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/core_session_gate.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_notebook_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_app_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «نوتتي»: the servant's own notebook, under [CoreSessionGate].
-class ServantNotebookScreen extends StatefulWidget {
+class ServantNotebookScreen extends ConsumerStatefulWidget {
   const ServantNotebookScreen({super.key});
 
   @override
-  State<ServantNotebookScreen> createState() => _ServantNotebookScreenState();
+  ConsumerState<ServantNotebookScreen> createState() =>
+      _ServantNotebookScreenState();
 }
 
-class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
-  late final ServantNotebookCubit _cubit = ServantNotebookCubit();
+class _ServantNotebookScreenState extends ConsumerState<ServantNotebookScreen> {
+  late final ServantNotebookCubit _cubit = ServantNotebookCubit(
+    notebookApi: ref.read(coreNotebookApiProvider),
+    offlineQueue: ref.read(offlineMarkQueueProvider),
+    bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
+    featureFlags: ref.read(featureFlagsRepoProvider),
+    connectivity: ref.read(connectivityServiceProvider).connectivityStream,
+  );
 
   bool _isSheetOpen = false;
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookDay;
+
     return BlocProvider.value(
       value: _cubit,
       child:
@@ -34,7 +63,9 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                   profile: profile,
                   program: bootstrap.program,
                   isBeta: _cubit.isBeta,
-                  answersQuestions: bootstrap.hasRuleQuestions,
+                  answersQuestions: bootstrap.hasRuleQuestionsWith(
+                    ref.read(featureFlagsRepoProvider),
+                  ),
                   onOpenProgress: (progress) => unawaited(
                     _openProgress(context, progress, bootstrap.program),
                   ),
@@ -45,7 +76,7 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                   SpiritualNotebookBootstrapFailed(:final error) =>
                     CoreStatusView.retryableError(
                       key: ServantNotebookScreenKeys.loadFailed,
-                      title: 'تعذر تحميل النوتة',
+                      title: texts.screen.loadFailed,
                       message: error.userMessage,
                       onRetry: () => unawaited(
                         context.read<SpiritualNotebookBootstrapCubit>().load(
@@ -55,11 +86,11 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
                     ),
                   // A notebook that is off is not an error: its ways in are
                   // hidden, so only a stale one lands here.
-                  SpiritualNotebookBootstrapLoaded() => const CoreStatusView(
+                  SpiritualNotebookBootstrapLoaded() => CoreStatusView(
                     key: ServantNotebookScreenKeys.notebookOff,
                     icon: Symbols.event_busy,
-                    title: 'النوتة مش متاحة لحسابك دلوقتي',
-                    subtitle: 'أول ما تتفتح لحسابك هتلاقيها هنا.',
+                    title: texts.screen.offTitle,
+                    subtitle: texts.screen.offHint,
                   ),
                   SpiritualNotebookBootstrapInitial() ||
                   SpiritualNotebookBootstrapLoading() =>
@@ -86,7 +117,10 @@ class _ServantNotebookScreenState extends State<ServantNotebookScreen> {
         context,
         progress: progress,
         treeStages: program?.treeStages ?? const [],
-        levelName: program?.levels.nameForLevel(progress.level),
+        levelName: program?.levels.levelNameIn(
+          Translations.of(context),
+          progress.level,
+        ),
         streak: program?.streak,
       );
     } finally {

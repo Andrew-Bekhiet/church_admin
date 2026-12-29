@@ -1,6 +1,16 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/own_items_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/custom_item_form.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_editor.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_entry_tile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

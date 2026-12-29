@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -13,8 +13,8 @@ abstract final class NotebookContrast {
 
   /// The app's theme, light or dark, without the great-feast colours.
   static ThemeData appTheme({required bool dark}) => ThemingService.getDefault(
-    isDarkOverride: dark,
-    greatFeastThemeOverride: false,
+    isDark: dark,
+    greatFeastTheme: false,
   );
 
   /// The colour of the surface [finder] is drawn on: its nearest [Material].

@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cohort_member_tree_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/resolved_person_info_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_tree_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_seven_day_strip.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,6 +30,7 @@ class ServantMemberTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -30,8 +40,11 @@ class ServantMemberTile extends StatelessWidget {
     return Semantics(
       container: true,
       button: true,
-      label: '${person.displayName}، $subtitle',
-      hint: 'اضغط لفتح صفحة المخدوم',
+      label: texts.notebookClass.memberTile.semantics(
+        name: person.displayName,
+        status: subtitle,
+      ),
+      hint: texts.notebookClass.memberTile.openHint,
       child: InkWell(
         key: ServantMemberTileKeys.selfFor(member.personRef),
         onTap: onTap,
@@ -54,7 +67,7 @@ class ServantMemberTile extends StatelessWidget {
                         backgroundColor: colorScheme.primaryContainer,
                         foregroundColor: colorScheme.onPrimaryContainer,
                         child: Text(
-                          person.initial,
+                          person.initialIn(texts),
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onPrimaryContainer,
                             fontWeight: FontWeight.w700,
@@ -107,7 +120,7 @@ class ServantMemberTile extends StatelessWidget {
                           key: ServantMemberTileKeys.treeFor(member.personRef),
                           stage: tree.stage,
                           thirstState: member.treeThirstState,
-                          shapeLabel: tree.shapeLabel,
+                          shapeLabel: tree.shapeIn(texts),
                           thirstyFor: thirstyFor,
                         ),
                       if (member.lastDays.isNotEmpty)
@@ -139,17 +152,23 @@ class ServantMemberTile extends StatelessWidget {
   }
 
   String _statusSubtitle() {
-    if (!member.linked) return 'لسه مفعّلش الأبلكيشن';
+    if (!member.linked) return t.notebookClass.memberTile.notLinked;
     if (member.treeThirstState == TreeThirstState.lastDay) {
-      return 'النهارده آخر يوم لشجرته، سلسلة ${member.streak.inArabicDigits}';
+      return t.notebookClass.memberTile.lastDay(
+        streak: member.streak,
+      );
     }
     if (member.needsEncouragement) {
-      return 'محتاج تشجيع، ${member.completeDaysLast7.inArabicDigits} من ٧ أيام';
+      return t.notebookClass.memberTile.needsEncouragement(
+        days: member.completeDaysLast7,
+      );
     }
 
-    return '${member.completeDaysLast7.inArabicDigits} من ٧ أيام، '
-        'المستوى ${member.level.inArabicDigits}، '
-        'سلسلة ${member.streak.inArabicDigits}';
+    return t.notebookClass.memberTile.status(
+      days: member.completeDaysLast7,
+      level: member.level,
+      streak: member.streak,
+    );
   }
 }
 

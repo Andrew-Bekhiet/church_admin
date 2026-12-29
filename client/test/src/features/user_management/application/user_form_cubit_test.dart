@@ -1,7 +1,17 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/domain/create_user_request.dart';
+import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -38,6 +48,8 @@ void main() {
           invitation: const NoInvitation(),
         ),
         functions: functions,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       act: (cubit) async {
         final firstSave = cubit.save();
@@ -75,6 +87,7 @@ void main() {
       ),
       functions: functions,
       loggingService: logging,
+      analyticsService: AnalyticsService(const [], FakeLoggingService()),
     );
 
     setUp(() {

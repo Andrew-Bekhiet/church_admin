@@ -1,4 +1,27 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/person_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/person_answers_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_last_seven_days_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_contact_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_privacy_line.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_rule_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card_row.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_tree_status_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/tree_snapshot_named_by_stages.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,6 +96,7 @@ class ServantMemberContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -102,16 +126,18 @@ class ServantMemberContent extends StatelessWidget {
             cards: [
               ServantStatCard(
                 value: (summary.streak ?? 0).inArabicDigits,
-                label: 'سلسلة الأيام',
+                label: texts.notebookClass.memberStats.streak,
               ),
               ServantStatCard(
                 value: summary.levelAndPart.level.inArabicDigits,
-                label: 'المستوى (ج${summary.levelAndPart.part.inArabicDigits})',
+                label: texts.notebookClass.memberStats.levelAndPart(
+                  part: summary.levelAndPart.part,
+                ),
               ),
               ServantStatCard(
                 value: (summary.medals ?? 0).inArabicDigits,
-                label: 'وسام',
-                semanticHint: 'اضغط لعرض الأوسمة',
+                label: texts.notebookClass.memberStats.medals,
+                semanticHint: texts.notebookClass.memberStats.medalsHint,
                 onTap: onOpenMedals,
               ),
             ],
@@ -128,7 +154,9 @@ class ServantMemberContent extends StatelessWidget {
                     )
                   : const Icon(Symbols.favorite),
               label: Text(
-                isSendingEncouragement ? 'جاري الإرسال...' : 'ابعتله تشجيع',
+                isSendingEncouragement
+                    ? texts.notebookClass.member.sendingEncouragement
+                    : texts.notebookClass.member.encourage,
               ),
             ),
             AnimatedSwitcher(
@@ -146,7 +174,9 @@ class ServantMemberContent extends StatelessWidget {
                           child: Padding(
                             padding: const EdgeInsetsDirectional.all(12),
                             child: Text(
-                              'اتبعتت لـ ${person.firstName}، هتوصله في الإشعارات',
+                              texts.notebookClass.member.encouragementSent(
+                                name: person.firstName,
+                              ),
                               style: textTheme.bodySmall?.copyWith(
                                 color: notebookColors.onSuccessContainer,
                               ),
@@ -159,51 +189,12 @@ class ServantMemberContent extends StatelessWidget {
             ),
           ],
           const SizedBox(height: 12),
-          Card.outlined(
+          ServantLastSevenDaysCard(
             key: ServantMemberContentKeys.lastSevenDays,
-            color: colorScheme.surfaceContainerLowest,
-            child: Padding(
-              padding: const EdgeInsetsDirectional.symmetric(
-                horizontal: 4,
-                vertical: 14,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                spacing: 10,
-                children: [
-                  Padding(
-                    padding: const EdgeInsetsDirectional.symmetric(
-                      horizontal: 10,
-                    ),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            'آخر ٧ أيام',
-                            style: textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                        ),
-                        Text(
-                          '${(summary.completeDaysLast7 ?? 0).inArabicDigits} '
-                          'من ٧ كاملين',
-                          style: textTheme.bodySmall?.copyWith(
-                            color: colorScheme.onSurfaceVariant,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  ServantWeekStrip(
-                    days: lastSevenDays,
-                    daySemanticHint: 'اضغط لعرض علامات اليوم',
-                    onDaySelected: onDaySelected,
-                    busyDay: openingDay,
-                  ),
-                ],
-              ),
-            ),
+            days: lastSevenDays,
+            completeDaysCount: summary.completeDaysLast7 ?? 0,
+            openingDay: openingDay,
+            onDaySelected: onDaySelected,
           ),
           const SizedBox(height: 12),
           // While they are read, their card's shape holds the place.
@@ -236,11 +227,11 @@ class ServantMemberContent extends StatelessWidget {
                 size: _medalArtSize,
               ),
               title: Text(
-                medals.lastEarned?.definition.name ??
-                    'أوسمة ${person.firstName}',
+                medals.lastEarned?.nameIn(texts) ??
+                    texts.notebookMedals.memberTitle(name: person.firstName),
               ),
               subtitle: Text(
-                medals.summaryInWords,
+                medals.summaryIn(texts),
                 key: ServantMemberContentKeys.medalsSummary,
               ),
               trailing: const Icon(Symbols.chevron_forward),

@@ -1,0 +1,19 @@
+empties lib/src/features/data_entry
+empties test/src/features/data_entry
+
+lib/src/features/data_entry/application/family_edit -> lib/src/features/families/application/family_edit
+lib/src/features/data_entry/domain/family_edit -> lib/src/features/families/domain/family_edit
+lib/src/features/data_entry/domain/models/church.dart -> lib/src/features/families/domain/models/church.dart
+lib/src/features/data_entry/domain/models/family.dart -> lib/src/features/families/domain/models/family.dart
+lib/src/features/data_entry/domain/models/martial_status.dart -> lib/src/features/families/domain/models/martial_status.dart
+lib/src/features/data_entry/domain/models/person_type.dart -> lib/src/features/families/domain/models/person_type.dart
+lib/src/features/data_entry/domain/models/relationships/families_families.dart -> lib/src/features/families/domain/models/relationships/families_families.dart
+lib/src/features/data_entry/presentation/navigation/edit_family_route.dart -> lib/src/features/families/presentation/navigation/edit_family_route.dart
+lib/src/features/data_entry/presentation/navigation/view_family_route.dart -> lib/src/features/families/presentation/navigation/view_family_route.dart
+lib/src/features/data_entry/presentation/screens/edit_family -> lib/src/features/families/presentation/screens/edit_family
+lib/src/features/data_entry/presentation/screens/view_object_details/view_family.dart -> lib/src/features/families/presentation/screens/view_object_details/view_family.dart
+lib/src/features/data_entry/presentation/widgets/family -> lib/src/features/families/presentation/widgets/family
+lib/src/features/data_entry/presentation/widgets/family_details_list.dart -> lib/src/features/families/presentation/widgets/family_details_list.dart
+test/src/features/data_entry/application/family_edit -> test/src/features/families/application/family_edit
+test/src/features/data_entry/domain/family_edit -> test/src/features/families/domain/family_edit
+test/src/features/data_entry/presentation/screens/edit_family -> test/src/features/families/presentation/screens/edit_family

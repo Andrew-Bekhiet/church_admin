@@ -1,0 +1,9 @@
+lastRecordedByInfoFields:
+  title: بيانات آخر تسجيل
+  time: الوقت
+  user: بيانات الخادم
+  isFatherVisit: زيارة أب كاهن
+historyProperty:
+  recordNow: تحديث الآن
+  datePattern: "التاريخ: yyyy/M/d"
+  timePattern: "الساعة: h:m a"

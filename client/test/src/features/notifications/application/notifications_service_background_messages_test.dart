@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -27,14 +30,17 @@ void main() {
             stored = [];
             shown = [];
             when(
-              (NotificationsStorage.I as MockNotificationsStorage)
-                  .writeNotification(any),
+              (NotificationsServiceFixture.container.read(
+                notificationsStorageProvider,
+              ) as MockNotificationsStorage).writeNotification(any),
             ).thenAnswer(
               (write) async =>
                   stored.add(write.positionalArguments.single as Notification),
             );
             when(
-              (NotificationsService.I as MockNotificationsService).notify(
+              (NotificationsServiceFixture.container.read(
+                notificationsServiceProvider,
+              ) as MockNotificationsService).notify(
                 any,
                 notificationDetails: anyNamed('notificationDetails'),
                 id: anyNamed('id'),

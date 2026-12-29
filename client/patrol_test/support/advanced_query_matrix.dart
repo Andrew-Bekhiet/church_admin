@@ -1,4 +1,31 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/birthday_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/color_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_range_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_time_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/gender_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/phone_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/point_spatial_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/spatial_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/within_distance_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_enum_with_id.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'advanced_query_case.dart';
@@ -22,16 +49,18 @@ class AdvancedQueryMatrix {
     'showKodasCheckbox': false,
   };
 
+  final QueryableFields _fields;
+  final SearchableTypes _searchableTypes;
   final List<String> unbuildableCases = [];
 
   Iterable<QueryableType> get searchableTypes =>
-      AdvancedQueriesMetadata().allQueryables.where((type) => type.dao != null);
+      AdvancedQueriesMetadata().allQueryables.where(_searchableTypes.canSearch);
 
   Iterable<AdvancedQueryCase> get filterCases sync* {
     for (final type in searchableTypes) {
       for (final field in _reachableFields(
         type,
-        (t) => t.filterableFields,
+        _fields.filterableOf,
         {type.type},
       )) {
         for (final operator in field.operators) {
@@ -61,7 +90,7 @@ class AdvancedQueryMatrix {
     for (final type in searchableTypes) {
       for (final field in _reachableFields(
         type,
-        (t) => t.orderableFields,
+        _fields.orderableOf,
         {type.type},
       )) {
         yield AdvancedQueryCase(
@@ -76,15 +105,15 @@ class AdvancedQueryMatrix {
     }
   }
 
+  AdvancedQueryMatrix(this._fields, this._searchableTypes);
+
   Iterable<FieldMetadata> _reachableFields(
     QueryableType type,
     Iterable<FieldMetadata> Function(QueryableType) pickable,
     Set<Type> typesOnPath,
   ) sync* {
     for (final field in pickable(type)) {
-      final opensSubFields =
-          field.operators.isEmpty ||
-          !(field.fieldQueryableType?.isSelectableAsReference ?? true);
+      final opensSubFields = _searchableTypes.needsSubField(field);
 
       if (!opensSubFields) {
         yield field;
