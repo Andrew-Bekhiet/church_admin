@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
@@ -113,7 +114,7 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
             backgroundColor: Colors.greenAccent,
             content: Row(
               children: [
-                const Expanded(child: Text('تم استرجاع الاتصال بالانترنت')),
+                Expanded(child: Text(t.core.connectivity.restored)),
                 Icon(
                   Symbols.wifi,
                   color: Theme.of(context).primaryIconTheme.color,
@@ -128,7 +129,7 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
             backgroundColor: Colors.redAccent,
             content: Row(
               children: [
-                const Expanded(child: Text('لا يوجد اتصال بالانترنت!')),
+                Expanded(child: Text(t.core.connectivity.lost)),
                 Icon(
                   Symbols.wifi_off,
                   color: Theme.of(context).primaryIconTheme.color,

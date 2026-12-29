@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -51,6 +52,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final screenSize = MediaQuery.sizeOf(context);
 
     return BlocConsumer<AuthBloc, AuthState>(
@@ -61,7 +63,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
         final exception = state.exception;
         if (exception is EmailAlreadyInUseException) {
           ScaffoldMessenger.of(context).showInfoSnackBar(
-            'الحساب مسجل بالفعل. قم بتسجيل الدخول',
+            texts.login.accountExists,
           );
           setState(() => _isLogin = true);
 
@@ -70,18 +72,13 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
         ScaffoldMessenger.of(context).showErrorSnackBar(
           switch (exception) {
-            IncorrectCredentialsException() =>
-              'كلمة سر أو بريد إلكتروني غير صحيح',
-            WeakPasswordException() =>
-              'كلمة السر ضعيفة. برجاء اختيار كلمة سر أقوى',
-            TooManyAttemptsException() =>
-              'محاولات كثيرة. برجاء المحاولة مرة أخرى بعد قليل',
-            AuthNetworkException() =>
-              'تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت',
-            _ when _isLogin => 'تعذر تسجيل الدخول. برجاء المحاولة مرة أخرى.',
-            UnknownAuthException() =>
-              'تعذر إنشاء الحساب. برجاء المحاولة مرة أخرى.',
-            _ => 'حدث خطأ غير متوقع. برجاء المحاولة مرة أخرى.',
+            IncorrectCredentialsException() => texts.login.incorrectCredentials,
+            WeakPasswordException() => texts.login.weakPassword,
+            TooManyAttemptsException() => texts.login.tooManyAttempts,
+            AuthNetworkException() => texts.login.network,
+            _ when _isLogin => texts.login.signInFailed,
+            UnknownAuthException() => texts.login.signUpFailed,
+            _ => texts.login.unexpected,
           },
         );
       },

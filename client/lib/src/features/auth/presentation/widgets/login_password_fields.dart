@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
@@ -15,6 +16,7 @@ class LoginPasswordFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final theme = Theme.of(context);
 
     return Column(
@@ -23,14 +25,14 @@ class LoginPasswordFields extends StatelessWidget {
       children: [
         PasswordFormField(
           key: LoginScreenKeys.passwordFieldKey,
-          labelText: 'كلمة المرور',
+          labelText: texts.login.password,
           autoValidateMode: AutovalidateMode.onUserInteraction,
           textInputAction: TextInputAction.done,
           controller: passwordController,
           onFieldSubmitted: (_) => onSubmit,
           validator: (password) {
             if (password?.isEmpty ?? true) {
-              return 'كلمة المرور لا يمكن أن تكون فارغة';
+              return texts.login.passwordEmpty;
             }
 
             return null;
@@ -43,7 +45,7 @@ class LoginPasswordFields extends StatelessWidget {
             key: LoginScreenKeys.forgotPasswordButtonKey,
             onTap: () => const ForgotPasswordRoute().push(context),
             child: Text(
-              'نسيت كلمة المرور؟',
+              texts.login.forgotPassword,
               style: theme.textTheme.bodyLarge?.copyWith(
                 color: theme.colorScheme.primary,
               ),

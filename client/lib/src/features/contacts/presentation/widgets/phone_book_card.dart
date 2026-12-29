@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
@@ -26,6 +27,7 @@ class PhoneBookCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).contacts;
     final theme = Theme.of(context);
     final phones = ref.read(phoneNumberServiceProvider);
 
@@ -44,20 +46,23 @@ class PhoneBookCard extends ConsumerWidget {
                 Symbols.contact_phone,
                 color: theme.colorScheme.primary,
               ),
-              title: Text('أرقام التواصل', style: theme.textTheme.titleMedium),
+              title: Text(
+                texts.phoneBook.title,
+                style: theme.textTheme.titleMedium,
+              ),
             ),
             if (own.isEmpty && family.isEmpty)
-              const ListTile(
+              ListTile(
                 key: PhoneBookCardKeys.empty,
-                leading: Icon(Symbols.warning),
-                title: Text('لا توجد أرقام هاتف'),
+                leading: const Icon(Symbols.warning),
+                title: Text(texts.phoneBook.empty),
               ),
             for (final contact in own)
               PhoneNumberPropertyWidget(
                 key: PhoneBookCardKeys.contact(contact.id),
                 [
-                  contact.label ?? 'رقم الهاتف',
-                  if (contact.isMainPhone) '(أساسي)',
+                  contact.label ?? texts.phoneBook.defaultLabel,
+                  if (contact.isMainPhone) texts.phoneBook.mainSuffix,
                 ].join(' '),
                 phones.toDisplay(contact.phone),
                 (phone) => onCall(phone, isFamilyNumber: false),
@@ -70,7 +75,7 @@ class PhoneBookCard extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(start: 16, top: 8),
                 child: Text(
-                  'أرقام الأسرة',
+                  texts.phoneBook.familySection,
                   style: theme.textTheme.titleSmall?.copyWith(
                     color: theme.colorScheme.primary,
                   ),

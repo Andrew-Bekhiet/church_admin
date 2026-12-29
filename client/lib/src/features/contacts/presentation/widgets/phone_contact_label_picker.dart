@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
@@ -22,6 +23,7 @@ class PhoneContactLabelPicker extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).contacts;
     final familyRoles = context.watch<FamilyRolesCubit>().state;
 
     Future<void> pickCustomName() async {
@@ -50,7 +52,7 @@ class PhoneContactLabelPicker extends StatelessWidget {
             key: PhoneContactLabelPickerKeys.plainItem,
             leadingIcon: const Icon(Symbols.call),
             onPressed: () => onChanged(const FreePhoneContactLabel(null)),
-            child: const Text('رقم الهاتف'),
+            child: Text(texts.labelPicker.plainItem),
           ),
         for (final role in familyRoles)
           MenuItemButton(
@@ -64,7 +66,7 @@ class PhoneContactLabelPicker extends StatelessWidget {
             key: PhoneContactLabelPickerKeys.customItem,
             leadingIcon: const Icon(Symbols.edit),
             onPressed: pickCustomName,
-            child: const Text('اسم آخر...'),
+            child: Text(texts.labelPicker.customItem),
           ),
       ],
       builder: (_, controller, _) => ActionChip(
@@ -72,7 +74,7 @@ class PhoneContactLabelPicker extends StatelessWidget {
           FreePhoneContactLabel() => Symbols.call,
           RolePhoneContactLabel() => Symbols.family_restroom,
         }),
-        tooltip: 'تغيير اسم الرقم',
+        tooltip: texts.labelPicker.changeTooltip,
         label: Row(
           mainAxisSize: MainAxisSize.min,
           children: [

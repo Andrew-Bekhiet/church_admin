@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
@@ -248,7 +249,7 @@ class DataExportCubit extends Cubit<DataExportState> {
         groupsIds.isEmpty) {
       _analyticsService.track(const ExportEmptySelectionShow());
       _emitListenerState(
-        const DataExportMessage('اختر عنصرًا واحدًا على الأقل للمتابعة'),
+        DataExportMessage(t.dataExport.notice.emptySelection),
       );
 
       return;

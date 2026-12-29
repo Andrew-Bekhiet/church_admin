@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
@@ -45,13 +46,11 @@ class GeomapOptions with _$GeomapOptions {
 }
 
 enum GeoMapLayer {
-  areas('المناطق'),
-  streets('الشوارع'),
-  families('العائلات'),
-  stores('المتاجر'),
-  persons('المخدومين');
+  areas,
+  streets,
+  families,
+  stores,
+  persons;
 
-  final String label;
-
-  const GeoMapLayer(this.label);
+  String get label => t.maps.optionsSheet.layer(layer: this);
 }

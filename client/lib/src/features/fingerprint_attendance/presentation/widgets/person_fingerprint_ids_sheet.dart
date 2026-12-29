@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -58,6 +59,7 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).fingerprintAttendance;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -88,11 +90,11 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
           spacing: 12,
           children: [
             Text(
-              'بصمة الحضور',
+              texts.idsSheet.title,
               style: textTheme.headlineSmall?.copyWith(fontWeight: .bold),
             ),
             Text(
-              'أرقام ${widget.personName} على جهاز البصمة',
+              texts.idsSheet.subtitle(personName: widget.personName),
               style: textTheme.bodyLarge?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -105,24 +107,22 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
                   child: Center(child: CircularProgressIndicator()),
                 ),
               ],
-              PersonFingerprintIdsFailedToLoad() => const [
+              PersonFingerprintIdsFailedToLoad() => [
                 PersonFingerprintIdsSheetNotice(
                   key: PersonFingerprintIdsSheetKeys.loadErrorNotice,
                   icon: Symbols.cloud_off,
-                  title: 'تعذر تحميل أرقام البصمة',
-                  detail: 'تأكد من الاتصال بالإنترنت ثم افتح الصفحة مرة أخرى',
+                  title: texts.idsSheet.loadErrorTitle,
+                  detail: texts.idsSheet.loadErrorDetail,
                 ),
               ],
               PersonFingerprintIdsLoaded(:final fingerprintIds, :final write) =>
                 [
                   if (fingerprintIds.isEmpty)
-                    const PersonFingerprintIdsSheetNotice(
+                    PersonFingerprintIdsSheetNotice(
                       key: PersonFingerprintIdsSheetKeys.emptyNotice,
                       icon: Symbols.fingerprint,
-                      title: 'لا يوجد رقم بصمة بعد',
-                      detail:
-                          'أضف رقم هذا المخدوم على جهاز البصمة ليُسجَّل حضوره '
-                          'تلقائيًا كلما وضع إصبعه على الجهاز',
+                      title: texts.idsSheet.emptyTitle,
+                      detail: texts.idsSheet.emptyDetail,
                     )
                   else
                     Column(
@@ -141,7 +141,7 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
                     key: PersonFingerprintIdsSheetKeys.employeeCodeField,
                     field: _form.employeeCode,
                     translateError: FingerprintEmployeeCodeError.messageOf,
-                    labelText: 'رقم البصمة الجديد',
+                    labelText: texts.idsSheet.newCodeLabel,
                     prefixIcon: const Icon(Symbols.dialpad),
                     keyboardType: TextInputType.text,
                     autocorrect: false,
@@ -167,7 +167,7 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
                           ),
                         _ => const Icon(Symbols.add),
                       },
-                      label: const Text('إضافة الرقم'),
+                      label: Text(texts.idsSheet.addButton),
                     ),
                   ),
                 ],
@@ -181,14 +181,18 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
   void _addEmployeeCodeIfValid() => unawaited(_form.submitIfValid());
 
   Future<void> _removeIfConfirmed(PersonFingerprintId fingerprintId) async {
+    final texts = Translations.of(context).fingerprintAttendance;
     final cubit = context.read<PersonFingerprintIdsCubit>();
     final isConfirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'حذف رقم البصمة ${fingerprintId.employeeCode}؟',
-        explanation:
-            'لن يُسجَّل حضور ${widget.personName} تلقائيًا بهذا الرقم بعد حذفه',
-        confirmLabel: 'حذف',
+        title: texts.idsSheet.removeTitle(
+          employeeCode: fingerprintId.employeeCode,
+        ),
+        explanation: texts.idsSheet.removeExplanation(
+          personName: widget.personName,
+        ),
+        confirmLabel: texts.idsSheet.removeConfirm,
         isDestructive: true,
       ),
     );

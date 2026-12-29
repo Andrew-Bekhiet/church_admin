@@ -13,7 +13,7 @@ class MyAccountRoute extends HomeChildRoute {
     return Consumer(
       builder: (_, ref, _) => BlocBuilder<AuthBloc, AuthState>(
         bloc: ref.read(authBlocProvider),
-        builder: (_, state) {
+        builder: (context, state) {
           final (userId, userData) = switch (state.unwrapped) {
             AuthAuthenticated(:final authUser, :final userData) => (
               userData?.uid ?? authUser.hasuraUserId,
@@ -25,8 +25,10 @@ class MyAccountRoute extends HomeChildRoute {
           if (userId == null) {
             return Scaffold(
               appBar: AppBar(),
-              body: const Center(
-                child: Text('برجاء تسجيل الدخول للوصول إلى حسابك.'),
+              body: Center(
+                child: Text(
+                  Translations.of(context).home.myAccount.signInRequired,
+                ),
               ),
             );
           }

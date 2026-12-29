@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart';
@@ -34,6 +35,7 @@ class PhoneNumberPropertyWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).contacts;
     final Widget? trailing;
 
     if (value.isNotEmpty) {
@@ -43,21 +45,21 @@ class PhoneNumberPropertyWidget extends ConsumerWidget {
           IconButton(
             key: PhoneNumberPropertyWidgetKeys.callButton,
             icon: const Icon(Symbols.phone),
-            tooltip: 'اجراء مكالمة',
+            tooltip: texts.propertyWidget.call,
             onPressed: () => phoneCall(value),
           ),
           if (addToContacts case final addToContacts?)
             IconButton(
               key: PhoneNumberPropertyWidgetKeys.addToContactsButton,
               icon: const Icon(Symbols.person_add_alt),
-              tooltip: 'اضافة الى جهات الاتصال',
+              tooltip: texts.propertyWidget.addToContacts,
               onPressed: () => addToContacts(value),
             ),
           IconButton(
             icon: const ImageIcon(
               AssetImage('assets/whatsapp.png'),
             ),
-            tooltip: 'ارسال رسالة (واتساب)',
+            tooltip: texts.propertyWidget.whatsapp,
             onPressed: () {
               AnalyticsService.I.track(
                 WhatsappChatOpen(owner, isFamilyNumber: isFamilyNumber),
@@ -76,7 +78,10 @@ class PhoneNumberPropertyWidget extends ConsumerWidget {
           PopupMenuButton<PhoneNumberMenuAction>(
             itemBuilder: (_) => [
               for (final action in PhoneNumberMenuAction.values)
-                PopupMenuItem(value: action, child: Text(action.label)),
+                PopupMenuItem(
+                  value: action,
+                  child: Text(texts.menuAction(action: action)),
+                ),
             ],
             onSelected: (action) {
               switch (action) {
@@ -105,9 +110,9 @@ class PhoneNumberPropertyWidget extends ConsumerWidget {
         ],
       );
     } else if (showErrorIfEmpty) {
-      trailing = const Tooltip(
-        message: 'بيانات غير كاملة',
-        child: Icon(Symbols.warning),
+      trailing = Tooltip(
+        message: texts.propertyWidget.incompleteData,
+        child: const Icon(Symbols.warning),
       );
     } else {
       trailing = null;

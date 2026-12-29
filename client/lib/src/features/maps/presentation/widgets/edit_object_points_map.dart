@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
@@ -169,6 +170,8 @@ class _EditObjectPointsMap<T extends ViewableWithID>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return Scaffold(
       appBar: AppBar(
         actions: [
@@ -176,10 +179,12 @@ class _EditObjectPointsMap<T extends ViewableWithID>
             key: EditObjectPointsMapKeys.saveButton,
             onPressed: _save,
             icon: const Icon(Symbols.save),
-            tooltip: 'حفظ',
+            tooltip: texts.editObjectPoints.save,
           ),
         ],
-        title: Text('تعديل ${widget.initialObject.name}'),
+        title: Text(
+          texts.editObjectPoints.title(name: widget.initialObject.name),
+        ),
       ),
       body: MapSnappingSheet(
         sheetBelow: SnappingSheetContent(
@@ -258,9 +263,11 @@ class _EditObjectPointsMap<T extends ViewableWithID>
 
     if (hasTooFewPoints) {
       messenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           key: EditObjectPointsMapKeys.tooFewPointsMessage,
-          content: Text('يجب تحديد ثلاث نقاط على الأقل لرسم مساحة على الخريطة'),
+          content: Text(
+            Translations.of(context).maps.editObjectPoints.tooFewPoints,
+          ),
         ),
       );
 

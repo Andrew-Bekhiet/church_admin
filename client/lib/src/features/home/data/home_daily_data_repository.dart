@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/utils/to_coptic_date.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -13,22 +14,6 @@ import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
-
-const kCopticMonthsNames = [
-  'توت',
-  'بابه',
-  'هاتور',
-  'كيهك',
-  'طوبه',
-  'أمشير',
-  'برمهات',
-  'بشنس',
-  'بؤونه',
-  'أبيب',
-  'مسرى',
-  'باؤونه',
-  'نسيئ',
-];
 
 class HomeDailyDataRepository {
   final Clock _clock;
@@ -69,7 +54,7 @@ class HomeDailyDataRepository {
     final now = DateTime.now();
 
     return AdvancedQuery(
-      name: 'أعياد الميلاد',
+      name: t.home.birthdaysQueryName,
       queryableType: AdvancedQueriesMetadata().person,
       filters: [
         Filter(
@@ -119,7 +104,7 @@ class HomeDailyDataRepository {
 
     return '${numberFormat.format(day)}'
         ' '
-        '${kCopticMonthsNames[month - 1]}'
+        '${t.home.copticMonths[month - 1]}'
         ' '
         '${numberFormat.format(year)}'
         ' - '

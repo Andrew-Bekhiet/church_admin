@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:fancy_password_field/fancy_password_field.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -22,6 +23,8 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
+
     return FancyPasswordField(
       showPasswordIcon: const Icon(Symbols.visibility_off),
       hidePasswordIcon: const Icon(Symbols.visibility),
@@ -29,11 +32,11 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
       validationRules: {
         if (widget.getEmail case final getEmail?)
           PreventEmailSimilarityRule(getEmail: getEmail),
-        DigitValidationRule(customText: 'تحتوي على أرقام (0-9)'),
-        UppercaseValidationRule(customText: 'تحتوي على حروف كبيرة (A-Z)'),
-        LowercaseValidationRule(customText: 'تحتوي على حروف صغيرة (a-z)'),
+        DigitValidationRule(customText: texts.newPassword.digits),
+        UppercaseValidationRule(customText: texts.newPassword.uppercase),
+        LowercaseValidationRule(customText: texts.newPassword.lowercase),
         RegexValidationRule(
-          name: 'تحتوي على رموز (^ \$ * . [ ] { } ( ) ? " ! @ # % & / \\ , > < \' : ; | _ ~ `)',
+          name: texts.newPassword.symbols,
           regex:
               '[${RegExp.escape(r"^$.[]{}()?"
               r'"!@#%&/\,><'
@@ -41,14 +44,14 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
         ),
         MinCharactersValidationRule(
           _minPasswordLength,
-          customText: 'تتكون من على الأقل $_minPasswordLength حروف',
+          customText: texts.newPassword.minLength(count: _minPasswordLength),
         ),
       },
       textInputAction: TextInputAction.next,
-      decoration: const InputDecoration(
-        labelText: 'كلمة المرور',
+      decoration: InputDecoration(
+        labelText: texts.newPassword.label,
         errorMaxLines: 6,
-        errorStyle: TextStyle(fontSize: 14),
+        errorStyle: const TextStyle(fontSize: 14),
       ),
       autofillHints: const [AutofillHints.newPassword],
       passwordController: _passwordRulesController,
@@ -70,10 +73,10 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
             const SizedBox(height: 10),
             Text(
               switch (score) {
-                >= 0.9 => 'قوية',
-                >= 0.7 => 'متوسطة',
-                >= 0.5 => 'ضعيفة',
-                _ => 'ضعيفة جداً',
+                >= 0.9 => texts.newPassword.strong,
+                >= 0.7 => texts.newPassword.medium,
+                >= 0.5 => texts.newPassword.weak,
+                _ => texts.newPassword.veryWeak,
               },
               style: Theme.of(context).textTheme.bodyLarge,
             ),
@@ -83,7 +86,7 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
       controller: _passwordController,
       validator: (password) {
         if (password == null || password.isEmpty) {
-          return 'يجب ادخال كلمة المرور';
+          return texts.newPassword.required;
         }
 
         // Required to reevaluate rules
@@ -94,7 +97,7 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
             .join('\n');
 
         if (reason.isNotEmpty) {
-          return 'يجب على كلمة المرور أن:\n${reason.trim()}';
+          return texts.newPassword.mustSatisfy(reasons: reason.trim());
         }
 
         return null;
@@ -107,7 +110,7 @@ class PreventEmailSimilarityRule extends ValidationRule {
   final String Function() getEmail;
 
   @override
-  String get name => 'لا تحتوي على اسم المستخدم';
+  String get name => t.auth.newPassword.notContainUsername;
 
   PreventEmailSimilarityRule({required this.getEmail});
 

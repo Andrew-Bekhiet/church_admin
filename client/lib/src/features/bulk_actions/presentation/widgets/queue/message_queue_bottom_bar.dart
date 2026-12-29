@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/current_chat_state.dart';
@@ -35,6 +36,7 @@ class MessageQueueBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
     final primaryStyle = theme.primaryContainerFilledButtonStyle.copyWith(
@@ -56,7 +58,9 @@ class MessageQueueBottomBar extends StatelessWidget {
         children: [
           if (state.chatState == CurrentChatState.open)
             Text(
-              'هل أرسلتَ الرسالة إلى ${state.current.firstName}؟',
+              texts.queueBottomBar.sentQuestion(
+                firstName: state.current.firstName,
+              ),
               key: MessageQueueBottomBarKeys.sentQuestion,
               textAlign: TextAlign.center,
               style: theme.textTheme.titleSmall,
@@ -81,7 +85,9 @@ class MessageQueueBottomBar extends StatelessWidget {
                     key: MessageQueueBottomBarKeys.openChatButton,
                     style: primaryStyle,
                     icon: isRetry ? const Icon(Symbols.refresh) : channelIcon,
-                    label: Text(isRetry ? 'أعد المحاولة' : openChatLabel),
+                    label: Text(
+                      isRetry ? texts.queueBottomBar.retry : openChatLabel,
+                    ),
                     onPressed: onOpenChat,
                   ),
                 ),
@@ -92,7 +98,7 @@ class MessageQueueBottomBar extends StatelessWidget {
                     foregroundColor: colorScheme.onSurface,
                   ),
                   onPressed: onSkip,
-                  child: const Text('تخطَّ'),
+                  child: Text(texts.queueBottomBar.skip),
                 ),
               ],
 
@@ -103,7 +109,7 @@ class MessageQueueBottomBar extends StatelessWidget {
                     style: primaryStyle,
                     iconAlignment: IconAlignment.end,
                     icon: const Icon(Symbols.chevron_forward),
-                    label: const Text('أُرسلت، التالي'),
+                    label: Text(texts.queueBottomBar.confirmSent),
                     onPressed: onConfirmSent,
                   ),
                 ),
@@ -115,7 +121,7 @@ class MessageQueueBottomBar extends StatelessWidget {
                     side: BorderSide(color: colorScheme.error, width: 1.5),
                   ),
                   onPressed: onMarkNotSent,
-                  child: const Text('لم تُرسل'),
+                  child: Text(texts.queueBottomBar.markNotSent),
                 ),
               ],
             },

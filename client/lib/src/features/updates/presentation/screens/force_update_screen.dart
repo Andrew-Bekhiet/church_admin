@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
@@ -14,6 +15,7 @@ class ForceUpdateScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).updates;
     final featureFlagsRepo = ref.read(featureFlagsRepoProvider);
     final currentVersion = ref
         .read(packageInfoPluginProvider)
@@ -35,7 +37,7 @@ class ForceUpdateScreen extends ConsumerWidget {
             children: [
               FittedBox(child: Image.asset('assets/images/update.png')),
               Text(
-                'يوجد تحديث جديد متاح!',
+                texts.forceUpdate.title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineLarge,
               ),
@@ -60,7 +62,7 @@ class ForceUpdateScreen extends ConsumerWidget {
                         .launchUrl(featureFlagsRepo.downloadUrl),
                   );
                 },
-                child: const Text('تحديث الآن'),
+                child: Text(texts.forceUpdate.updateNow),
               ),
               if (releaseNotesUrl != null)
                 FilledButton.tonal(
@@ -79,7 +81,7 @@ class ForceUpdateScreen extends ConsumerWidget {
                           .launchUrl(releaseNotesUrl),
                     );
                   },
-                  child: const Text('ما الجديد؟'),
+                  child: Text(texts.forceUpdate.whatsNew),
                 ),
             ],
           ),

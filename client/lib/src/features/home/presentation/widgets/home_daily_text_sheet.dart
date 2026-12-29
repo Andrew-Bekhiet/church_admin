@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
@@ -41,6 +42,7 @@ class HomeDailyTextSheet extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).home;
     final textTheme = TextTheme.of(context);
     final homeCubit = context.read<HomeCubit>();
 
@@ -97,14 +99,14 @@ class HomeDailyTextSheet extends ConsumerWidget {
                         );
                       },
                       icon: const Icon(Symbols.share),
-                      label: const Text('مشاركة'),
+                      label: Text(texts.dailySheet.share),
                     ),
                     if (type.canShowAnother)
                       FilledButton.icon(
                         key: HomeDailyTextSheetKeys.newItemButtonKey,
                         onPressed: () => homeCubit.showAnotherDailyText(type),
                         icon: const Icon(Symbols.refresh),
-                        label: Text('${type.label} أخرى'),
+                        label: Text(texts.anotherDailyText(kind: type.label)),
                       ),
                   ],
                 ),

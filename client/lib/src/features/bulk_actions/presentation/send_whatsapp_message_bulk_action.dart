@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/message_channel_labels.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
@@ -8,7 +9,7 @@ class SendWhatsappMessageBulkAction extends SendMessageBulkAction {
   String get key => 'whatsapp_message';
 
   @override
-  String get label => 'رسالة واتساب';
+  String get label => t.bulkActions.actionLabels.whatsapp;
 
   @override
   Widget get icon => const WhatsappChannelLabels().icon;

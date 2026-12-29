@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -23,7 +24,7 @@ class UnderMaintenanceScreen extends ConsumerWidget {
             children: [
               FittedBox(child: Image.asset('assets/images/maintenance.png')),
               Text(
-                'يتم العمل على بعض التحديثات في الوقت الحالي',
+                Translations.of(context).underMaintenance.screen.title,
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.headlineLarge,
               ),

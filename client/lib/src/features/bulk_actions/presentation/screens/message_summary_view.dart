@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
@@ -30,6 +30,7 @@ class MessageSummaryView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final theme = Theme.of(context);
     final textTheme = theme.textTheme;
     final colorScheme = theme.colorScheme;
@@ -57,7 +58,7 @@ class MessageSummaryView extends StatelessWidget {
                 barStatuses: barStatuses,
               ),
               MessageSummaryGroup(
-                title: 'لم تُرسل أو تعذّر الفتح',
+                title: texts.notSentGroup.title,
                 titleKey: MessageSummaryViewKeys.notSentOrOpenFailedTitle,
                 dotColor: RecipientStatus.notSent.colorIn(colorScheme),
                 action: switch ((
@@ -83,7 +84,7 @@ class MessageSummaryView extends StatelessWidget {
                       subtitle: Text(
                         recipient.isOpenFailed
                             ? labels.of(recipient).openFailedTitle
-                            : 'لم تُرسل',
+                            : texts.summary.markNotSent,
                         key: recipient.isOpenFailed
                             ? MessageSummaryViewKeys.openFailedFor(
                                 recipient.person,
@@ -97,7 +98,7 @@ class MessageSummaryView extends StatelessWidget {
                 ],
               ),
               MessageSummaryGroup(
-                title: 'تخطّيتهم',
+                title: texts.summary.skippedTitle,
                 titleKey: MessageSummaryViewKeys.skippedTitle,
                 dotColor: RecipientStatus.skipped.colorIn(colorScheme),
                 rows: [
@@ -106,7 +107,7 @@ class MessageSummaryView extends StatelessWidget {
                 ],
               ),
               MessageSummaryGroup(
-                title: 'لم يصلهم الدور',
+                title: texts.summary.remainingTitle,
                 titleKey: MessageSummaryViewKeys.remainingTitle,
                 dotColor: RecipientStatus.pending.colorIn(colorScheme),
                 isHighlighted: true,
@@ -115,7 +116,9 @@ class MessageSummaryView extends StatelessWidget {
                   style: theme.primaryContainerFilledButtonStyle,
                   icon: const Icon(Symbols.play_arrow),
                   label: Text(
-                    'استأنف مع ${remaining.length.inArabicDigits}',
+                    texts.summary.resume(
+                      count: remaining.length,
+                    ),
                   ),
                   onPressed: cubit.resume,
                 ),
@@ -125,7 +128,7 @@ class MessageSummaryView extends StatelessWidget {
                 ],
               ),
               MessageSummaryGroup(
-                title: 'بدون رقم هاتف',
+                title: texts.summary.withoutPhoneTitle,
                 titleKey: MessageSummaryViewKeys.withoutPhoneTitle,
                 dotColor: RecipientStatus.pending.colorIn(colorScheme),
                 rows: [
@@ -145,7 +148,7 @@ class MessageSummaryView extends StatelessWidget {
                         ),
                         iconAlignment: IconAlignment.end,
                         icon: const Icon(Symbols.chevron_forward),
-                        label: const Text('أضف رقمًا'),
+                        label: Text(texts.summary.addPhone),
                         onPressed: () => unawaited(
                           _openPersonThenRefetchTheirPhones(
                             context,
@@ -157,7 +160,7 @@ class MessageSummaryView extends StatelessWidget {
                 ],
               ),
               MessageSummaryGroup(
-                title: 'أُرسلت',
+                title: texts.summary.sentTitle,
                 titleKey: MessageSummaryViewKeys.sentTitle,
                 dotColor: RecipientStatus.sent.colorIn(colorScheme),
                 isFoldable: !state.hasRemaining,
@@ -187,7 +190,7 @@ class MessageSummaryView extends StatelessWidget {
                         ),
                         onPressed: () =>
                             cubit.markNotSentIfSent(recipient.person),
-                        child: const Text('لم تُرسل'),
+                        child: Text(texts.summary.markNotSent),
                       ),
                     ),
                 ],
@@ -205,7 +208,7 @@ class MessageSummaryView extends StatelessWidget {
             ),
           ),
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إنهاء'),
+          child: Text(texts.summary.finish),
         ),
       ),
     );

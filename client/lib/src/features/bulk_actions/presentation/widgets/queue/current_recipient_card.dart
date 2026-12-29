@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/current_chat_state.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
@@ -79,7 +80,10 @@ class CurrentRecipientCard extends StatelessWidget {
                                   color: colorScheme.onPrimaryContainer,
                                 ),
                                 Text(
-                                  'فُتحت المحادثة',
+                                  Translations.of(context)
+                                      .bulkActions
+                                      .currentRecipient
+                                      .chatOpened,
                                   style: textTheme.labelMedium?.copyWith(
                                     color: colorScheme.onPrimaryContainer,
                                   ),

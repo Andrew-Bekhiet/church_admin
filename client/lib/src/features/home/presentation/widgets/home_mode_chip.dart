@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -38,7 +39,8 @@ class HomeModeChip extends StatelessWidget {
           ],
         ),
         labelStyle: TextTheme.of(context).titleSmall,
-        tooltip: 'تبديل إلى ${mode.other.label}',
+        tooltip: Translations.of(context).home
+            .switchMode(mode: mode.other.label),
         onPressed: onPressed,
         color: WidgetStatePropertyAll(colorScheme.surfaceContainerHigh),
         side: BorderSide.none,

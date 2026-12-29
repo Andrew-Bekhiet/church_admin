@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/splash_branding.dart';
@@ -59,9 +60,9 @@ class _ChurchAdminSplashScreenState
                 ),
                 if (_showTimeoutMessage) ...[
                   const SizedBox(height: 16),
-                  const Text(
-                    'جاري التحميل...',
-                    style: TextStyle(fontSize: 14),
+                  Text(
+                    Translations.of(context).core.splash.loading,
+                    style: const TextStyle(fontSize: 14),
                   ),
                 ],
               ],

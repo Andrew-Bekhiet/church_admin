@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -31,14 +31,13 @@ final class WhatsappChannelLabels extends MessageChannelLabels {
   Widget get icon => const ImageIcon(AssetImage('assets/whatsapp.png'));
 
   @override
-  String get openChatLabel => 'افتح المحادثة';
+  String get openChatLabel => t.bulkActions.whatsappChannel.openChat;
 
   @override
-  String get openFailedTitle => 'تعذّر فتح واتساب';
+  String get openFailedTitle => t.bulkActions.whatsappChannel.openFailedTitle;
 
   @override
-  String get openFailedReason =>
-      'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.';
+  String get openFailedReason => t.bulkActions.whatsappChannel.openFailedReason;
 
   @override
   String? get sendInsteadLabel => null;
@@ -57,23 +56,22 @@ final class SmsChannelLabels extends MessageChannelLabels {
   Widget get icon => const Icon(Symbols.sms);
 
   @override
-  String get openChatLabel => 'افتح الرسالة';
+  String get openChatLabel => t.bulkActions.smsChannel.openChat;
 
   @override
-  String get openFailedTitle => 'تعذّر فتح الرسائل';
+  String get openFailedTitle => t.bulkActions.smsChannel.openFailedTitle;
 
   @override
-  String get openFailedReason =>
-      'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.';
+  String get openFailedReason => t.bulkActions.smsChannel.openFailedReason;
 
   @override
-  String get sendInsteadLabel => 'أرسلها رسالة نصية';
+  String get sendInsteadLabel => t.bulkActions.smsChannel.sendInstead;
 
   @override
-  String get reachedByLabel => 'برسالة نصية';
+  String get reachedByLabel => t.bulkActions.smsChannel.reachedBy;
 
   const SmsChannelLabels();
 
   @override
-  String retryLabel(int count) => 'أرسل رسالة نصية لـ${count.inArabicDigits}';
+  String retryLabel(int count) => t.bulkActions.smsChannel.retry(count: count);
 }

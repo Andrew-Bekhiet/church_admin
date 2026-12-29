@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -26,6 +27,7 @@ class ObjectMarkerWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).maps;
     final objectColor = object.color ?? Theme.of(context).colorScheme.primary;
 
     final color = isFocused
@@ -78,7 +80,7 @@ class ObjectMarkerWidget extends ConsumerWidget {
                 ? object.color?.withValues(alpha: 1)
                 : null,
             action: SnackBarAction(
-              label: 'فتح',
+              label: texts.objectMarker.open,
               onPressed: () {
                 AnalyticsService.I.track(MapsMarkerDetailsOpen(object));
                 ref.read(viewableObjectServiceProvider).onTap(object);

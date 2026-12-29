@@ -1,16 +1,14 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/message_bubble.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/message_run_app_bar.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/message_run_bottom_bar.dart';
-import 'package:church_admin/src/features/bulk_actions/utils/bulk_actions_phrases.dart';
 import 'package:church_admin/src/features/message_templates/presentation/message_template_editing_controller.dart';
 import 'package:church_admin/src/features/message_templates/presentation/widgets/message_template_field.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,6 +26,7 @@ class MessageComposeView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final theme = Theme.of(context);
     final cubit = context.read<MessageRunCubit>();
     final textTheme = theme.textTheme;
@@ -52,7 +51,7 @@ class MessageComposeView extends StatelessWidget {
         ),
         children: [
           MessageTemplateField(
-            label: 'الرسالة للجميع',
+            label: texts.compose.messageForAll,
             controller: templateController,
           ),
           if (previewRecipient != null)
@@ -63,7 +62,9 @@ class MessageComposeView extends StatelessWidget {
                 spacing: 6,
                 children: [
                   Text(
-                    'معاينة لأول مخدوم: ${previewRecipient.person.name}',
+                    texts.compose.previewForFirst(
+                      name: previewRecipient.person.name,
+                    ),
                     style: textTheme.titleSmall,
                   ),
                   MessageBubble(
@@ -104,9 +105,10 @@ class MessageComposeView extends StatelessWidget {
                       ),
                       Expanded(
                         child: Text(
-                          'ستُفتح محادثة مع '
-                          '${withPhoneCount.inArabicDigits} من '
-                          '${state.recipients.length.inArabicDigits}',
+                          texts.compose.willOpenChats(
+                            withPhone: withPhoneCount,
+                            total: state.recipients.length,
+                          ),
                           style: textTheme.titleMedium?.copyWith(
                             color: colorScheme.onSurface,
                           ),
@@ -126,9 +128,11 @@ class MessageComposeView extends StatelessWidget {
                           child: Text(
                             key: MessageComposeViewKeys.withoutPhoneNote,
                             anyoneHasAPhone
-                                ? _findThemInTheSummaryNote(withoutPhoneCount)
-                                : _addNumbersFromTheirPagesFirstNote(
-                                    withoutPhoneCount,
+                                ? texts.compose.withoutPhoneInSummary(
+                                    count: withoutPhoneCount,
+                                  )
+                                : texts.compose.withoutPhoneAddFirst(
+                                    count: withoutPhoneCount,
                                   ),
                             style: textTheme.bodyMedium?.copyWith(
                               color: colorScheme.onSecondaryContainer,
@@ -149,12 +153,13 @@ class MessageComposeView extends StatelessWidget {
               top: 8,
             ),
             title: Text(
-              'افتح المحادثة التالية تلقائيًا',
+              texts.compose.autoOpenNext,
               style: textTheme.titleSmall,
             ),
             subtitle: Text(
-              'بعد ${BulkActionsPhrases.secondsInWords(MessageRunCubit.nextChatDelay.inSeconds)} '
-              'من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال',
+              texts.compose.autoOpenNextHint(
+                seconds: MessageRunCubit.nextChatDelay.inSeconds,
+              ),
             ),
             value: state.opensNextChatOnReturn,
             onChanged: (isEnabled) =>
@@ -179,7 +184,7 @@ class MessageComposeView extends StatelessWidget {
               ),
               iconAlignment: IconAlignment.end,
               icon: const Icon(Symbols.chevron_forward),
-              label: Text('ابدأ مع ${_peopleInWords(withPhoneCount)}'),
+              label: Text(texts.compose.start(count: withPhoneCount)),
               onPressed: canStart
                   ? () => cubit.saveTextAndStart(templateController.template)
                   : null,
@@ -187,50 +192,6 @@ class MessageComposeView extends StatelessWidget {
           },
         ),
       ),
-    );
-  }
-
-  String _peopleInWords(int count) {
-    final inPlural = '${count.inArabicDigits} مخدومين';
-
-    return Intl.plural(
-      count,
-      zero: inPlural,
-      one: 'مخدوم واحد',
-      two: 'مخدومَين',
-      few: inPlural,
-      many: '${count.inArabicDigits} مخدومًا',
-      other: '${count.inArabicDigits} مخدوم',
-      locale: BulkActionsPhrases.locale,
-    );
-  }
-
-  String _findThemInTheSummaryNote(int count) {
-    const pluralTail = 'بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم';
-
-    return Intl.plural(
-      count,
-      one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
-      two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
-      few: '${count.inArabicDigits} مخدومين $pluralTail',
-      many: '${count.inArabicDigits} مخدومًا $pluralTail',
-      other: '${count.inArabicDigits} مخدوم $pluralTail',
-      locale: BulkActionsPhrases.locale,
-    );
-  }
-
-  String _addNumbersFromTheirPagesFirstNote(int count) {
-    const forEveryone =
-        'لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا';
-
-    return Intl.plural(
-      count,
-      one: 'هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا',
-      two: 'المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا',
-      few: forEveryone,
-      many: forEveryone,
-      other: forEveryone,
-      locale: BulkActionsPhrases.locale,
     );
   }
 }

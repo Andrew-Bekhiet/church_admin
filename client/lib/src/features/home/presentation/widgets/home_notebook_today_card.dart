@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
@@ -38,6 +38,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).home;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final doneCount = water.where((drop) => drop.done).length;
@@ -75,7 +76,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  'نوتتي النهارده',
+                                  texts.notebookToday.title,
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
@@ -129,9 +130,10 @@ class HomeNotebookTodayCard extends StatelessWidget {
                 ),
                 if (water.isNotEmpty)
                   Semantics(
-                    label:
-                        'مية النهارده ${doneCount.inArabicDigits} من '
-                        '${water.length.inArabicDigits}',
+                    label: texts.notebookToday.water(
+                      done: doneCount,
+                      total: water.length,
+                    ),
                     child: ExcludeSemantics(
                       child: ServantWaterToday(
                         key: HomeNotebookTodayCardKeys.water,
@@ -143,7 +145,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
                   child: FilledButton(
                     key: HomeNotebookTodayCardKeys.openButton,
                     onPressed: onOpen,
-                    child: const Text('افتح نوتتي'),
+                    child: Text(texts.notebookToday.open),
                   ),
                 ),
               ],

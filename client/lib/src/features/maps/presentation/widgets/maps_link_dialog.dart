@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
@@ -38,8 +39,10 @@ class _MapsLinkDialogState extends ConsumerState<MapsLinkDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return AlertDialog(
-      title: const Text('تحديد الموقع من رابط خرائط'),
+      title: Text(texts.linkDialog.title),
       content: TextField(
         key: MapsLinkDialogKeys.linkField,
         autofocus: true,
@@ -54,9 +57,9 @@ class _MapsLinkDialogState extends ConsumerState<MapsLinkDialog> {
         },
         onSubmitted: (_) => _submit(),
         decoration: InputDecoration(
-          hintText: 'رابط خرائط أو Plus Code',
+          hintText: texts.linkDialog.hint,
           helperText: _pastedFromClipboard
-              ? 'تم لصق الرابط من الحافظة، يمكنك تغييره'
+              ? texts.linkDialog.pastedFromClipboard
               : null,
           helperMaxLines: 2,
         ),
@@ -64,12 +67,12 @@ class _MapsLinkDialogState extends ConsumerState<MapsLinkDialog> {
       actions: [
         TextButton(
           onPressed: () => Navigator.of(context).pop(),
-          child: const Text('إلغاء'),
+          child: Text(texts.linkDialog.cancel),
         ),
         FilledButton(
           key: MapsLinkDialogKeys.submit,
           onPressed: _submit,
-          child: const Text('تحديد الموقع'),
+          child: Text(texts.linkDialog.submit),
         ),
       ],
     );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -54,6 +55,8 @@ class _ExportEntitiesSelectionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataExport;
+
     return BlocConsumer<DataExportCubit, DataExportState>(
       bloc: _cubit,
       listenWhen: (_, current) => current is DataExportStateListener,
@@ -89,11 +92,11 @@ class _ExportEntitiesSelectionScreenState
                     spacing: 4,
                     children: [
                       Text(
-                        'ملفات التصدير المحفوظة',
+                        texts.savedFiles.title,
                         style: theme.textTheme.titleLarge,
                       ),
                       Text(
-                        'اضغط على ملف لفتحه، أو اضغط على بدء عملية تصدير جديدة',
+                        texts.savedFiles.hint,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -108,7 +111,7 @@ class _ExportEntitiesSelectionScreenState
               DataExportSelectingObjects() => AppBar(
                 title: TitleSearchField(
                   searchStream: _cubit.searchController,
-                  title: const Text('تصدير البيانات'),
+                  title: Text(texts.selection.title),
                 ),
                 bottom: TabBar(
                   tabs: [
@@ -118,8 +121,8 @@ class _ExportEntitiesSelectionScreenState
                             .read(viewableObjectServiceProvider)
                             .getDefaultIconFor<Area>(),
                       ),
-                      child: const Text(
-                        'المناطق',
+                      child: Text(
+                        texts.selection.areasTab,
                         key: ExportEntitiesSelectionScreenKeys.areasTab,
                       ),
                     ),
@@ -129,8 +132,8 @@ class _ExportEntitiesSelectionScreenState
                             .read(viewableObjectServiceProvider)
                             .getDefaultIconFor<Service>(),
                       ),
-                      child: const Text(
-                        'الخدمات',
+                      child: Text(
+                        texts.selection.servicesTab,
                         key: ExportEntitiesSelectionScreenKeys.servicesTab,
                       ),
                     ),
@@ -140,7 +143,7 @@ class _ExportEntitiesSelectionScreenState
                             .read(viewableObjectServiceProvider)
                             .getDefaultIconFor<Class>(),
                       ),
-                      text: 'الفصول',
+                      text: texts.selection.classesTab,
                     ),
                     Tab(
                       icon: Icon(
@@ -148,7 +151,7 @@ class _ExportEntitiesSelectionScreenState
                             .read(viewableObjectServiceProvider)
                             .getDefaultIconFor<Group>(),
                       ),
-                      text: 'المجموعات',
+                      text: texts.selection.groupsTab,
                     ),
                   ],
                 ),
@@ -200,7 +203,7 @@ class _ExportEntitiesSelectionScreenState
               DataExportListSavedFiles() => FloatingActionButton.extended(
                 onPressed: _cubit.startNewExport,
                 icon: const Icon(Symbols.upload),
-                label: const Text('بدء عملية تصدير جديدة'),
+                label: Text(texts.savedFiles.startNewExportButton),
               ),
               DataExportSelectingObjects() => FloatingActionButton.extended(
                 key: ExportEntitiesSelectionScreenKeys.startExportButton,
@@ -211,7 +214,7 @@ class _ExportEntitiesSelectionScreenState
                   groupsIds: _selectedIdsIn(_groupsSelection),
                 ),
                 icon: const Icon(Symbols.play_arrow),
-                label: const Text('بدء التصدير'),
+                label: Text(texts.selection.startExportButton),
               ),
               _ => null,
             },

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:flutter_contacts/flutter_contacts.dart' show Contact;
 import 'package:material_ui/material_ui.dart';
 
@@ -16,15 +17,17 @@ class _ContactImportDialogState extends State<ContactImportDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).contacts;
+
     return AlertDialog(
-      title: const Text('اختيار العناصر'),
+      title: Text(texts.importDialog.title),
       content: SizedBox(
         width: MediaQuery.sizeOf(context).width * 0.8,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             CheckboxListTile(
-              title: const Text('الاسم'),
+              title: Text(texts.importDialog.name),
               subtitle: Text(widget.contact.displayName ?? ''),
               value: _useContactName,
               onChanged: (value) =>
@@ -67,7 +70,7 @@ class _ContactImportDialogState extends State<ContactImportDialog> {
             useContactName: _useContactName,
             numbers: _numbersToImport,
           )),
-          child: const Text('تم'),
+          child: Text(texts.importDialog.done),
         ),
       ],
     );

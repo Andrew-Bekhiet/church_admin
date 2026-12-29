@@ -52,8 +52,377 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   }) => Translations(meta: meta ?? this.$meta);
 
   // Translations
+  late final Translations$auth$ar_EG auth = Translations$auth$ar_EG._(_root);
+  late final Translations$bulkActions$ar_EG bulkActions =
+      Translations$bulkActions$ar_EG._(_root);
+  late final Translations$contacts$ar_EG contacts =
+      Translations$contacts$ar_EG._(_root);
+  late final Translations$core$ar_EG core = Translations$core$ar_EG._(_root);
+  late final Translations$dataExport$ar_EG dataExport =
+      Translations$dataExport$ar_EG._(_root);
+  late final Translations$downloadApp$ar_EG downloadApp =
+      Translations$downloadApp$ar_EG._(_root);
+  late final Translations$fingerprintAttendance$ar_EG fingerprintAttendance =
+      Translations$fingerprintAttendance$ar_EG._(_root);
+  late final Translations$home$ar_EG home = Translations$home$ar_EG._(_root);
   late final Translations$localAuth$ar_EG localAuth =
       Translations$localAuth$ar_EG._(_root);
+  late final Translations$maps$ar_EG maps = Translations$maps$ar_EG._(_root);
+  late final Translations$messageTemplates$ar_EG messageTemplates =
+      Translations$messageTemplates$ar_EG._(_root);
+  late final Translations$notifications$ar_EG notifications =
+      Translations$notifications$ar_EG._(_root);
+  late final Translations$settings$ar_EG settings =
+      Translations$settings$ar_EG._(_root);
+  late final Translations$underMaintenance$ar_EG underMaintenance =
+      Translations$underMaintenance$ar_EG._(_root);
+  late final Translations$updateUserData$ar_EG updateUserData =
+      Translations$updateUserData$ar_EG._(_root);
+  late final Translations$updates$ar_EG updates = Translations$updates$ar_EG._(
+    _root,
+  );
+}
+
+// Path: auth
+class Translations$auth$ar_EG {
+  Translations$auth$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$auth$loading$ar_EG loading =
+      Translations$auth$loading$ar_EG._(_root);
+  late final Translations$auth$login$ar_EG login =
+      Translations$auth$login$ar_EG._(_root);
+  late final Translations$auth$agreement$ar_EG agreement =
+      Translations$auth$agreement$ar_EG._(_root);
+  late final Translations$auth$newPassword$ar_EG newPassword =
+      Translations$auth$newPassword$ar_EG._(_root);
+  late final Translations$auth$emailVerification$ar_EG emailVerification =
+      Translations$auth$emailVerification$ar_EG._(_root);
+  late final Translations$auth$forgotPassword$ar_EG forgotPassword =
+      Translations$auth$forgotPassword$ar_EG._(_root);
+  late final Translations$auth$unapproved$ar_EG unapproved =
+      Translations$auth$unapproved$ar_EG._(_root);
+  late final Translations$auth$invitationCode$ar_EG invitationCode =
+      Translations$auth$invitationCode$ar_EG._(_root);
+  late final Translations$auth$signOut$ar_EG signOut =
+      Translations$auth$signOut$ar_EG._(_root);
+  late final Translations$auth$passwordField$ar_EG passwordField =
+      Translations$auth$passwordField$ar_EG._(_root);
+}
+
+// Path: bulkActions
+class Translations$bulkActions$ar_EG {
+  Translations$bulkActions$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$bulkActions$messageFields$ar_EG messageFields =
+      Translations$bulkActions$messageFields$ar_EG._(_root);
+  late final Translations$bulkActions$actionLabels$ar_EG actionLabels =
+      Translations$bulkActions$actionLabels$ar_EG._(_root);
+  late final Translations$bulkActions$selectionBar$ar_EG selectionBar =
+      Translations$bulkActions$selectionBar$ar_EG._(_root);
+  late final Translations$bulkActions$whatsappChannel$ar_EG whatsappChannel =
+      Translations$bulkActions$whatsappChannel$ar_EG._(_root);
+  late final Translations$bulkActions$smsChannel$ar_EG smsChannel =
+      Translations$bulkActions$smsChannel$ar_EG._(_root);
+  late final Translations$bulkActions$runAppBar$ar_EG runAppBar =
+      Translations$bulkActions$runAppBar$ar_EG._(_root);
+  late final Translations$bulkActions$compose$ar_EG compose =
+      Translations$bulkActions$compose$ar_EG._(_root);
+  late final Translations$bulkActions$queue$ar_EG queue =
+      Translations$bulkActions$queue$ar_EG._(_root);
+  late final Translations$bulkActions$loadFailure$ar_EG loadFailure =
+      Translations$bulkActions$loadFailure$ar_EG._(_root);
+  late final Translations$bulkActions$loading$ar_EG loading =
+      Translations$bulkActions$loading$ar_EG._(_root);
+  late final Translations$bulkActions$summary$ar_EG summary =
+      Translations$bulkActions$summary$ar_EG._(_root);
+  late final Translations$bulkActions$notSentGroup$ar_EG notSentGroup =
+      Translations$bulkActions$notSentGroup$ar_EG._(_root);
+  late final Translations$bulkActions$summaryHeader$ar_EG summaryHeader =
+      Translations$bulkActions$summaryHeader$ar_EG._(_root);
+  late final Translations$bulkActions$foldIndicator$ar_EG foldIndicator =
+      Translations$bulkActions$foldIndicator$ar_EG._(_root);
+  late final Translations$bulkActions$currentRecipient$ar_EG currentRecipient =
+      Translations$bulkActions$currentRecipient$ar_EG._(_root);
+  late final Translations$bulkActions$queueBottomBar$ar_EG queueBottomBar =
+      Translations$bulkActions$queueBottomBar$ar_EG._(_root);
+  late final Translations$bulkActions$countdown$ar_EG countdown =
+      Translations$bulkActions$countdown$ar_EG._(_root);
+  late final Translations$bulkActions$openFailedNotice$ar_EG openFailedNotice =
+      Translations$bulkActions$openFailedNotice$ar_EG._(_root);
+  late final Translations$bulkActions$passProgress$ar_EG passProgress =
+      Translations$bulkActions$passProgress$ar_EG._(_root);
+  late final Translations$bulkActions$messageEditor$ar_EG messageEditor =
+      Translations$bulkActions$messageEditor$ar_EG._(_root);
+  late final Translations$bulkActions$phoneSheet$ar_EG phoneSheet =
+      Translations$bulkActions$phoneSheet$ar_EG._(_root);
+  late final Translations$bulkActions$phoneTile$ar_EG phoneTile =
+      Translations$bulkActions$phoneTile$ar_EG._(_root);
+
+  /// ar-EG: '(one) {محدد واحد} (two) {محددان} (few) {${count: wholeNumber} محددين} (many) {${count: wholeNumber} محددًا} (other) {${count: wholeNumber} محدد}'
+  String selectedCount({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'محدد واحد',
+        two: 'محددان',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} محددين',
+        many: '${_root.$meta.types['wholeNumber']!.format(count)} محددًا',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} محدد',
+      );
+
+  /// ar-EG: '(one) {ثانية واحدة} (two) {ثانيتين} (few) {${seconds: wholeNumber} ثوانٍ} (other) {${seconds: wholeNumber} ثانية}'
+  String delay({required num seconds}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        seconds,
+        one: 'ثانية واحدة',
+        two: 'ثانيتين',
+        few: '${_root.$meta.types['wholeNumber']!.format(seconds)} ثوانٍ',
+        other: '${_root.$meta.types['wholeNumber']!.format(seconds)} ثانية',
+      );
+
+  /// ar-EG: '(one) {لديه رقم} (two) {لديهما رقم} (other) {لديهم رقم}'
+  String haveAPhone({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'لديه رقم',
+        two: 'لديهما رقم',
+        other: 'لديهم رقم',
+      );
+}
+
+// Path: contacts
+class Translations$contacts$ar_EG {
+  Translations$contacts$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$contacts$phoneBook$ar_EG phoneBook =
+      Translations$contacts$phoneBook$ar_EG._(_root);
+  late final Translations$contacts$labelText$ar_EG labelText =
+      Translations$contacts$labelText$ar_EG._(_root);
+  late final Translations$contacts$labelPicker$ar_EG labelPicker =
+      Translations$contacts$labelPicker$ar_EG._(_root);
+  late final Translations$contacts$error$ar_EG error =
+      Translations$contacts$error$ar_EG._(_root);
+  late final Translations$contacts$phoneField$ar_EG phoneField =
+      Translations$contacts$phoneField$ar_EG._(_root);
+  late final Translations$contacts$editor$ar_EG editor =
+      Translations$contacts$editor$ar_EG._(_root);
+  late final Translations$contacts$importDialog$ar_EG importDialog =
+      Translations$contacts$importDialog$ar_EG._(_root);
+  late final Translations$contacts$nameDialog$ar_EG nameDialog =
+      Translations$contacts$nameDialog$ar_EG._(_root);
+
+  /// ar-EG: '(sms) {ارسال رسالة} (copy) {نسخ}'
+  String menuAction({required PhoneNumberMenuAction action}) {
+    switch (action) {
+      case PhoneNumberMenuAction.sms:
+        return 'ارسال رسالة';
+      case PhoneNumberMenuAction.copy:
+        return 'نسخ';
+    }
+  }
+
+  late final Translations$contacts$propertyWidget$ar_EG propertyWidget =
+      Translations$contacts$propertyWidget$ar_EG._(_root);
+}
+
+// Path: core
+class Translations$core$ar_EG {
+  Translations$core$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$core$connectivity$ar_EG connectivity =
+      Translations$core$connectivity$ar_EG._(_root);
+  late final Translations$core$error$ar_EG error =
+      Translations$core$error$ar_EG._(_root);
+  late final Translations$core$splash$ar_EG splash =
+      Translations$core$splash$ar_EG._(_root);
+  late final Translations$core$confirmationDialog$ar_EG confirmationDialog =
+      Translations$core$confirmationDialog$ar_EG._(_root);
+  late final Translations$core$searchField$ar_EG searchField =
+      Translations$core$searchField$ar_EG._(_root);
+  late final Translations$core$elapsedTime$ar_EG elapsedTime =
+      Translations$core$elapsedTime$ar_EG._(_root);
+  late final Translations$core$about$ar_EG about =
+      Translations$core$about$ar_EG._(_root);
+  late final Translations$core$formattedValue$ar_EG formattedValue =
+      Translations$core$formattedValue$ar_EG._(_root);
+}
+
+// Path: dataExport
+class Translations$dataExport$ar_EG {
+  Translations$dataExport$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$dataExport$savedFiles$ar_EG savedFiles =
+      Translations$dataExport$savedFiles$ar_EG._(_root);
+  late final Translations$dataExport$selection$ar_EG selection =
+      Translations$dataExport$selection$ar_EG._(_root);
+  late final Translations$dataExport$notice$ar_EG notice =
+      Translations$dataExport$notice$ar_EG._(_root);
+  late final Translations$dataExport$inProgress$ar_EG inProgress =
+      Translations$dataExport$inProgress$ar_EG._(_root);
+  late final Translations$dataExport$completed$ar_EG completed =
+      Translations$dataExport$completed$ar_EG._(_root);
+}
+
+// Path: downloadApp
+class Translations$downloadApp$ar_EG {
+  Translations$downloadApp$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$downloadApp$downloadAppScreen$ar_EG
+  downloadAppScreen = Translations$downloadApp$downloadAppScreen$ar_EG._(_root);
+}
+
+// Path: fingerprintAttendance
+class Translations$fingerprintAttendance$ar_EG {
+  Translations$fingerprintAttendance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(blank) {اكتب رقم البصمة أولًا} (alreadyLinked) {هذا الرقم مسجَّل من قبل لهذا المخدوم أو لمخدوم آخر} (changeNotSaved) {تعذر حفظ التغيير، تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى}'
+  String employeeCodeError({required FingerprintEmployeeCodeError error}) {
+    switch (error) {
+      case FingerprintEmployeeCodeError.blank:
+        return 'اكتب رقم البصمة أولًا';
+      case FingerprintEmployeeCodeError.alreadyLinked:
+        return 'هذا الرقم مسجَّل من قبل لهذا المخدوم أو لمخدوم آخر';
+      case FingerprintEmployeeCodeError.changeNotSaved:
+        return 'تعذر حفظ التغيير، تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى';
+    }
+  }
+
+  late final Translations$fingerprintAttendance$lastSync$ar_EG lastSync =
+      Translations$fingerprintAttendance$lastSync$ar_EG._(_root);
+  late final Translations$fingerprintAttendance$idTile$ar_EG idTile =
+      Translations$fingerprintAttendance$idTile$ar_EG._(_root);
+  late final Translations$fingerprintAttendance$idsButton$ar_EG idsButton =
+      Translations$fingerprintAttendance$idsButton$ar_EG._(_root);
+  late final Translations$fingerprintAttendance$idsSheet$ar_EG idsSheet =
+      Translations$fingerprintAttendance$idsSheet$ar_EG._(_root);
+}
+
+// Path: home
+class Translations$home$ar_EG {
+  Translations$home$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(summary) {الرئيسية} (services) {الخدمات} (sundaySchoolPersons) {المخدومين} (areas) {المناطق} (streets) {الشوارع} (families) {العائلات} (stores) {المتاجر} (churchDataPersons) {الأفراد}'
+  String tab({required HomeTab tab}) {
+    switch (tab) {
+      case HomeTab.summary:
+        return 'الرئيسية';
+      case HomeTab.services:
+        return 'الخدمات';
+      case HomeTab.sundaySchoolPersons:
+        return 'المخدومين';
+      case HomeTab.areas:
+        return 'المناطق';
+      case HomeTab.streets:
+        return 'الشوارع';
+      case HomeTab.families:
+        return 'العائلات';
+      case HomeTab.stores:
+        return 'المتاجر';
+      case HomeTab.churchDataPersons:
+        return 'الأفراد';
+    }
+  }
+
+  late final Translations$home$createTabs$ar_EG createTabs =
+      Translations$home$createTabs$ar_EG._(_root);
+
+  /// ar-EG: '(verse) {الآية} (sneksar) {السنكسار} (saying) {أقوال أباء}'
+  String dailyTypeTitle({required HomeDailyDataType type}) {
+    switch (type) {
+      case HomeDailyDataType.verse:
+        return 'الآية';
+      case HomeDailyDataType.sneksar:
+        return 'السنكسار';
+      case HomeDailyDataType.saying:
+        return 'أقوال أباء';
+    }
+  }
+
+  /// ar-EG: '(verse) {آية} (sneksar) {سنكسار} (saying) {مقولة}'
+  String dailyTypeLabel({required HomeDailyDataType type}) {
+    switch (type) {
+      case HomeDailyDataType.verse:
+        return 'آية';
+      case HomeDailyDataType.sneksar:
+        return 'سنكسار';
+      case HomeDailyDataType.saying:
+        return 'مقولة';
+    }
+  }
+
+  late final Translations$home$myAccount$ar_EG myAccount =
+      Translations$home$myAccount$ar_EG._(_root);
+  late final Translations$home$summary$ar_EG summary =
+      Translations$home$summary$ar_EG._(_root);
+  late final Translations$home$birthdaysCard$ar_EG birthdaysCard =
+      Translations$home$birthdaysCard$ar_EG._(_root);
+
+  /// ar-EG: '، '
+  String get listSeparator => '، ';
+
+  late final Translations$home$dailyRows$ar_EG dailyRows =
+      Translations$home$dailyRows$ar_EG._(_root);
+  late final Translations$home$dailySheet$ar_EG dailySheet =
+      Translations$home$dailySheet$ar_EG._(_root);
+  late final Translations$home$drawer$ar_EG drawer =
+      Translations$home$drawer$ar_EG._(_root);
+  late final Translations$home$listHeader$ar_EG listHeader =
+      Translations$home$listHeader$ar_EG._(_root);
+  late final Translations$home$myClass$ar_EG myClass =
+      Translations$home$myClass$ar_EG._(_root);
+  late final Translations$home$notebookToday$ar_EG notebookToday =
+      Translations$home$notebookToday$ar_EG._(_root);
+  late final Translations$home$search$ar_EG search =
+      Translations$home$search$ar_EG._(_root);
+  List<String> get copticMonths => [
+    'توت',
+    'بابه',
+    'هاتور',
+    'كيهك',
+    'طوبه',
+    'أمشير',
+    'برمهات',
+    'بشنس',
+    'بؤونه',
+    'أبيب',
+    'مسرى',
+    'باؤونه',
+    'نسيئ',
+  ];
+
+  /// ar-EG: 'أعياد الميلاد'
+  String get birthdaysQueryName => 'أعياد الميلاد';
+
+  /// ar-EG: 'تبديل إلى ${mode: String}'
+  String switchMode({required String mode}) => 'تبديل إلى ${mode}';
+
+  /// ar-EG: '${kind: String} أخرى'
+  String anotherDailyText({required String kind}) => '${kind} أخرى';
 }
 
 // Path: localAuth
@@ -71,6 +440,1700 @@ class Translations$localAuth$ar_EG {
   signOutConfirmation = Translations$localAuth$signOutConfirmation$ar_EG._(
     _root,
   );
+}
+
+// Path: maps
+class Translations$maps$ar_EG {
+  Translations$maps$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$maps$optionsSheet$ar_EG optionsSheet =
+      Translations$maps$optionsSheet$ar_EG._(_root);
+  late final Translations$maps$pickerTitles$ar_EG pickerTitles =
+      Translations$maps$pickerTitles$ar_EG._(_root);
+  late final Translations$maps$dataSelectionTile$ar_EG dataSelectionTile =
+      Translations$maps$dataSelectionTile$ar_EG._(_root);
+  late final Translations$maps$locationActionsBar$ar_EG locationActionsBar =
+      Translations$maps$locationActionsBar$ar_EG._(_root);
+  late final Translations$maps$editObjectLocation$ar_EG editObjectLocation =
+      Translations$maps$editObjectLocation$ar_EG._(_root);
+  late final Translations$maps$editObjectPoints$ar_EG editObjectPoints =
+      Translations$maps$editObjectPoints$ar_EG._(_root);
+  late final Translations$maps$linkDialog$ar_EG linkDialog =
+      Translations$maps$linkDialog$ar_EG._(_root);
+  late final Translations$maps$objectMarker$ar_EG objectMarker =
+      Translations$maps$objectMarker$ar_EG._(_root);
+  late final Translations$maps$viewGeodata$ar_EG viewGeodata =
+      Translations$maps$viewGeodata$ar_EG._(_root);
+}
+
+// Path: messageTemplates
+class Translations$messageTemplates$ar_EG {
+  Translations$messageTemplates$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$messageTemplates$field$ar_EG field =
+      Translations$messageTemplates$field$ar_EG._(_root);
+}
+
+// Path: notifications
+class Translations$notifications$ar_EG {
+  Translations$notifications$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$notifications$reminders$ar_EG reminders =
+      Translations$notifications$reminders$ar_EG._(_root);
+  late final Translations$notifications$remoteChannel$ar_EG remoteChannel =
+      Translations$notifications$remoteChannel$ar_EG._(_root);
+  late final Translations$notifications$details$ar_EG details =
+      Translations$notifications$details$ar_EG._(_root);
+}
+
+// Path: settings
+class Translations$settings$ar_EG {
+  Translations$settings$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$settings$screen$ar_EG screen =
+      Translations$settings$screen$ar_EG._(_root);
+  late final Translations$settings$appearance$ar_EG appearance =
+      Translations$settings$appearance$ar_EG._(_root);
+  late final Translations$settings$notifications$ar_EG notifications =
+      Translations$settings$notifications$ar_EG._(_root);
+  late final Translations$settings$unsavedChanges$ar_EG unsavedChanges =
+      Translations$settings$unsavedChanges$ar_EG._(_root);
+}
+
+// Path: underMaintenance
+class Translations$underMaintenance$ar_EG {
+  Translations$underMaintenance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$underMaintenance$screen$ar_EG screen =
+      Translations$underMaintenance$screen$ar_EG._(_root);
+}
+
+// Path: updateUserData
+class Translations$updateUserData$ar_EG {
+  Translations$updateUserData$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$updateUserData$spiritData$ar_EG spiritData =
+      Translations$updateUserData$spiritData$ar_EG._(_root);
+  late final Translations$updateUserData$dateField$ar_EG dateField =
+      Translations$updateUserData$dateField$ar_EG._(_root);
+}
+
+// Path: updates
+class Translations$updates$ar_EG {
+  Translations$updates$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$updates$forceUpdate$ar_EG forceUpdate =
+      Translations$updates$forceUpdate$ar_EG._(_root);
+  late final Translations$updates$outdatedFeature$ar_EG outdatedFeature =
+      Translations$updates$outdatedFeature$ar_EG._(_root);
+  late final Translations$updates$updateBanner$ar_EG updateBanner =
+      Translations$updates$updateBanner$ar_EG._(_root);
+}
+
+// Path: auth.loading
+class Translations$auth$loading$ar_EG {
+  Translations$auth$loading$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جاري التحميل...'
+  String get loading => 'جاري التحميل...';
+
+  /// ar-EG: 'خطأ في تسجيل الدخول'
+  String get error => 'خطأ في تسجيل الدخول';
+}
+
+// Path: auth.login
+class Translations$auth$login$ar_EG {
+  Translations$auth$login$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كنيسة السيدة العذراء مريم'
+  String get churchTitle => 'كنيسة السيدة العذراء مريم';
+
+  /// ar-EG: 'قم بتسجيل الدخول أو إنشاء حساب'
+  String get prompt => 'قم بتسجيل الدخول أو إنشاء حساب';
+
+  /// ar-EG: 'تسجيل الدخول'
+  String get signIn => 'تسجيل الدخول';
+
+  /// ar-EG: 'إنشاء حساب جديد'
+  String get signUp => 'إنشاء حساب جديد';
+
+  /// ar-EG: 'ليس لديك حساب؟'
+  String get noAccount => 'ليس لديك حساب؟';
+
+  /// ar-EG: 'لديك حساب بالفعل؟'
+  String get haveAccount => 'لديك حساب بالفعل؟';
+
+  /// ar-EG: 'إنشاء حساب جديد'
+  String get switchToSignUp => 'إنشاء حساب جديد';
+
+  /// ar-EG: 'تسجيل الدخول'
+  String get switchToSignIn => 'تسجيل الدخول';
+
+  /// ar-EG: 'البريد الإلكتروني'
+  String get email => 'البريد الإلكتروني';
+
+  /// ar-EG: 'البريد الإلكتروني لا يمكن أن يكون فارغاً'
+  String get emailEmpty => 'البريد الإلكتروني لا يمكن أن يكون فارغاً';
+
+  /// ar-EG: 'البريد الإلكتروني غير صالح'
+  String get emailInvalid => 'البريد الإلكتروني غير صالح';
+
+  /// ar-EG: 'كلمة المرور'
+  String get password => 'كلمة المرور';
+
+  /// ar-EG: 'كلمة المرور لا يمكن أن تكون فارغة'
+  String get passwordEmpty => 'كلمة المرور لا يمكن أن تكون فارغة';
+
+  /// ar-EG: 'نسيت كلمة المرور؟'
+  String get forgotPassword => 'نسيت كلمة المرور؟';
+
+  /// ar-EG: 'تأكيد كلمة المرور'
+  String get confirmPassword => 'تأكيد كلمة المرور';
+
+  /// ar-EG: 'كلمتا المرور غير متطابقتين'
+  String get passwordsDiffer => 'كلمتا المرور غير متطابقتين';
+
+  /// ar-EG: 'الحساب مسجل بالفعل. قم بتسجيل الدخول'
+  String get accountExists => 'الحساب مسجل بالفعل. قم بتسجيل الدخول';
+
+  /// ar-EG: 'كلمة سر أو بريد إلكتروني غير صحيح'
+  String get incorrectCredentials => 'كلمة سر أو بريد إلكتروني غير صحيح';
+
+  /// ar-EG: 'كلمة السر ضعيفة. برجاء اختيار كلمة سر أقوى'
+  String get weakPassword => 'كلمة السر ضعيفة. برجاء اختيار كلمة سر أقوى';
+
+  /// ar-EG: 'محاولات كثيرة. برجاء المحاولة مرة أخرى بعد قليل'
+  String get tooManyAttempts =>
+      'محاولات كثيرة. برجاء المحاولة مرة أخرى بعد قليل';
+
+  /// ar-EG: 'تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت'
+  String get network => 'تعذر الاتصال بالخادم. تأكد من اتصالك بالإنترنت';
+
+  /// ar-EG: 'تعذر تسجيل الدخول. برجاء المحاولة مرة أخرى.'
+  String get signInFailed => 'تعذر تسجيل الدخول. برجاء المحاولة مرة أخرى.';
+
+  /// ar-EG: 'تعذر إنشاء الحساب. برجاء المحاولة مرة أخرى.'
+  String get signUpFailed => 'تعذر إنشاء الحساب. برجاء المحاولة مرة أخرى.';
+
+  /// ar-EG: 'حدث خطأ غير متوقع. برجاء المحاولة مرة أخرى.'
+  String get unexpected => 'حدث خطأ غير متوقع. برجاء المحاولة مرة أخرى.';
+}
+
+// Path: auth.agreement
+class Translations$auth$agreement$ar_EG {
+  Translations$auth$agreement$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بإنشائك حساب فإنك توافق على '
+  String get prefix => 'بإنشائك حساب فإنك توافق على ';
+
+  /// ar-EG: 'شروط الاستخدام'
+  String get terms => 'شروط الاستخدام';
+
+  /// ar-EG: ' و'
+  String get and => ' و';
+
+  /// ar-EG: 'سياسة الخصوصية'
+  String get privacy => 'سياسة الخصوصية';
+}
+
+// Path: auth.newPassword
+class Translations$auth$newPassword$ar_EG {
+  Translations$auth$newPassword$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كلمة المرور'
+  String get label => 'كلمة المرور';
+
+  /// ar-EG: 'تحتوي على أرقام (0-9)'
+  String get digits => 'تحتوي على أرقام (0-9)';
+
+  /// ar-EG: 'تحتوي على حروف كبيرة (A-Z)'
+  String get uppercase => 'تحتوي على حروف كبيرة (A-Z)';
+
+  /// ar-EG: 'تحتوي على حروف صغيرة (a-z)'
+  String get lowercase => 'تحتوي على حروف صغيرة (a-z)';
+
+  /// ar-EG: 'تتكون من على الأقل ${count: int} حروف'
+  String minLength({required int count}) => 'تتكون من على الأقل ${count} حروف';
+
+  /// ar-EG: 'قوية'
+  String get strong => 'قوية';
+
+  /// ar-EG: 'متوسطة'
+  String get medium => 'متوسطة';
+
+  /// ar-EG: 'ضعيفة'
+  String get weak => 'ضعيفة';
+
+  /// ar-EG: 'ضعيفة جداً'
+  String get veryWeak => 'ضعيفة جداً';
+
+  /// ar-EG: 'يجب ادخال كلمة المرور'
+  String get required => 'يجب ادخال كلمة المرور';
+
+  /// ar-EG: 'يجب على كلمة المرور أن: ${reasons: String}'
+  String mustSatisfy({required String reasons}) =>
+      'يجب على كلمة المرور أن:\n${reasons}';
+
+  /// ar-EG: 'لا تحتوي على اسم المستخدم'
+  String get notContainUsername => 'لا تحتوي على اسم المستخدم';
+
+  /// ar-EG: 'تحتوي على رموز (^ \$ * . [ ] { } ( ) ? " ! @ # % & / \\ , > < ' : ; | _ ~ `)'
+  String get symbols =>
+      'تحتوي على رموز (^ \$ * . [ ] { } ( ) ? " ! @ # % & / \\ , > < \' : ; | _ ~ `)';
+}
+
+// Path: auth.emailVerification
+class Translations$auth$emailVerification$ar_EG {
+  Translations$auth$emailVerification$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'التحقق من البريد الإلكتروني'
+  String get title => 'التحقق من البريد الإلكتروني';
+
+  /// ar-EG: 'بريدك الإلكتروني'
+  String get yourEmail => 'بريدك الإلكتروني';
+
+  /// ar-EG: 'تم إرسال رسالة إلى ${email: String} افتحها واضغط على الرابط، ثم ارجع للتطبيق واضغط على تأكيد البريد الإلكتروني'
+  String sent({required String email}) =>
+      'تم إرسال رسالة إلى ${email} \nافتحها واضغط على الرابط، ثم ارجع للتطبيق واضغط على تأكيد البريد الإلكتروني';
+
+  /// ar-EG: 'لا تنس التحقق من الرسائل غير المرغوب فيها (Spam/Junk)'
+  String get checkSpam =>
+      'لا تنس التحقق من الرسائل غير المرغوب فيها (Spam/Junk)';
+
+  /// ar-EG: 'تمام! ضغطت على الرابط'
+  String get confirm => 'تمام! ضغطت على الرابط';
+
+  /// ar-EG: 'إعادة إرسال رسالة التحقق'
+  String get resend => 'إعادة إرسال رسالة التحقق';
+
+  /// ar-EG: 'تم إعادة إرسال رسالة التحقق'
+  String get resent => 'تم إعادة إرسال رسالة التحقق';
+
+  /// ar-EG: 'إذا كان لديك كود دعوة، يمكنك تفعيل الحساب الآن'
+  String get haveInvitation => 'إذا كان لديك كود دعوة، يمكنك تفعيل الحساب الآن';
+}
+
+// Path: auth.forgotPassword
+class Translations$auth$forgotPassword$ar_EG {
+  Translations$auth$forgotPassword$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'نسيت كلمة المرور'
+  String get title => 'نسيت كلمة المرور';
+
+  /// ar-EG: 'سيتم إرسال لينك لتغيير كلمة المرور على بريدك الإلكتروني المسجل بالتطبيق'
+  String get explanation =>
+      'سيتم إرسال لينك لتغيير كلمة المرور على بريدك الإلكتروني المسجل بالتطبيق';
+
+  /// ar-EG: 'البريد الإلكتروني'
+  String get email => 'البريد الإلكتروني';
+
+  /// ar-EG: 'البريد الإلكتروني لا يمكن أن يكون فارغاً'
+  String get emailEmpty => 'البريد الإلكتروني لا يمكن أن يكون فارغاً';
+
+  /// ar-EG: 'البريد الإلكتروني غير صالح'
+  String get emailInvalid => 'البريد الإلكتروني غير صالح';
+
+  /// ar-EG: 'إرسال'
+  String get send => 'إرسال';
+
+  /// ar-EG: 'إذا كان ${email: String} مسجلاً بالفعل في التطبيق، سيتم إرسال لينك لتغيير كلمة المرور على بريدك الإلكتروني'
+  String sent({required String email}) =>
+      'إذا كان ${email} مسجلاً بالفعل في التطبيق، سيتم إرسال لينك لتغيير كلمة المرور على بريدك الإلكتروني';
+
+  /// ar-EG: 'رجوع'
+  String get back => 'رجوع';
+}
+
+// Path: auth.unapproved
+class Translations$auth$unapproved$ar_EG {
+  Translations$auth$unapproved$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'في انتظار الموافقة'
+  String get title => 'في انتظار الموافقة';
+
+  /// ar-EG: 'أو قم بإدخال كود الدعوة لتفعيل حسابك'
+  String get orInvitation => 'أو قم بإدخال كود الدعوة لتفعيل حسابك';
+
+  /// ar-EG: 'يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤلين في البرنامج'
+  String get explanation =>
+      'يجب ان يتم الموافقة على دخولك للبيانات من قبل أحد المشرفين أو المسؤلين في البرنامج';
+}
+
+// Path: auth.invitationCode
+class Translations$auth$invitationCode$ar_EG {
+  Translations$auth$invitationCode$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كود الدعوة'
+  String get label => 'كود الدعوة';
+
+  /// ar-EG: 'يمكنك أن تسأل أحد المشرفين ليعطيك كود دعوة'
+  String get helper => 'يمكنك أن تسأل أحد المشرفين ليعطيك كود دعوة';
+
+  /// ar-EG: 'برجاء إدخال كود الدخول لتفعيل حسابك'
+  String get required => 'برجاء إدخال كود الدخول لتفعيل حسابك';
+
+  /// ar-EG: 'تفعيل الحساب بالكود'
+  String get apply => 'تفعيل الحساب بالكود';
+}
+
+// Path: auth.signOut
+class Translations$auth$signOut$ar_EG {
+  Translations$auth$signOut$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تسجيل الخروج'
+  String get label => 'تسجيل الخروج';
+}
+
+// Path: auth.passwordField
+class Translations$auth$passwordField$ar_EG {
+  Translations$auth$passwordField$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كلمة السر'
+  String get label => 'كلمة السر';
+
+  /// ar-EG: 'برجاء ادخال كلمة السر'
+  String get required => 'برجاء ادخال كلمة السر';
+}
+
+// Path: bulkActions.messageFields
+class Translations$bulkActions$messageFields$ar_EG {
+  Translations$bulkActions$messageFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الاسم الأول'
+  String get firstName => 'الاسم الأول';
+}
+
+// Path: bulkActions.actionLabels
+class Translations$bulkActions$actionLabels$ar_EG {
+  Translations$bulkActions$actionLabels$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'رسالة نصية'
+  String get sms => 'رسالة نصية';
+
+  /// ar-EG: 'رسالة واتساب'
+  String get whatsapp => 'رسالة واتساب';
+}
+
+// Path: bulkActions.selectionBar
+class Translations$bulkActions$selectionBar$ar_EG {
+  Translations$bulkActions$selectionBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الغاء التحديد'
+  String get clearSelectionTooltip => 'الغاء التحديد';
+}
+
+// Path: bulkActions.whatsappChannel
+class Translations$bulkActions$whatsappChannel$ar_EG {
+  Translations$bulkActions$whatsappChannel$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'افتح المحادثة'
+  String get openChat => 'افتح المحادثة';
+
+  /// ar-EG: 'تعذّر فتح واتساب'
+  String get openFailedTitle => 'تعذّر فتح واتساب';
+
+  /// ar-EG: 'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.'
+  String get openFailedReason =>
+      'قد يكون واتساب غير مثبّت على الجهاز، أو الرقم غير مسجّل عليه.';
+}
+
+// Path: bulkActions.smsChannel
+class Translations$bulkActions$smsChannel$ar_EG {
+  Translations$bulkActions$smsChannel$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'افتح الرسالة'
+  String get openChat => 'افتح الرسالة';
+
+  /// ar-EG: 'تعذّر فتح الرسائل'
+  String get openFailedTitle => 'تعذّر فتح الرسائل';
+
+  /// ar-EG: 'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.'
+  String get openFailedReason =>
+      'لم نجد تطبيقًا للرسائل على هذا الجهاز، أو الرقم غير صالح.';
+
+  /// ar-EG: 'أرسلها رسالة نصية'
+  String get sendInstead => 'أرسلها رسالة نصية';
+
+  /// ar-EG: 'برسالة نصية'
+  String get reachedBy => 'برسالة نصية';
+
+  /// ar-EG: 'أرسل رسالة نصية لـ${count: wholeNumber}'
+  String retry({required num count}) =>
+      'أرسل رسالة نصية لـ${_root.$meta.types['wholeNumber']!.format(count)}';
+}
+
+// Path: bulkActions.runAppBar
+class Translations$bulkActions$runAppBar$ar_EG {
+  Translations$bulkActions$runAppBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إلغاء'
+  String get cancel => 'إلغاء';
+}
+
+// Path: bulkActions.compose
+class Translations$bulkActions$compose$ar_EG {
+  Translations$bulkActions$compose$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كل سنة وانت طيب يا ${firstName: String} 🎂'
+  String defaultMessage({required String firstName}) =>
+      'كل سنة وانت طيب يا ${firstName} 🎂';
+
+  /// ar-EG: 'الرسالة للجميع'
+  String get messageForAll => 'الرسالة للجميع';
+
+  /// ar-EG: 'معاينة لأول مخدوم: ${name: String}'
+  String previewForFirst({required String name}) =>
+      'معاينة لأول مخدوم: ${name}';
+
+  /// ar-EG: 'ستُفتح محادثة مع ${withPhone: wholeNumber} من ${total: wholeNumber}'
+  String willOpenChats({required num withPhone, required num total}) =>
+      'ستُفتح محادثة مع ${_root.$meta.types['wholeNumber']!.format(withPhone)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
+
+  /// ar-EG: 'افتح المحادثة التالية تلقائيًا'
+  String get autoOpenNext => 'افتح المحادثة التالية تلقائيًا';
+
+  /// ar-EG: '(zero) {${count: wholeNumber} مخدومين} (one) {مخدوم واحد} (two) {مخدومَين} (few) {${count: wholeNumber} مخدومين} (many) {${count: wholeNumber} مخدومًا} (other) {${count: wholeNumber} مخدوم}'
+  String people({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        zero: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+        one: 'مخدوم واحد',
+        two: 'مخدومَين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+        many: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومًا',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
+      );
+
+  /// ar-EG: '(one) {مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه} (two) {مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما} (few) {${count: wholeNumber} مخدومين بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم} (many) {${count: wholeNumber} مخدومًا بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم} (other) {${count: wholeNumber} مخدوم بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم}'
+  String withoutPhoneInSummary({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one: 'مخدوم واحد بدون رقم هاتف — ستجده في الملخص لتضيف رقمه',
+    two: 'مخدومان بدون رقم هاتف — ستجدهما في الملخص لتضيف رقميهما',
+    few:
+        '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم',
+    many:
+        '${_root.$meta.types['wholeNumber']!.format(count)} مخدومًا بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم',
+    other:
+        '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم بدون رقم هاتف — ستجدهم في الملخص لتضيف أرقامهم',
+  );
+
+  /// ar-EG: '(one) {هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا} (two) {المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا} (other) {لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا}'
+  String withoutPhoneAddFirst({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'هذا المخدوم بدون رقم هاتف — أضف رقمه من صفحته أولًا',
+        two: 'المخدومان بدون رقم هاتف — أضف رقميهما من صفحتيهما أولًا',
+        other: 'لا يوجد رقم هاتف لأيٍّ منهم — أضف أرقامهم من صفحاتهم أولًا',
+      );
+
+  /// ar-EG: 'ابدأ مع (zero) {${count: wholeNumber} مخدومين} (one) {مخدوم واحد} (two) {مخدومَين} (few) {${count: wholeNumber} مخدومين} (many) {${count: wholeNumber} مخدومًا} (other) {${count: wholeNumber} مخدوم}'
+  String start({required num count}) =>
+      'ابدأ مع ${_root.bulkActions.compose.people(count: count)}';
+
+  /// ar-EG: 'بعد (one) {ثانية واحدة} (two) {ثانيتين} (few) {${seconds: wholeNumber} ثوانٍ} (other) {${seconds: wholeNumber} ثانية} من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال'
+  String autoOpenNextHint({required num seconds}) =>
+      'بعد ${_root.bulkActions.delay(seconds: seconds)} من رجوعك، ويمكنك إلغاؤها أو تغيير هذا أثناء الإرسال';
+}
+
+// Path: bulkActions.queue
+class Translations$bulkActions$queue$ar_EG {
+  Translations$bulkActions$queue$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إيقاف'
+  String get stop => 'إيقاف';
+
+  /// ar-EG: 'افتح التالية تلقائيًا عند رجوعي'
+  String get autoOpenNext => 'افتح التالية تلقائيًا عند رجوعي';
+
+  /// ar-EG: 'التالي: '
+  String get upNextPrefix => 'التالي: ';
+
+  /// ar-EG: '، '
+  String get namesSeparator => '، ';
+
+  /// ar-EG: '(one) {آخر} (two) {آخران} (few) {${count: wholeNumber} آخرين} (other) {${count: wholeNumber} آخر}'
+  String others({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'آخر',
+        two: 'آخران',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} آخرين',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} آخر',
+      );
+
+  /// ar-EG: '${names: String} و(one) {آخر} (two) {آخران} (few) {${count: wholeNumber} آخرين} (other) {${count: wholeNumber} آخر}'
+  String namesAndOthers({required String names, required num count}) =>
+      '${names} و${_root.bulkActions.queue.others(count: count)}';
+}
+
+// Path: bulkActions.loadFailure
+class Translations$bulkActions$loadFailure$ar_EG {
+  Translations$bulkActions$loadFailure$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعذّر تحميل أرقام الهواتف'
+  String get title => 'تعذّر تحميل أرقام الهواتف';
+
+  /// ar-EG: 'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى. لم تُفتح أي محادثة بعد.'
+  String get description =>
+      'تأكد من اتصالك بالإنترنت ثم حاول مرة أخرى. لم تُفتح أي محادثة بعد.';
+
+  /// ar-EG: 'إعادة المحاولة'
+  String get retry => 'إعادة المحاولة';
+}
+
+// Path: bulkActions.loading
+class Translations$bulkActions$loading$ar_EG {
+  Translations$bulkActions$loading$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'نجمع أرقام الهواتف…'
+  String get title => 'نجمع أرقام الهواتف…';
+
+  /// ar-EG: 'أرقام المخدومين وأسرهم، لنعرف إلى من نرسل'
+  String get subtitle => 'أرقام المخدومين وأسرهم، لنعرف إلى من نرسل';
+}
+
+// Path: bulkActions.summary
+class Translations$bulkActions$summary$ar_EG {
+  Translations$bulkActions$summary$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تخطّيتهم'
+  String get skippedTitle => 'تخطّيتهم';
+
+  /// ar-EG: 'لم يصلهم الدور'
+  String get remainingTitle => 'لم يصلهم الدور';
+
+  /// ar-EG: 'استأنف مع ${count: wholeNumber}'
+  String resume({required num count}) =>
+      'استأنف مع ${_root.$meta.types['wholeNumber']!.format(count)}';
+
+  /// ar-EG: 'بدون رقم هاتف'
+  String get withoutPhoneTitle => 'بدون رقم هاتف';
+
+  /// ar-EG: 'أضف رقمًا'
+  String get addPhone => 'أضف رقمًا';
+
+  /// ar-EG: 'أُرسلت'
+  String get sentTitle => 'أُرسلت';
+
+  /// ar-EG: 'لم تُرسل'
+  String get markNotSent => 'لم تُرسل';
+
+  /// ar-EG: 'إنهاء'
+  String get finish => 'إنهاء';
+}
+
+// Path: bulkActions.notSentGroup
+class Translations$bulkActions$notSentGroup$ar_EG {
+  Translations$bulkActions$notSentGroup$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'لم تُرسل أو تعذّر الفتح'
+  String get title => 'لم تُرسل أو تعذّر الفتح';
+}
+
+// Path: bulkActions.summaryHeader
+class Translations$bulkActions$summaryHeader$ar_EG {
+  Translations$bulkActions$summaryHeader$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'توقّف الإرسال'
+  String get stopped => 'توقّف الإرسال';
+
+  /// ar-EG: 'انتهى الإرسال'
+  String get finished => 'انتهى الإرسال';
+
+  /// ar-EG: 'فُتحت المحادثات مع الجميع ولم تصحّح أيًّا منها.'
+  String get allOpenedNoneCorrected =>
+      'فُتحت المحادثات مع الجميع ولم تصحّح أيًّا منها.';
+
+  /// ar-EG: 'بقي '
+  String get remainingPrefix => 'بقي ';
+
+  /// ar-EG: 'مررتَ على الجميع. بقي '
+  String get passedEveryonePrefix => 'مررتَ على الجميع. بقي ';
+
+  /// ar-EG: '(one) { لم تُرسل له بعد — راجعه بالأسفل.} (two) { لم تُرسل لهما بعد — راجعهما بالأسفل.} (other) { لم تُرسل لهم بعد — راجعهم بالأسفل.}'
+  String notSentYetTail({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: ' لم تُرسل له بعد — راجعه بالأسفل.',
+        two: ' لم تُرسل لهما بعد — راجعهما بالأسفل.',
+        other: ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
+      );
+
+  /// ar-EG: '(one) { لم تُرسل له — تابعه بالأسفل.} (two) { لم تُرسل لهما — تابعهما بالأسفل.} (other) { لم تُرسل لهم — تابعهم بالأسفل.}'
+  String notSentTail({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: ' لم تُرسل له — تابعه بالأسفل.',
+        two: ' لم تُرسل لهما — تابعهما بالأسفل.',
+        other: ' لم تُرسل لهم — تابعهم بالأسفل.',
+      );
+
+  /// ar-EG: '${unreached: wholeNumber} من ${total: wholeNumber}'
+  String unreachedOfTotal({required num unreached, required num total}) =>
+      '${_root.$meta.types['wholeNumber']!.format(unreached)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
+
+  /// ar-EG: '${count: wholeNumber} (one) {لديه رقم} (two) {لديهما رقم} (other) {لديهم رقم} · ${withoutPhone: wholeNumber} بدون رقم'
+  String phoneCounts({required num count, required num withoutPhone}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} ${_root.bulkActions.haveAPhone(count: count)} · ${_root.$meta.types['wholeNumber']!.format(withoutPhone)} بدون رقم';
+}
+
+// Path: bulkActions.foldIndicator
+class Translations$bulkActions$foldIndicator$ar_EG {
+  Translations$bulkActions$foldIndicator$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'عرض وتصحيح'
+  String get showAndFix => 'عرض وتصحيح';
+}
+
+// Path: bulkActions.currentRecipient
+class Translations$bulkActions$currentRecipient$ar_EG {
+  Translations$bulkActions$currentRecipient$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فُتحت المحادثة'
+  String get chatOpened => 'فُتحت المحادثة';
+}
+
+// Path: bulkActions.queueBottomBar
+class Translations$bulkActions$queueBottomBar$ar_EG {
+  Translations$bulkActions$queueBottomBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'هل أرسلتَ الرسالة إلى ${firstName: String}؟'
+  String sentQuestion({required String firstName}) =>
+      'هل أرسلتَ الرسالة إلى ${firstName}؟';
+
+  /// ar-EG: 'أعد المحاولة'
+  String get retry => 'أعد المحاولة';
+
+  /// ar-EG: 'تخطَّ'
+  String get skip => 'تخطَّ';
+
+  /// ar-EG: 'أُرسلت، التالي'
+  String get confirmSent => 'أُرسلت، التالي';
+
+  /// ar-EG: 'لم تُرسل'
+  String get markNotSent => 'لم تُرسل';
+}
+
+// Path: bulkActions.countdown
+class Translations$bulkActions$countdown$ar_EG {
+  Translations$bulkActions$countdown$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ستُفتح محادثة ${firstName: String}'
+  String willOpenChat({required String firstName}) =>
+      'ستُفتح محادثة ${firstName}';
+
+  /// ar-EG: 'إلغاء'
+  String get cancel => 'إلغاء';
+
+  /// ar-EG: 'تلقائيًا بعد (one) {ثانية واحدة} (two) {ثانيتين} (few) {${seconds: wholeNumber} ثوانٍ} (other) {${seconds: wholeNumber} ثانية}'
+  String automaticallyAfter({required num seconds}) =>
+      'تلقائيًا بعد ${_root.bulkActions.delay(seconds: seconds)}';
+}
+
+// Path: bulkActions.openFailedNotice
+class Translations$bulkActions$openFailedNotice$ar_EG {
+  Translations$bulkActions$openFailedNotice$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${reason: String} سنسجّله «تعذّر الفتح» حتى لو تخطيته.'
+  String reasonWithConsequence({required String reason}) =>
+      '${reason} سنسجّله «تعذّر الفتح» حتى لو تخطيته.';
+}
+
+// Path: bulkActions.passProgress
+class Translations$bulkActions$passProgress$ar_EG {
+  Translations$bulkActions$passProgress$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'استئناف'
+  String get resumed => 'استئناف';
+
+  /// ar-EG: 'من ${count: wholeNumber} (one) {لديه رقم} (two) {لديهما رقم} (other) {لديهم رقم}'
+  String passSize({required num count}) =>
+      'من ${_root.$meta.types['wholeNumber']!.format(count)} ${_root.bulkActions.haveAPhone(count: count)}';
+}
+
+// Path: bulkActions.messageEditor
+class Translations$bulkActions$messageEditor$ar_EG {
+  Translations$bulkActions$messageEditor$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'رسالة ${firstName: String} فقط'
+  String fieldLabel({required String firstName}) => 'رسالة ${firstName} فقط';
+
+  /// ar-EG: 'عُدّلت لـ${firstName: String} فقط — المس للتعديل'
+  String customizedHint({required String firstName}) =>
+      'عُدّلت لـ${firstName} فقط — المس للتعديل';
+
+  /// ar-EG: 'المس الرسالة لتعديلها لهذا المخدوم فقط'
+  String get hint => 'المس الرسالة لتعديلها لهذا المخدوم فقط';
+}
+
+// Path: bulkActions.phoneSheet
+class Translations$bulkActions$phoneSheet$ar_EG {
+  Translations$bulkActions$phoneSheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إلى أي رقم نرسل لـ${firstName: String}؟'
+  String question({required String firstName}) =>
+      'إلى أي رقم نرسل لـ${firstName}؟';
+
+  /// ar-EG: 'أرقامه'
+  String get ownHeading => 'أرقامه';
+
+  /// ar-EG: 'أسرته'
+  String get familyHeading => 'أسرته';
+}
+
+// Path: bulkActions.phoneTile
+class Translations$bulkActions$phoneTile$ar_EG {
+  Translations$bulkActions$phoneTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'لم يُفتح'
+  String get openFailed => 'لم يُفتح';
+
+  /// ar-EG: 'جرّب رقمًا آخر'
+  String get tryAnother => 'جرّب رقمًا آخر';
+
+  /// ar-EG: '${index: wholeNumber} من ${total: wholeNumber}'
+  String position({required num index, required num total}) =>
+      '${_root.$meta.types['wholeNumber']!.format(index)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
+}
+
+// Path: contacts.phoneBook
+class Translations$contacts$phoneBook$ar_EG {
+  Translations$contacts$phoneBook$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أرقام التواصل'
+  String get title => 'أرقام التواصل';
+
+  /// ar-EG: 'لا توجد أرقام هاتف'
+  String get empty => 'لا توجد أرقام هاتف';
+
+  /// ar-EG: 'أرقام الأسرة'
+  String get familySection => 'أرقام الأسرة';
+
+  /// ar-EG: 'رقم الهاتف'
+  String get defaultLabel => 'رقم الهاتف';
+
+  /// ar-EG: '(أساسي)'
+  String get mainSuffix => '(أساسي)';
+
+  /// ar-EG: 'رقم الهاتف (${role: String})'
+  String familyRoleLabel({required String role}) => 'رقم الهاتف (${role})';
+}
+
+// Path: contacts.labelText
+class Translations$contacts$labelText$ar_EG {
+  Translations$contacts$labelText$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'رقم الهاتف'
+  String get defaultLabel => 'رقم الهاتف';
+
+  /// ar-EG: 'رقم الهاتف (${role: String})'
+  String roleLabel({required String role}) => 'رقم الهاتف (${role})';
+}
+
+// Path: contacts.labelPicker
+class Translations$contacts$labelPicker$ar_EG {
+  Translations$contacts$labelPicker$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'رقم الهاتف'
+  String get plainItem => 'رقم الهاتف';
+
+  /// ar-EG: 'اسم آخر...'
+  String get customItem => 'اسم آخر...';
+
+  /// ar-EG: 'تغيير اسم الرقم'
+  String get changeTooltip => 'تغيير اسم الرقم';
+}
+
+// Path: contacts.error
+class Translations$contacts$error$ar_EG {
+  Translations$contacts$error$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'برجاء ادخال رقم هاتف صالح'
+  String get invalidPhone => 'برجاء ادخال رقم هاتف صالح';
+
+  /// ar-EG: 'هذا الرقم مضاف بالفعل'
+  String get duplicatePhone => 'هذا الرقم مضاف بالفعل';
+
+  /// ar-EG: 'يجب تحديد العائلة أو عنوانها لحفظ أرقام الأسرة'
+  String get roleNeedsFamily =>
+      'يجب تحديد العائلة أو عنوانها لحفظ أرقام الأسرة';
+}
+
+// Path: contacts.phoneField
+class Translations$contacts$phoneField$ar_EG {
+  Translations$contacts$phoneField$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أساسي'
+  String get mainChip => 'أساسي';
+
+  /// ar-EG: 'مثال: 01234...'
+  String get hint => 'مثال: 01234...';
+
+  /// ar-EG: 'حذف الرقم'
+  String get removeTooltip => 'حذف الرقم';
+}
+
+// Path: contacts.editor
+class Translations$contacts$editor$ar_EG {
+  Translations$contacts$editor$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أرقام الهاتف'
+  String get personTitle => 'أرقام الهاتف';
+
+  /// ar-EG: 'أرقام الأسرة'
+  String get familyTitle => 'أرقام الأسرة';
+
+  /// ar-EG: 'أضف رقم المخدوم وأرقام والديه'
+  String get personEmptyHint => 'أضف رقم المخدوم وأرقام والديه';
+
+  /// ar-EG: 'أضف أرقام الأب والأم وباقي مسؤولي الأسرة'
+  String get familyEmptyHint => 'أضف أرقام الأب والأم وباقي مسؤولي الأسرة';
+
+  /// ar-EG: 'رقم جديد'
+  String get addNumber => 'رقم جديد';
+
+  /// ar-EG: 'رقم للأسرة'
+  String get addFamilyNumberFromPerson => 'رقم للأسرة';
+
+  /// ar-EG: 'إضافة رقم'
+  String get addFamilyNumber => 'إضافة رقم';
+
+  /// ar-EG: 'استيراد من جهات الاتصال'
+  String get importFromContacts => 'استيراد من جهات الاتصال';
+}
+
+// Path: contacts.importDialog
+class Translations$contacts$importDialog$ar_EG {
+  Translations$contacts$importDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اختيار العناصر'
+  String get title => 'اختيار العناصر';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'تم'
+  String get done => 'تم';
+}
+
+// Path: contacts.nameDialog
+class Translations$contacts$nameDialog$ar_EG {
+  Translations$contacts$nameDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اسم الهاتف'
+  String get title => 'اسم الهاتف';
+
+  /// ar-EG: 'مثال: رقم المنزل'
+  String get hint => 'مثال: رقم المنزل';
+
+  /// ar-EG: 'برجاء ادخال اسم رقم الهاتف'
+  String get nameRequired => 'برجاء ادخال اسم رقم الهاتف';
+
+  /// ar-EG: 'لا يجب ادخال رقم الهاتف هنا'
+  String get mustNotBePhoneNumber => 'لا يجب ادخال رقم الهاتف هنا';
+
+  /// ar-EG: 'حذف'
+  String get delete => 'حذف';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+}
+
+// Path: contacts.propertyWidget
+class Translations$contacts$propertyWidget$ar_EG {
+  Translations$contacts$propertyWidget$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اجراء مكالمة'
+  String get call => 'اجراء مكالمة';
+
+  /// ar-EG: 'اضافة الى جهات الاتصال'
+  String get addToContacts => 'اضافة الى جهات الاتصال';
+
+  /// ar-EG: 'ارسال رسالة (واتساب)'
+  String get whatsapp => 'ارسال رسالة (واتساب)';
+
+  /// ar-EG: 'بيانات غير كاملة'
+  String get incompleteData => 'بيانات غير كاملة';
+}
+
+// Path: core.connectivity
+class Translations$core$connectivity$ar_EG {
+  Translations$core$connectivity$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تم استرجاع الاتصال بالانترنت'
+  String get restored => 'تم استرجاع الاتصال بالانترنت';
+
+  /// ar-EG: 'لا يوجد اتصال بالانترنت!'
+  String get lost => 'لا يوجد اتصال بالانترنت!';
+}
+
+// Path: core.error
+class Translations$core$error$ar_EG {
+  Translations$core$error$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'حدث خطأ'
+  String get title => 'حدث خطأ';
+
+  /// ar-EG: 'حدث خطأ: ${summary: DiagnosticsNode}'
+  String titleWithSummary({required DiagnosticsNode summary}) =>
+      'حدث خطأ:\n${summary}';
+
+  /// ar-EG: 'حسنًا'
+  String get dismiss => 'حسنًا';
+}
+
+// Path: core.splash
+class Translations$core$splash$ar_EG {
+  Translations$core$splash$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جاري التحميل...'
+  String get loading => 'جاري التحميل...';
+}
+
+// Path: core.confirmationDialog
+class Translations$core$confirmationDialog$ar_EG {
+  Translations$core$confirmationDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إلغاء'
+  String get cancel => 'إلغاء';
+}
+
+// Path: core.searchField
+class Translations$core$searchField$ar_EG {
+  Translations$core$searchField$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بحث ...'
+  String get hint => 'بحث ...';
+}
+
+// Path: core.elapsedTime
+class Translations$core$elapsedTime$ar_EG {
+  Translations$core$elapsedTime$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الآن'
+  String get now => 'الآن';
+}
+
+// Path: core.about
+class Translations$core$about$ar_EG {
+  Translations$core$about$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كنيسة السيدة العذراء مريم'
+  String get appName => 'كنيسة السيدة العذراء مريم';
+
+  /// ar-EG: 'جميع الحقوق محفوظة © 2022-2025'
+  String get rights => 'جميع الحقوق محفوظة © 2022-2025';
+
+  /// ar-EG: 'التطبيق مفتوح المصدر ومتاح على ${sourceLink(GitHub)} تحت ترخيص Apache License 2.0'
+  TextSpan openSource({required InlineSpanBuilder sourceLink}) => TextSpan(
+    children: [
+      const TextSpan(text: 'التطبيق مفتوح المصدر ومتاح على '),
+      sourceLink('GitHub'),
+      const TextSpan(text: ' تحت ترخيص Apache License 2.0'),
+    ],
+  );
+
+  /// ar-EG: '${termsLink(شروط الاستخدام)} • ${privacyLink(سياسة الخصوصية)}'
+  TextSpan legal({
+    required InlineSpanBuilder termsLink,
+    required InlineSpanBuilder privacyLink,
+  }) => TextSpan(
+    children: [
+      termsLink('شروط الاستخدام'),
+      const TextSpan(text: ' • '),
+      privacyLink('سياسة الخصوصية'),
+    ],
+  );
+}
+
+// Path: core.formattedValue
+class Translations$core$formattedValue$ar_EG {
+  Translations$core$formattedValue$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'غير محدد'
+  String get unknown => 'غير محدد';
+
+  /// ar-EG: 'نعم'
+  String get yes => 'نعم';
+
+  /// ar-EG: 'لا'
+  String get no => 'لا';
+}
+
+// Path: dataExport.savedFiles
+class Translations$dataExport$savedFiles$ar_EG {
+  Translations$dataExport$savedFiles$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ملفات التصدير المحفوظة'
+  String get title => 'ملفات التصدير المحفوظة';
+
+  /// ar-EG: 'اضغط على ملف لفتحه، أو اضغط على بدء عملية تصدير جديدة'
+  String get hint => 'اضغط على ملف لفتحه، أو اضغط على بدء عملية تصدير جديدة';
+
+  /// ar-EG: 'بدء عملية تصدير جديدة'
+  String get startNewExportButton => 'بدء عملية تصدير جديدة';
+
+  /// ar-EG: 'لا توجد ملفات تصدير محفوظة'
+  String get emptyTitle => 'لا توجد ملفات تصدير محفوظة';
+
+  /// ar-EG: 'عند إكمال التصدير يُحفظ الملف هنا ويمكنك فتحه لاحقًا من نفس الشاشة.'
+  String get emptyDescription =>
+      'عند إكمال التصدير يُحفظ الملف هنا ويمكنك فتحه لاحقًا من نفس الشاشة.';
+
+  /// ar-EG: 'بدء تصدير جديد'
+  String get emptyStartNewExportButton => 'بدء تصدير جديد';
+}
+
+// Path: dataExport.selection
+class Translations$dataExport$selection$ar_EG {
+  Translations$dataExport$selection$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تصدير البيانات'
+  String get title => 'تصدير البيانات';
+
+  /// ar-EG: 'المناطق'
+  String get areasTab => 'المناطق';
+
+  /// ar-EG: 'الخدمات'
+  String get servicesTab => 'الخدمات';
+
+  /// ar-EG: 'الفصول'
+  String get classesTab => 'الفصول';
+
+  /// ar-EG: 'المجموعات'
+  String get groupsTab => 'المجموعات';
+
+  /// ar-EG: 'بدء التصدير'
+  String get startExportButton => 'بدء التصدير';
+}
+
+// Path: dataExport.notice
+class Translations$dataExport$notice$ar_EG {
+  Translations$dataExport$notice$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اختر عنصرًا واحدًا على الأقل للمتابعة'
+  String get emptySelection => 'اختر عنصرًا واحدًا على الأقل للمتابعة';
+}
+
+// Path: dataExport.inProgress
+class Translations$dataExport$inProgress$ar_EG {
+  Translations$dataExport$inProgress$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جاري تجهيز ملف التصدير...'
+  String get preparingTitle => 'جاري تجهيز ملف التصدير...';
+
+  /// ar-EG: 'جاري تحميل الملف'
+  String get downloadingTitle => 'جاري تحميل الملف';
+
+  /// ar-EG: 'قد يستغرق ذلك بضع دقائق حسب حجم البيانات المحددة'
+  String get durationHint => 'قد يستغرق ذلك بضع دقائق حسب حجم البيانات المحددة';
+
+  List<String> get ponderingStatements => [
+    'نرتّب البيانات داخل ملف الإكسيل...',
+    'نجهّز الأعمدة والصفوف لتكون القراءة أسهل...',
+    'نجمع البيانات المحددة قبل إنشاء الملف...',
+    'نراجع محتوى التصدير قبل حفظ الملف...',
+    'نعالج البيانات التي اخترتها...',
+    'نُجهّز الملف للتنزيل...',
+    'نحوّل البيانات إلى تنسيق التصدير...',
+    'ما زلنا نعمل في الخلفية...',
+    'شكرًا لصبرك، العملية مستمرة...',
+    'نضع اللمسات الأخيرة على الملف...',
+    'تقريبًا انتهينا، لا تغلق التطبيق...',
+  ];
+}
+
+// Path: dataExport.completed
+class Translations$dataExport$completed$ar_EG {
+  Translations$dataExport$completed$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تم تصدير البيانات بنجاح'
+  String get title => 'تم تصدير البيانات بنجاح';
+
+  /// ar-EG: 'فتح الملف'
+  String get openFileButton => 'فتح الملف';
+
+  /// ar-EG: 'العودة لقائمة الملفات المحفوظة'
+  String get backToSavedFilesButton => 'العودة لقائمة الملفات المحفوظة';
+}
+
+// Path: downloadApp.downloadAppScreen
+class Translations$downloadApp$downloadAppScreen$ar_EG {
+  Translations$downloadApp$downloadAppScreen$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تنزيل التطبيق'
+  String get title => 'تنزيل التطبيق';
+
+  /// ar-EG: 'تنزيل التطبيق لنظام Android'
+  String get downloadAndroid => 'تنزيل التطبيق لنظام Android';
+
+  /// ar-EG: 'تنزيل التطبيق لنظام iOS (.ipa)'
+  String get downloadIos => 'تنزيل التطبيق لنظام iOS (.ipa)';
+
+  /// ar-EG: 'لا يمكن تحميل الرابط في الوقت الحالي يرجى المحاولة لاحقا'
+  String get linkFailed =>
+      'لا يمكن تحميل الرابط في الوقت الحالي\nيرجى المحاولة لاحقا';
+
+  /// ar-EG: 'جار التنزيل'
+  String get downloading => 'جار التنزيل';
+
+  /// ar-EG: 'جاري تحميل الرابط'
+  String get loadingLink => 'جاري تحميل الرابط';
+}
+
+// Path: fingerprintAttendance.lastSync
+class Translations$fingerprintAttendance$lastSync$ar_EG {
+  Translations$fingerprintAttendance$lastSync$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جارٍ معرفة وقت آخر مزامنة للبصمة'
+  String get loadingDetails => 'جارٍ معرفة وقت آخر مزامنة للبصمة';
+
+  /// ar-EG: 'لا مزامنة بعد'
+  String get neverText => 'لا مزامنة بعد';
+
+  /// ar-EG: 'لم تتم مزامنة البصمة حتى الآن'
+  String get neverDetails => 'لم تتم مزامنة البصمة حتى الآن';
+
+  /// ar-EG: 'آخر مزامنة للبصمة: ${time: String}'
+  String knownDetails({required String time}) => 'آخر مزامنة للبصمة: ${time}';
+
+  /// ar-EG: 'تعذر معرفة وقت آخر مزامنة للبصمة'
+  String get unavailableDetails => 'تعذر معرفة وقت آخر مزامنة للبصمة';
+}
+
+// Path: fingerprintAttendance.idTile
+class Translations$fingerprintAttendance$idTile$ar_EG {
+  Translations$fingerprintAttendance$idTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بواسطة ${name: String} • ${addedOn: String}'
+  String addedBy({required String name, required String addedOn}) =>
+      'بواسطة ${name} • ${addedOn}';
+
+  /// ar-EG: 'حذف الرقم'
+  String get removeTooltip => 'حذف الرقم';
+}
+
+// Path: fingerprintAttendance.idsButton
+class Translations$fingerprintAttendance$idsButton$ar_EG {
+  Translations$fingerprintAttendance$idsButton$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بصمة الحضور'
+  String get tooltip => 'بصمة الحضور';
+}
+
+// Path: fingerprintAttendance.idsSheet
+class Translations$fingerprintAttendance$idsSheet$ar_EG {
+  Translations$fingerprintAttendance$idsSheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بصمة الحضور'
+  String get title => 'بصمة الحضور';
+
+  /// ar-EG: 'أرقام ${personName: String} على جهاز البصمة'
+  String subtitle({required String personName}) =>
+      'أرقام ${personName} على جهاز البصمة';
+
+  /// ar-EG: 'تعذر تحميل أرقام البصمة'
+  String get loadErrorTitle => 'تعذر تحميل أرقام البصمة';
+
+  /// ar-EG: 'تأكد من الاتصال بالإنترنت ثم افتح الصفحة مرة أخرى'
+  String get loadErrorDetail =>
+      'تأكد من الاتصال بالإنترنت ثم افتح الصفحة مرة أخرى';
+
+  /// ar-EG: 'لا يوجد رقم بصمة بعد'
+  String get emptyTitle => 'لا يوجد رقم بصمة بعد';
+
+  /// ar-EG: 'أضف رقم هذا المخدوم على جهاز البصمة ليُسجَّل حضوره تلقائيًا كلما وضع إصبعه على الجهاز'
+  String get emptyDetail =>
+      'أضف رقم هذا المخدوم على جهاز البصمة ليُسجَّل حضوره تلقائيًا كلما وضع إصبعه على الجهاز';
+
+  /// ar-EG: 'رقم البصمة الجديد'
+  String get newCodeLabel => 'رقم البصمة الجديد';
+
+  /// ar-EG: 'إضافة الرقم'
+  String get addButton => 'إضافة الرقم';
+
+  /// ar-EG: 'حذف رقم البصمة ${employeeCode: String}؟'
+  String removeTitle({required String employeeCode}) =>
+      'حذف رقم البصمة ${employeeCode}؟';
+
+  /// ar-EG: 'لن يُسجَّل حضور ${personName: String} تلقائيًا بهذا الرقم بعد حذفه'
+  String removeExplanation({required String personName}) =>
+      'لن يُسجَّل حضور ${personName} تلقائيًا بهذا الرقم بعد حذفه';
+
+  /// ar-EG: 'حذف'
+  String get removeConfirm => 'حذف';
+}
+
+// Path: home.createTabs
+class Translations$home$createTabs$ar_EG {
+  Translations$home$createTabs$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إضافة خدمة'
+  String get services => 'إضافة خدمة';
+
+  /// ar-EG: 'إضافة مخدوم'
+  String get sundaySchoolPersons => 'إضافة مخدوم';
+
+  /// ar-EG: 'إضافة منطقة'
+  String get areas => 'إضافة منطقة';
+
+  /// ar-EG: 'إضافة شارع'
+  String get streets => 'إضافة شارع';
+
+  /// ar-EG: 'إضافة عائلة'
+  String get families => 'إضافة عائلة';
+
+  /// ar-EG: 'إضافة متجر'
+  String get stores => 'إضافة متجر';
+
+  /// ar-EG: 'إضافة فرد'
+  String get churchDataPersons => 'إضافة فرد';
+}
+
+// Path: home.myAccount
+class Translations$home$myAccount$ar_EG {
+  Translations$home$myAccount$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'برجاء تسجيل الدخول للوصول إلى حسابك.'
+  String get signInRequired => 'برجاء تسجيل الدخول للوصول إلى حسابك.';
+}
+
+// Path: home.summary
+class Translations$home$summary$ar_EG {
+  Translations$home$summary$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الخدمة'
+  String get serviceHeader => 'الخدمة';
+}
+
+// Path: home.birthdaysCard
+class Translations$home$birthdaysCard$ar_EG {
+  Translations$home$birthdaysCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أعياد الميلاد اليوم'
+  String get title => 'أعياد الميلاد اليوم';
+}
+
+// Path: home.dailyRows
+class Translations$home$dailyRows$ar_EG {
+  Translations$home$dailyRows$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اليوم'
+  String get header => 'اليوم';
+}
+
+// Path: home.dailySheet
+class Translations$home$dailySheet$ar_EG {
+  Translations$home$dailySheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مشاركة'
+  String get share => 'مشاركة';
+}
+
+// Path: home.drawer
+class Translations$home$drawer$ar_EG {
+  Translations$home$drawer$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إدارة الخدام'
+  String get manageUsers => 'إدارة الخدام';
+
+  /// ar-EG: 'البحث المتقدم'
+  String get advancedSearch => 'البحث المتقدم';
+
+  /// ar-EG: 'تصدير البيانات'
+  String get exportData => 'تصدير البيانات';
+
+  /// ar-EG: 'خريطة الافتقاد'
+  String get visitsMap => 'خريطة الافتقاد';
+
+  /// ar-EG: 'الإعدادات'
+  String get settings => 'الإعدادات';
+
+  /// ar-EG: 'حسابي'
+  String get myAccount => 'حسابي';
+
+  /// ar-EG: 'حول'
+  String get about => 'حول';
+
+  /// ar-EG: 'تسجيل الخروج'
+  String get signOut => 'تسجيل الخروج';
+
+  /// ar-EG: '${count: wholeNumber} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت'
+  String lostNotebookMarks({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} علامة في النوتة الروحية متبعتتش قبل الخروج واتمسحت';
+}
+
+// Path: home.listHeader
+class Translations$home$listHeader$ar_EG {
+  Translations$home$listHeader$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قائمة'
+  String get list => 'قائمة';
+
+  /// ar-EG: 'شبكة'
+  String get grid => 'شبكة';
+}
+
+// Path: home.myClass
+class Translations$home$myClass$ar_EG {
+  Translations$home$myClass$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فصلي'
+  String get title => 'فصلي';
+
+  /// ar-EG: 'مخدومين'
+  String get members => 'مخدومين';
+
+  /// ar-EG: 'كمّلوا النهارده'
+  String get completeToday => 'كمّلوا النهارده';
+
+  /// ar-EG: 'عطشانين'
+  String get thirsty => 'عطشانين';
+
+  /// ar-EG: 'متابعة المخدومين ونوتتهم من هنا، قريب.'
+  String get comingSoon => 'متابعة المخدومين ونوتتهم من هنا، قريب.';
+
+  /// ar-EG: 'فصلي: ${className: String}، قريبا'
+  String comingSoonSemantics({required String className}) =>
+      'فصلي: ${className}، قريبا';
+}
+
+// Path: home.notebookToday
+class Translations$home$notebookToday$ar_EG {
+  Translations$home$notebookToday$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'نوتتي النهارده'
+  String get title => 'نوتتي النهارده';
+
+  /// ar-EG: 'افتح نوتتي'
+  String get open => 'افتح نوتتي';
+
+  /// ar-EG: 'مية النهارده ${done: wholeNumber} من ${total: wholeNumber}'
+  String water({required num done, required num total}) =>
+      'مية النهارده ${_root.$meta.types['wholeNumber']!.format(done)} من ${_root.$meta.types['wholeNumber']!.format(total)}';
+}
+
+// Path: home.search
+class Translations$home$search$ar_EG {
+  Translations$home$search$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بحث ...'
+  String get barHint => 'بحث ...';
+
+  /// ar-EG: 'ابحث عن مخدوم، منطقة، خدمة ...'
+  String get viewHint => 'ابحث عن مخدوم، منطقة، خدمة ...';
+
+  /// ar-EG: 'ابدأ بالكتابة للبحث ...'
+  String get idle => 'ابدأ بالكتابة للبحث ...';
+
+  /// ar-EG: 'لم يتم العثور على أي نتائج'
+  String get nothingFound => 'لم يتم العثور على أي نتائج';
+
+  /// ar-EG: 'حدث خطأ أثناء البحث، حاول مرة أخرى'
+  String get failed => 'حدث خطأ أثناء البحث، حاول مرة أخرى';
 }
 
 // Path: localAuth.lockScreen
@@ -132,4 +2195,561 @@ class Translations$localAuth$signOutConfirmation$ar_EG {
 
   /// ar-EG: 'تسجيل الخروج'
   String get confirmLabel => 'تسجيل الخروج';
+}
+
+// Path: maps.optionsSheet
+class Translations$maps$optionsSheet$ar_EG {
+  Translations$maps$optionsSheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(areas) {المناطق} (streets) {الشوارع} (families) {العائلات} (stores) {المتاجر} (persons) {المخدومين}'
+  String layer({required GeoMapLayer layer}) {
+    switch (layer) {
+      case GeoMapLayer.areas:
+        return 'المناطق';
+      case GeoMapLayer.streets:
+        return 'الشوارع';
+      case GeoMapLayer.families:
+        return 'العائلات';
+      case GeoMapLayer.stores:
+        return 'المتاجر';
+      case GeoMapLayer.persons:
+        return 'المخدومين';
+    }
+  }
+
+  /// ar-EG: 'اعدادات الخريطة'
+  String get title => 'اعدادات الخريطة';
+
+  /// ar-EG: 'تطبيق'
+  String get apply => 'تطبيق';
+
+  /// ar-EG: 'اختيار البيانات'
+  String get dataSection => 'اختيار البيانات';
+
+  /// ar-EG: 'المناطق'
+  String get areas => 'المناطق';
+
+  /// ar-EG: 'الشوارع'
+  String get streets => 'الشوارع';
+
+  /// ar-EG: 'العائلات'
+  String get families => 'العائلات';
+
+  /// ar-EG: 'المتاجر'
+  String get stores => 'المتاجر';
+
+  /// ar-EG: 'الخدمات'
+  String get services => 'الخدمات';
+
+  /// ar-EG: 'الفصول'
+  String get classes => 'الفصول';
+
+  /// ar-EG: 'المجموعات'
+  String get groups => 'المجموعات';
+
+  /// ar-EG: 'الطبقات'
+  String get layersSection => 'الطبقات';
+
+  /// ar-EG: 'تم'
+  String get done => 'تم';
+}
+
+// Path: maps.pickerTitles
+class Translations$maps$pickerTitles$ar_EG {
+  Translations$maps$pickerTitles$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اختيار المناطق'
+  String get areas => 'اختيار المناطق';
+
+  /// ar-EG: 'اختيار الشوارع'
+  String get streets => 'اختيار الشوارع';
+
+  /// ar-EG: 'اختيار العائلات'
+  String get families => 'اختيار العائلات';
+
+  /// ar-EG: 'اختيار المتاجر'
+  String get stores => 'اختيار المتاجر';
+
+  /// ar-EG: 'اختيار الخدمات'
+  String get services => 'اختيار الخدمات';
+
+  /// ar-EG: 'اختيار الفصول'
+  String get classes => 'اختيار الفصول';
+
+  /// ar-EG: 'اختيار المجموعات'
+  String get groups => 'اختيار المجموعات';
+}
+
+// Path: maps.dataSelectionTile
+class Translations$maps$dataSelectionTile$ar_EG {
+  Translations$maps$dataSelectionTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الكل'
+  String get all => 'الكل';
+
+  /// ar-EG: 'اختيار'
+  String get select => 'اختيار';
+}
+
+// Path: maps.locationActionsBar
+class Translations$maps$locationActionsBar$ar_EG {
+  Translations$maps$locationActionsBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'موقعي الحالي'
+  String get fromCurrentLocation => 'موقعي الحالي';
+
+  /// ar-EG: 'من رابط خرائط'
+  String get fromMapsLink => 'من رابط خرائط';
+}
+
+// Path: maps.editObjectLocation
+class Translations$maps$editObjectLocation$ar_EG {
+  Translations$maps$editObjectLocation$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعديل ${name: String}'
+  String title({required String name}) => 'تعديل ${name}';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+
+  /// ar-EG: 'جار تحميل الموقع'
+  String get loadingLocation => 'جار تحميل الموقع';
+
+  /// ar-EG: 'لم يتم العثور على الموقع'
+  String get locationNotFound => 'لم يتم العثور على الموقع';
+
+  /// ar-EG: 'تم العثور على الموقع'
+  String get locationFound => 'تم العثور على الموقع';
+}
+
+// Path: maps.editObjectPoints
+class Translations$maps$editObjectPoints$ar_EG {
+  Translations$maps$editObjectPoints$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعديل ${name: String}'
+  String title({required String name}) => 'تعديل ${name}';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+
+  /// ar-EG: 'يجب تحديد ثلاث نقاط على الأقل لرسم مساحة على الخريطة'
+  String get tooFewPoints =>
+      'يجب تحديد ثلاث نقاط على الأقل لرسم مساحة على الخريطة';
+}
+
+// Path: maps.linkDialog
+class Translations$maps$linkDialog$ar_EG {
+  Translations$maps$linkDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تحديد الموقع من رابط خرائط'
+  String get title => 'تحديد الموقع من رابط خرائط';
+
+  /// ar-EG: 'رابط خرائط أو Plus Code'
+  String get hint => 'رابط خرائط أو Plus Code';
+
+  /// ar-EG: 'تم لصق الرابط من الحافظة، يمكنك تغييره'
+  String get pastedFromClipboard => 'تم لصق الرابط من الحافظة، يمكنك تغييره';
+
+  /// ar-EG: 'إلغاء'
+  String get cancel => 'إلغاء';
+
+  /// ar-EG: 'تحديد الموقع'
+  String get submit => 'تحديد الموقع';
+}
+
+// Path: maps.objectMarker
+class Translations$maps$objectMarker$ar_EG {
+  Translations$maps$objectMarker$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فتح'
+  String get open => 'فتح';
+}
+
+// Path: maps.viewGeodata
+class Translations$maps$viewGeodata$ar_EG {
+  Translations$maps$viewGeodata$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'خريطة الافتقاد'
+  String get title => 'خريطة الافتقاد';
+
+  /// ar-EG: 'تحديث البيانات'
+  String get refreshTooltip => 'تحديث البيانات';
+}
+
+// Path: messageTemplates.field
+class Translations$messageTemplates$field$ar_EG {
+  Translations$messageTemplates$field$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أدرج ${field: String}'
+  String insert({required String field}) => 'أدرج ${field}';
+}
+
+// Path: notifications.reminders
+class Translations$notifications$reminders$ar_EG {
+  Translations$notifications$reminders$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$notifications$reminders$kodas$ar_EG kodas =
+      Translations$notifications$reminders$kodas$ar_EG._(_root);
+  late final Translations$notifications$reminders$attendance$ar_EG attendance =
+      Translations$notifications$reminders$attendance$ar_EG._(_root);
+  late final Translations$notifications$reminders$visit$ar_EG visit =
+      Translations$notifications$reminders$visit$ar_EG._(_root);
+  late final Translations$notifications$reminders$confession$ar_EG confession =
+      Translations$notifications$reminders$confession$ar_EG._(_root);
+  late final Translations$notifications$reminders$birthday$ar_EG birthday =
+      Translations$notifications$reminders$birthday$ar_EG._(_root);
+
+  /// ar-EG: '، '
+  String get namesSeparator => '، ';
+}
+
+// Path: notifications.remoteChannel
+class Translations$notifications$remoteChannel$ar_EG {
+  Translations$notifications$remoteChannel$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أخرى'
+  String get name => 'أخرى';
+}
+
+// Path: notifications.details
+class Translations$notifications$details$ar_EG {
+  Translations$notifications$details$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'التاريخ: yyyy/M/d الساعة: h:m a'
+  String get sentTimePattern => 'التاريخ: yyyy/M/d\nالساعة: h:m a';
+
+  /// ar-EG: 'فتح نتائج البحث'
+  String get openSearchResults => 'فتح نتائج البحث';
+
+  /// ar-EG: 'حسنًا'
+  String get ok => 'حسنًا';
+}
+
+// Path: settings.screen
+class Translations$settings$screen$ar_EG {
+  Translations$settings$screen$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإعدادات'
+  String get title => 'الإعدادات';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+
+  /// ar-EG: 'تم حفظ التغييرات'
+  String get saved => 'تم حفظ التغييرات';
+}
+
+// Path: settings.appearance
+class Translations$settings$appearance$ar_EG {
+  Translations$settings$appearance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المظهر'
+  String get title => 'المظهر';
+
+  /// ar-EG: 'المظهر العام للبرنامج'
+  String get subtitle => 'المظهر العام للبرنامج';
+
+  late final Translations$settings$appearance$themeChoice$ar_EG themeChoice =
+      Translations$settings$appearance$themeChoice$ar_EG._(_root);
+
+  /// ar-EG: 'تغيير لون البرنامج حسب أسبوع الآلام وفترة الخمسين'
+  String get greatFeastTheme =>
+      'تغيير لون البرنامج حسب أسبوع الآلام وفترة الخمسين';
+
+  /// ar-EG: 'تغيير'
+  String get apply => 'تغيير';
+}
+
+// Path: settings.notifications
+class Translations$settings$notifications$ar_EG {
+  Translations$settings$notifications$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الاشعارات'
+  String get title => 'الاشعارات';
+
+  /// ar-EG: 'اعدادات الاشعارات'
+  String get subtitle => 'اعدادات الاشعارات';
+}
+
+// Path: settings.unsavedChanges
+class Translations$settings$unsavedChanges$ar_EG {
+  Translations$settings$unsavedChanges$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'هل أنت متأكد من الخروج؟'
+  String get title => 'هل أنت متأكد من الخروج؟';
+
+  /// ar-EG: 'لم يتم حفظ التغييرات الجديدة'
+  String get explanation => 'لم يتم حفظ التغييرات الجديدة';
+
+  /// ar-EG: 'خروج بدون حفظ'
+  String get confirm => 'خروج بدون حفظ';
+
+  /// ar-EG: 'البقاء'
+  String get cancel => 'البقاء';
+}
+
+// Path: underMaintenance.screen
+class Translations$underMaintenance$screen$ar_EG {
+  Translations$underMaintenance$screen$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'يتم العمل على بعض التحديثات في الوقت الحالي'
+  String get title => 'يتم العمل على بعض التحديثات في الوقت الحالي';
+}
+
+// Path: updateUserData.spiritData
+class Translations$updateUserData$spiritData$ar_EG {
+  Translations$updateUserData$spiritData$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تحديث البيانات الروحية'
+  String get title => 'تحديث البيانات الروحية';
+
+  /// ar-EG: 'الخادم مثال حى للنفس التائبة - يمارس التوبة فى حياته الخاصة وفى أصوامه وصلواته ، وحب المسيح المصلوب أبونا بيشوي كامل يرجي مراجعة حياتك الروحية والاهتمام بها'
+  String get reminder =>
+      'الخادم مثال حى للنفس التائبة - يمارس التوبة فى حياته الخاصة وفى أصوامه وصلواته ، وحب المسيح المصلوب\nأبونا بيشوي كامل\nيرجي مراجعة حياتك الروحية والاهتمام بها';
+
+  /// ar-EG: 'تاريخ أخر تناول'
+  String get lastCommunion => 'تاريخ أخر تناول';
+
+  /// ar-EG: 'تاريخ أخر اعتراف'
+  String get lastConfession => 'تاريخ أخر اعتراف';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+
+  /// ar-EG: 'جار الحفظ'
+  String get saving => 'جار الحفظ';
+
+  /// ar-EG: 'تم بنجاح'
+  String get saved => 'تم بنجاح';
+}
+
+// Path: updateUserData.dateField
+class Translations$updateUserData$dateField$ar_EG {
+  Translations$updateUserData$dateField$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'برجاء اختيار ${label: String}'
+  String pickDate({required String label}) => 'برجاء اختيار ${label}';
+
+  /// ar-EG: 'يجب أن يكون التاريخ منذ شهرين على الأكثر'
+  String get tooOld => 'يجب أن يكون التاريخ منذ شهرين على الأكثر';
+}
+
+// Path: updates.forceUpdate
+class Translations$updates$forceUpdate$ar_EG {
+  Translations$updates$forceUpdate$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'يوجد تحديث جديد متاح!'
+  String get title => 'يوجد تحديث جديد متاح!';
+
+  /// ar-EG: 'تحديث الآن'
+  String get updateNow => 'تحديث الآن';
+
+  /// ar-EG: 'ما الجديد؟'
+  String get whatsNew => 'ما الجديد؟';
+}
+
+// Path: updates.outdatedFeature
+class Translations$updates$outdatedFeature$ar_EG {
+  Translations$updates$outdatedFeature$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'يجب تحديث التطبيق لاستخدام هذه الخاصية'
+  String get message => 'يجب تحديث التطبيق لاستخدام هذه الخاصية';
+
+  /// ar-EG: 'تحديث الآن'
+  String get updateNow => 'تحديث الآن';
+}
+
+// Path: updates.updateBanner
+class Translations$updates$updateBanner$ar_EG {
+  Translations$updates$updateBanner$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'يوجد تحديث جديد متاح!'
+  String get title => 'يوجد تحديث جديد متاح!';
+
+  /// ar-EG: 'تحديث الآن!'
+  String get updateNow => 'تحديث الآن!';
+
+  /// ar-EG: 'ما الجديد؟'
+  String get whatsNew => 'ما الجديد؟';
+}
+
+// Path: notifications.reminders.kodas
+class Translations$notifications$reminders$kodas$ar_EG {
+  Translations$notifications$reminders$kodas$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إشعارات القداس'
+  String get channelName => 'إشعارات القداس';
+}
+
+// Path: notifications.reminders.attendance
+class Translations$notifications$reminders$attendance$ar_EG {
+  Translations$notifications$reminders$attendance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إنذار حضور الاجتماع'
+  String get queryName => 'إنذار حضور الاجتماع';
+
+  /// ar-EG: 'إشعارات حضور الاجتماع'
+  String get channelName => 'إشعارات حضور الاجتماع';
+}
+
+// Path: notifications.reminders.visit
+class Translations$notifications$reminders$visit$ar_EG {
+  Translations$notifications$reminders$visit$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إنذار الافتقاد'
+  String get queryName => 'إنذار الافتقاد';
+
+  /// ar-EG: 'إشعارات الافتقاد'
+  String get channelName => 'إشعارات الافتقاد';
+}
+
+// Path: notifications.reminders.confession
+class Translations$notifications$reminders$confession$ar_EG {
+  Translations$notifications$reminders$confession$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إنذار الاعتراف'
+  String get queryName => 'إنذار الاعتراف';
+
+  /// ar-EG: 'إشعارات الاعتراف'
+  String get channelName => 'إشعارات الاعتراف';
+}
+
+// Path: notifications.reminders.birthday
+class Translations$notifications$reminders$birthday$ar_EG {
+  Translations$notifications$reminders$birthday$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أعياد الميلاد'
+  String get queryName => 'أعياد الميلاد';
+
+  /// ar-EG: 'إشعارات أعياد الميلاد'
+  String get channelName => 'إشعارات أعياد الميلاد';
+}
+
+// Path: settings.appearance.themeChoice
+class Translations$settings$appearance$themeChoice$ar_EG {
+  Translations$settings$appearance$themeChoice$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المظهر الداكن'
+  String get dark => 'المظهر الداكن';
+
+  /// ar-EG: 'المظهر الفاتح'
+  String get light => 'المظهر الفاتح';
+
+  /// ar-EG: 'حسب النظام'
+  String get system => 'حسب النظام';
 }
