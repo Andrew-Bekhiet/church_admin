@@ -1,5 +1,5 @@
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
 
