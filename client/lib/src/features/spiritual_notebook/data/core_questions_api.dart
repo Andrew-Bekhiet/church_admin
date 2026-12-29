@@ -5,8 +5,8 @@ class CoreQuestionsApi {
 
   final CoreHttpClient _http;
 
-  /// Read once a session: the same for everyone, and changed only by a Core
-  /// release.
+  // Read once a session: the same for everyone, and changed only by a Core
+  // release.
   RuleQuestionsCatalog? _catalog;
 
   CoreQuestionsApi({required this._http});

@@ -18,7 +18,7 @@ class CohortAnswersCubit extends Cubit<CohortAnswersState> {
     (index) => from.plusDays(step * (index + 1)),
   ).firstWhere((day) => _asks(weekdays, day));
 
-  /// A question with no weekday the app knows is taken to be asked every day.
+  // A question with no weekday the app knows is taken to be asked every day.
   static bool _asks(Set<CoreWeekday> weekdays, CairoDay day) =>
       weekdays.isEmpty || weekdays.contains(day.weekday);
 
@@ -70,8 +70,8 @@ class CohortAnswersCubit extends Cubit<CohortAnswersState> {
     await _show(_nearestAsked(_question.weekdays, state.day, step: 1));
   }
 
-  /// One read is on its way at a time, so a day passed over while it was is
-  /// never asked for.
+  // One read is on its way at a time, so a day passed over while it was is
+  // never asked for.
   Future<void> _show(CairoDay day) async {
     if (_readDays[day] case final read?) {
       emit(read);
@@ -124,7 +124,7 @@ class CohortAnswersCubit extends Cubit<CohortAnswersState> {
     };
   }
 
-  /// Empty when the directory fails, as the answers are shown all the same.
+  // Empty when the directory fails, as the answers are shown all the same.
   Future<Map<String, ResolvedPersonInfo>> _directoryOf(
     List<FollowedAnswer> items,
   ) async {
@@ -137,7 +137,7 @@ class CohortAnswersCubit extends Cubit<CohortAnswersState> {
     }
   }
 
-  /// Church Admin names a person it does not hold by his ref.
+  // Church Admin names a person it does not hold by his ref.
   String? _nameIn(ResolvedPersonInfo? person) =>
       person == null || person.displayName == person.personRef
       ? null

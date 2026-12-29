@@ -146,7 +146,7 @@ final class HeldRuleEntry extends RuleEntry {
         },
   ];
 
-  /// None when [part] is on all its days.
+  // None when [part] is on all its days.
   String? _daysOf(RuleItemByDay part) =>
       part.days.length == held.days.length ? null : part.daysInWords;
 }

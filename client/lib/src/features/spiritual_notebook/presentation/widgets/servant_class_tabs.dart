@@ -147,7 +147,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
     );
   }
 
-  /// Whether tabs of equal width, [width] together, hold every label's words.
+  // Whether tabs of equal width, [width] together, hold every label's words.
   bool _doLabelsFit(double width) {
     final painter = TextPainter(
       textDirection: Directionality.of(context),

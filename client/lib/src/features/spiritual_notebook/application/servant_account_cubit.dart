@@ -95,9 +95,9 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     }
   }
 
-  /// The Core lists verses reminders with no title, so their names come from
-  /// the rule. Only names change once it answers, so a write made meanwhile
-  /// stays; a rule that cannot be read changes nothing.
+  // The Core lists verses reminders with no title, so their names come from
+  // the rule. Only names change once it answers, so a write made meanwhile
+  // stays; a rule that cannot be read changes nothing.
   Future<void> _nameVersesReminders(String profileId, int loadId) async {
     final hasVerses =
         _loaded?.itemReminders.any(

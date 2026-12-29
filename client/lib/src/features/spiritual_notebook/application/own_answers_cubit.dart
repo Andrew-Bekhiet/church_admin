@@ -126,7 +126,7 @@ class OwnAnswersCubit extends Cubit<OwnAnswersState> {
     query: shown?.query ?? '',
   );
 
-  /// Stops at a cursor already asked for, which would read for ever.
+  // Stops at a cursor already asked for, which would read for ever.
   Future<_Pages> _readFrom(
     String? start, {
     void Function(List<OwnAnswer> answers, String nextCursor)? onPage,

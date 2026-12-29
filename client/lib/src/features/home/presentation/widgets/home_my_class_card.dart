@@ -22,7 +22,6 @@ class HomeMyClassCard extends StatelessWidget {
   final Widget? tag;
   final _Figures? _figures;
 
-  /// The figures are on their way.
   final bool _isLoading;
   final VoidCallback? onOpen;
 

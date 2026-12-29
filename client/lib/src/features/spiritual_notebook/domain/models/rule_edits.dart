@@ -5,7 +5,6 @@ import 'package:equatable/equatable.dart';
 /// They are no copy of a week, so they can be shown on whichever rule the
 /// chosen first day finds.
 class RuleEdits extends Equatable {
-  /// Each edit by its item's key.
   final Map<String, RuleItemEdit> _byKey;
 
   Iterable<RuleItem> get items => _byKey.values.map((edit) => edit.item);

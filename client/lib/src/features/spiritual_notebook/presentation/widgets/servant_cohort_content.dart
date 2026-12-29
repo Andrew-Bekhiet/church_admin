@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 /// «المتابعة»: the members of the cohort and what needs the servant, or
 /// «قريبا» while follow-up is off.
 class ServantCohortContent extends StatelessWidget {
-  /// The size a button gives its icon.
+  // The size a button gives its icon.
   static const double _iconSize = 18;
 
   final CoreCohort cohort;

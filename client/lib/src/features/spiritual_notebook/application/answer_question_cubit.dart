@@ -113,7 +113,7 @@ class AnswerQuestionCubit extends Cubit<AnswerQuestionState>
     if (refusal case final refused? when !isClosed) await _readAgain(refused);
   }
 
-  /// After a refusal: the day says what changed. The words stay.
+  // After a refusal: the day says what changed. The words stay.
   Future<void> _readAgain(CoreApiException refusal) async {
     AnswerQuestionState next;
     try {
