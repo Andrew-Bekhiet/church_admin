@@ -1,6 +1,20 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/load_failed_view.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_screen.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_fact.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_fact_row.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_facts_card.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_recording_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -173,7 +187,7 @@ void main() {
         factOf(tester, MeetingFactsCardKeys.owner),
         factOf(tester, MeetingFactsCardKeys.audience),
       ),
-      (primary.name, sundaySchool.audience.label),
+      (primary.name, 'المخدومين والخدام'),
     );
   });
 
@@ -191,7 +205,7 @@ void main() {
         factOf(tester, MeetingFactsCardKeys.studyYear),
         factOf(tester, MeetingFactsCardKeys.gender),
       ),
-      (fourthGradeGirls.studyYear?.name, Gender.female.groupLabel),
+      (fourthGradeGirls.studyYear?.name, 'بنات'),
     );
   });
 
@@ -204,7 +218,7 @@ void main() {
         factOf(tester, MeetingFactsCardKeys.owner),
         factOf(tester, MeetingFactsCardKeys.audience),
       ),
-      (choir.name, rehearsal.audience.label),
+      (choir.name, 'المخدومين فقط'),
     );
     expect(find.byKey(MeetingFactsCardKeys.studyYear), findsNothing);
     expect(find.byKey(MeetingFactsCardKeys.gender), findsNothing);

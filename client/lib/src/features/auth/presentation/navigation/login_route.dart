@@ -14,8 +14,8 @@ class LoginRoute extends AppRoute {
   }
 
   @override
-  AppRoute? redirect() {
-    switch (AuthBloc.I.state.unwrapped) {
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    switch (inputs.authBloc.state.unwrapped) {
       case AuthUnauthenticated():
         return null;
 

@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/offline_mark_queue.dart';
 
 /// The marks kept offline at a sign-out: sent to the Core while the user is
 /// still signed in, then forgotten. The auth repository runs [sendThenForget]

@@ -1,11 +1,25 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
+import 'package:church_admin/src/features/local_auth/presentation/widgets/local_auth_lock.dart';
+import 'package:church_admin/src/features/local_auth/presentation/widgets/sign_out_confirmation_dialog.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../test_provider_scope.dart';
 
 void main() {
   const privateDetails = 'Private member details';
@@ -93,12 +107,16 @@ void main() {
     addTearDown(router.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: router,
-        builder: (context, child) => LocalAuthLock(
-          router: router.router,
-          protectedRoute: home,
-          child: child ?? const SizedBox.shrink(),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: router,
+            builder: (context, child) => LocalAuthLock(
+              router: router.router,
+              protectedRoute: home,
+              child: child ?? const SizedBox.shrink(),
+            ),
+          ),
         ),
       ),
     );

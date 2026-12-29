@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/default_meeting_badge.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +32,8 @@ class MeetingSummaryTile extends StatelessWidget {
           :final attendanceWindow,
         ),
       ) =>
-        '$weekdayName، ${attendanceWindow.label}',
+        Translations.of(context).meetings.summaryTile
+            .punchTimes(weekday: weekdayName, window: attendanceWindow.label),
       _ => null,
     };
 

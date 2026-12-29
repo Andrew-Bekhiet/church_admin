@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:equatable/equatable.dart';
 
 class HomeSearchSection extends Equatable {

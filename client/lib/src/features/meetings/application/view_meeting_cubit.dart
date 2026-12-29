@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/meetings/application/view_meeting_state.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class ViewMeetingCubit extends Cubit<ViewMeetingState> {
@@ -12,12 +16,10 @@ class ViewMeetingCubit extends Cubit<ViewMeetingState> {
 
   ViewMeetingCubit({
     required this._meetingId,
+    required this._meetings,
+    required this._loggingService,
     Meeting? meeting,
-    MeetingsDAO? meetings,
-    LoggingService? loggingService,
-  }) : _meetings = meetings ?? DatabaseService.I.meetings,
-       _loggingService = loggingService ?? LoggingService.I,
-       super(switch (meeting) {
+  }) : super(switch (meeting) {
          final meeting? => ViewMeetingShown(meeting),
          null => const ViewMeetingLoading(),
        }) {

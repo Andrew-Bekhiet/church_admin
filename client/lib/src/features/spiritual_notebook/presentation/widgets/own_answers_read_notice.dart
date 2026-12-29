@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OwnAnswersReadNotice extends StatelessWidget {
@@ -38,7 +40,7 @@ class OwnAnswersReadNotice extends StatelessWidget {
               key: OwnAnswersReadNoticeKeys.retry,
               onPressed: onRetry,
               child: ServantProgressButtonLabel.keepingSize(
-                label: 'جرّب تاني',
+                label: Translations.of(context).notebook.actions.tryAgain,
                 isInProgress: isRetrying,
                 progressKey: OwnAnswersReadNoticeKeys.retryProgress,
               ),

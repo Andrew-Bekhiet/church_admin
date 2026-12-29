@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/kodas_chalice_icon.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/at_least_half_width_wrap.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_fact.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_fact_row.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,6 +16,7 @@ class MeetingRecordingCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.recordingCard;
     final schedule = meeting.autoAttendanceSchedule;
 
     return Card.outlined(
@@ -24,18 +32,18 @@ class MeetingRecordingCard extends StatelessWidget {
             MeetingFactRow(
               key: MeetingRecordingCardKeys.showsCommunionCheckbox,
               icon: const KodasChaliceIcon(),
-              label: 'تسجيل التناول بجانب الحضور',
-              value: _yesOrNo(meeting.showKodasCheckbox),
+              label: texts.showsCommunionCheckbox,
+              value: meeting.showKodasCheckbox ? texts.yes : texts.no,
             ),
             const Divider(indent: 0, endIndent: 0),
             MeetingFactRow(
               key: MeetingRecordingCardKeys.autoAttendance,
               icon: const Icon(Symbols.fingerprint),
-              label: 'التسجيل التلقائي بالبصمة',
+              label: texts.autoAttendance,
               value: switch (schedule) {
                 AutoAttendanceSchedule(:final weekdayName) =>
-                  '$weekdayName، بتوقيت القاهرة',
-                null => 'غير مفعّل',
+                  texts.weekdayInCairoTime(weekday: weekdayName),
+                null => texts.autoAttendanceOff,
               },
             ),
             if (schedule != null)
@@ -43,29 +51,29 @@ class MeetingRecordingCard extends StatelessWidget {
                 children: [
                   MeetingFact(
                     key: MeetingRecordingCardKeys.attendanceWindow,
-                    label: 'وقت بصمة الحضور',
+                    label: texts.attendanceWindow,
                     value: schedule.attendanceWindow.label,
                   ),
                   MeetingFact(
                     key: MeetingRecordingCardKeys.communionWindow,
-                    label: 'وقت بصمة التناول',
-                    value: schedule.communionWindow?.label ?? 'لا يوجد',
+                    label: texts.communionWindow,
+                    value:
+                        schedule.communionWindow?.label ??
+                        texts.noCommunionWindow,
                   ),
                 ],
               ),
             if (schedule != null && meeting.audience.includesServants)
               MeetingFactRow(
                 key: MeetingRecordingCardKeys.recordsServants,
-                label: 'تسجيل حضور الخدام بالبصمة',
-                value: _yesOrNo(schedule.recordsServants),
+                label: texts.recordsServants,
+                value: schedule.recordsServants ? texts.yes : texts.no,
               ),
           ],
         ),
       ),
     );
   }
-
-  String _yesOrNo(bool isTrue) => isTrue ? 'نعم' : 'لا';
 }
 
 abstract final class MeetingRecordingCardKeys extends WidgetKeys {

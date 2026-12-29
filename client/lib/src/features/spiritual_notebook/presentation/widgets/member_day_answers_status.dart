@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/day_answers.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Says why a day's answers are not under its questions yet.
@@ -13,38 +15,44 @@ class MemberDayAnswersStatus extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => switch (answers) {
-    DayAnswersSettled() => const SizedBox.shrink(),
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
 
-    DayAnswersReading() => const Padding(
-      padding: EdgeInsetsDirectional.all(8),
-      child: Center(
-        key: MemberDayAnswersStatusKeys.reading,
-        child: CircularProgressIndicator(semanticsLabel: 'بنجيب إجاباته'),
-      ),
-    ),
+    return switch (answers) {
+      DayAnswersSettled() => const SizedBox.shrink(),
 
-    DayAnswersFailed(:final canRetry) => Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        const Text(
-          'تعذر تحميل إجاباته.',
-          key: MemberDayAnswersStatusKeys.failed,
-        ),
-        if (canRetry)
-          TextButton(
-            key: MemberDayAnswersStatusKeys.retry,
-            onPressed: onRetry,
-            child: const Text('إعادة المحاولة'),
+      DayAnswersReading() => Padding(
+        padding: const EdgeInsetsDirectional.all(8),
+        child: Center(
+          key: MemberDayAnswersStatusKeys.reading,
+          child: CircularProgressIndicator(
+            semanticsLabel: texts.notebookAnswers.person.loading,
           ),
-      ],
-    ),
+        ),
+      ),
 
-    DayAnswersOutOfReach() => const Text(
-      'إجابات اليوم ده أقدم من اللي بيتجاب هنا، تلاقيها في «كل إجاباته».',
-      key: MemberDayAnswersStatusKeys.outOfReach,
-    ),
-  };
+      DayAnswersFailed(:final canRetry) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            texts.notebookAnswers.person.loadFailed,
+            key: MemberDayAnswersStatusKeys.failed,
+          ),
+          if (canRetry)
+            TextButton(
+              key: MemberDayAnswersStatusKeys.retry,
+              onPressed: onRetry,
+              child: Text(texts.notebook.actions.retry),
+            ),
+        ],
+      ),
+
+      DayAnswersOutOfReach() => Text(
+        texts.notebookAnswers.person.outOfReach,
+        key: MemberDayAnswersStatusKeys.outOfReach,
+      ),
+    };
+  }
 }
 
 abstract final class MemberDayAnswersStatusKeys extends WidgetKeys {

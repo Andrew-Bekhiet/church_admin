@@ -1,0 +1,54 @@
+optionsSheet:
+  layer(context=GeoMapLayer, param=layer):
+    areas: المناطق
+    streets: الشوارع
+    families: العائلات
+    stores: المتاجر
+    persons: المخدومين
+  title: اعدادات الخريطة
+  apply: تطبيق
+  dataSection: اختيار البيانات
+  areas: المناطق
+  streets: الشوارع
+  families: العائلات
+  stores: المتاجر
+  services: الخدمات
+  classes: الفصول
+  groups: المجموعات
+  layersSection: الطبقات
+  done: تم
+pickerTitles:
+  areas: اختيار المناطق
+  streets: اختيار الشوارع
+  families: اختيار العائلات
+  stores: اختيار المتاجر
+  services: اختيار الخدمات
+  classes: اختيار الفصول
+  groups: اختيار المجموعات
+dataSelectionTile:
+  all: الكل
+  select: اختيار
+locationActionsBar:
+  fromCurrentLocation: موقعي الحالي
+  fromMapsLink: من رابط خرائط
+editObjectLocation:
+  title: "تعديل ${name: String}"
+  save: حفظ
+  loadingLocation: جار تحميل الموقع
+  locationNotFound: لم يتم العثور على الموقع
+  locationFound: تم العثور على الموقع
+editObjectPoints:
+  title: "تعديل ${name: String}"
+  save: حفظ
+  tooFewPoints: يجب تحديد ثلاث نقاط على الأقل لرسم مساحة على الخريطة
+linkDialog:
+  title: تحديد الموقع من رابط خرائط
+  hint: رابط خرائط أو Plus Code
+  pastedFromClipboard: تم لصق الرابط من الحافظة، يمكنك تغييره
+  cancel: إلغاء
+  submit: تحديد الموقع
+objectMarker:
+  open: فتح
+viewGeodata:
+  title: خريطة الافتقاد
+  refreshTooltip: تحديث البيانات

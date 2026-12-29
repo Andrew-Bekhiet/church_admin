@@ -1,21 +1,44 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/title_search_field.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/user_management/application/manage_users_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/manage_users_state.dart';
+import 'package:church_admin/src/features/user_management/application/manage_users_view.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_flat_list.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_grouped_list.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_view_toggle.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class ManageUsersScreen extends StatefulWidget {
+class ManageUsersScreen extends ConsumerStatefulWidget {
   const ManageUsersScreen({super.key});
 
   @override
-  State<ManageUsersScreen> createState() => _ManageUsersScreenState();
+  ConsumerState<ManageUsersScreen> createState() => _ManageUsersScreenState();
 }
 
-class _ManageUsersScreenState extends State<ManageUsersScreen> {
+class _ManageUsersScreenState extends ConsumerState<ManageUsersScreen> {
   final _search = BehaviorSubject<String?>.seeded(null);
-  late final _cubit = ManageUsersCubit();
+  late final _cubit = ManageUsersCubit(
+    usersDao: ref.read(databaseServiceProvider).users,
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+  );
   late final StreamSubscription<String?> _searchSubscription;
 
   @override
@@ -29,13 +52,15 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
         appBar: AppBar(
           title: TitleSearchField(
             searchStream: _search,
-            title: const Text('إدارة الخدام'),
+            title: Text(texts.manageUsers.title),
           ),
           actions: const [ManageUsersViewToggle()],
         ),
@@ -49,7 +74,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
               return Center(
                 child: state.isLoading
                     ? const CircularProgressIndicator()
-                    : const Text('لا يوجد بيانات'),
+                    : Text(texts.manageUsers.empty),
               );
             }
 
@@ -66,7 +91,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
           },
         ),
         floatingActionButton: BlocBuilder<AuthBloc, AuthState>(
-          bloc: AuthBloc.I,
+          bloc: ref.read(authBlocProvider),
           builder: (context, state) {
             final canCreateUsers = switch (state.unwrapped) {
               AuthAuthenticated(userData: User(:final permissions)) =>
@@ -79,7 +104,7 @@ class _ManageUsersScreenState extends State<ManageUsersScreen> {
             return FloatingActionButton.extended(
               key: ManageUsersScreenKeys.addUserButton,
               icon: const Icon(Symbols.person_add),
-              label: const Text('إضافة خادم'),
+              label: Text(texts.manageUsers.addUser),
               onPressed: () {
                 AnalyticsService.I.track(const UserCreateTap());
                 unawaited(

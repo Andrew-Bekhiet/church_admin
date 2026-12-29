@@ -20,7 +20,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.area : null,
     parentType: AdminOnData,
     name: 'area',
-    label: 'المنطقة',
+    label: t.userManagement.adminOnDataFields.area,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -33,7 +33,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.areaAllowExport : null,
     parentType: AdminOnData,
     name: 'areaAllowExport',
-    label: 'يمكنه تصدير بيانات المنطقة',
+    label: t.userManagement.adminOnDataFields.areaAllowExport,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -46,7 +46,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.areaAllowEdit : null,
     parentType: AdminOnData,
     name: 'areaAllowEdit',
-    label: 'يمكنه تعديل المنطقة',
+    label: t.userManagement.adminOnDataFields.areaAllowEdit,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -59,7 +59,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.areaAdminOnUsers : null,
     parentType: AdminOnData,
     name: 'areaAdminOnUsers',
-    label: 'مسؤول عن خدام المنطقة',
+    label: t.userManagement.adminOnDataFields.areaAdminOnUsers,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -72,7 +72,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.service : null,
     parentType: AdminOnData,
     name: 'service',
-    label: 'الخدمة',
+    label: t.userManagement.adminOnDataFields.service,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -86,7 +86,7 @@ class AdminOnDataFields {
         getValue: (obj) => obj is AdminOnData ? obj.serviceStudyYearData : null,
         parentType: AdminOnData,
         name: 'serviceStudyYearData',
-        label: 'السنة الدراسية',
+        label: t.userManagement.adminOnDataFields.serviceStudyYearData,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -99,7 +99,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.serviceGender : null,
     parentType: AdminOnData,
     name: 'serviceGender',
-    label: 'نوع المخدومين المسؤول عنهم',
+    label: t.userManagement.adminOnDataFields.serviceGender,
     isCodeOnly: false,
     operators: {...GenderOperator.values},
   );
@@ -108,7 +108,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.serviceAllowExport : null,
     parentType: AdminOnData,
     name: 'serviceAllowExport',
-    label: 'يمكنه تصدير بيانات الخدمة',
+    label: t.userManagement.adminOnDataFields.serviceAllowExport,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -121,7 +121,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.serviceAllowEdit : null,
     parentType: AdminOnData,
     name: 'serviceAllowEdit',
-    label: 'يمكنه تعديل الخدمة',
+    label: t.userManagement.adminOnDataFields.serviceAllowEdit,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -135,7 +135,7 @@ class AdminOnDataFields {
         obj is AdminOnData ? obj.serviceAllowRecordAttendance : null,
     parentType: AdminOnData,
     name: 'serviceAllowRecordAttendance',
-    label: 'يمكنه تسجيل الحضور للمخدومين بالخدمة',
+    label: t.userManagement.adminOnDataFields.serviceAllowRecordAttendance,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -144,27 +144,27 @@ class AdminOnDataFields {
     },
   );
 
-  final FieldMetadata<bool> serviceAllowRecordServantsAttendance =
-      FieldMetadata<bool>(
-        getValue: (obj) => obj is AdminOnData
-            ? obj.serviceAllowRecordServantsAttendance
-            : null,
-        parentType: AdminOnData,
-        name: 'serviceAllowRecordServantsAttendance',
-        label: 'يمكنه تسجيل الحضور للخدام بالخدمة',
-        isCodeOnly: false,
-        operators: {
-          ...BooleanOperator.values,
-          PrimitiveOperator.isNull,
-          PrimitiveOperator.isNotNull,
-        },
-      );
+  final FieldMetadata<bool>
+  serviceAllowRecordServantsAttendance = FieldMetadata<bool>(
+    getValue: (obj) =>
+        obj is AdminOnData ? obj.serviceAllowRecordServantsAttendance : null,
+    parentType: AdminOnData,
+    name: 'serviceAllowRecordServantsAttendance',
+    label:
+        t.userManagement.adminOnDataFields.serviceAllowRecordServantsAttendance,
+    isCodeOnly: false,
+    operators: {
+      ...BooleanOperator.values,
+      PrimitiveOperator.isNull,
+      PrimitiveOperator.isNotNull,
+    },
+  );
 
   final FieldMetadata<bool> serviceAdminOnUsers = FieldMetadata<bool>(
     getValue: (obj) => obj is AdminOnData ? obj.serviceAdminOnUsers : null,
     parentType: AdminOnData,
     name: 'serviceAdminOnUsers',
-    label: 'مسؤول عن خدام الخدمة',
+    label: t.userManagement.adminOnDataFields.serviceAdminOnUsers,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -178,7 +178,7 @@ class AdminOnDataFields {
         obj is AdminOnData ? obj.serviceWriteRelatedFamilies : null,
     parentType: AdminOnData,
     name: 'serviceWriteRelatedFamilies',
-    label: 'يمكنه رؤية وتعديل عائلات المخدومين بالخدمة',
+    label: t.userManagement.adminOnDataFields.serviceWriteRelatedFamilies,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -191,7 +191,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.classes : null,
     parentType: AdminOnData,
     name: 'classes',
-    label: 'الفصول',
+    label: t.userManagement.adminOnDataFields.classes,
     isCodeOnly: false,
     isOrderable: false,
     operators: {...MultiSelectOperator.values},
@@ -201,7 +201,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.group : null,
     parentType: AdminOnData,
     name: 'group',
-    label: 'المجموعة',
+    label: t.userManagement.adminOnDataFields.group,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -214,7 +214,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.groupAllowExport : null,
     parentType: AdminOnData,
     name: 'groupAllowExport',
-    label: 'يمكنه تصدير بيانات المجموعة',
+    label: t.userManagement.adminOnDataFields.groupAllowExport,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -227,7 +227,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.groupAllowEdit : null,
     parentType: AdminOnData,
     name: 'groupAllowEdit',
-    label: 'يمكنه تعديل المجموعة',
+    label: t.userManagement.adminOnDataFields.groupAllowEdit,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -241,7 +241,7 @@ class AdminOnDataFields {
         obj is AdminOnData ? obj.groupAllowRecordAttendance : null,
     parentType: AdminOnData,
     name: 'groupAllowRecordAttendance',
-    label: 'يمكنه تسجيل الحضور للمخدومين بالمجموعة',
+    label: t.userManagement.adminOnDataFields.groupAllowRecordAttendance,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -256,7 +256,10 @@ class AdminOnDataFields {
             obj is AdminOnData ? obj.groupAllowRecordServantsAttendance : null,
         parentType: AdminOnData,
         name: 'groupAllowRecordServantsAttendance',
-        label: 'يمكنه تسجيل الحضور للخدام بالمجموعة',
+        label: t
+            .userManagement
+            .adminOnDataFields
+            .groupAllowRecordServantsAttendance,
         isCodeOnly: false,
         operators: {
           ...BooleanOperator.values,
@@ -269,7 +272,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.groupAdminOnUsers : null,
     parentType: AdminOnData,
     name: 'groupAdminOnUsers',
-    label: 'مسؤول عن خدام المجموعة',
+    label: t.userManagement.adminOnDataFields.groupAdminOnUsers,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -283,7 +286,7 @@ class AdminOnDataFields {
         obj is AdminOnData ? obj.groupWriteRelatedFamilies : null,
     parentType: AdminOnData,
     name: 'groupWriteRelatedFamilies',
-    label: 'يمكنه رؤية وتعديل عائلات المخدومين بالمجموعة',
+    label: t.userManagement.adminOnDataFields.groupWriteRelatedFamilies,
     isCodeOnly: false,
     operators: {
       ...BooleanOperator.values,
@@ -296,7 +299,7 @@ class AdminOnDataFields {
     getValue: (obj) => obj is AdminOnData ? obj.user : null,
     parentType: AdminOnData,
     name: 'user',
-    label: 'بيانات الخادم',
+    label: t.userManagement.adminOnDataFields.user,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,

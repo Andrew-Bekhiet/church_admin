@@ -1,12 +1,27 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_detail.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_group.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_rule.dart';
+import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_detail_row.dart';
+import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_emblem.dart';
+import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_indicator.dart';
+import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_override_selector.dart';
+import 'package:church_admin/src/features/data_checks/presentation/widgets/data_check_report_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../material_ui_test_app.dart';
+import '../../../test_provider_scope.dart';
 import '../../../utils.dart';
 
 void main() {
@@ -52,11 +67,15 @@ void main() {
       DataCheck dataCheck, {
       bool canChangeDataCheck = true,
     }) => tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: DataCheckIndicator(
-            dataCheck: dataCheck,
-            canChangeDataCheck: canChangeDataCheck,
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: DataCheckIndicator(
+                dataCheck: dataCheck,
+                canChangeDataCheck: canChangeDataCheck,
+              ),
+            ),
           ),
         ),
       ),

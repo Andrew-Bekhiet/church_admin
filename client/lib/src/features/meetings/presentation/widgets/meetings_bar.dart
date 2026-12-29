@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_attendance_button.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_header.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_list.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 

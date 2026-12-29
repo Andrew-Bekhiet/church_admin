@@ -12,10 +12,10 @@ class ServantAccountRoute extends HomeChildRoute {
 
   @override
   Widget build(BuildContext context) {
-    return const CoreSessionGate(
+    return CoreSessionGate(
       loadingShape: NotebookSkeletonShape.cards,
-      title: 'حسابي',
-      child: ServantAccountScreen(),
+      title: Translations.of(context).notebookAccount.title,
+      child: const ServantAccountScreen(),
     );
   }
 }

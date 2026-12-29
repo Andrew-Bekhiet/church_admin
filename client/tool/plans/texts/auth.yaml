@@ -1,0 +1,21 @@
+keys:
+  presentation/screens/forgot_password_screen.dart:
+    البريد الإلكتروني: auth.forgotPassword.email
+    البريد الإلكتروني لا يمكن أن يكون فارغاً: auth.forgotPassword.emailEmpty
+    البريد الإلكتروني غير صالح: auth.forgotPassword.emailInvalid
+  presentation/widgets/auth_form.dart:
+    البريد الإلكتروني: auth.login.email
+    البريد الإلكتروني لا يمكن أن يكون فارغاً: auth.login.emailEmpty
+    البريد الإلكتروني غير صالح: auth.login.emailInvalid
+    تسجيل الدخول: auth.login.signIn
+    إنشاء حساب جديد: auth.login.signUp
+  presentation/widgets/auth_mode_switch.dart:
+    تسجيل الدخول: auth.login.switchToSignIn
+    إنشاء حساب جديد: auth.login.switchToSignUp
+  presentation/widgets/login_password_fields.dart:
+    كلمة المرور: auth.login.password
+  presentation/widgets/new_password_field.dart:
+    كلمة المرور: auth.newPassword.label
+rewritten:
+  "تحتوي على رموز (^ $ * . [ ] { } ( ) ? \" ! @ # % & / \\ , > < ' : ; | _ ~ `)": the same signs, two of them escaped
+  "تحتوي على رموز (^ \\$ * . [ ] { } ( ) ? \" ! @ # % & / \\\\ , > < ' : ; | _ ~ `)": the same signs, two of them escaped

@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_edits.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -123,9 +130,9 @@ final class OwnRuleSaving extends OwnRuleEditing {
 }
 
 final class OwnRuleSaved extends OwnRuleEditing {
-  /// The names of the items his rule has taken since, left out of the save on
+  /// The items his rule has taken since, left out of the save on
   /// the days it has them.
-  final List<String> leftOut;
+  final List<RuleItem> leftOut;
 
   @override
   List<Object?> get props => [...super.props, leftOut];

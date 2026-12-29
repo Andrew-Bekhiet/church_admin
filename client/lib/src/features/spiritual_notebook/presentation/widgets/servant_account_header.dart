@@ -1,9 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's initial and name at the top of his account.
 class ServantAccountHeader extends StatelessWidget {
-  static const String _fallbackInitial = 'خ';
+  static String get _fallbackInitial => t.notebookAccount.header.initial;
 
   final String displayName;
 
@@ -39,7 +40,7 @@ class ServantAccountHeader extends StatelessWidget {
                 ),
               ),
               Text(
-                'حساب خادم في النوتة الروحية',
+                Translations.of(context).notebookAccount.header.subtitle,
                 style: textTheme.bodySmall?.copyWith(
                   color: colorScheme.onSurfaceVariant,
                 ),

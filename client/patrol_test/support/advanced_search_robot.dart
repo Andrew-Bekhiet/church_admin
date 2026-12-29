@@ -1,5 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/screens/advanced_search_screen.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/filter_builder.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/filters_builder.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/value_input_widget.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_drawer.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'e2e_app.dart';
@@ -56,7 +65,7 @@ class AdvancedSearchRobot {
     await tester.waitFor(_resultsCount, timeout: const Duration(minutes: 1));
     final countText = tester.widget<Text>(_resultsCount).data ?? '';
 
-    return int.parse(countText.split(' ').first);
+    return NumberFormat('#', 'ar_EG').parse(countText.split(' ').first).toInt();
   }
 
   Future<void> backToQuery() async {

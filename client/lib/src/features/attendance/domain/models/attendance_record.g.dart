@@ -42,7 +42,7 @@ class AttendanceRecordFields {
     getValue: (obj) => obj is AttendanceRecord ? obj.person : null,
     parentType: AttendanceRecord,
     name: 'person',
-    label: 'بيانات المخدوم',
+    label: t.attendance.attendanceRecordFields.person,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -73,7 +73,7 @@ class AttendanceRecordFields {
     getValue: (obj) => obj is AttendanceRecord ? obj.recordedByUser : null,
     parentType: AttendanceRecord,
     name: 'recordedByUser',
-    label: 'الخادم الذي سجل',
+    label: t.attendance.attendanceRecordFields.recordedByUser,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,

@@ -1,9 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/groups_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/services_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
-import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/ordering_meetings_link.dart';
 
 void main() {
@@ -48,17 +57,9 @@ void main() {
 
   late BehaviorSubject<bool> connectivity;
 
-  setUp(() {
-    initGlobalProviderContainer([
-      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-    ]);
-    connectivity = BehaviorSubject.seeded(true);
-  });
+  setUp(() => connectivity = BehaviorSubject.seeded(true));
 
-  tearDown(() async {
-    await connectivity.close();
-    resetGlobalProviderContainer();
-  });
+  tearDown(() => connectivity.close());
 
   DatabaseService createDatabase({required List<Meeting> meetings}) =>
       DatabaseService(
@@ -68,6 +69,8 @@ void main() {
           cache: GraphQLCache(),
           autoChangeFetchPolicy: false,
         ),
+        queryableFields: const QueryableFields.all(),
+        loggingService: FakeLoggingService(),
       );
 
   test("a service's own meetings are listed in the same order", () async {

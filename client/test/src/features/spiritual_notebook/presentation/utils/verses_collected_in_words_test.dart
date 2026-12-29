@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/verses_collected_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

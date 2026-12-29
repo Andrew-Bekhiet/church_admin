@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
 
 abstract interface class LoggingSettingsStore {
   Future<LoggingSettings> read();

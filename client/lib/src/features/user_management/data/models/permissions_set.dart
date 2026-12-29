@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -57,16 +60,16 @@ class PermissionsSet extends DelegatingSet<UserPermission> with Equatable {
 
   String toHumanReadableString() {
     if (!approved) {
-      return 'حساب غير مفعل';
+      return t.userManagement.viewUser.notApproved;
     } else if (length == 1) {
       // Only approved
-      return 'لا يوجد صلاحيات';
+      return t.userManagement.permissionsSet.empty;
     }
 
     return where((e) => e != UserPermission.approved)
         .sorted((p1, p2) => p1.index.compareTo(p2.index))
         .map((e) => e.label)
-        .join('، ');
+        .join(t.userManagement.permissionsSet.separator);
   }
 
   Set<IconData> toIcons() {

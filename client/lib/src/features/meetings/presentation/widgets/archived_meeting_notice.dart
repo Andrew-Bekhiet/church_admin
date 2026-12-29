@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,7 +28,7 @@ class ArchivedMeetingNotice extends StatelessWidget {
                   const Icon(Symbols.inventory_2),
                   Flexible(
                     child: Text(
-                      'اجتماع مؤرشف',
+                      Translations.of(context).meetings.archivedNotice,
                       style: TextTheme.of(context).titleMedium,
                     ),
                   ),

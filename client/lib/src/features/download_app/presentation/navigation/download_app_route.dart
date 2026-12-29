@@ -14,7 +14,9 @@ class DownloadAppRoute extends AppRoute {
   }
 
   @override
-  AppRoute? redirect() {
-    return HomeScreenWebRoute.maybeRedirectToAccountSetup();
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    return HomeScreenWebRoute.maybeRedirectToAccountSetup(
+      inputs.authBloc.state,
+    );
   }
 }

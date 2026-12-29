@@ -1,64 +1,27 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-@Queryable(label: 'صلاحيات المستخدمين')
+@Queryable()
 enum UserPermission implements LabeledEnum {
-  approved(
-    label: 'حساب مفعل',
-    icon: Symbols.done,
-  ),
-  manageAllUsers(
-    label: 'إدارة جميع الخدام',
-    icon: Symbols.manage_accounts,
-  ),
-  onboardUsers(
-    label: 'إضافة حسابات الخدام',
-    icon: Symbols.person_add,
-  ),
-  readAllData(
-    label: 'رؤية جميع البيانات',
-    icon: Symbols.visibility,
-  ),
-  writeAllData(
-    label: 'تعديل جميع البيانات',
-    icon: Symbols.edit,
-  ),
-  exportAllData(label: 'تصدير جميع البيانات', icon: Symbols.upload),
-  recordAllAttendance(
-    label: 'تسجيل الحضور لجميع المخدومين',
-    icon: Symbols.productivity,
-  ),
-  recordAllServantsAttendance(
-    label: 'تسجيل الحضور لجميع الخدام',
-    icon: Symbols.productivity,
-  ),
-  deleteData(
-    label: 'حذف البيانات',
-    icon: Symbols.delete,
-  ),
-  recoverDeleted(
-    label: 'استرجاع المحذوفات',
-    icon: Symbols.restore_from_trash,
-  ),
-  changeDataChecks(
-    label: 'تعديل حالة اكتمال البيانات',
-    icon: Symbols.fact_check,
-  ),
-  manageFingerprintIds(
-    label: 'إدارة أرقام البصمة',
-    icon: Symbols.fingerprint,
-  ),
-  appMaintenance(
-    label: 'صيانة التطبيق',
-    icon: Symbols.build,
-  ),
-  screenCaptureNotifications(
-    label: 'استلام إشعارات تصوير الشاشة',
-    icon: Symbols.screenshot_monitor,
-  );
+  approved(icon: Symbols.done),
+  manageAllUsers(icon: Symbols.manage_accounts),
+  onboardUsers(icon: Symbols.person_add),
+  readAllData(icon: Symbols.visibility),
+  writeAllData(icon: Symbols.edit),
+  exportAllData(icon: Symbols.upload),
+  recordAllAttendance(icon: Symbols.productivity),
+  recordAllServantsAttendance(icon: Symbols.productivity),
+  deleteData(icon: Symbols.delete),
+  recoverDeleted(icon: Symbols.restore_from_trash),
+  changeDataChecks(icon: Symbols.fact_check),
+  manageFingerprintIds(icon: Symbols.fingerprint),
+  appMaintenance(icon: Symbols.build),
+  screenCaptureNotifications(icon: Symbols.screenshot_monitor);
 
   static const Map<UserPermission, UserPermission> _legacyPermissionsRenamedTo =
       {};
@@ -75,9 +38,10 @@ enum UserPermission implements LabeledEnum {
     return _legacyPermissionsRenamedTo[stored] ?? stored;
   }
 
-  @override
-  final String label;
   final IconData icon;
+
+  @override
+  String get label => t.userManagement.permission(permission: this);
 
   Set<UserPermission> get requires {
     if (this == UserPermission.approved) return {};
@@ -119,9 +83,5 @@ enum UserPermission implements LabeledEnum {
       if (renamedTo == this) legacyPermission.name,
   };
 
-  String get subtitle => this != UserPermission.approved
-      ? 'السماح ب$label'
-      : 'يجب تفعيل الحساب للسماح للمستخدم بالدخول';
-
-  const UserPermission({required this.label, required this.icon});
+  const UserPermission({required this.icon});
 }

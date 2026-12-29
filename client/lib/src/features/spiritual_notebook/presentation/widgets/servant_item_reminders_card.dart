@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_setting_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A reminder per notebook item, each with a switch.
@@ -19,12 +24,14 @@ class ServantItemRemindersCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         Text(
-          'تذكيرات البنود',
+          texts.notebookAccount.itemReminders.title,
           style: TextTheme.of(
             context,
           ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -47,11 +54,19 @@ class ServantItemRemindersCard extends StatelessWidget {
                   ),
                   isSaving: savingKeys.contains(reminder.key),
                   title: Text(
-                    reminder.name ?? NotebookItemCatalog.labelFor(reminder.key),
+                    reminder.name ??
+                        NotebookItemCatalog.labelFor(
+                          texts,
+                          reminder.key,
+                        ),
                     key: ServantItemRemindersCardKeys.nameFor(reminder.key),
                   ),
                   subtitle: switch (reminder.effectiveTime) {
-                    final time? => Text('الساعة ${time.asArabicTime}'),
+                    final time? => Text(
+                      texts.notebookAccount.notifications.time(
+                        time: time.asArabicTime,
+                      ),
+                    ),
                     null => null,
                   },
                   value: reminder.enabled,

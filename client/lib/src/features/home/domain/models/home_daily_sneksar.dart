@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:equatable/equatable.dart';
 
 class HomeDailySneksar extends Equatable {
@@ -10,7 +11,7 @@ class HomeDailySneksar extends Equatable {
   /// The date, then the commemorations, on one line.
   String get preview => [
     ?date,
-    if (commemorations.isNotEmpty) commemorations.join('، '),
+    if (commemorations.isNotEmpty) commemorations.join(t.home.listSeparator),
   ].join(': ');
 
   @override

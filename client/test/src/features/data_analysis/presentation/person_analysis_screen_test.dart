@@ -1,8 +1,20 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/screens/person_analysis_screen.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../test_provider_scope.dart';
 
 class _MockDatabaseService extends Mock implements DatabaseService {}
 
@@ -62,7 +74,11 @@ void main() {
     // The screen opens on defaults with both attendance and history sections
     // enabled → both siblings render.
     await tester.pumpWidget(
-      MaterialApp(home: PersonAnalysisScreen(person: person)),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(home: PersonAnalysisScreen(person: person)),
+        ),
+      ),
     );
 
     expect(tester.takeException(), isNull);
