@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/scalars/uuid.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uuid/uuid.dart';
 

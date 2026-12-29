@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/auto_attendance_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window_draft.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

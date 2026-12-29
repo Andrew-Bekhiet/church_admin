@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -35,7 +36,7 @@ class AttendanceSearchBar extends StatelessWidget {
             textInputAction: TextInputAction.search,
             onChanged: _onChanged,
             decoration: InputDecoration(
-              hintText: 'بحث بالاسم أو رقم الهاتف ...',
+              hintText: Translations.of(context).attendance.searchBar.hint,
               prefixIcon: const Icon(Symbols.search),
               suffixIcon: value.text.isEmpty
                   ? null

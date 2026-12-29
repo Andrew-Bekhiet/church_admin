@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,7 +7,10 @@ class PunchWindow extends Equatable {
   final TimeOfDay start;
   final TimeOfDay end;
 
-  String get label => 'من ${_inArabic(start)} إلى ${_inArabic(end)}';
+  String get label => t.meetings.punchWindow.label(
+    start: _inArabic(start),
+    end: _inArabic(end),
+  );
 
   bool get endsAfterItStarts => end.isAfter(start);
 

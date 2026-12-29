@@ -1,4 +1,4 @@
-final class LiveRecords<K, R> {
+base class LiveRecords<K, R> {
   final K Function(R record) _keyOf;
 
   Set<K> _inFlight = {};

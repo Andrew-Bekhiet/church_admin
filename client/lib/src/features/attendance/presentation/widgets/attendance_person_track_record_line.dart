@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -68,7 +69,8 @@ class AttendancePersonTrackRecordLine extends StatelessWidget {
                   color: colorScheme.error,
                 ),
                 Text(
-                  'غياب ${analysis.absenceStreak} مرة',
+                  Translations.of(context).attendance.trackRecord
+                      .absence(count: analysis.absenceStreak),
                   style: TextStyle(color: colorScheme.error),
                 ),
               ],
@@ -99,12 +101,12 @@ class AttendancePersonTrackRecordLine extends StatelessWidget {
     final today = DateUtils.dateOnly(DateTime.now());
     final daysSince = today.difference(DateUtils.dateOnly(date)).inDays;
 
-    if (daysSince <= 0) return 'اليوم';
-    if (daysSince == 1) return 'أمس';
+    if (daysSince <= 0) return t.attendance.trackRecord.today;
+    if (daysSince == 1) return t.attendance.trackRecord.yesterday;
     if (daysSince <= _relativeDateMaxDays) {
       return daysSince < _daysPerWeek
-          ? 'منذ $daysSince يوم'
-          : 'منذ ${daysSince ~/ _daysPerWeek} أسبوع';
+          ? t.attendance.trackRecord.daysAgo(days: daysSince)
+          : t.attendance.trackRecord.weeksAgo(weeks: daysSince ~/ _daysPerWeek);
     }
 
     return DateFormat.yMd('ar').format(date);

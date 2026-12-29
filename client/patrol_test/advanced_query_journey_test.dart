@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,6 +14,7 @@ import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
 import 'support/e2e_users.dart';
+import 'support/running_app.dart';
 
 void main() {
   E2eJourney.test(
@@ -48,7 +53,10 @@ void main() {
       await search.backToQuery();
 
       step('every type, field and operator the screen offers runs');
-      final matrix = AdvancedQueryMatrix();
+      final matrix = AdvancedQueryMatrix(
+        RunningApp.read(QueryableFields.provider),
+        RunningApp.read(SearchableTypes.provider),
+      );
       final cases = [...matrix.filterCases, ...matrix.orderByCases];
       final failures = [...matrix.unbuildableCases];
       final knownGapsNowPassing = <String>[];

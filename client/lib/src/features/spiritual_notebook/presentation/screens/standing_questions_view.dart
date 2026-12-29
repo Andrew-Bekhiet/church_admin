@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/standing_questions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/standing_questions_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/standing_questions_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/standing_question_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/written_question_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The standing questions once the Core's catalogue is read.
@@ -30,6 +37,7 @@ class StandingQuestionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
     final isEmpty = questions.isEmpty;
 
     return SingleChildScrollView(
@@ -40,10 +48,7 @@ class StandingQuestionsView extends StatelessWidget {
         children: [
           Text(
             key: isEmpty ? StandingQuestionsScreenKeys.noneOffered : null,
-            isEmpty
-                ? 'مفيش أسئلة جاهزة دلوقتي.'
-                : 'أسئلة جاهزة. شغّل السؤال مرة واحدة، '
-                      'وهيفضل في القانون لحد ما تقفله.',
+            isEmpty ? texts.question.noneReady : texts.question.readyHint,
           ),
           for (final question in questions)
             KeyedSubtree(
@@ -80,7 +85,7 @@ class StandingQuestionsView extends StatelessWidget {
               foregroundColor: ColorScheme.of(context).onSurface,
             ),
             onPressed: onWrite,
-            child: const Text('+ اكتب سؤال من عندك'),
+            child: Text(texts.question.writeYourOwn),
           ),
         ],
       ),

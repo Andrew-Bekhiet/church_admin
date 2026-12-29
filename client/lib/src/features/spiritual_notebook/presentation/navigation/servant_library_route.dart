@@ -13,7 +13,9 @@ class ServantLibraryRoute extends HomeChildRoute {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('المكتبة')),
+      appBar: AppBar(
+        title: Text(Translations.of(context).notebookLibrary.title),
+      ),
       body: CoreSessionGate(
         loadingShape: NotebookSkeletonShape.library,
         child: ServantLibraryScreen(

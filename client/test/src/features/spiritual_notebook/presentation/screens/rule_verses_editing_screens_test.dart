@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_verses_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_entry_tile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_locked_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/split_verses_fields.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';

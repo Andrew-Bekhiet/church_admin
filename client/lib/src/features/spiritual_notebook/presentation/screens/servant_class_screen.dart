@@ -1,16 +1,30 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/core_session_gate.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_class_cohort_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The selected cohort, once the classes are read.
-class ServantClassScreen extends StatelessWidget {
+class ServantClassScreen extends ConsumerWidget {
   const ServantClassScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context);
+
     return Scaffold(
       appBar: AppBar(
         title:
@@ -19,11 +33,15 @@ class ServantClassScreen extends StatelessWidget {
               SpiritualNotebookBootstrapState,
               bool
             >(
-              bloc: SpiritualNotebookBootstrapCubit.I,
+              bloc: ref.read(spiritualNotebookBootstrapCubitProvider),
               selector: (bootstrap) =>
                   bootstrap.selectedCohort?.isServantsCohort ?? false,
               builder: (_, isServants) => Text(
-                isServants ? CoreCohortKind.servants.label : 'فصلي',
+                isServants
+                    ? texts.notebookClass.cohortKind(
+                        kind: CoreCohortKind.servants,
+                      )
+                    : texts.notebookClass.title,
                 key: ServantClassScreenKeys.title,
               ),
             ),
@@ -48,7 +66,7 @@ class ServantClassScreen extends StatelessWidget {
                 )) {
                   return CoreStatusView.retryableError(
                     key: ServantClassScreenKeys.loadFailed,
-                    title: 'تعذر تحميل الفصول',
+                    title: texts.notebookClass.loadFailed,
                     message: error.userMessage,
                     onRetry: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
@@ -61,9 +79,9 @@ class ServantClassScreen extends StatelessWidget {
                   return CoreStatusView(
                     key: ServantClassScreenKeys.emptyState,
                     icon: Symbols.groups,
-                    title: 'مفيش فصول متاحة دلوقتي',
-                    subtitle: 'لو عندك خدمة أو فصل في Church Admin هتظهر هنا بعد المزامنة.',
-                    actionLabel: 'تحديث',
+                    title: texts.notebookClass.noClassesTitle,
+                    subtitle: texts.notebookClass.noClassesHint,
+                    actionLabel: texts.notebook.actions.refresh,
                     onAction: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
                         force: true,

@@ -21,6 +21,8 @@ final class QueryableFieldAnnotation {
 
   final ConstantReader _reader;
 
+  bool get isLabelledByItsName => _reader.read('isLabelledByItsName').boolValue;
+
   String? get label => _reader.peek('label')?.stringValue;
   String? get graphqlName => _reader.peek('graphqlName')?.stringValue;
   bool get isCodeOnly => _reader.read('codeOnly').boolValue;

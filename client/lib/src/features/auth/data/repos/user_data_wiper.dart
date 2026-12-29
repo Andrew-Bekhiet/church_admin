@@ -1,13 +1,20 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 
 class UserDataWiper {
   final List<void Function()> _clears = [];
 
   StreamSubscription<bool>? _subscription;
 
-  UserDataWiper({required Stream<AuthUser?> userChangesStream}) {
+  final LoggingService _loggingService;
+
+  UserDataWiper({
+    required Stream<AuthUser?> userChangesStream,
+    required this._loggingService,
+  }) {
     _subscription = userChangesStream
         .map((authUser) => authUser == null)
         .distinct()
@@ -23,7 +30,7 @@ class UserDataWiper {
       try {
         clear();
       } catch (error, stackTrace) {
-        await LoggingService.I.exception(
+        await _loggingService.exception(
           LogRecord(error: error, stackTrace: stackTrace),
         );
       }

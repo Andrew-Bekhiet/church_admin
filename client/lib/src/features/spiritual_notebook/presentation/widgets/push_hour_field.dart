@@ -1,5 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,41 +25,45 @@ class PushHourField<E extends Object> extends StatelessWidget {
   @override
   Widget build(
     BuildContext context,
-  ) => AdvancedFieldBuilder<String?, E>(
-    field: field,
-    builder: (_, state, _) => InputDecorator(
-      decoration: const InputDecoration(labelText: 'ساعة الإشعار'),
-      child: DropdownButtonHideUnderline(
-        child: DropdownButton<String?>(
-          key: PushHourFieldKeys.self,
-          isExpanded: true,
-          isDense: true,
-          itemHeight: null,
-          value: state.value,
-          items: [
-            // An hour not offered here still shows as held.
-            if (state.value case final held? when !_hours.contains(held))
+  ) {
+    final texts = Translations.of(context).notebookVerses;
+
+    return AdvancedFieldBuilder<String?, E>(
+      field: field,
+      builder: (_, state, _) => InputDecorator(
+        decoration: InputDecoration(labelText: texts.sheet.pushHour),
+        child: DropdownButtonHideUnderline(
+          child: DropdownButton<String?>(
+            key: PushHourFieldKeys.self,
+            isExpanded: true,
+            isDense: true,
+            itemHeight: null,
+            value: state.value,
+            items: [
+              // An hour not offered here still shows as held.
+              if (state.value case final held? when !_hours.contains(held))
+                DropdownMenuItem(
+                  key: PushHourFieldKeys.hourFor(held),
+                  value: held,
+                  child: Text(_inWords(held)),
+                ),
               DropdownMenuItem(
-                key: PushHourFieldKeys.hourFor(held),
-                value: held,
-                child: Text(_inWords(held)),
+                key: PushHourFieldKeys.hourFor(null),
+                child: Text(texts.sheet.noPush),
               ),
-            DropdownMenuItem(
-              key: PushHourFieldKeys.hourFor(null),
-              child: const Text('من غير إشعار'),
-            ),
-            for (final wire in _hours)
-              DropdownMenuItem(
-                key: PushHourFieldKeys.hourFor(wire),
-                value: wire,
-                child: Text(_inWords(wire)),
-              ),
-          ],
-          onChanged: field.setValue,
+              for (final wire in _hours)
+                DropdownMenuItem(
+                  key: PushHourFieldKeys.hourFor(wire),
+                  value: wire,
+                  child: Text(_inWords(wire)),
+                ),
+            ],
+            onChanged: field.setValue,
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 abstract final class PushHourFieldKeys extends WidgetKeys {

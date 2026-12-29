@@ -1,6 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/helpers.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 
 class AreaInsertHelper {
   static final _mutationNonExistentVars = {

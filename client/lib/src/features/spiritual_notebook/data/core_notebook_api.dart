@@ -1,6 +1,25 @@
 import 'dart:io' show HttpStatus;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_http_client.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/claim_code_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_page.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/queued_mark.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_answer_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_notebook_reads.dart';
 
 class CoreNotebookApi {
   final CoreHttpClient _http;

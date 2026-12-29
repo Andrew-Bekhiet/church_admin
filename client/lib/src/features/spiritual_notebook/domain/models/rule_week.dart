@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_by_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/verses_outside_dates.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -58,11 +68,11 @@ class RuleWeek extends Equatable {
   bool writesSameAs(RuleWeek other) =>
       const DeepCollectionEquality().equals(_writesByDay, other._writesByDay);
 
-  /// The names of the items [sent] has on fewer days than this week.
-  List<String> namesLeftOutOf(RuleWeek sent) => [
+  /// The items [sent] has on fewer days than this week.
+  List<RuleItem> itemsLeftOutOf(RuleWeek sent) => [
     for (final grouped in items)
       if (sent.itemWith(grouped.key)?.days.length != grouped.days.length)
-        grouped.whole.nameInRule,
+        grouped.whole,
   ];
 
   RuleItemByDay? itemWith(String key) =>
@@ -88,14 +98,14 @@ class RuleWeek extends Equatable {
                       date.daysSince(savedEndsOn) > 0 &&
                       saved._holdsDate(item.key, passage.date)))
                 VersesOutsideDates(
-                  itemName: item.nameInRule,
+                  item: item,
                   date: date,
                   isAfterEnd: true,
                 )
               else if (date.daysSince(startsOn) < 0 &&
                   !saved._holdsDate(item.key, passage.date))
                 VersesOutsideDates(
-                  itemName: item.nameInRule,
+                  item: item,
                   date: date,
                   isAfterEnd: false,
                 ),

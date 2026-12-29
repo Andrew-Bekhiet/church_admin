@@ -1,6 +1,16 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/record_attendance_loaded_view.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/select_meeting_bottom_sheet.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_list_tile.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
+import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_header.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

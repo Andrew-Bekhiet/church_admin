@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LoadFailedView extends StatelessWidget {
@@ -22,7 +23,7 @@ class LoadFailedView extends StatelessWidget {
           FilledButton(
             key: LoadFailedViewKeys.retryButton,
             onPressed: onRetry,
-            child: const Text('إعادة المحاولة'),
+            child: Text(Translations.of(context).core.loadFailedView.retry),
           ),
         ],
       ),

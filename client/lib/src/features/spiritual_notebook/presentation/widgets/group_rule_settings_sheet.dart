@@ -1,6 +1,19 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_choice_chip.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_start_chips.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Each choice takes effect at once; there is nothing to confirm or cancel.
@@ -26,6 +39,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final endsOn = draft.endsOn;
@@ -41,7 +55,10 @@ class GroupRuleSettingsSheet extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 12,
         children: [
-          Text('النوع', style: textTheme.titleSmall),
+          Text(
+            texts.notebookRules.groupRuleEditor.kind,
+            style: textTheme.titleSmall,
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
@@ -49,19 +66,24 @@ class GroupRuleSettingsSheet extends StatelessWidget {
               for (final mode in GroupRuleMode.values)
                 NotebookChoiceChip(
                   key: GroupRuleSettingsSheetKeys.modeFor(mode),
-                  label: mode.choiceLabel,
+                  label: texts.notebookRules.groupRuleEditor.modeChoice(
+                    mode: mode,
+                  ),
                   isSelected: draft.mode == mode,
                   onSelected: (_) => onModeChosen(mode),
                 ),
             ],
           ),
           Text(
-            draft.mode.effectInWords,
+            texts.notebookRules.groupRuleEditor.modeEffect(mode: draft.mode),
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
-          Text('لمين؟', style: textTheme.titleSmall),
+          Text(
+            texts.notebookRules.groupRuleEditor.audienceTitle,
+            style: textTheme.titleSmall,
+          ),
           if (draft.canChooseAudience)
             Wrap(
               spacing: 8,
@@ -70,7 +92,9 @@ class GroupRuleSettingsSheet extends StatelessWidget {
                 for (final audience in GroupAudience.values)
                   NotebookChoiceChip(
                     key: GroupRuleSettingsSheetKeys.audienceFor(audience),
-                    label: audience.label,
+                    label: texts.notebookRules.groupRuleEditor.audience(
+                      audience: audience,
+                    ),
                     isSelected: draft.audiences.contains(audience),
                     onSelected: (_) => onAudienceToggled(audience),
                   ),
@@ -82,27 +106,35 @@ class GroupRuleSettingsSheet extends StatelessWidget {
               key: GroupRuleSettingsSheetKeys.fixedAudiences,
               style: textTheme.bodyLarge,
             ),
-          Text('يبدأ من', style: textTheme.titleSmall),
+          Text(
+            texts.notebookRules.groupRuleEditor.startsFrom,
+            style: textTheme.titleSmall,
+          ),
           RuleStartChips(
             today: draft.today,
             startsOn: draft.startsOn,
             earliest: draft.earliestStart,
             onChosen: onStartChosen,
           ),
-          Text('لحد', style: textTheme.titleSmall),
+          Text(
+            texts.notebookRules.groupRuleEditor.endsOn,
+            style: textTheme.titleSmall,
+          ),
           Wrap(
             spacing: 8,
             runSpacing: 8,
             children: [
               NotebookChoiceChip(
                 key: GroupRuleSettingsSheetKeys.endOpen,
-                label: 'مفتوح',
+                label: texts.notebookRules.groupRuleEditor.endOpen,
                 isSelected: endsOn == null,
                 onSelected: (_) => onEndChosen(null),
               ),
               NotebookChoiceChip(
                 key: GroupRuleSettingsSheetKeys.endOnDay,
-                label: endsOn?.dayInWordsFrom(draft.today) ?? 'تاريخ',
+                label:
+                    endsOn?.dayInWordsFrom(draft.today) ??
+                    texts.notebookRules.groupRuleEditor.otherDay,
                 isSelected: endsOn != null,
                 onSelected: (_) => unawaited(_pickEnd(context)),
               ),
@@ -117,7 +149,7 @@ class GroupRuleSettingsSheet extends StatelessWidget {
             key: GroupRuleSettingsSheetKeys.done,
             style: SpiritualNotebookColors.of(context).submitButtonStyle,
             onPressed: () => context.popIfCurrent(),
-            child: const Text('تمام'),
+            child: Text(texts.notebook.actions.done),
           ),
         ],
       ),

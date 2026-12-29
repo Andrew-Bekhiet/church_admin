@@ -1,8 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas/area_insert_helper.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas/area_update_helper.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 class AreasDAO extends FullCRUDDAO<Area> {
   @override

@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_account_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_claim_code_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_followers_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inbox_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_item_reminders_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_prefs_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantAccountContent extends StatelessWidget {
@@ -36,6 +47,7 @@ class ServantAccountContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
     final sectionTitleStyle = TextTheme.of(
       context,
     ).titleMedium?.copyWith(fontWeight: FontWeight.w700);
@@ -60,13 +72,13 @@ class ServantAccountContent extends StatelessWidget {
               isGenerating: state.isGeneratingClaimCode,
               onGenerate: onGenerateClaimCode,
             ),
-            Text('مين بيتابعني', style: sectionTitleStyle),
+            Text(texts.followers.title, style: sectionTitleStyle),
             ServantFollowersCard(
               followers: state.followers,
               showsWhoReadsAnswers: showsWhoReadsAnswers,
             ),
             Text(
-              'الإشعارات (${state.inbox.unreadCount.inArabicDigits} غير مقروء)',
+              texts.inbox.title(count: state.inbox.unreadCount),
               style: sectionTitleStyle,
             ),
             ServantInboxCard(

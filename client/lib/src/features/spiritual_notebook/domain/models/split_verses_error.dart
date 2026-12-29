@@ -1,5 +1,3 @@
-import 'package:church_admin/church_admin.dart';
-
 enum SplitVersesError {
   chapterOutside,
   perDayOutside,
@@ -9,15 +7,4 @@ enum SplitVersesError {
 
   static const int maxPerDay = 50;
   static const int maxMessageLength = 200;
-
-  String messageFor(BibleBook? book) => switch (this) {
-    chapterOutside => '${book?.name ?? ''}: ${_range(book?.chapters ?? 1)}',
-    perDayOutside => _range(maxPerDay),
-    noDay => 'اختار يوم واحد على الأقل',
-    messageTooLong => 'الرسالة أطول من ${maxMessageLength.inArabicDigits} حرف',
-    messageUnreadable => 'في الرسالة رمز مش هينفع يتحفظ، امسحه',
-  };
-
-  String _range(int last) =>
-      'اكتب من ${1.inArabicDigits} لـ ${last.inArabicDigits}';
 }

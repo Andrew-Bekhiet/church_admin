@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/split_verses_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_text.dart';
 
 class VersesMessage {
   final String typed;
