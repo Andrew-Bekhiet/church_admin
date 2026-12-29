@@ -24,6 +24,9 @@ class ServantNotebookDaySection extends StatelessWidget {
   final ValueChanged<DayItem>? onOpenQuestion;
   final Set<String> waitingQuestions;
 
+  /// The sacrament being recorded, if one is.
+  final SacramentKind? recording;
+
   const ServantNotebookDaySection({
     required this.dayView,
     required this.dayName,
@@ -32,6 +35,7 @@ class ServantNotebookDaySection extends StatelessWidget {
     this.waitingQuestions = const {},
     this.onRecordConfession,
     this.onOpenQuestion,
+    this.recording,
     super.key,
   });
 
@@ -123,6 +127,7 @@ class ServantNotebookDaySection extends StatelessWidget {
         ServantSacramentButtons(
           onCommunionTap: onRecordCommunion,
           onConfessionTap: onRecordConfession,
+          recording: recording,
         ),
       ],
     );

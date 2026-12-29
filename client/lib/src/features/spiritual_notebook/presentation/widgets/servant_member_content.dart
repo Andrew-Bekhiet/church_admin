@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 class ServantMemberContent extends StatelessWidget {
   static const double _medalArtSize = 40;
 
+  /// The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final ResolvedPersonInfo person;
   final PersonSummary summary;
 
@@ -38,6 +41,9 @@ class ServantMemberContent extends StatelessWidget {
   /// Null when the servant may not set it.
   final VoidCallback? onEditLevel;
   final ValueChanged<String> onDaySelected;
+
+  /// The day whose marks are being read.
+  final String? openingDay;
   final ValueChanged<String> onCall;
 
   const ServantMemberContent({
@@ -57,6 +63,7 @@ class ServantMemberContent extends StatelessWidget {
     required this.onOpenAnswers,
     this.treeStages = const [],
     this.isSavingLevel = false,
+    this.openingDay,
     this.ruleSummary,
     this.levelName,
     this.onEditLevel,
@@ -114,7 +121,12 @@ class ServantMemberContent extends StatelessWidget {
             FilledButton.icon(
               key: ServantMemberContentKeys.encourageButton,
               onPressed: isSendingEncouragement || isSavingLevel ? null : send,
-              icon: const Icon(Symbols.favorite),
+              icon: isSendingEncouragement
+                  ? const ServantInlineProgress(
+                      progressKey: ServantMemberContentKeys.encourageProgress,
+                      dimension: _iconSize,
+                    )
+                  : const Icon(Symbols.favorite),
               label: Text(
                 isSendingEncouragement ? 'جاري الإرسال...' : 'ابعتله تشجيع',
               ),
@@ -187,6 +199,7 @@ class ServantMemberContent extends StatelessWidget {
                     days: lastSevenDays,
                     daySemanticHint: 'اضغط لعرض علامات اليوم',
                     onDaySelected: onDaySelected,
+                    busyDay: openingDay,
                   ),
                 ],
               ),
@@ -270,6 +283,9 @@ abstract final class ServantMemberContentKeys extends WidgetKeys {
   );
   static const Key encourageButton = ValueKey(
     (ServantMemberContentKeys, #encourageButton),
+  );
+  static const Key encourageProgress = ValueKey(
+    (ServantMemberContentKeys, #encourageProgress),
   );
   static const Key encouragementSentBanner = ValueKey(
     (ServantMemberContentKeys, #encouragementSentBanner),

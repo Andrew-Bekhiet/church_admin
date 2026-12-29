@@ -4,8 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// One day of [ServantWeekStrip]: complete, marked in part or not marked.
 class ServantWeekStripDay extends StatelessWidget {
+  static const double _markRadius = 13;
+
   final DayRangeItem day;
   final bool isSelected;
+
+  /// A spinner stands in the day's circle.
+  final bool isBusy;
   final String? semanticHint;
   final VoidCallback onTap;
 
@@ -13,6 +18,7 @@ class ServantWeekStripDay extends StatelessWidget {
     required this.day,
     required this.isSelected,
     required this.onTap,
+    this.isBusy = false,
     this.semanticHint,
     super.key,
   });
@@ -53,7 +59,7 @@ class ServantWeekStripDay extends StatelessWidget {
       hint: semanticHint,
       child: InkWell(
         borderRadius: BorderRadius.circular(14),
-        onTap: onTap,
+        onTap: isBusy ? null : onTap,
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 48, minHeight: 48),
           child: DecoratedBox(
@@ -70,17 +76,24 @@ class ServantWeekStripDay extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 spacing: 4,
                 children: [
-                  ExcludeSemantics(
-                    child: CircleAvatar(
-                      radius: 13,
-                      backgroundColor: background,
-                      foregroundColor: foreground,
-                      child: Icon(
-                        day.complete ? Symbols.check : Symbols.remove,
-                        size: 15,
+                  if (isBusy)
+                    ServantInlineProgress(
+                      progressKey: ServantWeekStripDayKeys.progressFor(day.day),
+                      dimension: _markRadius * 2,
+                      color: isSelected ? colorScheme.onPrimaryContainer : null,
+                    )
+                  else
+                    ExcludeSemantics(
+                      child: CircleAvatar(
+                        radius: _markRadius,
+                        backgroundColor: background,
+                        foregroundColor: foreground,
+                        child: Icon(
+                          day.complete ? Symbols.check : Symbols.remove,
+                          size: 15,
+                        ),
                       ),
                     ),
-                  ),
                   Text(
                     switch (cairoDay) {
                       final cairoDay? => cairoDay.day.inArabicDigits,
@@ -100,6 +113,8 @@ class ServantWeekStripDay extends StatelessWidget {
 }
 
 abstract final class ServantWeekStripDayKeys extends WidgetKeys {
+  static Key progressFor(String day) =>
+      ValueKey((ServantWeekStripDayKeys, #progressFor, day));
   static Key numberFor(String day) =>
       ValueKey((ServantWeekStripDayKeys, #numberFor, day));
 }

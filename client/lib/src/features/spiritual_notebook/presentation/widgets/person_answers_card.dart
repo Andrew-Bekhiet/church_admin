@@ -32,7 +32,11 @@ class PersonAnswersCard extends StatelessWidget {
               TextButton(
                 key: PersonAnswersCardKeys.retry,
                 onPressed: failed is PersonAnswersRetrying ? null : onRetry,
-                child: const Text('إعادة المحاولة'),
+                child: ServantProgressButtonLabel.keepingSize(
+                  label: 'إعادة المحاولة',
+                  isInProgress: failed is PersonAnswersRetrying,
+                  progressKey: PersonAnswersCardKeys.retryProgress,
+                ),
               ),
           ],
         ),
@@ -87,6 +91,9 @@ class PersonAnswersCard extends StatelessWidget {
 abstract final class PersonAnswersCardKeys extends WidgetKeys {
   static const Key self = ValueKey((PersonAnswersCardKeys, #self));
   static const Key loading = ValueKey((PersonAnswersCardKeys, #loading));
+  static const Key retryProgress = ValueKey(
+    (PersonAnswersCardKeys, #retryProgress),
+  );
   static const Key all = ValueKey((PersonAnswersCardKeys, #all));
   static const Key note = ValueKey((PersonAnswersCardKeys, #note));
   static const Key retry = ValueKey((PersonAnswersCardKeys, #retry));

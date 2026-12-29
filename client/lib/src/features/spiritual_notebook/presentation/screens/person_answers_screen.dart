@@ -67,6 +67,7 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
                 subtitle: failed.error.userMessage,
                 actionLabel: failed.canRetry ? 'إعادة المحاولة' : null,
                 onAction: () => unawaited(cubit.load()),
+                isActionInProgress: failed is PersonAnswersRetrying,
               ),
             ),
             PersonAnswersHidden() => const ScrollWhenTooTall(
@@ -117,7 +118,11 @@ class _PersonAnswersScreenState extends State<PersonAnswersScreen> {
                       onPressed: loaded.isReading
                           ? null
                           : () => unawaited(cubit.loadMore()),
-                      child: const Text('المزيد'),
+                      child: ServantProgressButtonLabel.keepingSize(
+                        label: 'المزيد',
+                        isInProgress: loaded is PersonAnswersLoadingMore,
+                        progressKey: PersonAnswersScreenKeys.moreProgress,
+                      ),
                     ),
                   ],
                 );
@@ -138,6 +143,9 @@ abstract final class PersonAnswersScreenKeys extends WidgetKeys {
   static const Key empty = ValueKey((PersonAnswersScreenKeys, #empty));
   static const Key more = ValueKey((PersonAnswersScreenKeys, #more));
   static const Key moreError = ValueKey((PersonAnswersScreenKeys, #moreError));
+  static const Key moreProgress = ValueKey(
+    (PersonAnswersScreenKeys, #moreProgress),
+  );
   static const Key reloadError = ValueKey(
     (PersonAnswersScreenKeys, #reloadError),
   );

@@ -69,7 +69,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   }
 
   Future<void> approveLink(LinkRequest request, {String? personRef}) => _decide(
-    action: (#approveLink, request.id),
+    action: (ServantRequestsActionKind.approveLink, request.id),
     content: personRef,
     write: (opId) => _supervisionApi.approveLinkRequest(
       requestId: request.id,
@@ -83,7 +83,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   );
 
   Future<void> rejectLink(LinkRequest request) => _decide(
-    action: (#rejectLink, request.id),
+    action: (ServantRequestsActionKind.rejectLink, request.id),
     content: null,
     write: (opId) =>
         _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
@@ -96,7 +96,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// «تمام، سيبه»: keeps a person who joined from the class link
   /// ([LinkRequest.joinedByLink]); the Core stops listing him.
   Future<void> keepJoined(LinkRequest request) => _decide(
-    action: (#keepJoined, request.id),
+    action: (ServantRequestsActionKind.keepJoined, request.id),
     content: null,
     write: (opId) =>
         _supervisionApi.approveLinkRequest(requestId: request.id, opId: opId),
@@ -109,7 +109,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// «شيله من الفصل»: takes a person who joined from the class link out of
   /// the class, with the marks he made since.
   Future<void> removeJoined(LinkRequest request) => _decide(
-    action: (#removeJoined, request.id),
+    action: (ServantRequestsActionKind.removeJoined, request.id),
     content: null,
     write: (opId) =>
         _supervisionApi.rejectLinkRequest(requestId: request.id, opId: opId),
@@ -120,7 +120,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   );
 
   Future<void> approveEdit(EditRequest request) => _decide<EditRequest>(
-    action: (#approveEdit, request.id),
+    action: (ServantRequestsActionKind.approveEdit, request.id),
     content: null,
     write: (opId) =>
         _supervisionApi.approveEditRequest(requestId: request.id, opId: opId),
@@ -134,7 +134,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   );
 
   Future<void> rejectEdit(EditRequest request, {String? reason}) => _decide(
-    action: (#rejectEdit, request.id),
+    action: (ServantRequestsActionKind.rejectEdit, request.id),
     content: reason,
     write: (opId) => _supervisionApi.rejectEditRequest(
       requestId: request.id,
@@ -158,7 +158,12 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     }
     final loaded = ServantRequestsLoaded.from(current);
     final loadId = ++_loadSeq;
-    emit(ServantRequestsSubmitting.from(loaded));
+    emit(
+      ServantRequestsSubmitting.from(
+        loaded,
+        action: (ServantRequestsActionKind.approveAllLinks, ''),
+      ),
+    );
 
     final (:approved, :failure, :isCountUnknown) = await _approveAllIn(
       loaded,
@@ -187,7 +192,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
 
   /// Makes a new invite link for [cohort]; it shows on the list's state.
   Future<void> createInvite(CoreCohort cohort) => _submit<CohortInvite>(
-    action: (#createInvite, cohort.id),
+    action: (ServantRequestsActionKind.createInvite, cohort.id),
     content: null,
     write: (opId) =>
         _supervisionApi.createCohortInvite(cohortId: cohort.id, opId: opId),
@@ -234,7 +239,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
       // Noted where the write happens, which runs whether or not the cubit is
       // still open.
       await runCoreWrite<int>(
-        action: (#approveAllLinks, cohort.id),
+        action: (ServantRequestsActionKind.approveAllLinks, cohort.id),
         content: [
           for (final listed in loaded.linkRequests)
             if (listed.cohort == cohort &&
@@ -270,7 +275,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
 
   /// [_submit] for a decision on a request, then tells the owner.
   Future<void> _decide<T>({
-    required Object action,
+    required ServantRequestsAction action,
     required Object? content,
     required Future<T> Function(String opId) write,
     required ServantRequestsLoaded? Function(
@@ -298,7 +303,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   /// requests again. Gives back how the Core answered, or null when nothing
   /// was sent.
   Future<({CoreApiException? failure})?> _submit<T>({
-    required Object action,
+    required ServantRequestsAction action,
     required Object? content,
     required Future<T> Function(String opId) write,
     required ServantRequestsLoaded? Function(
@@ -314,7 +319,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     }
     final loaded = ServantRequestsLoaded.from(current);
     final loadId = ++_loadSeq;
-    emit(ServantRequestsSubmitting.from(loaded));
+    emit(ServantRequestsSubmitting.from(loaded, action: action));
     CoreApiException? failure;
     bool shouldReload = false;
     await runCoreWrite<T>(

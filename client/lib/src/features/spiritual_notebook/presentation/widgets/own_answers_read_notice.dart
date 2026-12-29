@@ -6,9 +6,13 @@ class OwnAnswersReadNotice extends StatelessWidget {
   final String? message;
   final VoidCallback? onRetry;
 
+  /// The Core is being read again.
+  final bool isRetrying;
+
   const OwnAnswersReadNotice({
     required this.title,
     required this.onRetry,
+    this.isRetrying = false,
     this.message,
     super.key,
   });
@@ -33,7 +37,11 @@ class OwnAnswersReadNotice extends StatelessWidget {
             FilledButton(
               key: OwnAnswersReadNoticeKeys.retry,
               onPressed: onRetry,
-              child: const Text('جرّب تاني'),
+              child: ServantProgressButtonLabel.keepingSize(
+                label: 'جرّب تاني',
+                isInProgress: isRetrying,
+                progressKey: OwnAnswersReadNoticeKeys.retryProgress,
+              ),
             ),
           ],
         ),
@@ -45,4 +53,7 @@ class OwnAnswersReadNotice extends StatelessWidget {
 abstract final class OwnAnswersReadNoticeKeys extends WidgetKeys {
   static const Key self = ValueKey((OwnAnswersReadNoticeKeys, #self));
   static const Key retry = ValueKey((OwnAnswersReadNoticeKeys, #retry));
+  static const Key retryProgress = ValueKey(
+    (OwnAnswersReadNoticeKeys, #retryProgress),
+  );
 }

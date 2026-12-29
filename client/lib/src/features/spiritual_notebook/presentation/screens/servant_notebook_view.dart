@@ -32,6 +32,7 @@ class ServantNotebookView extends StatefulWidget {
 
 class _ServantNotebookViewState extends State<ServantNotebookView> {
   final _waiting = WaitingAnswersCubit();
+  final _pending = PendingActionsCubit();
   DayView? _waitingFor;
   bool _isAway = false;
 
@@ -95,27 +96,33 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
           final ServantNotebookLoaded loaded =>
             BlocBuilder<WaitingAnswersCubit, Set<String>>(
               bloc: _waiting,
-              builder: (context, waiting) => ServantNotebookContent(
-                state: loaded,
-                tree: treeMapping.inputOf(loaded.dayView.progress.tree),
-                levelName:
-                    program?.levels.nameForLevel(
-                      loaded.dayView.progress.level,
-                    ) ??
-                    'المستوى '
-                        '${loaded.dayView.progress.level.inArabicDigits}',
-                onLoadDay: cubit.sendQueuedMarksThenLoadDay,
-                onMarkItem: (itemKey, value) => unawaited(
-                  cubit.markItem(itemKey: itemKey, value: value),
-                ),
-                onRecordSacrament: (kind) =>
-                    unawaited(cubit.recordSacrament(kind)),
-                onOpenProgress: widget.onOpenProgress,
-                waitingQuestions: waiting,
-                onOpenQuestion: widget.answersQuestions
-                    ? (item) => unawaited(_openQuestion(loaded, item))
-                    : null,
-              ),
+              builder: (context, waiting) =>
+                  BlocBuilder<PendingActionsCubit, Set<Object>>(
+                    bloc: _pending,
+                    builder: (context, pending) => ServantNotebookContent(
+                      recording: pending.whereType<SacramentKind>().firstOrNull,
+                      state: loaded,
+                      tree: treeMapping.inputOf(loaded.dayView.progress.tree),
+                      levelName:
+                          program?.levels.nameForLevel(
+                            loaded.dayView.progress.level,
+                          ) ??
+                          'المستوى '
+                              '${loaded.dayView.progress.level.inArabicDigits}',
+                      onLoadDay: cubit.sendQueuedMarksThenLoadDay,
+                      onMarkItem: (itemKey, value) => unawaited(
+                        cubit.markItem(itemKey: itemKey, value: value),
+                      ),
+                      onRecordSacrament: (kind) => unawaited(
+                        _pending.run(kind, () => cubit.recordSacrament(kind)),
+                      ),
+                      onOpenProgress: widget.onOpenProgress,
+                      waitingQuestions: waiting,
+                      onOpenQuestion: widget.answersQuestions
+                          ? (item) => unawaited(_openQuestion(loaded, item))
+                          : null,
+                    ),
+                  ),
             ),
         },
       ),
@@ -177,6 +184,7 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
   @override
   void dispose() {
     unawaited(_waiting.close());
+    unawaited(_pending.close());
 
     super.dispose();
   }

@@ -36,6 +36,7 @@ class OwnAnswersHeader extends StatelessWidget {
                 : 'لسه في إجابات ما وصلتش',
             message: failure,
             onRetry: isReading ? null : onRetry,
+            isRetrying: isReading,
           ),
         if (!state.isNothingWritten) ...[
           Wrap(
