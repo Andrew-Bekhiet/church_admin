@@ -41,8 +41,16 @@ class DayView with _$DayView {
   /// A question is answered, never ticked.
   List<DayItem> get checkItems => items
       .where(
-        (item) => !item.core && item.isCheck && !item.isQuestion,
+        (item) =>
+            !item.core &&
+            item.isCheck &&
+            !item.isQuestion &&
+            item.verses == null,
       )
+      .toList();
+
+  List<DayItem> get verseItems => items
+      .where((item) => !item.core && item.isCheck && item.verses != null)
       .toList();
 
   List<DayItem> get questionItems =>

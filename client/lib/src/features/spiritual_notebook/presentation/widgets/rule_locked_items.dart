@@ -8,6 +8,8 @@ class RuleLockedItems extends StatelessWidget {
   /// class's or a service's.
   final List<CoreCohort> knownCohorts;
 
+  final CairoDay? today;
+
   final bool _isOwn;
 
   String get title =>
@@ -26,12 +28,14 @@ class RuleLockedItems extends StatelessWidget {
   const RuleLockedItems({
     required this.rule,
     required this.knownCohorts,
+    this.today,
     super.key,
   }) : _isOwn = false;
 
   const RuleLockedItems.own({
     required this.rule,
     required this.knownCohorts,
+    this.today,
     super.key,
   }) : _isOwn = true;
 
@@ -62,12 +66,18 @@ class RuleLockedItems extends StatelessWidget {
               RuleTag(
                 key: RuleLockedItemsKeys.nameFor(entry.item.key),
                 isLocked: true,
-                label: entry.item.name,
+                label: entry.item.nameInRule,
               ),
               if (entry.readingInWords case final reading?)
                 RuleTag(
                   key: RuleLockedItemsKeys.readingFor(entry.item.key),
                   label: reading,
+                ),
+              if (entry.item.verses?.detailFrom(today ?? CairoDay.today())
+                  case final verses?)
+                RuleTag(
+                  key: RuleLockedItemsKeys.versesFor(entry.item.key),
+                  label: verses,
                 ),
               for (final (index, target) in entry.targetsInWords.indexed)
                 RuleTag(
@@ -117,6 +127,8 @@ abstract final class RuleLockedItemsKeys extends WidgetKeys {
       ValueKey((RuleLockedItemsKeys, #nameFor, itemKey));
   static Key readingFor(String itemKey) =>
       ValueKey((RuleLockedItemsKeys, #readingFor, itemKey));
+  static Key versesFor(String itemKey) =>
+      ValueKey((RuleLockedItemsKeys, #versesFor, itemKey));
   static Key targetFor(String itemKey, [int index = 0]) =>
       ValueKey((RuleLockedItemsKeys, #targetFor, itemKey, index));
   static Key daysFor(String itemKey) =>

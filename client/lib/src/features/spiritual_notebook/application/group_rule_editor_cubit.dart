@@ -104,6 +104,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     if (draft.problem != null) return;
     final weekdays = draft.week
         .withNewReadingsStartingOn(draft.startsOn)
+        .withSplitsStartingOn(draft.startsOn)
         .weekdays;
     emit(GroupRuleEditorSaving.from(state));
     final written = jsonEncode({

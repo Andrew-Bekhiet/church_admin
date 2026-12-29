@@ -37,6 +37,9 @@ class DayItem with _$DayItem {
   @JsonKey(readValue: CoreJson.objectOrNull)
   final RuleQuestion? question;
 
+  @JsonKey(readValue: DayVerses.readFrom)
+  final DayVerses? verses;
+
   /// The signed-in servant's own; a follower's day never carries it.
   @JsonKey(readValue: CoreJson.objectOrNull)
   final DayAnswer? answer;
@@ -84,7 +87,10 @@ class DayItem with _$DayItem {
   /// What it is called: a free item's title, a reading's book and the day's
   /// chapters («أعمال الرسل ٣»), else the program's name for it.
   String get name =>
-      title ?? reading?.dayInWords ?? NotebookItemCatalog.labelFor(key);
+      title ??
+      reading?.dayInWords ??
+      verses?.inWords ??
+      NotebookItemCatalog.labelFor(key);
 
   /// Who put it in the day when a class's or service's rule did («من
   /// أبونا»); none for an item of his own or the default rule.
@@ -95,7 +101,10 @@ class DayItem with _$DayItem {
 
   /// [name], with the program's short name where a button is narrow.
   String get shortName =>
-      title ?? reading?.dayInWords ?? NotebookItemCatalog.shortLabelFor(key);
+      title ??
+      reading?.dayInWords ??
+      verses?.inWords ??
+      NotebookItemCatalog.shortLabelFor(key);
 
   const DayItem({
     required this.key,
@@ -110,6 +119,7 @@ class DayItem with _$DayItem {
     this.raisedBy,
     this.question,
     this.answer,
+    this.verses,
   });
 
   factory DayItem.fromJson(Json json) => _$DayItemFromJson(json);

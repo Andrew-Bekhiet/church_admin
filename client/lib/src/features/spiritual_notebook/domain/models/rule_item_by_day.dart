@@ -14,6 +14,20 @@ class RuleItemByDay extends Equatable {
 
   String get key => onFirstDay.key;
 
+  /// The item with what all its days hold: verses by day are cut over the
+  /// weekdays, and here have every date, in date order.
+  RuleItem get whole => switch (onFirstDay.verses) {
+    final DatedVerses verses => onFirstDay.copyWith(
+      verses: verses.copyWith(
+        days: [
+          for (final item in itemByDay.values)
+            if (item.verses case DatedVerses(:final days)) ...days,
+        ].sortedBy((passage) => passage.date),
+      ),
+    ),
+    _ => onFirstDay,
+  };
+
   Set<CoreWeekday> get days =>
       itemByDay.keys.sortedBy<num>((day) => day.index).toSet();
 
@@ -56,6 +70,11 @@ class RuleItemByDay extends Equatable {
   List<Object?> get props => [itemByDay];
 
   const RuleItemByDay(this.itemByDay);
+
+  RuleItemByDay withoutLastDay() => RuleItemByDay({
+    for (final MapEntry(key: day, value: item) in itemByDay.entries)
+      day: item.copyWith(verses: item.verses?.withoutLastDay()),
+  });
 
   /// One part for each answer of [valueOf], leaving out the days it has none
   /// for.

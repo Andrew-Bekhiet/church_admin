@@ -138,6 +138,7 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
         .withToday(today)
         .draft
         .withNewReadingsStartingOn(effectiveDate)
+        .withSplitsStartingOn(effectiveDate)
         .weekdays;
 
     await _save(

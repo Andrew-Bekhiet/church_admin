@@ -27,6 +27,8 @@ class RuleSectionsView extends StatelessWidget {
   /// What a question taken out says of itself, where not the usual.
   final String? removedQuestionLabel;
 
+  final CairoDay? today;
+
   const RuleSectionsView({
     required this.entries,
     required this.onTap,
@@ -34,6 +36,7 @@ class RuleSectionsView extends StatelessWidget {
     this.locksQuestions = false,
     this.onStandingQuestions,
     this.removedQuestionLabel,
+    this.today,
     super.key,
   }) : isReadOnly = false,
        isReadersOwn = false;
@@ -42,6 +45,7 @@ class RuleSectionsView extends StatelessWidget {
     required this.entries,
     this.knownCohorts = const [],
     this.isReadersOwn = false,
+    this.today,
     super.key,
   }) : isReadOnly = true,
        onTap = null,
@@ -89,6 +93,7 @@ class RuleSectionsView extends StatelessWidget {
                   isReadersOwn: isReadersOwn,
                   knownCohorts: knownCohorts,
                   onTap: onTap,
+                  today: today,
                 ),
               ],
             ),

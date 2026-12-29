@@ -56,6 +56,7 @@ class ServantMemberRuleView extends StatelessWidget {
           key: ServantMemberRuleScreenKeys.readOnlyRule,
           weekdays: state.rule.weekdays,
           knownCohorts: knownCohorts,
+          today: state.today,
         ),
       if (state.rule.ownEntries.isNotEmpty) ...[
         const SizedBox(height: 16),
@@ -63,6 +64,7 @@ class ServantMemberRuleView extends StatelessWidget {
           key: ServantMemberRuleScreenKeys.ownItems,
           rule: state.rule,
           knownCohorts: knownCohorts,
+          today: state.today,
         ),
       ],
     ],

@@ -4,7 +4,8 @@ import 'package:material_ui/material_ui.dart';
 
 class NotebookItemCatalog {
   static String labelFor(String key) =>
-      ProgramItem.tryParse(key)?.label ?? 'بند في قانونك';
+      ProgramItem.tryParse(key)?.label ??
+      (key.startsWith(RuleItem.verseKeyPrefix) ? 'آيات' : 'بند في قانونك');
 
   /// The name on a water drop or a prayer button, where the full label is
   /// too long (`Notebook.dc.html`).

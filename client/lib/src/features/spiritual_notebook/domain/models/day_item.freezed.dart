@@ -40,6 +40,8 @@ mixin _$DayItem {
                 other.reading == _this.reading) &&
             (identical(other.question, _this.question) ||
                 other.question == _this.question) &&
+            (identical(other.verses, _this.verses) ||
+                other.verses == _this.verses) &&
             (identical(other.answer, _this.answer) ||
                 other.answer == _this.answer) &&
             (identical(other.source, _this.source) ||
@@ -64,6 +66,7 @@ mixin _$DayItem {
       _this.title,
       _this.reading,
       _this.question,
+      _this.verses,
       _this.answer,
       _this.source,
       _this.ownTarget,
@@ -74,7 +77,7 @@ mixin _$DayItem {
   @override
   String toString() {
     final _this = this as DayItem;
-    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, question: ${_this.question}, answer: ${_this.answer}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
+    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, question: ${_this.question}, verses: ${_this.verses}, answer: ${_this.answer}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
   }
 }
 
@@ -96,6 +99,7 @@ abstract mixin class $DayItemCopyWith<$Res> {
     ItemSource? raisedBy,
     RuleQuestion? question,
     DayAnswer? answer,
+    DayVerses? verses,
   });
 
   $ReadingSpecCopyWith<$Res>? get reading;
@@ -126,6 +130,7 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
     Object? raisedBy = freezed,
     Object? question = freezed,
     Object? answer = freezed,
+    Object? verses = freezed,
   }) {
     return _then(
       DayItem(
@@ -177,6 +182,10 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
             ? _self.answer
             : answer // ignore: cast_nullable_to_non_nullable
                   as DayAnswer?,
+        verses: freezed == verses
+            ? _self.verses
+            : verses // ignore: cast_nullable_to_non_nullable
+                  as DayVerses?,
       ),
     );
   }

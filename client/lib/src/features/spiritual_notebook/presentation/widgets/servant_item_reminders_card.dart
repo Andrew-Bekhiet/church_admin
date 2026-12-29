@@ -46,7 +46,10 @@ class ServantItemRemindersCard extends StatelessWidget {
                     reminder.key,
                   ),
                   isSaving: savingKeys.contains(reminder.key),
-                  title: Text(NotebookItemCatalog.labelFor(reminder.key)),
+                  title: Text(
+                    reminder.name ?? NotebookItemCatalog.labelFor(reminder.key),
+                    key: ServantItemRemindersCardKeys.nameFor(reminder.key),
+                  ),
                   subtitle: switch (reminder.effectiveTime) {
                     final time? => Text('الساعة ${time.asArabicTime}'),
                     null => null,
@@ -66,6 +69,9 @@ class ServantItemRemindersCard extends StatelessWidget {
 
 abstract final class ServantItemRemindersCardKeys extends WidgetKeys {
   static const Key self = ValueKey((ServantItemRemindersCardKeys, #self));
+
+  static Key nameFor(String itemKey) =>
+      ValueKey((ServantItemRemindersCardKeys, #nameFor, itemKey));
 
   static Key progressFor(String itemKey) =>
       ValueKey((ServantItemRemindersCardKeys, #progressFor, itemKey));

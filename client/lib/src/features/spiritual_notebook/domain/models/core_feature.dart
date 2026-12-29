@@ -8,7 +8,8 @@ enum CoreFeature {
   notebook('notebook'),
   library('library'),
   ruleQuestions('rule_questions'),
-  ownRule('own_rule');
+  ownRule('own_rule'),
+  ruleVerses('rule_verses');
 
   final String wireName;
 

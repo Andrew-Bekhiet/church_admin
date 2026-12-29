@@ -131,3 +131,27 @@ class NewQuestionItem extends NewRuleItem {
     question: question,
   );
 }
+
+class NewVersesItem extends NewRuleItem {
+  final RuleVerses verses;
+
+  /// Verses by day are on the weekdays of their dates whatever is chosen.
+  final Set<CoreWeekday> chosenDays;
+
+  @override
+  Set<CoreWeekday> get days => verses.weekdaysAmong(chosenDays, held: const {});
+
+  @override
+  List<Object?> get props => [verses, chosenDays];
+
+  const NewVersesItem(this.verses, {this.chosenDays = const {}});
+
+  @override
+  RuleItem toRuleItem({required String Function() newKeyHex}) => RuleItem(
+    key: '${RuleItem.verseKeyPrefix}${newKeyHex()}',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+    verses: verses,
+  );
+}

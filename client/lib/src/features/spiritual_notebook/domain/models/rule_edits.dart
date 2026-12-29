@@ -43,6 +43,12 @@ class RuleEdits extends Equatable {
         SetRuleItem(:final days),
       ) =>
         SetRuleQuestion(item, question, days ?? daysBefore),
+      (
+        SetRuleVerses(:final verses, days: final daysBefore),
+        SetRuleItem(:final days),
+      )
+          when days == null || days.isNotEmpty =>
+        SetRuleVerses(item, verses, days: days ?? daysBefore),
       _ => edit.withItem(item),
     };
     if (savedWeek.withEdit(merged) == savedWeek) {

@@ -62,7 +62,7 @@ class RuleWeek extends Equatable {
   List<String> namesLeftOutOf(RuleWeek sent) => [
     for (final grouped in items)
       if (sent.itemWith(grouped.key)?.days.length != grouped.days.length)
-        grouped.onFirstDay.name,
+        grouped.whole.nameInRule,
   ];
 
   RuleItemByDay? itemWith(String key) =>
@@ -105,7 +105,7 @@ class RuleWeek extends Equatable {
     for (final entry in entriesWith(
       {
         for (final item in offered) item.key: item,
-        for (final held in asRead.items) held.key: held.onFirstDay,
+        for (final held in asRead.items) held.key: held.whole,
       }.values,
     ))
       ?switch ((
@@ -113,20 +113,30 @@ class RuleWeek extends Equatable {
         asRead.itemWith(entry.item.key) ?? savedWeek?.itemWith(entry.item.key),
       )) {
         (OfferedRuleEntry(), final wasHeld?) => RemovedRuleEntry(wasHeld),
-        // A question that was never saved is not listed once taken out.
-        (OfferedRuleEntry(item: RuleItem(question: _?)), _) => null,
+        (HeldRuleEntry(:final held), final wasHeld)
+            when !const SetEquality<CoreWeekday>().equals(
+              held.days,
+              (savedWeek?.itemWith(held.key) ?? wasHeld)?.days,
+            ) =>
+          HeldRuleEntry(held.withoutLastDay()),
+        // A question or verses never saved are not listed once taken out.
+        (
+          OfferedRuleEntry(
+            item: RuleItem(question: _?) || RuleItem(verses: _?),
+          ),
+          _,
+        ) =>
+          null,
         _ => entry,
       },
   ];
 
   /// A day that has [edit]'s item keeps it in its place.
   RuleWeek withEdit(RuleItemEdit edit) => switch (edit) {
-    SetRuleItem(:final item, :final days, :final target) => _eachDay(
-      (day) =>
-          (days?.contains(CoreWeekday.values[day.weekday]) ??
-              day.items.any((held) => held.key == item.key))
-          ? _withItem(day.items, _askingAsHeld(item).own, target)
-          : _without(day.items, item.key),
+    SetRuleItem(:final item, :final days, :final target) => _onDays(
+      _asHeld(item),
+      days ?? itemWith(item.key)?.days ?? const {},
+      target,
     ),
 
     RemoveRuleItem(:final item) => _eachDay(
@@ -136,6 +146,12 @@ class RuleWeek extends Equatable {
     SetRuleQuestion(:final item, :final question, :final days) => withEdit(
       SetRuleItem(item, days),
     ).withQuestion(item.key, question),
+
+    SetRuleVerses(:final item, :final verses, :final days) => _withVerses(
+      item,
+      verses,
+      days,
+    ),
   };
 
   /// The same on every day: the Core refuses a key that asks two things.
@@ -180,21 +196,65 @@ class RuleWeek extends Equatable {
     ],
   );
 
+  RuleWeek withSplitsStartingOn(CairoDay day) => _eachDay(
+    (weekday) => [
+      for (final item in weekday.items) item.withSplitStart(day.wire),
+    ],
+  );
+
   RuleWeek _eachDay(List<RuleItem> Function(RuleWeekday day) itemsOf) =>
       RuleWeek._([
         for (final day in weekdays)
           RuleWeekday(weekday: day.weekday, items: itemsOf(day)),
       ]);
 
-  /// A key asks one thing all week, or the Core refuses the rule.
-  RuleItem _askingAsHeld(RuleItem item) =>
-      switch (itemWith(item.key)?.onFirstDay) {
-        RuleItem(:final question?, :final title) => item.copyWith(
-          question: question,
-          title: title,
-        ),
-        _ => item,
-      };
+  /// A key asks or shows one thing all week, or the Core refuses the rule.
+  RuleItem _asHeld(RuleItem item) => switch (itemWith(item.key)?.whole) {
+    final held? => item.asHeldBy(held),
+    null => item,
+  };
+
+  RuleWeek _onDays(RuleItem item, Set<CoreWeekday> chosen, int? target) {
+    final days = chosen.isEmpty
+        ? chosen
+        : item.verses?.weekdaysAmong(
+                chosen,
+                held: itemWith(item.key)?.days ?? const {},
+              ) ??
+              chosen;
+
+    return _eachDay((day) {
+      final weekday = CoreWeekday.values[day.weekday];
+
+      return days.contains(weekday)
+          ? _withItem(day.items, item.onWeekday(weekday).own, target)
+          : _without(day.items, item.key);
+    });
+  }
+
+  RuleWeek _withVerses(
+    RuleItem item,
+    RuleVerses chosen,
+    Set<CoreWeekday> days,
+  ) {
+    final held = itemWith(item.key);
+    final verses = chosen.keepingStartOf((held?.onFirstDay ?? item).verses);
+    final edited = (held?.whole ?? item).withVerses(verses);
+    final placed = verses.weekdaysAmong(days, held: held?.days ?? const {});
+
+    return _eachDay((day) {
+      final weekday = CoreWeekday.values[day.weekday];
+
+      return placed.contains(weekday)
+          ? _withVersesOn(day, edited.onWeekday(weekday))
+          : _without(day.items, item.key);
+    });
+  }
+
+  List<RuleItem> _withVersesOn(RuleWeekday day, RuleItem edited) => [
+    for (final held in _withItem(day.items, edited.own, null))
+      if (held.key == edited.key) held.takingVersesOf(edited) else held,
+  ];
 
   List<RuleItem> _withItem(List<RuleItem> items, RuleItem item, int? target) {
     if (items.none((held) => held.key == item.key)) {

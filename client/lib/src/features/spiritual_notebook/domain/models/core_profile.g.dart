@@ -39,4 +39,5 @@ const _$CoreFeatureEnumMap = {
   CoreFeature.library: 'library',
   CoreFeature.ruleQuestions: 'rule_questions',
   CoreFeature.ownRule: 'own_rule',
+  CoreFeature.ruleVerses: 'rule_verses',
 };

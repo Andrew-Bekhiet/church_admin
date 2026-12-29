@@ -17,7 +17,7 @@ class MemberDayMarkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListTile(
     leading: Icon(
-      item.reading == null
+      item.reading == null && item.verses == null
           ? NotebookItemCatalog.iconFor(item.key)
           : Symbols.menu_book,
     ),
