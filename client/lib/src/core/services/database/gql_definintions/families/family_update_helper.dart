@@ -62,7 +62,7 @@ class FamilyUpdateHelper {
         addressId: newFamily.address?.id?.toUuid() ?? Namespace.nil.uuidValue,
         newAddress: newFamily.address?.toUpdateInput(
           oldFamily.address ??
-              (throw StateError('Only a family with an address edits it')),
+              (throw ObjectUpdateNotSavedException(newFamily.id)),
         ),
         updateAddress: newFamily.address != oldFamily.address,
         addRelatedFamilies: _addRelatedFamilies,

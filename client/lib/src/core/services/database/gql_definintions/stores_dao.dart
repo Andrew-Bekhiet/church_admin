@@ -68,7 +68,7 @@ class StoresDAO extends FullCRUDDAO<Store> with DataCheckFreeDocuments<Store> {
       addressId: newObject.address?.id?.toUuid() ?? Namespace.nil.uuidValue,
       newAddress: newObject.address?.toUpdateInput(
         oldObject.address ??
-            (throw StateError('Only a store with an address edits it')),
+            (throw ObjectUpdateNotSavedException(newObject.id)),
       ),
       updateAddress: newObject.address != oldObject.address,
       updateStore: updateInput.toJson().values.nonNulls.isNotEmpty,

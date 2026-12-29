@@ -186,5 +186,11 @@ class DBGraphQLClient extends GraphQLClient {
 
 extension _RequiredParsedData<T> on QueryResult<T> {
   T get requiredParsedData =>
-      parsedData ?? (throw StateError('The operation returned no data'));
+      parsedData ??
+      (throw exception ??
+          OperationException(
+            graphqlErrors: const [
+              GraphQLError(message: 'The operation returned no data'),
+            ],
+          ));
 }
