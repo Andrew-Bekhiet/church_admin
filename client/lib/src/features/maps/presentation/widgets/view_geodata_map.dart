@@ -96,13 +96,13 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
                     setState(() => _focusedLocation = location),
               ),
             ),
-            if (_focusedLocation != null)
+            if (_focusedLocation case final focusedLocation?)
               AlignPositioned(
                 alignment: _fabAlignment,
                 moveByChildHeight: -0.5,
                 child: RepaintBoundary(
                   child: GeomapFAB(
-                    focusedLocation: _focusedLocation!,
+                    focusedLocation: focusedLocation,
                     hasUserLocation: _hasUserLocation,
                   ),
                 ),

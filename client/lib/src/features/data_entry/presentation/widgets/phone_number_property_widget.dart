@@ -39,11 +39,11 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
             tooltip: 'اجراء مكالمة',
             onPressed: () => phoneCall(value),
           ),
-          if (addToContacts != null)
+          if (addToContacts case final addToContacts?)
             IconButton(
               icon: const Icon(Symbols.person_add_alt),
               tooltip: 'اضافة الى جهات الاتصال',
-              onPressed: () => addToContacts!(value),
+              onPressed: () => addToContacts(value),
             ),
           IconButton(
             icon: const ImageIcon(

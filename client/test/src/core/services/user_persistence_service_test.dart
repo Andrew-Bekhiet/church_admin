@@ -59,6 +59,20 @@ void main() {
     expect(database.values[lastSeen], 'time of leaving');
   });
 
+  test('a user who signs out while their leaving is being recorded keeps the '
+      'time they left', () async {
+    final unit = createUnit();
+    await unit.recordActive();
+
+    final leaving = unit.recordLastSeen();
+    when(() => auth.currentUserData).thenReturn(null);
+    await leaving;
+    database.values[lastSeen] = 'time of leaving';
+    database.dropConnection();
+
+    expect(database.values[lastSeen], 'time of leaving');
+  });
+
   test('coming online shows the user as active', () async {
     createUnit();
 

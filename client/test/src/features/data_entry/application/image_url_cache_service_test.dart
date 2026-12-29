@@ -155,6 +155,19 @@ void main() {
       expect(await unit.getImageUrl(person.imageInfo), expiredUrl);
     },
   );
+
+  test('a photo whose update time is unknown is still shown', () async {
+    const imageInfo = FunctionsObjectImageInfo('persons', 'id');
+    const downloadUrl = 'https://example.com/file.jpg';
+    registerFunctionsService(getMockedFunctionsSrvc('id', downloadUrl));
+
+    final unit = ImageUrlCacheService(
+      box: FakeSyncKVStore(),
+      cacheManager: getMockedCacheManager('cachedUrl'),
+    );
+
+    expect(await unit.getImageUrl(imageInfo), downloadUrl);
+  });
 }
 
 MockBaseCacheManager getMockedCacheManager(String cachedUrl) {

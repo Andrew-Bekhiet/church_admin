@@ -23,10 +23,10 @@ class ServiceHierarchyClasses extends StatelessWidget {
       children: [
         for (final MapEntry(key: (studyYear, studyYearTo), value: classes)
             in service.classes
-                    ?.groupListsBy((c) => (c.studyYear!, c.studyYearToOrder))
+                    ?.groupListsBy((c) => (c.studyYear, c.studyYearToOrder))
                     .entries ??
-                <(StudyYear, int?), List<Class>>{}.entries)
-          if (classes.length > 1)
+                <(StudyYear?, int?), List<Class>>{}.entries)
+          if (studyYear != null && classes.length > 1)
             Padding(
               padding: EdgeInsets.only(right: animationValue * 20),
               child:
@@ -75,25 +75,23 @@ class ServiceHierarchyClasses extends StatelessWidget {
                   ),
             )
           else
-            Padding(
-              padding: EdgeInsets.only(right: animationValue * 20),
-              child:
-                  classBuilder?.call(
-                    context,
-                    service: service,
-                    studyYear: studyYear,
-                    $class: classes.single,
-                  ) ??
-                  ViewableObjectWidget(
-                    classes.single,
-                    photo: ImageObjectWidget(
-                      classes.single,
-                      circleCrop: false,
+            for (final class$ in classes)
+              Padding(
+                padding: EdgeInsets.only(right: animationValue * 20),
+                child:
+                    classBuilder?.call(
+                      context,
+                      service: service,
+                      studyYear: studyYear,
+                      $class: class$,
+                    ) ??
+                    ViewableObjectWidget(
+                      class$,
+                      photo: ImageObjectWidget(class$, circleCrop: false),
+                      forceShowSecondLine: false,
+                      wrapInCard: false,
                     ),
-                    forceShowSecondLine: false,
-                    wrapInCard: false,
-                  ),
-            ),
+              ),
       ],
     );
   }

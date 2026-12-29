@@ -46,7 +46,7 @@ class SendPasswordResetButton extends StatelessWidget {
 
       case PasswordResetSent():
         scaffoldMessenger
-          ..hideCurrentSnackBar()
+          ?..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
               content: Text(
@@ -57,7 +57,7 @@ class SendPasswordResetButton extends StatelessWidget {
           );
 
       case PasswordResetFailed():
-        scaffoldMessenger.showErrorSnackBar(
+        scaffoldMessenger?.showErrorSnackBar(
           'حدث خطأ أثناء إرسال رابط إعادة تعيين كلمة المرور، يرجى المحاولة لاحقا',
         );
     }

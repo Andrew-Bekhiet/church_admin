@@ -32,11 +32,11 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
 
     return [
       for (final row in result.historyMeetingRoster)
-        if (row.meetingId?.uuid case final meetingId?)
+        if (meetingsById[row.meetingId?.uuid] case final meeting?)
           PersonMeetingAttendanceAnalysis.fromQueryResult(
             row,
-            meetingsById[meetingId]!,
-            heldDaysByMeetingId[meetingId] ?? const [],
+            meeting,
+            heldDaysByMeetingId[meeting.id] ?? const [],
           ),
     ];
   }

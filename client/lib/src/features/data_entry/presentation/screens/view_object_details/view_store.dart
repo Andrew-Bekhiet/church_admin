@@ -50,7 +50,6 @@ class _ViewStoreState extends State<ViewStore> {
       objectId: widget.storeId,
       object: widget.store,
       objectStream: stream,
-      childrenTypes: const [Person],
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
@@ -116,24 +115,27 @@ class _ViewStoreState extends State<ViewStore> {
           ),
           ListTile(
             title: const Text('المنطقة'),
-            subtitle: store.address?.area != null
-                ? ViewableObjectCard(store.address!.area!)
-                : null,
+            subtitle: switch (store.address?.area) {
+              final area? => ViewableObjectCard(area),
+              null => null,
+            },
           ),
           ListTile(
             title: const Text('الشارع'),
-            subtitle: store.address?.street != null
-                ? ViewableObjectCard(store.address!.street!)
-                : null,
+            subtitle: switch (store.address?.street) {
+              final street? => ViewableObjectCard(street),
+              null => null,
+            },
           ),
           ListTile(
             title: const Text('العائلة المسؤولة'),
-            subtitle: store.family != null
-                ? Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ViewableObjectCard(store.family!),
-                  )
-                : const Text('لا يوجد'),
+            subtitle: switch (store.family) {
+              final family? => Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: ViewableObjectCard(family),
+              ),
+              null => const Text('لا يوجد'),
+            },
           ),
           HistoryProperty(
             name: 'أخر تحديث للبيانات',

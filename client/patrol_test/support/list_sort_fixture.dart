@@ -197,7 +197,9 @@ class ListSortFixture {
               'name': 'مخدوم ${_letters[i]}',
               'familyId': familyId,
               'studyYearId': _personStudyYears[i],
-              'personTypeId': personTypeIdByOrder[_personTypeOrders[i]]!,
+              'personTypeId':
+                  personTypeIdByOrder[_personTypeOrders[i]] ??
+                  (throw StateError('A person type order is not seeded')),
               'services': {
                 'data': [
                   {'serviceId': serviceId},

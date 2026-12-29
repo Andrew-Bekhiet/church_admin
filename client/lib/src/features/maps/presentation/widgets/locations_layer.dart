@@ -32,11 +32,12 @@ class _LocationsLayerState<T extends Viewable> extends State<LocationsLayer<T>>
   ({T? focusedObject, List<Marker> markers}) _splitFocusedObjectFromMarkers() {
     return widget.objects
         .map((o) => (object: o, location: widget.getLocation(o)))
-        .where((element) => element.location != null)
         .fold(
           (markers: [], focusedObject: null),
-          (acc, object) {
-            final location = object.location!;
+          (acc, element) {
+            final (:object, :location) = element;
+            if (location == null) return acc;
+
             final isFocused = widget.currentFocusedLocation == location;
 
             return (
@@ -46,10 +47,10 @@ class _LocationsLayerState<T extends Viewable> extends State<LocationsLayer<T>>
                   _makeMarkerFromPoint(
                     isFocused: false,
                     location: location,
-                    object: object.object,
+                    object: object,
                   ),
               ],
-              focusedObject: isFocused ? object.object : acc.focusedObject,
+              focusedObject: isFocused ? object : acc.focusedObject,
             );
           },
         );

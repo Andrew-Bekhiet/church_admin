@@ -106,5 +106,5 @@ typedef ClassBuilder = Widget Function(
   BuildContext, {
   required Service service,
   required Class $class,
-  required StudyYear studyYear,
+  required StudyYear? studyYear,
 });

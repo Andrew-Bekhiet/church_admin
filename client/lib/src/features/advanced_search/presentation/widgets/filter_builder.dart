@@ -38,6 +38,7 @@ class FilterBuilder extends StatelessWidget {
       parentField = field;
       childField = null;
     }
+    final parentFieldType = parentField.fieldQueryableType;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -64,7 +65,9 @@ class FilterBuilder extends StatelessWidget {
                         ),
                       )
                       .toList(),
-                  onChanged: (f) => onFieldChanged(f!),
+                  onChanged: (f) {
+                    if (f != null) onFieldChanged(f);
+                  },
                 ),
               ),
               const SizedBox(width: 3),
@@ -86,7 +89,9 @@ class FilterBuilder extends StatelessWidget {
                           ),
                         )
                         .toList(),
-                    onChanged: (o) => onOperatorChanged(o!),
+                    onChanged: (o) {
+                      if (o != null) onOperatorChanged(o);
+                    },
                   ),
                 ),
               IconButton(
@@ -104,7 +109,7 @@ class FilterBuilder extends StatelessWidget {
               value: value,
               onChanged: onValueChanged,
             )
-          else
+          else if (childField != null && parentFieldType != null)
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
@@ -118,16 +123,17 @@ class FilterBuilder extends StatelessWidget {
                 ),
               ),
               child: FilterBuilder(
-                queryableType: parentField.fieldQueryableType!,
-                filter: Filter(childField!, operator, value),
+                queryableType: parentFieldType,
+                filter: Filter(childField, operator, value),
                 onFieldChanged: (newField) {
-                  if (field.operators.isEmpty ||
-                      !(field.fieldQueryableType?.isSelectableAsReference ??
-                          true)) {
+                  final fieldType = field.fieldQueryableType;
+                  if (fieldType != null &&
+                      (field.operators.isEmpty ||
+                          !fieldType.isSelectableAsReference)) {
                     onFieldChanged(
                       parentField.redirectTo(
                         field.redirectTo(
-                          field.fieldQueryableType!.filterableFields.firstWhere(
+                          fieldType.filterableFields.firstWhere(
                             (f) =>
                                 f.operators.isNotEmpty ||
                                 (f

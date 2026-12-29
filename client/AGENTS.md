@@ -43,6 +43,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **Shape APIs over numeric approximations.** `EdgeInsetsDirectional.only(start:, end:)`, not `fromSTEB`; a bare `const Divider()` over one with hand-set colour and height — the theme owns those.
 - **Bind an indexed element to a local** (`final user = users[index];`) before using it more than once.
 - **Blank line between `switch` cases that each have their own body.** Stacked case labels that fall through to one shared body stay together with no blank line between them.
+- **A null that should not happen gets a safe fallback first.** Rule it out with a type or a pattern when that is small; otherwise skip the element, return early, or show the plain default: `AuthBloc.I.currentUserData?.canEditObject(area) ?? false`. Throw only where a default would be worse than an error, because it would save or show wrong data, weaken sign-in or encryption, or hide a failed server operation: `await storage.read(key: name) ?? (throw StateError('Secure storage lost the $name entry'))`. A save or delete that cannot happen throws an `Exception`, not an `Error`, because the edit screens catch only `Exception` and show it.
 - **Return early** rather than nesting in `else`; in loops, `continue` early instead of wrapping the rest of the body in a condition.
 - **`close_sinks` does not catch a missing `dispose()`,** only an incomplete one. A `BehaviorSubject` field on a `State` with no `dispose` at all is invisible to it, so check by hand.
 - **Handle errors thoroughly** with typed Dart exceptions, and carry user-facing messages as error codes so they can be localised later.
@@ -58,13 +59,6 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **rxdart `share()` and `shareValue()` never reconnect after their last listener leaves.** `refCount` cancels the source and closes the subject at zero listeners, so a later listener gets the replayed value and then done. `switchMap` cancels the old inner stream before it listens to the new one, so a shared stream inside a `switchMap` mapper hits zero on every switch. `publishValue()` with an explicit `connect()` stays alive but replays the latest error to each new listener. Before sharing a stream across `switchMap` inners, write one test that pushes a later value after a switch and one that pushes an error; a request-count test alone passes on a frozen stream. `SharedCountSubscription` is the working example.
 - **Doc comments hold only what a name cannot say** (root `AGENTS.md`, Comments). `doc_comment_on_private_member` refuses one on a private member: improve the name, or keep the reason as a plain `//` comment.
 - **Import Material and Cupertino from `package:material_ui`**, never `package:flutter/material.dart`.
-
-### Unenforced house style
-
-`client/analysis_options.yaml` switches these two off, so nothing fails when you break them. Follow them anyway; a reviewer may still ask.
-
-- **No `!`** (`avoid_non_null_assertion`). Use `?.`, pattern matching, or restructure.
-- **Cyclomatic complexity ≤ 10** (`cyclomatic_complexity`).
 
 ## Where helpers go
 

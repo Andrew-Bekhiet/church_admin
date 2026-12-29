@@ -76,20 +76,21 @@ class DataGeomapState extends State<DataGeomap> {
     return StreamBuilder<_MapStreamResponse>(
       initialData: _MapStreamResponse(
         null,
-        widget.initialPerson != null
-            ? PersonsGeolocationsResponse(
-                persons: {widget.initialPerson!},
-                streets: _currentMapOptions.selectedStreets,
-                families: _currentMapOptions.selectedFamilies,
-                stores: _currentMapOptions.selectedStores,
-                areas: _currentMapOptions.selectedAreas,
-              )
-            : PersonsGeolocationsResponse(
-                streets: _currentMapOptions.selectedStreets,
-                families: _currentMapOptions.selectedFamilies,
-                stores: _currentMapOptions.selectedStores,
-                areas: _currentMapOptions.selectedAreas,
-              ),
+        switch (widget.initialPerson) {
+          final initialPerson? => PersonsGeolocationsResponse(
+            persons: {initialPerson},
+            streets: _currentMapOptions.selectedStreets,
+            families: _currentMapOptions.selectedFamilies,
+            stores: _currentMapOptions.selectedStores,
+            areas: _currentMapOptions.selectedAreas,
+          ),
+          null => PersonsGeolocationsResponse(
+            streets: _currentMapOptions.selectedStreets,
+            families: _currentMapOptions.selectedFamilies,
+            stores: _currentMapOptions.selectedStores,
+            areas: _currentMapOptions.selectedAreas,
+          ),
+        },
       ),
       stream: _stream,
       builder: (context, data) {
@@ -253,11 +254,16 @@ class DataGeomapState extends State<DataGeomap> {
   }
 
   Stream<PersonsGeolocationsResponse?> _getObjectsLocationsStream() {
-    return widget.overrideResponseObjects != null
-        ? widget.geomapOptionsStream
-              .asyncMap(_getPersonsLocations)
-              .switchMap(widget.overrideResponseObjects!)
-        : widget.geomapOptionsStream.asyncMap(_getPersonsLocations);
+    final personsLocations = widget.geomapOptionsStream.asyncMap(
+      _getPersonsLocations,
+    );
+
+    return switch (widget.overrideResponseObjects) {
+      final overrideResponseObjects? => personsLocations.switchMap(
+        overrideResponseObjects,
+      ),
+      null => personsLocations,
+    };
   }
 
   Future<PersonsGeolocationsResponse?> _getPersonsLocations(

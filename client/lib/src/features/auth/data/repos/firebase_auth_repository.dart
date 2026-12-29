@@ -39,10 +39,15 @@ class FirebaseAuthRepository implements AuthRepository {
 
       return AuthUser(
         uid: user.uid,
-        email: user.email!,
+        email:
+            user.email ?? (throw StateError('Only an email account signs in')),
         emailVerified: user.emailVerified,
-        idToken: idTokenResult.token!,
-        claims: idTokenResult.claims!,
+        idToken:
+            idTokenResult.token ??
+            (throw StateError('A signed-in user has an ID token')),
+        claims:
+            idTokenResult.claims ??
+            (throw StateError('A signed-in user has token claims')),
       );
     });
   }
@@ -81,11 +86,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> sendEmailVerification() async {
-    if (_auth.currentUser == null) {
-      throw StateError('Must be signed in');
-    }
+    final user = _auth.currentUser ?? (throw StateError('Must be signed in'));
 
-    await _auth.currentUser!.sendEmailVerification();
+    await user.sendEmailVerification();
   }
 
   @override
@@ -98,11 +101,9 @@ class FirebaseAuthRepository implements AuthRepository {
     required String email,
     required String password,
   }) async {
-    if (_auth.currentUser == null) {
-      throw StateError('Must be signed in');
-    }
+    final user = _auth.currentUser ?? (throw StateError('Must be signed in'));
 
-    await _auth.currentUser!.reauthenticateWithCredential(
+    await user.reauthenticateWithCredential(
       firebase_auth.EmailAuthProvider.credential(
         email: email,
         password: password,
@@ -132,11 +133,9 @@ class FirebaseAuthRepository implements AuthRepository {
 
   @override
   Future<void> reload() async {
-    if (_auth.currentUser == null) {
-      throw StateError('Must be signed in');
-    }
+    final user = _auth.currentUser ?? (throw StateError('Must be signed in'));
 
-    await _auth.currentUser!.reload();
+    await user.reload();
   }
 
   @override

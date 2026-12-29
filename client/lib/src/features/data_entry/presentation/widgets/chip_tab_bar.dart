@@ -13,6 +13,9 @@ class ChipTabBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tabController = DefaultTabController.of(context);
+    final tabAnimation =
+        tabController.animation ??
+        AlwaysStoppedAnimation(tabController.index.toDouble());
     final theme = Theme.of(context);
 
     final chipSide = WidgetStateBorderSide.resolveWith(
@@ -26,7 +29,7 @@ class ChipTabBar extends StatelessWidget {
 
     return SessionReplayUnmask(
       child: AnimatedBuilder(
-        animation: tabController.animation!,
+        animation: tabAnimation,
         builder: (_, _) {
           final isScrollable = tabs.length > 2;
 
@@ -37,7 +40,7 @@ class ChipTabBar extends StatelessWidget {
               if (isScrollable) const SizedBox(width: 4),
               ...tabs.mapIndexed(
                 (i, tab) {
-                  final selected = tabController.animation!.value.round() == i;
+                  final selected = tabAnimation.value.round() == i;
 
                   return ChoiceChip(
                     key: ChipTabBarKeys.tab(i),

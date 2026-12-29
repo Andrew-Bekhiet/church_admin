@@ -71,11 +71,14 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
                           ),
                     });
                   } else {
+                    final selectedService = selected.value[service.id];
+                    if (selectedService == null) return;
+
                     selected.add({
                       ...selected.value,
-                      service.id: selected.value[service.id]!.copyWith(
-                        groups: selected.value[service.id]!.groups!
-                            .where((o) => o.id != group.id)
+                      service.id: selectedService.copyWith(
+                        groups: selectedService.groups
+                            ?.where((o) => o.id != group.id)
                             .toList(),
                       ),
                     });

@@ -54,8 +54,10 @@ OrderByValue orderByValueFromJson(Object? data) => data is String
 
 Object orderByValueToJson(OrderByValue value) => value.name;
 
-FieldMetadata fieldMetadataFromJson(Object? data) =>
-    FieldMetadata.fromJson(Json.from(data! as Map));
+FieldMetadata fieldMetadataFromJson(Object? data) => switch (data) {
+  final Map<Object?, Object?> map => FieldMetadata.fromJson(Json.from(map)),
+  _ => throw StateError('A stored order-by field is a JSON object: $data'),
+};
 
 Json fieldMetadataToJson(FieldMetadata field) => field.toJson();
 

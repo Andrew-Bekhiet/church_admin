@@ -59,7 +59,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
         builder: (_, formState, scaffold) => PopScope(
           canPop: !formState.wasModified,
           onPopInvokedWithResult: _confirmExit,
-          child: scaffold!,
+          child: scaffold ?? const SizedBox.shrink(),
         ),
         child: Scaffold(
           body: EditPersonScrollView(

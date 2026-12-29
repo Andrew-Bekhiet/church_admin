@@ -27,8 +27,8 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
       hidePasswordIcon: const Icon(Symbols.visibility),
       autovalidateMode: AutovalidateMode.onUserInteraction,
       validationRules: {
-        if (widget.getEmail != null)
-          PreventEmailSimilarityRule(getEmail: widget.getEmail),
+        if (widget.getEmail case final getEmail?)
+          PreventEmailSimilarityRule(getEmail: getEmail),
         DigitValidationRule(customText: 'تحتوي على أرقام (0-9)'),
         UppercaseValidationRule(customText: 'تحتوي على حروف كبيرة (A-Z)'),
         LowercaseValidationRule(customText: 'تحتوي على حروف صغيرة (a-z)'),
@@ -82,10 +82,12 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
       },
       controller: _passwordController,
       validator: (password) {
-        if (password?.isEmpty ?? true) return 'يجب ادخال كلمة المرور';
+        if (password == null || password.isEmpty) {
+          return 'يجب ادخال كلمة المرور';
+        }
 
         // Required to reevaluate rules
-        _passwordRulesController.onChange(password!);
+        _passwordRulesController.onChange(password);
 
         final reason = _passwordRulesController.ofendingRules
             .map((e) => e.name)
@@ -102,7 +104,7 @@ class _NewPasswordFieldState extends State<NewPasswordField> {
 }
 
 class PreventEmailSimilarityRule extends ValidationRule {
-  final String Function()? getEmail;
+  final String Function() getEmail;
 
   @override
   String get name => 'لا تحتوي على اسم المستخدم';
@@ -111,7 +113,7 @@ class PreventEmailSimilarityRule extends ValidationRule {
 
   @override
   bool validate(String value) {
-    final email = getEmail!();
+    final email = getEmail();
 
     if (!email.contains('@')) return true;
 

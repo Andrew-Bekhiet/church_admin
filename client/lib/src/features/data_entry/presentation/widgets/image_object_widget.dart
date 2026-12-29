@@ -82,10 +82,13 @@ class ImageObjectWidget extends StatelessWidget {
     );
     final constraints = BoxConstraints.expand(width: size, height: size);
     final String cacheKey = imageObject.imageInfo.photoCacheKey;
-    final BorderRadius? borderRadius = circleCrop
-        ? null
-        : this.borderRadius ??
-              (isDense ? denseClipBorderRadius : clipBorderRadius);
+    final ShapeBorder imageShape = circleCrop
+        ? const CircleBorder()
+        : RoundedRectangleBorder(
+            borderRadius:
+                borderRadius ??
+                (isDense ? denseClipBorderRadius : clipBorderRadius),
+          );
 
     return Hero(
       transitionOnUserGestures: true,
@@ -108,9 +111,7 @@ class ImageObjectWidget extends StatelessWidget {
             child: Material(
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
-              shape: circleCrop
-                  ? const CircleBorder()
-                  : RoundedRectangleBorder(borderRadius: borderRadius!),
+              shape: imageShape,
               child: FutureBuilder<String>(
                 key: ValueKey(cacheKey),
                 initialData: cachedImageUrl,

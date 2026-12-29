@@ -126,6 +126,29 @@ void main() {
           );
 
           testWidgets(
+            'an object still on screen after its user signed out cannot be '
+            'edited',
+            (tester) async {
+              when(AuthBloc.I.currentUserData).thenReturn(null);
+
+              await _pumpWidget(tester, area);
+
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.details),
+                findsOneWidget,
+              );
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.editButton),
+                findsNothing,
+              );
+              expect(
+                find.byKey(ViewObjectDetailsTestKeys.floatingActionButton),
+                findsNothing,
+              );
+            },
+          );
+
+          testWidgets(
             "the object's color leaves the page in the app's theme",
             (tester) async {
               await _pumpWidget(tester, area);
@@ -255,7 +278,6 @@ Future<void> _pumpWidget(
             ),
           ],
         ),
-        childrenTypes: const [Person],
         tabsContentBuilders: {
           Person: (context) =>
               const Placeholder(key: ViewObjectDetailsTestKeys.personsTab),

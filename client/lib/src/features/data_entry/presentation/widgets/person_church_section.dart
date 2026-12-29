@@ -22,17 +22,17 @@ class PersonChurchSection extends StatelessWidget {
         ListTile(
           title: const Text('خادم؟'),
           subtitle: Text(person.isServant ? 'نعم' : 'لا'),
-          trailing: person.isServant && person.user?.email != null
-              ? IconButton(
-                  key: PersonChurchSectionKeys.linkedUserButton,
-                  onPressed: () => ViewUserRoute(
-                    uid: person.user!.uid,
-                    user: person.user,
-                  ).push(context),
-                  icon: const Icon(Symbols.manage_accounts),
-                  tooltip: 'عرض بيانات الخادم',
-                )
-              : null,
+          trailing: switch (person.user) {
+            final user? when person.isServant && user.email != null =>
+              IconButton(
+                key: PersonChurchSectionKeys.linkedUserButton,
+                onPressed: () =>
+                    ViewUserRoute(uid: user.uid, user: user).push(context),
+                icon: const Icon(Symbols.manage_accounts),
+                tooltip: 'عرض بيانات الخادم',
+              ),
+            _ => null,
+          },
         ),
         if (person.isServant)
           ListTile(
@@ -57,18 +57,19 @@ class PersonChurchSection extends StatelessWidget {
         ListTile(
           title: const Text('الحالة الروحية'),
           subtitle: Text(person.state?.name ?? ''),
-          trailing: person.state?.color == null
-              ? null
-              : ClipRRect(
-                  borderRadius: const BorderRadius.all(
-                    Radius.circular(10),
-                  ),
-                  child: Container(
-                    width: 50,
-                    height: 50,
-                    color: person.state!.color,
-                  ),
-                ),
+          trailing: switch (person.state?.color) {
+            final stateColor? => ClipRRect(
+              borderRadius: const BorderRadius.all(
+                Radius.circular(10),
+              ),
+              child: Container(
+                width: 50,
+                height: 50,
+                color: stateColor,
+              ),
+            ),
+            null => null,
+          },
         ),
       ],
     );

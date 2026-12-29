@@ -29,18 +29,23 @@ class FunctionsService {
     String? contentType,
   }) async {
     final hash = Object.hash(table, id, contentType);
-    _pendingDownloadUrls[hash] ??= httpsCallable('getDownloadUrl')
-        .call<String>({'table': table, 'id': id, 'contentType': contentType})
-        .then((value) {
-          // Map.remove returns the removed value
-          // which the analyzer marks as unawaited
-          unawaited(_pendingDownloadUrls.remove(hash));
+    final pendingDownloadUrl = _pendingDownloadUrls[hash] ??=
+        httpsCallable('getDownloadUrl')
+            .call<String>({
+              'table': table,
+              'id': id,
+              'contentType': contentType,
+            })
+            .then((value) {
+              // Map.remove returns the removed value
+              // which the analyzer marks as unawaited
+              unawaited(_pendingDownloadUrls.remove(hash));
 
-          return value.data;
-        });
+              return value.data;
+            });
 
     try {
-      return await _pendingDownloadUrls[hash]!;
+      return await pendingDownloadUrl;
     } catch (e) {
       // Map.remove returns the removed value
       // which the analyzer marks as unawaited

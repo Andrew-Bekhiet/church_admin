@@ -8,7 +8,7 @@ void main() {
   final third = StudyYear(order: 3, name: 'ثالثة');
   final fourth = StudyYear(order: 4, name: 'رابعة');
 
-  Class class$(String name, {required StudyYear from, StudyYear? to}) => Class(
+  Class class$(String name, {StudyYear? from, StudyYear? to}) => Class(
     id: name,
     name: name,
     studyYear: from,
@@ -51,4 +51,18 @@ void main() {
       expect(find.text('ثالثة'), findsOneWidget);
     },
   );
+
+  testWidgets('classes without a study year are listed beside the others', (
+    tester,
+  ) async {
+    final choir = class$('كورال');
+    final scouts = class$('كشافة');
+    final graded = class$('ثالثة أ', from: third);
+
+    await showClassesOf(tester, [choir, graded, scouts]);
+
+    for (final shown in [choir, graded, scouts]) {
+      expect(find.text(shown.name), findsOneWidget);
+    }
+  });
 }

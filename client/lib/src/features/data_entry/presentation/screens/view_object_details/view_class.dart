@@ -48,7 +48,6 @@ class _ViewClassState extends State<ViewClass> {
       objectId: widget.classId,
       object: widget.$class,
       objectStream: stream,
-      childrenTypes: const [Person],
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,

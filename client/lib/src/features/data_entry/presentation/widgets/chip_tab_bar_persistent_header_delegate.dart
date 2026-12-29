@@ -10,8 +10,6 @@ class ChipTabBarPersistentHeaderDelegate
   final ViewableObjectService viewableObjectService;
   final List<({String label, IconData icon})> tabs;
 
-  bool get _hasFilters => filtersWidget != null;
-
   @override
   double get minExtent => kToolbarHeight - _collapsedHeightReduction;
 
@@ -31,6 +29,7 @@ class ChipTabBarPersistentHeaderDelegate
     bool overlapsContent,
   ) {
     final theme = Theme.of(context);
+    final filtersWidget = this.filtersWidget;
 
     return Material(
       surfaceTintColor: theme.colorScheme.surfaceTint,
@@ -40,7 +39,7 @@ class ChipTabBarPersistentHeaderDelegate
       color: theme.scaffoldBackgroundColor,
       child: Align(
         alignment: AlignmentDirectional.centerStart,
-        child: _hasFilters
+        child: filtersWidget != null
             ? Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -61,7 +60,7 @@ class ChipTabBarPersistentHeaderDelegate
                       child: ChipTabBar(tabs: tabs),
                     ),
                   ),
-                  filtersWidget!,
+                  filtersWidget,
                 ],
               )
             : ChipTabBar(tabs: tabs),

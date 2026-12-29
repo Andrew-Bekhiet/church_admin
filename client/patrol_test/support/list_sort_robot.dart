@@ -17,7 +17,11 @@ class ListSortRobot {
   ) => {
     for (final MapEntry(:key, :value) in sorts.entries)
       key: [
-        {...value.first! as Map, 'value': 'desc'},
+        {
+          ...(value.first as Map? ??
+              (throw StateError('A stored sort key is never null'))),
+          'value': 'desc',
+        },
         ...value.skip(1),
       ],
   };
@@ -229,7 +233,10 @@ class ListSortRobot {
   String? _idOf(Viewable item) => item is ViewableWithID ? item.id : null;
 
   Future<void> _push(AppRoute route, Finder screen) async {
-    unawaited(route.push($appRouter.navigatorKey.currentContext!));
+    final navigatorContext =
+        $appRouter.navigatorKey.currentContext ??
+        (throw StateError('The app router is not mounted'));
+    unawaited(route.push(navigatorContext));
     await tester.waitFor(screen);
     await _scrollTabsIntoView();
   }

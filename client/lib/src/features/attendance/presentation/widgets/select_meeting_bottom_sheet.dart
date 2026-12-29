@@ -69,11 +69,12 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
                 if (snapshot.hasError) {
                   return const Center(child: Text('تعذر تحميل الاجتماعات'));
                 }
-                if (!snapshot.hasData) {
+                final loadedMeetings = snapshot.data;
+                if (loadedMeetings == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final meetings = snapshot.data!
+                final meetings = loadedMeetings
                     .where((meeting) => !meeting.isArchived)
                     .toList();
 

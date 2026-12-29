@@ -45,7 +45,7 @@ class AboutAppService {
                     text: 'التطبيق مفتوح المصدر ومتاح على ',
                   ),
                   TextSpan(
-                    style: theme.textTheme.bodyMedium!.copyWith(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.blue,
                     ),
                     text: 'GitHub',
@@ -64,7 +64,7 @@ class AboutAppService {
               text: TextSpan(
                 children: [
                   TextSpan(
-                    style: theme.textTheme.bodyMedium!.copyWith(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.blue,
                     ),
                     text: 'شروط الاستخدام',
@@ -76,7 +76,7 @@ class AboutAppService {
                     text: ' • ',
                   ),
                   TextSpan(
-                    style: theme.textTheme.bodyMedium!.copyWith(
+                    style: theme.textTheme.bodyMedium?.copyWith(
                       color: Colors.blue,
                     ),
                     text: 'سياسة الخصوصية',

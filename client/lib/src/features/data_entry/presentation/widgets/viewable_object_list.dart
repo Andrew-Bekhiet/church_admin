@@ -60,9 +60,9 @@ class _ViewableObjectListState<T extends Viewable>
         initialData: objectsController.currentFilteredObjectsOrNull,
         stream: objectsController.filteredObjectsStream,
         builder: (_, snapshot) {
-          if (snapshot.hasError) {
+          if (snapshot.error case final error?) {
             return ErrorWidget.builder(
-              FlutterErrorDetails(exception: snapshot.error!),
+              FlutterErrorDetails(exception: error),
             );
           }
           if (!snapshot.hasData) {

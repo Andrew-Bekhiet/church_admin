@@ -64,9 +64,11 @@ class DateTimeField extends StatelessWidget {
         onChanged: onChanged,
       ),
       builder: (_, state) {
-        return state.value != null
-            ? Text(dateFormat.format(state.value!))
-            : null;
+        if (state.value case final value?) {
+          return Text(dateFormat.format(value));
+        }
+
+        return null;
       },
       validator:
           validator ??

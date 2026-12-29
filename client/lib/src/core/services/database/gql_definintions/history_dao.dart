@@ -53,9 +53,9 @@ class HistoryDAO {
         Input_HistoryEditHistoryBoolExp(
           recordId: Input_UuidComparisonExp($_eq: id.toUuid()),
         ),
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryEditHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -82,9 +82,9 @@ class HistoryDAO {
         Input_HistoryVisitHistoryBoolExp(
           isFatherVisit: Input_BooleanComparisonExp($_eq: fatherVisit),
         ),
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryVisitHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -99,9 +99,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryCallHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -116,9 +116,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryConfessionHistoryBoolExp(
-            dayId: Input_DateComparisonExp($_lt: request.cursor!.time),
+            dayId: Input_DateComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -133,9 +133,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryKodasHistoryBoolExp(
-            dayId: Input_DateComparisonExp($_lt: request.cursor!.time),
+            dayId: Input_DateComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -150,9 +150,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryVisitHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),

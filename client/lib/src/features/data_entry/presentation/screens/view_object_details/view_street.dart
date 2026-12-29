@@ -104,7 +104,6 @@ class _ViewStreetState extends State<ViewStreet> {
       objectId: widget.streetId,
       object: widget.street,
       objectStream: stream,
-      childrenTypes: const [Family, Person, Store],
       tabsContentBuilders: {
         Family: (_) => OrderedViewableObjectList(
           arrangementController: _familiesArrangement,

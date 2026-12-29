@@ -203,13 +203,14 @@ class AttendanceTrendChart extends StatelessWidget {
 
                   return LineTooltipItem(
                     '${tooltipDateFormat.format(point.$1)}\n',
-                    textTheme.bodySmall!.copyWith(
-                      color: colorScheme.onSurface.withValues(alpha: 0.6),
-                    ),
+                    (textTheme.bodySmall ?? DefaultTextStyle.of(context).style)
+                        .copyWith(
+                          color: colorScheme.onSurface.withValues(alpha: 0.6),
+                        ),
                     children: [
                       TextSpan(
                         text: point.$2.toString(),
-                        style: textTheme.titleMedium!.copyWith(
+                        style: textTheme.titleMedium?.copyWith(
                           color: chartColor,
                           fontWeight: FontWeight.bold,
                         ),

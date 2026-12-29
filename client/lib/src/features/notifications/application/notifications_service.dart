@@ -16,52 +16,53 @@ class NotificationsService extends BlocObserver {
   static const String localNotificationSenderUID =
       'LOCAL_NOTIFICATION_SENDER_UID';
 
+  static const AndroidNotificationDetails _defaultAndroidNotificationDetails =
+      AndroidNotificationDetails(
+        'Others',
+        'أخرى',
+        importance: Importance.max,
+        priority: Priority.high,
+      );
+
+  static const DarwinNotificationDetails _defaultIOSNotificationDetails =
+      DarwinNotificationDetails(
+        presentAlert: true,
+        presentBadge: true,
+        presentSound: true,
+        presentList: true,
+        interruptionLevel: InterruptionLevel.active,
+      );
+
   static const NotificationDetails defaultRemoteNotificationsDetails =
       NotificationDetails(
-        android: AndroidNotificationDetails(
-          'Others',
-          'أخرى',
-          importance: Importance.max,
-          priority: Priority.high,
-        ),
-        iOS: DarwinNotificationDetails(
-          presentAlert: true,
-          presentBadge: true,
-          presentSound: true,
-          presentList: true,
-          interruptionLevel: InterruptionLevel.active,
-        ),
+        android: _defaultAndroidNotificationDetails,
+        iOS: _defaultIOSNotificationDetails,
       );
 
   static Future<NotificationDetails> notificationsDetailsFor(
     Notification notification,
   ) async {
-    if (notification.imageURL != null) {
+    if (notification.imageURL case final imageURL?) {
       final photo = await globalProviderContainer
           .read(baseCacheManagerProvider)
-          .getSingleFile(notification.imageURL!);
-
-      final defaultAndroidNotificationDetails =
-          defaultRemoteNotificationsDetails.android!;
-      final defaultIOSNotificationDetails =
-          defaultRemoteNotificationsDetails.iOS!;
+          .getSingleFile(imageURL);
 
       return NotificationDetails(
         android: AndroidNotificationDetails(
-          defaultAndroidNotificationDetails.channelId,
-          defaultAndroidNotificationDetails.channelName,
-          importance: defaultAndroidNotificationDetails.importance,
-          priority: defaultAndroidNotificationDetails.priority,
+          _defaultAndroidNotificationDetails.channelId,
+          _defaultAndroidNotificationDetails.channelName,
+          importance: _defaultAndroidNotificationDetails.importance,
+          priority: _defaultAndroidNotificationDetails.priority,
           styleInformation: BigPictureStyleInformation(
             FilePathAndroidBitmap(photo.path),
           ),
         ),
         iOS: DarwinNotificationDetails(
-          presentAlert: defaultIOSNotificationDetails.presentAlert,
-          presentBadge: defaultIOSNotificationDetails.presentBadge,
-          presentSound: defaultIOSNotificationDetails.presentSound,
-          presentList: defaultIOSNotificationDetails.presentList,
-          interruptionLevel: defaultIOSNotificationDetails.interruptionLevel,
+          presentAlert: _defaultIOSNotificationDetails.presentAlert,
+          presentBadge: _defaultIOSNotificationDetails.presentBadge,
+          presentSound: _defaultIOSNotificationDetails.presentSound,
+          presentList: _defaultIOSNotificationDetails.presentList,
+          interruptionLevel: _defaultIOSNotificationDetails.interruptionLevel,
           attachments: [
             DarwinNotificationAttachment(photo.path),
           ],

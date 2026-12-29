@@ -16,7 +16,7 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
   Widget build(BuildContext context) {
     if (objects.isEmpty) return Text(emptyText);
 
-    final labelStyle = TextTheme.of(context).labelSmall!;
+    final labelStyle = TextTheme.of(context).labelSmall;
 
     return Wrap(
       spacing: 3,
@@ -24,11 +24,14 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
         for (final object in objects)
           Chip(
             side: BorderSide(
-              color: object.color?.findInvert() ?? labelStyle.color!,
+              color:
+                  object.color?.findInvert() ??
+                  labelStyle?.color ??
+                  ColorScheme.of(context).onSurface,
             ),
             label: Text(
               object.name,
-              style: labelStyle.copyWith(color: object.color?.findInvert()),
+              style: labelStyle?.copyWith(color: object.color?.findInvert()),
             ),
             color: WidgetStateProperty.all(object.color),
           ),

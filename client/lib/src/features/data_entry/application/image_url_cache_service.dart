@@ -64,20 +64,21 @@ class ImageUrlCacheService {
   }
 
   bool isUrlExpired(String url) {
-    final parsedUrl = Uri.parse(url);
-    final queryParameters = parsedUrl.queryParameters;
+    final queryParameters = Uri.parse(url).queryParameters;
 
-    if (queryParameters['X-Goog-Date'] == null ||
-        queryParameters['X-Goog-Expires'] == null) {
-      return true;
+    if (queryParameters case {
+      'X-Goog-Date': final String rawCreatedAt,
+      'X-Goog-Expires': final String rawExpiresInSeconds,
+    }) {
+      final createdAt = DateTime.parse(rawCreatedAt);
+      final expiresInSeconds = int.parse(rawExpiresInSeconds);
+
+      final expiresAt = createdAt.add(Duration(seconds: expiresInSeconds));
+
+      return expiresAt.isBefore(clock.now());
     }
 
-    final createdAt = DateTime.parse(queryParameters['X-Goog-Date']!);
-    final expiresInSeconds = int.parse(queryParameters['X-Goog-Expires']!);
-
-    final expiresAt = createdAt.add(Duration(seconds: expiresInSeconds));
-
-    return expiresAt.isBefore(clock.now());
+    return true;
   }
 
   Future<String> _getUrlAndSaveToCache(ObjectImageInfo imageInfo) async {
@@ -93,7 +94,10 @@ class ImageUrlCacheService {
     String url,
   ) async {
     final cacheKey = imageInfo.cacheKey;
-    final updatedTime = imageInfo.lastUpdatedTime!.toIso8601String();
+    final lastUpdatedTime = imageInfo.lastUpdatedTime;
+    if (lastUpdatedTime == null) return;
+
+    final updatedTime = lastUpdatedTime.toIso8601String();
 
     final oldCache = box.get(cacheKey);
 

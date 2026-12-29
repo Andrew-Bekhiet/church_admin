@@ -75,9 +75,10 @@ LatLng getMapCenter({
   } else if (areas.where((o) => o.bounds != null).isNotEmpty) {
     return MapCoordinatesCalculator.central(
       areas
-          .where((o) => o.bounds != null)
+          .map((o) => o.bounds)
+          .nonNulls
           .expand(
-            (a) => a.bounds!.coordinates.map(
+            (bounds) => bounds.coordinates.map(
               (e) => LatLng(e.latitude, e.longitude),
             ),
           ),
@@ -85,9 +86,10 @@ LatLng getMapCenter({
   } else if (streets.where((o) => o.line != null).isNotEmpty) {
     return MapCoordinatesCalculator.central(
       streets
-          .where((o) => o.line != null)
+          .map((o) => o.line)
+          .nonNulls
           .expand(
-            (s) => s.line!.coordinates.map(
+            (line) => line.coordinates.map(
               (e) => LatLng(e.latitude, e.longitude),
             ),
           ),

@@ -81,27 +81,29 @@ class DateTimeRangeField extends StatelessWidget {
         onChanged: onChanged,
       ),
       builder: (_, state) {
-        return state.value != null
-            ? Row(
-                children: [
-                  const Text('من'),
-                  Expanded(
-                    child: Text(
-                      dateFormat.format(state.value!.start),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text('إلى'),
-                  Expanded(
-                    child: Text(
-                      dateFormat.format(state.value!.end),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              )
-            : null;
+        if (state.value case final range?) {
+          return Row(
+            children: [
+              const Text('من'),
+              Expanded(
+                child: Text(
+                  dateFormat.format(range.start),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text('إلى'),
+              Expanded(
+                child: Text(
+                  dateFormat.format(range.end),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          );
+        }
+
+        return null;
       },
       validator:
           validator ??

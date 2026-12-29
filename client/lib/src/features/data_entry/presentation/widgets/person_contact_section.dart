@@ -19,7 +19,7 @@ class PersonContactSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelSmall = Theme.of(context).textTheme.labelSmall!;
+    final labelSmall = Theme.of(context).textTheme.labelSmall;
 
     return Column(
       children: [
@@ -63,23 +63,20 @@ class PersonContactSection extends StatelessWidget {
         ),
         ListTile(
           title: const Text('السن'),
-          subtitle: person.birthdate != null
-              ? Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        person.birthdate!.toDurationString(
-                          appendSince: false,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      DateFormat('yyyy/M/d').format(person.birthdate!),
-                      style: labelSmall,
-                    ),
-                  ],
-                )
-              : null,
+          subtitle: switch (person.birthdate) {
+            final birthdate? => Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(birthdate.toDurationString(appendSince: false)),
+                ),
+                Text(
+                  DateFormat('yyyy/M/d').format(birthdate),
+                  style: labelSmall,
+                ),
+              ],
+            ),
+            null => null,
+          },
         ),
       ],
     );
@@ -87,7 +84,7 @@ class PersonContactSection extends StatelessWidget {
 
   Future<void> _phoneCall(
     BuildContext context,
-    String? number, {
+    String number, {
     required bool isFamilyNumber,
   }) async {
     final dialogChoice = await showDialog<ContactCallPromptChoice>(
@@ -134,11 +131,11 @@ class PersonContactSection extends StatelessWidget {
       lastCall: DateTime.now(),
     );
 
-    scaffoldMessenger.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
+    scaffoldMessenger?.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
   }
 
   Future<void> _maybeLaunchCall(
-    String? number,
+    String number,
     ContactCallPromptChoice callPromptChoice,
   ) async {
     if (callPromptChoice == ContactCallPromptChoice.cancel) return;
@@ -147,7 +144,7 @@ class PersonContactSection extends StatelessWidget {
       await Permission.phone.request();
     }
     await LauncherService.I.launchCall(
-      PhoneNumberService.I.formatInternational(number!),
+      PhoneNumberService.I.formatInternational(number),
     );
   }
 

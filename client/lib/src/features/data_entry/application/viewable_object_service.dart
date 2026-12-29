@@ -109,8 +109,8 @@ class ViewableObjectService {
         );
 
       case LastRecordedByInfo _:
-        if (object.user != null) {
-          onTap(object.user!);
+        if (object.user case final user?) {
+          onTap(user);
         }
       default:
         throw UnimplementedError('Unexpected object:\n$object');

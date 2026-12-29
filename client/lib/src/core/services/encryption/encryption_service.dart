@@ -178,7 +178,9 @@ class EncryptionService {
     final String key;
 
     if (await secureStorage.containsKey(key: keyName)) {
-      key = (await secureStorage.read(key: keyName))!;
+      key =
+          await secureStorage.read(key: keyName) ??
+          (throw StateError('Secure storage lost the $keyName entry'));
     } else {
       final deviceInfo = await additionalDeviceInfo(
         usePotentialyVolatitleInfo: true,

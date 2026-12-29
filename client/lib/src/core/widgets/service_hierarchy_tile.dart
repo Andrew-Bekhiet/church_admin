@@ -58,8 +58,8 @@ class ServiceHierarchyTile extends StatelessWidget {
                 angle: topController.value * math.pi,
                 child: const Icon(Symbols.expand_more),
               ),
-              if (serviceTrailingBuilder != null)
-                serviceTrailingBuilder!(
+              if (serviceTrailingBuilder case final serviceTrailingBuilder?)
+                serviceTrailingBuilder(
                   context,
                   service,
                   onLongPress: config?.onLongPress,
@@ -78,9 +78,10 @@ class ServiceHierarchyTile extends StatelessWidget {
           expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
           maintainState: true,
           title: GestureDetector(
-            onLongPress: config?.onLongPress != null
-                ? () => config!.onLongPress!(service)
-                : null,
+            onLongPress: switch (config?.onLongPress) {
+              final onLongPress? => () => onLongPress(service),
+              null => null,
+            },
             child: SessionReplayUnmask(child: Text(service.name)),
           ),
           children: [
@@ -91,13 +92,11 @@ class ServiceHierarchyTile extends StatelessWidget {
                 classBuilder: classBuilder,
                 studyYearBuilder: studyYearBuilder,
               ),
-            if (showClasses &&
-                showGroups &&
-                service.studyYearFrom != null &&
-                service.studyYearTo != null &&
-                service.studyYearTo!.order - service.studyYearFrom!.order >=
-                    1 &&
-                (service.groups?.isNotEmpty ?? false))
+            if (service case Service(:final studyYearFrom?, :final studyYearTo?)
+                when showClasses &&
+                    showGroups &&
+                    studyYearTo.order - studyYearFrom.order >= 1 &&
+                    (service.groups?.isNotEmpty ?? false))
               const Divider(),
             if (showGroups)
               ServiceHierarchyGroups(

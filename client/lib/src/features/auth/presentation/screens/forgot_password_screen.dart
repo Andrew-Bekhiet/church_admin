@@ -95,9 +95,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _sendResetLink() async {
-    if (!_formKey.currentState!.validate() || _authBloc.state is AuthLoading) {
-      return;
-    }
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!isFormValid || _authBloc.state is AuthLoading) return;
 
     _authBloc.add(
       SendPasswordResetEmail(
