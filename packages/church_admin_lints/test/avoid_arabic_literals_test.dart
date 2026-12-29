@@ -31,67 +31,51 @@ class AvoidArabicLiteralsTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidArabicLiteralsRule(optionsLoader: optionsLoader);
 
-  Future<void> test_plainLiteral() => assertLintAt(
-    "String greeting = '$_arabicWord';",
-    "'$_arabicWord'",
-    messageContainsAll: [_arabicWord],
-  );
+  Future<void> test_plainLiteral() => assertDiagnosticsInRanges('''
+String greeting = [!'$_arabicWord'!];
+''');
 
   Future<void> test_messageQuotesTheTextSoSurroundingSpacesSurvive() =>
-      assertLintAt(
-        "String greeting = '$_arabicWord ';",
-        "'$_arabicWord '",
+      assertDiagnosticsInRanges(
+        '''
+String greeting = [!'$_arabicWord '!];
+''',
         messageContainsAll: ['"$_arabicWord "'],
       );
 
   Future<void> test_messageHasNoBackslashesForLineBreaksAndBackslashes() =>
-      assertLintAt(
-        "String text = '$_arabicWord\\n\\\\';",
-        "'$_arabicWord\\n\\\\'",
+      assertDiagnosticsInRanges(
+        '''
+String text = [!'$_arabicWord\\n\\\\'!];
+''',
         messageContainsAll: ['"$_arabicWord\u21B5\u29F5"'],
       );
 
-  Future<void> test_literalInsideAnArgument() => assertLintAt(
-    "String shout() => '$_arabicWord'.toUpperCase();",
-    "'$_arabicWord'",
+  Future<void> test_literalInsideAnArgument() => assertDiagnosticsInRanges('''
+String shout() => [!'$_arabicWord'!].toUpperCase();
+''');
+
+  Future<void> test_rawAndTripleQuotedLiterals() => assertDiagnosticsInRanges(
+    '''
+String raw = /*[0*/r'$_arabicWord'/*0]*/;
+String triple = /*[1*/"""$_arabicWord"""/*1]*/;
+''',
   );
 
-  Future<void> test_rawAndTripleQuotedLiterals() async {
-    const content =
-        '''
-String raw = r'$_arabicWord';
-String triple = """$_arabicWord""";
-''';
-    await assertDiagnostics(content, [
-      lint(content.indexOf("r'"), "r'$_arabicWord'".length),
-      lint(content.indexOf('"""'), '"""$_arabicWord"""'.length),
-    ]);
-  }
+  Future<void> test_eachLiteralPartOfAnInterpolation() =>
+      assertDiagnosticsInRanges('''
+String greet(String name) =>
+    /*[0*/'$_arabicWord /*0]*/\$name/*[1*/ $_arabicWord'/*1]*/;
+''');
 
-  Future<void> test_eachLiteralPartOfAnInterpolation() async {
-    const content =
-        '''
-String greet(String name) => '$_arabicWord \$name $_arabicWord';
-''';
-    await assertDiagnostics(content, [
-      lint(content.indexOf("'$_arabicWord"), 1 + _arabicWord.length + 1),
-      lint(content.lastIndexOf(' $_arabicWord'), 1 + _arabicWord.length + 1),
-    ]);
-  }
-
-  Future<void> test_eachPartOfAdjacentStrings() async {
-    const content =
-        '''
+  Future<void> test_eachPartOfAdjacentStrings() => assertDiagnosticsInRanges(
+    '''
 String both =
-    '$_arabicWord '
+    /*[0*/'$_arabicWord '/*0]*/
     'latin '
-    '$_arabicWord';
-''';
-    await assertDiagnostics(content, [
-      lint(content.indexOf("'$_arabicWord "), _arabicWord.length + 3),
-      lint(content.lastIndexOf("'$_arabicWord'"), _arabicWord.length + 2),
-    ]);
-  }
+    /*[1*/'$_arabicWord'/*1]*/;
+''',
+  );
 
   Future<void> test_latinLiteral() => assertNoDiagnostics('''
 String greeting = 'hello';
@@ -131,11 +115,10 @@ String digits = '١٢';
     await assertNoDiagnosticsInFile(file.path);
   }
 
-  Future<void> test_otherFileUnderLib() async {
-    const content = "const String label = '$_arabicWord';";
-    final file = newFile('$testPackageRootPath/lib/ui/label.dart', content);
-    await assertDiagnosticsInFile(file.path, [
-      lint(content.indexOf("'"), _arabicWord.length + 2),
-    ]);
-  }
+  Future<void> test_otherFileUnderLib() => assertDiagnosticsInRangesOfFile(
+    'lib/ui/label.dart',
+    '''
+const String label = [!'$_arabicWord'!];
+''',
+  );
 }
