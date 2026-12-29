@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -41,6 +42,7 @@ class SearchField extends StatelessWidget {
         ),
         suffixIcon: canHide
             ? IconButton(
+                key: SearchFieldKeys.clearButton,
                 onPressed: () => searchSink.add(null),
                 icon: const Icon(Symbols.clear),
                 color: iconTheme.color,
@@ -50,4 +52,8 @@ class SearchField extends StatelessWidget {
       onChanged: searchSink.add,
     );
   }
+}
+
+abstract final class SearchFieldKeys extends WidgetKeys {
+  static const Key clearButton = ValueKey((SearchFieldKeys, #clearButton));
 }

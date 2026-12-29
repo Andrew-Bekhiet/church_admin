@@ -43,7 +43,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     return StreamBuilder<ThemeData>(
       stream: ThemingService.I.stream,
       initialData: ThemingService.I.theme,
-      builder: (context, themeData) {
+      builder: (_, themeData) {
         return MaterialApp.router(
           debugShowCheckedModeBanner: false,
           theme: themeData.requireData,
@@ -52,7 +52,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
           // fl_chart, flutter_map, table_calendar and others still read the
           // framework's Material theme and localizations
           // ignore: deprecated_member_use
-          builder: (context, child) => MaterialUiCompatibilityBridge(
+          builder: (_, child) => MaterialUiCompatibilityBridge(
             child: AppSwitcherPrivacyCover(
               child: kIsWeb
                   ? child ?? const SizedBox.shrink()
@@ -92,7 +92,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     if (currentLifecycleState == AppLifecycleState.resumed &&
         isScaffoldMessengerMounted) {
       if (connected) {
-        scaffoldMessenger.showSnackBar(
+        scaffoldMessenger?.showSnackBar(
           SnackBar(
             backgroundColor: Colors.greenAccent,
             content: Row(
@@ -107,7 +107,7 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
           ),
         );
       } else {
-        scaffoldMessenger.showSnackBar(
+        scaffoldMessenger?.showSnackBar(
           SnackBar(
             backgroundColor: Colors.redAccent,
             content: Row(
@@ -143,11 +143,16 @@ class _ChurchAdminAppState extends State<ChurchAdminApp>
     if (CoreNotificationRouter.maybeOpenFor(notification)) return;
 
     WidgetsBinding.instance.addPostFrameCallback(
-      (_) => showDialog(
-        context: widget.routerConfig.navigatorKey.currentContext!,
-        builder: (context) =>
-            NotificationDetailsDialog(notification: notification),
-      ),
+      (_) {
+        final navigatorContext =
+            widget.routerConfig.navigatorKey.currentContext;
+        if (navigatorContext == null) return;
+
+        showDialog<void>(
+          context: navigatorContext,
+          builder: (_) => NotificationDetailsDialog(notification: notification),
+        );
+      },
     );
   }
 

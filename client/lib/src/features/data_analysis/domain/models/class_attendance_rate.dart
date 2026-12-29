@@ -9,8 +9,10 @@ import 'package:church_admin/church_admin.dart';
 /// real name and colour; otherwise the class is described by its study year and
 /// gender.
 class ClassAttendanceRate {
+  static const int percentScale = 100;
+
   static String formatRate(double? rate) =>
-      rate == null ? '—' : '${(rate * 100).toStringAsFixed(0)}%';
+      rate == null ? '—' : '${(rate * percentScale).toStringAsFixed(0)}%';
 
   final int? studyYearId;
   final String? studyYearName;

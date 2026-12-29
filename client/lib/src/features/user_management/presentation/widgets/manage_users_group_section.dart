@@ -35,7 +35,7 @@ class ManageUsersGroupSection extends StatelessWidget {
               ),
             SliverList.builder(
               itemCount: subgroup.users.length,
-              itemBuilder: (context, index) =>
+              itemBuilder: (_, index) =>
                   ManageUserListItem(subgroup.users[index]),
             ),
           ],

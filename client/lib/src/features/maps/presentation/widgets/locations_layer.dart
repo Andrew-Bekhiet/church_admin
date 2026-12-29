@@ -1,23 +1,29 @@
-part of 'data_geomap.dart';
+import 'dart:async';
 
-class _LocationsLayer<T extends Viewable> extends StatefulWidget {
+import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
+
+class LocationsLayer<T extends Viewable> extends StatefulWidget {
   final Set<T> objects;
   final Point? currentFocusedLocation;
   final Point? Function(T) getLocation;
   final void Function(T, Point)? afterTap;
 
-  const _LocationsLayer({
+  const LocationsLayer({
     required this.objects,
     required this.getLocation,
     this.afterTap,
     this.currentFocusedLocation,
+    super.key,
   });
 
   @override
-  State<_LocationsLayer<T>> createState() => _LocationsLayerState();
+  State<LocationsLayer<T>> createState() => _LocationsLayerState();
 }
 
-class _LocationsLayerState<T extends Viewable> extends State<_LocationsLayer<T>>
+class _LocationsLayerState<T extends Viewable> extends State<LocationsLayer<T>>
     with TickerProviderStateMixin {
   static const _tapRecencyDuration = Duration(seconds: 5);
 
@@ -26,11 +32,12 @@ class _LocationsLayerState<T extends Viewable> extends State<_LocationsLayer<T>>
   ({T? focusedObject, List<Marker> markers}) _splitFocusedObjectFromMarkers() {
     return widget.objects
         .map((o) => (object: o, location: widget.getLocation(o)))
-        .where((element) => element.location != null)
         .fold(
           (markers: [], focusedObject: null),
-          (acc, object) {
-            final location = object.location!;
+          (acc, element) {
+            final (:object, :location) = element;
+            if (location == null) return acc;
+
             final isFocused = widget.currentFocusedLocation == location;
 
             return (
@@ -40,10 +47,10 @@ class _LocationsLayerState<T extends Viewable> extends State<_LocationsLayer<T>>
                   _makeMarkerFromPoint(
                     isFocused: false,
                     location: location,
-                    object: object.object,
+                    object: object,
                   ),
               ],
-              focusedObject: isFocused ? object.object : acc.focusedObject,
+              focusedObject: isFocused ? object : acc.focusedObject,
             );
           },
         );
@@ -89,7 +96,7 @@ class _LocationsLayerState<T extends Viewable> extends State<_LocationsLayer<T>>
 
           widget.afterTap?.call(object, location);
 
-          await Future.delayed(_tapRecencyDuration);
+          await Future<void>.delayed(_tapRecencyDuration);
 
           if (!mounted) return;
 

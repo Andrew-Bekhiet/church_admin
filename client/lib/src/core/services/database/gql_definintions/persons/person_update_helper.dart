@@ -10,10 +10,18 @@ class PersonUpdateHelper {
 
   final Map<String, dynamic> _personDelta;
 
-  late final IterableDifferenceResult<ID> _servicesDiff;
-  late final IterableDifferenceResult<ID> _groupsDiff;
-  late final IterableDifferenceResult<ID> _hobbiesDiff;
-  late final IterableDifferenceResult<ID> _tagsDiff;
+  late final IterableDifferenceResult<ID> _servicesDiff = _getDifferenceUsing(
+    (p) => p.services,
+  );
+  late final IterableDifferenceResult<ID> _groupsDiff = _getDifferenceUsing(
+    (p) => p.groups,
+  );
+  late final IterableDifferenceResult<ID> _hobbiesDiff = _getDifferenceUsing(
+    (p) => p.hobbies,
+  );
+  late final IterableDifferenceResult<ID> _tagsDiff = _getDifferenceUsing(
+    (p) => p.tags,
+  );
 
   late final PhoneContactChanges _contactChanges = PhoneContactChanges.between(
     initialOwn: oldPerson.contacts,
@@ -160,12 +168,7 @@ class PersonUpdateHelper {
     : _personDelta = computeObjectDelta(
         newPerson.toJson(),
         oldPerson.toJson(),
-      ) {
-    _servicesDiff = _getDifferenceUsing((p) => p.services);
-    _groupsDiff = _getDifferenceUsing((p) => p.groups);
-    _hobbiesDiff = _getDifferenceUsing((p) => p.hobbies);
-    _tagsDiff = _getDifferenceUsing((p) => p.tags);
-  }
+      );
 
   IterableDifferenceResult<ID> _getDifferenceUsing(
     Iterable<ID>? Function(Person) selector,
@@ -177,6 +180,8 @@ class PersonUpdateHelper {
   }
 
   DateTime? _getLast(String name) => _personDelta['last$name'] != null
-      ? LastRecordedByInfo.fromJson(_personDelta['last$name']).time
+      ? LastRecordedByInfo.fromJson(
+          _personDelta['last$name'] as Map<String, Object?>,
+        ).time
       : null;
 }

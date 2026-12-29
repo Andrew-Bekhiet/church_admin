@@ -11,7 +11,7 @@ class NotificationDetailsSender extends StatelessWidget {
   Widget build(BuildContext context) {
     return FutureBuilder(
       future: senderDataFuture,
-      builder: (context, senderData) {
+      builder: (_, senderData) {
         if (senderData.error case final error?) {
           return ErrorWidget.builder(
             FlutterErrorDetails(exception: error),

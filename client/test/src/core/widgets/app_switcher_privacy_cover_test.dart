@@ -5,6 +5,7 @@ import 'package:mocktail/mocktail.dart';
 
 void main() {
   const appContent = 'Private member details';
+  const appContentKey = ValueKey(#appContent);
   final backgroundStates = ValueVariant({
     AppLifecycleState.inactive,
     AppLifecycleState.hidden,
@@ -34,7 +35,9 @@ void main() {
     await tester.pumpWidget(
       const MaterialApp(
         home: AppSwitcherPrivacyCover(
-          child: Scaffold(body: Center(child: Text(appContent))),
+          child: Scaffold(
+            body: Center(child: Text(appContent, key: appContentKey)),
+          ),
         ),
       ),
     );
@@ -45,7 +48,7 @@ void main() {
     (tester) async {
       await pumpAppOn(tester, PlatformValue.ios);
 
-      expect(find.text(appContent).hitTestable(), findsOneWidget);
+      expect(find.byKey(appContentKey).hitTestable(), findsOneWidget);
       expect(find.byKey(AppSwitcherPrivacyCoverKeys.cover), findsNothing);
     },
   );
@@ -60,7 +63,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text(appContent).hitTestable(), findsNothing);
+      expect(find.byKey(appContentKey).hitTestable(), findsNothing);
       expect(
         find.descendant(
           of: find.byKey(AppSwitcherPrivacyCoverKeys.cover),
@@ -89,7 +92,7 @@ void main() {
         ..handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       await tester.pump();
 
-      expect(find.text(appContent).hitTestable(), findsOneWidget);
+      expect(find.byKey(appContentKey).hitTestable(), findsOneWidget);
       expect(find.byKey(AppSwitcherPrivacyCoverKeys.cover), findsNothing);
     },
   );
@@ -104,7 +107,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text(appContent).hitTestable(), findsOneWidget);
+      expect(find.byKey(appContentKey).hitTestable(), findsOneWidget);
       expect(find.byKey(AppSwitcherPrivacyCoverKeys.cover), findsNothing);
     },
     variant: backgroundStates,
@@ -124,7 +127,7 @@ void main() {
       );
       await tester.pump();
 
-      expect(find.text(appContent).hitTestable(), findsOneWidget);
+      expect(find.byKey(appContentKey).hitTestable(), findsOneWidget);
       expect(find.byKey(AppSwitcherPrivacyCoverKeys.cover), findsNothing);
     },
     variant: backgroundStates,

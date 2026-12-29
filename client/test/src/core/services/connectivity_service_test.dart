@@ -110,7 +110,7 @@ void main() {
 }
 
 ConnectivityService _getConnectivityService() {
-  final unit = ConnectivityService(
+  return ConnectivityService(
     dio: globalProviderContainer.read(dioProvider),
     connectivityPlugin: globalProviderContainer.read(
       connectivityPluginProvider,
@@ -118,8 +118,6 @@ ConnectivityService _getConnectivityService() {
     loggingService: MockLoggingService(),
     secretsService: globalProviderContainer.read(secretsServiceProvider),
   );
-
-  return unit;
 }
 
 Future<void> _setUp() async {
@@ -157,5 +155,6 @@ MockResponse _createMockResponse([int? responseCode = 200]) {
   final mockResponse = MockResponse();
 
   when(mockResponse.statusCode).thenReturn(responseCode);
+
   return mockResponse;
 }

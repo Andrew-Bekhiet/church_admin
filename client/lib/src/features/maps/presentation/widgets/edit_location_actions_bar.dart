@@ -34,7 +34,7 @@ class EditLocationActionsBar extends StatelessWidget
             Expanded(
               child: StreamBuilder<Position?>(
                 stream: userLocation,
-                builder: (context, snapshot) {
+                builder: (_, snapshot) {
                   final position = snapshot.data;
 
                   return FilledButton.tonalIcon(
@@ -64,9 +64,13 @@ class EditLocationActionsBar extends StatelessWidget
   }
 }
 
-abstract final class EditLocationActionsBarKeys {
-  static const fromMapsLink = Key('EditLocationActionsBar.fromMapsLink');
-  static const fromCurrentLocation = Key(
-    'EditLocationActionsBar.fromCurrentLocation',
-  );
+abstract final class EditLocationActionsBarKeys extends WidgetKeys {
+  static const fromMapsLink = ValueKey((
+    EditLocationActionsBarKeys,
+    #fromMapsLink,
+  ));
+  static const fromCurrentLocation = ValueKey((
+    EditLocationActionsBarKeys,
+    #fromCurrentLocation,
+  ));
 }

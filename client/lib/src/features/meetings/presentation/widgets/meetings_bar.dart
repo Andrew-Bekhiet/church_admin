@@ -55,7 +55,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
         child: Expansible(
           controller: _expansion,
           maintainState: false,
-          headerBuilder: (context, expansion) => MeetingsBarHeader(
+          headerBuilder: (_, expansion) => MeetingsBarHeader(
             attendanceButton: switch (widget.attendanceMeeting) {
               final meeting? => MeetingsBarAttendanceButton(
                 key: MeetingsBarHeaderKeys.attendance,
@@ -72,7 +72,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
             onOpenStatistics: widget.onOpenStatistics,
             onToggleMeetings: widget.meetings == null ? null : _toggle,
           ),
-          bodyBuilder: (context, _) => hasSomethingToList
+          bodyBuilder: (_, _) => hasSomethingToList
               ? MeetingsBarList(active: active, archived: archived)
               : const SizedBox.shrink(),
         ),
