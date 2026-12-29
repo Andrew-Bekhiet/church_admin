@@ -26,12 +26,15 @@ abstract final class AuthBlocFixture {
       UserPermission.recoverDeleted,
       UserPermission.exportAllData,
     }),
-    photoUpdatedAt: DateTime.now(),
+    photoUpdatedAt: DateTime.utc(2026, 12, 7),
     lastEdit: LastRecordedByInfo(
-      time: DateTime.now(),
+      time: DateTime.utc(2026, 12, 7),
       recordedBy: 'recordedBy',
     ),
   );
+
+  static final farFutureTokenExpiry =
+      DateTime.utc(2100).millisecondsSinceEpoch ~/ 1000;
 
   static final unclaimedAuthUser = AuthUser(
     uid: 'uid',
@@ -39,9 +42,7 @@ abstract final class AuthBlocFixture {
     emailVerified: true,
     idToken: 'idToken',
     claims: {
-      'exp':
-          DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
-          1000,
+      'exp': farFutureTokenExpiry,
     },
   );
 
@@ -52,9 +53,7 @@ abstract final class AuthBlocFixture {
     idToken: 'idToken',
     claims: {
       'x-hasura-user-id': 'hasura-user-id',
-      'exp':
-          DateTime.now().add(const Duration(hours: 1)).millisecondsSinceEpoch ~/
-          1000,
+      'exp': farFutureTokenExpiry,
     },
   );
 
@@ -197,11 +196,7 @@ abstract final class AuthBlocFixture {
           idToken: 'refreshed',
           claims: {
             ...initialAuthUser.claims,
-            'exp':
-                DateTime.now()
-                    .add(const Duration(hours: 1))
-                    .millisecondsSinceEpoch ~/
-                1000,
+            'exp': farFutureTokenExpiry,
           },
         ),
       ),

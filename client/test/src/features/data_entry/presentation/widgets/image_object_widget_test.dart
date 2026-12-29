@@ -47,7 +47,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       final freshImageFinder = find.descendant(
@@ -125,7 +125,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       await tester.pumpWidget(
@@ -180,7 +180,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       await tester.pumpWidget(
@@ -236,7 +236,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       await tester.pumpWidget(

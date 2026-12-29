@@ -54,7 +54,7 @@ void main() {
           },
           secondLinePreferences: const {},
           greatFeastTheme: true,
-          updatedAt: DateTime.now(),
+          updatedAt: DateTime.utc(2026, 10, 21, 10),
         ),
       );
       when(() => fixture.authBloc.currentUserData).thenReturn(

@@ -76,11 +76,11 @@ class ListSortRobot {
 
   /// Waits for the list on the selected tab to show exactly [ids], in order.
   Future<void> expectListOrder(List<String> ids) async {
-    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+    final stopwatch = Stopwatch()..start();
     List<String>? shownIds;
 
     while (!const ListEquality<String>().equals(shownIds, ids)) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'The list showed $shownIds instead of $ids; '
           '${_describeSelectedTab()}',
@@ -131,11 +131,11 @@ class ListSortRobot {
     String uid,
     Map<String, List<Object?>> expected,
   ) async {
-    final deadline = DateTime.now().add(_storedSortTimeout);
+    final stopwatch = Stopwatch()..start();
     var stored = <String, dynamic>{};
 
     while (!_storesAll(stored, expected)) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > _storedSortTimeout) {
         throw TestFailure('Stored sorts $stored do not include $expected');
       }
       await Future<void>.delayed(_storedSortPollInterval);
@@ -248,13 +248,13 @@ class ListSortRobot {
     final firstTab = _onTopScreen(
       find.byKey(ChipTabBarKeys.tab(0)),
     ).hitTestable();
-    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+    final stopwatch = Stopwatch()..start();
     bool isScrolledToTabs() =>
         firstTab.evaluate().isNotEmpty &&
         outerScroll.position.pixels == outerScroll.position.maxScrollExtent;
 
     while (!isScrolledToTabs()) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'The screen tabs never came into view',
         );

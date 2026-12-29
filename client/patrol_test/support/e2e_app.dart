@@ -69,10 +69,10 @@ abstract final class E2eApp {
         runZonedGuarded(app.main, _recordUncaughtAppError) ?? Future.value();
     var launched = false;
     launching.whenComplete(() => launched = true).ignore();
-    final launchDeadline = DateTime.now().add(_launchTimeout);
+    final launchStopwatch = Stopwatch()..start();
 
     while (!launched) {
-      if (DateTime.now().isAfter(launchDeadline)) {
+      if (launchStopwatch.elapsed > _launchTimeout) {
         throw TestFailure('The app did not finish starting in $_launchTimeout');
       }
       if (await $.platform.mobile.isPermissionDialogVisible(
@@ -183,10 +183,10 @@ abstract final class E2eApp {
   /// the lock screen checks against, and a password submitted in between is
   /// rejected as wrong. A person cannot type that fast; the test can.
   static Future<void> _waitForStoredPasswordHash(WidgetTester tester) async {
-    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+    final stopwatch = Stopwatch()..start();
 
     while (await AuthStorage.I.getPasswordHash() == null) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'Sign-in did not store the password hash the lock screen checks',
         );
@@ -237,7 +237,7 @@ abstract final class E2eApp {
     final backButton = find.byType(BackButton);
     final summaryTabKey = HomeBottomNavBarKeys.destinationFor(HomeTab.summary);
     final summaryTab = find.byKey(summaryTabKey);
-    final deadline = DateTime.now().add(_returnHomeTimeout);
+    final stopwatch = Stopwatch()..start();
     var unlocks = 0;
     bool isHomeSettled() =>
         homeScreen.hitTestable().evaluate().isNotEmpty &&
@@ -252,7 +252,7 @@ abstract final class E2eApp {
     }
 
     while (!isHomeSettled()) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > _returnHomeTimeout) {
         throw tester.failureShowingScreen(
           'Did not get back to the home screen in $_returnHomeTimeout',
         );

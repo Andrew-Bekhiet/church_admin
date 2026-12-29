@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:universal_io/io.dart';
@@ -59,7 +60,7 @@ class ImageUrlCacheService {
   Future<bool> isUrlFileCachedAndValid(String cacheKey) async {
     final cacheFile = await cacheManager.getFileFromCache(cacheKey);
 
-    return cacheFile != null && cacheFile.validTill.isAfter(DateTime.now());
+    return cacheFile != null && cacheFile.validTill.isAfter(clock.now());
   }
 
   bool isUrlExpired(String url) {
@@ -76,7 +77,7 @@ class ImageUrlCacheService {
 
     final expiresAt = createdAt.add(Duration(seconds: expiresInSeconds));
 
-    return expiresAt.isBefore(DateTime.now());
+    return expiresAt.isBefore(clock.now());
   }
 
   Future<String> _getUrlAndSaveToCache(ObjectImageInfo imageInfo) async {

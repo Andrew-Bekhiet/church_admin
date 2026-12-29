@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
+import '../../../fakes/in_memory_fingerprint_ids_dao.dart';
 
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
 
@@ -31,6 +32,14 @@ void main() {
     late FakeLoggingService logging;
     final writeRejected = StateError('write rejected');
 
+    late InMemoryFingerprintIdsDAO server;
+
+    PersonFingerprintIdsCubit cubitOnServer() => PersonFingerprintIdsCubit(
+      personId: personId,
+      fingerprintIdsDao: server,
+      loggingService: logging,
+    );
+
     PersonFingerprintIdsCubit cubitOfPerson() => PersonFingerprintIdsCubit(
       personId: personId,
       fingerprintIdsDao: dao,
@@ -48,7 +57,7 @@ void main() {
       dao = _MockFingerprintIdsDAO();
       logging = FakeLoggingService();
       serverCodes = StreamController();
-      addTearDown(serverCodes.close);
+      addTearDown(() => unawaited(serverCodes.close()));
       when(() => dao.streamOfPerson(personId))
           .thenAnswer((_) => serverCodes.stream);
       when(
@@ -61,16 +70,17 @@ void main() {
     });
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
-      'an added code is sent for that person',
-      build: cubitOfPerson,
+      'an added code is linked to that person',
+      setUp: () {
+        server = InMemoryFingerprintIdsDAO();
+        addTearDown(server.dispose);
+      },
+      build: cubitOnServer,
       seed: () => const PersonFingerprintIdsLoaded(fingerprintIds: []),
       act: (cubit) => cubit.addEmployeeCode(gateFingerprintId.employeeCode),
-      verify: (_) => verify(
-        () => dao.addEmployeeCode(
-          personId: personId,
-          employeeCode: gateFingerprintId.employeeCode,
-        ),
-      ),
+      verify: (_) => expect(server.employeeCodesOf(personId), [
+        gateFingerprintId.employeeCode,
+      ]),
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
@@ -240,11 +250,21 @@ void main() {
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(
-      'removing a code asks the server to remove that code',
-      build: cubitOfPerson,
+      'removing a code leaves the person with the other ones',
+      setUp: () {
+        server = InMemoryFingerprintIdsDAO(
+          idsByPersonId: {
+            personId: [gateFingerprintId, hallFingerprintId],
+          },
+        );
+        addTearDown(server.dispose);
+      },
+      build: cubitOnServer,
       seed: () => const PersonFingerprintIdsLoaded(fingerprintIds: []),
       act: (cubit) => cubit.remove(hallFingerprintId),
-      verify: (_) => verify(() => dao.remove(hallFingerprintId.id)),
+      verify: (_) => expect(server.employeeCodesOf(personId), [
+        gateFingerprintId.employeeCode,
+      ]),
     );
 
     blocTest<PersonFingerprintIdsCubit, PersonFingerprintIdsState>(

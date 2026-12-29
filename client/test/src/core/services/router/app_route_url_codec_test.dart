@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -226,23 +227,25 @@ void main() {
       expect(reopen(route), [home]);
     });
 
-    test("a member's answers return home, and name nothing of him", () {
-      final answers = PersonAnswersCubit(
+    blocTest<PersonAnswersCubit, PersonAnswersState>(
+      "a member's answers return home, and name nothing of him",
+      build: () => PersonAnswersCubit(
         personRef: person.id,
         questionsApi: CoreQuestionsApi(http: FakeCoreServer().httpClient),
-      );
-      addTearDown(answers.close);
-      final route = PersonAnswersRoute(
-        cohort: classCohort,
-        person: ResolvedPersonInfo.fromPerson(person),
-        answers: answers,
-      );
+      ),
+      verify: (answers) {
+        final route = PersonAnswersRoute(
+          cohort: classCohort,
+          person: ResolvedPersonInfo.fromPerson(person),
+          answers: answers,
+        );
 
-      expect(codec.encode([route]), Uri(path: PersonAnswersRoute.routePath));
-      expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
-      expect('$route', isNot(contains('PersonAnswersLoading')));
-      expect(reopen(route), [home]);
-    });
+        expect(codec.encode([route]), Uri(path: PersonAnswersRoute.routePath));
+        expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
+        expect('$route', isNot(contains('PersonAnswersLoading')));
+        expect(reopen(route), [home]);
+      },
+    );
 
     test("a class's rule editor returns home, as the address does not name "
         'the class', () {

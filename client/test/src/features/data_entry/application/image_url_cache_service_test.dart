@@ -25,10 +25,7 @@ void main() {
         host: 'example.com',
         path: 'file.jpg',
         queryParameters: {
-          'X-Goog-Date': DateTime.now()
-              .toUtc()
-              .subtract(const Duration(minutes: 3))
-              .toIso8601String(),
+          'X-Goog-Date': DateTime.utc(2024).toIso8601String(),
           'X-Goog-Expires': const Duration(minutes: 2).inSeconds.toString(),
         },
       );
@@ -37,10 +34,7 @@ void main() {
         host: 'example.com',
         path: 'file.jpg',
         queryParameters: {
-          'X-Goog-Date': DateTime.now()
-              .toUtc()
-              .subtract(const Duration(minutes: 1))
-              .toIso8601String(),
+          'X-Goog-Date': DateTime.utc(2100).toIso8601String(),
           'X-Goog-Expires': const Duration(minutes: 2).inSeconds.toString(),
         },
       );
@@ -75,10 +69,7 @@ void main() {
         host: 'example.com',
         path: 'file.jpg',
         queryParameters: {
-          'X-Goog-Date': DateTime.now()
-              .toUtc()
-              .subtract(const Duration(minutes: 3))
-              .toIso8601String(),
+          'X-Goog-Date': DateTime.utc(2024).toIso8601String(),
           'X-Goog-Expires': const Duration(minutes: 2).inSeconds.toString(),
         },
       );
@@ -87,10 +78,7 @@ void main() {
         host: 'example.com',
         path: 'file.jpg',
         queryParameters: {
-          'X-Goog-Date': DateTime.now()
-              .toUtc()
-              .subtract(const Duration(minutes: 1))
-              .toIso8601String(),
+          'X-Goog-Date': DateTime.utc(2100).toIso8601String(),
           'X-Goog-Expires': const Duration(minutes: 2).inSeconds.toString(),
         },
       );
@@ -108,7 +96,7 @@ void main() {
       final person = Person(
         id: 'id',
         name: 'name',
-        photoUpdatedAt: DateTime.now(),
+        photoUpdatedAt: DateTime.utc(2026, 12, 7),
       );
 
       // Test:
@@ -177,7 +165,7 @@ MockBaseCacheManager getMockedCacheManager(String cachedUrl) {
         ? FileInfo(
             MemoryFileSystem().file('path'),
             FileSource.Cache,
-            DateTime.now().add(const Duration(days: 1)),
+            DateTime.utc(2100),
             cachedUrl,
           )
         : null,

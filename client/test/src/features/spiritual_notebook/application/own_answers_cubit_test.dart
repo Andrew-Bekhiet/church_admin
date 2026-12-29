@@ -83,6 +83,9 @@ void main() {
       setUp: () => answerPage(null, [first]),
       build: build,
       act: (cubit) => Future.wait([cubit.load(), cubit.load()]),
+      expect: () => [
+        OwnAnswersLoaded(answers: [first]),
+      ],
       verify: (_) => verify(() => api.getOwnAnswers('profile-1')).called(1),
     );
 
@@ -176,6 +179,10 @@ void main() {
       build: build,
       seed: () => OwnAnswersLoaded(answers: [first], nextCursor: 'two'),
       act: (cubit) => Future.wait([cubit.retry(), cubit.retry()]),
+      skip: 1,
+      expect: () => [
+        OwnAnswersLoaded(answers: [first, second]),
+      ],
       verify: (_) => verify(
         () => api.getOwnAnswers('profile-1', cursor: 'two'),
       ).called(1),

@@ -1,240 +1,132 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:firebase_database/firebase_database.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:mockito/annotations.dart';
-import 'package:mockito/mockito.dart';
-import 'package:rxdart_ext/rxdart_ext.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:rxdart/rxdart.dart';
 
-import 'user_persistence_service_test.mocks.dart';
+import '../../fakes/mock_auth_bloc.dart';
 
-@GenerateNiceMocks([
-  MockSpec<ConnectivityService>(),
-  MockSpec<AuthBloc>(),
-  MockSpec<FirebaseDatabase>(),
-  MockSpec<DatabaseReference>(),
-  MockSpec<OnDisconnect>(),
-])
 void main() {
-  setUp(_setUp);
-  tearDown(resetGlobalProviderContainer);
+  const lastSeen = 'Users/uid/lastSeen';
+  const active = 'Active';
 
-  test(
-    'Persistence Service => recordActive',
-    () async {
-      final unit = UserPersistenceService(
-        firebaseDatabase: globalProviderContainer.read(
-          firebaseDatabaseProvider,
-        ),
-      );
-      addTearDown(unit.dispose);
+  late _InMemoryRealtimeDatabase database;
+  late MockAuthBloc auth;
+  late BehaviorSubject<bool> connectivity;
 
-      await unit.recordActive();
+  setUp(() {
+    database = _InMemoryRealtimeDatabase();
+    auth = MockAuthBloc();
+    when(
+      () => auth.currentUserData,
+    ).thenReturn(const User(uid: 'uid', name: 'name'));
+    connectivity = BehaviorSubject.seeded(false);
+  });
+  tearDown(() => connectivity.close());
 
-      final mockRef = globalProviderContainer
-          .read(firebaseDatabaseProvider)
-          .ref();
-      final mockOnDisconnect = mockRef.onDisconnect();
+  UserPersistenceService createUnit() {
+    final unit = UserPersistenceService(
+      firebaseDatabase: database,
+      connectivityService: _Connectivity(connectivity),
+      auth: auth,
+    );
+    addTearDown(unit.dispose);
 
-      verifyInOrder(
-        [
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.set('Active'),
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.onDisconnect(),
-          mockOnDisconnect.set(ServerValue.timestamp),
-        ],
-      );
-    },
-  );
+    return unit;
+  }
 
-  test(
-    'Persistence Service => recordLastSeen',
-    () async {
-      final unit = UserPersistenceService(
-        firebaseDatabase: globalProviderContainer.read(
-          firebaseDatabaseProvider,
-        ),
-      );
-      addTearDown(unit.dispose);
+  test('an active user is seen as active until the connection drops', () async {
+    await createUnit().recordActive();
+    final whileConnected = database.values[lastSeen];
 
-      await unit.recordLastSeen();
+    database.dropConnection();
 
-      final mockRef = globalProviderContainer
-          .read(firebaseDatabaseProvider)
-          .ref();
-      final mockOnDisconnect = mockRef.onDisconnect();
-
-      verifyInOrder(
-        [
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.set(ServerValue.timestamp),
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.onDisconnect(),
-          mockOnDisconnect.cancel(),
-        ],
-      );
-    },
-  );
-
-  test(
-    'Persistence Service => scheduleOnDisconnect',
-    () async {
-      final unit = UserPersistenceService(
-        firebaseDatabase: globalProviderContainer.read(
-          firebaseDatabaseProvider,
-        ),
-      );
-      addTearDown(unit.dispose);
-
-      await unit.scheduleOnDisconnect();
-
-      final mockRef = globalProviderContainer
-          .read(firebaseDatabaseProvider)
-          .ref();
-      final mockOnDisconnect = mockRef.onDisconnect();
-      verifyInOrder(
-        [
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.onDisconnect(),
-          mockOnDisconnect.set(ServerValue.timestamp),
-        ],
-      );
-    },
-  );
-  test(
-    'Persistence Service => cancelOnDisconnect',
-    () async {
-      final unit = UserPersistenceService(
-        firebaseDatabase: globalProviderContainer.read(
-          firebaseDatabaseProvider,
-        ),
-      );
-      addTearDown(unit.dispose);
-
-      await unit.cancelOnDisconnect();
-
-      final mockRef = globalProviderContainer
-          .read(firebaseDatabaseProvider)
-          .ref();
-      final mockOnDisconnect = mockRef.onDisconnect();
-      verifyInOrder(
-        [
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.onDisconnect(),
-          mockOnDisconnect.cancel(),
-        ],
-      );
-    },
-  );
-
-  test(
-    'Persistence Service => connectivity listener',
-    () async {
-      when(
-        ConnectivityService.I.connectivityStream,
-      ).thenAnswer((_) => BehaviorSubject.seeded(true));
-
-      final unit = UserPersistenceService(
-        firebaseDatabase: globalProviderContainer.read(
-          firebaseDatabaseProvider,
-        ),
-      );
-      addTearDown(unit.dispose);
-
-      await Future.delayed(Duration.zero);
-
-      final mockRef = globalProviderContainer
-          .read(firebaseDatabaseProvider)
-          .ref();
-      final mockOnDisconnect = mockRef.onDisconnect();
-
-      verifyInOrder(
-        [
-          mockRef.child('Users/uid/lastSeen'),
-          mockRef.set('Active'),
-          mockRef.onDisconnect(),
-          mockOnDisconnect.set(ServerValue.timestamp),
-        ],
-      );
-    },
-  );
-}
-
-Future<void> _setUp() async {
-  final overrides = [
-    await _setUpFirebaseDatabase(),
-    _setUpAuthBloc(),
-    _setUpConnectivityService(),
-  ];
-
-  initGlobalProviderContainer(overrides);
-}
-
-Future<Override> _setUpFirebaseDatabase() async {
-  final mock = MockFirebaseDatabase();
-
-  final mockDatabaseReference = await _setUpMockDBReference();
-
-  when(mock.ref()).thenReturn(mockDatabaseReference);
-
-  return firebaseDatabaseProvider.overrideWithValue(mock);
-}
-
-Future<MockDatabaseReference> _setUpMockDBReference() async {
-  final mockDatabaseReference = MockDatabaseReference();
-
-  final mockOnDisconnect = await _setUpMockOnDisconnect();
-
-  when(mockDatabaseReference.onDisconnect()).thenReturn(mockOnDisconnect);
-  when(mockDatabaseReference.child(any)).thenReturn(mockDatabaseReference);
-  when(mockDatabaseReference.set(any)).thenAnswer((_) async {
-    return;
+    expect(whileConnected, active);
+    expect(database.values[lastSeen], ServerValue.timestamp);
   });
 
-  return mockDatabaseReference;
-}
+  test('a user who left keeps the time they left when the connection drops '
+      'later', () async {
+    final unit = createUnit();
+    await unit.recordActive();
 
-Future<MockOnDisconnect> _setUpMockOnDisconnect() async {
-  final mock = MockOnDisconnect();
+    await unit.recordLastSeen();
+    final whenLeaving = database.values[lastSeen];
+    database.values[lastSeen] = 'time of leaving';
+    database.dropConnection();
 
-  when(mock.set(any)).thenAnswer((_) async {
-    return;
+    expect(whenLeaving, ServerValue.timestamp);
+    expect(database.values[lastSeen], 'time of leaving');
   });
 
-  return mock;
+  test('coming online shows the user as active', () async {
+    createUnit();
+
+    connectivity.add(true);
+    await pumpEventQueue();
+
+    expect(database.values[lastSeen], active);
+  });
+
+  test('nothing is recorded while nobody is signed in', () async {
+    when(() => auth.currentUserData).thenReturn(null);
+    createUnit();
+
+    connectivity.add(true);
+    await pumpEventQueue();
+
+    expect(database.values, isEmpty);
+  });
 }
 
-Override _setUpAuthBloc() {
-  final mock = MockAuthBloc();
+class _Connectivity extends Fake implements ConnectivityService {
+  @override
+  final ValueStream<bool> connectivityStream;
 
-  when(mock.isSignedIn).thenReturn(true);
-  when(mock.currentUser).thenReturn(
-    const AuthUser(
-      uid: 'auth-uid',
-      email: 'email',
-      emailVerified: true,
-      idToken: 'idToken',
-    ),
-  );
-  when(mock.currentUserData).thenReturn(
-    const User(
-      uid: 'uid',
-      email: 'email',
-      name: 'name',
-      permissions: PermissionsSet.fromSet({UserPermission.writeAllData}),
-    ),
-  );
-
-  return authBlocProvider.overrideWithValue(mock);
+  _Connectivity(this.connectivityStream);
 }
 
-Override _setUpConnectivityService() {
-  final mock = MockConnectivityService();
+class _InMemoryRealtimeDatabase extends Fake implements FirebaseDatabase {
+  final Map<String, Object?> values = {};
+  final Map<String, Object?> valuesOnDisconnect = {};
 
-  when(
-    mock.connectivityStream,
-  ).thenAnswer((_) => ValueStreamController(false).stream);
+  @override
+  DatabaseReference ref([String? path]) => _Reference(this, path ?? '');
 
-  return connectivityServiceProvider.overrideWithValue(mock);
+  void dropConnection() {
+    values.addAll(valuesOnDisconnect);
+    valuesOnDisconnect.clear();
+  }
+}
+
+class _Reference extends Fake implements DatabaseReference {
+  final _InMemoryRealtimeDatabase _database;
+
+  @override
+  final String path;
+
+  _Reference(this._database, this.path);
+
+  @override
+  DatabaseReference child(String path) => _Reference(_database, path);
+
+  @override
+  Future<void> set(Object? value) async => _database.values[path] = value;
+
+  @override
+  OnDisconnect onDisconnect() => _OnDisconnect(_database, path);
+}
+
+class _OnDisconnect extends Fake implements OnDisconnect {
+  final _InMemoryRealtimeDatabase _database;
+  final String _path;
+
+  _OnDisconnect(this._database, this._path);
+
+  @override
+  Future<void> set(Object? value) async =>
+      _database.valuesOnDisconnect[_path] = value;
+
+  @override
+  Future<void> cancel() async => _database.valuesOnDisconnect.remove(_path);
 }

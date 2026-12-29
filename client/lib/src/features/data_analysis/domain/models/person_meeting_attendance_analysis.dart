@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:clock/clock.dart';
 
 typedef AttendanceStreak = ({int length, DateTimeRange? range});
 
@@ -32,7 +33,7 @@ class PersonMeetingAttendanceAnalysis {
 
   int? get weeksSinceLastAttended {
     if (lastAttended case final lastAttended?) {
-      return DateTime.now().difference(lastAttended).inDays ~/ 7;
+      return clock.now().difference(lastAttended).inDays ~/ 7;
     }
 
     return null;

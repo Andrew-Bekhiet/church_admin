@@ -79,46 +79,76 @@ void main() {
         },
       );
 
+      void recordOnServer(List<AttendanceRecord> records) {
+        f.rosterPersons = [
+          for (final record in records)
+            RecordAttendanceFixture.rosterPerson(record.personId),
+        ];
+        when(
+          () => f.dao.streamAttendanceHistory(
+            meetingId: any(named: 'meetingId'),
+            fromDate: any(named: 'fromDate'),
+            toDate: any(named: 'toDate'),
+          ),
+        ).thenAnswer((query) {
+          final from = query.namedArguments[#fromDate] as DateTime;
+          final to = query.namedArguments[#toDate] as DateTime;
+
+          return Stream.value([
+            for (final record in records)
+              if (!record.datetime.isBefore(from) &&
+                  record.datetime.isBefore(to))
+                record,
+          ]);
+        });
+      }
+
+      AttendanceRecord recordOf(String personId, DateTime datetime) =>
+          AttendanceRecord(
+            id: 'att-$personId',
+            meetingId: RecordAttendanceFixture.meetingId,
+            personId: personId,
+            datetime: datetime,
+            asServant: false,
+          );
+
+      Future<void> openDay(RecordAttendanceCubit cubit, DateTime day) async {
+        await cubit.stream.whereType<RecordAttendanceLoaded>().firstWhere(
+          (s) => s.rosterStatus == RosterStatus.ready,
+        );
+        cubit.selectDate(day);
+        await pumpEventQueue();
+      }
+
+      List<String> attendedIds(RecordAttendanceCubit cubit) => [
+        for (final entry in (cubit.state as RecordAttendanceLoaded).entries)
+          if (entry.attended) entry.person.id,
+      ];
+
       blocTest<RecordAttendanceCubit, RecordAttendanceState>(
-        'the 25-hour DST fall-back day streams attendance up to the next '
-        'midnight',
+        'the 25-hour DST fall-back day shows attendance recorded just before '
+        'the next midnight',
+        setUp: () => recordOnServer([
+          recordOf(
+            'p1',
+            DateTime(2026, 10, 30).subtract(const Duration(minutes: 30)),
+          ),
+        ]),
         build: () => f.createCubit(),
-        act: (cubit) async {
-          await cubit.stream.whereType<RecordAttendanceLoaded>().firstWhere(
-            (s) => s.rosterStatus == RosterStatus.ready,
-          );
-          cubit.selectDate(DateTime(2026, 10, 29));
-        },
-        verify: (_) {
-          verify(
-            () => f.dao.streamAttendanceHistory(
-              meetingId: any(named: 'meetingId'),
-              fromDate: DateTime(2026, 10, 29),
-              toDate: DateTime(2026, 10, 30),
-            ),
-          );
-        },
+        act: (cubit) => openDay(cubit, DateTime(2026, 10, 29)),
+        verify: (cubit) => expect(attendedIds(cubit), ['p1']),
       );
 
       blocTest<RecordAttendanceCubit, RecordAttendanceState>(
-        'the 23-hour DST spring-forward day streams attendance only up to the '
-        'next midnight',
+        'the 23-hour DST spring-forward day leaves out attendance recorded '
+        'just after the next midnight',
+        setUp: () => recordOnServer([
+          recordOf('p1', DateTime(2026, 4, 24, 23, 30)),
+          recordOf('p2', DateTime(2026, 4, 25, 0, 30)),
+        ]),
         build: () => f.createCubit(),
-        act: (cubit) async {
-          await cubit.stream.whereType<RecordAttendanceLoaded>().firstWhere(
-            (s) => s.rosterStatus == RosterStatus.ready,
-          );
-          cubit.selectDate(DateTime(2026, 4, 24));
-        },
-        verify: (_) {
-          verify(
-            () => f.dao.streamAttendanceHistory(
-              meetingId: any(named: 'meetingId'),
-              fromDate: DateTime(2026, 4, 24),
-              toDate: DateTime(2026, 4, 25),
-            ),
-          );
-        },
+        act: (cubit) => openDay(cubit, DateTime(2026, 4, 24)),
+        verify: (cubit) => expect(attendedIds(cubit), ['p1']),
       );
     });
 

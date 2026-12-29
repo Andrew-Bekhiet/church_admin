@@ -4,11 +4,11 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
-
 import '../../support/mock_spiritual_notebook_bootstrap_cubit.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
@@ -146,6 +146,10 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        find.byKey(ServantClaimCodeCardKeys.code),
+        succeeds ? findsOneWidget : findsNothing,
+      );
       verify(send).called(1);
     });
 
@@ -172,6 +176,17 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        tester
+            .widget<SelectableText>(
+              find.descendant(
+                of: find.byKey(ServantClaimCodeCardKeys.code),
+                matching: find.byType(SelectableText),
+              ),
+            )
+            .data,
+        succeeds ? '654321' : '123456',
+      );
       verify(send).called(2);
     });
 
@@ -193,6 +208,12 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        tester
+            .widget<TextButton>(find.byKey(ServantInboxCardKeys.loadMoreButton))
+            .enabled,
+        isTrue,
+      );
       verify(send).called(1);
     });
 
@@ -226,6 +247,17 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        tester
+            .widget<Icon>(
+              find.descendant(
+                of: find.byKey(item),
+                matching: find.byType(Icon),
+              ),
+            )
+            .icon,
+        succeeds ? Symbols.notifications : Symbols.notifications_active,
+      );
       verify(send).called(1);
     });
 

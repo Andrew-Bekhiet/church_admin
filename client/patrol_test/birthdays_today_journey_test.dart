@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
+import 'support/e2e_clock.dart';
 import 'support/e2e_journey.dart';
 import 'support/e2e_seed.dart';
 import 'support/home_birthdays_robot.dart';
@@ -16,7 +17,7 @@ void main() {
 
       void step(String description) => debugPrint('E2E STEP: $description');
 
-      final now = DateTime.now();
+      final now = E2eClock.now();
       final isLeapDay = now.month == DateTime.february && now.day == 29;
       final otherMonthWithTodaysDay = now.month == DateTime.january
           ? DateTime.march

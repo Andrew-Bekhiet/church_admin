@@ -37,7 +37,7 @@ void main() {
     tester,
   ) async {
     final field = AdvancedFieldController<DateTime?, String>(
-      initialValue: DateTime.now().add(const Duration(days: 30)),
+      initialValue: DateTime(2100),
     );
     addTearDown(field.dispose);
     await tester.pumpWidget(

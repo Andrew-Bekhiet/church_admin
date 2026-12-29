@@ -1,5 +1,6 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
@@ -121,11 +122,7 @@ void main() {
                 idToken: 'refreshed',
                 claims: {
                   ...AuthBlocFixture.initialAuthUser.claims,
-                  'exp':
-                      DateTime.now()
-                          .add(const Duration(hours: 1))
-                          .millisecondsSinceEpoch ~/
-                      1000,
+                  'exp': AuthBlocFixture.farFutureTokenExpiry,
                 },
               );
           AuthBlocFixture.connectivityController.add(true);
@@ -144,6 +141,7 @@ void main() {
         ],
       );
 
+      final now = DateTime.utc(2026, 12, 7);
       blocTest<AuthBloc, AuthState>(
         'refresh token automatically when expiry time is reached',
         setUp: () async {
@@ -156,7 +154,7 @@ void main() {
                 claims: {
                   ...AuthBlocFixture.initialAuthUser.claims,
                   'exp':
-                      DateTime.now()
+                      now
                           .add(const Duration(seconds: 2))
                           .millisecondsSinceEpoch ~/
                       1000,
@@ -167,7 +165,8 @@ void main() {
             AuthBlocFixture.initialAuthUser,
           );
         },
-        build: AuthBlocFixture.createAuthBloc,
+        build: () =>
+            withClock(Clock.fixed(now), AuthBlocFixture.createAuthBloc),
         wait: const Duration(seconds: 2),
         expect: () => [
           isA<AuthAuthenticated>().having(

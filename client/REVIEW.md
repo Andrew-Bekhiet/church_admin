@@ -77,7 +77,6 @@ Review each test for what it proves:
 - Flag a test that only pins structure, such as which metadata fields a type offers or which type a list holds. It restates the implementation and breaks on any refactor. Ask for the observable output instead: the query produced, the state reached, or what the user sees.
 - Build fixtures from model objects, not raw JSON maps. Assert against the injected fixture value and keep any unit conversion (`percent / 100`). Key seeded data on the same objects, `nile.id` rather than `'nile'`. For a computed result, write the expected value independently instead of reusing the code under test. A product value the test does not own, such as a default template or a placeholder token, comes from the code that owns it, not a copied literal.
 - Find widgets through the widget's own `<Widget>Keys` members, never by text or by rebuilding a `ValueKey` value.
-- Test cubits and blocs with `blocTest`.
 - When the code branches on a permission variant, such as a manager scoped to some areas versus one who manages all users, check that a test covers each branch.
 - Ask for semantics assertions only when the change alters a label, role, or state. Not every widget test needs one.
 

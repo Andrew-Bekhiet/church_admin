@@ -292,11 +292,11 @@ class PersonEditorRobot {
     final shownDetails = find
         .descendant(of: find.byType(T), matching: find.byType(Scrollable))
         .first;
-    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+    final stopwatch = Stopwatch()..start();
 
     await tester.waitFor(shownDetails);
     while (target.evaluate().isEmpty) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'Scrolled ${find.byType(T)} for ${E2eWidgetTester.defaultTimeout} '
           'without finding ${target.toString(describeSelf: true)}',

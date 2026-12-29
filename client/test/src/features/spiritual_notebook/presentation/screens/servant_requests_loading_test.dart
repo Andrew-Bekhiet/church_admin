@@ -148,6 +148,10 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        find.byKey(ServantLinkRequestCardKeys.approveFor(provisionalLink.id)),
+        succeeds ? findsNothing : findsOneWidget,
+      );
       verify(send).called(1);
     });
 
@@ -172,6 +176,10 @@ void main() {
         asksFirst: true,
       );
 
+      expect(
+        find.byKey(ServantLinkRequestCardKeys.rejectFor(pendingLink.id)),
+        succeeds ? findsNothing : findsOneWidget,
+      );
       verify(send).called(1);
     });
 
@@ -195,6 +203,10 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        find.byKey(ServantEditRequestCardKeys.approveFor(firstEdit.id)),
+        succeeds ? findsNothing : findsOneWidget,
+      );
       verify(send).called(1);
     });
 
@@ -220,6 +232,10 @@ void main() {
         asksFirst: true,
       );
 
+      expect(
+        find.byKey(ServantEditRequestCardKeys.rejectFor(firstEdit.id)),
+        succeeds ? findsNothing : findsOneWidget,
+      );
       verify(send).called(1);
     });
 
@@ -243,6 +259,14 @@ void main() {
         succeeds: succeeds,
       );
 
+      expect(
+        tester
+            .widget<Text>(
+              find.byKey(ServantRequestsOutcomeListenerKeys.outcomeMessage),
+            )
+            .data,
+        succeeds ? 'تم تأكيد ${1.requestsInWords}' : offline.userMessage,
+      );
       verify(send).called(1);
     });
 
@@ -278,6 +302,10 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(ServantRequestsInviteKeys.progress), findsNothing);
+      expect(
+        find.byKey(ServantInviteLinkCardKeys.className),
+        succeeds ? findsOneWidget : findsNothing,
+      );
       verify(send).called(1);
     });
   }

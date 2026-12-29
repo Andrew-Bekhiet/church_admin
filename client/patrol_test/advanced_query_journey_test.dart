@@ -51,7 +51,7 @@ void main() {
       final cases = [...matrix.filterCases, ...matrix.orderByCases];
       final failures = [...matrix.unbuildableCases];
       final knownGapsNowPassing = <String>[];
-      final started = DateTime.now();
+      final started = Stopwatch()..start();
       for (final batch in cases.slices(concurrentQueries)) {
         final outcomes = await Future.wait(
           batch.map(
@@ -76,7 +76,7 @@ void main() {
         'E2E advanced query matrix: ${cases.length} queries, '
         '${failures.length} failures, '
         '${knownGapsNowPassing.length} known gaps now passing '
-        'in ${DateTime.now().difference(started)}',
+        'in ${started.elapsed}',
       );
       for (final failure in failures) {
         debugPrint('E2E broken query: $failure');
