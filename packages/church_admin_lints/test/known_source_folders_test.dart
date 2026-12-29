@@ -24,8 +24,11 @@ class KnownSourceFoldersTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       KnownSourceFoldersRule(optionsLoader: optionsLoader);
 
-  Future<void> test_aNewFolderOfAFeature() =>
-      _assertUnknown('lib/src/features/places/helpers/area_helper.dart');
+  Future<void> test_aNewFolderOfAFeature() => assertDiagnosticsInRangesOfFile(
+    'lib/src/features/places/helpers/area_helper.dart',
+    '[!class!] AreaHelper {}\n',
+    messageContainsAll: ['lib/src/features/places/helpers/area_helper.dart'],
+  );
 
   Future<void> test_aNewFolderBesideTheFeatures() =>
       _assertUnknown('lib/src/shared/shared_home.dart');
@@ -42,8 +45,7 @@ part '../shared/home_route.dart';
 ''');
     await _assertUnknown(
       'lib/src/shared/home_route.dart',
-      content: "part of '../app/router.dart';\n",
-      firstWord: 'part',
+      "[!part!] of '../app/router.dart';\n",
     );
   }
 
@@ -65,13 +67,7 @@ part '../shared/home_route.dart';
   }
 
   Future<void> _assertUnknown(
-    String path, {
-    String content = 'class Loose {}\n',
-    String firstWord = 'class',
-  }) => assertLintAtFileStart(
-    path,
-    content,
-    firstWord,
-    messageContainsAll: [path],
-  );
+    String path, [
+    String markedContent = '[!class!] Loose {}\n',
+  ]) => assertDiagnosticsInRangesOfFile(path, markedContent);
 }

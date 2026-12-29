@@ -123,13 +123,12 @@ class ClientLayerImportsTest extends HouseRuleTestBase {
         imported: 'features/logging/data/repos/log_sender.dart',
       );
 
-  Future<void> test_materialOfFlutter() => assertLintAtFileStart(
+  Future<void> test_materialOfFlutter() => assertDiagnosticsInRangesOfFile(
     'lib/src/features/places/presentation/widgets/area_tile.dart',
     """
-import 'package:flutter/material.dart';
+[!import 'package:flutter/material.dart';!]
 Widget? tile;
 """,
-    "import 'package:flutter/material.dart';",
     messageContainsAll: ['material comes from material_ui'],
   );
 
@@ -154,10 +153,9 @@ Widget? tile;
   }) => _assertAccepted(importer, "import 'package:$vendor/$vendor.dart';");
 
   Future<void> _assertRefused(String importer, String directive) =>
-      assertLintAtFileStart(
+      assertDiagnosticsInRangesOfFile(
         'lib/src/$importer',
-        _importing(directive),
-        directive,
+        _importing('[!$directive!]'),
       );
 
   Future<void> _assertAccepted(String importer, String directive) async {

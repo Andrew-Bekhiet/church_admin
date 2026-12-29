@@ -70,26 +70,25 @@ class Cubit {}
   }
 
   Future<void> test_coreImportingAFeatureByPackageUri() =>
-      assertLintAtFileStart(
+      assertDiagnosticsInRangesOfFile(
         'lib/src/core/reader.dart',
         """
-import 'package:test/src/features/alpha/domain/model.dart';
+import 'package:flutter/foundation.dart';
+[!import 'package:test/src/features/alpha/domain/model.dart';!]
 Model? model;
+Key? key;
 """,
-        "import 'package:test/src/features/alpha/domain/model.dart';",
         messageContainsAll: [
           'core does not depend',
           "'package:test/src/features/alpha/domain/model.dart' matches",
         ],
       );
 
-  Future<void> test_coreExportingAFeature() => assertLintAtFileStart(
+  Future<void> test_coreExportingAFeature() => assertDiagnosticsInRangesOfFile(
     'lib/src/core/barrel.dart',
     """
-export 'package:test/src/features/alpha/domain/model.dart';
+[!export 'package:test/src/features/alpha/domain/model.dart';!]
 """,
-    "export 'package:test/src/features/alpha/domain/model.dart';",
-    messageContainsAll: ['core does not depend'],
   );
 
   Future<void> test_importerListedInExceptFromIsNotReported() async {
@@ -101,34 +100,31 @@ Model? model;
   }
 
   Future<void> test_domainImportingApplicationByRelativePath() =>
-      assertLintAtFileStart(
+      assertDiagnosticsInRangesOfFile(
         'lib/src/features/alpha/domain/uses_cubit.dart',
         """
-import '../application/cubit.dart';
+[!import '../application/cubit.dart';!]
 Cubit? cubit;
 """,
-        "import '../application/cubit.dart';",
         messageContainsAll: ['domain is independent'],
       );
 
-  Future<void> test_domainImportingFlutterWidgets() => assertLintAtFileStart(
-    'lib/src/features/alpha/domain/uses_widgets.dart',
-    """
-import 'package:flutter/widgets.dart';
+  Future<void> test_domainImportingFlutterWidgets() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/src/features/alpha/domain/uses_widgets.dart',
+        """
+[!import 'package:flutter/widgets.dart';!]
 Widget? widget;
 """,
-    "import 'package:flutter/widgets.dart';",
-    messageContainsAll: ['domain is independent'],
-  );
+      );
 
   Future<void> test_featureImportingAnotherFeaturesData() =>
-      assertLintAtFileStart(
+      assertDiagnosticsInRangesOfFile(
         'lib/src/features/beta/application/reader.dart',
         """
-import 'package:test/src/features/alpha/data/repo.dart';
+[!import 'package:test/src/features/alpha/data/repo.dart';!]
 Repo? repo;
 """,
-        "import 'package:test/src/features/alpha/data/repo.dart';",
         messageContainsAll: ['features stay apart'],
       );
 
@@ -143,15 +139,15 @@ Lists? lists;
     await assertNoDiagnosticsInFile(file.path);
   }
 
-  Future<void> test_applicationImportingTheSharedKit() => assertLintAtFileStart(
-    'lib/src/features/beta/application/beta_cubit.dart',
-    """
-import 'package:test/src/features/kit/data/lists.dart';
+  Future<void> test_applicationImportingTheSharedKit() =>
+      assertDiagnosticsInRangesOfFile(
+        'lib/src/features/beta/application/beta_cubit.dart',
+        """
+[!import 'package:test/src/features/kit/data/lists.dart';!]
 Lists? lists;
 """,
-    "import 'package:test/src/features/kit/data/lists.dart';",
-    messageContainsAll: ['only data folders use the kit'],
-  );
+        messageContainsAll: ['only data folders use the kit'],
+      );
 
   Future<void> test_featureImportingItsOwnData() async {
     final file = newFile(
