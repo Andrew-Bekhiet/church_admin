@@ -106,16 +106,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
     final edit = await switch (entry.item) {
-      RuleItem(question: _?) => QuestionSheet.show(
-        context,
-        entry: entry,
-        oldAnswers: OldAnswersNotes(
-          weekBeforeChange: state.weekBeforeChange,
-          from: state.firstDay,
-          today: state.today,
-        ).of(entry.item.key),
-        suggestions: _suggestions(context),
-      ),
+      RuleItem(question: _?) => _editQuestion(context, entry),
       RuleItem(verses: _?) => RuleVersesSheet.show(
         context,
         entry: entry,
@@ -127,12 +118,36 @@ class ServantMemberRuleEditor extends StatelessWidget {
     if (edit != null) cubit.editItem(edit);
   }
 
+  Future<RuleItemEdit?> _editQuestion(BuildContext context, RuleEntry entry) {
+    final questions = context.read<RuleQuestionsCubit>();
+
+    return QuestionSheet.show(
+      context,
+      entry: entry,
+      oldAnswers: OldAnswersNotes(
+        weekBeforeChange: state.weekBeforeChange,
+        from: state.firstDay,
+        today: state.today,
+      ).of(entry.item.key),
+      suggestions: (onChosen) =>
+          RuleSuggestions(questions: questions, onChosen: onChosen),
+    );
+  }
+
   Future<void> _addItem(BuildContext context) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
     final item = await AddRuleItemSheet.pickNewItem(
       context,
-      suggestions: () => _suggestions(context),
+      writeQuestion: () {
+        final questions = context.read<RuleQuestionsCubit>();
+
+        return QuestionSheet.showNew(
+          context,
+          suggestions: (onChosen) =>
+              RuleSuggestions(questions: questions, onChosen: onChosen),
+        );
+      },
       writeVerses: () =>
           RuleVersesSheet.showNew(context, startsOn: state.firstDay),
       sheet: (_) => BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
@@ -155,14 +170,5 @@ class ServantMemberRuleEditor extends StatelessWidget {
       ),
     );
     if (item != null) cubit.addItem(item);
-  }
-
-  Widget Function(ValueChanged<String> onChosen) _suggestions(
-    BuildContext context,
-  ) {
-    final questions = context.read<RuleQuestionsCubit>();
-
-    return (onChosen) =>
-        RuleSuggestions(questions: questions, onChosen: onChosen);
   }
 }

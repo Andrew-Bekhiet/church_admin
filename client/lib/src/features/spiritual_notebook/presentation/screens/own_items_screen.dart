@@ -34,6 +34,14 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
   /// None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
 
+  late final _suggestions = switch (_questions) {
+    final questions? => (ValueChanged<String> onChosen) => RuleSuggestions(
+      questions: questions,
+      onChosen: onChosen,
+    ),
+    null => null,
+  };
+
   bool _isItemOpened = false;
 
   /// Nothing opens over a save, and nothing is saved under what is open.
@@ -156,7 +164,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
       RuleItem(question: _?) => QuestionSheet.show(
         context,
         entry: entry,
-        suggestions: _suggestions(),
+        suggestions: _suggestions,
         isOwn: true,
       ),
       RuleItem(verses: _?) => RuleVersesSheet.show(
@@ -175,8 +183,11 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     if (!_isOpenToTaps) return;
     final item = await AddRuleItemSheet.pickNewItem(
       context,
-      isOwn: true,
-      suggestions: _suggestions,
+      writeQuestion: () => QuestionSheet.showNew(
+        context,
+        isOwn: true,
+        suggestions: _suggestions,
+      ),
       writeVerses: () => RuleVersesSheet.showNew(
         context,
         isOwn: true,
@@ -207,15 +218,6 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     );
     if (item != null) _add(item);
   }
-
-  Widget Function(ValueChanged<String> onChosen)? _suggestions() =>
-      switch (_questions) {
-        final questions? => (onChosen) => RuleSuggestions(
-          questions: questions,
-          onChosen: onChosen,
-        ),
-        null => null,
-      };
 
   void _add(NewRuleItem item) {
     final result = _cubit.addItem(item);
