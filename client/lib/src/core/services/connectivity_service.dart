@@ -24,20 +24,12 @@ class ConnectivityService {
   ConnectivityService({
     required this._connectivityPlugin,
     required this._dio,
-    SecretsService? secretsService,
+    required SecretsService secretsService,
     LoggingService? loggingService,
-    String? urlToPing,
-  }) : assert((secretsService == null) != (urlToPing == null)),
-       _loggingService = loggingService ?? LoggingService.I,
-       urlToPing =
-           urlToPing ??
-           Uri.parse(
-             (secretsService ??
-                     (throw ArgumentError(
-                       'Pass either secretsService or urlToPing',
-                     )))
-                 .hasuraServer,
-           ).replace(pathSegments: ['healthz']).toString() {
+  }) : _loggingService = loggingService ?? LoggingService.I,
+       urlToPing = Uri.parse(
+         secretsService.hasuraServer,
+       ).replace(pathSegments: ['healthz']).toString() {
     _connectivityStreamSubscription = _createConnectivityStreamSubscription();
   }
 

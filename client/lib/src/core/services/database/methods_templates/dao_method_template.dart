@@ -10,14 +10,13 @@ abstract class DAOMethodTemplate<TParsed> {
   final Json? variables;
   final TParsed? Function(Json)? parserFn;
 
-  String get effectiveOperationName =>
+  String? get effectiveOperationName =>
       _operationName ??
       document.definitions
           .whereType<OperationDefinitionNode>()
           .first
           .name
-          ?.value ??
-      (throw StateError('An anonymous operation needs an operation name'));
+          ?.value;
 
   const DAOMethodTemplate({
     required this.document,
