@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -205,14 +206,16 @@ Future<BuildContext> _captureBuildContext(WidgetTester tester) async {
   late BuildContext capturedContext;
 
   await tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: Builder(
-          builder: (context) {
-            capturedContext = context;
+    TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: Builder(
+            builder: (context) {
+              capturedContext = context;
 
-            return const SizedBox();
-          },
+              return const SizedBox();
+            },
+          ),
         ),
       ),
     ),

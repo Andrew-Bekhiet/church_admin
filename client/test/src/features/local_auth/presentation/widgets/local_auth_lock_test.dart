@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -107,12 +108,14 @@ void main() {
 
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp.router(
-          routerConfig: router,
-          builder: (context, child) => LocalAuthLock(
-            router: router.router,
-            protectedRoute: home,
-            child: child ?? const SizedBox.shrink(),
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: router,
+            builder: (context, child) => LocalAuthLock(
+              router: router.router,
+              protectedRoute: home,
+              child: child ?? const SizedBox.shrink(),
+            ),
           ),
         ),
       ),

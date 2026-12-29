@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
@@ -70,10 +71,12 @@ void main() {
 
   Future<void> pumpLists(WidgetTester tester, List<Widget> lists) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Column(
-            children: [for (final list in lists) Expanded(child: list)],
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Column(
+              children: [for (final list in lists) Expanded(child: list)],
+            ),
           ),
         ),
       ),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -132,15 +133,17 @@ void main() {
 
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp.router(
-          routerConfig: router,
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          supportedLocales: const [Locale('ar', 'EG')],
-          locale: const Locale('ar', 'EG'),
-          theme: ThemeData(
-            extensions: [
-              SpiritualNotebookColors.forBrightness(Brightness.light),
-            ],
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: router,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: const [Locale('ar', 'EG')],
+            locale: const Locale('ar', 'EG'),
+            theme: ThemeData(
+              extensions: [
+                SpiritualNotebookColors.forBrightness(Brightness.light),
+              ],
+            ),
           ),
         ),
       ),

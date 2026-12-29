@@ -1,4 +1,5 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_date_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/calendar_day_with_indicator_widget.dart';
 import 'package:clock/clock.dart';
@@ -26,23 +27,25 @@ void main() {
       Set<DateTime> recordedDays = const {},
       Color? indicatorColor,
     }) {
-      return MaterialApp(
-        localizationsDelegates: const [
-          ...GlobalMaterialLocalizations.delegates,
-        ],
-        supportedLocales: const [
-          Locale('ar'),
-          Locale('en'),
-        ],
-        locale: const Locale('ar'),
-        home: Scaffold(
-          body: Center(
-            child: AttendanceDateChip(
-              clock: Clock.fixed(testDate),
-              date: date,
-              onDateSelected: onDateSelected,
-              recordedDays: recordedDays,
-              indicatorColor: indicatorColor,
+      return TranslationProvider(
+        child: MaterialApp(
+          localizationsDelegates: const [
+            ...GlobalMaterialLocalizations.delegates,
+          ],
+          supportedLocales: const [
+            Locale('ar'),
+            Locale('en'),
+          ],
+          locale: const Locale('ar'),
+          home: Scaffold(
+            body: Center(
+              child: AttendanceDateChip(
+                clock: Clock.fixed(testDate),
+                date: date,
+                onDateSelected: onDateSelected,
+                recordedDays: recordedDays,
+                indicatorColor: indicatorColor,
+              ),
             ),
           ),
         ),

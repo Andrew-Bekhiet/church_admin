@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
@@ -156,7 +157,7 @@ class LocalAuthService with WidgetsBindingObserver {
 
     return localAuthPlugin
         .authenticate(
-          localizedReason: 'برجاء التحقق للمتابعة',
+          localizedReason: t.localAuth.biometricPrompt.reason,
           biometricOnly: !_currentPlatformService.isWindows,
           persistAcrossBackgrounding: true,
         )

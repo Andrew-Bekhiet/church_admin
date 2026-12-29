@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/clustered_marker_layer.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/marker_cluster_badge.dart';
 import 'package:flutter_map/flutter_map.dart';
@@ -35,20 +36,22 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: FlutterMap(
-          mapController: mapController,
-          options: MapOptions(
-            initialCenter: center,
-            initialZoom: initialZoom,
-            maxZoom: maxZoom,
-          ),
-          children: [
-            ClusteredMarkerLayer(
-              markers: markers,
-              focusedMarker: focusedMarker,
+      TranslationProvider(
+        child: MaterialApp(
+          home: FlutterMap(
+            mapController: mapController,
+            options: MapOptions(
+              initialCenter: center,
+              initialZoom: initialZoom,
+              maxZoom: maxZoom,
             ),
-          ],
+            children: [
+              ClusteredMarkerLayer(
+                markers: markers,
+                focusedMarker: focusedMarker,
+              ),
+            ],
+          ),
         ),
       ),
     );

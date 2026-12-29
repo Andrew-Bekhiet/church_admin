@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -59,11 +60,13 @@ void main() {
     Future<void> openReportFor(WidgetTester tester, Family family) async {
       await tester.pumpWidget(
         TestProviderScope(
-          child: MaterialApp(
-            home: Scaffold(
-              body: ViewableObjectWidget(
-                family,
-                photo: const SizedBox(),
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: ViewableObjectWidget(
+                  family,
+                  photo: const SizedBox(),
+                ),
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
@@ -18,14 +19,16 @@ void main() {
       SpiritualNotebookColors? resolved;
 
       await tester.pumpWidget(
-        MaterialApp(
-          theme: ThemeData.light().copyWith(extensions: [registered]),
-          home: Builder(
-            builder: (context) {
-              resolved = SpiritualNotebookColors.of(context);
+        TranslationProvider(
+          child: MaterialApp(
+            theme: ThemeData.light().copyWith(extensions: [registered]),
+            home: Builder(
+              builder: (context) {
+                resolved = SpiritualNotebookColors.of(context);
 
-              return const SizedBox.shrink();
-            },
+                return const SizedBox.shrink();
+              },
+            ),
           ),
         ),
       );
@@ -39,14 +42,16 @@ void main() {
         SpiritualNotebookColors? resolved;
 
         await tester.pumpWidget(
-          MaterialApp(
-            theme: ThemeData(colorScheme: customScheme),
-            home: Builder(
-              builder: (context) {
-                resolved = SpiritualNotebookColors.of(context);
+          TranslationProvider(
+            child: MaterialApp(
+              theme: ThemeData(colorScheme: customScheme),
+              home: Builder(
+                builder: (context) {
+                  resolved = SpiritualNotebookColors.of(context);
 
-                return const SizedBox.shrink();
-              },
+                  return const SizedBox.shrink();
+                },
+              ),
             ),
           ),
         );
@@ -93,14 +98,16 @@ void main() {
         final handle = tester.ensureSemantics();
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: ServantStatCard(
-                  value: '4',
-                  label: 'محتاجين متابعة',
-                  semanticHint: 'اضغط لعرض المحتاجين متابعة',
-                  onTap: () {},
+          TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: ServantStatCard(
+                    value: '4',
+                    label: 'محتاجين متابعة',
+                    semanticHint: 'اضغط لعرض المحتاجين متابعة',
+                    onTap: () {},
+                  ),
                 ),
               ),
             ),
@@ -142,14 +149,16 @@ void main() {
         ];
 
         await tester.pumpWidget(
-          MaterialApp(
-            home: Scaffold(
-              body: Center(
-                child: ServantWeekStrip(
-                  days: days,
-                  selectedDay: '2026-11-29',
-                  daySemanticHint: 'اضغط لعرض علامات اليوم',
-                  onDaySelected: (_) {},
+          TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: Center(
+                  child: ServantWeekStrip(
+                    days: days,
+                    selectedDay: '2026-11-29',
+                    daySemanticHint: 'اضغط لعرض علامات اليوم',
+                    onDaySelected: (_) {},
+                  ),
                 ),
               ),
             ),

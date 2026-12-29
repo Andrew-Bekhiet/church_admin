@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,12 +28,14 @@ class MaterialUiTestApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => TestProviderScope(
-    child: MaterialApp(
-      localizationsDelegates: localizations,
-      supportedLocales: supportedLocales,
-      theme: theme?.copyWith(platform: TargetPlatform.android),
-      debugShowCheckedModeBanner: false,
-      home: Material(child: child),
+    child: TranslationProvider(
+      child: MaterialApp(
+        localizationsDelegates: localizations,
+        supportedLocales: supportedLocales,
+        theme: theme?.copyWith(platform: TargetPlatform.android),
+        debugShowCheckedModeBanner: false,
+        home: Material(child: child),
+      ),
     ),
   );
 }

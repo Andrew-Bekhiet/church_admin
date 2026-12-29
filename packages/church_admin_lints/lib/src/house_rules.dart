@@ -1,5 +1,6 @@
 import 'package:church_admin_lints/src/config/lint_options_loader.dart';
 import 'package:church_admin_lints/src/rule_base/house_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_arabic_literals/avoid_arabic_literals_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_assignment_in_argument/avoid_assignment_in_argument_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_date_time_now_in_tests/avoid_date_time_now_in_tests_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_finders_by_content/avoid_finders_by_content_rule.dart';
@@ -44,6 +45,7 @@ abstract final class HouseRules {
     AvoidFindersByContentRule(optionsLoader: optionsLoader),
     LayerImportsRule(optionsLoader: optionsLoader),
     KnownSourceFoldersRule(optionsLoader: optionsLoader),
+    AvoidArabicLiteralsRule(optionsLoader: optionsLoader),
     AvoidServiceLocatorRule(optionsLoader: optionsLoader),
   ];
 }

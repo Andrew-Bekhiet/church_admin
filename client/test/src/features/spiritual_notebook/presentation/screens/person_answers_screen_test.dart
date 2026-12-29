@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
@@ -126,7 +127,11 @@ void main() {
             route is SettingsRoute ? const Scaffold() : route.build(context),
       );
       addTearDown(router.dispose);
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        TranslationProvider(
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      );
       final route = PersonAnswersRoute(
         cohort: cohort,
         person: person,

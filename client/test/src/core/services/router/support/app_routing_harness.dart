@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/app/church_admin_app.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -142,7 +143,11 @@ class AppRoutingHarness {
     addTearDown(_tearDown);
 
     await tester.pumpWidget(
-      TestProviderScope.ofApp(child: ChurchAdminApp(routerConfig: router)),
+      TestProviderScope.ofApp(
+        child: TranslationProvider(
+          child: ChurchAdminApp(routerConfig: router),
+        ),
+      ),
     );
   }
 

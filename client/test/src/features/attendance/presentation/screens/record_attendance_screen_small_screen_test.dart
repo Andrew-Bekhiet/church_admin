@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -59,22 +60,24 @@ void main() {
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp(
-          scaffoldMessengerKey: scaffoldMessengerKey,
-          locale: const Locale('ar', 'EG'),
-          supportedLocales: const [Locale('ar', 'EG')],
-          localizationsDelegates: GlobalMaterialLocalizations.delegates,
-          theme: ThemingService.getDefault(
-            isDark: false,
-            greatFeastTheme: false,
-          ),
-          onGenerateRoute: (_) => null,
-          onGenerateInitialRoutes: (_) => [
-            MaterialPageRoute<void>(builder: (_) => const SizedBox()),
-            MaterialPageRoute<void>(
-              builder: (_) => RecordAttendanceScreen(meeting: meeting),
+        child: TranslationProvider(
+          child: MaterialApp(
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            locale: const Locale('ar', 'EG'),
+            supportedLocales: const [Locale('ar', 'EG')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: ThemingService.getDefault(
+              isDark: false,
+              greatFeastTheme: false,
             ),
-          ],
+            onGenerateRoute: (_) => null,
+            onGenerateInitialRoutes: (_) => [
+              MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+              MaterialPageRoute<void>(
+                builder: (_) => RecordAttendanceScreen(meeting: meeting),
+              ),
+            ],
+          ),
         ),
       ),
     );

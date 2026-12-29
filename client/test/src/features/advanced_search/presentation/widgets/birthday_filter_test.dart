@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/birthday_filter.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
@@ -13,9 +14,11 @@ void main() {
   }) async {
     final changes = <String?>[];
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: BirthdayFilter(value: from, onChanged: changes.add),
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: BirthdayFilter(value: from, onChanged: changes.add),
+          ),
         ),
       ),
     );

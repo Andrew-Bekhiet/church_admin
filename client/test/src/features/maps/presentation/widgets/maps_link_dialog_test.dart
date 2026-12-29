@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/maps_link_dialog.dart';
 import 'package:flutter/services.dart';
@@ -30,8 +31,10 @@ void main() {
     );
 
     await tester.pumpWidget(
-      const TestProviderScope(
-        child: MaterialApp(home: Scaffold(body: MapsLinkDialog())),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: const MaterialApp(home: Scaffold(body: MapsLinkDialog())),
+        ),
       ),
     );
     await tester.pump();

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
@@ -98,13 +99,15 @@ void main() {
     final logging = LoggingService([], InMemoryLoggingSettingsStore());
     late BuildContext context;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (homeContext) {
-            context = homeContext;
+      TranslationProvider(
+        child: MaterialApp(
+          home: Builder(
+            builder: (homeContext) {
+              context = homeContext;
 
-            return const Placeholder();
-          },
+              return const Placeholder();
+            },
+          ),
         ),
       ),
     );

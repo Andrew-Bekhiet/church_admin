@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/platform_value.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -40,11 +41,13 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
 
     await tester.pumpWidget(
-      const TestProviderScope(
-        child: MaterialApp(
-          home: AppSwitcherPrivacyCover(
-            child: Scaffold(
-              body: Center(child: Text(appContent, key: appContentKey)),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: const MaterialApp(
+            home: AppSwitcherPrivacyCover(
+              child: Scaffold(
+                body: Center(child: Text(appContent, key: appContentKey)),
+              ),
             ),
           ),
         ),

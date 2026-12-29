@@ -347,5 +347,11 @@
     "source": "features/places/application/location_parsing_service_test.dart",
     "target": "features/places/application/location_parsing_service_plus_codes_test.dart",
     "titles": ["plus codes"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/widgets/servant_member_content_test.dart",
+    "target": "features/spiritual_notebook/presentation/widgets/servant_member_content_cards_test.dart",
+    "titles": ["his medals card", "«قانونه الروحي»", "tapping «قانونه"]
   }
 ]

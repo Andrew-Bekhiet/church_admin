@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -57,7 +58,11 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.tapKey(OwnItemsSectionKeys.add);

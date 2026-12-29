@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_save_button.dart';
@@ -20,12 +21,14 @@ void main() {
 
     await tester.pumpWidget(
       TestProviderScope(
-        child: MaterialApp.router(
-          routerConfig: router,
-          locale: const Locale('ar', 'EG'),
-          theme: ThemingService.getDefault(
-            isDark: false,
-            greatFeastTheme: false,
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: router,
+            locale: const Locale('ar', 'EG'),
+            theme: ThemingService.getDefault(
+              isDark: false,
+              greatFeastTheme: false,
+            ),
           ),
         ),
       ),
