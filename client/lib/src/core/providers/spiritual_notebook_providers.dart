@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -97,7 +98,7 @@ final coreQuestionsApiProvider = Provider<CoreQuestionsApi>(
 );
 
 final answerDraftStoreProvider = Provider<AnswerDraftStore>(
-  (_) => AnswerDraftStore(),
+  (_) => AnswerDraftStore(loggingService: LoggingService.I),
 );
 
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(

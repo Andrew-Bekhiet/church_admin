@@ -18,13 +18,16 @@ class AnswerDraftStore {
   static const int keptDays = 7;
 
   final Future<SharedPreferences> Function() _getPreferences;
+  final LoggingService _loggingService;
 
   // One after the other, so a write under way cannot bring back what was
   // removed after it.
   Future<void> _last = Future.value();
 
-  AnswerDraftStore({Future<SharedPreferences> Function()? getPreferences})
-    : _getPreferences = getPreferences ?? SharedPreferences.getInstance;
+  AnswerDraftStore({
+    required this._loggingService,
+    Future<SharedPreferences> Function()? getPreferences,
+  }) : _getPreferences = getPreferences ?? SharedPreferences.getInstance;
 
   Future<StoredAnswerDraft?> read(AnswerDraftId id) => _queued(
     (preferences) => _decoded(preferences.getString(_keyOf(id))),
@@ -83,7 +86,7 @@ class AnswerDraftStore {
   }
 
   Future<void> _log(Object error, StackTrace stackTrace) =>
-      LoggingService.I.exception(
+      _loggingService.exception(
         LogRecord(
           moduleName: '$AnswerDraftStore',
           error: error.runtimeType,

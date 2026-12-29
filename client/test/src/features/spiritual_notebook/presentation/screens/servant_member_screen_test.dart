@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
@@ -97,6 +98,9 @@ void main() {
     ),
     coreGroupRulesApiProvider.overrideWithValue(
       CoreGroupRulesApi(http: server.httpClient),
+    ),
+    coreQuestionsApiProvider.overrideWithValue(
+      CoreQuestionsApi(http: server.httpClient),
     ),
     spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
     authBlocProvider.overrideWithValue(authBloc),

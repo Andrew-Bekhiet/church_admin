@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -80,7 +81,8 @@ void main() {
   AnswerDraftStore? store;
   // Built inside the test: a store built in setUp would queue on a future of
   // the real zone, which the test's fake clock never runs.
-  AnswerDraftStore drafts() => store ??= AnswerDraftStore();
+  AnswerDraftStore drafts() =>
+      store ??= AnswerDraftStore(loggingService: LoggingService.I);
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});

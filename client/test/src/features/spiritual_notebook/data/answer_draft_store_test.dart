@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
@@ -23,7 +24,7 @@ void main() {
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
-    drafts = AnswerDraftStore();
+    drafts = AnswerDraftStore(loggingService: LoggingService.I);
   });
 
   group('AnswerDraftStore', () {
@@ -61,6 +62,7 @@ void main() {
 
             return SharedPreferences.getInstance();
           },
+          loggingService: LoggingService.I,
         );
 
         final write = store.write(id, stored);

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
@@ -142,6 +143,10 @@ void main() {
                 onMessageOpenedAppStream: onMessageOpenedAppStream.stream,
                 onForegroundMessageStream: onForegroundMessageStream.stream,
                 storage: NotificationsStorage.I,
+                currentPlatformService: CurrentPlatformService.I,
+                getPhotoFile: globalProviderContainer
+                    .read(baseCacheManagerProvider)
+                    .getSingleFile,
               );
               addTearDown(unit.dispose);
               addTearDown(onMessageOpenedAppStream.close);
@@ -257,6 +262,9 @@ void main() {
                     notificationDetails:
                         await NotificationsService.notificationsDetailsFor(
                           expectedNotifications[0],
+                          getPhotoFile: globalProviderContainer
+                              .read(baseCacheManagerProvider)
+                              .getSingleFile,
                         ),
                     payload: expectedNotifications[0].id,
                   ),
@@ -267,6 +275,9 @@ void main() {
                     notificationDetails:
                         await NotificationsService.notificationsDetailsFor(
                           expectedNotifications[2],
+                          getPhotoFile: globalProviderContainer
+                              .read(baseCacheManagerProvider)
+                              .getSingleFile,
                         ),
                     payload: expectedNotifications[2].id,
                   ),

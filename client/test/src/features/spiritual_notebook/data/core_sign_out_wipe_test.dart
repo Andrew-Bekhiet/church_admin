@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -167,7 +168,7 @@ void main() {
         day: '2026-12-10',
         itemKey: 'q_1',
       );
-      await AnswerDraftStore().write(
+      await AnswerDraftStore(loggingService: LoggingService.I).write(
         id,
         const StoredAnswerDraft(
           draft: AnswerDraft(text: 'كلام خاص'),
@@ -181,7 +182,10 @@ void main() {
       signInAndOutKeepingSessionIn(storage);
       await pumpEventQueue();
 
-      expect(await AnswerDraftStore().read(id), isNull);
+      expect(
+        await AnswerDraftStore(loggingService: LoggingService.I).read(id),
+        isNull,
+      );
     });
 
     test('from any screen sends the marks queued offline to the Core while '

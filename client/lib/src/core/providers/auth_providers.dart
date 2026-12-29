@@ -106,6 +106,8 @@ final authStorageProvider = Provider<AuthStorage>(
   (ref) => AuthStorage(
     secureStorage: ref.watch(secureStorageProvider),
     userDataWiper: ref.watch(userDataWiperProvider),
+    encryptionService: ref.watch(encryptionServiceProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   ),
 );
 
@@ -114,6 +116,7 @@ final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
     final wiper =
         UserDataWiper(
             userChangesStream: ref.watch(authRepositoryProvider).userChanges,
+            loggingService: ref.watch(loggingServiceProvider),
           )
           ..register(SyncKVStore.clearAllLoaded)
           ..register(
