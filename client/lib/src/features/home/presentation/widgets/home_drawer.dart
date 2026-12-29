@@ -35,6 +35,7 @@ class HomeDrawer extends StatelessWidget {
               label: Flexible(
                 child: Text(
                   'تبديل إلى ${state.mode.other.label}',
+                  key: HomeDrawerKeys.switchMode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -103,8 +104,8 @@ class HomeDrawer extends StatelessWidget {
               ),
               analyticsDestination: null,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
-                  builder: (context) {
+                MaterialPageRoute<void>(
+                  builder: (_) {
                     final gqlClient = globalProviderContainer.read(
                       graphQLClientProvider,
                     );
@@ -260,10 +261,9 @@ abstract final class HomeDrawerKeys extends WidgetKeys {
     (HomeDrawerKeys, #lostNotebookMarks),
   );
 
-  static const Key manageUsers = ValueKey('Home Drawer Manage Users Key');
-  static const Key exportData = ValueKey('Home Drawer Export Data Key');
-  static const Key signOut = ValueKey('Home Drawer Sign Out Key');
-  static const Key advancedSearch = ValueKey(
-    'Home Drawer Advanced Search Key',
-  );
+  static const Key switchMode = ValueKey((HomeDrawerKeys, #switchMode));
+  static const Key manageUsers = ValueKey((HomeDrawerKeys, #manageUsers));
+  static const Key exportData = ValueKey((HomeDrawerKeys, #exportData));
+  static const Key signOut = ValueKey((HomeDrawerKeys, #signOut));
+  static const Key advancedSearch = ValueKey((HomeDrawerKeys, #advancedSearch));
 }

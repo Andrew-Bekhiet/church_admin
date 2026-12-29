@@ -12,8 +12,12 @@ class GroupRuleCard extends StatelessWidget {
   final VoidCallback? onEnd;
   final VoidCallback? onOpen;
 
+  /// The rule is being ended: a spinner stands in its menu's place.
+  final bool isEnding;
+
   const GroupRuleCard({
     required this.rule,
+    this.isEnding = false,
     this.inheritedInWords,
     this.onEdit,
     this.onEnd,
@@ -60,13 +64,24 @@ class GroupRuleCard extends StatelessWidget {
                         ),
                       ),
                     ),
-                    if (hasMenu)
+                    if (isEnding)
+                      SizedBox.square(
+                        dimension: kMinInteractiveDimension,
+                        child: Center(
+                          child: ServantInlineProgress(
+                            progressKey: GroupRuleCardKeys.endingProgressFor(
+                              rule.id,
+                            ),
+                          ),
+                        ),
+                      )
+                    else if (hasMenu)
                       PopupMenuButton<VoidCallback>(
                         key: GroupRuleCardKeys.menuFor(rule.id),
                         tooltip: 'خيارات القانون',
                         icon: const Icon(Symbols.more_vert),
                         onSelected: (action) => action(),
-                        itemBuilder: (context) => [
+                        itemBuilder: (_) => [
                           if (onEdit case final edit?)
                             PopupMenuItem(
                               key: GroupRuleCardKeys.edit,
@@ -145,6 +160,8 @@ abstract final class GroupRuleCardKeys extends WidgetKeys {
       ValueKey((GroupRuleCardKeys, #nextFor, ruleId));
   static Key setByFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #setByFor, ruleId));
+  static Key endingProgressFor(String ruleId) =>
+      ValueKey((GroupRuleCardKeys, #endingProgressFor, ruleId));
   static Key menuFor(String ruleId) =>
       ValueKey((GroupRuleCardKeys, #menuFor, ruleId));
 }

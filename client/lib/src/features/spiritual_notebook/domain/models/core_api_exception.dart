@@ -1,3 +1,5 @@
+import 'dart:io' show HttpStatus;
+
 import 'package:church_admin/church_admin.dart';
 
 sealed class CoreApiException implements Exception {
@@ -31,7 +33,7 @@ final class CoreUnauthenticatedException extends CoreApiException {
   const CoreUnauthenticatedException({
     required super.message,
     super.requestId,
-    super.statusCode = 401,
+    super.statusCode = HttpStatus.unauthorized,
   }) : super(code: 'unauthenticated');
 }
 
@@ -39,7 +41,7 @@ final class CoreTokenExpiredException extends CoreApiException {
   const CoreTokenExpiredException({
     required super.message,
     super.requestId,
-    super.statusCode = 401,
+    super.statusCode = HttpStatus.unauthorized,
   }) : super(code: 'token_expired');
 }
 
@@ -47,7 +49,7 @@ final class CoreUserNotProvisionedException extends CoreApiException {
   const CoreUserNotProvisionedException({
     required super.message,
     super.requestId,
-    super.statusCode = 403,
+    super.statusCode = HttpStatus.forbidden,
   }) : super(code: 'user_not_provisioned');
 }
 
@@ -58,15 +60,18 @@ final class CoreForbiddenException extends CoreApiException {
   const CoreForbiddenException({
     required super.message,
     super.requestId,
-    super.statusCode = 403,
+    super.statusCode = HttpStatus.forbidden,
   }) : super(code: 'forbidden');
 }
 
 final class CoreFeatureDisabledException extends CoreApiException {
+  /// One code stands for every feature; only the Core's words say which.
+  bool get isAboutVerses => message.startsWith('Verses are');
+
   const CoreFeatureDisabledException({
     required super.message,
     super.requestId,
-    super.statusCode = 403,
+    super.statusCode = HttpStatus.forbidden,
   }) : super(code: 'feature_disabled');
 }
 
@@ -77,7 +82,7 @@ final class CoreNotFoundException extends CoreApiException {
   const CoreNotFoundException({
     required super.message,
     super.requestId,
-    super.statusCode = 404,
+    super.statusCode = HttpStatus.notFound,
   }) : super(code: 'not_found');
 }
 
@@ -85,7 +90,7 @@ final class CorePersonNotSyncedException extends CoreApiException {
   const CorePersonNotSyncedException({
     required super.message,
     super.requestId,
-    super.statusCode = 404,
+    super.statusCode = HttpStatus.notFound,
   }) : super(code: 'person_not_synced');
 }
 
@@ -96,7 +101,7 @@ final class CoreConflictException extends CoreApiException {
   const CoreConflictException({
     required super.message,
     super.requestId,
-    super.statusCode = 409,
+    super.statusCode = HttpStatus.conflict,
   }) : super(code: 'conflict');
 }
 
@@ -110,7 +115,7 @@ final class CoreValidationException extends CoreApiException {
     required this.fields,
     required super.message,
     super.requestId,
-    super.statusCode = 422,
+    super.statusCode = HttpStatus.unprocessableEntity,
   }) : super(code: 'validation_failed');
 }
 
@@ -124,7 +129,7 @@ final class CoreRateLimitedException extends CoreApiException {
     required this.retryAfterSeconds,
     required super.message,
     super.requestId,
-    super.statusCode = 429,
+    super.statusCode = HttpStatus.tooManyRequests,
   }) : super(code: 'rate_limited');
 }
 

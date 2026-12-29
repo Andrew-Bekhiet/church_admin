@@ -64,10 +64,22 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   void editItem(RuleItemEdit edit) =>
       _changeDraft((loaded) => _edited(loaded, edit));
 
-  /// Puts [newItem] on every day of the week, or one taken out back on the
-  /// days it had. A free item or a reading takes
-  /// its key now, one no item of his rules has, and keeps it.
-  void addItem(NewRuleItem newItem) => _changeDraft((loaded) {
+  /// Puts [newItem] on its days. One that is new takes its key now, one no
+  /// item of his rules has, and keeps it.
+  void addItem(NewRuleItem newItem) =>
+      _changeDraft((loaded) => _added(loaded, newItem));
+
+  void takeQuestions(StandingQuestionsChanges changes) => _changeDraft(
+    (loaded) => changes.written.fold(
+      changes.edits.fold(loaded, _edited),
+      _added,
+    ),
+  );
+
+  ServantMemberRuleLoaded _added(
+    ServantMemberRuleLoaded loaded,
+    NewRuleItem newItem,
+  ) {
     final item = newItem.toRuleItemAmong(
       [
         ...loaded.rule.offeredItems,
@@ -78,10 +90,14 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
       newKeyHex: uuid.ruleItemKeyHex,
     );
 
-    return loaded.withChanges(
-      loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
-    );
-  });
+    return switch (newItem) {
+      // A question is asked on the days chosen for it.
+      NewQuestionItem(:final days) => _edited(loaded, SetRuleItem(item, days)),
+      _ => loaded.withChanges(
+        loaded.changes.withItemAdded(item, savedWeek: loaded.savedWeek),
+      ),
+    };
+  }
 
   void chooseStart(CairoDay day) => _changeDraft((loaded) {
     final today = CairoDay.today();
@@ -115,13 +131,23 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
 
   Future<void> saveRule() async {
     final current = state;
-    if (current is! ServantMemberRuleLoaded) return;
+    if (current is! ServantMemberRuleLoaded ||
+        current is ServantMemberRuleWriting) {
+      return;
+    }
     final today = CairoDay.today();
+    final seen = current.withToday(today);
+    if (seen.versesOutsideDates != null) {
+      emit(ServantMemberRuleSaveBlocked.from(seen.withoutSaveError()));
+
+      return;
+    }
     final effectiveDate = current.changes.firstDayFrom(today);
     final sent = current
         .withToday(today)
         .draft
         .withNewReadingsStartingOn(effectiveDate)
+        .withSplitsStartingOn(effectiveDate)
         .weekdays;
 
     await _save(
@@ -165,8 +191,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     emit(change(current));
   }
 
-  /// Sends one change; a second waits until the first is answered. A 403 takes
-  /// the editing away.
+  // Sends one change; a second waits until the first is answered. A 403 takes
+  // the editing away.
   Future<void> _save<T>({
     required Object action,
     required Object content,
@@ -212,8 +238,8 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
     );
   }
 
-  /// The rule as it stands now, books read meanwhile included; [before]
-  /// when the screen has moved on.
+  // The rule as it stands now, books read meanwhile included; [before]
+  // when the screen has moved on.
   ServantMemberRuleLoaded _loadedNow(ServantMemberRuleLoaded before) =>
       switch (state) {
         final ServantMemberRuleLoaded loaded => ServantMemberRuleLoaded.from(

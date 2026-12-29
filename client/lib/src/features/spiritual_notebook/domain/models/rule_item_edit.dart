@@ -14,6 +14,16 @@ sealed class RuleItemEdit extends Equatable {
       target: target,
     ),
     RemoveRuleItem() => RemoveRuleItem(item),
+    SetRuleQuestion(:final question, :final days) => SetRuleQuestion(
+      item,
+      question,
+      days,
+    ),
+    SetRuleVerses(:final verses, :final days) => SetRuleVerses(
+      item,
+      verses,
+      days: days,
+    ),
   };
 }
 
@@ -34,4 +44,26 @@ final class RemoveRuleItem extends RuleItemEdit {
   List<Object?> get props => [item];
 
   const RemoveRuleItem(super.item);
+}
+
+final class SetRuleQuestion extends RuleItemEdit {
+  final RuleQuestion question;
+  final Set<CoreWeekday> days;
+
+  @override
+  List<Object?> get props => [item, question, days];
+
+  const SetRuleQuestion(super.item, this.question, this.days);
+}
+
+final class SetRuleVerses extends RuleItemEdit {
+  final RuleVerses verses;
+
+  /// Verses by day are on the weekdays of their dates whatever is chosen.
+  final Set<CoreWeekday> days;
+
+  @override
+  List<Object?> get props => [item, verses, days];
+
+  const SetRuleVerses(super.item, this.verses, {required this.days});
 }

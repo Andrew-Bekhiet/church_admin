@@ -8,20 +8,41 @@ class RuleLockedItems extends StatelessWidget {
   /// class's or a service's.
   final List<CoreCohort> knownCohorts;
 
-  String get title => rule.groupItemsTitle(known: knownCohorts);
+  final CairoDay? today;
 
-  List<HeldRuleEntry> get entries => rule.groupEntries;
+  final bool _isOwn;
+
+  String get title =>
+      _isOwn ? RuleSource.own.label : rule.groupItemsTitle(known: knownCohorts);
+
+  List<HeldRuleEntry> get entries =>
+      _isOwn ? rule.ownEntries : rule.groupEntries;
+
+  bool get _namesSources =>
+      !_isOwn && rule.groupTagsDiffer(known: knownCohorts);
+
+  String get _whyLocked => _isOwn
+      ? 'هو اللي ضافها لنفسه، ومش بتتغير من هنا.'
+      : 'بتتغير من قانون الفصل أو الخدمة، مش من هنا.';
 
   const RuleLockedItems({
     required this.rule,
     required this.knownCohorts,
+    this.today,
     super.key,
-  });
+  }) : _isOwn = false;
+
+  const RuleLockedItems.own({
+    required this.rule,
+    required this.knownCohorts,
+    this.today,
+    super.key,
+  }) : _isOwn = true;
 
   @override
   Widget build(BuildContext context) {
     final mutedColor = ColorScheme.of(context).onSurfaceVariant;
-    final namesSources = rule.groupTagsDiffer(known: knownCohorts);
+    final namesSources = _namesSources;
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -45,12 +66,18 @@ class RuleLockedItems extends StatelessWidget {
               RuleTag(
                 key: RuleLockedItemsKeys.nameFor(entry.item.key),
                 isLocked: true,
-                label: entry.item.name,
+                label: entry.item.nameInRule,
               ),
               if (entry.readingInWords case final reading?)
                 RuleTag(
                   key: RuleLockedItemsKeys.readingFor(entry.item.key),
                   label: reading,
+                ),
+              if (entry.item.verses?.detailFrom(today ?? CairoDay.today())
+                  case final verses?)
+                RuleTag(
+                  key: RuleLockedItemsKeys.versesFor(entry.item.key),
+                  label: verses,
                 ),
               for (final (index, target) in entry.targetsInWords.indexed)
                 RuleTag(
@@ -78,8 +105,8 @@ class RuleLockedItems extends StatelessWidget {
             ],
           ),
         Text(
-          'بتتغير من قانون الفصل أو الخدمة، مش من هنا.',
-          key: RuleLockedItemsKeys.whereToChange,
+          _whyLocked,
+          key: RuleLockedItemsKeys.whyLocked,
           style: TextTheme.of(
             context,
           ).bodySmall?.copyWith(color: mutedColor),
@@ -90,8 +117,8 @@ class RuleLockedItems extends StatelessWidget {
 }
 
 abstract final class RuleLockedItemsKeys extends WidgetKeys {
-  static const Key whereToChange = ValueKey(
-    (RuleLockedItemsKeys, #whereToChange),
+  static const Key whyLocked = ValueKey(
+    (RuleLockedItemsKeys, #whyLocked),
   );
 
   static Key itemFor(String itemKey) =>
@@ -100,6 +127,8 @@ abstract final class RuleLockedItemsKeys extends WidgetKeys {
       ValueKey((RuleLockedItemsKeys, #nameFor, itemKey));
   static Key readingFor(String itemKey) =>
       ValueKey((RuleLockedItemsKeys, #readingFor, itemKey));
+  static Key versesFor(String itemKey) =>
+      ValueKey((RuleLockedItemsKeys, #versesFor, itemKey));
   static Key targetFor(String itemKey, [int index = 0]) =>
       ValueKey((RuleLockedItemsKeys, #targetFor, itemKey, index));
   static Key daysFor(String itemKey) =>

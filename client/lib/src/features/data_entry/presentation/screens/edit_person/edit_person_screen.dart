@@ -17,34 +17,31 @@ class EditPersonScreen extends StatefulWidget {
 }
 
 class _EditPersonScreenState extends State<EditPersonScreen> {
-  late final PersonFormController _form;
+  late final _form = PersonFormController(
+    intent: widget.intent,
+    persons: DatabaseService.I.persons,
+    families: DatabaseService.I.families,
+    photoUploader: FunctionsPhotoUploader(FunctionsService.I),
+    currentUser: AuthBloc.I.currentUserData,
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+    addressServices: AddressFormServices.backedBy(
+      DatabaseService.I,
+      geocoder: Geocoder.I,
+      logging: LoggingService.I,
+      analytics: AnalyticsService.I,
+    ),
+  );
   final _metadata = PersonMetadataCatalog(
     DatabaseService.I.metadata,
     AnalyticsService.I,
   );
-  late final FamilyRolesCubit _familyRoles;
+  final _familyRoles = FamilyRolesCubit(DatabaseService.I.metadata.personTypes);
   ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _progressSnackBar;
 
   @override
   void initState() {
     super.initState();
-    final databaseService = DatabaseService.I;
-    _form = PersonFormController(
-      intent: widget.intent,
-      persons: databaseService.persons,
-      families: databaseService.families,
-      photoUploader: FunctionsPhotoUploader(FunctionsService.I),
-      currentUser: AuthBloc.I.currentUserData,
-      analyticsService: AnalyticsService.I,
-      loggingService: LoggingService.I,
-      addressServices: AddressFormServices.backedBy(
-        databaseService,
-        geocoder: Geocoder.I,
-        logging: LoggingService.I,
-        analytics: AnalyticsService.I,
-      ),
-    );
-    _familyRoles = FamilyRolesCubit(DatabaseService.I.metadata.personTypes);
     if (_form.savedPerson?.personType?.isFamilyAdmin != true) {
       unawaited(_familyRoles.load());
     }
@@ -59,10 +56,10 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       value: _familyRoles,
       child: ValueListenableBuilder<AdvancedFormState>(
         valueListenable: _form,
-        builder: (context, formState, scaffold) => PopScope(
+        builder: (_, formState, scaffold) => PopScope(
           canPop: !formState.wasModified,
           onPopInvokedWithResult: _confirmExit,
-          child: scaffold!,
+          child: scaffold ?? const SizedBox.shrink(),
         ),
         child: Scaffold(
           body: EditPersonScrollView(
@@ -212,7 +209,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
   Future<bool> _confirmMoveOutOfSight() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => const MoveOutOfSightConfirmationDialog(),
+      builder: (_) => const MoveOutOfSightConfirmationDialog(),
     );
 
     return confirmed ?? false;
@@ -245,7 +242,9 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       SnackBar(
         content: Row(
           children: [
-            Expanded(child: Text(message)),
+            Expanded(
+              child: Text(message, key: EditPersonScreenKeys.savedMessage),
+            ),
             Icon(Symbols.done, color: Theme.of(context).primaryIconTheme.color),
           ],
         ),
@@ -284,7 +283,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => DeleteConfirmationDialog(
+      builder: (_) => DeleteConfirmationDialog(
         objectName: _form.savedPerson?.name ?? '',
       ),
     );
@@ -313,7 +312,12 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
       SnackBar(
         content: Row(
           children: [
-            const Expanded(child: Text('تم الحذف بنجاح')),
+            const Expanded(
+              child: Text(
+                'تم الحذف بنجاح',
+                key: EditPersonScreenKeys.deletedMessage,
+              ),
+            ),
             Icon(Symbols.done, color: iconColor),
           ],
         ),
@@ -332,4 +336,15 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
     unawaited(_familyRoles.close());
     super.dispose();
   }
+}
+
+abstract final class EditPersonScreenKeys extends WidgetKeys {
+  static const Key savedMessage = ValueKey((
+    EditPersonScreenKeys,
+    #savedMessage,
+  ));
+  static const Key deletedMessage = ValueKey((
+    EditPersonScreenKeys,
+    #deletedMessage,
+  ));
 }

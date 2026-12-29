@@ -11,8 +11,7 @@ class RuleItemSheet extends StatefulWidget {
     isScrollControlled: true,
     useSafeArea: true,
     showDragHandle: true,
-    builder: (context) =>
-        RuleItemSheet(key: RuleItemSheetKeys.self, entry: entry),
+    builder: (_) => RuleItemSheet(key: RuleItemSheetKeys.self, entry: entry),
   );
 
   final RuleEntry entry;
@@ -50,11 +49,15 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           spacing: 16,
           children: [
-            Text(item.name, style: TextTheme.of(context).titleLarge),
+            Text(
+              item.nameInRule,
+              key: RuleItemSheetKeys.name,
+              style: TextTheme.of(context).titleLarge,
+            ),
             AdvancedFieldBuilder<Set<CoreWeekday>, RuleItemError>(
               key: _daysSection,
               field: _form.days,
-              builder: (context, state, _) => WeekdayChips(
+              builder: (_, state, _) => WeekdayChips(
                 days: state.value,
                 error: state.error?.messageFor(item),
                 onChanged: _form.days.setValue,
@@ -71,13 +74,9 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               child: const Text('تمام'),
             ),
             if (widget.entry is HeldRuleEntry)
-              TextButton(
+              RemoveRuleItemButton(
                 key: RuleItemSheetKeys.remove,
-                style: TextButton.styleFrom(
-                  foregroundColor: ColorScheme.of(context).error,
-                ),
                 onPressed: () => context.popIfCurrent(RemoveRuleItem(item)),
-                child: const Text('شيل البند'),
               ),
           ],
         ),
@@ -108,6 +107,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
 
 abstract final class RuleItemSheetKeys extends WidgetKeys {
   static const Key self = ValueKey((RuleItemSheetKeys, #self));
+  static const Key name = ValueKey((RuleItemSheetKeys, #name));
   static const Key done = ValueKey((RuleItemSheetKeys, #done));
   static const Key remove = ValueKey((RuleItemSheetKeys, #remove));
 }

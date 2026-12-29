@@ -1,3 +1,5 @@
+import 'dart:io' show HttpStatus;
+
 import 'package:church_admin/church_admin.dart';
 import 'package:dio/dio.dart';
 
@@ -92,12 +94,12 @@ class CoreErrorMapper {
   }
 
   static String _fallbackCode(int? statusCode) => switch (statusCode) {
-    401 => 'unauthenticated',
-    403 => 'forbidden',
-    404 => 'not_found',
-    409 => 'conflict',
-    422 => 'validation_failed',
-    429 => 'rate_limited',
+    HttpStatus.unauthorized => 'unauthenticated',
+    HttpStatus.forbidden => 'forbidden',
+    HttpStatus.notFound => 'not_found',
+    HttpStatus.conflict => 'conflict',
+    HttpStatus.unprocessableEntity => 'validation_failed',
+    HttpStatus.tooManyRequests => 'rate_limited',
     _ => 'internal_error',
   };
 

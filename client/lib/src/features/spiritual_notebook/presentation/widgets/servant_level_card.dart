@@ -46,9 +46,20 @@ class ServantLevelCard extends StatelessWidget {
           if (isSaving)
             Semantics(
               liveRegion: true,
-              child: const Text(
-                'جاري حفظ المستوى...',
-                key: ServantLevelCardKeys.saving,
+              child: const Row(
+                spacing: 8,
+                children: [
+                  ServantInlineProgress(
+                    progressKey: ServantLevelCardKeys.savingProgress,
+                    isStillWithoutMotion: true,
+                  ),
+                  Flexible(
+                    child: Text(
+                      'جاري حفظ المستوى...',
+                      key: ServantLevelCardKeys.saving,
+                    ),
+                  ),
+                ],
               ),
             ),
           if (onEdit case final edit?)
@@ -79,6 +90,9 @@ abstract final class ServantLevelCardKeys extends WidgetKeys {
   static const Key title = ValueKey((ServantLevelCardKeys, #title));
   static const Key value = ValueKey((ServantLevelCardKeys, #value));
   static const Key saving = ValueKey((ServantLevelCardKeys, #saving));
+  static const Key savingProgress = ValueKey(
+    (ServantLevelCardKeys, #savingProgress),
+  );
   static const Key edit = ValueKey((ServantLevelCardKeys, #edit));
   static const Key editLabel = ValueKey((ServantLevelCardKeys, #editLabel));
 }

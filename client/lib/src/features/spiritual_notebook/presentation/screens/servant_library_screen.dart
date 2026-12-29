@@ -19,6 +19,7 @@ class ServantLibraryScreen extends StatefulWidget {
 
 class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   late final ServantLibraryCubit _cubit = ServantLibraryCubit();
+  final _pending = PendingActionsCubit();
 
   @override
   void initState() {
@@ -36,7 +37,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
       value: _cubit,
       child: BlocConsumer<ServantLibraryCubit, ServantLibraryState>(
         listener: _reportOutcome,
-        builder: (context, state) => AnimatedSwitcher(
+        builder: (_, state) => AnimatedSwitcher(
           duration: switchDuration,
           switchInCurve: Easing.standard,
           switchOutCurve: Easing.standard,
@@ -55,22 +56,28 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
                 message: error.userMessage,
                 onRetry: () => unawaited(_load()),
               ),
-            final ServantLibraryLoaded loaded => ServantLibraryLoadedView(
-              key: ServantLibraryScreenKeys.content,
-              state: loaded,
-              onRefresh: _load,
-              onAddBook: () => unawaited(_addBook(context)),
-              onDeleteBook: (book) => unawaited(_deleteBook(context, book)),
-              onOpenBook: _openBook,
-            ),
+            final ServantLibraryLoaded loaded =>
+              BlocBuilder<PendingActionsCubit, Set<Object>>(
+                key: ServantLibraryScreenKeys.content,
+                bloc: _pending,
+                builder: (context, pending) => ServantLibraryLoadedView(
+                  state: loaded,
+                  isAdding: pending.contains(#addBook),
+                  deletingBookIds: pending.whereType<String>().toSet(),
+                  onRefresh: _load,
+                  onAddBook: () => unawaited(_addBook(context)),
+                  onDeleteBook: (book) => unawaited(_deleteBook(context, book)),
+                  onOpenBook: _openBook,
+                ),
+              ),
           },
         ),
       ),
     );
   }
 
-  /// Loads the books; a library that is off for him hides itself and its drawer
-  /// entry.
+  // Loads the books; a library that is off for him hides itself and its drawer
+  // entry.
   Future<void> _load() async {
     await _cubit.load();
     if (!mounted || _cubit.state is! ServantLibraryFeatureDisabled) return;
@@ -98,13 +105,13 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
     final book = await AddBookSheet.show(context);
     if (book == null || !context.mounted) return;
 
-    await _cubit.addBook(book);
+    await _pending.run(#addBook, () => _cubit.addBook(book));
   }
 
   Future<void> _deleteBook(BuildContext context, LibraryBook book) async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'امسح «${book.title}»؟',
         explanation: 'هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.',
         confirmLabel: 'امسح',
@@ -114,7 +121,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
     );
     if (confirmed != true || !context.mounted) return;
 
-    await _cubit.deleteBook(book);
+    await _pending.run(book.id, () => _cubit.deleteBook(book));
   }
 
   void _openBook(LibraryBook book) {
@@ -126,6 +133,7 @@ class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_pending.close());
 
     super.dispose();
   }
@@ -142,6 +150,9 @@ abstract final class ServantLibraryScreenKeys extends WidgetKeys {
   static const Key content = ValueKey((ServantLibraryScreenKeys, #content));
   static const Key addBookButton = ValueKey(
     (ServantLibraryScreenKeys, #addBookButton),
+  );
+  static const Key addBookProgress = ValueKey(
+    (ServantLibraryScreenKeys, #addBookProgress),
   );
   static const Key emptyState = ValueKey(
     (ServantLibraryScreenKeys, #emptyState),

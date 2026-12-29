@@ -7,7 +7,7 @@ import 'address_form_controller_fixture.dart';
 
 void main() {
   const pickedLocation = Point(30.0444, 31.2357);
-  const laterLocation = Point(30.0500, 31.2400);
+  const laterLocation = Point(30.05, 31.24);
   const downtown = District(id: 'downtown-id', name: 'وسط البلد');
   const stMarkArea = Area(id: 'st-mark-id', name: 'منطقة مارمرقس');
   const stMinaArea = Area(id: 'st-mina-id', name: 'منطقة مارمينا');
@@ -168,7 +168,7 @@ void main() {
     test('keeps the location the user picked', () async {
       fixture.districts.districtsByName[downtown.name] = downtown;
       fixture.geocoder.addressUnderEveryLocation = const Address(
-        geolocation: Point(30.0450, 31.2360),
+        geolocation: Point(30.045, 31.236),
         district: District(id: '', name: 'وسط البلد'),
       );
       final controller = await controllerThatPickedLocation();

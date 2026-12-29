@@ -96,7 +96,7 @@ void main() {
               MaterialPageRoute<void>(
                 builder: (context) => Scaffold(
                   body: FilledButton(
-                    key: const Key('under'),
+                    key: const ValueKey(#under),
                     onPressed: () => unawaited(
                       ServantLevelDialog.show(
                         context,
@@ -114,7 +114,7 @@ void main() {
       );
       await tester.tap(find.byType(FilledButton));
       await tester.pumpAndSettle();
-      await tester.tapKey(const Key('under'));
+      await tester.tapKey(const ValueKey(#under));
       final save = tester
           .widget<ButtonStyleButton>(
             find.byKey(ServantLevelDialogKeys.saveButton),
@@ -125,7 +125,7 @@ void main() {
       save?.call();
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('under')), findsOneWidget);
+      expect(find.byKey(const ValueKey(#under)), findsOneWidget);
     });
   });
 }

@@ -39,7 +39,7 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
 
   String? _lastLeftRequestsCohortId;
 
-  /// The last summary «المتابعة» loaded, for the header's member count.
+  // The last summary «المتابعة» loaded, for the header's member count.
   CohortSummary? _followedSummary;
 
   @override
@@ -51,6 +51,11 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
   @override
   Widget build(BuildContext context) {
     final cohort = widget.cohort;
+    final showsAnswers =
+        _isFollowUpOn &&
+        context.select<SpiritualNotebookBootstrapCubit, bool>(
+          (bootstrap) => bootstrap.state.hasRuleQuestions,
+        );
     final followUp = ServantCohortFollowUpView(
       cohort: cohort,
       onSummaryLoaded: (summary) => setState(() => _followedSummary = summary),
@@ -86,20 +91,24 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
             ),
             Expanded(
               child: BlocBuilder<ServantRequestsCubit, ServantRequestsState>(
-                builder: (context, requests) => ServantClassTabs(
-                  views: cohort.isServantsCohort
-                      ? {ServantClassTab.followUp: followUp}
-                      : {
-                          ServantClassTab.followUp: followUp,
-                          ServantClassTab.requests: ServantRequestsView(
-                            key: ValueKey((ServantRequestsView, cohort.id)),
-                            cohort: cohort,
-                          ),
-                          ServantClassTab.people: ServantCohortPeopleView(
-                            key: ValueKey(cohort.id),
-                            cohort: cohort,
-                          ),
-                        },
+                builder: (_, requests) => ServantClassTabs(
+                  views: {
+                    ServantClassTab.followUp: followUp,
+                    if (showsAnswers)
+                      ServantClassTab.answers: CohortQuestionsView(
+                        cohort: cohort,
+                      ),
+                    if (!cohort.isServantsCohort) ...{
+                      ServantClassTab.requests: ServantRequestsView(
+                        key: ValueKey((ServantRequestsView, cohort.id)),
+                        cohort: cohort,
+                      ),
+                      ServantClassTab.people: ServantCohortPeopleView(
+                        key: ValueKey(cohort.id),
+                        cohort: cohort,
+                      ),
+                    },
+                  },
                   initial: cohort.isServantsCohort || _isFollowUpOn
                       ? ServantClassTab.followUp
                       : ServantClassTab.people,
@@ -120,8 +129,8 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
     );
   }
 
-  /// The list is read once for a cohort; opening its tab again after leaving it
-  /// reads it again.
+  // The list is read once for a cohort; opening its tab again after leaving it
+  // reads it again.
   void _onTabOpened(ServantClassTab tab, {required ServantClassTab from}) {
     if (from == ServantClassTab.requests) {
       _lastLeftRequestsCohortId = widget.cohort.id;

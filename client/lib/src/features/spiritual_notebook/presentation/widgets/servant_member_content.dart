@@ -7,6 +7,9 @@ import 'package:material_ui/material_ui.dart';
 class ServantMemberContent extends StatelessWidget {
   static const double _medalArtSize = 40;
 
+  // The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final ResolvedPersonInfo person;
   final PersonSummary summary;
 
@@ -21,6 +24,10 @@ class ServantMemberContent extends StatelessWidget {
   /// Where his rule comes from, for «قانونه الروحي»; none while it is not
   /// read.
   final String? ruleSummary;
+
+  final PersonAnswersState answers;
+  final VoidCallback onRetryAnswers;
+  final VoidCallback onOpenAnswers;
   final Future<void> Function() onRefresh;
 
   /// Null hides «ابعتله تشجيع» (a servants cohort has no encouragement).
@@ -34,6 +41,9 @@ class ServantMemberContent extends StatelessWidget {
   /// Null when the servant may not set it.
   final VoidCallback? onEditLevel;
   final ValueChanged<String> onDaySelected;
+
+  /// The day whose marks are being read.
+  final String? openingDay;
   final ValueChanged<String> onCall;
 
   const ServantMemberContent({
@@ -48,8 +58,12 @@ class ServantMemberContent extends StatelessWidget {
     required this.onDaySelected,
     required this.onCall,
     required this.onOpenRule,
+    required this.answers,
+    required this.onRetryAnswers,
+    required this.onOpenAnswers,
     this.treeStages = const [],
     this.isSavingLevel = false,
+    this.openingDay,
     this.ruleSummary,
     this.levelName,
     this.onEditLevel,
@@ -107,7 +121,12 @@ class ServantMemberContent extends StatelessWidget {
             FilledButton.icon(
               key: ServantMemberContentKeys.encourageButton,
               onPressed: isSendingEncouragement || isSavingLevel ? null : send,
-              icon: const Icon(Symbols.favorite),
+              icon: isSendingEncouragement
+                  ? const ServantInlineProgress(
+                      progressKey: ServantMemberContentKeys.encourageProgress,
+                      dimension: _iconSize,
+                    )
+                  : const Icon(Symbols.favorite),
               label: Text(
                 isSendingEncouragement ? 'جاري الإرسال...' : 'ابعتله تشجيع',
               ),
@@ -180,12 +199,22 @@ class ServantMemberContent extends StatelessWidget {
                     days: lastSevenDays,
                     daySemanticHint: 'اضغط لعرض علامات اليوم',
                     onDaySelected: onDaySelected,
+                    busyDay: openingDay,
                   ),
                 ],
               ),
             ),
           ),
           const SizedBox(height: 12),
+          // While they are read, their card's shape holds the place.
+          if (answers is! PersonAnswersHidden) ...[
+            PersonAnswersCard(
+              state: answers,
+              onRetry: onRetryAnswers,
+              onOpenAll: onOpenAnswers,
+            ),
+            const SizedBox(height: 12),
+          ],
           ServantMemberRuleCard(summary: ruleSummary, onTap: onOpenRule),
           const SizedBox(height: 12),
           ServantLevelCard(
@@ -232,20 +261,9 @@ class ServantMemberContent extends StatelessWidget {
             onCall: onCall,
           ),
           const SizedBox(height: 12),
-          Row(
+          ServantMemberPrivacyLine(
             key: ServantMemberContentKeys.privacyLine,
-            spacing: 8,
-            children: [
-              Icon(Symbols.lock, size: 16, color: colorScheme.onSurfaceVariant),
-              Expanded(
-                child: Text(
-                  'مش بتشوف كتابته ولا خزنته ولا مراجعة نفسه.',
-                  style: textTheme.bodySmall?.copyWith(
-                    color: colorScheme.onSurfaceVariant,
-                  ),
-                ),
-              ),
-            ],
+            showsAnswers: answers.isShownOnPage,
           ),
         ],
       ),
@@ -265,6 +283,9 @@ abstract final class ServantMemberContentKeys extends WidgetKeys {
   );
   static const Key encourageButton = ValueKey(
     (ServantMemberContentKeys, #encourageButton),
+  );
+  static const Key encourageProgress = ValueKey(
+    (ServantMemberContentKeys, #encourageProgress),
   );
   static const Key encouragementSentBanner = ValueKey(
     (ServantMemberContentKeys, #encouragementSentBanner),

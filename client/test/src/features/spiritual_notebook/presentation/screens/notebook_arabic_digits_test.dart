@@ -123,6 +123,7 @@ void main() {
       await SpiritualNotebookTestApp.pump(
         tester,
         ServantAccountContent(
+          showsWhoReadsAnswers: false,
           profile: const CoreProfile(
             id: 'profile-1',
             displayName: 'مينا',

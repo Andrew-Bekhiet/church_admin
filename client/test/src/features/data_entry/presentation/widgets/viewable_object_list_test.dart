@@ -10,6 +10,7 @@ import 'package:mockito/mockito.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import 'viewable_object_list_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -18,6 +19,15 @@ import 'viewable_object_list_test.mocks.dart';
   MockSpec<ImageUrlCacheService>(),
 ])
 void main() {
+  final person1 = Person(id: 'id1', name: 'name1');
+  final person2 = Person(id: 'id2', name: 'name2');
+  final person3 = Person(id: 'id3', name: 'name3');
+
+  void expectItemShown(WidgetTester tester, Person person) => expect(
+    tester.textIn(find.byKey(ViewableObjectWidgetKeys.titleFor(person.id))),
+    person.name,
+  );
+
   setUp(_setUp);
   tearDown(resetGlobalProviderContainer);
 
@@ -44,7 +54,7 @@ void main() {
         ),
       );
 
-      expect(find.widgetWithText(Center, 'لا يوجد بيانات'), findsNothing);
+      expect(find.byKey(ViewableObjectListKeys.emptyMessage), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsOneWidget);
       expect(find.byType(CustomScrollView), findsNothing);
       expect(find.byType(ViewableObjectListItem<Person>), findsNothing);
@@ -53,14 +63,17 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(find.widgetWithText(Center, 'لا يوجد بيانات'), findsOneWidget);
+      expect(
+        tester.textIn(find.byKey(ViewableObjectListKeys.emptyMessage)),
+        'لا يوجد بيانات',
+      );
       expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(find.byType(CustomScrollView), findsNothing);
       expect(find.byType(ViewableObjectListItem<Person>), findsNothing);
 
       objectsStream.add([
-        Person(id: 'id1', name: 'name1'),
-        Person(id: 'id2', name: 'name2'),
+        person1,
+        person2,
       ]);
 
       await tester.pumpAndSettle();
@@ -69,19 +82,13 @@ void main() {
       expect(find.byType(CustomScrollView), findsOneWidget);
       expect(find.byType(ViewableObjectListItem<Person>), findsNWidgets(2));
 
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name1'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name2'),
-        findsOneWidget,
-      );
+      expectItemShown(tester, person1);
+      expectItemShown(tester, person2);
 
       objectsStream.add([
-        Person(id: 'id1', name: 'name1'),
-        Person(id: 'id2', name: 'name2'),
-        Person(id: 'id3', name: 'name3'),
+        person1,
+        person2,
+        person3,
       ]);
 
       await tester.pumpAndSettle();
@@ -90,18 +97,9 @@ void main() {
       expect(find.byType(CustomScrollView), findsOneWidget);
       expect(find.byType(ViewableObjectListItem<Person>), findsNWidgets(3));
 
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name1'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name2'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name3'),
-        findsOneWidget,
-      );
+      expectItemShown(tester, person1);
+      expectItemShown(tester, person2);
+      expectItemShown(tester, person3);
 
       unawaited(controller.dispose());
     },
@@ -111,9 +109,9 @@ void main() {
     'Viewable Object List => Selecting items',
     (tester) async {
       final objectsStream = BehaviorSubject<List<Person>>.seeded([
-        Person(id: 'id1', name: 'name1'),
-        Person(id: 'id2', name: 'name2'),
-        Person(id: 'id3', name: 'name3'),
+        person1,
+        person2,
+        person3,
       ]);
       addTearDown(objectsStream.close);
 
@@ -137,18 +135,9 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name1'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name2'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name3'),
-        findsOneWidget,
-      );
+      expectItemShown(tester, person1);
+      expectItemShown(tester, person2);
+      expectItemShown(tester, person3);
 
       selection.select(Person(id: 'id1', name: ''));
       await tester.pumpAndSettle();
@@ -182,9 +171,9 @@ void main() {
     'Viewable Object List => Filtering items',
     (tester) async {
       final objectsStream = BehaviorSubject<List<Person>>.seeded([
-        Person(id: 'id1', name: 'name1'),
-        Person(id: 'id2', name: 'name2'),
-        Person(id: 'id3', name: 'name3'),
+        person1,
+        person2,
+        person3,
       ]);
 
       final filterStream = BehaviorSubject.seeded('');
@@ -205,18 +194,9 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name1'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name2'),
-        findsOneWidget,
-      );
-      expect(
-        find.widgetWithText(ViewableObjectListItem<Person>, 'name3'),
-        findsOneWidget,
-      );
+      expectItemShown(tester, person1);
+      expectItemShown(tester, person2);
+      expectItemShown(tester, person3);
 
       filterStream.add('name1');
       await tester.pumpAndSettle();
@@ -279,9 +259,8 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      final lastSecondPageItem = find.widgetWithText(
-        ViewableObjectListItem<Person>,
-        secondPage.last.name,
+      final lastSecondPageItem = find.byKey(
+        ViewableObjectWidgetKeys.titleFor(secondPage.last.id),
       );
 
       await tester.drag(

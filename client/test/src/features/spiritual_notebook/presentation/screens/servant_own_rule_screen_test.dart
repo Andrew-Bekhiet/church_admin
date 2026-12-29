@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/servant_notebook_cubit_fixture.dart';
 
@@ -57,6 +58,7 @@ void main() {
     initGlobalProviderContainer([
       coreNotebookApiProvider.overrideWithValue(notebookApi),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
+      featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
     ]);
   });
 
@@ -123,6 +125,69 @@ void main() {
             .data,
         'قانون جديد يبدأ من ${upcomingDate.leftToRightDate}',
       );
+    });
+
+    group('what he added himself', () {
+      const ownSource = {'kind': 'own'};
+      const itemKey = 'c_0a1b2c3d';
+      const questionKey = 'q_44444444';
+
+      setUp(() {
+        when(() => notebookApi.getRule(profile.id)).thenAnswer(
+          (_) async => RuleView.fromJson(const {
+            'source': 'personal',
+            'weekdays': [
+              {
+                'weekday': 0,
+                'items': [
+                  {
+                    'key': itemKey,
+                    'title': 'زيارة مريض',
+                    'type': 'check',
+                    'target': 1,
+                    'source': ownSource,
+                  },
+                  {
+                    'key': questionKey,
+                    'type': 'check',
+                    'target': 1,
+                    'title': 'اتعلمت إيه؟',
+                    'question': {
+                      'text': 'اتعلمت إيه؟',
+                      'answer_kind': 'text',
+                      'visibility': 'private',
+                      'counts_in_points': false,
+                    },
+                    'source': ownSource,
+                  },
+                ],
+              },
+            ],
+          }),
+        );
+      });
+
+      testWidgets('is tagged in words said to him', (tester) async {
+        await pumpScreen(tester);
+
+        expect(
+          tester
+              .widget<RuleTag>(find.byKey(RuleEntryTileKeys.tagFor(itemKey)))
+              .label,
+          'ضفته لنفسك',
+        );
+        expect(
+          tester
+              .widgetList<RuleTag>(
+                find.descendant(
+                  of: find.byKey(RuleQuestionCardKeys.selfFor(questionKey)),
+                  matching: find.byType(RuleTag),
+                ),
+              )
+              .map((tag) => tag.label),
+          contains('ضفته لنفسك'),
+        );
+      });
     });
 
     group('an item a service rule adds', () {

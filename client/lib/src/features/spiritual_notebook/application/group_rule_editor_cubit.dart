@@ -55,14 +55,27 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   void editItem(RuleItemEdit edit) =>
       _changeDraft((draft) => draft.withItemEdit(edit));
 
-  void addItem(NewRuleItem newItem) => _changeDraft(
-    (draft) => draft.withItemAdded(
-      newItem.toRuleItemAmong(
-        draft.listedItems,
-        newKeyHex: uuid.ruleItemKeyHex,
+  void addItem(NewRuleItem newItem) =>
+      _changeDraft((draft) => _added(draft, newItem));
+
+  void takeQuestions(StandingQuestionsChanges changes) => _changeDraft(
+    (draft) => changes.written.fold(
+      changes.edits.fold(
+        draft,
+        (edited, edit) => edited.withItemEdit(edit),
       ),
+      _added,
     ),
   );
+
+  GroupRuleDraft _added(GroupRuleDraft draft, NewRuleItem newItem) =>
+      draft.withItemAdded(
+        newItem.toRuleItemAmong(
+          draft.listedItems,
+          newKeyHex: uuid.ruleItemKeyHex,
+        ),
+        days: newItem.days,
+      );
 
   Future<void> loadBooks() async {
     if (!state.bibleBooks.needsLoading) return;
@@ -91,6 +104,7 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
     if (draft.problem != null) return;
     final weekdays = draft.week
         .withNewReadingsStartingOn(draft.startsOn)
+        .withSplitsStartingOn(draft.startsOn)
         .weekdays;
     emit(GroupRuleEditorSaving.from(state));
     final written = jsonEncode({

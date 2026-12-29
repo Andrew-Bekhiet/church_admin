@@ -1,7 +1,9 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../features/spiritual_notebook/support/fake_core_server.dart';
 
 void main() {
   const classCohort = CoreCohort(
@@ -180,11 +182,16 @@ void main() {
     for (final ownPage in const <AppRoute>[
       ServantOwnMedalsRoute(profileId: 'profile-1'),
       ServantOwnRuleRoute(profileId: 'profile-1', displayName: 'مينا'),
+      OwnAnswersRoute(profileId: 'profile-1'),
     ]) {
       test("the servant's ${ownPage.path} opens his notebook", () {
         expect(reopen(ownPage), [home, const ServantNotebookRoute()]);
       });
     }
+
+    test("the servant's own items return home", () {
+      expect(reopen(const OwnItemsRoute(profileId: 'profile-1')), [home]);
+    });
 
     test("a notebook member's page returns home", () {
       final member = ResolvedPersonInfo.fromPerson(person);
@@ -196,6 +203,49 @@ void main() {
         'class', () {
       expect(reopen(const CohortRulesRoute(cohort: classCohort)), [home]);
     });
+
+    test("a question's answers return home, as the address holds no text of "
+        'the question', () {
+      const route = CohortAnswersRoute(
+        cohort: classCohort,
+        question: CohortQuestion(
+          key: 'q_00000001',
+          question: RuleQuestion(
+            text: 'اتعلمت إيه؟',
+            answerKind: AnswerKind.text,
+            visibility: AnswerVisibility.shared,
+            countsInPoints: false,
+          ),
+          weekdays: {CoreWeekday.sunday},
+          ruleId: 'rule-1',
+          cohortName: 'رابعة',
+        ),
+      );
+
+      expect(codec.encode([route]), Uri(path: CohortAnswersRoute.routePath));
+      expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
+      expect(reopen(route), [home]);
+    });
+
+    blocTest<PersonAnswersCubit, PersonAnswersState>(
+      "a member's answers return home, and name nothing of him",
+      build: () => PersonAnswersCubit(
+        personRef: person.id,
+        questionsApi: CoreQuestionsApi(http: FakeCoreServer().httpClient),
+      ),
+      verify: (answers) {
+        final route = PersonAnswersRoute(
+          cohort: classCohort,
+          person: ResolvedPersonInfo.fromPerson(person),
+          answers: answers,
+        );
+
+        expect(codec.encode([route]), Uri(path: PersonAnswersRoute.routePath));
+        expect(route.analyticsProperties, {'cohort_kind': 'classCohort'});
+        expect('$route', isNot(contains('PersonAnswersLoading')));
+        expect(reopen(route), [home]);
+      },
+    );
 
     test("a class's rule editor returns home, as the address does not name "
         'the class', () {
@@ -221,6 +271,45 @@ void main() {
       expect(reopen(const GroupRuleRoute(cohort: classCohort, rule: rule)), [
         home,
       ]);
+    });
+
+    test('«الأسئلة الثابتة» returns home, its address saying nothing of the '
+        'rule', () {
+      final week = RuleWeek.of(const []);
+
+      expect(
+        reopen(
+          StandingQuestionsRoute(
+            saved: week,
+            week: week,
+            oldAnswers: OldAnswersNotes(
+              weekBeforeChange: week,
+              from: const CairoDay(year: 2026, month: 12, day: 10),
+              today: const CairoDay(year: 2026, month: 12, day: 10),
+            ),
+          ),
+        ),
+        [home],
+      );
+    });
+
+    test("an answer returns home, as the address holds no words", () {
+      const route = AnswerQuestionRoute(
+        profileId: 'profile-1',
+        question: QuestionToAnswer(
+          day: '2026-12-22',
+          itemKey: 'q_0a1b2c3d',
+          seen: SeenQuestion(
+            text: 'سؤال خاص',
+            visibility: AnswerVisibility.private,
+          ),
+          answerKind: AnswerKind.text,
+          isEditable: true,
+        ),
+      );
+
+      expect(const AppRouteUrlCodec().encode([route]), Uri(path: route.path));
+      expect(reopen(route), [home]);
     });
 
     group('«فصلي»', () {

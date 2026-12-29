@@ -11,10 +11,21 @@ class ServantMemberRuleEditor extends StatelessWidget {
   final List<CoreCohort> knownCohorts;
   final bool canAddItems;
 
+  final VoidCallback? onStandingQuestions;
+
+  final bool locksVerses;
+
+  final Key? problemKey;
+
+  bool get asksQuestions => onStandingQuestions != null;
+
   const ServantMemberRuleEditor({
     required this.state,
     required this.knownCohorts,
     required this.canAddItems,
+    this.locksVerses = false,
+    this.onStandingQuestions,
+    this.problemKey,
     super.key,
   });
 
@@ -53,10 +64,20 @@ class ServantMemberRuleEditor extends StatelessWidget {
               style: mutedStyle,
             ),
           ),
+        if (state case ServantMemberRuleSaveBlocked(:final versesOutsideDates?))
+          AnnouncedErrorText(
+            versesOutsideDates.inWordsFrom(state.today, isNewRule: false),
+            key: problemKey,
+            textKey: ServantMemberRuleScreenKeys.versesOutsideDates,
+          ),
         Text('دوسة تضيف أو تعدّل الأيام', style: mutedStyle),
         RuleSectionsView(
           entries: state.entries,
+          today: state.today,
           knownCohorts: knownCohorts,
+          locksQuestions: !asksQuestions,
+          locksVerses: locksVerses,
+          onStandingQuestions: onStandingQuestions,
           onTap: isSaving
               ? null
               : (entry) => unawaited(_editItem(context, entry)),
@@ -64,6 +85,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
         if (canAddItems)
           RuleAddItemButton(
             key: ServantMemberRuleScreenKeys.addItem,
+            offersQuestions: asksQuestions,
             onPressed: isSaving ? null : () => unawaited(_addItem(context)),
           ),
         if (rule.groupEntries.isNotEmpty)
@@ -71,6 +93,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: ServantMemberRuleScreenKeys.groupItems,
             rule: rule,
             knownCohorts: knownCohorts,
+            today: state.today,
           ),
       ],
     );
@@ -82,34 +105,69 @@ class ServantMemberRuleEditor extends StatelessWidget {
   Future<void> _editItem(BuildContext context, RuleEntry entry) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final edit = await RuleItemSheet.show(context, entry: entry);
+    final edit = await switch (entry.item) {
+      RuleItem(question: _?) => _editQuestion(context, entry),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: state.savedWeek.itemWith(entry.item.key),
+        startsOn: state.firstDay,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
     if (edit != null) cubit.editItem(edit);
+  }
+
+  Future<RuleItemEdit?> _editQuestion(BuildContext context, RuleEntry entry) {
+    final questions = context.read<RuleQuestionsCubit>();
+
+    return QuestionSheet.show(
+      context,
+      entry: entry,
+      oldAnswers: OldAnswersNotes(
+        weekBeforeChange: state.weekBeforeChange,
+        from: state.firstDay,
+        today: state.today,
+      ).of(entry.item.key),
+      suggestions: (onChosen) =>
+          RuleSuggestions(questions: questions, onChosen: onChosen),
+    );
   }
 
   Future<void> _addItem(BuildContext context) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final item = await showModalBottomSheet<NewRuleItem>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (context) =>
-          BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
-            bloc: cubit,
-            builder: (context, state) {
-              final loaded = switch (state) {
-                final ServantMemberRuleLoaded loaded => loaded,
-                _ => null,
-              };
+    final item = await AddRuleItemSheet.pickNewItem(
+      context,
+      writeQuestion: () {
+        final questions = context.read<RuleQuestionsCubit>();
 
-              return AddRuleItemSheet(
-                programItems: loaded?.programItemsToAdd ?? const [],
-                books: loaded?.bibleBooks.books,
-                booksFailed: loaded?.bibleBooks is BibleBooksFailed,
-                onLoadBooks: () => unawaited(cubit.loadBooks()),
-              );
-            },
-          ),
+        return QuestionSheet.showNew(
+          context,
+          suggestions: (onChosen) =>
+              RuleSuggestions(questions: questions, onChosen: onChosen),
+        );
+      },
+      writeVerses: () =>
+          RuleVersesSheet.showNew(context, startsOn: state.firstDay),
+      sheet: (_) => BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
+        bloc: cubit,
+        builder: (_, state) {
+          final loaded = switch (state) {
+            final ServantMemberRuleLoaded loaded => loaded,
+            _ => null,
+          };
+
+          return AddRuleItemSheet(
+            programItems: loaded?.programItemsToAdd ?? const [],
+            books: loaded?.bibleBooks.books,
+            booksFailed: loaded?.bibleBooks is BibleBooksFailed,
+            onLoadBooks: () => unawaited(cubit.loadBooks()),
+            offersQuestions: asksQuestions,
+            offersVerses: !locksVerses,
+          );
+        },
+      ),
     );
     if (item != null) cubit.addItem(item);
   }

@@ -10,6 +10,7 @@ import '../../../../../utils.dart';
 
 void main() {
   const newName = 'اسم جديد';
+  const openButton = ValueKey(#openButton);
 
   late FakeLoggingService logging;
 
@@ -31,6 +32,7 @@ void main() {
       MaterialApp(
         home: Builder(
           builder: (context) => TextButton(
+            key: openButton,
             onPressed: () => showDialog<Set<Person>>(
               context: context,
               builder: (context) => MultiObjectSelectionDialog<Person>(
@@ -52,7 +54,7 @@ void main() {
         ),
       ),
     );
-    await tester.tap(find.text('open'));
+    await tester.tap(find.byKey(openButton));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), newName);
     await tester.pumpAndSettle();
@@ -62,9 +64,11 @@ void main() {
       'raises nothing', (tester) async {
     final creation = Completer<Person>();
     await openDialogAndTypeNewName(tester, (_) => creation.future);
-    await tester.tap(find.text('إضافة $newName'));
+    await tester.tap(
+      find.byKey(MultiObjectSelectionDialogKeys.addCustomButton),
+    );
     await tester.pump();
-    await tester.tap(find.text('تم'));
+    await tester.tap(find.byKey(MultiObjectSelectionDialogKeys.doneButton));
     await tester.pumpAndSettle();
 
     creation.complete(Person(id: 'new', name: newName));
@@ -80,7 +84,9 @@ void main() {
       (_) => Future.error(Exception('offline')),
     );
 
-    await tester.tap(find.text('إضافة $newName'));
+    await tester.tap(
+      find.byKey(MultiObjectSelectionDialogKeys.addCustomButton),
+    );
     await tester.pumpAndSettle();
 
     expect(find.byType(CAErrorDialog), findsOneWidget);

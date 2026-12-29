@@ -38,6 +38,27 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   );
 
   final GlobalKey _problemKey = GlobalKey();
+  bool _isOnStandingQuestions = false;
+
+  // None while questions are off, so nothing is asked of the Core.
+  RuleQuestionsCubit? _questions;
+
+  late final _suggestions = switch (_questions) {
+    final questions? => (ValueChanged<String> onChosen) => RuleSuggestions(
+      questions: questions,
+      onChosen: onChosen,
+    ),
+    null => null,
+  };
+
+  @override
+  void initState() {
+    super.initState();
+    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+      final questions = _questions = RuleQuestionsCubit();
+      unawaited(questions.load());
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -49,9 +70,10 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
             widget.onSaved(saved);
           }
         },
-        builder: (_, state) => UnsavedRuleChangesGuard(
+        builder: (_, state) => UnsavedChangesGuard(
           hasUnsavedChanges: state.hasUnsavedChanges,
           isSaving: state.isSaving,
+          words: LeavingWords.ruleEditor(isSaving: state.isSaving),
           child: Scaffold(
             appBar: AppBar(
               title: Text(switch (state.draft) {
@@ -64,9 +86,15 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
               isSaving: state.isSaving,
               note: state.draft.reachInWords(widget.cohort),
               error: switch (state.saveError) {
-                CoreFeatureDisabledException() =>
+                CoreFeatureDisabledException(isAboutVerses: false) =>
                   CohortRulesScreen.featureOffMessage,
-                final error => error?.userMessage,
+                final error => error?.inRuleSaveWords(
+                  addsQuestion: state.draft.week.addsQuestionTo(
+                    state.draft.savedWeek,
+                  ),
+                  where: 'في ${widget.cohort.name}',
+                  week: state.draft.week,
+                ),
               },
               onSave: () => unawaited(_save()),
             ),
@@ -78,6 +106,11 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
               onEditItem: (entry) => unawaited(_editItem(entry)),
               onOpenSettings: () => unawaited(_openSettings()),
               onAddItem: () => unawaited(_addItem()),
+              locksVerses:
+                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              onStandingQuestions: _questions == null
+                  ? null
+                  : () => unawaited(_openStandingQuestions()),
             ),
           ),
         ),
@@ -108,28 +141,74 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
 
   Future<void> _editItem(RuleEntry entry) async {
     if (!context.isCurrentRoute) return;
-    final edit = await RuleItemSheet.show(context, entry: entry);
+    final draft = _cubit.state.draft;
+    final edit = await switch (entry.item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        oldAnswers: _oldAnswersOf(draft).of(entry.item.key),
+        suggestions: _suggestions,
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: draft.savedWeek.itemWith(entry.item.key),
+        startsOn: draft.startsOn,
+        endsOn: draft.endsOn,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
     if (edit != null) _cubit.editItem(edit);
+  }
+
+  Future<void> _openStandingQuestions() async {
+    // A pushed route is not seen in the same frame, so a flag holds it.
+    if (_isOnStandingQuestions || !context.isCurrentRoute) return;
+    _isOnStandingQuestions = true;
+    try {
+      final draft = _cubit.state.draft;
+      final changes = await StandingQuestionsRoute(
+        saved: draft.savedWeek,
+        week: draft.week,
+        oldAnswers: _oldAnswersOf(draft),
+      ).pushForResult<StandingQuestionsChanges>(context);
+      if (changes != null) _cubit.takeQuestions(changes);
+    } finally {
+      _isOnStandingQuestions = false;
+    }
   }
 
   Future<void> _addItem() async {
     if (!context.isCurrentRoute) return;
-    final item = await showModalBottomSheet<NewRuleItem>(
-      context: context,
-      isScrollControlled: true,
-      showDragHandle: true,
-      builder: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
+    final item = await AddRuleItemSheet.pickNewItem(
+      context,
+      writeQuestion: () =>
+          QuestionSheet.showNew(context, suggestions: _suggestions),
+      writeVerses: () => RuleVersesSheet.showNew(
+        context,
+        startsOn: _cubit.state.draft.startsOn,
+        endsOn: _cubit.state.draft.endsOn,
+      ),
+      sheet: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
         builder: (_, state) => AddRuleItemSheet(
           programItems: state.draft.programItemsToAdd,
           books: state.bibleBooks.books,
           booksFailed: state.bibleBooks is BibleBooksFailed,
           onLoadBooks: () => unawaited(_cubit.loadBooks()),
+          offersQuestions: _questions != null,
+          offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
         ),
       ),
     );
     if (item != null) _cubit.addItem(item);
   }
+
+  OldAnswersNotes _oldAnswersOf(GroupRuleDraft draft) => OldAnswersNotes(
+    weekBeforeChange: draft.weekBeforeChange,
+    from: draft.startsOn,
+    today: draft.today,
+  );
 
   Future<void> _save() async {
     _cubit.showWhatStopsSaving();
@@ -159,6 +238,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_questions?.close());
 
     super.dispose();
   }

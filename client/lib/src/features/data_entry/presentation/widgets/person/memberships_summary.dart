@@ -8,7 +8,12 @@ class MembershipsSummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (services.isEmpty) return const Text('لا يوجد خدمات أو مجموعات');
+    if (services.isEmpty) {
+      return const Text(
+        'لا يوجد خدمات أو مجموعات',
+        key: MembershipsSummaryKeys.empty,
+      );
+    }
 
     return ExcludeFocus(
       child: IgnorePointer(
@@ -40,4 +45,8 @@ class MembershipsSummary extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class MembershipsSummaryKeys extends WidgetKeys {
+  static const Key empty = ValueKey((MembershipsSummaryKeys, #empty));
 }

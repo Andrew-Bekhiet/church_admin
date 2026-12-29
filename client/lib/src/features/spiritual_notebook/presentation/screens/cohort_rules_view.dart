@@ -17,10 +17,14 @@ class CohortRulesView extends StatelessWidget {
 
   final ValueChanged<GroupRule>? onOpen;
 
+  /// The rules being ended, by id.
+  final Set<String> endingRuleIds;
+
   const CohortRulesView({
     required this.cohort,
     required this.state,
     required this.onEnd,
+    this.endingRuleIds = const {},
     this.onEdit,
     this.onOpen,
     super.key,
@@ -73,11 +77,19 @@ class CohortRulesView extends StatelessWidget {
                 GroupRuleCard(
                   rule: rule,
                   inheritedInWords: rule.inheritedInWords(cohort),
-                  onEdit: _editOf(rule),
+                  onEdit: switch (onEdit) {
+                    final edit? when _mayChange(rule) => () => edit(rule),
+                    _ => null,
+                  },
                   onEnd: _mayChange(rule) && !state.isEnding
                       ? () => onEnd(rule)
                       : null,
-                  onOpen: _editOf(rule) == null ? _openOf(rule) : null,
+                  onOpen: switch (onOpen) {
+                    final open? when onEdit == null || !_mayChange(rule) =>
+                      () => open(rule),
+                    _ => null,
+                  },
+                  isEnding: endingRuleIds.contains(rule.id),
                 ),
             ],
           ExpansionTile(
@@ -121,7 +133,10 @@ class CohortRulesView extends StatelessWidget {
                   GroupRuleCard(
                     rule: rule,
                     inheritedInWords: rule.inheritedInWords(cohort),
-                    onOpen: _openOf(rule),
+                    onOpen: switch (onOpen) {
+                      final open? => () => open(rule),
+                      null => null,
+                    },
                   ),
             ],
           ),
@@ -132,16 +147,6 @@ class CohortRulesView extends StatelessWidget {
 
   bool _mayChange(GroupRule rule) =>
       rule.canEdit && rule.inheritedInWords(cohort) == null;
-
-  VoidCallback? _editOf(GroupRule rule) => switch (onEdit) {
-    final edit? when _mayChange(rule) => () => edit(rule),
-    _ => null,
-  };
-
-  VoidCallback? _openOf(GroupRule rule) => switch (onOpen) {
-    final open? => () => open(rule),
-    null => null,
-  };
 }
 
 abstract final class CohortRulesViewKeys extends WidgetKeys {

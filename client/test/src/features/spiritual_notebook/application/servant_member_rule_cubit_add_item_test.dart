@@ -149,7 +149,11 @@ void main() {
             'aaaaaaaa-0000-4000-8000-000000000000',
             'bbbbbbbb-0000-4000-8000-000000000000',
           ].iterator;
-          when(uuid.v4).thenAnswer((_) => (drawn..moveNext()).current);
+          when(uuid.v4).thenAnswer((_) {
+            drawn.moveNext();
+
+            return drawn.current;
+          });
 
           return buildCubit(uuid: uuid);
         },
@@ -266,8 +270,8 @@ void main() {
           final drawn = [
             'aaaaaaaa-0000-4000-8000-000000000000',
             'bbbbbbbb-0000-4000-8000-000000000000',
-          ].iterator;
-          when(uuid.v4).thenAnswer((_) => (drawn..moveNext()).current);
+          ];
+          when(uuid.v4).thenAnswer((_) => drawn.removeAt(0));
 
           return buildCubit(uuid: uuid);
         },

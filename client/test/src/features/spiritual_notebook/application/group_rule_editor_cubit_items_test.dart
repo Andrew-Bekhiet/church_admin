@@ -297,6 +297,7 @@ void main() {
         unawaited(cubit.save());
         unawaited(cubit.save());
       },
+      expect: () => contains(isA<GroupRuleEditorSaving>()),
       verify: (_) => verify(edit).called(1),
     );
 

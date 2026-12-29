@@ -63,8 +63,14 @@ class ItemSource with _$ItemSource {
 
   /// [origin] as short as a tag takes it: a class or a service is not named
   /// where its kind is known. None for his own rule when nobody is named.
-  String? tagInWords({Iterable<CoreCohort> known = const []}) => switch (kind) {
+  /// [toItsWriter] when the reader is the one whose rule it is.
+  String? tagInWords({
+    Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
+  }) => switch (kind) {
     RuleSource.program => 'قانون المرحلة',
+
+    RuleSource.own => toItsWriter ? kind.labelToItsWriter : kind.label,
 
     RuleSource.personal => _fromSetterInWords,
 

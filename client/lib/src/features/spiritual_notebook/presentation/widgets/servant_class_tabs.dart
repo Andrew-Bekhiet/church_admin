@@ -35,6 +35,9 @@ class ServantClassTabs extends StatefulWidget {
 
 class _ServantClassTabsState extends State<ServantClassTabs>
     with TickerProviderStateMixin {
+  static const double _sampleFontSize = 10;
+  static const double _largeSampleFontSize = 13;
+
   late List<ServantClassTab> _tabs = widget.views.keys.toList();
   late ServantClassTab _open = widget.initial;
   late TabController _controller = _controllerOn(widget.initial);
@@ -87,45 +90,54 @@ class _ServantClassTabsState extends State<ServantClassTabs>
   @override
   Widget build(BuildContext context) {
     if (widget.views.length == 1) return widget.views.values.single;
-    final hasLargeText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final hasLargeText =
+        MediaQuery.textScalerOf(context).scale(_sampleFontSize) >
+        _largeSampleFontSize;
 
     return Column(
       children: [
-        TabBar(
-          key: ServantClassTabsKeys.bar,
-          controller: _controller,
-          onTap: _goBackFromClosedTab,
-          isScrollable: hasLargeText,
-          tabAlignment: hasLargeText ? TabAlignment.start : null,
-          tabs: [
-            for (final tab in _tabs)
-              Tab(
-                key: ServantClassTabsKeys.tabFor(tab),
-                child: ServantClassTabLabel(
-                  isShrunkToFit: !hasLargeText,
-                  child: switch (tab) {
-                    _ when widget.closedTabs.contains(tab) => Row(
-                      key: ServantClassTabsKeys.labelFor(tab),
-                      mainAxisSize: MainAxisSize.min,
-                      spacing: 6,
-                      children: [
-                        Text(tab.label),
-                        const SpiritualNotebookTag.comingSoon(),
-                      ],
+        LayoutBuilder(
+          builder: (_, constraints) {
+            final isScrollable =
+                hasLargeText || !_doLabelsFit(constraints.maxWidth);
+
+            return TabBar(
+              key: ServantClassTabsKeys.bar,
+              controller: _controller,
+              onTap: _goBackFromClosedTab,
+              isScrollable: isScrollable,
+              tabAlignment: isScrollable ? TabAlignment.start : null,
+              tabs: [
+                for (final tab in _tabs)
+                  Tab(
+                    key: ServantClassTabsKeys.tabFor(tab),
+                    child: ServantClassTabLabel(
+                      isShrunkToFit: !isScrollable,
+                      child: switch (tab) {
+                        _ when widget.closedTabs.contains(tab) => Row(
+                          key: ServantClassTabsKeys.labelFor(tab),
+                          mainAxisSize: MainAxisSize.min,
+                          spacing: 6,
+                          children: [
+                            Text(tab.label),
+                            const SpiritualNotebookTag.comingSoon(),
+                          ],
+                        ),
+                        ServantClassTab.requests => Text(
+                          _requestsLabel,
+                          semanticsLabel: _spokenRequestsLabel,
+                          key: ServantClassTabsKeys.labelFor(tab),
+                        ),
+                        _ => Text(
+                          tab.label,
+                          key: ServantClassTabsKeys.labelFor(tab),
+                        ),
+                      },
                     ),
-                    ServantClassTab.requests => Text(
-                      _requestsLabel,
-                      semanticsLabel: _spokenRequestsLabel,
-                      key: ServantClassTabsKeys.labelFor(tab),
-                    ),
-                    _ => Text(
-                      tab.label,
-                      key: ServantClassTabsKeys.labelFor(tab),
-                    ),
-                  },
-                ),
-              ),
-          ],
+                  ),
+              ],
+            );
+          },
         ),
         Expanded(
           child: TabBarView(
@@ -138,6 +150,30 @@ class _ServantClassTabsState extends State<ServantClassTabs>
         ),
       ],
     );
+  }
+
+  // Whether tabs of equal width, [width] together, hold every label's words.
+  bool _doLabelsFit(double width) {
+    final painter = TextPainter(
+      textDirection: Directionality.of(context),
+      textScaler: MediaQuery.textScalerOf(context),
+    );
+    final style =
+        TabBarTheme.of(context).labelStyle ?? TextTheme.of(context).titleSmall;
+    final room = width / _tabs.length - kTabLabelPadding.horizontal;
+    final doFit = _tabs.every((tab) {
+      painter
+        ..text = TextSpan(
+          text: tab == ServantClassTab.requests ? _requestsLabel : tab.label,
+          style: style,
+        )
+        ..layout();
+
+      return painter.width <= room;
+    });
+    painter.dispose();
+
+    return doFit;
   }
 
   void _goBackFromClosedTab(int index) {

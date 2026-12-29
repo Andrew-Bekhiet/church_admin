@@ -5,7 +5,6 @@ import 'package:equatable/equatable.dart';
 /// They are no copy of a week, so they can be shown on whichever rule the
 /// chosen first day finds.
 class RuleEdits extends Equatable {
-  /// Each edit by its item's key.
   final Map<String, RuleItemEdit> _byKey;
 
   Iterable<RuleItem> get items => _byKey.values.map((edit) => edit.item);
@@ -37,6 +36,18 @@ class RuleEdits extends Equatable {
         SetRuleItem(:final days, :final target),
       ) =>
         SetRuleItem(item, days ?? daysBefore, target: target ?? targetBefore),
+      // New days keep the question asked before them.
+      (
+        SetRuleQuestion(:final question, days: final daysBefore),
+        SetRuleItem(:final days),
+      ) =>
+        SetRuleQuestion(item, question, days ?? daysBefore),
+      (
+        SetRuleVerses(:final verses, days: final daysBefore),
+        SetRuleItem(:final days),
+      )
+          when days == null || days.isNotEmpty =>
+        SetRuleVerses(item, verses, days: days ?? daysBefore),
       _ => edit.withItem(item),
     };
     if (savedWeek.withEdit(merged) == savedWeek) {

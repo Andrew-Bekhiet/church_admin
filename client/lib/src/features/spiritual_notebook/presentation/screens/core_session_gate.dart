@@ -19,8 +19,8 @@ class CoreSessionGate extends StatefulWidget {
   /// spinner otherwise.
   final NotebookSkeletonShape? loadingShape;
 
-  /// Whether the states before ready show: a loader, or why the notebook is
-  /// out of reach and a way to retry.
+  // Whether the states before ready show: a loader, or why the notebook is
+  // out of reach and a way to retry.
   final bool _showsStatus;
 
   const CoreSessionGate({
@@ -73,12 +73,12 @@ class _CoreSessionGateState extends State<CoreSessionGate> {
         BlocProvider.value(value: _bootstrapCubit),
       ],
       child: BlocConsumer<CoreSessionCubit, CoreSessionState>(
-        listener: (context, sessionState) {
+        listener: (_, sessionState) {
           if (sessionState is CoreSessionReady) {
             unawaited(_bootstrapCubit.load());
           }
         },
-        builder: (context, sessionState) {
+        builder: (_, sessionState) {
           final status = switch (sessionState) {
             CoreSessionInitial() ||
             CoreSessionLoading() => switch (widget.loadingShape) {

@@ -6,7 +6,7 @@ import '../../material_ui_test_app.dart';
 
 void main() {
   group('BuildContext.isCurrentRoute', () {
-    const screen = ValueKey('screen');
+    const screen = ValueKey(#screen);
 
     Future<BuildContext> pumpScreen(WidgetTester tester) async {
       await tester.pumpWidget(

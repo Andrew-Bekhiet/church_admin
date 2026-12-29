@@ -19,7 +19,7 @@ class DefaultMeetingFields extends StatelessWidget {
         ),
         ListenableBuilder(
           listenable: form.isCreated,
-          builder: (context, _) => form.isCreated.fieldValue
+          builder: (_, _) => form.isCreated.fieldValue
               ? AdvancedTextInput<ObjectEditError>(
                   key: DefaultMeetingFieldsKeys.name,
                   field: form.name,
@@ -33,7 +33,7 @@ class DefaultMeetingFields extends StatelessWidget {
   }
 }
 
-abstract final class DefaultMeetingFieldsKeys {
-  static const Key isCreated = ValueKey('Default Meeting Is Created Key');
-  static const Key name = ValueKey('Default Meeting Name Key');
+abstract final class DefaultMeetingFieldsKeys extends WidgetKeys {
+  static const Key isCreated = ValueKey((DefaultMeetingFieldsKeys, #isCreated));
+  static const Key name = ValueKey((DefaultMeetingFieldsKeys, #name));
 }

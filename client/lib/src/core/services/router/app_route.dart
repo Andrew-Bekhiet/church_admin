@@ -41,9 +41,14 @@ part 'package:church_admin/src/features/home/presentation/navigation/my_account_
 part 'package:church_admin/src/features/local_auth/presentation/navigation/biometrics_auth_route.dart';
 part 'package:church_admin/src/features/maps/presentation/navigation/visits_map_route.dart';
 part 'package:church_admin/src/features/settings/presentation/navigation/settings_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/answer_question_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/cohort_answers_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/cohort_rules_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/group_rule_editor_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/group_rule_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/own_answers_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/own_items_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/person_answers_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_account_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_class_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_leaderboard_route.dart';
@@ -56,6 +61,7 @@ part 'package:church_admin/src/features/spiritual_notebook/presentation/navigati
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_medals_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_own_rule_route.dart';
 part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/servant_requests_route.dart';
+part 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/standing_questions_route.dart';
 part 'package:church_admin/src/features/under_maintenance/presentation/navigation/under_maintenance_route.dart';
 part 'package:church_admin/src/features/update_user_data/presentation/navigation/update_user_spirit_data_route.dart';
 part 'package:church_admin/src/features/updates/presentation/navigation/force_update_route.dart';

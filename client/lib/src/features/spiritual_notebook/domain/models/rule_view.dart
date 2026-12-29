@@ -11,7 +11,6 @@ part 'rule_view.g.dart';
 class RuleView with _$RuleView {
   static const String _locale = 'ar_EG';
 
-  /// [key] of the rule's `set_by`.
   static Object? _inSetBy(Map<dynamic, dynamic> json, String key) =>
       CoreJson.object(json, 'set_by')[key];
 
@@ -35,6 +34,15 @@ class RuleView with _$RuleView {
 
   @JsonKey(readValue: CoreJson.objects, defaultValue: <RuleItem>[])
   final List<RuleItem> offeredItems;
+
+  /// What the person added for himself, as a follower gets it: read only,
+  /// never part of [weekdays] nor written back.
+  @JsonKey(
+    name: 'own_weekdays',
+    readValue: CoreJson.objects,
+    defaultValue: <RuleWeekday>[],
+  )
+  final List<RuleWeekday> ownItemsWeekdays;
 
   @JsonKey(readValue: CoreJson.objectOrNull)
   final RuleView? upcoming;
@@ -74,8 +82,10 @@ class RuleView with _$RuleView {
       ),
   ]).entries;
 
-  /// An item is here once for each day that has it, as its days may come
-  /// from different rules.
+  List<HeldRuleEntry> get ownEntries => RuleWeek.of(ownItemsWeekdays).entries;
+
+  // An item is here once for each day that has it, as its days may come
+  // from different rules.
   Iterable<RuleItem> get _groupItemsDayByDay =>
       weekdays.expand((day) => day.items).where((item) => item.isFromGroupRule);
 
@@ -98,13 +108,16 @@ class RuleView with _$RuleView {
                 weekday: day.weekday,
                 items: [
                   for (final item in day.items)
-                    if (!item.isFromGroupRule) item.own,
+                    if (!item.isFromGroupRule &&
+                        item.source?.kind != RuleSource.own)
+                      item.own,
                 ],
               ),
           ],
   );
 
-  /// «وبندين زيادة»; none when nothing is added.
+  RuleSetByKind? get setBy => RuleSetByKind.maybeFromWire(setByKind);
+
   String? get _addedItemsInWords {
     final count = addedItemsCount;
     if (count == 0) return null;
@@ -136,6 +149,7 @@ class RuleView with _$RuleView {
     required this.weekdays,
     required this.offeredItems,
     this.groupRules = const [],
+    this.ownItemsWeekdays = const [],
     this.setByName,
     this.effectiveDate,
     this.upcoming,
@@ -152,6 +166,25 @@ class RuleView with _$RuleView {
         _ => null,
       };
 
+  /// The days' items his own may not repeat in a save dated [day]. Beside a
+  /// coming rule, what classes and services hold now still counts.
+  List<RuleWeekday> weekdaysHeldFrom(CairoDay day) {
+    final next = upcoming;
+    if (next == null || comingRuleSince(day) == null) return weekdays;
+
+    return [
+      ...next.weekdays,
+      for (final held in weekdays)
+        RuleWeekday(
+          weekday: held.weekday,
+          items: [
+            for (final item in held.items)
+              if (item.isFromGroupRule) item,
+          ],
+        ),
+    ];
+  }
+
   /// The rule in force on [day]: this one, or the coming one once it has
   /// started. A coming rule that lists no offered items takes this one's.
   RuleView ruleFrom(CairoDay day) => switch (upcoming) {
@@ -164,6 +197,7 @@ class RuleView with _$RuleView {
               effectiveDate: next.effectiveDate,
               weekdays: next.weekdays,
               offeredItems: offeredItems,
+              ownItemsWeekdays: next.ownItemsWeekdays,
               upcoming: next.upcoming,
               fullRuleSource: next.fullRuleSource,
               groupRules: next.groupRules,
@@ -198,7 +232,7 @@ class RuleView with _$RuleView {
     ?switch (this) {
       RuleView(setterName: final name?) => 'حطّه $name',
       RuleView(isGroupRuleFull: true) => null,
-      RuleView(setByKind: 'program') => 'من البرنامج',
+      RuleView(setBy: RuleSetByKind.program) => 'من البرنامج',
       _ when ownRule => 'شخصي',
       _ => null,
     },

@@ -22,7 +22,7 @@ class ServantClassScreen extends StatelessWidget {
               bloc: SpiritualNotebookBootstrapCubit.I,
               selector: (bootstrap) =>
                   bootstrap.selectedCohort?.isServantsCohort ?? false,
-              builder: (context, isServants) => Text(
+              builder: (_, isServants) => Text(
                 isServants ? CoreCohortKind.servants.label : 'فصلي',
                 key: ServantClassScreenKeys.title,
               ),

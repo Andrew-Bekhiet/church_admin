@@ -29,9 +29,22 @@ sealed class RuleEntry extends Equatable {
 
   List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
   });
 
   List<String> raisesInWords({Iterable<CoreCohort> known = const []});
+
+  /// Without a last day the Core counted for other dates of the rule; one
+  /// after [endsOn] still says that the rule ends first.
+  RuleEntry withoutOldLastDay(CairoDay? endsOn) => switch (this) {
+    HeldRuleEntry(:final held) => HeldRuleEntry(
+      held.withoutLastDayUpTo(endsOn),
+    ),
+    RemovedRuleEntry(:final lastHeld) => RemovedRuleEntry(
+      lastHeld.withoutLastDayUpTo(endsOn),
+    ),
+    OfferedRuleEntry() => this,
+  };
 }
 
 /// An item the rule has.
@@ -44,7 +57,7 @@ final class HeldRuleEntry extends RuleEntry {
   final String? daysInWords;
 
   @override
-  RuleItem get item => held.onFirstDay;
+  RuleItem get item => held.whole;
 
   @override
   bool get isInRule => true;
@@ -94,15 +107,22 @@ final class HeldRuleEntry extends RuleEntry {
     : held = RuleItemByDay({day: item}),
       daysInWords = null;
 
+  String lockedInWords({Iterable<CoreCohort> known = const []}) => [
+    for (final source in sources(known: known)) source.label,
+    'بيتغير من هناك',
+  ].join('. ');
+
   /// Each rule it comes from once. Where its days differ in it, only the
   /// classes' and services' rules, each with its days.
   @override
   List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
   }) => [
     for (final part in held.splitByNonNull((item) => item.source))
       if (part.onFirstDay.source case final source?)
-        if (source.tagInWords(known: known) case final words?)
+        if (source.tagInWords(known: known, toItsWriter: toItsWriter)
+            case final words?)
           if (_daysOf(part) case final days?) ...[
             if (source.kind == RuleSource.cohort)
               RuleEntrySource(words, daysInWords: days),
@@ -126,7 +146,7 @@ final class HeldRuleEntry extends RuleEntry {
         },
   ];
 
-  /// None when [part] is on all its days.
+  // None when [part] is on all its days.
   String? _daysOf(RuleItemByDay part) =>
       part.days.length == held.days.length ? null : part.daysInWords;
 }
@@ -162,6 +182,7 @@ final class OfferedRuleEntry extends RuleEntry {
   @override
   List<RuleEntrySource> sources({
     Iterable<CoreCohort> known = const [],
+    bool toItsWriter = false,
   }) => const [];
 
   @override
@@ -180,5 +201,5 @@ final class RemovedRuleEntry extends OfferedRuleEntry {
   @override
   List<Object?> get props => [lastHeld];
 
-  RemovedRuleEntry(this.lastHeld) : super(lastHeld.onFirstDay);
+  RemovedRuleEntry(this.lastHeld) : super(lastHeld.whole);
 }

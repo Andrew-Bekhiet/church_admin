@@ -47,18 +47,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
   Future<void> addBook(AddBookSheetResult book) => _submit(
     action: (#addBook, book.driveUrl),
     content: book,
-    write: (opId) => _supervisionApi.addLibraryBook(
-      opId: opId,
-      title: book.title,
-      driveUrl: book.driveUrl,
-      notify: book.notify,
-      stages: [for (final stage in book.stages) stage.wireName],
-      notifyText: book.notifyText,
-      author: book.author,
-      category: book.category,
-      pages: book.pages,
-      note: book.note,
-    ),
+    write: (opId) => _supervisionApi.addLibraryBook(opId: opId, book: book),
     apply: (loaded, added) => ServantLibraryBookAdded.from(
       loaded.copyWith(books: [added, ...loaded.books]),
       added,
@@ -77,8 +66,8 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
     ),
   );
 
-  /// Sends one change; a second waits until the first is answered. A 403 hides
-  /// adding and removing.
+  // Sends one change; a second waits until the first is answered. A 403 hides
+  // adding and removing.
   Future<void> _submit<T>({
     required Object action,
     required Object? content,

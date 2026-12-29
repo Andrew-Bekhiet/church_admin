@@ -26,14 +26,14 @@ void main() {
       withPageBelow: true,
     );
 
-    await tester.tap(find.byTooltip('حذف'));
+    await tester.tap(find.byKey(EditPersonScrollViewKeys.deleteButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
     expect(harness.persons.deletedPersonIds, [person.id]);
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 
   testWidgets('leaving while the deletion is in flight shows no snackbar', (
@@ -45,16 +45,16 @@ void main() {
       UpdatePerson(person: person),
       withPageBelow: true,
     );
-    await tester.tap(find.byTooltip('حذف'));
+    await tester.tap(find.byKey(EditPersonScrollViewKeys.deleteButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
     await harness.pressBack(tester);
 
     deletion.complete();
     await tester.pumpAndSettle();
 
-    expect(find.text('تم الحذف بنجاح'), findsNothing);
+    expect(find.byKey(EditPersonScreenKeys.deletedMessage), findsNothing);
   });
 
   testWidgets('a failed deletion shows the error, keeps the screen and is '
@@ -62,9 +62,9 @@ void main() {
     harness.persons.deleteError = Exception('connection lost');
     await harness.open(tester, UpdatePerson(person: person));
 
-    await tester.tap(find.byTooltip('حذف'));
+    await tester.tap(find.byKey(EditPersonScrollViewKeys.deleteButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('حذف'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
@@ -78,9 +78,9 @@ void main() {
   testWidgets('declining the deletion keeps the person', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    await tester.tap(find.byTooltip('حذف'));
+    await tester.tap(find.byKey(EditPersonScrollViewKeys.deleteButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('إلغاء'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
     await tester.pumpAndSettle();
 
     expect(harness.persons.deletedPersonIds, isEmpty);
@@ -94,7 +94,7 @@ void main() {
     await harness.open(tester, UpdatePerson(person: withAccount));
 
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
-    expect(find.byTooltip('حذف'), findsNothing);
+    expect(find.byKey(EditPersonScrollViewKeys.deleteButton), findsNothing);
   });
 
   testWidgets('a person that is not saved yet cannot be deleted', (
@@ -103,6 +103,6 @@ void main() {
     await harness.open(tester, const CreateBlankPerson());
 
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
-    expect(find.byTooltip('حذف'), findsNothing);
+    expect(find.byKey(EditPersonScrollViewKeys.deleteButton), findsNothing);
   });
 }

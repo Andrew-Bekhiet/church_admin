@@ -5,10 +5,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 
 void main() {
   const newName = 'اسم جديد';
+  const selectedValue = ValueKey(#selectedValue);
 
   late List<Person?> changes;
 
@@ -43,8 +45,9 @@ void main() {
               ),
               filterStream: search,
             ),
-            builder: (context, state) =>
-                state.value == null ? null : Text(state.value!.name),
+            builder: (context, state) => state.value == null
+                ? null
+                : Text(state.value!.name, key: selectedValue),
             onChanged: changes.add,
             onCreateCustom: onCreateCustom,
           ),
@@ -55,7 +58,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), newName);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('إضافة $newName'));
+    await tester.tap(find.byKey(ObjectSelectionDialogKeys.addCustomButton));
     await tester.pumpAndSettle();
   }
 
@@ -82,6 +85,6 @@ void main() {
     await createCustomNamed(tester, (_) async => created);
 
     expect(changes, [created]);
-    expect(find.text(newName), findsOneWidget);
+    expect(tester.textIn(find.byKey(selectedValue)), newName);
   });
 }

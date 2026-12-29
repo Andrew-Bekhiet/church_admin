@@ -36,6 +36,10 @@ mixin _$RuleView {
               other.offeredItems,
               _this.offeredItems,
             ) &&
+            const DeepCollectionEquality().equals(
+              other.ownItemsWeekdays,
+              _this.ownItemsWeekdays,
+            ) &&
             (identical(other.upcoming, _this.upcoming) ||
                 other.upcoming == _this.upcoming) &&
             (identical(other.fullRuleSource, _this.fullRuleSource) ||
@@ -58,6 +62,7 @@ mixin _$RuleView {
       _this.effectiveDate,
       const DeepCollectionEquality().hash(_this.weekdays),
       const DeepCollectionEquality().hash(_this.offeredItems),
+      const DeepCollectionEquality().hash(_this.ownItemsWeekdays),
       _this.upcoming,
       _this.fullRuleSource,
       const DeepCollectionEquality().hash(_this.groupRules),
@@ -67,6 +72,6 @@ mixin _$RuleView {
   @override
   String toString() {
     final _this = this as RuleView;
-    return 'RuleView(source: ${_this.source}, setByKind: ${_this.setByKind}, setByName: ${_this.setByName}, effectiveDate: ${_this.effectiveDate}, weekdays: ${_this.weekdays}, offeredItems: ${_this.offeredItems}, upcoming: ${_this.upcoming}, fullRuleSource: ${_this.fullRuleSource}, groupRules: ${_this.groupRules})';
+    return 'RuleView(source: ${_this.source}, setByKind: ${_this.setByKind}, setByName: ${_this.setByName}, effectiveDate: ${_this.effectiveDate}, weekdays: ${_this.weekdays}, offeredItems: ${_this.offeredItems}, ownItemsWeekdays: ${_this.ownItemsWeekdays}, upcoming: ${_this.upcoming}, fullRuleSource: ${_this.fullRuleSource}, groupRules: ${_this.groupRules})';
   }
 }

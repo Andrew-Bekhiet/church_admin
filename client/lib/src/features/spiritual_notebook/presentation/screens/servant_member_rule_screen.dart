@@ -27,10 +27,25 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     cohort: widget.cohort,
   );
 
+  // None while questions are off, so nothing is asked of the Core.
+  RuleQuestionsCubit? _questions;
+
+  bool _isOnStandingQuestions = false;
+  final GlobalKey _problemKey = GlobalKey();
+
+  List<CoreCohort> get _knownCohorts => [
+    widget.cohort,
+    ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
+  ];
+
   @override
   void initState() {
     super.initState();
     unawaited(_cubit.loadRule());
+    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+      final questions = _questions = RuleQuestionsCubit();
+      unawaited(questions.load());
+    }
   }
 
   @override
@@ -39,14 +54,21 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
         ? Duration.zero
         : Durations.medium2;
 
-    return BlocProvider.value(
-      value: _cubit,
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider.value(value: _cubit),
+        if (_questions case final questions?)
+          BlocProvider.value(value: questions),
+      ],
       child: BlocConsumer<ServantMemberRuleCubit, ServantMemberRuleState>(
         listener: _reportOutcome,
-        builder: (context, state) => UnsavedRuleChangesGuard(
+        builder: (_, state) => UnsavedChangesGuard(
           hasUnsavedChanges:
               state is ServantMemberRuleLoaded && state.hasUnsavedChanges,
           isSaving: state is ServantMemberRuleSaving,
+          words: LeavingWords.ruleEditor(
+            isSaving: state is ServantMemberRuleSaving,
+          ),
           child: Scaffold(
             appBar: AppBar(
               title: Text('قانون ${widget.person.firstName}'),
@@ -56,8 +78,14 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                 RuleSaveBar(
                   label: 'حفظ القانون الروحي',
                   isSaving: loaded is ServantMemberRuleSaving,
-                  error: loaded.ruleSaveError?.userMessage,
-                  onSave: () => unawaited(_cubit.saveRule()),
+                  error: loaded.ruleSaveError?.inRuleSaveWords(
+                    addsQuestion: loaded.draft.addsQuestionTo(
+                      loaded.savedWeek,
+                    ),
+                    where: 'عند المخدوم ده',
+                    week: loaded.draft,
+                  ),
+                  onSave: () => unawaited(_save()),
                 ),
               _ => null,
             },
@@ -85,13 +113,16 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
                   key: ServantMemberRuleScreenKeys.content,
                   state: loaded,
                   displayName: widget.person.displayName,
-                  knownCohorts: [
-                    widget.cohort,
-                    ...SpiritualNotebookBootstrapCubit.I.state.cohorts,
-                  ],
+                  knownCohorts: _knownCohorts,
                   canAddItems: FeatureFlagsRepository
                       .I
                       .enableSpiritualNotebookGroupRules,
+                  locksVerses:
+                      !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+                  problemKey: _problemKey,
+                  onStandingQuestions: _questions == null
+                      ? null
+                      : () => unawaited(_openStandingQuestions(loaded)),
                 ),
               },
             ),
@@ -121,9 +152,39 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     );
   }
 
+  Future<void> _save() async {
+    await _cubit.saveRule();
+    if (_cubit.state is ServantMemberRuleSaveBlocked) {
+      await _problemKey.bringIntoView();
+    }
+  }
+
+  Future<void> _openStandingQuestions(ServantMemberRuleLoaded loaded) async {
+    // A pushed route is not seen in the same frame, so a flag holds it.
+    if (_isOnStandingQuestions || !context.isCurrentRoute) return;
+    _isOnStandingQuestions = true;
+    try {
+      final changes = await StandingQuestionsRoute(
+        saved: loaded.savedWeek,
+        week: loaded.draft,
+        locked: loaded.rule.groupEntries,
+        knownCohorts: _knownCohorts,
+        oldAnswers: OldAnswersNotes(
+          weekBeforeChange: loaded.weekBeforeChange,
+          from: loaded.firstDay,
+          today: loaded.today,
+        ),
+      ).pushForResult<StandingQuestionsChanges>(context);
+      if (changes != null) _cubit.takeQuestions(changes);
+    } finally {
+      _isOnStandingQuestions = false;
+    }
+  }
+
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_questions?.close());
 
     super.dispose();
   }
@@ -152,8 +213,15 @@ abstract final class ServantMemberRuleScreenKeys extends WidgetKeys {
   static const Key addItem = ValueKey(
     (ServantMemberRuleScreenKeys, #addItem),
   );
+  static const Key ownItems = ValueKey((
+    ServantMemberRuleScreenKeys,
+    #ownItems,
+  ));
   static const Key readOnlyRule = ValueKey(
     (ServantMemberRuleScreenKeys, #readOnlyRule),
+  );
+  static const Key versesOutsideDates = ValueKey(
+    (ServantMemberRuleScreenKeys, #versesOutsideDates),
   );
   static const Key outcome = ValueKey((ServantMemberRuleScreenKeys, #outcome));
 }

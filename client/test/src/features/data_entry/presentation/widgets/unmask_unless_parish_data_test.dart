@@ -3,6 +3,8 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
+  const name = ValueKey(#name);
+
   Future<Finder> pumpNameAndFindItsUnmask(
     WidgetTester tester,
     Viewable object,
@@ -12,13 +14,13 @@ void main() {
         textDirection: TextDirection.rtl,
         child: UnmaskUnlessParishData(
           object: object,
-          child: Text(object.name),
+          child: Text(object.name, key: name),
         ),
       ),
     );
 
     return find.ancestor(
-      of: find.text(object.name),
+      of: find.byKey(name),
       matching: find.byType(SessionReplayUnmask),
     );
   }

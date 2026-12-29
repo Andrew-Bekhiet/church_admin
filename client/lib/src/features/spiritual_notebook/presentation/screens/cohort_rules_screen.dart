@@ -41,6 +41,8 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
     with OpensOnePageAtATime {
   late final CohortRulesCubit _cubit = CohortRulesCubit(cohort: widget.cohort);
 
+  final _pending = PendingActionsCubit();
+
   @override
   void initState() {
     super.initState();
@@ -57,7 +59,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       value: _cubit,
       child: BlocConsumer<CohortRulesCubit, CohortRulesState>(
         listener: _reportOutcome,
-        builder: (context, state) => Scaffold(
+        builder: (_, state) => Scaffold(
           appBar: AppBar(title: Text('قانون ${widget.cohort.name}')),
           floatingActionButton: switch (state) {
             CohortRulesLoaded(canSetRule: true, :final offered)
@@ -89,22 +91,27 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
                 message: error.userMessage,
                 onRetry: () => unawaited(_cubit.load()),
               ),
-            final CohortRulesLoaded loaded => CohortRulesView(
-              key: CohortRulesScreenKeys.content,
-              cohort: widget.cohort,
-              state: loaded,
-              onEdit: onEdit == null
-                  ? null
-                  : (rule) => unawaited(
-                      _openEditor(() => onEdit(rule, loaded.offered)),
-                    ),
-              onEnd: (rule) => unawaited(_endRule(rule)),
-              onOpen: onOpen == null
-                  ? null
-                  : (rule) => unawaited(
-                      openPageUnlessOneIsOpen(() => onOpen(rule)),
-                    ),
-            ),
+            final CohortRulesLoaded loaded =>
+              BlocBuilder<PendingActionsCubit, Set<Object>>(
+                key: CohortRulesScreenKeys.content,
+                bloc: _pending,
+                builder: (_, pending) => CohortRulesView(
+                  cohort: widget.cohort,
+                  state: loaded,
+                  endingRuleIds: pending.whereType<String>().toSet(),
+                  onEdit: onEdit == null
+                      ? null
+                      : (rule) => unawaited(
+                          _openEditor(() => onEdit(rule, loaded.offered)),
+                        ),
+                  onEnd: (rule) => unawaited(_endRule(rule)),
+                  onOpen: onOpen == null
+                      ? null
+                      : (rule) => unawaited(
+                          openPageUnlessOneIsOpen(() => onOpen(rule)),
+                        ),
+                ),
+              ),
           },
         ),
       ),
@@ -148,7 +155,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
         rule.currentMode.label,
         ?rule.audiences.inWords,
       ].join('، ');
-      final words = rule.endInWords(lastDay, today: today);
+      final words = rule.endInWords(
+        lastDay,
+        today: today,
+        keepsAnswers: SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions,
+      );
       final isConfirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(
@@ -163,7 +174,11 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
       );
       if (isConfirmed != true || !mounted) return;
       // The question said [today]: past midnight it is asked again.
-      if (CairoDay.today() == today) return _cubit.endRule(rule, lastDay);
+      if (CairoDay.today() == today) {
+        final day = lastDay;
+
+        return _pending.run(rule.id, () => _cubit.endRule(rule, day));
+      }
       isDayChanged = true;
     }
   }
@@ -181,6 +196,7 @@ class _CohortRulesScreenState extends State<CohortRulesScreen>
   @override
   void dispose() {
     unawaited(_cubit.close());
+    unawaited(_pending.close());
 
     super.dispose();
   }

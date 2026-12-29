@@ -126,7 +126,6 @@ Future<void> _pumpViewObjectDetails(
         sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
           tabs: [(label: 'المخدومين', icon: Symbols.person)],
         ),
-        childrenTypes: const [Person],
         tabsContentBuilders: {Person: tabContentBuilder},
       ),
     ),

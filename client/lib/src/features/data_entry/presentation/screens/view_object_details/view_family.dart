@@ -141,21 +141,20 @@ class _ViewFamilyState extends State<ViewFamily> {
       objectId: widget.familyId,
       object: widget.family,
       objectStream: stream,
-      childrenTypes: const [Person, _ChildrenFamily, _ParentFamily, Store],
       tabsContentBuilders: {
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
-        _ChildrenFamily: (context) => OrderedViewableObjectList(
+        _ChildrenFamily: (_) => OrderedViewableObjectList(
           arrangementController: _childrenFamiliesArrangement,
           objectsController: _childrenFamiliesController,
         ),
-        _ParentFamily: (context) => OrderedViewableObjectList(
+        _ParentFamily: (_) => OrderedViewableObjectList(
           arrangementController: _parentFamiliesArrangement,
           objectsController: _parentFamiliesController,
         ),
-        Store: (context) => OrderedViewableObjectList(
+        Store: (_) => OrderedViewableObjectList(
           arrangementController: _storesArrangement,
           objectsController: _storesController,
         ),
@@ -181,7 +180,7 @@ class _ViewFamilyState extends State<ViewFamily> {
           ),
         ],
       ),
-      detailsBuilder: (context, family) => FamilyDetailsList(family: family),
+      detailsBuilder: (_, family) => FamilyDetailsList(family: family),
       notFoundBuilder: (context) => Center(
         child: Text(
           'لم يتم العثور على العائلة',
@@ -195,7 +194,7 @@ class _ViewFamilyState extends State<ViewFamily> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      bottomNavBarBuilder: (context, tabController) => TabbedTotalCountLabel(
+      bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
           _personsController: 'مخدوم',
@@ -274,13 +273,12 @@ class _ViewFamilyState extends State<ViewFamily> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _personsArrangement,
-      1 => _childrenFamiliesArrangement,
-      2 => _parentFamiliesArrangement,
-      3 => _storesArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _personsArrangement,
+      _childrenFamiliesArrangement,
+      _parentFamiliesArrangement,
+      _storesArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }
@@ -310,8 +308,9 @@ abstract final class _ChildrenFamily {}
 
 abstract final class _ParentFamily {}
 
-abstract final class ViewFamilyKeys {
-  static const Key addToCurrentTabButton = ValueKey(
-    'View Family Add To Current Tab Button Key',
-  );
+abstract final class ViewFamilyKeys extends WidgetKeys {
+  static const Key addToCurrentTabButton = ValueKey((
+    ViewFamilyKeys,
+    #addToCurrentTabButton,
+  ));
 }

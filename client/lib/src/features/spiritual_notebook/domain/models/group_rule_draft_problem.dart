@@ -9,7 +9,9 @@ enum GroupRuleDraftProblem {
   ),
 
   /// The last day comes before the first.
-  endsBeforeStart('آخر يوم مينفعش يكون قبل أول يوم');
+  endsBeforeStart('آخر يوم مينفعش يكون قبل أول يوم'),
+
+  versesOutsideDates('فيه آيات في يوم برة أيام القانون');
 
   final String message;
 

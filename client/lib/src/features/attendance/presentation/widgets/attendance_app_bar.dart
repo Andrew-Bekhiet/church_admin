@@ -130,12 +130,14 @@ class AttendanceAppBar extends StatelessWidget {
   }
 }
 
-abstract final class AttendanceAppBarKeys {
-  static const Key meetingSelector = ValueKey(
-    'Attendance App Bar Meeting Selector Key',
-  );
-  static const Key dateChip = ValueKey('Attendance App Bar Date Chip Key');
-  static const Key audienceToggle = ValueKey(
-    'Attendance App Bar Audience Toggle Key',
-  );
+abstract final class AttendanceAppBarKeys extends WidgetKeys {
+  static const Key meetingSelector = ValueKey((
+    AttendanceAppBarKeys,
+    #meetingSelector,
+  ));
+  static const Key dateChip = ValueKey((AttendanceAppBarKeys, #dateChip));
+  static const Key audienceToggle = ValueKey((
+    AttendanceAppBarKeys,
+    #audienceToggle,
+  ));
 }

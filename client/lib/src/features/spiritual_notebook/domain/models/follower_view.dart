@@ -8,7 +8,6 @@ part 'follower_view.g.dart';
 @coreModel
 @coreFromJson
 class FollowerView with _$FollowerView {
-  /// The permissions at [key] that this version knows.
   static Object? _knownPermissions(Map<dynamic, dynamic> json, String key) =>
       CoreJson.list(json, key)
           ?.where(
@@ -40,6 +39,9 @@ class FollowerView with _$FollowerView {
   final DateTime? lastViewedAt;
 
   String get roleLabel => role.label;
+
+  bool get readsSharedAnswers =>
+      permissions.contains(CoreServantPermission.view);
 
   /// What he may do with the notebook, in words.
   String get permissionsLabel => [

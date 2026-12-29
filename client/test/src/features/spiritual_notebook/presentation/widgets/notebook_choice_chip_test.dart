@@ -13,7 +13,7 @@ void main() {
         'a chip that is ${isSelected ? 'picked' : 'not picked'} reads '
         '(${dark ? 'dark' : 'light'})',
         (tester) async {
-          const chip = Key('chip');
+          const chip = ValueKey(#chip);
           await SpiritualNotebookTestApp.pump(
             tester,
             Center(

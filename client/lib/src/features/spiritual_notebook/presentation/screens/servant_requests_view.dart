@@ -75,7 +75,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
             classes.firstOrNull;
 
         return BlocBuilder<ServantRequestsCubit, ServantRequestsState>(
-          builder: (context, state) => switch (state) {
+          builder: (_, state) => switch (state) {
             final ServantRequestsLoaded loaded => ServantRequestsContent(
               listsAllClasses: widget.cohort == null,
               invite: switch (inviteClass) {
@@ -90,6 +90,9 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
                       : () => unawaited(
                           _cubit.createInvite(inviteClass),
                         ),
+                  isCreating:
+                      _runningActionOf(loaded) ==
+                      (ServantRequestsActionKind.createInvite, inviteClass.id),
                   onCopy: (link) => unawaited(_copyInvite(link)),
                   onShare: (link) => _shareInvite(inviteClass, link),
                 ),
@@ -105,6 +108,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
                   requests: loaded.linkRequests,
                   isSubmitting: loaded is ServantRequestsSubmitting,
                   busyJoined: _busyJoined,
+                  runningAction: _runningActionOf(loaded),
                   onApproveAll: () => unawaited(_cubit.approveAllLinks()),
                   onApprove: (request) => unawaited(_approveLink(request)),
                   onReject: (request) => unawaited(_confirmRejectLink(request)),
@@ -116,6 +120,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
                   requests: loaded.editRequests,
                   directory: loaded.directory,
                   isSubmitting: loaded is ServantRequestsSubmitting,
+                  runningAction: _runningActionOf(loaded),
                   onApprove: (request) =>
                       unawaited(_cubit.approveEdit(request)),
                   onReject: (request) => unawaited(_confirmRejectEdit(request)),
@@ -138,6 +143,12 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
       },
     );
   }
+
+  ServantRequestsAction? _runningActionOf(ServantRequestsLoaded loaded) =>
+      switch (loaded) {
+        ServantRequestsSubmitting(:final action) => action,
+        _ => null,
+      };
 
   Future<void> _approveLink(LinkRequest request) async {
     if (!request.needsCandidateSelection) {
@@ -183,7 +194,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
     if (!context.isCurrentRoute) return;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'ترفض طلب ${request.typedName}؟',
         explanation:
             'هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.',
@@ -196,8 +207,8 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
     await _cubit.rejectLink(request);
   }
 
-  /// «تمام، سيبه» at once, «شيله من الفصل» once confirmed; the card shows
-  /// which one is on its way.
+  // «تمام، سيبه» at once, «شيله من الفصل» once confirmed; the card shows
+  // which one is on its way.
   Future<void> _decideJoined(
     LinkRequest request,
     ServantJoinedByLinkAction action,
@@ -207,7 +218,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
       if (!context.isCurrentRoute) return;
       final confirmed = await showDialog<bool>(
         context: context,
-        builder: (context) => ConfirmationDialog(
+        builder: (_) => ConfirmationDialog(
           title: 'تشيل ${request.typedName} من الفصل؟',
           explanation: 'هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.',
           confirmLabel: 'شيله من الفصل',
@@ -247,7 +258,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
     ).showSnackBar(const SnackBar(content: Text('تم نسخ لينك الدعوة')));
   }
 
-  /// Shares the link; a phone with nothing to share it to leaves it as is.
+  // Shares the link; a phone with nothing to share it to leaves it as is.
   void _shareInvite(CoreCohort cohort, String link) => ShareService.I
       .shareText('انضم لفصل ${cohort.name} في تطبيق خين اتفي:\n$link')
       .ignore();

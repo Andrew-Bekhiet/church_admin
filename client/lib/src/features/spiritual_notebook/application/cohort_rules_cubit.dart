@@ -126,7 +126,7 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     }
   }
 
-  /// A failed read is silent, as the refusal is already said.
+  // A failed read is silent, as the refusal is already said.
   Future<void> _readAgainAfterRefusal() async {
     final before = state;
     if (isClosed || before is! CohortRulesLoaded) return;
@@ -146,8 +146,8 @@ class CohortRulesCubit extends Cubit<CohortRulesState>
     );
   }
 
-  /// One read of the list; [onRead] and [onError] give the state it leaves,
-  /// or none to keep what is shown.
+  // One read of the list; [onRead] and [onError] give the state it leaves,
+  // or none to keep what is shown.
   Future<void> _readAndEmit({
     required bool includeEnded,
     required CohortRulesState? Function(CohortRules read) onRead,

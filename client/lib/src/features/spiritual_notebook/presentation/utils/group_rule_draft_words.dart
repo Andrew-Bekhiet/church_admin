@@ -4,12 +4,18 @@ extension GroupRuleDraftWords on GroupRuleDraft {
   String get kindAndAudiencesInWords =>
       '${mode.choiceLabel}، ${audiences.inWords}';
 
+  String problemInWords(GroupRuleDraftProblem problem) => switch (problem) {
+    GroupRuleDraftProblem.versesOutsideDates =>
+      versesOutsideDates?.inWordsFrom(
+            today,
+            isNewRule: this is NewGroupRuleDraft,
+          ) ??
+          problem.message,
+    _ => problem.message,
+  };
+
   String get datesInWords {
-    final start = switch (startsOn.daysSince(today)) {
-      0 => 'من النهارده',
-      1 => 'من بكرة',
-      _ => 'من ${startsOn.dayInWordsFrom(today)}',
-    };
+    final start = 'من ${startsOn.inWordsFrom(today)}';
 
     return switch (endsOn) {
       final end? => '$start لحد ${end.dayInWordsFrom(today)}',

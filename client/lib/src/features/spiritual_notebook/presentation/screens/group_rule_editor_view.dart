@@ -11,12 +11,20 @@ class GroupRuleEditorView extends StatelessWidget {
   /// Put on the words that say what stops a save.
   final Key? problemKey;
 
+  final VoidCallback? onStandingQuestions;
+
+  final bool locksVerses;
+
+  bool get asksQuestions => onStandingQuestions != null;
+
   const GroupRuleEditorView({
     required this.state,
     required this.title,
     required this.onEditItem,
     required this.onOpenSettings,
     required this.onAddItem,
+    this.locksVerses = false,
+    this.onStandingQuestions,
     this.problemKey,
     super.key,
   });
@@ -42,7 +50,7 @@ class GroupRuleEditorView extends StatelessWidget {
           ),
           if (state.itemsProblem case final problem?)
             AnnouncedErrorText(
-              problem.message,
+              state.draft.problemInWords(problem),
               key: problemKey,
               textKey: GroupRuleEditorViewKeys.itemsProblem,
             ),
@@ -62,10 +70,16 @@ class GroupRuleEditorView extends StatelessWidget {
             ),
           RuleSectionsView(
             entries: state.draft.entries,
+            today: state.draft.today,
+            endsOn: state.draft.endsOn,
             onTap: isSaving ? null : onEditItem,
+            locksQuestions: !asksQuestions,
+            locksVerses: locksVerses,
+            onStandingQuestions: onStandingQuestions,
           ),
           RuleAddItemButton(
             key: GroupRuleEditorViewKeys.addItem,
+            offersQuestions: asksQuestions,
             onPressed: isSaving ? null : onAddItem,
           ),
         ],

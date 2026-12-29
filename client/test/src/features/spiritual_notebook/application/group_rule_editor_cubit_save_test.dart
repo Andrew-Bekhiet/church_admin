@@ -181,8 +181,8 @@ void main() {
           () async => throw offline,
           () async => throw const CoreForbiddenException(message: 'no'),
           () async => savedRule,
-        ].iterator;
-        answerCreate(() => (answers..moveNext()).current());
+        ];
+        answerCreate(() => answers.removeAt(0)());
 
         return buildCubit();
       },

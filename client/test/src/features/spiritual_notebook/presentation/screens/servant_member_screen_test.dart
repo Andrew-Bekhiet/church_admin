@@ -152,7 +152,7 @@ void main() {
     await tester.pumpAndSettle();
   });
 
-  testWidgets("a day's marks are titled with its date, left to right", (
+  testWidgets("a day's marks are titled with its day name and month", (
     tester,
   ) async {
     await SpiritualNotebookTestApp.pump(
@@ -165,8 +165,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      tester.widget<Text>(find.byKey(ServantMemberDayMarksViewKeys.title)).data,
-      'علامات يوم ${markedDay.leftToRightDate}',
+      tester.widget<Text>(find.byKey(MemberDaySheetKeys.title)).data,
+      'علامات يوم الأربعاء ٢٥ نوفمبر',
     );
   });
 
@@ -226,7 +226,7 @@ void main() {
       await openMarkedDay(tester);
 
       expect(
-        textOf(tester, ServantMemberDayMarksViewKeys.itemNameFor('c_0a1b2c3d')),
+        textOf(tester, MemberDayMarkRowKeys.nameFor('c_0a1b2c3d')),
         DayItem.fromJson(freeItem).title,
       );
     });
@@ -237,7 +237,7 @@ void main() {
       await openMarkedDay(tester);
 
       expect(
-        textOf(tester, ServantMemberDayMarksViewKeys.itemNameFor('r_0000abcd')),
+        textOf(tester, MemberDayMarkRowKeys.nameFor('r_0000abcd')),
         DayItem.fromJson(reading).reading?.dayInWords,
       );
     });
@@ -248,7 +248,7 @@ void main() {
       await openMarkedDay(tester);
 
       expect(
-        textOf(tester, ServantMemberDayMarksViewKeys.itemRaisedFor('bible')),
+        textOf(tester, MemberDayMarkRowKeys.raisedFor('bible')),
         DayItem.fromJson(raised).raisedInWords(known: const [classCohort]),
       );
     });

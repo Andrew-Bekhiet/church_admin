@@ -19,10 +19,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool _needsSaving = false;
 
-  void Function(bool _) _onThemeChoiceChanged(ThemeChoice value) =>
-      (_) => setState(() {
-        themeChoice = value;
-      });
+  void _chooseTheme(ThemeChoice value) => setState(() {
+    themeChoice = value;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +54,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             label: const Text('المظهر الداكن'),
                             selected: themeChoice == ThemeChoice.dark,
-                            onSelected: _onThemeChoiceChanged(ThemeChoice.dark),
+                            onSelected: (_) => _chooseTheme(ThemeChoice.dark),
                           ),
                           ChoiceChip(
                             key: SettingsScreenKeys.themeChipFor(
@@ -63,9 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             label: const Text('المظهر الفاتح'),
                             selected: themeChoice == ThemeChoice.light,
-                            onSelected: _onThemeChoiceChanged(
-                              ThemeChoice.light,
-                            ),
+                            onSelected: (_) => _chooseTheme(ThemeChoice.light),
                           ),
                           ChoiceChip(
                             key: SettingsScreenKeys.themeChipFor(
@@ -73,9 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             label: const Text('حسب النظام'),
                             selected: themeChoice == ThemeChoice.system,
-                            onSelected: _onThemeChoiceChanged(
-                              ThemeChoice.system,
-                            ),
+                            onSelected: (_) => _chooseTheme(ThemeChoice.system),
                           ),
                         ],
                       ),
@@ -96,6 +91,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ],
                   ),
                   const ExpansionTile(
+                    key: SettingsScreenKeys.notificationsTile,
                     title: Text('الاشعارات'),
                     subtitle: Text('اعدادات الاشعارات'),
                     // TODO: Implement notifications settings
@@ -138,9 +134,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _save() async {
-    if (!_formKey.currentState!.validate()) return;
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
 
-    _formKey.currentState!.save();
+    form.save();
 
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
@@ -149,7 +146,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _needsSaving = false;
 
     scaffoldMessenger.showSnackBar(
-      const SnackBar(content: Text('تم حفظ التغييرات')),
+      const SnackBar(
+        content: Text(
+          'تم حفظ التغييرات',
+          key: SettingsScreenKeys.savedMessage,
+        ),
+      ),
     );
   }
 
@@ -161,7 +163,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_needsSaving) {
       final confirmExit = await showDialog<bool>(
         context: context,
-        builder: (context) => const ConfirmationDialog(
+        builder: (_) => const ConfirmationDialog(
           title: 'هل أنت متأكد من الخروج؟',
           explanation: 'لم يتم حفظ التغييرات الجديدة',
           confirmLabel: 'خروج بدون حفظ',
@@ -182,11 +184,20 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-abstract final class SettingsScreenKeys {
-  static const Key appearanceTile = ValueKey(
-    'Settings Screen Appearance Tile Key',
-  );
+abstract final class SettingsScreenKeys extends WidgetKeys {
+  static const Key appearanceTile = ValueKey((
+    SettingsScreenKeys,
+    #appearanceTile,
+  ));
+  static const Key notificationsTile = ValueKey((
+    SettingsScreenKeys,
+    #notificationsTile,
+  ));
+  static const Key savedMessage = ValueKey((
+    SettingsScreenKeys,
+    #savedMessage,
+  ));
 
   static Key themeChipFor(ThemeChoice themeChoice) =>
-      ValueKey('Settings Screen Theme Chip ${themeChoice.name} Key');
+      ValueKey((SettingsScreenKeys, #themeChipFor, themeChoice.name));
 }

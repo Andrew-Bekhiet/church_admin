@@ -15,11 +15,20 @@ class ServantMemberRuleView extends StatelessWidget {
   /// Whether items can be added to his rule.
   final bool canAddItems;
 
+  final VoidCallback? onStandingQuestions;
+
+  final bool locksVerses;
+
+  final Key? problemKey;
+
   const ServantMemberRuleView({
     required this.state,
     required this.displayName,
     this.knownCohorts = const [],
     this.canAddItems = false,
+    this.locksVerses = false,
+    this.onStandingQuestions,
+    this.problemKey,
     super.key,
   });
 
@@ -46,13 +55,26 @@ class ServantMemberRuleView extends StatelessWidget {
           state: state,
           knownCohorts: knownCohorts,
           canAddItems: canAddItems,
+          onStandingQuestions: onStandingQuestions,
+          locksVerses: locksVerses,
+          problemKey: problemKey,
         )
       else
         ServantRuleReadOnlyView(
           key: ServantMemberRuleScreenKeys.readOnlyRule,
           weekdays: state.rule.weekdays,
           knownCohorts: knownCohorts,
+          today: state.today,
         ),
+      if (state.rule.ownEntries.isNotEmpty) ...[
+        const SizedBox(height: 16),
+        RuleLockedItems.own(
+          key: ServantMemberRuleScreenKeys.ownItems,
+          rule: state.rule,
+          knownCohorts: knownCohorts,
+          today: state.today,
+        ),
+      ],
     ],
   );
 }

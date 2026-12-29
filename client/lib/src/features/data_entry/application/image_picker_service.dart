@@ -54,6 +54,7 @@ class ImagePickerService {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     InkWell(
+                      key: ImagePickerSourceSheetKeys.camera,
                       onTap: () {
                         Navigator.of(context).pop(ImageSource.camera);
                       },
@@ -68,7 +69,7 @@ class ImagePickerService {
                             const SizedBox(height: 3),
                             Text(
                               'الكاميرا',
-                              style: theme.textTheme.bodyMedium!.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: primary,
                               ),
                               textAlign: TextAlign.center,
@@ -78,6 +79,7 @@ class ImagePickerService {
                       ),
                     ),
                     InkWell(
+                      key: ImagePickerSourceSheetKeys.gallery,
                       onTap: () {
                         Navigator.of(context).pop(ImageSource.gallery);
                       },
@@ -92,7 +94,7 @@ class ImagePickerService {
                             const SizedBox(height: 3),
                             Text(
                               'من المعرض',
-                              style: theme.textTheme.bodyMedium!.copyWith(
+                              style: theme.textTheme.bodyMedium?.copyWith(
                                 color: primary,
                               ),
                               textAlign: TextAlign.center,
@@ -105,18 +107,23 @@ class ImagePickerService {
                 ),
                 if (canDelete)
                   IconButton(
+                    key: ImagePickerSourceSheetKeys.deletePhoto,
                     onPressed: () async {
                       final navigator = Navigator.of(context);
-                      final rslt = await showDialog(
+                      final rslt = await showDialog<bool>(
                         context: context,
                         builder: (context) => AlertDialog(
                           title: const Text('هل تريد حذف الصورة؟'),
                           actions: [
                             FilledButton(
+                              key:
+                                  ImagePickerSourceSheetKeys.declineDeletePhoto,
                               onPressed: () => Navigator.of(context).pop(false),
                               child: const Text('لا'),
                             ),
                             FilledButton(
+                              key:
+                                  ImagePickerSourceSheetKeys.confirmDeletePhoto,
                               onPressed: () => Navigator.of(context).pop(true),
                               child: const Text('نعم'),
                             ),
@@ -214,4 +221,21 @@ class ImagePickerService {
 
 class _DeleteImage {
   const _DeleteImage();
+}
+
+abstract final class ImagePickerSourceSheetKeys extends WidgetKeys {
+  static const Key camera = ValueKey((ImagePickerSourceSheetKeys, #camera));
+  static const Key gallery = ValueKey((ImagePickerSourceSheetKeys, #gallery));
+  static const Key deletePhoto = ValueKey((
+    ImagePickerSourceSheetKeys,
+    #deletePhoto,
+  ));
+  static const Key declineDeletePhoto = ValueKey((
+    ImagePickerSourceSheetKeys,
+    #declineDeletePhoto,
+  ));
+  static const Key confirmDeletePhoto = ValueKey((
+    ImagePickerSourceSheetKeys,
+    #confirmDeletePhoto,
+  ));
 }

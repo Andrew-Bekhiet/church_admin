@@ -27,7 +27,7 @@ void main() {
     testament: BibleTestament.oldTestament,
   );
 
-  late List<NewRuleItem?> closedWith;
+  late List<AddRuleItemResult?> closedWith;
   late int bookLoads;
 
   Future<void> openWith(
@@ -42,7 +42,7 @@ void main() {
         builder: (context) => TextButton(
           key: openSheet,
           onPressed: () async => closedWith.add(
-            await showModalBottomSheet<NewRuleItem>(
+            await showModalBottomSheet<AddRuleItemResult>(
               context: context,
               isScrollControlled: true,
               builder: (_) => AddRuleItemSheet(
@@ -82,9 +82,24 @@ void main() {
     expect(
       [
         for (final choice in AddRuleItemChoice.values)
-          find.byKey(AddRuleItemSheetKeys.choiceFor(choice)),
+          if (choice != AddRuleItemChoice.question &&
+              choice != AddRuleItemChoice.verses)
+            find.byKey(AddRuleItemSheetKeys.choiceFor(choice)),
       ],
       everyElement(findsOneWidget),
+    );
+    // Offered only where questions are written.
+    expect(
+      find.byKey(
+        AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.question),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.verses),
+      ),
+      findsNothing,
     );
   });
 
@@ -105,7 +120,7 @@ void main() {
     await choose(tester, AddRuleItemChoice.program);
     await tapKey(tester, AddRuleItemSheetKeys.programItemFor(metanoia.key));
 
-    expect(closedWith, [const NewProgramItem(metanoia)]);
+    expect(closedWith, [const AddNewItem(NewProgramItem(metanoia))]);
   });
 
   testWidgets('«بند حر» with no title says so and stays open', (
@@ -137,7 +152,9 @@ void main() {
     await tapKey(tester, CustomItemFormKeys.submit);
 
     expect(closedWith, [
-      const NewCustomItem(title: 'زيارة', type: CoreItemType.count, target: 3),
+      const AddNewItem(
+        NewCustomItem(title: 'زيارة', type: CoreItemType.count, target: 3),
+      ),
     ]);
   });
 
@@ -182,11 +199,13 @@ void main() {
     await tapKey(tester, ReadingChaptersFormKeys.submit);
 
     expect(closedWith, [
-      const NewReadingItem(
-        book: acts,
-        fromChapter: 1,
-        toChapter: 28,
-        chaptersPerDay: 1,
+      const AddNewItem(
+        NewReadingItem(
+          book: acts,
+          fromChapter: 1,
+          toChapter: 28,
+          chaptersPerDay: 1,
+        ),
       ),
     ]);
   });

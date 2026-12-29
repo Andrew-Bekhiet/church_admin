@@ -101,7 +101,11 @@ void main() {
         ServantClassTabsKeys.tabFor(ServantClassTab.people),
       );
 
-      for (final tab in ServantClassTab.values) {
+      for (final tab in const [
+        ServantClassTab.followUp,
+        ServantClassTab.requests,
+        ServantClassTab.people,
+      ]) {
         final label = find.byKey(ServantClassTabsKeys.labelFor(tab));
         expect(
           tester.getRect(label).width,

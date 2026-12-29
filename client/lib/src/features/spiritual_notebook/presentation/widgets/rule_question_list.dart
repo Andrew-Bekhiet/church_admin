@@ -7,10 +7,19 @@ class RuleQuestionList extends StatelessWidget {
   final List<CoreCohort> knownCohorts;
   final ValueChanged<RuleEntry>? onTap;
 
+  final bool showsAnswerReader;
+  final bool isReadersOwn;
+
+  /// What a question taken out says of itself.
+  final String? removedLabel;
+
   const RuleQuestionList({
     required this.entries,
     required this.isReadOnly,
     this.knownCohorts = const [],
+    this.showsAnswerReader = false,
+    this.isReadersOwn = false,
+    this.removedLabel,
     this.onTap,
     super.key,
   });
@@ -28,9 +37,19 @@ class RuleQuestionList extends StatelessWidget {
             entry: entry,
             isReadOnly: isReadOnly,
             knownCohorts: knownCohorts,
+            showsAnswerReader: showsAnswerReader,
+            isReadersOwn: isReadersOwn,
+            removedLabel: removedLabel,
             onTap: onTap == null ? null : () => onTap(entry),
           ),
       ],
     );
   }
+}
+
+abstract final class RuleQuestionListKeys extends WidgetKeys {
+  static Key daysFor(String key) =>
+      ValueKey((RuleQuestionListKeys, #daysFor, key));
+  static Key removedFor(String key) =>
+      ValueKey((RuleQuestionListKeys, #removedFor, key));
 }
