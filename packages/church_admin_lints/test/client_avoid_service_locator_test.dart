@@ -82,7 +82,7 @@ class LoggingService {
   }
 
   Future<void> _assertMayNotRead(String path, String access) =>
-      assertLintAtFileStart(path, _reading(access), access);
+      assertDiagnosticsInRangesOfFile(path, _reading('[!$access!]'));
 
   String _reading(String access) =>
       "import 'package:test/src/core/providers.dart';\n"
