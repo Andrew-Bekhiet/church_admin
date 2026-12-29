@@ -24,8 +24,6 @@ void main() {
     'last_day': '2027-01-06',
     'days': <Object>[],
   });
-  const startsAfter =
-      'weekday 0: $itemKey: the verses start after the rule, on 2026-12-26';
   const classCohort = CoreCohort(
     id: 'cohort-1',
     ref: 'cls:class-1',
@@ -59,8 +57,6 @@ void main() {
       'details': <String, Object?>{},
     },
   });
-  final tile = find.byKey(RuleEntryTileKeys.tileFor(itemKey));
-  final sheet = find.byKey(RuleVersesSheetKeys.submit);
 
   Json item(Json verses, {String source = 'personal'}) => {
     'key': itemKey,

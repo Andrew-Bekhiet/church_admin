@@ -50,27 +50,6 @@ void main() {
     message: 'اقرأها بهدوء',
     remindAt: '07:00',
   );
-  const dated = DatedVerses(
-    days: [
-      DatedPassage(
-        date: '2026-12-20',
-        book: 'MAT',
-        bookName: 'إنجيل متى',
-        chapter: 5,
-        fromVerse: 1,
-        toVerse: 2,
-        message: 'أول يوم',
-      ),
-      DatedPassage(
-        date: '2026-12-30',
-        book: 'MAT',
-        bookName: 'إنجيل متى',
-        chapter: 5,
-        fromVerse: 3,
-        toVerse: 3,
-      ),
-    ],
-  );
 
   late FakeCoreServer server;
   late List<RuleItemEdit?> closedWith;

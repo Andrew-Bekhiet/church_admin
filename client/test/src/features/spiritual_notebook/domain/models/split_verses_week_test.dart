@@ -3,38 +3,6 @@ import 'package:flutter_test/flutter_test.dart';
 
 /// Weekdays: 2026-12-27 is a Sunday (0), 28 a Monday, 30 a Wednesday (3).
 void main() {
-  const sunday = DatedPassage(
-    date: '2026-12-27',
-    book: 'PSA',
-    bookName: 'مزمور',
-    chapter: 23,
-    fromVerse: 1,
-    toVerse: 3,
-  );
-  const nextSunday = DatedPassage(
-    date: '2027-01-03',
-    book: 'PSA',
-    bookName: 'مزمور',
-    chapter: 23,
-    fromVerse: 4,
-    toVerse: 6,
-  );
-  const wednesday = DatedPassage(
-    date: '2026-12-30',
-    book: 'MAT',
-    bookName: 'إنجيل متى',
-    chapter: 5,
-    fromVerse: 3,
-    toVerse: 3,
-  );
-  const monday = DatedPassage(
-    date: '2026-12-28',
-    book: 'MAT',
-    bookName: 'إنجيل متى',
-    chapter: 6,
-    fromVerse: 1,
-    toVerse: 2,
-  );
   const split = SplitVerses(
     book: 'MAT',
     bookName: 'إنجيل متى',
@@ -56,18 +24,7 @@ void main() {
   RuleWeekday on(int weekday, RuleVerses held) =>
       RuleWeekday(weekday: weekday, items: [verses(held)]);
 
-  final byDay = RuleWeek.of([
-    on(0, const DatedVerses(days: [sunday, nextSunday])),
-    on(3, const DatedVerses(days: [wednesday])),
-  ]);
   final splitWeek = RuleWeek.of([on(0, split), on(3, split)]);
-
-  Map<int, List<String>> datesByDay(RuleWeek week) => {
-    for (final day in week.weekdays)
-      for (final item in day.items)
-        if (item.verses case DatedVerses(:final days))
-          day.weekday: [for (final passage in days) passage.date],
-  };
 
   Map<int, RuleVerses?> versesByDay(RuleWeek week) => {
     for (final day in week.weekdays)

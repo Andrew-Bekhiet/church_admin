@@ -26,16 +26,6 @@ void main() {
     'last_day': '2027-01-06',
     'days': <Object>[],
   });
-  const startsAfter =
-      'weekday 0: $itemKey: the verses start after the rule, on 2026-12-26';
-  const classCohort = CoreCohort(
-    id: 'cohort-1',
-    ref: 'cls:class-1',
-    name: 'فصل رابعة',
-    kind: CoreCohortKind.classCohort,
-    deleted: false,
-    canSetRule: true,
-  );
   const heldSplit = <String, Object?>{
     'mode': 'split',
     'book': 'MAT',
@@ -54,15 +44,6 @@ void main() {
     'start_date': '2026-12-13',
     'remind_at': '07:00',
   };
-  FakeCoreReply off(String message) => FakeCoreReply(403, {
-    'error': {
-      'code': 'feature_disabled',
-      'message': message,
-      'details': <String, Object?>{},
-    },
-  });
-  final tile = find.byKey(RuleEntryTileKeys.tileFor(itemKey));
-  final sheet = find.byKey(RuleVersesSheetKeys.submit);
 
   Json item(Json verses, {String source = 'personal'}) => {
     'key': itemKey,
@@ -74,14 +55,6 @@ void main() {
     'source': {'kind': source},
   };
 
-  List<Json> onSundayAndWednesday(Json held) => [
-    for (int day = 0; day < 7; day++)
-      {
-        'weekday': day,
-        'items': [if (day == 0 || day == 3) held],
-      },
-  ];
-
   Json? versesOn(Object? body, int day) {
     final weekday =
         ((body! as Json)['weekdays'] as List<Object?>)[day]! as Json;
@@ -92,12 +65,6 @@ void main() {
 
   String? textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data;
-
-  Future<void> openItem(WidgetTester tester) async {
-    await tester.tapKey(RuleEntryTileKeys.tileFor(itemKey));
-    await tester.pump(const Duration(milliseconds: 600));
-    await tester.pumpAndSettle();
-  }
 
   Future<void> type(WidgetTester tester, Key key, String text) async {
     await tester.ensureVisible(find.byKey(key));

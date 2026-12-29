@@ -21,24 +21,9 @@ void main() {
     type: CoreItemType.check,
     target: 1,
   );
-  const question = RuleQuestion(
-    text: 'اتعلمت إيه؟',
-    answerKind: AnswerKind.text,
-    visibility: AnswerVisibility.shared,
-    countsInPoints: true,
-  );
-  const privateQuestion = {
-    'text': 'اتعلمت إيه؟',
-    'answer_kind': 'text',
-    'visibility': 'private',
-    'counts_in_points': false,
-  };
 
   FakeCoreReply withVisit() =>
       OwnRuleReplies.ownRule((_) => [OwnRuleReplies.visit()]);
-  FakeCoreReply withReading() => OwnRuleReplies.ownRule(
-    (_) => [OwnRuleReplies.free('c_11111111', 'قراءة')],
-  );
 
   late OwnRuleServer server;
 
@@ -90,29 +75,6 @@ void main() {
 
   group('OwnRuleCubit', () {
     late Completer<FakeCoreReply> answer;
-
-    Json comingFrom(String day) => {
-      'source': 'personal',
-      'set_by_kind': 'servant',
-      'effective_date': day,
-      'weekdays': OwnRuleReplies.week(
-        (_) => [
-          OwnRuleReplies.free('c_0a1b2c3d', 'زيارة', source: 'personal'),
-        ],
-      ),
-      'offered_items': <Json>[],
-    };
-
-    Json ownQuestion(String text) => {
-      'key': 'q_44444444',
-      'type': 'check',
-      'target': 1,
-      'title': text,
-      'question': {...privateQuestion, 'text': text},
-      'source': {'kind': 'own'},
-    };
-
-    late int readsOfHisItems;
 
     blocTest<OwnRuleCubit, OwnRuleState>(
       'a save after a lost answer keeps its op id',

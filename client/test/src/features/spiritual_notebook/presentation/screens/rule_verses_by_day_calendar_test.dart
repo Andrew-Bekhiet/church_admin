@@ -116,9 +116,6 @@ void main() {
     await tester.tapKey(DatedPassageSheetKeys.submit);
   }
 
-  String? textOf(WidgetTester tester, Key key) =>
-      tester.widget<Text>(find.byKey(key)).data;
-
   bool isEnabled(WidgetTester tester, Key key) =>
       tester.widget<ButtonStyleButton>(find.byKey(key)).onPressed != null;
 
@@ -157,24 +154,6 @@ void main() {
       expect(find.byType(DatePickerDialog), findsOneWidget);
     });
   });
-
-  final longMessage = 'اقرأها بهدوء ' * 14;
-
-  void useSmallView(WidgetTester tester, Size size, double textScale) {
-    tester.view
-      ..physicalSize = size
-      ..devicePixelRatio = 1;
-    tester.platformDispatcher.textScaleFactorTestValue = textScale;
-    addTearDown(tester.view.reset);
-    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-  }
-
-  void expectOnScreen(WidgetTester tester, Key key, Size size) {
-    final rect = tester.getRect(find.byKey(key));
-
-    expect(rect.top, greaterThanOrEqualTo(0));
-    expect(rect.bottom, lessThanOrEqualTo(size.height));
-  }
 
   testWidgets('a rule that ended takes no date', (tester) async {
     await withClock(noon, () async {

@@ -18,7 +18,6 @@ void main() {
   final noon = Clock.fixed(DateTime.utc(2026, 12, 26, 10));
   const startsOn = CairoDay(year: 2026, month: 12, day: 27);
   const sunday = CairoDay(year: 2026, month: 12, day: 27);
-  const monday = CairoDay(year: 2026, month: 12, day: 28);
   const books = FakeCoreReply(200, {
     'items': [
       {'code': 'MAT', 'name': 'إنجيل متى', 'chapters': 28, 'testament': 'nt'},

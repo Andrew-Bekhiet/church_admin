@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -64,10 +62,6 @@ void main() {
 
   OwnRuleEditing editing(OwnRuleCubit cubit) => cubit.state as OwnRuleEditing;
 
-  void removeAdded(OwnRuleCubit cubit) => cubit.editItem(
-    RemoveRuleItem(editing(cubit).draft.items.last.onFirstDay),
-  );
-
   List<String> titlesOf(OwnRuleCubit cubit) => [
     for (final item in editing(cubit).draft.items) item.onFirstDay.name,
   ];
@@ -89,20 +83,6 @@ void main() {
   ];
 
   group('OwnRuleCubit', () {
-    late Completer<FakeCoreReply> answer;
-
-    Json comingFrom(String day) => {
-      'source': 'personal',
-      'set_by_kind': 'servant',
-      'effective_date': day,
-      'weekdays': OwnRuleReplies.week(
-        (_) => [
-          OwnRuleReplies.free('c_0a1b2c3d', 'زيارة', source: 'personal'),
-        ],
-      ),
-      'offered_items': <Json>[],
-    };
-
     blocTest<OwnRuleCubit, OwnRuleState>(
       'nothing is sent while his items cannot be read again',
       setUp: () => server.reply(OwnRuleReplies.ownRulePath, [
@@ -244,8 +224,6 @@ void main() {
       },
     );
 
-    late int readsOfHisItems;
-
     blocTest<OwnRuleCubit, OwnRuleState>(
       'a conflict puts his edits on what is there now',
       setUp: () {
@@ -313,7 +291,5 @@ void main() {
         expect(editing(cubit).draft.items, hasLength(2));
       },
     );
-
-    late OwnItemAddResult added;
   });
 }

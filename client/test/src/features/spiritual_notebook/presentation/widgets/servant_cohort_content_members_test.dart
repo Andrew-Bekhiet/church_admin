@@ -13,13 +13,6 @@ void main() {
     kind: CoreCohortKind.classCohort,
     deleted: false,
   );
-  const servantsCohort = CoreCohort(
-    id: 'servants-1',
-    ref: 'svc:service-1:servants',
-    name: 'خدام ابتدائي',
-    kind: CoreCohortKind.servants,
-    deleted: false,
-  );
   const member = CohortMemberSummary(
     personRef: 'person-1',
     linked: true,

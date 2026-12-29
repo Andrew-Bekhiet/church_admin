@@ -81,7 +81,6 @@ void main() {
   const offline = FakeCoreReply.offline();
   FakeCoreReply saved(String text) =>
       FakeCoreReply(200, dayJson(answered: text));
-  final conflict = FakeCoreReply.error(409, 'conflict');
 
   Future<void> send(AnswerQuestionCubit cubit, String text) async {
     await cubit.load();
@@ -198,17 +197,6 @@ void main() {
         expect(bodyOf(0)['seen_visibility'], 'shared');
       },
     );
-
-    void madePrivateMeanwhile() => server
-      ..reply(answerPath, [conflict, saved('في القداس')])
-      ..reply(dayPath, [FakeCoreReply(200, dayJson(visibility: 'private'))]);
-
-    const notAQuestion = FakeCoreReply(422, {
-      'error': {
-        'code': 'validation_failed',
-        'message': 'This is not a question of that day',
-      },
-    });
 
     blocTest<AnswerQuestionCubit, AnswerQuestionState>(
       'a second save and typing do nothing while one is on its way',

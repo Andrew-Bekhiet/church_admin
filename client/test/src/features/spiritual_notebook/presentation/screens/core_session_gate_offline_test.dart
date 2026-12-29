@@ -10,8 +10,6 @@ import 'package:mocktail/mocktail.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
-class MockCoreSessionManager extends Mock implements CoreSessionManager {}
-
 class MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 class MockCoreSupervisionApi extends Mock implements CoreSupervisionApi {}

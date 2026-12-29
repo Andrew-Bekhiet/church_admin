@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -13,11 +11,6 @@ void main() {
   final noon = DateTime.utc(2026, 12, 22, 10);
   const newItem = NewCustomItem(
     title: 'مكالمة',
-    type: CoreItemType.check,
-    target: 1,
-  );
-  const alms = NewCustomItem(
-    title: 'صدقة',
     type: CoreItemType.check,
     target: 1,
   );
@@ -36,9 +29,6 @@ void main() {
 
   FakeCoreReply withVisit() =>
       OwnRuleReplies.ownRule((_) => [OwnRuleReplies.visit()]);
-  FakeCoreReply withReading() => OwnRuleReplies.ownRule(
-    (_) => [OwnRuleReplies.free('c_11111111', 'قراءة')],
-  );
 
   late OwnRuleServer server;
 
@@ -63,14 +53,6 @@ void main() {
   });
 
   OwnRuleEditing editing(OwnRuleCubit cubit) => cubit.state as OwnRuleEditing;
-
-  void removeAdded(OwnRuleCubit cubit) => cubit.editItem(
-    RemoveRuleItem(editing(cubit).draft.items.last.onFirstDay),
-  );
-
-  List<String> titlesOf(OwnRuleCubit cubit) => [
-    for (final item in editing(cubit).draft.items) item.onFirstDay.name,
-  ];
 
   List<Json> puts() => [
     for (final request in server.requestsTo(OwnRuleReplies.ownRulePath))
@@ -118,8 +100,6 @@ void main() {
       act: (cubit) => atNoon(cubit.load),
       expect: () => [isA<OwnRuleLoadFailed>()],
     );
-
-    late Completer<FakeCoreReply> answer;
 
     blocTest<OwnRuleCubit, OwnRuleState>(
       'a program item his rule always has is not offered to him',
@@ -313,29 +293,6 @@ void main() {
       verify: (_) =>
           expect(itemsOn(puts().single, 1).last['question'], privateQuestion),
     );
-
-    Json comingFrom(String day) => {
-      'source': 'personal',
-      'set_by_kind': 'servant',
-      'effective_date': day,
-      'weekdays': OwnRuleReplies.week(
-        (_) => [
-          OwnRuleReplies.free('c_0a1b2c3d', 'زيارة', source: 'personal'),
-        ],
-      ),
-      'offered_items': <Json>[],
-    };
-
-    Json ownQuestion(String text) => {
-      'key': 'q_44444444',
-      'type': 'check',
-      'target': 1,
-      'title': text,
-      'question': {...privateQuestion, 'text': text},
-      'source': {'kind': 'own'},
-    };
-
-    late int readsOfHisItems;
 
     late OwnItemAddResult added;
 

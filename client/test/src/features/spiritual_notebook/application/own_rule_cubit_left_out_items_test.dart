@@ -16,29 +16,9 @@ void main() {
     type: CoreItemType.check,
     target: 1,
   );
-  const alms = NewCustomItem(
-    title: 'صدقة',
-    type: CoreItemType.check,
-    target: 1,
-  );
-  const question = RuleQuestion(
-    text: 'اتعلمت إيه؟',
-    answerKind: AnswerKind.text,
-    visibility: AnswerVisibility.shared,
-    countsInPoints: true,
-  );
-  const privateQuestion = {
-    'text': 'اتعلمت إيه؟',
-    'answer_kind': 'text',
-    'visibility': 'private',
-    'counts_in_points': false,
-  };
 
   FakeCoreReply withVisit() =>
       OwnRuleReplies.ownRule((_) => [OwnRuleReplies.visit()]);
-  FakeCoreReply withReading() => OwnRuleReplies.ownRule(
-    (_) => [OwnRuleReplies.free('c_11111111', 'قراءة')],
-  );
 
   late OwnRuleServer server;
 
@@ -63,14 +43,6 @@ void main() {
   });
 
   OwnRuleEditing editing(OwnRuleCubit cubit) => cubit.state as OwnRuleEditing;
-
-  void removeAdded(OwnRuleCubit cubit) => cubit.editItem(
-    RemoveRuleItem(editing(cubit).draft.items.last.onFirstDay),
-  );
-
-  List<String> titlesOf(OwnRuleCubit cubit) => [
-    for (final item in editing(cubit).draft.items) item.onFirstDay.name,
-  ];
 
   List<Json> puts() => [
     for (final request in server.requestsTo(OwnRuleReplies.ownRulePath))
@@ -193,15 +165,6 @@ void main() {
       },
     );
 
-    Json ownQuestion(String text) => {
-      'key': 'q_44444444',
-      'type': 'check',
-      'target': 1,
-      'title': text,
-      'question': {...privateQuestion, 'text': text},
-      'source': {'kind': 'own'},
-    };
-
     late int readsOfHisItems;
 
     blocTest<OwnRuleCubit, OwnRuleState>(
@@ -224,7 +187,5 @@ void main() {
       }),
       verify: (_) => expect(readsOfHisItems, 2),
     );
-
-    late OwnItemAddResult added;
   });
 }

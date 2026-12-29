@@ -39,15 +39,6 @@ void main() {
       {'date': '2026-12-16', 'from_verse': 5, 'to_verse': 8},
     ],
   });
-  const split = SplitVerses(
-    book: 'MAT',
-    bookName: 'إنجيل متى',
-    chapter: 5,
-    perDay: 4,
-    startDate: '2026-12-13',
-    message: 'اقرأها بهدوء',
-    remindAt: '07:00',
-  );
   const dated = DatedVerses(
     days: [
       DatedPassage(
@@ -148,16 +139,6 @@ void main() {
 
   String? textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data;
-
-  String typedIn(WidgetTester tester, Key key) => tester
-      .widget<EditableText>(
-        find.descendant(
-          of: find.byKey(key),
-          matching: find.byType(EditableText),
-        ),
-      )
-      .controller
-      .text;
 
   void narrow(WidgetTester tester) {
     tester.view
