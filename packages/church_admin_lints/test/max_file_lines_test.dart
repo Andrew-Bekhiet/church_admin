@@ -20,18 +20,36 @@ class MaxFileLinesTest extends HouseRuleTestBase {
   String get ruleSettings => '''
 
     max: 3
+    paths: [lib/**]
 ''';
 
   @override
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       MaxFileLinesRule(optionsLoader: optionsLoader);
 
-  Future<void> test_longerFile() => assertLintAt(
-    'int a = 1;\nint b = 2;\n\nint c = 3;\n',
-    'int',
+  Future<void> test_longerFile() => assertDiagnosticsInRanges(
+    '''
+[!int!] a = 1;
+int b = 2;
+
+int c = 3;
+''',
     messageContainsAll: ['3 lines'],
   );
 
-  Future<void> test_fileOfExactlyTheLimit() =>
-      assertNoDiagnostics('int a = 1;\n\nint b = 2;\n');
+  Future<void> test_fileOfExactlyTheLimit() => assertNoDiagnostics('''
+int a = 1;
+
+int b = 2;
+''');
+
+  Future<void> test_longerFileOutsideTheConfiguredPaths() async {
+    final file = newFile('$testPackageRootPath/tool/numbers.dart', '''
+int a = 1;
+int b = 2;
+
+int c = 3;
+''');
+    await assertNoDiagnosticsInFile(file.path);
+  }
 }

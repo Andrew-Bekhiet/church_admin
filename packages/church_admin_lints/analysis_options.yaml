@@ -8,4 +8,4 @@ solid_lints:
 
 analyzer:
   exclude:
-    - "tool/fixtures/**"
+    - "test/fixture_package/**"

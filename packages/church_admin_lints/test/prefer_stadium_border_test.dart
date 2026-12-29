@@ -20,28 +20,14 @@ class PreferStadiumBorderTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       PreferStadiumBorderRule(optionsLoader: optionsLoader);
 
-  Future<void> test_largeCircularBorderRadius() => assertLintAt(
-    '''
+  Future<void> test_largeRadius() => assertDiagnosticsInRanges('''
 import 'package:flutter/painting.dart';
-final BorderRadius radius = BorderRadius.circular(999);
-''',
-    'BorderRadius.circular(999)',
-  );
-
-  Future<void> test_largeRadiusInsideBorderRadiusAll() => assertLintAt(
-    '''
-import 'package:flutter/painting.dart';
-final BorderRadius radius = BorderRadius.all(Radius.circular(500));
-''',
-    'Radius.circular(500)',
-  );
-
-  Future<void> test_smallRadius() => assertNoDiagnostics('''
-import 'package:flutter/painting.dart';
-final BorderRadius radius = BorderRadius.circular(8);
+final BorderRadius all = /*[0*/BorderRadius.circular(999)/*0]*/;
+final BorderRadius fromRadius = BorderRadius.all(/*[1*/Radius.circular(500)/*1]*/);
+const BorderRadius constant = BorderRadius.all(/*[2*/Radius.circular(100.0)/*2]*/);
 ''');
 
-  Future<void> test_largeRadiusInsideAWidgetTree() => assertLintAt(
+  Future<void> test_largeRadiusInsideAWidgetTree() => assertDiagnosticsInRanges(
     '''
 import 'package:flutter/widgets.dart';
 class Pill extends StatelessWidget {
@@ -51,21 +37,18 @@ class Pill extends StatelessWidget {
     children: [
       Container(
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.all(Radius.circular(500)),
+          borderRadius: BorderRadius.all([!Radius.circular(500)!]),
         ),
       ),
     ],
   );
 }
 ''',
-    'Radius.circular(500)',
+    messageContainsAll: ['A radius of 500'],
   );
 
-  Future<void> test_doubleRadiusInsideAConstDecoration() => assertLintAt(
-    '''
+  Future<void> test_smallRadius() => assertNoDiagnostics('''
 import 'package:flutter/painting.dart';
-const BorderRadius radius = BorderRadius.all(Radius.circular(100.0));
-''',
-    'Radius.circular(100.0)',
-  );
+final BorderRadius radius = BorderRadius.circular(8);
+''');
 }

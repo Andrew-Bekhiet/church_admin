@@ -21,11 +21,11 @@ class DisposeReturnsVoidTest extends HouseRuleTestBase {
       DisposeReturnsVoidRule(optionsLoader: optionsLoader);
 
   Future<void> test_asyncDisposeOverridingVoidSuperclassDispose() =>
-      assertLintAt(
+      assertDiagnosticsInRanges(
         '''
 class Notifier extends Disposable {
   @override
-  Future<void> dispose() async {
+  Future<void> [!dispose!]() async {
     super.dispose();
   }
 }
@@ -34,15 +34,14 @@ class Disposable {
   void dispose() {}
 }
 ''',
-        'dispose',
         messageContainsAll: ['overrides a void dispose()'],
       );
 
-  Future<void> test_asyncDisposeOverridingVoidMixinDispose() => assertLintAt(
-    '''
+  Future<void> test_asyncDisposeOverridingVoidMixinDispose() =>
+      assertDiagnosticsInRanges('''
 class Notifier with Disposable {
   @override
-  Future<void> dispose() async {
+  Future<void> [!dispose!]() async {
     super.dispose();
   }
 }
@@ -50,11 +49,9 @@ class Notifier with Disposable {
 mixin Disposable {
   void dispose() {}
 }
-''',
-    'dispose',
-  );
+''');
 
-  Future<void> test_asyncDisposeOverridingState() => assertLintAt(
+  Future<void> test_asyncDisposeOverridingState() => assertDiagnosticsInRanges(
     '''
 import 'package:flutter/widgets.dart';
 
@@ -70,27 +67,24 @@ class _ScreenState extends State<Screen> {
   Widget build(BuildContext context) => const SizedBox();
 
   @override
-  Future<void> dispose() async {
+  Future<void> [!dispose!]() async {
     super.dispose();
   }
 }
 ''',
-    'dispose',
   );
 
-  Future<void> test_futureDisposeImplementingVoidInterface() => assertLintAt(
-    '''
+  Future<void> test_futureDisposeImplementingVoidInterface() =>
+      assertDiagnosticsInRanges('''
 class Controller implements Disposable {
   @override
-  Future<void> dispose() => Future.value();
+  Future<void> [!dispose!]() => Future.value();
 }
 
 abstract interface class Disposable {
   void dispose();
 }
-''',
-    'dispose',
-  );
+''');
 
   Future<void> test_voidDisposeOverridingState() => assertNoDiagnostics('''
 import 'package:flutter/widgets.dart';

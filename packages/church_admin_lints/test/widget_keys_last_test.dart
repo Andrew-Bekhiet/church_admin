@@ -20,14 +20,14 @@ class WidgetKeysLastTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       WidgetKeysLastRule(optionsLoader: optionsLoader);
 
-  Future<void> test_keysBeforeAnotherClass() => assertLintAt(
+  Future<void> test_keysBeforeAnotherClass() => assertDiagnosticsInRanges(
     '''
 abstract class WidgetKeys {}
 class Lock {}
-abstract final class LockKeys extends WidgetKeys {}
+abstract final class [!LockKeys!] extends WidgetKeys {}
 class LockState {}
 ''',
-    'LockKeys',
+    messageContainsAll: ["'LockKeys'"],
   );
 
   Future<void> test_severalKeyClassesAtTheEnd() => assertNoDiagnostics('''
