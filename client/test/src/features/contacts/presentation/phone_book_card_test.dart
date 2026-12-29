@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../material_ui_test_app.dart';
+import '../../../shown_texts.dart';
 import '../../../utils.dart';
 
 void main() {
@@ -25,6 +26,16 @@ void main() {
   );
 
   tearDown(defaultTearDown);
+
+  Finder labelOf(Key contact) => find.descendant(
+    of: find.byKey(contact),
+    matching: find.byKey(PhoneNumberPropertyWidgetKeys.title),
+  );
+
+  Finder valueOf(Key contact) => find.descendant(
+    of: find.byKey(contact),
+    matching: find.byKey(PhoneNumberPropertyWidgetKeys.value),
+  );
 
   Future<void> pumpCard(
     WidgetTester tester, {
@@ -49,11 +60,8 @@ void main() {
     await pumpCard(tester, own: [ownMain, ownWork]);
 
     expect(
-      find.descendant(
-        of: find.byKey(PhoneBookCardKeys.contact(ownMain.id)),
-        matching: find.text('رقم الهاتف (أساسي)'),
-      ),
-      findsOneWidget,
+      tester.textIn(labelOf(PhoneBookCardKeys.contact(ownMain.id))),
+      'رقم الهاتف (أساسي)',
     );
   });
 
@@ -61,11 +69,8 @@ void main() {
     await pumpCard(tester, own: [ownWork]);
 
     expect(
-      find.descendant(
-        of: find.byKey(PhoneBookCardKeys.contact(ownWork.id)),
-        matching: find.text('01002222222'),
-      ),
-      findsOneWidget,
+      tester.textIn(valueOf(PhoneBookCardKeys.contact(ownWork.id))),
+      '01002222222',
     );
   });
 
@@ -75,11 +80,10 @@ void main() {
     await pumpCard(tester, own: [ownMain], family: [fatherNumber]);
 
     expect(
-      find.descendant(
-        of: find.byKey(PhoneBookCardKeys.contact(fatherNumber.contact.id)),
-        matching: find.text(fatherNumber.roleLabel),
+      tester.textIn(
+        labelOf(PhoneBookCardKeys.contact(fatherNumber.contact.id)),
       ),
-      findsOneWidget,
+      fatherNumber.roleLabel,
     );
   });
 

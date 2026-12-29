@@ -35,8 +35,8 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
       hasInitialQuery: hasInitialQuery,
       isAutoExecuted: hasInitialQuery && widget.autoExecuteInitialQuery,
     );
-    if (widget.initialQuery != null) {
-      controller.changeQuery(widget.initialQuery!);
+    if (widget.initialQuery case final initialQuery?) {
+      controller.changeQuery(initialQuery);
       if (widget.autoExecuteInitialQuery) {
         WidgetsBinding.instance.addPostFrameCallback(
           (_) => _execute(isAutoExecuted: true),
@@ -78,7 +78,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                             ),
                           )
                           .toList(),
-                      onChanged: (v) => _onTypeChanged(v!),
+                      onChanged: _maybeChangeType,
                     ),
                   ),
                 ],
@@ -87,7 +87,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               StreamBuilder<AdvancedQuery>(
                 initialData: controller.query,
                 stream: controller.queryStream,
-                builder: (context, snapshot) {
+                builder: (_, snapshot) {
                   final query = snapshot.requireData;
 
                   final canAddManyConditions =
@@ -105,7 +105,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               StreamBuilder<AdvancedQuery>(
                 stream: controller.queryStream,
                 initialData: controller.query,
-                builder: (context, orderByData) {
+                builder: (_, orderByData) {
                   final query = orderByData.requireData;
                   final selectedQueryableType = query.queryableType;
                   final orderByStatements = query.orderBy;
@@ -152,13 +152,9 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    unawaited(controller.dispose());
-    super.dispose();
-  }
+  void _maybeChangeType(QueryableType? newType) {
+    if (newType == null) return;
 
-  void _onTypeChanged(QueryableType newType) {
     controller.changeSelectedQueryableType(newType);
   }
 
@@ -191,8 +187,8 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     );
 
     await Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) {
+      MaterialPageRoute<void>(
+        builder: (_) {
           return ListSelectionHost(
             child: Scaffold(
               appBar: SelectionAwareAppBar(
@@ -258,16 +254,32 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     await viewableObjectListController.dispose();
     await searchQuery.close();
   }
+
+  @override
+  void dispose() {
+    unawaited(controller.dispose());
+    super.dispose();
+  }
 }
 
-abstract final class AdvancedSearchScreenKeys {
-  static const Key queryableTypeDropdown = ValueKey(
-    'Advanced Search Queryable Type Dropdown Key',
-  );
-  static const Key searchButton = ValueKey('Advanced Search Button Key');
-  static const Key resultsCount = ValueKey('Advanced Search Results Count');
-  static const Key resultsList = Key('advanced_search_results_list');
+abstract final class AdvancedSearchScreenKeys extends WidgetKeys {
+  static const Key queryableTypeDropdown = ValueKey((
+    AdvancedSearchScreenKeys,
+    #queryableTypeDropdown,
+  ));
+  static const Key searchButton = ValueKey((
+    AdvancedSearchScreenKeys,
+    #searchButton,
+  ));
+  static const Key resultsCount = ValueKey((
+    AdvancedSearchScreenKeys,
+    #resultsCount,
+  ));
+  static const Key resultsList = ValueKey((
+    AdvancedSearchScreenKeys,
+    #resultsList,
+  ));
 
   static Key queryableTypeItem(QueryableType type) =>
-      ValueKey('Advanced Search Queryable Type ${type.name}');
+      ValueKey((AdvancedSearchScreenKeys, #queryableTypeItem, type.name));
 }

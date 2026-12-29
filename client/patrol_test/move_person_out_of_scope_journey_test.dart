@@ -6,6 +6,7 @@ import 'support/e2e_admin_scope.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/person_editor_robot.dart';
 
@@ -24,17 +25,17 @@ void main() {
       final serviceId = await E2eBackend.serviceIdByName('خدمة ثانوي');
       final otherServiceId = await E2eBackend.serviceIdByName('اعداد خدام');
       final classId = await E2eBackend.classIdByName('أولى ثانوي بنين');
-      final areaId = await E2eBackend.insertArea('منطقة المخدوم');
-      final streetId = await E2eBackend.insertStreet(
+      final areaId = await E2eSeed.insertArea('منطقة المخدوم');
+      final streetId = await E2eSeed.insertStreet(
         'شارع المخدوم',
         areaId: areaId,
       );
-      final otherAreaId = await E2eBackend.insertArea('منطقة أخرى');
-      final otherStreetId = await E2eBackend.insertStreet(
+      final otherAreaId = await E2eSeed.insertArea('منطقة أخرى');
+      final otherStreetId = await E2eSeed.insertStreet(
         otherStreetName,
         areaId: otherAreaId,
       );
-      final movedId = await E2eBackend.insertPersonInFamilyOnStreet(
+      final movedId = await E2eSeed.insertPersonInFamilyOnStreet(
         'مخدوم سينتقل',
         familyName: 'عائلة المخدوم المنتقل',
         streetId: streetId,
@@ -43,7 +44,7 @@ void main() {
         studyYear: studyYear,
         isMale: gender.isMale,
       );
-      final stayingId = await E2eBackend.insertPersonInFamilyOnStreet(
+      final stayingId = await E2eSeed.insertPersonInFamilyOnStreet(
         'مخدوم باقٍ',
         familyName: 'عائلة المخدوم الباقي',
         streetId: streetId,

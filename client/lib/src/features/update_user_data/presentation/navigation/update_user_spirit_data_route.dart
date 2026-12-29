@@ -15,7 +15,18 @@ class UpdateUserSpiritDataRoute extends AppRoute {
 
   @override
   Widget build(BuildContext context) {
-    return UpdateUserSpiritDataScreen(userData: userData);
+    if (userData case final userData?) {
+      return UpdateUserSpiritDataScreen(userData: userData);
+    }
+
+    return BlocBuilder<AuthBloc, AuthState>(
+      bloc: AuthBloc.I,
+      builder: (_, state) => switch (state.unwrapped) {
+        AuthAuthenticated(userData: User(:final person?)) =>
+          UpdateUserSpiritDataScreen(userData: person),
+        _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+      },
+    );
   }
 
   @override

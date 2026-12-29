@@ -7,7 +7,6 @@ part 'program_catalog.g.dart';
 @coreModel
 @coreFromJson
 class ProgramCatalog with _$ProgramCatalog {
-  /// The objects in [key] of the program's `tree`.
   static Object? _inTree(Map<dynamic, dynamic> json, String key) =>
       CoreJson.objects(CoreJson.object(json, 'tree'), key);
 

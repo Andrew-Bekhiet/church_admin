@@ -5,7 +5,6 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     hide Person;
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart' hide Notification;
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 
@@ -25,35 +24,35 @@ import 'notifications_service_callbacks_test.mocks.dart';
 late RecordingAnalyticsProvider analytics;
 
 void main() {
+  final now = DateTime.utc(2026, 11, 18);
+
   group(
     'NotificationsServiceCallbacks =>',
     () {
       setUp(_setUp);
       tearDown(resetGlobalProviderContainer);
 
-      testWidgets(
-        'onDidReceiveNotificationResponse',
-        (tester) async {
+      test(
+        'tapping a stored notification opens it',
+        () async {
           final expectedNotification = Notification(
             id: 'id1234',
             title: 'title',
             body: 'body',
-            sentTime: DateTime.now(),
+            sentTime: now,
             senderUID: 's',
           );
           when(
             NotificationsStorage.I.readNotification(expectedNotification.id),
           ).thenAnswer((_) async => expectedNotification);
 
-          await tester.pumpWidget(
-            const MaterialApp(
-              home: Scaffold(
-                body: SizedBox(),
-              ),
-            ),
+          final opened = <Notification>[];
+          when(
+            (NotificationsService.I as MockNotificationsService)
+                .addForegroundNotificationTap(any),
+          ).thenAnswer(
+            (tap) => opened.add(tap.positionalArguments.single as Notification),
           );
-
-          await tester.pumpAndSettle();
 
           await NotificationsServiceCallbacks.onForegroundNotificationTap(
             NotificationResponse(
@@ -63,12 +62,7 @@ void main() {
             ),
           );
 
-          verifyInOrder([
-            NotificationsStorage.I.readNotification(expectedNotification.id),
-            NotificationsService.I.addForegroundNotificationTap(
-              expectedNotification,
-            ),
-          ]);
+          expect(opened, [expectedNotification]);
         },
       );
 
@@ -79,7 +73,7 @@ void main() {
             id: 'id1234',
             title: 'title',
             body: 'body',
-            sentTime: DateTime.now(),
+            sentTime: now,
             senderUID: 's',
           );
           when(

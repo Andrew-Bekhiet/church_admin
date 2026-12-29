@@ -36,6 +36,7 @@ jobs:
           - client
           - packages/church_admin_annotations
           - packages/church_admin_generator
+          - packages/church_admin_lints
 
     defaults:
       run:
@@ -140,7 +141,7 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: 🔍 Check client schema.graphql matches the Hasura schema built from this commit's migrations and metadata
+      - name: 🔍 Check this commit's migrations, metadata and seeds load into a fresh Hasura, and its schema matches client schema.graphql
         run: client/scripts/check_graphql_schema.sh
 
       - name: 💙 Setup Flutter

@@ -13,6 +13,7 @@ class PersonEditPastoralDatesSection extends StatelessWidget {
       children: [
         const Divider(),
         AdvancedDateField<PersonEditError>(
+          key: PersonEditPastoralDatesSectionKeys.lastKodas,
           field: form.lastKodas,
           label: 'أخر تناول',
           clearable: false,
@@ -26,6 +27,7 @@ class PersonEditPastoralDatesSection extends StatelessWidget {
         ),
         const Divider(),
         AdvancedDateField<PersonEditError>(
+          key: PersonEditPastoralDatesSectionKeys.lastVisit,
           field: form.lastVisit,
           label: 'أخر افتقاد',
           clearable: false,
@@ -42,4 +44,15 @@ class PersonEditPastoralDatesSection extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class PersonEditPastoralDatesSectionKeys extends WidgetKeys {
+  static const Key lastKodas = ValueKey((
+    PersonEditPastoralDatesSectionKeys,
+    #lastKodas,
+  ));
+  static const Key lastVisit = ValueKey((
+    PersonEditPastoralDatesSectionKeys,
+    #lastVisit,
+  ));
 }

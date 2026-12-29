@@ -56,6 +56,9 @@ class CAErrorDialog extends StatelessWidget {
   }
 }
 
-abstract final class CAErrorDialogKeys {
-  static const Key dismissButton = ValueKey('CA Error Dialog Dismiss Key');
+abstract final class CAErrorDialogKeys extends WidgetKeys {
+  static const Key dismissButton = ValueKey((
+    CAErrorDialogKeys,
+    #dismissButton,
+  ));
 }

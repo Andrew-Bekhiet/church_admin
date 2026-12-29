@@ -37,7 +37,11 @@ class GroupRuleEditorRoute extends HomeChildRoute {
       cohort: cohort,
       rule: rule,
       offered: offered,
-      onSaved: (saved) => unawaited(context.router<AppRoute>().pop(saved)),
+      onSaved: (saved) {
+        final router = context.router<AppRoute>();
+        // He may have left already: a pop now would close the list under it.
+        if (router.stack.last == this) unawaited(router.pop(saved));
+      },
     );
   }
 }

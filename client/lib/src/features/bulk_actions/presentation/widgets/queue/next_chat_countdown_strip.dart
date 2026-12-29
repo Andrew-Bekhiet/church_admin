@@ -35,7 +35,7 @@ class NextChatCountdownStrip extends StatelessWidget {
               child: TweenAnimationBuilder<double>(
                 tween: Tween(begin: 0, end: 1),
                 duration: nextChatDelay,
-                builder: (context, sweep, child) => FractionallySizedBox(
+                builder: (_, sweep, child) => FractionallySizedBox(
                   alignment: AlignmentDirectional.centerStart,
                   widthFactor: sweep,
                   child: child,

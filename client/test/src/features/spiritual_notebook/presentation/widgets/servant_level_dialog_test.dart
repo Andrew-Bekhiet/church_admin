@@ -1,15 +1,18 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../support/pump_spiritual_notebook.dart';
+import '../../support/tap_key.dart';
 
 void main() {
   group('ServantLevelDialog', () {
     testWidgets('saving untouched keeps his current level and part', (
       tester,
     ) async {
-      LevelChoice? choice;
+      LevelAndPart? choice;
       await SpiritualNotebookTestApp.pump(
         tester,
         Builder(
@@ -23,7 +26,7 @@ void main() {
                   daysPerPart: 120,
                   names: [],
                 ),
-                current: const LevelChoice(level: 3, part: 2),
+                current: const LevelAndPart(level: 3, part: 2),
               );
             },
             child: const Text('open'),
@@ -36,13 +39,13 @@ void main() {
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pumpAndSettle();
 
-      expect(choice, const LevelChoice(level: 3, part: 2));
+      expect(choice, const LevelAndPart(level: 3, part: 2));
     });
 
     testWidgets('it offers the last level the program has, and no more', (
       tester,
     ) async {
-      LevelChoice? choice;
+      LevelAndPart? choice;
       await SpiritualNotebookTestApp.pump(
         tester,
         Builder(
@@ -56,7 +59,7 @@ void main() {
                   daysPerPart: 120,
                   names: [],
                 ),
-                current: const LevelChoice(level: 1, part: 1),
+                current: const LevelAndPart(level: 1, part: 1),
               );
             },
             child: const Text('open'),
@@ -79,7 +82,50 @@ void main() {
       await tester.tap(find.byKey(ServantLevelDialogKeys.saveButton));
       await tester.pumpAndSettle();
 
-      expect(choice, const LevelChoice(level: 4, part: 1));
+      expect(choice, const LevelAndPart(level: 4, part: 1));
+    });
+
+    testWidgets('a second activation of «حفظ» leaves the page under it', (
+      tester,
+    ) async {
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        Builder(
+          builder: (context) => FilledButton(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (context) => Scaffold(
+                  body: FilledButton(
+                    key: const ValueKey(#under),
+                    onPressed: () => unawaited(
+                      ServantLevelDialog.show(
+                        context,
+                        current: const LevelAndPart(level: 1, part: 1),
+                      ),
+                    ),
+                    child: const Text('open'),
+                  ),
+                ),
+              ),
+            ),
+            child: const Text('page'),
+          ),
+        ),
+      );
+      await tester.tap(find.byType(FilledButton));
+      await tester.pumpAndSettle();
+      await tester.tapKey(const ValueKey(#under));
+      final save = tester
+          .widget<ButtonStyleButton>(
+            find.byKey(ServantLevelDialogKeys.saveButton),
+          )
+          .onPressed;
+
+      save?.call();
+      save?.call();
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(const ValueKey(#under)), findsOneWidget);
     });
   });
 }

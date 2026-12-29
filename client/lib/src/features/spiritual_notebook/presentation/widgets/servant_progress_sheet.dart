@@ -12,7 +12,7 @@ class ServantProgressSheet extends StatelessWidget {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => ServantProgressSheet(
+    builder: (_) => ServantProgressSheet(
       progress: progress,
       treeStages: treeStages,
       levelName: levelName,

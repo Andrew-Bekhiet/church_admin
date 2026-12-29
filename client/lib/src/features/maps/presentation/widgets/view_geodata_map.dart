@@ -28,6 +28,8 @@ class ViewGeodataMap extends StatefulWidget {
 
 class _ViewGeodataMapState extends State<ViewGeodataMap>
     with TickerProviderStateMixin {
+  static const double _fabTravelSheetFraction = 0.5;
+
   final _sheetScrollController = ScrollController();
 
   Point? _focusedLocation;
@@ -73,7 +75,7 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
             child: StreamBuilder<GeomapOptions>(
               initialData: _mapOptions.value,
               stream: _mapOptions,
-              builder: (context, snapshot) => EditGeomapOptionsWidget(
+              builder: (_, snapshot) => EditGeomapOptionsWidget(
                 mapOptions: snapshot.requireData,
                 sheetScrollController: _sheetScrollController,
                 apply: _mapOptions.add,
@@ -94,13 +96,13 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
                     setState(() => _focusedLocation = location),
               ),
             ),
-            if (_focusedLocation != null)
+            if (_focusedLocation case final focusedLocation?)
               AlignPositioned(
                 alignment: _fabAlignment,
                 moveByChildHeight: -0.5,
                 child: RepaintBoundary(
                   child: GeomapFAB(
-                    focusedLocation: _focusedLocation!,
+                    focusedLocation: focusedLocation,
                     hasUserLocation: _hasUserLocation,
                   ),
                 ),
@@ -111,20 +113,22 @@ class _ViewGeodataMapState extends State<ViewGeodataMap>
     );
   }
 
+  void _onSheetMoved(SheetPositionData position) {
+    setState(() {
+      _fabAlignment = AlignmentDirectional(
+        1,
+        1 -
+            min(_fabTravelSheetFraction, position.relativeToSnappingPositions) /
+                _fabTravelSheetFraction,
+      ).resolve(Directionality.of(context));
+    });
+  }
+
   @override
   void dispose() {
     unawaited(_mapOptions.close());
     _sheetScrollController.dispose();
 
     super.dispose();
-  }
-
-  void _onSheetMoved(SheetPositionData position) {
-    setState(() {
-      _fabAlignment = AlignmentDirectional(
-        1,
-        1 - min(0.5, position.relativeToSnappingPositions) * 2,
-      ).resolve(Directionality.of(context));
-    });
   }
 }

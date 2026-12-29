@@ -37,7 +37,7 @@ extension E2eWidgetTester on WidgetTester {
   }) => _pollUntil(isDone, timeout: timeout, waitingFor: waitingFor);
 
   Future<void> tapOn(Finder finder, {Duration timeout = defaultTimeout}) async {
-    final deadline = DateTime.now().add(timeout);
+    final stopwatch = Stopwatch()..start();
     final target = finder.first;
     final tappable = target.hitTestable();
     await waitFor(finder, timeout: timeout);
@@ -49,7 +49,7 @@ extension E2eWidgetTester on WidgetTester {
           'became tappable; wait for its screen to settle before tapping',
         );
       }
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > timeout) {
         throw failureShowingScreen(
           'Timed out after $timeout waiting to tap ${finder.toString(describeSelf: true)}',
         );
@@ -73,10 +73,10 @@ extension E2eWidgetTester on WidgetTester {
     required Duration timeout,
     required String waitingFor,
   }) async {
-    final deadline = DateTime.now().add(timeout);
+    final stopwatch = Stopwatch()..start();
 
     while (!isDone()) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > timeout) {
         throw failureShowingScreen(
           'Timed out after $timeout waiting for $waitingFor',
         );

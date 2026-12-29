@@ -18,7 +18,7 @@ class AdvancedSearchLimitField extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<int?>(
       stream: limitStream,
-      builder: (context, limitData) {
+      builder: (_, limitData) {
         if (limitData.hasData) {
           return TextFormField(
             initialValue: limitData.data?.toString(),

@@ -6,6 +6,7 @@ import 'support/e2e_admin_scope.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/person_editor_robot.dart';
 
@@ -25,13 +26,13 @@ void main() {
 
       final serviceId = await E2eBackend.serviceIdByName('خدمة ثانوي');
       final classId = await E2eBackend.classIdByName('أولى ثانوي بنين');
-      final firstAreaId = await E2eBackend.insertArea(firstAreaName);
-      final secondAreaId = await E2eBackend.insertArea(secondAreaName);
-      final firstAreaStreetId = await E2eBackend.insertStreet(
+      final firstAreaId = await E2eSeed.insertArea(firstAreaName);
+      final secondAreaId = await E2eSeed.insertArea(secondAreaName);
+      final firstAreaStreetId = await E2eSeed.insertStreet(
         firstAreaStreetName,
         areaId: firstAreaId,
       );
-      final sharedStreetId = await E2eBackend.insertStreetSharedByAreas(
+      final sharedStreetId = await E2eSeed.insertStreetSharedByAreas(
         sharedStreetName,
         areaIds: [firstAreaId, secondAreaId],
       );

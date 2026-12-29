@@ -11,6 +11,13 @@ class ServantMedalArtPainter extends CustomPainter {
   static const Offset _discCenter = Offset(12, 9);
   static const double _discRadius = 6;
   static const double _outlineWidth = 1.5;
+  static const List<Offset> _ribbon = [
+    Offset(8.5, 13.5),
+    Offset(7, 21),
+    Offset(12, 18.5),
+    Offset(17, 21),
+    Offset(15.5, 13.5),
+  ];
 
   final MedalArtColors colors;
 
@@ -26,13 +33,7 @@ class ServantMedalArtPainter extends CustomPainter {
     final style = outlined ? PaintingStyle.stroke : PaintingStyle.fill;
     final disc = Path()
       ..addOval(Rect.fromCircle(center: _discCenter, radius: _discRadius));
-    final ribbon = Path()
-      ..moveTo(8.5, 13.5)
-      ..lineTo(7, 21)
-      ..lineTo(12, 18.5)
-      ..lineTo(17, 21)
-      ..lineTo(15.5, 13.5)
-      ..close();
+    final ribbon = Path()..addPolygon(_ribbon, true);
 
     canvas
       ..drawPath(

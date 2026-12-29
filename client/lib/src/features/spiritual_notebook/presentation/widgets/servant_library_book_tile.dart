@@ -10,10 +10,14 @@ class ServantLibraryBookTile extends StatelessWidget {
   final VoidCallback? onDelete;
   final bool isSubmitting;
 
+  /// This book is being removed.
+  final bool isDeleting;
+
   const ServantLibraryBookTile({
     required this.book,
     required this.onOpen,
     required this.isSubmitting,
+    this.isDeleting = false,
     this.onDelete,
     super.key,
   });
@@ -39,6 +43,17 @@ class ServantLibraryBookTile extends StatelessWidget {
       ),
       onTap: onOpen,
       trailing: switch (onDelete) {
+        _? when isDeleting => SizedBox.square(
+          dimension: kMinInteractiveDimension,
+          child: Center(
+            child: ServantInlineProgress(
+              progressKey: ServantLibraryBookTileKeys.deleteProgressFor(
+                book.id,
+              ),
+              color: colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ),
         final delete? => IconButton(
           key: ServantLibraryBookTileKeys.deleteFor(book.id),
           tooltip: 'مسح الكتاب',
@@ -52,6 +67,9 @@ class ServantLibraryBookTile extends StatelessWidget {
 }
 
 abstract final class ServantLibraryBookTileKeys extends WidgetKeys {
+  static Key deleteProgressFor(String bookId) =>
+      ValueKey((ServantLibraryBookTileKeys, #deleteProgressFor, bookId));
+
   static Key deleteFor(String bookId) =>
       ValueKey((ServantLibraryBookTileKeys, #deleteFor, bookId));
 }

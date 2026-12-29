@@ -8,14 +8,8 @@ class MeetingsAttendanceAnalysis {
     final studyYearCompare = (a.$1 ?? -1).compareTo(b.$1 ?? -1);
     if (studyYearCompare != 0) return studyYearCompare;
 
-    return _genderRank(a.$2).compareTo(_genderRank(b.$2));
+    return a.$2.index.compareTo(b.$2.index);
   }
-
-  static int _genderRank(Gender gender) => switch (gender) {
-    Gender.male => 0,
-    Gender.female => 1,
-    Gender.any => 2,
-  };
 
   final String title;
   final Color? color;

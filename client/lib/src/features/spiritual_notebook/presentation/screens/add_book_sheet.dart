@@ -12,7 +12,7 @@ class AddBookSheet extends StatefulWidget {
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
-        builder: (context) => const AddBookSheet(),
+        builder: (_) => const AddBookSheet(),
       );
 
   const AddBookSheet({super.key});
@@ -98,7 +98,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
           ),
           AdvancedFieldBuilder<Set<LibraryStage>, AddBookError>(
             field: _form.stages,
-            builder: (context, state, _) => Wrap(
+            builder: (_, state, _) => Wrap(
               spacing: 8,
               runSpacing: 4,
               children: [
@@ -118,7 +118,7 @@ class _AddBookSheetState extends State<AddBookSheet> {
           ),
           AdvancedFieldBuilder<bool, AddBookError>(
             field: _form.notify,
-            builder: (context, state, _) => SwitchListTile(
+            builder: (_, state, _) => SwitchListTile(
               key: AddBookSheetKeys.notifySwitch,
               contentPadding: EdgeInsetsDirectional.zero,
               title: const Text('ابعتلهم إشعار'),

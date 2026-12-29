@@ -143,6 +143,7 @@ void main() {
       build: () => buildCubit(User(uid: 'u1', name: 'مينا', person: person1)),
       act: (cubit) {
         cubit.togglePermission(UserPermission.approved);
+
         return cubit.save();
       },
       verify: (_) => expect(usersDao.lastUpdate, isNull),
@@ -153,6 +154,7 @@ void main() {
       build: () => buildCubit(User(uid: 'u1', name: 'مينا', person: person1)),
       act: (cubit) {
         cubit.selectPerson(LinkExistingPerson(person2));
+
         return cubit.save();
       },
       verify: (_) {
@@ -166,6 +168,7 @@ void main() {
       build: () => buildCubit(User(uid: 'u1', name: 'مينا', person: person1)),
       act: (cubit) {
         cubit.setInvitation(InvitationRequest(DateTime(2026, 2)));
+
         return cubit.save();
       },
       verify: (_) {
@@ -202,6 +205,7 @@ void main() {
             ),
           ),
         );
+
         return cubit.save();
       },
       verify: (_) {
@@ -312,6 +316,7 @@ void main() {
             originalServiceScope.copyWith(serviceAllowEdit: true),
             originalGroupScope.copyWith(groupAllowEdit: true),
           ]);
+
           return cubit.save();
         },
         verify: (_) {
@@ -333,6 +338,7 @@ void main() {
         build: () => buildCubit(editedUser()),
         act: (cubit) {
           cubit.setAdminOn([originalAreaScope]);
+
           return cubit.save();
         },
         verify: (_) {
@@ -366,6 +372,7 @@ void main() {
             originalAreaScope.copyWith(areaAllowEdit: true),
             originalServiceScope.copyWith(serviceAllowEdit: true),
           ]);
+
           return cubit.save();
         },
         verify: (_) {
