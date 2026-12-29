@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
-
 enum AddRuleItemChoice {
   /// An item of the stage's program not in the list yet.
   program,
@@ -14,7 +12,5 @@ enum AddRuleItemChoice {
   question,
 
   /// Verses of a chapter, a few a day.
-  verses;
-
-  String get label => t.notebookRules.addItem.choice(choice: this);
+  verses,
 }

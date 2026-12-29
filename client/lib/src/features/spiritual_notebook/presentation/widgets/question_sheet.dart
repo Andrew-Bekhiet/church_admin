@@ -16,6 +16,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_note.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/question_error_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_change_preview.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_choices.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet_header.dart';
@@ -164,7 +165,9 @@ class _QuestionSheetState extends State<QuestionSheet> {
                     for (final visibility in AnswerVisibility.values)
                       (
                         QuestionSheetKeys.visibilityFor(visibility),
-                        visibility.choiceLabel,
+                        texts.notebookAnswers.visibilityChoice(
+                          visibility: visibility,
+                        ),
                         visibility,
                       ),
                   ],
@@ -185,7 +188,7 @@ class _QuestionSheetState extends State<QuestionSheet> {
                 field: _form.days,
                 builder: (_, days, _) => WeekdayChips(
                   days: days.value,
-                  error: days.error?.message,
+                  error: days.error?.messageIn(texts),
                   onChanged: _form.days.setValue,
                 ),
               ),

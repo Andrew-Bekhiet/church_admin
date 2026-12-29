@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_question.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/question_error_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/weekday_chips.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,7 +45,7 @@ class StandingQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookAnswers;
+    final texts = Translations.of(context);
     final asked = lockedInWords == null ? held?.onFirstDay.question : null;
     final days = isWithoutDays
         ? const <CoreWeekday>{}
@@ -76,19 +77,25 @@ class StandingQuestionCard extends StatelessWidget {
             if (asked != null) ...[
               WeekdayChips(
                 days: days,
-                error: isWithoutDays ? QuestionError.noDay.message : null,
+                error: isWithoutDays
+                    ? QuestionError.noDay.messageIn(texts)
+                    : null,
                 onChanged: onDaysChosen,
               ),
               Text(
-                texts.question.answerAs(
-                  kind: texts.kind(kind: question.answerKind),
+                texts.notebookAnswers.question.answerAs(
+                  kind: texts.notebookAnswers.kind(kind: question.answerKind),
                 ),
               ),
               SwitchListTile(
                 key: StandingQuestionCardKeys.visibilityFor(question.key),
                 contentPadding: EdgeInsets.zero,
-                title: Text(texts.question.reachesServants),
-                subtitle: Text(asked.visibility.choiceLabel),
+                title: Text(texts.notebookAnswers.question.reachesServants),
+                subtitle: Text(
+                  texts.notebookAnswers.visibilityChoice(
+                    visibility: asked.visibility,
+                  ),
+                ),
                 value: asked.visibility == AnswerVisibility.shared,
                 onChanged: (isShared) => onQuestionChanged(
                   asked.copyWith(
@@ -109,7 +116,7 @@ class StandingQuestionCard extends StatelessWidget {
               SwitchListTile(
                 key: StandingQuestionCardKeys.countsFor(question.key),
                 contentPadding: EdgeInsets.zero,
-                title: Text(texts.question.countsInPoints),
+                title: Text(texts.notebookAnswers.question.countsInPoints),
                 value: asked.countsInPoints,
                 onChanged: (counts) => onQuestionChanged(
                   asked.copyWith(countsInPoints: counts),

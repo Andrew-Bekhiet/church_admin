@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_window.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/dated_passage_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/dated_verses_error_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/push_hour_field.dart';
@@ -29,7 +30,7 @@ class DatedVersesFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookVerses;
+    final texts = Translations.of(context);
 
     return AdvancedFieldBuilder<List<DatedPassage>, DatedVersesError>(
       field: form.passages,
@@ -51,7 +52,7 @@ class DatedVersesFields extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    passage.inWords,
+                    passage.passageIn(texts),
                     key: DatedVersesFieldsKeys.versesFor(passage.date),
                   ),
                   if (passage.message case final message?)
@@ -63,7 +64,7 @@ class DatedVersesFields extends StatelessWidget {
               ),
               trailing: IconButton(
                 key: DatedVersesFieldsKeys.removeFor(passage.date),
-                tooltip: texts.dated.removeDay,
+                tooltip: texts.notebookVerses.dated.removeDay,
                 icon: const Icon(Symbols.delete),
                 onPressed: () => form.remove(passage),
               ),
@@ -76,12 +77,14 @@ class DatedVersesFields extends StatelessWidget {
             ),
           if (window.isEmpty)
             Text(
-              texts.dated.ruleIsOver,
+              texts.notebookVerses.dated.ruleIsOver,
               key: DatedVersesFieldsKeys.noDates,
             )
           else if (form.isFull)
             Text(
-              texts.dated.atMost(max: DatedVersesWindow.maxDates),
+              texts.notebookVerses.dated.atMost(
+                max: DatedVersesWindow.maxDates,
+              ),
               key: DatedVersesFieldsKeys.full,
             ),
           OutlinedButton.icon(
@@ -91,7 +94,7 @@ class DatedVersesFields extends StatelessWidget {
             ),
             onPressed: window.isEmpty || form.isFull ? null : onAdd,
             icon: const Icon(Symbols.add),
-            label: Text(texts.dated.addDay),
+            label: Text(texts.notebookVerses.dated.addDay),
           ),
           PushHourField(form.remindAt),
         ],

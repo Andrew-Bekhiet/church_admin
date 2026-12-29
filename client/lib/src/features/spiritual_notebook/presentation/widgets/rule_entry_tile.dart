@@ -1,8 +1,11 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_entry_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_icon.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_verses_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tile.dart';
@@ -37,6 +40,8 @@ class RuleEntryTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final entry = this.entry;
@@ -57,7 +62,7 @@ class RuleEntryTile extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         spacing: 4,
         children: [
-          if (entry.numberInWords case final number?)
+          if (entry.numberIn(texts) case final number?)
             Text(
               number,
               key: RuleEntryTileKeys.numberFor(item.key),
@@ -74,7 +79,7 @@ class RuleEntryTile extends StatelessWidget {
               color: accent,
             ),
           Text(
-            entry.tileCaption,
+            entry.tileCaptionIn(texts),
             key: RuleEntryTileKeys.nameFor(item.key),
             style: textTheme.labelMedium?.copyWith(
               color: colorScheme.onSurface,
@@ -83,7 +88,7 @@ class RuleEntryTile extends StatelessWidget {
             maxLines: isReadOnly ? null : _nameLines,
             overflow: isReadOnly ? null : TextOverflow.ellipsis,
           ),
-          if (entry.readingInWords case final reading?)
+          if (entry.readingIn(texts) case final reading?)
             Text(
               reading,
               key: RuleEntryTileKeys.readingFor(item.key),
@@ -101,7 +106,7 @@ class RuleEntryTile extends StatelessWidget {
               style: muted,
               textAlign: TextAlign.center,
             ),
-          if (entry.daysInWords case final days?)
+          if (entry.daysIn(texts) case final days?)
             Text(
               days,
               key: RuleEntryTileKeys.daysFor(item.key),
@@ -109,7 +114,7 @@ class RuleEntryTile extends StatelessWidget {
               textAlign: TextAlign.center,
             ),
           for (final (index, raise)
-              in entry.raisesInWords(known: knownCohorts).indexed)
+              in entry.raisesIn(texts, known: knownCohorts).indexed)
             Text(
               raise,
               key: RuleEntryTileKeys.raisedFor(item.key, index),
@@ -118,7 +123,11 @@ class RuleEntryTile extends StatelessWidget {
             ),
           for (final (index, source)
               in entry
-                  .sources(known: knownCohorts, toItsWriter: isReadersOwn)
+                  .sourcesIn(
+                    texts,
+                    known: knownCohorts,
+                    toItsWriter: isReadersOwn,
+                  )
                   .indexed)
             RuleTag(
               key: RuleEntryTileKeys.tagFor(item.key, index),

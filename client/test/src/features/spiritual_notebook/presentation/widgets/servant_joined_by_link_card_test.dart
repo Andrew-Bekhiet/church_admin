@@ -1,4 +1,6 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/link_request_written_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_joined_by_link_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -69,7 +71,7 @@ void main() {
 
       expect(
         textOf(tester, ServantJoinedByLinkCardKeys.detailFor(request.id)),
-        request.written?.summary,
+        request.written?.summaryIn(t),
       );
     });
 

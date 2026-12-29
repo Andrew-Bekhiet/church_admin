@@ -8,6 +8,7 @@ import 'package:church_admin/src/features/spiritual_notebook/application/cohort_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_status.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
@@ -85,7 +86,7 @@ class CohortRulesView extends StatelessWidget {
               for (final rule in rules)
                 GroupRuleCard(
                   rule: rule,
-                  inheritedInWords: rule.inheritedInWords(cohort),
+                  inheritedInWords: rule.inheritedIn(texts, cohort),
                   onEdit: switch (onEdit) {
                     final edit? when _mayChange(rule) => () => edit(rule),
                     _ => null,
@@ -143,7 +144,7 @@ class CohortRulesView extends StatelessWidget {
                 for (final rule in ended)
                   GroupRuleCard(
                     rule: rule,
-                    inheritedInWords: rule.inheritedInWords(cohort),
+                    inheritedInWords: rule.inheritedIn(texts, cohort),
                     onOpen: switch (onOpen) {
                       final open? => () => open(rule),
                       null => null,
@@ -157,7 +158,7 @@ class CohortRulesView extends StatelessWidget {
   }
 
   bool _mayChange(GroupRule rule) =>
-      rule.canEdit && rule.inheritedInWords(cohort) == null;
+      rule.canEdit && rule.inheritedIn(t, cohort) == null;
 }
 
 abstract final class CohortRulesViewKeys extends WidgetKeys {

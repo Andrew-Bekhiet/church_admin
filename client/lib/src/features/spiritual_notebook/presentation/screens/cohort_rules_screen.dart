@@ -16,8 +16,10 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_rules_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_cohort_kind_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_end_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/opens_one_page_at_a_time.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
@@ -77,7 +79,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookRules;
+    final texts = Translations.of(context);
     final onCreate = widget.onCreate;
     final onEdit = widget.onEdit;
     final onOpen = widget.onOpen;
@@ -88,7 +90,11 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
         listener: _reportOutcome,
         builder: (_, state) => Scaffold(
           appBar: AppBar(
-            title: Text(texts.groupRules.title(cohortName: widget.cohort.name)),
+            title: Text(
+              texts.notebookRules.groupRules.title(
+                cohortName: widget.cohort.name,
+              ),
+            ),
           ),
           floatingActionButton: switch (state) {
             CohortRulesLoaded(canSetRule: true, :final offered)
@@ -98,7 +104,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
                 onPressed: () =>
                     unawaited(_openEditor(() => onCreate(offered))),
                 icon: const Icon(Symbols.add),
-                label: Text(texts.groupRules.add),
+                label: Text(texts.notebookRules.groupRules.add),
               ),
             _ => null,
           },
@@ -111,14 +117,14 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
               key: CohortRulesScreenKeys.featureDisabled,
               icon: Symbols.schedule,
               title:
-                  widget.cohort.kind.rulesLabel ??
-                  texts.groupRules.fallbackTitle,
-              subtitle: texts.groupRules.featureOff,
+                  widget.cohort.kind.rulesLabelIn(texts) ??
+                  texts.notebookRules.groupRules.fallbackTitle,
+              subtitle: texts.notebookRules.groupRules.featureOff,
             ),
             CohortRulesLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: CohortRulesScreenKeys.loadFailed,
-                title: texts.groupRules.loadFailed,
+                title: texts.notebookRules.groupRules.loadFailed,
                 message: error.userMessage,
                 onRetry: () => unawaited(_cubit.load()),
               ),
@@ -189,7 +195,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       if (lastDay.daysSince(earliest) < 0) lastDay = earliest;
       // What tells a cohort's rules apart: the kind and whom it reaches.
       final which = [
-        rule.currentMode.label,
+        texts.notebookRules.groupRules.mode(mode: rule.currentMode),
         ?rule.audiences.inWords,
       ].join(texts.notebook.listSeparator);
       final words = rule.endInWords(
@@ -200,7 +206,9 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       final isConfirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(
-          title: texts.notebookRules.endDialog.confirmTitle(rule: rule.title),
+          title: texts.notebookRules.endDialog.confirmTitle(
+            rule: rule.titleIn(texts),
+          ),
           explanation: [
             which,
             if (isDayChanged) texts.notebookRules.endDialog.dayChanged,

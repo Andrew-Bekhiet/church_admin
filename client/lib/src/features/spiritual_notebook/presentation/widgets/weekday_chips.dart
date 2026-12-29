@@ -20,6 +20,8 @@ class WeekdayChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final textTheme = TextTheme.of(context);
 
     return Column(
@@ -27,7 +29,7 @@ class WeekdayChips extends StatelessWidget {
       spacing: 8,
       children: [
         Text(
-          Translations.of(context).notebook.weekdaysTitle,
+          texts.notebook.weekdaysTitle,
           style: textTheme.titleSmall,
         ),
         Wrap(
@@ -36,7 +38,7 @@ class WeekdayChips extends StatelessWidget {
             for (final day in CoreWeekday.values)
               NotebookChoiceChip(
                 key: WeekdayChipsKeys.dayFor(day),
-                label: day.shortLabel,
+                label: texts.notebook.weekdayShort(weekday: day),
                 isSelected: days.contains(day),
                 onSelected: (isOn) =>
                     onChanged(isOn ? {...days, day} : days.difference({day})),
@@ -49,7 +51,9 @@ class WeekdayChips extends StatelessWidget {
             for (final set in WeekdaySet.values)
               ActionChip(
                 key: WeekdayChipsKeys.setFor(set),
-                label: Text(set.label),
+                label: Text(
+                  texts.notebook.weekdays(weekdays: set),
+                ),
                 onPressed: () => onChanged(set.days),
               ),
           ],

@@ -87,7 +87,8 @@ class _EncouragementSheetState extends State<EncouragementSheet> {
           AdvancedTextInput<ServantMessageError>(
             key: EncouragementSheetKeys.textField,
             field: _form.text,
-            translateError: ServantMessageError.messageOf,
+            translateError: (error) =>
+                texts.notebook.messageError(error: error),
             labelText: texts.notebookClass.encouragement.ownWords,
             maxLength: ServantMessageFormController.encouragementMaxLength,
             maxLines: 3,

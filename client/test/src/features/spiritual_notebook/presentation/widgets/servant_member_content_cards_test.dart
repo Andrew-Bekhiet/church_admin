@@ -3,6 +3,7 @@ import 'package:church_admin/src/features/spiritual_notebook/application/person_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/person_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_rule_card.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -71,7 +72,7 @@ void main() {
         tester
             .widget<Text>(find.byKey(ServantMemberContentKeys.medalsSummary))
             .data,
-        MedalFixtures.some.summaryInWords,
+        MedalFixtures.some.summaryIn(t),
       );
     });
 

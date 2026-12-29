@@ -1,6 +1,8 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_version_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_tags.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -62,7 +64,7 @@ class GroupRuleCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        rule.title,
+                        rule.titleIn(texts),
                         key: GroupRuleCardKeys.titleFor(rule.id),
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -118,11 +120,11 @@ class GroupRuleCard extends StatelessWidget {
                 ),
                 GroupRuleTags(rule: rule, inheritedInWords: inheritedInWords),
                 Text(
-                  rule.datesInWords,
+                  rule.datesIn(texts),
                   key: GroupRuleCardKeys.datesFor(rule.id),
                   style: secondaryStyle,
                 ),
-                if (rule.nextInWords case final next?)
+                if (rule.nextIn(texts) case final next?)
                   Text(
                     next,
                     key: GroupRuleCardKeys.nextFor(rule.id),
@@ -134,7 +136,7 @@ class GroupRuleCard extends StatelessWidget {
                     key: GroupRuleCardKeys.setByFor(rule.id),
                     style: secondaryStyle,
                   ),
-                if (rule.current.countsInWords case final counts?)
+                if (rule.current.countsIn(texts) case final counts?)
                   Text(
                     counts,
                     key: GroupRuleCardKeys.countsFor(rule.id),

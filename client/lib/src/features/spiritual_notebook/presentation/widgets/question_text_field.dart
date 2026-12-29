@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/question_error_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_text.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,7 +30,7 @@ class QuestionTextField extends StatelessWidget {
           value: state.value.coreLength,
           goal: RuleQuestion.maxTextLength,
         ),
-        translateError: (error) => error.message,
+        translateError: (error) => error.messageIn(texts),
         errorKey: QuestionSheetKeys.textError,
       ),
     );

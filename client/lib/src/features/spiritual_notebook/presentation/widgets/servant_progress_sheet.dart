@@ -1,10 +1,10 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_streak_def.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_card_progress_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card_row.dart';
@@ -107,7 +107,7 @@ class ServantProgressSheet extends StatelessWidget {
             Text(
               texts.notebookDay.progressSheet.countedItems(
                 items: countedItems
-                    .map(NotebookItemCatalog.labelFor)
+                    .map((key) => NotebookItemCatalog.labelFor(texts, key))
                     .join(texts.notebook.listSeparator),
               ),
               key: ServantProgressSheetKeys.countedItems,

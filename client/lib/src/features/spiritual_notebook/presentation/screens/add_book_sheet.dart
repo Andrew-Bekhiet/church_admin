@@ -52,7 +52,8 @@ class _AddBookSheetState extends State<AddBookSheet> {
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.driveUrlField,
             field: _form.driveUrl,
-            translateError: AddBookError.messageOf,
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
             labelText: texts.notebookLibrary.form.driveUrl,
             hintText: 'https://drive.google.com/file/d/...',
             keyboardType: TextInputType.url,
@@ -60,14 +61,16 @@ class _AddBookSheetState extends State<AddBookSheet> {
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.titleField,
             field: _form.title,
-            translateError: AddBookError.messageOf,
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
             labelText: texts.notebookLibrary.form.bookTitle,
             maxLength: AddBookFormController.titleMaxLength,
           ),
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.authorField,
             field: _form.author,
-            translateError: AddBookError.messageOf,
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
             labelText: texts.notebookLibrary.form.author,
             maxLength: AddBookFormController.authorMaxLength,
           ),
@@ -79,7 +82,8 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 child: AdvancedTextInput<AddBookError>(
                   key: AddBookSheetKeys.categoryField,
                   field: _form.category,
-                  translateError: AddBookError.messageOf,
+                  translateError: (error) =>
+                      texts.notebookLibrary.form.error(error: error),
                   labelText: texts.notebookLibrary.form.category,
                   maxLength: AddBookFormController.categoryMaxLength,
                 ),
@@ -88,7 +92,8 @@ class _AddBookSheetState extends State<AddBookSheet> {
                 child: AdvancedTextInput<AddBookError>(
                   key: AddBookSheetKeys.pagesField,
                   field: _form.pages,
-                  translateError: AddBookError.messageOf,
+                  translateError: (error) =>
+                      texts.notebookLibrary.form.error(error: error),
                   labelText: texts.notebookLibrary.form.pages,
                   keyboardType: TextInputType.number,
                 ),
@@ -98,7 +103,8 @@ class _AddBookSheetState extends State<AddBookSheet> {
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.noteField,
             field: _form.note,
-            translateError: AddBookError.messageOf,
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
             labelText: texts.notebookLibrary.form.note,
             maxLength: AddBookFormController.noteMaxLength,
             maxLines: 2,
@@ -137,7 +143,8 @@ class _AddBookSheetState extends State<AddBookSheet> {
           AdvancedTextInput<AddBookError>(
             key: AddBookSheetKeys.notifyTextField,
             field: _form.notifyText,
-            translateError: AddBookError.messageOf,
+            translateError: (error) =>
+                texts.notebookLibrary.form.error(error: error),
             labelText: texts.notebookLibrary.form.notifyText,
             hintText: texts.notebookLibrary.form.defaultNotification,
             maxLength: AddBookFormController.notifyTextMaxLength,

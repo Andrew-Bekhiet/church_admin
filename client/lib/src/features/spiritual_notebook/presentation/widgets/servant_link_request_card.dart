@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/link_request_written_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -99,7 +100,9 @@ class ServantLinkRequestCard extends StatelessWidget {
                     key: ServantLinkRequestCardKeys.phoneMatchFor(request.id),
                     label: Text(
                       texts.notebookRequests.link.typedPhoneIs(
-                        owner: match.label,
+                        owner: texts.notebookRequests.link.phoneMatch(
+                          match: match,
+                        ),
                       ),
                     ),
                   ),
@@ -116,7 +119,7 @@ class ServantLinkRequestCard extends StatelessWidget {
             if (request.written case final written?)
               Text(
                 key: ServantLinkRequestCardKeys.writtenFor(request.id),
-                written.summary,
+                written.summaryIn(texts),
                 style: textTheme.bodySmall,
               ),
             if (request.held.isNotEmpty)

@@ -1,4 +1,3 @@
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_class_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_cohort_people_view.dart';
@@ -153,7 +152,10 @@ void main() {
           tester.widget<Text>(find.byKey(ServantClassScreenKeys.title)).data;
       await harness.pumpScreen(tester, cohorts: const [servants, firstClass]);
 
-      expect(title(), CoreCohortKind.servants.label);
+      expect(
+        title(),
+        'متابعة الخدام',
+      );
 
       await harness.pick(tester, firstClass);
 

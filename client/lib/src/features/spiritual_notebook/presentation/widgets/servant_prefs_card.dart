@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notification_pref_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_setting_tile.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,14 +23,14 @@ class ServantPrefsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookAccount;
+    final texts = Translations.of(context);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         Text(
-          texts.notifications.title,
+          texts.notebookAccount.notifications.title,
           style: TextTheme.of(
             context,
           ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -48,12 +49,14 @@ class ServantPrefsCard extends StatelessWidget {
                   progressKey: ServantPrefsCardKeys.progressFor(pref.kind),
                   isSaving: savingKinds.contains(pref.kind),
                   title: Text(
-                    pref.label,
+                    pref.labelIn(texts),
                     key: ServantPrefsCardKeys.titleFor(pref.kind),
                   ),
                   subtitle: switch (pref.time) {
                     final time? => Text(
-                      texts.notifications.time(time: time.asArabicTime),
+                      texts.notebookAccount.notifications.time(
+                        time: time.asArabicTime,
+                      ),
                     ),
                     null => null,
                   },

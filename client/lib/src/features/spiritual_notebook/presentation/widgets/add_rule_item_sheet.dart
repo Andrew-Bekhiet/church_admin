@@ -5,8 +5,9 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_r
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_result.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/custom_item_form.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_item_form.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -94,7 +95,12 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
                   onPressed: () => setState(() => _choice = null),
                 ),
               Text(
-                choice?.label ?? texts.notebookRules.addItem.title,
+                switch (choice) {
+                  final choice? => texts.notebookRules.addItem.choice(
+                    choice: choice,
+                  ),
+                  null => texts.notebookRules.addItem.title,
+                },
                 style: textTheme.titleLarge,
               ),
             ],
@@ -107,7 +113,7 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
                   ListTile(
                     key: AddRuleItemSheetKeys.programItemFor(item.key),
                     leading: Icon(NotebookItemCatalog.iconFor(item.key)),
-                    title: Text(item.name),
+                    title: Text(item.nameIn(texts)),
                     onTap: () => _add(NewProgramItem(item)),
                   ),
               ],
@@ -139,7 +145,9 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
                         AddRuleItemChoice.question => Symbols.psychology_alt,
                         AddRuleItemChoice.verses => Symbols.auto_stories,
                       }),
-                      title: Text(offered.label),
+                      title: Text(
+                        texts.notebookRules.addItem.choice(choice: offered),
+                      ),
                       onTap: () => _choose(offered),
                     ),
               ],

@@ -22,8 +22,8 @@ extension GroupRuleDraftWords on GroupRuleDraft {
             today,
             isNewRule: this is NewGroupRuleDraft,
           ) ??
-          problem.message,
-    _ => problem.message,
+          t.notebookRules.groupRuleEditor.problem(problem: problem),
+    _ => t.notebookRules.groupRuleEditor.problem(problem: problem),
   };
 
   String get datesInWords {

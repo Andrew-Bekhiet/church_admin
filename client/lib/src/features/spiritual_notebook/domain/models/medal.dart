@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_medal.dart';
@@ -36,9 +35,6 @@ sealed class Medal extends Equatable {
   /// Its name and description, looked up by [key].
   CoreMedal get definition => CoreMedal.of(key);
 
-  /// What earns it, in words.
-  String get earnedBy;
-
   @override
   List<Object?> get props => [key, category, grade];
 
@@ -50,11 +46,6 @@ final class EarnedMedal extends Medal {
   /// Null when the Core's `awarded_on` is not a day.
   @JsonKey(fromJson: CairoDay.tryParseWire)
   final CairoDay? awardedOn;
-
-  /// An earned medal comes without its condition: the catalog says what
-  /// earned it.
-  @override
-  String get earnedBy => definition.description;
 
   @override
   List<Object?> get props => [...super.props, awardedOn];
@@ -78,18 +69,6 @@ final class LockedMedal extends Medal {
   /// How far along it is; null when the Core cannot tell.
   @JsonKey(readValue: CoreJson.objectOrNull)
   final MedalProgress? progress;
-
-  /// From its condition, else from the catalog.
-  @override
-  String get earnedBy => condition?.description ?? definition.description;
-
-  /// What is still missing, in words («يومين»); null without [progress].
-  String? get remainingInWords => switch (progress) {
-    final progress? =>
-      condition?.type?.amountInWords(progress.remaining) ??
-          progress.remaining.inArabicDigits,
-    null => null,
-  };
 
   @override
   List<Object?> get props => [...super.props, condition, progress];

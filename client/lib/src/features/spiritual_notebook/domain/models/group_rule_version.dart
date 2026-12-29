@@ -1,7 +1,5 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
@@ -27,20 +25,6 @@ class GroupRuleVersion with _$GroupRuleVersion {
 
   /// Who wrote this version.
   final String? setByName;
-
-  String? get countsInWords {
-    final counted = RuleWeek.of(weekdays).items;
-    final questions = counted
-        .where((item) => item.onFirstDay.isQuestion)
-        .length;
-    final items = counted.length - questions;
-    final parts = [
-      if (items > 0) t.notebookRules.summary.items(count: items),
-      if (questions > 0) t.notebookRules.summary.questions(count: questions),
-    ];
-
-    return parts.isEmpty ? null : parts.join(t.notebook.listSeparator);
-  }
 
   const GroupRuleVersion({
     required this.effectiveDate,

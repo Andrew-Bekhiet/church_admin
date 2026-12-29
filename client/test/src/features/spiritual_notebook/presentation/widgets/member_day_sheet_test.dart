@@ -1,10 +1,11 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/day_answers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/member_day_answers_status.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/member_day_mark_row.dart';
@@ -334,7 +335,7 @@ void main() {
 
       expect(
         textOf(tester, MemberDayMarkRowKeys.nameFor(prayer)),
-        NotebookItemCatalog.labelFor(prayer),
+        NotebookItemCatalog.labelFor(t, prayer),
       );
       expect(
         find.byKey(MemberDaySheetKeys.sectionFor(RuleItemSection.prayers)),

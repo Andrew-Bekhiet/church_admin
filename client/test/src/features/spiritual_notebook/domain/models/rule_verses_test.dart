@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
@@ -8,6 +9,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_v
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -176,13 +178,13 @@ void main() {
         title: 'إنجيل متى ٥، ٤ آيات في اليوم',
       );
 
-      expect(item.name, 'إنجيل متى ٥، ٤ آيات في اليوم');
+      expect(item.nameIn(t), 'إنجيل متى ٥، ٤ آيات في اليوم');
     });
 
     test('before a save is its book and chapter, and never a free item', () {
       final item = unsaved(split);
 
-      expect((item.name, item.detailInWords), ('إنجيل متى ٥', null));
+      expect((item.nameIn(t), item.detailIn(t)), ('إنجيل متى ٥', null));
     });
 
     test('before a save, by day, is that of its earliest date', () {
@@ -207,7 +209,7 @@ void main() {
         ],
       );
 
-      expect(unsaved(byDay).name, 'إنجيل متى ٦');
+      expect(unsaved(byDay).nameIn(t), 'إنجيل متى ٦');
     });
   });
 }

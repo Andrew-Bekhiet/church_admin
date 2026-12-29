@@ -1,8 +1,10 @@
 import 'dart:convert';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_tree.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cohort_member_tree_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A class list row as the Core sends it, and as an older Core without
@@ -105,21 +107,21 @@ void main() {
       const watered = CohortMemberTree(stage: 3);
 
       expect(
-        watered.thirstyForOn(const CairoDay(year: 2026, month: 12, day: 2)),
+        watered.thirstyForIn(t, const CairoDay(year: 2026, month: 12, day: 2)),
         isNull,
       );
     });
 
     test('counts the Cairo days since the thirst began', () {
       expect(
-        thirsty.thirstyForOn(const CairoDay(year: 2026, month: 12, day: 2)),
+        thirsty.thirstyForIn(t, const CairoDay(year: 2026, month: 12, day: 2)),
         'يومين',
       );
     });
 
     test('says «النهارده» on the Cairo day the thirst began', () {
       expect(
-        thirsty.thirstyForOn(const CairoDay(year: 2026, month: 11, day: 30)),
+        thirsty.thirstyForIn(t, const CairoDay(year: 2026, month: 11, day: 30)),
         'النهارده',
       );
     });

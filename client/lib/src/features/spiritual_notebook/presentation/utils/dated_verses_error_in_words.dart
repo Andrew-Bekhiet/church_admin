@@ -5,6 +5,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_window.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/split_verses_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/split_verses_error_in_words.dart';
 
 extension DatedVersesErrorInWords on DatedVersesError {
   String messageFor({
@@ -24,15 +25,15 @@ extension DatedVersesErrorInWords on DatedVersesError {
     DatedVersesError.dateTaken => t.notebookVerses.datedError.dateTaken,
     DatedVersesError.noBook => t.notebookVerses.datedError.noBook,
     DatedVersesError.chapterOutside =>
-      SplitVersesError.chapterOutside.messageFor(book),
+      SplitVersesError.chapterOutside.messageIn(t, book),
     DatedVersesError.verseOutside => switch (lastVerse) {
       final last? => t.notebook.invalid.outsideRange(first: 1, last: last),
       null => t.notebookVerses.datedError.noVerse,
     },
     DatedVersesError.toBeforeFrom => t.notebookVerses.datedError.toBeforeFrom,
     DatedVersesError.messageTooLong =>
-      SplitVersesError.messageTooLong.messageFor(book),
+      SplitVersesError.messageTooLong.messageIn(t, book),
     DatedVersesError.messageUnreadable =>
-      SplitVersesError.messageUnreadable.messageFor(book),
+      SplitVersesError.messageUnreadable.messageIn(t, book),
   };
 }

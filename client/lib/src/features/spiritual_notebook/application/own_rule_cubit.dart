@@ -133,7 +133,7 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
       current,
       sent,
       today: today,
-      leftOut: draft.namesLeftOutOf(sent),
+      leftOut: draft.itemsLeftOutOf(sent),
     );
   }
 
@@ -160,7 +160,7 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     OwnRuleEditing before,
     RuleWeek sent, {
     required CairoDay today,
-    required List<String> leftOut,
+    required List<RuleItem> leftOut,
   }) async {
     var isRefused = false;
     await runCoreWrite<OwnItems>(

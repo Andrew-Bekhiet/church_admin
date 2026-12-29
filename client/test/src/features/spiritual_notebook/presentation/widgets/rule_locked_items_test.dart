@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
@@ -7,6 +8,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_locked_items.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -83,7 +86,7 @@ void main() {
 
       expect(
         labelOf(tester, RuleLockedItemsKeys.nameFor(prayer.key)),
-        prayer.name,
+        prayer.nameIn(t),
       );
       expect(
         labelOf(tester, RuleLockedItemsKeys.targetFor(prayer.key)),
@@ -154,9 +157,9 @@ void main() {
           labelOf(tester, RuleLockedItemsKeys.raisedFor(prayer.key)),
         ],
         [
-          classSource.tagInWords(),
-          serviceSource.tagInWords(),
-          prayer.raisedInWords(),
+          classSource.tagIn(t),
+          serviceSource.tagIn(t),
+          prayer.raisedIn(t),
         ],
       );
     });

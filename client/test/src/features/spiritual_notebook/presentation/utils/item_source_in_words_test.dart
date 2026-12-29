@@ -1,14 +1,18 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// How a rule, an item of it or an item of a day says where it comes from.
@@ -41,21 +45,27 @@ void main() {
   group('ItemSource', () {
     test("a class's rule names the class", () {
       expect(
-        cohortSource(classCohort.id, classCohort.name).origin(known: known),
+        cohortSource(
+          classCohort.id,
+          classCohort.name,
+        ).originIn(t, known: known),
         'من قانون فصل ${classCohort.name}',
       );
     });
 
     test("a service's rule names the service, never «قانون الفصل»", () {
       expect(
-        cohortSource(serviceCohort.id, serviceCohort.name).origin(known: known),
+        cohortSource(
+          serviceCohort.id,
+          serviceCohort.name,
+        ).originIn(t, known: known),
         'من قانون خدمة ${serviceCohort.name}',
       );
     });
 
     test('a cohort the app does not know is named without its kind', () {
       expect(
-        cohortSource('elsewhere', 'إعدادي').origin(known: known),
+        cohortSource('elsewhere', 'إعدادي').originIn(t, known: known),
         'من قانون إعدادي',
       );
     });
@@ -70,7 +80,7 @@ void main() {
       );
 
       expect(
-        cohortSource(named.id, named.name).origin(known: const [named]),
+        cohortSource(named.id, named.name).originIn(t, known: const [named]),
         'من قانون ${named.name}',
       );
     });
@@ -85,7 +95,7 @@ void main() {
       );
 
       expect(
-        cohortSource(named.id, named.name).origin(known: const [named]),
+        cohortSource(named.id, named.name).originIn(t, known: const [named]),
         'من قانون ${named.name}',
       );
     });
@@ -93,12 +103,15 @@ void main() {
     test("a class's or service's rule is named as the rule that runs", () {
       expect(
         [
-          cohortSource(classCohort.id, classCohort.name).ruleName(known: known),
+          cohortSource(
+            classCohort.id,
+            classCohort.name,
+          ).ruleNameIn(t, known: known),
           cohortSource(
             serviceCohort.id,
             serviceCohort.name,
-          ).ruleName(known: known),
-          const ItemSource(kind: RuleSource.personal).ruleName(),
+          ).ruleNameIn(t, known: known),
+          const ItemSource(kind: RuleSource.personal).ruleNameIn(t),
         ],
         [
           'قانون فصل ${classCohort.name}',
@@ -110,35 +123,38 @@ void main() {
 
     test('a cohort with no name falls back to a neutral label', () {
       expect(
-        cohortSource(classCohort.id, '').origin(known: known),
-        RuleSource.cohort.label,
+        cohortSource(classCohort.id, '').originIn(t, known: known),
+        'من قانون جماعي',
       );
     });
 
     test('a personal or a default rule takes its own label', () {
       expect(
         [
-          const ItemSource(kind: RuleSource.personal).origin(),
-          const ItemSource(kind: RuleSource.program).origin(),
+          const ItemSource(kind: RuleSource.personal).originIn(t),
+          const ItemSource(kind: RuleSource.program).originIn(t),
         ],
-        [RuleSource.personal.label, RuleSource.program.label],
+        [
+          'قانون شخصي',
+          'قانون المرحلة الافتراضي',
+        ],
       );
     });
 
     test('who set it shows only when the Core names him', () {
       expect(
         [
-          cohortSource(classCohort.id, classCohort.name).setByInWords,
+          cohortSource(classCohort.id, classCohort.name).setByIn(t),
           cohortSource(
             classCohort.id,
             classCohort.name,
             setByName: '',
-          ).setByInWords,
+          ).setByIn(t),
           cohortSource(
             classCohort.id,
             classCohort.name,
             setByName: 'أبونا بيشوي',
-          ).setByInWords,
+          ).setByIn(t),
         ],
         [null, null, 'حطّه أبونا بيشوي'],
       );
@@ -150,7 +166,7 @@ void main() {
           classCohort.id,
           classCohort.name,
           setByName: 'أبونا بيشوي',
-        ).inWords(known: known),
+        ).lineIn(t, known: known),
         'من قانون فصل ${classCohort.name}، حطّه أبونا بيشوي',
       );
     });
@@ -162,8 +178,8 @@ void main() {
             serviceCohort.id,
             serviceCohort.name,
             setByName: 'أبونا',
-          ).briefInWords,
-          cohortSource(serviceCohort.id, serviceCohort.name).briefInWords,
+          ).briefIn(t),
+          cohortSource(serviceCohort.id, serviceCohort.name).briefIn(t),
         ],
         ['من أبونا', 'من قانون ${serviceCohort.name}'],
       );
@@ -223,7 +239,7 @@ void main() {
 
     test('its line says where the full rule comes from and what is added', () {
       expect(
-        rule.summaryInWords(known: known),
+        rule.summaryIn(t, known: known),
         'من قانون فصل ${classCohort.name}، وبندين زيادة',
       );
     });
@@ -237,7 +253,10 @@ void main() {
         offeredItems: [],
       );
 
-      expect(plain.summaryInWords(), RuleSource.personal.label);
+      expect(
+        plain.summaryIn(t),
+        'قانون شخصي',
+      );
     });
 
     test("a person's own part leaves out what a class or service puts in", () {
@@ -293,7 +312,7 @@ void main() {
     test("with a class's `replace` rule as his full rule, saving his own "
         'says it takes over', () {
       expect(
-        rule.ownRuleTakesOverInWords(known: known),
+        rule.ownRuleTakesOverIn(t, known: known),
         'قانون فصل ${classCohort.name} هو اللي ماشي دلوقتي. لو حفظت قانون '
         'شخصي، هيبقى هو اللي ماشي.',
       );
@@ -308,7 +327,7 @@ void main() {
         offeredItems: [],
       );
 
-      expect(plain.ownRuleTakesOverInWords(known: known), isNull);
+      expect(plain.ownRuleTakesOverIn(t, known: known), isNull);
     });
   });
 
@@ -329,7 +348,7 @@ void main() {
 
     test('a free item is called by its title', () {
       expect(
-        dayItem(key: 'c_00000001', title: 'زيارة مريض').name,
+        dayItem(key: 'c_00000001', title: 'زيارة مريض').nameIn(t),
         'زيارة مريض',
       );
     });
@@ -344,7 +363,7 @@ void main() {
             fromChapter: 3,
             toChapter: 3,
           ),
-        ).name,
+        ).nameIn(t),
         'أعمال الرسل ٣',
       );
     });
@@ -359,13 +378,13 @@ void main() {
             fromChapter: 3,
             toChapter: 4,
           ),
-        ).name,
+        ).nameIn(t),
         'أعمال الرسل ٣ لحد ٤',
       );
     });
 
     test("a program item is called by the program's name for it", () {
-      expect(dayItem().name, NotebookItemCatalog.labelFor('bible'));
+      expect(dayItem().nameIn(t), NotebookItemCatalog.labelFor(t, 'bible'));
     });
   });
 }

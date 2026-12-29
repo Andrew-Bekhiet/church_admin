@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_items.dart';
@@ -15,8 +14,6 @@ enum GroupRuleDraftProblem {
   endsBeforeStart,
 
   versesOutsideDates;
-
-  String get message => t.notebookRules.groupRuleEditor.problem(problem: this);
 
   /// Whether it is said with the dates rather than with the items.
   bool get isAboutDates => this == endsBeforeStart;

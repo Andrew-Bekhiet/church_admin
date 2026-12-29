@@ -18,6 +18,8 @@ class RuleDayStrip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
       child: Row(
@@ -26,11 +28,15 @@ class RuleDayStrip extends StatelessWidget {
           for (final (key, label, day) in [
             (
               RuleDayStripKeys.all,
-              Translations.of(context).notebook.all,
+              texts.notebook.all,
               null,
             ),
             for (final day in CoreWeekday.values)
-              (RuleDayStripKeys.dayFor(day), day.shortLabel, day),
+              (
+                RuleDayStripKeys.dayFor(day),
+                texts.notebook.weekdayShort(weekday: day),
+                day,
+              ),
           ])
             NotebookChoiceChip(
               key: key,

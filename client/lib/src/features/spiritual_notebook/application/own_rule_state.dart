@@ -130,9 +130,9 @@ final class OwnRuleSaving extends OwnRuleEditing {
 }
 
 final class OwnRuleSaved extends OwnRuleEditing {
-  /// The names of the items his rule has taken since, left out of the save on
+  /// The items his rule has taken since, left out of the save on
   /// the days it has them.
-  final List<String> leftOut;
+  final List<RuleItem> leftOut;
 
   @override
   List<Object?> get props => [...super.props, leftOut];

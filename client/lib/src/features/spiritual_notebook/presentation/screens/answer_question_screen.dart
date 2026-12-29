@@ -19,6 +19,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/quest
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/verse_picker_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/answer_question_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_question_header.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_text_field.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_verse_chip.dart';
@@ -135,7 +136,8 @@ class _AnswerQuestionScreenState extends ConsumerState<AnswerQuestionScreen> {
                               bloc: _followers,
                               builder: (_, followers) => AnswerQuestionHeader(
                                 question: question.seen.text,
-                                askedBy: question.source?.tagInWords(
+                                askedBy: question.source?.tagIn(
+                                  texts,
                                   toItsWriter: true,
                                 ),
                                 visibility: question.seen.visibility,

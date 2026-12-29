@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:collection/collection.dart';
 
 /// A medal the Core awards, found by its `key`: the name and how it is
@@ -28,10 +27,6 @@ enum CoreMedal {
       values.firstWhereOrNull((medal) => medal.key == key) ?? unknown;
 
   final String key;
-
-  String get title => t.notebookMedals.name(medal: this);
-
-  String get description => t.notebookMedals.description(medal: this);
 
   const CoreMedal(this.key);
 }

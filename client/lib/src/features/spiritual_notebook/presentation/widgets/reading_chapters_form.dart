@@ -8,6 +8,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_r
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_range_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/reading_range_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/reading_spec_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_stepper.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_item_form.dart';
@@ -64,7 +66,7 @@ class ReadingChaptersForm extends StatelessWidget {
                   book: book.code,
                   fromChapter: typed.from,
                   toChapter: typed.to,
-                ).chaptersInWords,
+                ).chaptersIn(texts),
                 key: ReadingChaptersFormKeys.chapters,
                 style: textTheme.bodyLarge,
               ),
@@ -95,7 +97,7 @@ class ReadingChaptersForm extends StatelessWidget {
             ),
             if (form.rangeError case final error?)
               AnnouncedErrorText(
-                error.messageFor(book),
+                error.messageIn(texts, book),
                 textKey: ReadingChaptersFormKeys.chaptersError,
               ),
             if (book.chapters > 1)

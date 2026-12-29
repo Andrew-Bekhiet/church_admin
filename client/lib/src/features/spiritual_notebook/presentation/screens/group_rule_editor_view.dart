@@ -54,7 +54,12 @@ class GroupRuleEditorView extends StatelessWidget {
             title: title,
             draft: state.draft,
             onChange: isSaving ? null : onOpenSettings,
-            error: state.datesProblem?.message,
+            error: switch (state.datesProblem) {
+              final problem? => texts.groupRuleEditor.problem(
+                problem: problem,
+              ),
+              null => null,
+            },
             problemKey: problemKey,
           ),
           if (state.itemsProblem case final problem?)

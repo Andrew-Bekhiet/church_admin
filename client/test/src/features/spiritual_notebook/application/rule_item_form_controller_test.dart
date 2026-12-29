@@ -62,7 +62,7 @@ void main() {
 
     test('the same number typed in Latin digits is no new target', () async {
       final form = formOn(
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
       form.target.setValue('50');
@@ -103,7 +103,7 @@ void main() {
 
     test('a done-or-not item never sends a target', () async {
       final form = formOn(
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: prime})),
       );
 
       form.target.setValue('5');
@@ -114,7 +114,7 @@ void main() {
     for (final typed in ['0', '1001', '2.5', '']) {
       test('the target «$typed» gives no edit', () async {
         final form = formOn(
-          HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+          const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
         );
 
         form.target.setValue(typed);

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
@@ -6,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// An item of his own or the default rule whose target a class's or
@@ -45,14 +47,14 @@ void main() {
   group('A raised item', () {
     test("says which class's rule raised it and to what", () {
       expect(
-        raisedBy(classCohort).raisedInWords(known: known),
+        raisedBy(classCohort).raisedIn(t, known: known),
         'زوّده قانون فصل رابعة لـ ٩',
       );
     });
 
     test("says which service's rule raised it, never «قانون الفصل»", () {
       expect(
-        raisedBy(serviceCohort).raisedInWords(known: known),
+        raisedBy(serviceCohort).raisedIn(t, known: known),
         'زوّده قانون خدمة ثانوي لـ ٩',
       );
     });
@@ -65,7 +67,7 @@ void main() {
         core: true,
       );
 
-      expect(plain.raisedInWords(known: known), isNull);
+      expect(plain.raisedIn(t, known: known), isNull);
     });
 
     test('his own part holds it at his own target', () {

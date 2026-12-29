@@ -28,6 +28,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/held_rule_verses_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/dated_passage_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/dated_verses_fields.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_choice_chip.dart';
@@ -174,122 +175,126 @@ class _RuleVersesSheetState extends ConsumerState<RuleVersesSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: Listenable.merge([_form, _dated]),
-    builder: (_, child) => UnsavedChangesGuard(
-      hasUnsavedChanges: _form.value.wasModified || _dated.value.wasModified,
-      isSaving: false,
-      words: LeavingWords.ruleEditor(isSaving: false),
-      child: child ?? const SizedBox.shrink(),
-    ),
-    child: Padding(
-      padding: EdgeInsetsDirectional.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return ListenableBuilder(
+      listenable: Listenable.merge([_form, _dated]),
+      builder: (_, child) => UnsavedChangesGuard(
+        hasUnsavedChanges: _form.value.wasModified || _dated.value.wasModified,
+        isSaving: false,
+        words: LeavingWords.ruleEditor(isSaving: false),
+        child: child ?? const SizedBox.shrink(),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.only(
-          start: 20,
-          top: 12,
-          end: 20,
-          bottom: 24,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            RuleVersesHeader(onClose: _close),
-            Wrap(
-              spacing: 6,
-              children: [
-                for (final way in VersesWay.values)
-                  NotebookChoiceChip(
-                    key: RuleVersesSheetKeys.wayFor(way),
-                    label: Translations.of(context).notebookVerses
-                        .way(way: way),
-                    isSelected: _way == way,
-                    onSelected: (_) => setState(() => _way = way),
-                  ),
-              ],
-            ),
-            ...switch (_way) {
-              VersesWay.split => [
-                BlocBuilder<BibleBooksCubit, BibleBooksState>(
-                  bloc: _books,
-                  builder: (_, books) => SplitVersesFields(
-                    form: _form,
-                    books: books,
-                    onRetryBooks: () => unawaited(_books.load()),
-                    sections: _sections,
-                    preview: ListenableBuilder(
-                      listenable: _form.onValuesChanged,
-                      builder: (_, _) =>
-                          BlocBuilder<VerseSplitCubit, VerseSplitState>(
-                            bloc: _split,
-                            builder: (_, state) => SplitVersesOutcome(
-                              state: state,
-                              onRetry: _split.retry,
-                              recountedFrom: _form.recountedFrom,
-                              bookName: _form.book.fieldValue?.name,
-                              message: _form.writtenMessage,
-                              isOwn: widget.isOwn,
-                              endsOn: widget.endsOn,
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(
+            start: 20,
+            top: 12,
+            end: 20,
+            bottom: 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              RuleVersesHeader(onClose: _close),
+              Wrap(
+                spacing: 6,
+                children: [
+                  for (final way in VersesWay.values)
+                    NotebookChoiceChip(
+                      key: RuleVersesSheetKeys.wayFor(way),
+                      label: texts.notebookVerses.way(way: way),
+                      isSelected: _way == way,
+                      onSelected: (_) => setState(() => _way = way),
+                    ),
+                ],
+              ),
+              ...switch (_way) {
+                VersesWay.split => [
+                  BlocBuilder<BibleBooksCubit, BibleBooksState>(
+                    bloc: _books,
+                    builder: (_, books) => SplitVersesFields(
+                      form: _form,
+                      books: books,
+                      onRetryBooks: () => unawaited(_books.load()),
+                      sections: _sections,
+                      preview: ListenableBuilder(
+                        listenable: _form.onValuesChanged,
+                        builder: (_, _) =>
+                            BlocBuilder<VerseSplitCubit, VerseSplitState>(
+                              bloc: _split,
+                              builder: (_, state) => SplitVersesOutcome(
+                                state: state,
+                                onRetry: _split.retry,
+                                recountedFrom: _form.recountedFrom,
+                                bookName: _form.book.fieldValue?.name,
+                                message: _form.writtenMessage,
+                                isOwn: widget.isOwn,
+                                endsOn: widget.endsOn,
+                              ),
                             ),
-                          ),
+                      ),
                     ),
                   ),
+                  AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
+                    field: _form.book,
+                    builder: (context, book, _) => book.value == null
+                        ? const SizedBox.shrink()
+                        : FilledButton(
+                            key: RuleVersesSheetKeys.submit,
+                            style: SpiritualNotebookColors.of(
+                              context,
+                            ).submitButtonStyle,
+                            onPressed: () => unawaited(_submitSplit()),
+                            child: Text(_submitLabel),
+                          ),
+                  ),
+                ],
+                VersesWay.byDay => [
+                  DatedVersesFields(
+                    form: _dated,
+                    window: _window,
+                    onAdd: () => unawaited(_writeDay()),
+                    onEdit: (passage) => unawaited(_writeDay(passage)),
+                  ),
+                  ListenableBuilder(
+                    listenable: _dated.onValuesChanged,
+                    builder: (_, _) =>
+                        switch (_dated.passages.fieldValue.firstOrNull) {
+                          final passage? => VersesDayPreview(
+                            words: passage.passageIn(texts),
+                            message: passage.message,
+                            isOwn: widget.isOwn,
+                          ),
+                          null => const SizedBox.shrink(),
+                        },
+                  ),
+                  FilledButton(
+                    key: RuleVersesSheetKeys.submit,
+                    style: SpiritualNotebookColors.of(context)
+                        .submitButtonStyle,
+                    onPressed: () => unawaited(_submitDated()),
+                    child: Text(_submitLabel),
+                  ),
+                ],
+              },
+              if (widget.entry case final HeldRuleEntry entry)
+                RemoveRuleItemButton(
+                  key: RuleVersesSheetKeys.remove,
+                  onPressed: () => _remove(entry.item),
                 ),
-                AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
-                  field: _form.book,
-                  builder: (context, book, _) => book.value == null
-                      ? const SizedBox.shrink()
-                      : FilledButton(
-                          key: RuleVersesSheetKeys.submit,
-                          style: SpiritualNotebookColors.of(
-                            context,
-                          ).submitButtonStyle,
-                          onPressed: () => unawaited(_submitSplit()),
-                          child: Text(_submitLabel),
-                        ),
-                ),
-              ],
-              VersesWay.byDay => [
-                DatedVersesFields(
-                  form: _dated,
-                  window: _window,
-                  onAdd: () => unawaited(_writeDay()),
-                  onEdit: (passage) => unawaited(_writeDay(passage)),
-                ),
-                ListenableBuilder(
-                  listenable: _dated.onValuesChanged,
-                  builder: (_, _) =>
-                      switch (_dated.passages.fieldValue.firstOrNull) {
-                        final passage? => VersesDayPreview(
-                          words: passage.inWords,
-                          message: passage.message,
-                          isOwn: widget.isOwn,
-                        ),
-                        null => const SizedBox.shrink(),
-                      },
-                ),
-                FilledButton(
-                  key: RuleVersesSheetKeys.submit,
-                  style: SpiritualNotebookColors.of(context).submitButtonStyle,
-                  onPressed: () => unawaited(_submitDated()),
-                  child: Text(_submitLabel),
-                ),
-              ],
-            },
-            if (widget.entry case final HeldRuleEntry entry)
-              RemoveRuleItemButton(
-                key: RuleVersesSheetKeys.remove,
-                onPressed: () => _remove(entry.item),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   void _close() {
     // Through the guard, as the back button goes.

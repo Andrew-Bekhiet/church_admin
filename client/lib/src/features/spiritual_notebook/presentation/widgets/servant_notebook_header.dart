@@ -4,9 +4,9 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/tree_watering.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/streak_in_words.dart';
 import 'package:collection/collection.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
@@ -74,7 +74,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
     final notebookColors = SpiritualNotebookColors.of(context);
     final progress = widget.progress;
     final tree = progress.tree;
-    final shapeLabel = NotebookItemCatalog.treeShapeLabel(tree.shape);
+    final shapeLabel = NotebookItemCatalog.treeShapeLabel(texts, tree.shape);
     final thirst = tree.thirst.state;
     final water = widget.water;
     final waterLeft = water.whereNot((item) => item.isCompleted).length;
@@ -128,10 +128,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                 ),
                 hint: openProgress == null
                     ? null
-                    : Translations.of(context)
-                          .notebookDay
-                          .header
-                          .openProgressHint,
+                    : texts.notebookDay.header.openProgressHint,
                 onTap: openProgress,
                 child: LivingTree.fromInput(
                   key: ServantNotebookHeaderKeys.tree,
@@ -220,10 +217,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                   child: Semantics(
                     hint: openProgress == null
                         ? null
-                        : Translations.of(context)
-                              .notebookDay
-                              .header
-                              .openProgressHint,
+                        : texts.notebookDay.header.openProgressHint,
                     child: InkWell(
                       key: ServantNotebookHeaderKeys.progressBar,
                       onTap: openProgress,

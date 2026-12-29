@@ -125,7 +125,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
         loaded.copyWith(
           itemReminders: [
             for (final reminder in loaded.itemReminders)
-              reminder.named(week.itemWith(reminder.key)?.whole.nameInRule),
+              reminder.named(week.itemWith(reminder.key)?.whole.ownNameInRule),
           ],
         ),
       );

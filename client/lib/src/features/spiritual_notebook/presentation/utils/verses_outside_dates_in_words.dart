@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/verses_outside_dates.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 
 extension VersesOutsideDatesInWords on VersesOutsideDates {
   /// Only a new rule's first day is the rule's own; elsewhere it is the day
@@ -23,7 +24,7 @@ extension VersesOutsideDatesInWords on VersesOutsideDates {
     };
 
     return t.notebookVerses.outsideDates.message(
-      item: itemName,
+      item: item.nameInRuleIn(t),
       day: date.dayInWordsFrom(today),
       bound: bound,
       change: change,

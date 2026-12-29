@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -44,11 +45,14 @@ class FollowServantsDrawerEntry extends ConsumerWidget {
           [?bootstrap.selectedCohort, ...bootstrap.cohorts].firstWhereOrNull(
             (cohort) => !cohort.deleted && role.canFollowServantsCohort(cohort),
           ),
-      builder: (_, servants) => switch (servants) {
+      builder: (context, servants) => switch (servants) {
         final servants? => ListTile(
           key: FollowServantsDrawerEntryKeys.self,
           leading: const Icon(Symbols.shield_person),
-          title: Text(CoreCohortKind.servants.label),
+          title: Text(
+            Translations.of(context).notebookClass
+                .cohortKind(kind: CoreCohortKind.servants),
+          ),
           onTap: () {
             ref
                 .read(spiritualNotebookBootstrapCubitProvider)

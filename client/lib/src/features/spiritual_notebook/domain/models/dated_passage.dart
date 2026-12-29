@@ -45,14 +45,6 @@ class DatedPassage with _$DatedPassage {
 
   String get name => '${bookName ?? book} ${chapter.inArabicDigits}';
 
-  String get inWords => DayVerses(
-    book: book,
-    bookName: bookName,
-    chapter: chapter,
-    fromVerse: fromVerse,
-    toVerse: toVerse,
-  ).inWords;
-
   const DatedPassage({
     required this.date,
     required this.book,

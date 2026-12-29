@@ -2,6 +2,8 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_progress_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_light_card_progress_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,7 +30,7 @@ class ServantMedalTile extends StatelessWidget {
     final detailStyle = textTheme.labelSmall?.copyWith(
       color: colorScheme.onSurfaceVariant,
     );
-    final name = medal.definition.title;
+    final name = medal.nameIn(texts);
 
     return Semantics(
       container: true,
@@ -37,13 +39,13 @@ class ServantMedalTile extends StatelessWidget {
       label: switch (medal) {
         EarnedMedal(:final grade, :final awardedOn) => [
           texts.notebookMedals.tile.earned(medal: name),
-          ?grade?.label,
+          if (grade != null) texts.notebookMedals.grade(grade: grade),
           if (awardedOn != null)
             texts.notebookMedals.status.earnedOn(date: awardedOn.dayAndMonth),
         ].join(texts.notebook.listSeparator),
         LockedMedal(:final progress) => [
           texts.notebookMedals.tile.locked(medal: name),
-          ?progress?.inWords,
+          ?progress?.valueOfGoalIn(texts),
         ].join(texts.notebook.listSeparator),
       },
       hint: texts.notebookMedals.tile.openHint,
@@ -90,7 +92,7 @@ class ServantMedalTile extends StatelessWidget {
                       value: progress.ratio,
                     ),
                     Text(
-                      progress.inWords,
+                      progress.valueOfGoalIn(texts),
                       key: ServantMedalTileKeys.detailFor(medal.key),
                       style: detailStyle,
                     ),

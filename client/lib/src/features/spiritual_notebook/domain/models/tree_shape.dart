@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:collection/collection.dart';
 
 /// The shape the Core gives a tree at its stage.
@@ -16,8 +15,6 @@ enum TreeShape {
       values.firstWhereOrNull((known) => known.wireName == wireName);
 
   final String wireName;
-
-  String get label => t.notebook.treeShape(shape: this);
 
   bool get bearsFruit => this == fruitingTree || this == perennialTree;
 

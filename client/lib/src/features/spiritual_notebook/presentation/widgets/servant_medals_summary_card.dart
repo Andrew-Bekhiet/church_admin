@@ -2,6 +2,9 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/locked_medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_light_card_progress_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,7 +45,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                 spacing: 6,
                 children: [
                   Text(
-                    medals.countInWords,
+                    medals.countIn(texts),
                     key: ServantMedalsSummaryCardKeys.count,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -52,7 +55,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                     Text(
                       [
                         texts.notebookMedals.collection.lastEarned(
-                          medal: lastEarned.definition.title,
+                          medal: lastEarned.nameIn(texts),
                         ),
                         ?lastEarned.awardedOn?.dayAndMonth,
                       ].join(texts.notebook.listSeparator),
@@ -69,9 +72,9 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                     Text(
                       [
                         texts.notebookMedals.collection.next(
-                          medal: next.definition.title,
+                          medal: next.nameIn(texts),
                         ),
-                        if (next.remainingInWords case final left?)
+                        if (next.remainingIn(texts) case final left?)
                           texts.notebookMedals.status.left(amount: left),
                       ].join(' · '),
                       key: ServantMedalsSummaryCardKeys.next,

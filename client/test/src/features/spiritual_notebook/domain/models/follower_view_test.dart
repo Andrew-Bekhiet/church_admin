@@ -1,7 +1,9 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/follower_view_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -20,7 +22,7 @@ void main() {
       );
 
       expect(
-        follower.lastViewedLabel,
+        follower.lastViewedIn(t),
         'آخر مرة بص: ${'2026-12-07'.leftToRightDate}',
       );
     });

@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -100,7 +100,7 @@ class ServantMemberTreeState extends StatelessWidget {
     if (stage <= 0) return t.notebookClass.memberTree.none;
     if (shapeLabel case final label? when label.isNotEmpty) return label;
 
-    return NotebookItemCatalog.treeShapeLabel(null);
+    return NotebookItemCatalog.treeShapeLabel(t, null);
   }
 
   String? _thirstyText() {

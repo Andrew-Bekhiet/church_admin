@@ -49,7 +49,7 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
       field: AdvancedTextInput<ServantMessageError>(
         key: RejectEditRequestDialogKeys.reasonField,
         field: _form.text,
-        translateError: ServantMessageError.messageOf,
+        translateError: (error) => texts.notebook.messageError(error: error),
         labelText: texts.notebookRequests.rejectEditDialog.reason,
         maxLength: ServantMessageFormController.rejectionReasonMaxLength,
         maxLines: 2,

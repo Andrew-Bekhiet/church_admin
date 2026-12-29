@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
@@ -41,19 +40,6 @@ class DayVerses with _$DayVerses {
   final int toVerse;
 
   final String? message;
-
-  String get inWords => fromVerse == toVerse
-      ? t.notebookVerses.passage(
-          book: bookName ?? book,
-          chapter: chapter,
-          verse: fromVerse,
-        )
-      : t.notebookVerses.passageRange(
-          book: bookName ?? book,
-          chapter: chapter,
-          from: fromVerse,
-          to: toVerse,
-        );
 
   const DayVerses({
     required this.book,

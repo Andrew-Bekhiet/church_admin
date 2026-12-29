@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
@@ -11,8 +10,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
-import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 
@@ -53,9 +50,6 @@ class ResolvedPersonInfo extends Equatable {
 
     return trimmed.split(RegExp(r'\s+')).first;
   }
-
-  String get initial =>
-      displayName.firstLetter ?? t.notebookClass.person.unknownInitial;
 
   @override
   List<Object?> get props => [
@@ -133,23 +127,4 @@ class ResolvedPersonInfo extends Equatable {
             role.byCohortRef[ref]?.contains(CoreServantPermission.view) ??
             false,
       );
-
-  /// What Church Admin holds for [field], as the servant reads it.
-  String? churchAdminValueOf(EditRequestField field) => switch (field) {
-    EditRequestField.name => displayName,
-    EditRequestField.birthDate => birthDate?.leftToRightDate,
-    EditRequestField.gender => gender?.label,
-    EditRequestField.studyYear => studyYearName,
-    EditRequestField.phone => phone?.leftToRightWithArabicDigits,
-    EditRequestField.fatherPhone || EditRequestField.motherPhone =>
-      familyPhones.isEmpty
-          ? null
-          : familyPhones
-                .map(
-                  (family) =>
-                      '${family.role.name}: '
-                      '${family.contact.phone.leftToRightWithArabicDigits}',
-                )
-                .join(t.notebook.listSeparator),
-  };
 }

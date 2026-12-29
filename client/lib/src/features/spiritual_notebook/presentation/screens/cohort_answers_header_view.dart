@@ -4,6 +4,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/answe
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_answers_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/cohort_answers_day_bar.dart';
@@ -40,7 +41,7 @@ class CohortAnswersHeaderView extends StatelessWidget {
       children: [
         Text(questionText, style: TextTheme.of(context).titleLarge),
         CohortAnswersDayBar(
-          dayName: state.day.nameFrom(CairoDay.today()),
+          dayName: state.day.nameIn(texts, CairoDay.today()),
           onDayBefore: onDayBefore,
           onDayAfter: hasDayAfter ? onDayAfter : null,
         ),

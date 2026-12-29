@@ -77,7 +77,7 @@ void main() {
     ) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
       await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.monday));
@@ -97,7 +97,7 @@ void main() {
     testWidgets('a shortcut picks its days', (tester) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.tuesday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.tuesday: jesusPrayer})),
       );
 
       await tap(tester, WeekdayChipsKeys.setFor(WeekdaySet.weekend));
@@ -116,7 +116,7 @@ void main() {
     ) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
       await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.sunday));
@@ -130,7 +130,7 @@ void main() {
       final semantics = tester.ensureSemantics();
       await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
       await tap(tester, WeekdayChipsKeys.dayFor(CoreWeekday.sunday));
@@ -154,7 +154,7 @@ void main() {
     testWidgets('the remove button removes it', (tester) async {
       final results = await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: prime})),
       );
 
       await tap(tester, RuleItemSheetKeys.remove);
@@ -172,7 +172,7 @@ void main() {
         final semantics = tester.ensureSemantics();
         final results = await openSheet(
           tester,
-          HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
+          const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: prime})),
         );
 
         await tester.ensureVisible(find.byKey(key));
@@ -231,7 +231,7 @@ void main() {
     ) async {
       await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
       );
 
       expect(find.byKey(RuleItemTargetFieldKeys.differsByDay), findsNothing);
@@ -311,7 +311,7 @@ void main() {
       useLargeTextOnASmallPhone(tester);
       await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
         size: smallPhone,
       );
 
@@ -357,7 +357,7 @@ void main() {
         ..viewPadding = const FakeViewPadding(bottom: navigationBar);
       await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: prime})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: prime})),
       );
 
       expect(
@@ -372,7 +372,7 @@ void main() {
       useLargeTextOnASmallPhone(tester);
       await openSheet(
         tester,
-        HeldRuleEntry(const RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
+        const HeldRuleEntry(RuleItemByDay({CoreWeekday.sunday: jesusPrayer})),
         size: smallPhone,
       );
 

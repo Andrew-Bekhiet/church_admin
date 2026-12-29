@@ -2,6 +2,9 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/locked_medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_progress_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_light_card_progress_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
 import 'package:material_ui/material_ui.dart';
@@ -50,7 +53,7 @@ class ServantMedalSheet extends StatelessWidget {
               ),
             ),
             Text(
-              medal.definition.title,
+              medal.nameIn(texts),
               key: ServantMedalSheetKeys.name,
               textAlign: TextAlign.center,
               style: textTheme.titleLarge?.copyWith(
@@ -59,7 +62,7 @@ class ServantMedalSheet extends StatelessWidget {
             ),
             if (medal.grade case final grade?)
               Text(
-                grade.label,
+                texts.notebookMedals.grade(grade: grade),
                 key: ServantMedalSheetKeys.grade,
                 textAlign: TextAlign.center,
                 style: textTheme.titleSmall?.copyWith(
@@ -82,7 +85,7 @@ class ServantMedalSheet extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      medal.earnedBy,
+                      medal.earnedByIn(texts),
                       key: ServantMedalSheetKeys.earnedBy,
                       style: textTheme.bodyLarge,
                     ),
@@ -106,9 +109,9 @@ class ServantMedalSheet extends StatelessWidget {
                   Text(
                     [
                       texts.notebookMedals.status.soFar(
-                        progress: progress.inWords,
+                        progress: progress.valueOfGoalIn(texts),
                       ),
-                      if (medal.remainingInWords case final left?)
+                      if (medal.remainingIn(texts) case final left?)
                         texts.notebookMedals.status.left(amount: left),
                     ].join(texts.notebook.listSeparator),
                     key: ServantMedalSheetKeys.progress,

@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 
 /// Who a rule, or one item of it, comes from.
@@ -19,11 +18,5 @@ enum RuleSource {
 
   final String wireName;
 
-  String get label => t.notebookRules.source(source: this);
-
   const RuleSource(this.wireName);
-
-  /// [label] as said to the person whose rule it is.
-  String get labelToItsWriter =>
-      this == own ? t.notebookRules.sourceToItsWriter.own : label;
 }
