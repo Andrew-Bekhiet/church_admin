@@ -1,0 +1,45 @@
+dataCheckFields:
+  title: اكتمال البيانات
+  completenessPercent: نسبة اكتمال البيانات
+  isComplete: البيانات مكتملة
+  familyCheck: بيانات العائلة مكتملة
+  addressCheck: العنوان مكتمل
+  userOverride: تعديل يدوي
+  familyId: العائلة
+completeness:
+  incomplete: "اكتمال البيانات: ${percent: wholeNumber}٪"
+group(context=DataCheckGroup):
+  family: العائلة
+  address: العنوان
+  other: أخرى
+overrideOption(context=DataCheckOverride):
+  none: تلقائي
+  markedComplete: مكتملة
+  markedIncomplete: غير مكتملة
+rule(context=DataCheckRule):
+  hasFamilyAdmin: يوجد ولي أمر (أب أو أم)
+  hasNonAdminMember: يوجد فرد آخر غير ولي الأمر (ابن، ابنة…)
+  hasAddress: للعائلة عنوان
+  hasArea: المنطقة محددة
+  hasStreet: الشارع محدد
+  hasSpecialLandmark: العلامة المميزة مكتوبة
+  specialLandmarkIsShort: العلامة المميزة أقل من 50 حرف
+  specialLandmarkIsNotAFullAddress: العلامة المميزة ليست عنوانًا كاملًا منقولًا من النظام القديم
+  unknown: فحص غير معروف
+overrideErrors:
+  notPermitted: لا تملك صلاحية تعديل حالة هذه العائلة
+  saveFailed: تعذر حفظ التعديل، حاول مرة أخرى
+detailRow:
+  passed: اجتاز الفحص
+  failed: لم يجتز الفحص
+overrideSelector:
+  title: تعديل يدوي
+  explanation: تجاوز نتيجة التحقق التلقائي
+reportDialog:
+  title: تقرير اكتمال البيانات
+  fullDetails: التفاصيل الكاملة
+  close: إغلاق
+reportHeader:
+  automaticSource: حسب التحقق التلقائي
+  manualSource: تم تعديلها يدويًا
+  passedSummary: "اجتاز ${passed: wholeNumber} من ${total: wholeNumber} فحوصات"

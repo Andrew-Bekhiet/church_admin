@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:intl/intl.dart';
 
 /// A time, a day or another text from the server in Arabic-Indic digits,

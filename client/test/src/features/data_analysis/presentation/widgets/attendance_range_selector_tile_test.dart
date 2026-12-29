@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/custom_range_pick_outcome.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_range_selector_tile.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../support/calendar_dialog_tester.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -33,11 +40,15 @@ void main() {
 
     Future<void> openCustomPeriod(WidgetTester tester) async {
       await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: AttendanceRangeSelectorTile(
-              preset: CustomDateTimeRangePreset(range: shownRange),
-              onChanged: (preset) => chosenRanges.add(preset.range),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(
+              home: Scaffold(
+                body: AttendanceRangeSelectorTile(
+                  preset: CustomDateTimeRangePreset(range: shownRange),
+                  onChanged: (preset) => chosenRanges.add(preset.range),
+                ),
+              ),
             ),
           ),
         ),

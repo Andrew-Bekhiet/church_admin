@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:gql/ast.dart';
 
 /// Answers a document the way the server does: projects stored rows onto

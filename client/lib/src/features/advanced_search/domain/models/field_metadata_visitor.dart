@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/phone_search_field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
 
 abstract class FieldMetadataVisitor<R> {
   const FieldMetadataVisitor();

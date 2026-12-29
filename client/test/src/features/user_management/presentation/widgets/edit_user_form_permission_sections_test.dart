@@ -1,7 +1,22 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
+import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_form.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -21,6 +36,7 @@ class _MockUserPermissionsDAO extends Mock implements UserPermissionsDAO {}
 class _MockInvitationsDAO extends Mock implements InvitationsDAO {}
 
 void main() {
+  late ProviderContainer container;
   late MockAuthBloc authBloc;
   late AnalyticsService analytics;
 
@@ -30,7 +46,7 @@ void main() {
       [RecordingAnalyticsProvider()],
       FakeLoggingService(),
     );
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       analyticsServiceProvider.overrideWithValue(analytics),
       databaseServiceProvider.overrideWithValue(MockDatabaseService()),
@@ -65,6 +81,7 @@ void main() {
       invitationsDao: _MockInvitationsDAO(),
       authBloc: authBloc,
       analyticsService: analytics,
+      loggingService: container.read(loggingServiceProvider),
     );
     addTearDown(cubit.close);
 
@@ -167,7 +184,10 @@ void main() {
           matching: find.byKey(UserSectionCardKeys.helper),
         ),
       );
-      expect(helper.data, UserPermissionSection.scopeBound.helper);
+      expect(
+        helper.data,
+        'تُطبَّق فقط على الأشخاص الذين يستطيع المستخدم تعديل بياناتهم',
+      );
     },
   );
 

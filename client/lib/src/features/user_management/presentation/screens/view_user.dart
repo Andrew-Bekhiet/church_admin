@@ -1,10 +1,36 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/utils/snackbar_icons.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_widget.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/permissions_set_widget.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/send_password_reset_button.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_account_card.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ViewUser extends StatefulWidget {
+class ViewUser extends ConsumerStatefulWidget {
   final User? user;
   final String userId;
 
@@ -15,31 +41,38 @@ class ViewUser extends StatefulWidget {
   });
 
   @override
-  State<ViewUser> createState() => _ViewUserState();
+  ConsumerState<ViewUser> createState() => _ViewUserState();
 }
 
-class _ViewUserState extends State<ViewUser> {
+class _ViewUserState extends ConsumerState<ViewUser> {
   static const int _finalDeletionConfirmationStep = 2;
 
   final scrollController = ScrollController();
 
-  late final stream = DatabaseService.I.users.streamSingleById(
-    id: widget.userId,
-    fullData: true,
-  );
+  late final stream = ref
+      .read(databaseServiceProvider)
+      .users
+      .streamSingleById(
+        id: widget.userId,
+        fullData: true,
+      );
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return ViewObjectDetails<User>(
       objectId: widget.userId,
       object: widget.user,
       objectStream: stream,
       detailsBuilder: (context, user) {
+        final databaseService = ref.read(databaseServiceProvider);
+
         if (user.userType.isAutomated) {
           return SliverToBoxAdapter(child: UserAccountCard(user));
         }
 
-        final currentUserData = AuthBloc.I.currentUserData;
+        final currentUserData = ref.read(authBlocProvider).currentUserData;
         final appUserPermissions =
             currentUserData?.permissions ?? const PermissionsSet.empty();
         final isMyAccount = currentUserData?.id == user.id;
@@ -51,7 +84,7 @@ class _ViewUserState extends State<ViewUser> {
           if (user.person case final person?)
             UserSectionCard(
               icon: Symbols.person,
-              title: 'المخدوم المرتبط',
+              title: texts.viewUser.linkedPerson,
               child: ViewableObjectWidget(
                 person,
                 key: ViewUserScreenKeys.linkedPerson,
@@ -62,9 +95,9 @@ class _ViewUserState extends State<ViewUser> {
               ),
             ),
           if (permissions.permissions.isEmpty)
-            const ListTile(
-              title: Text('الصلاحيات'),
-              subtitle: Text('لا يملك هذا الخادم صلاحيات محددة'),
+            ListTile(
+              title: Text(texts.viewUser.permissions),
+              subtitle: Text(texts.viewUser.noPermissions),
             )
           else
             PermissionsSetWidget(permissions: permissions),
@@ -75,16 +108,16 @@ class _ViewUserState extends State<ViewUser> {
             title: FilledButton.tonalIcon(
               style: Theme.of(context).filledTonalButtonStyleWorkaround,
               icon: const Icon(Symbols.query_stats),
-              label: const Text('احصائيات الحضور'),
+              label: Text(texts.viewUser.attendanceStats),
               onPressed: () => _attendanceAnalysis(user),
             ),
           ),
           const Divider(thickness: 1),
           HistoryProperty(
-            name: 'أخر تحديث لبيانات الخادم',
+            name: texts.viewUser.lastEdit,
             value: user.lastEdit?.time,
             getHistoryListController: () => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.history
+              objectsPaginatableStream: databaseService.history
                   .paginateEditHistory<User>(id: user.id),
             ),
           ),
@@ -97,7 +130,7 @@ class _ViewUserState extends State<ViewUser> {
                   foregroundColor: ColorScheme.of(context).onError,
                 ),
                 icon: const Icon(Symbols.delete_forever),
-                label: const Text('حذف حسابي'),
+                label: Text(texts.viewUser.deleteMyAccount),
                 onPressed: _confirmDeleteMyAccount,
               ),
             ),
@@ -108,17 +141,17 @@ class _ViewUserState extends State<ViewUser> {
             [
               UserAccountCard(user),
               if (appUserPermissions.manageAllUsers && !isUserApproved) ...[
-                const ListTile(
-                  leading: Icon(Symbols.person_off),
-                  title: Text('حساب غير مفعل'),
-                  subtitle: Text('يجب تفعيل الحساب للسماح للمستخدم بالدخول'),
+                ListTile(
+                  leading: const Icon(Symbols.person_off),
+                  title: Text(texts.viewUser.notApproved),
+                  subtitle: Text(texts.viewUser.notApprovedHint),
                 ),
                 ListTile(
                   key: ViewUserScreenKeys.approveButton,
                   title: FilledButton.tonalIcon(
                     style: Theme.of(context).filledTonalButtonStyleWorkaround,
                     icon: const Icon(Symbols.person_check),
-                    label: const Text('تفعيل الحساب'),
+                    label: Text(texts.viewUser.approve),
                     onPressed: () => _approveUser(user),
                   ),
                 ),
@@ -146,7 +179,7 @@ class _ViewUserState extends State<ViewUser> {
                       foregroundColor: ColorScheme.of(context).onErrorContainer,
                     ),
                     icon: const Icon(Symbols.person_off),
-                    label: const Text('إلغاء تفعيل الحساب'),
+                    label: Text(texts.viewUser.unapprove),
                     onPressed: () => _unapproveUser(user),
                   ),
                 ),
@@ -157,14 +190,14 @@ class _ViewUserState extends State<ViewUser> {
       },
       editButtonBuilder: (context, user) => IconButton(
         key: ViewUserScreenKeys.editButton,
-        tooltip: 'تعديل',
+        tooltip: texts.viewUser.edit,
         onPressed: () =>
             EditUserRoute(intent: UpdateUser(user: user)).push(context),
         icon: const Icon(Symbols.edit),
       ),
       notFoundBuilder: (context) => Center(
         child: Text(
-          'لم يتم العثور على الخادم',
+          texts.viewUser.notFound,
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
@@ -178,11 +211,15 @@ class _ViewUserState extends State<ViewUser> {
   }
 
   Future<void> _confirmDeleteMyAccount() async {
+    final texts = Translations.of(context).userManagement;
+    final functionsService = ref.read(functionsServiceProvider);
+    final authBloc = ref.read(authBlocProvider);
+
     bool? dialogResult = await showDialog(
       context: context,
-      builder: (_) => const ConfirmationDialog(
-        title: 'هل تريد حقا حذف حسابك وجميع البيانات المتعلقة به؟',
-        confirmLabel: 'متابعة',
+      builder: (_) => ConfirmationDialog(
+        title: texts.viewUser.deleteAccountFirstTitle,
+        confirmLabel: texts.viewUser.deleteAccountFirstConfirm,
         isDestructive: true,
       ),
     );
@@ -197,11 +234,11 @@ class _ViewUserState extends State<ViewUser> {
 
     dialogResult = await showDialog(
       context: context,
-      builder: (_) => const ConfirmationDialog(
-        title: 'تأكيد حذف الحساب',
-        explanation: 'سيتم حذف حسابك في التطبيق ولا يمكن استرجاعه ولا البيانات المتعلقة به',
-        confirmLabel: 'حذف حسابي نهائيًا',
-        cancelLabel: 'تراجع',
+      builder: (_) => ConfirmationDialog(
+        title: texts.viewUser.deleteAccountFinalTitle,
+        explanation: texts.viewUser.deleteAccountFinalExplanation,
+        confirmLabel: texts.viewUser.deleteAccountFinalConfirm,
+        cancelLabel: texts.viewUser.deleteAccountFinalCancel,
         isDestructive: true,
       ),
     );
@@ -216,17 +253,17 @@ class _ViewUserState extends State<ViewUser> {
 
     try {
       await _awaitAndTrackOutcome(
-        FunctionsService.I.deleteMyAccount(),
+        functionsService.deleteMyAccount(),
         ({required isSuccess}) => MyAccountDelete(isSuccess: isSuccess),
       );
-      AuthBloc.I.add(const SignOut(SignOutSource.accountDeletion));
+      authBloc.add(const SignOut(SignOutSource.accountDeletion));
     } catch (err, stkTrace) {
       await LoggingService.I.exception(
         LogRecord(error: err, stackTrace: stkTrace),
       );
 
       scaffoldMessenger?.showErrorSnackBar(
-        'حدث خطأ أثناء حذف الحساب، يرجى المحاولة لاحقا',
+        texts.viewUser.deleteAccountFailed,
       );
 
       return;
@@ -235,26 +272,28 @@ class _ViewUserState extends State<ViewUser> {
     scaffoldMessenger
       ?..hideCurrentSnackBar()
       ..showSnackBar(
-        const SnackBar(
-          content: Text('تم حذف الحساب بنجاح'),
-          duration: Duration(seconds: 3),
+        SnackBar(
+          content: Text(texts.viewUser.accountDeleted),
+          duration: const Duration(seconds: 3),
         ),
       );
   }
 
   Future<void> _approveUser(User user) async {
+    final texts = Translations.of(context).userManagement;
+
     try {
       await _awaitAndTrackOutcome(
-        DatabaseService.I.userPermissions.approveUser(user.uid),
+        ref.read(databaseServiceProvider).userPermissions.approveUser(user.uid),
         ({required isSuccess}) => UserApprove(user.uid, isSuccess: isSuccess),
       );
 
       if (!mounted) return;
 
       scaffoldMessenger?.showSnackBar(
-        const SnackBar(
-          content: Text('تم تفعيل الحساب بنجاح'),
-          duration: Duration(seconds: 3),
+        SnackBar(
+          content: Text(texts.viewUser.accountApproved),
+          duration: const Duration(seconds: 3),
         ),
       );
     } catch (err, stkTrace) {
@@ -265,19 +304,21 @@ class _ViewUserState extends State<ViewUser> {
       if (!mounted) return;
 
       scaffoldMessenger?.showErrorSnackBar(
-        'حدث خطأ أثناء تفعيل الحساب، يرجى المحاولة لاحقا',
+        texts.viewUser.approveFailed,
       );
     }
   }
 
   Future<void> _unapproveUser(User user) async {
+    final texts = Translations.of(context).userManagement;
+    final databaseService = ref.read(databaseServiceProvider);
+
     final bool? dialogResult = await showDialog(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'هل تريد إلغاء تفعيل هذا الحساب؟',
-        explanation:
-            'سيتم إلغاء تفعيل حساب ${user.name} ولن يتمكن من الوصول إلى التطبيق',
-        confirmLabel: 'إلغاء التفعيل',
+        title: texts.viewUser.unapproveTitle,
+        explanation: texts.viewUser.unapproveExplanation(name: user.name),
+        confirmLabel: texts.viewUser.unapproveConfirm,
         isDestructive: true,
       ),
     );
@@ -286,16 +327,16 @@ class _ViewUserState extends State<ViewUser> {
 
     try {
       await _awaitAndTrackOutcome(
-        DatabaseService.I.userPermissions.unapproveUser(user.uid),
+        databaseService.userPermissions.unapproveUser(user.uid),
         ({required isSuccess}) => UserUnapprove(user.uid, isSuccess: isSuccess),
       );
 
       if (!mounted) return;
 
       scaffoldMessenger?.showSnackBar(
-        const SnackBar(
-          content: Text('تم إلغاء تفعيل الحساب بنجاح'),
-          duration: Duration(seconds: 3),
+        SnackBar(
+          content: Text(texts.viewUser.accountUnapproved),
+          duration: const Duration(seconds: 3),
         ),
       );
     } catch (err, stkTrace) {
@@ -306,7 +347,7 @@ class _ViewUserState extends State<ViewUser> {
       if (!mounted) return;
 
       scaffoldMessenger?.showErrorSnackBar(
-        'حدث خطأ أثناء إلغاء تفعيل الحساب، يرجى المحاولة لاحقا',
+        texts.viewUser.unapproveFailed,
       );
     }
   }

@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/locked_medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_light_card_progress_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The top of the medals page: the last medal earned, how many of all, and
@@ -12,6 +20,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final lastEarned = medals.lastEarned;
@@ -36,7 +45,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                 spacing: 6,
                 children: [
                   Text(
-                    medals.countInWords,
+                    medals.countIn(texts),
                     key: ServantMedalsSummaryCardKeys.count,
                     style: textTheme.titleMedium?.copyWith(
                       fontWeight: FontWeight.w700,
@@ -45,24 +54,28 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                   if (lastEarned != null)
                     Text(
                       [
-                        'آخر وسام: ${lastEarned.definition.name}',
+                        texts.notebookMedals.collection.lastEarned(
+                          medal: lastEarned.nameIn(texts),
+                        ),
                         ?lastEarned.awardedOn?.dayAndMonth,
-                      ].join('، '),
+                      ].join(texts.notebook.listSeparator),
                       key: ServantMedalsSummaryCardKeys.lastEarned,
                       style: textTheme.bodyMedium,
                     )
                   else
                     Text(
-                      'لسه مفيش أوسمة، وأول وسام قريب',
+                      texts.notebookMedals.collection.noneEarned,
                       key: ServantMedalsSummaryCardKeys.noneEarned,
                       style: textTheme.bodyMedium,
                     ),
                   if (next != null) ...[
                     Text(
                       [
-                        'الجاي: ${next.definition.name}',
-                        if (next.remainingInWords case final left?)
-                          'فاضل $left',
+                        texts.notebookMedals.collection.next(
+                          medal: next.nameIn(texts),
+                        ),
+                        if (next.remainingIn(texts) case final left?)
+                          texts.notebookMedals.status.left(amount: left),
                       ].join(' · '),
                       key: ServantMedalsSummaryCardKeys.next,
                       style: textTheme.bodySmall?.copyWith(

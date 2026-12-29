@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_http_client.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/book_verse_counts.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_config.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/split_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/verse_split.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 

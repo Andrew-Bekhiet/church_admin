@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/message_templates/domain/models/message_template.dart';
+import 'package:church_admin/src/features/message_templates/presentation/message_template_editing_controller.dart';
+import 'package:church_admin/src/features/message_templates/presentation/widgets/message_template_field.dart';
+import 'package:church_admin/src/features/message_templates/presentation/widgets/placeholder_chip.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -17,11 +22,13 @@ void main() {
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Directionality(
-          textDirection: TextDirection.rtl,
-          child: Material(
-            child: MessageTemplateField(label: label, controller: controller),
+      TranslationProvider(
+        child: MaterialApp(
+          home: Directionality(
+            textDirection: TextDirection.rtl,
+            child: Material(
+              child: MessageTemplateField(label: label, controller: controller),
+            ),
           ),
         ),
       ),

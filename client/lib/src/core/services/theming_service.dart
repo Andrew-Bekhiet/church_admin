@@ -1,6 +1,12 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/app_typography.dart';
+import 'package:church_admin/src/core/utils/liturgy_season.dart';
+import 'package:church_admin/src/features/data_checks/presentation/data_check_colors.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:church_admin/src/features/settings/domain/theme_preferences.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:derived_colors/derived_colors.dart';
 import 'package:flex_color_scheme/flex_color_scheme.dart';
@@ -11,9 +17,6 @@ import 'package:rxdart/rxdart.dart';
 import 'package:tinycolor2/tinycolor2.dart';
 
 class ThemingService with WidgetsBindingObserver {
-  static ThemingService get I =>
-      globalProviderContainer.read(themingServiceProvider);
-
   static const int _feastTertiaryDesaturation = 90;
   static const int _seededColorCount = 7;
   static const double _cornerRadius = 10;
@@ -23,22 +26,10 @@ class ThemingService with WidgetsBindingObserver {
   static const double _dividerOpacity = 0.54;
 
   static ThemeData getDefault({
-    bool? isDarkOverride,
-    bool? greatFeastThemeOverride,
-    UserPreferencesService? userPreferencesService,
+    required bool isDark,
+    required bool greatFeastTheme,
   }) {
-    late final effectiveUserPreferencesService =
-        userPreferencesService ?? UserPreferencesService.I;
-
-    bool isDark =
-        isDarkOverride ??
-        effectiveUserPreferencesService.themeChoice.isDarkUnder(
-          PlatformDispatcher.instance.platformBrightness,
-        );
-
-    final bool greatFeastTheme =
-        greatFeastThemeOverride ??
-        effectiveUserPreferencesService.greatFeastTheme;
+    bool effectiveIsDark = isDark;
 
     Color? greatFeastSeed;
 
@@ -48,21 +39,21 @@ class ThemingService with WidgetsBindingObserver {
       switch (LiturgySeason.current) {
         case LiturgySeason.holyWeek:
           greatFeastSeed = Colors.black;
-          isDark = true;
+          effectiveIsDark = true;
           isUsingGreatFeastTheme = true;
 
         case LiturgySeason.pentecost:
           greatFeastSeed = Colors.white;
-          isDark = false;
+          effectiveIsDark = false;
           isUsingGreatFeastTheme = true;
 
         case _:
       }
     }
 
-    final bool isLight = !isDark;
+    final bool isLight = !effectiveIsDark;
 
-    final flexThemeDataFactory = isDark
+    final flexThemeDataFactory = effectiveIsDark
         ? FlexThemeData.dark
         : FlexThemeData.light;
 
@@ -247,6 +238,16 @@ class ThemingService with WidgetsBindingObserver {
     );
   }
 
+  static ThemeData _themeFor(
+    ThemeChoice themeChoice,
+    UserPreferencesService userPreferencesService,
+  ) => getDefault(
+    isDark: themeChoice.isDarkUnder(
+      PlatformDispatcher.instance.platformBrightness,
+    ),
+    greatFeastTheme: userPreferencesService.greatFeastTheme,
+  );
+
   static List<ThemeExtension<dynamic>> _themeExtensions(
     ColorScheme colorScheme,
   ) => [
@@ -271,7 +272,10 @@ class ThemingService with WidgetsBindingObserver {
     required UserPreferencesService userPreferencesService,
   }) => ThemingService.withInitialThemeata(
     userPreferencesService: userPreferencesService,
-    initialTheme: getDefault(userPreferencesService: userPreferencesService),
+    initialTheme: _themeFor(
+      userPreferencesService.themeChoice,
+      userPreferencesService,
+    ),
   );
 
   ThemingService.withInitialThemeata({
@@ -281,24 +285,16 @@ class ThemingService with WidgetsBindingObserver {
     WidgetsBinding.instance.addObserver(this);
     _themePreferencesSubscription = _userPreferencesService
         .themePreferencesStream
-        .listen(
-          (_) => theme = getDefault(
-            userPreferencesService: _userPreferencesService,
-          ),
-        );
+        .listen((_) => applyPreferences());
   }
 
   @override
-  void didChangePlatformBrightness() {
-    switchTheme(_userPreferencesService.themeChoice);
-  }
+  void didChangePlatformBrightness() => applyPreferences();
+
+  void applyPreferences() => switchTheme(_userPreferencesService.themeChoice);
 
   void switchTheme(ThemeChoice themeChoice) {
-    theme = getDefault(
-      isDarkOverride: themeChoice.isDarkUnder(
-        PlatformDispatcher.instance.platformBrightness,
-      ),
-    );
+    theme = _themeFor(themeChoice, _userPreferencesService);
   }
 
   Future<void> dispose() async {
