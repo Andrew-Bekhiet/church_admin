@@ -47,5 +47,5 @@ class LastRecordedByInfo extends ViewableWithID
   Map<String, dynamic> toJson() => _$LastRecordedByInfoToJson(this);
 }
 
-String? readRecordedBy(Map json, String _) =>
-    json['recordedBy'] ?? json['recorded_by'];
+String? readRecordedBy(Map<Object?, Object?> json, String _) =>
+    (json['recordedBy'] ?? json['recorded_by']) as String?;

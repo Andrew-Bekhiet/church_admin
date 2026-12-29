@@ -365,12 +365,15 @@ void main() {
           const TimeOfDay(hour: 9, minute: 0),
         );
       },
-      verify: (_) => verifyNever(
-        () => f.dao.updateAttendanceTime(
-          attendanceRecordId: any(named: 'attendanceRecordId'),
-          datetime: any(named: 'datetime'),
-        ),
-      ),
+      verify: (cubit) {
+        expect(loaded(cubit).entries.map((e) => e.person.id), ['p1']);
+        verifyNever(
+          () => f.dao.updateAttendanceTime(
+            attendanceRecordId: any(named: 'attendanceRecordId'),
+            datetime: any(named: 'datetime'),
+          ),
+        );
+      },
     );
 
     blocTest<RecordAttendanceCubit, RecordAttendanceState>(

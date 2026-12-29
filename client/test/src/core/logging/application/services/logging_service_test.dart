@@ -1,6 +1,8 @@
 import 'package:church_admin/church_admin.dart';
-import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../../../shown_texts.dart';
 
 class RecordingLoggingProvider implements LoggingProvider {
   final List<LogRecord> capturedExceptions = [];
@@ -80,5 +82,31 @@ void main() {
     await expectLater(logging.exception(record), completes);
 
     expect(reachable.capturedExceptions, [record]);
+  });
+
+  testWidgets('a failure reported without its error shows the message of the '
+      'report', (tester) async {
+    const failure = LogRecord(message: 'the photo was not uploaded');
+    final logging = LoggingService([], InMemoryLoggingSettingsStore());
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (homeContext) {
+            context = homeContext;
+
+            return const Placeholder();
+          },
+        ),
+      ),
+    );
+
+    await logging.showErrorDialogAndReport(context, failure);
+    await tester.pumpAndSettle();
+
+    expect(
+      tester.textsIn(find.byType(CAErrorDialog)),
+      contains(contains('the photo was not uploaded')),
+    );
   });
 }

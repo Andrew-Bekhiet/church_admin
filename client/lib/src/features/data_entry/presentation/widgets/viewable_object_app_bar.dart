@@ -24,6 +24,8 @@ class ViewableObjectAppBar extends StatefulWidget {
 }
 
 class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
+  static const double _collapsedTitleScale = 0.8;
+
   final _photoAlignTween = AlignmentTween(
     begin: Alignment.center,
     end: const Alignment(0.8, 0),
@@ -59,27 +61,32 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
       );
 
   late final _textStyleTween = TextStyleTween(
-    begin: Theme.of(context).textTheme.titleLarge!.copyWith(
-      fontSize: Theme.of(context).textTheme.headlineMedium!.fontSize,
+    begin: _titleLarge.copyWith(
+      fontSize: TextTheme.of(context).headlineMedium?.fontSize,
     ),
-    end: Theme.of(context).textTheme.titleLarge!.copyWith(
+    end: _titleLarge.copyWith(
       color: widget.foregroundColor,
-      fontSize: Theme.of(context).textTheme.titleLarge!.fontSize! * 0.8,
+      fontSize: switch (_titleLarge.fontSize) {
+        final fontSize? => fontSize * _collapsedTitleScale,
+        null => null,
+      },
     ),
   );
 
   late final _foregroundColorTween = ColorTween(
-    begin: Theme.of(context).textTheme.titleLarge!.color,
-    end:
-        widget.foregroundColor ?? Theme.of(context).textTheme.titleLarge!.color,
+    begin: _titleLarge.color,
+    end: widget.foregroundColor ?? _titleLarge.color,
   );
+
+  TextStyle get _titleLarge =>
+      TextTheme.of(context).titleLarge ?? DefaultTextStyle.of(context).style;
 
   @override
   Widget build(BuildContext context) {
     return RepaintBoundary(
       child: SafeArea(
         child: LayoutBuilder(
-          builder: (context, constraints) {
+          builder: (_, constraints) {
             final animationValue =
                 (1 -
                         ((constraints.biggest.height - kToolbarHeight) /
@@ -119,6 +126,7 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
                       object: widget.viewable,
                       child: Text(
                         widget.viewable.name,
+                        key: ViewableObjectAppBarKeys.name,
                         overflow: TextOverflow.clip,
                         textAlign: TextAlign.center,
                         style: _textStyleTween.transform(animationValue),
@@ -133,4 +141,8 @@ class ViewableObjectAppBarState extends State<ViewableObjectAppBar> {
       ),
     );
   }
+}
+
+abstract final class ViewableObjectAppBarKeys extends WidgetKeys {
+  static const Key name = ValueKey((ViewableObjectAppBarKeys, #name));
 }

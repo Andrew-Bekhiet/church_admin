@@ -1,64 +1,54 @@
 import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/arranged_roster.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_mark_writer.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_past.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_search.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/live_records.dart';
+import 'package:church_admin/src/features/attendance/application/meeting_roster.dart';
 import 'package:church_admin/src/features/attendance/application/right_guarded_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:clock/clock.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_ui/material_ui.dart'
-    show DateTimeRange, DateUtils, TimeOfDay;
-import 'package:rxdart/rxdart.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
 
 class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   static const int defaultStreakWindowDays = 60;
 
   static const Duration searchDebounce = Duration(milliseconds: 300);
-  static const AttendanceNameAlphabet _alphabet = AttendanceNameAlphabet();
 
   final MeetingsDAO _dao;
+  final AttendanceMarkWriter _markWriter;
+  final AttendancePast _past;
+  final MeetingRoster _meetingRoster;
   final AuthBloc _authBloc;
   final AttendanceUndoPresenter _presenter;
   final RecordAttendanceAnalytics _analytics;
 
-  final BehaviorSubject<String?> _searchSubject = BehaviorSubject.seeded(null);
-  StreamSubscription<String?>? _searchSub;
-  String _searchQuery = '';
+  final AttendanceSearch _search = AttendanceSearch(debounce: searchDebounce);
+  StreamSubscription<String>? _searchSub;
 
   Meeting _meeting;
   DateTime _selectedDate;
 
-  late AttendanceRosterAccess _access;
+  AttendanceRosterAccess _access;
   StreamSubscription<User?>? _userSub;
 
   AttendancePresenceFilter _presenceFilter = AttendancePresenceFilter.all;
   AttendanceGrouping _grouping = AttendanceGrouping.studyYear;
   AttendanceSorting _sort = AttendanceSorting.byName();
 
-  int _rosterRequestId = 0;
-  List<MeetingRosterEntry> _rosterPersons = const [];
-
-  int _trackRequestId = 0;
-  Map<String, PersonMeetingAttendanceAnalysis> _personsAttendanceAnalyses =
-      const {};
   int _streakWindowDays = defaultStreakWindowDays;
 
   StreamSubscription<List<AttendanceRecord>>? _attendanceSub;
   final LiveRecords<(String personId, bool asServant), AttendanceRecord>
   _liveAttendance = LiveRecords(keyOf: (r) => (r.personId, r.asServant));
-  Set<DateTime> _recordedDays = const {};
 
-  RosterStatus _rosterStatus = RosterStatus.loading;
-  Map<String, int> _gutterIndex = const {};
+  ArrangedRoster _roster = ArrangedRoster.empty;
 
   bool get _asServant => _access.audienceView.asServant;
-
-  AttendanceSorting get _effectiveSort => switch (_grouping) {
-    AttendanceGrouping.none => _sort,
-    AttendanceGrouping.studyYear => AttendanceSortingByStudyYear(then: _sort),
-  };
 
   RecordAttendanceCubit({
     required this._meeting,
@@ -68,25 +58,27 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     AttendanceUndoPresenter? presenter,
     AnalyticsService? analyticsService,
   }) : _dao = dao ?? DatabaseService.I.meetings,
+       _markWriter = AttendanceMarkWriter(dao ?? DatabaseService.I.meetings),
+       _past = AttendancePast(dao ?? DatabaseService.I.meetings),
+       _meetingRoster = MeetingRoster(dao ?? DatabaseService.I.meetings),
        _authBloc = authBloc ?? AuthBloc.I,
        _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        _analytics = RecordAttendanceAnalytics(analyticsService),
        _selectedDate = DateUtils.dateOnly(initialDate ?? clock.now()),
+       _access = AttendanceRosterAccess.of(
+         user: (authBloc ?? AuthBloc.I).currentUserData,
+         meeting: _meeting,
+         day: DateUtils.dateOnly(initialDate ?? clock.now()),
+       ),
        super(const RecordAttendanceLoading()) {
-    _forceSwitchMeeting(_meeting);
+    unawaited(_restartSession());
     _userSub = _authBloc.userDataStream.listen(
       (user) => _changeAccess(_access.withUser(user)),
     );
-
-    _searchSub = _searchSubject
-        .debounceTime(searchDebounce)
-        .map((query) => query?.trim().toLowerCase() ?? '')
-        .distinct((a, b) => a == b)
-        .doOnData((query) => _searchQuery = query)
-        .listen((_) => _emitLoaded());
+    _searchSub = _search.settledQueries.listen((_) => _emitLoaded());
   }
 
-  int indexForLetter(String letter) => _gutterIndex[letter] ?? -1;
+  int indexForLetter(String letter) => _roster.indexForLetter(letter);
 
   void trackForCurrentMeeting(
     AttendanceAnalyticsEvent Function(Meeting meeting) eventFor,
@@ -95,10 +87,6 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   void switchMeeting(Meeting meeting) {
     if (meeting.id == _meeting.id) return;
 
-    _forceSwitchMeeting(meeting);
-  }
-
-  void _forceSwitchMeeting(Meeting meeting) {
     _meeting = meeting;
     _access = AttendanceRosterAccess.of(
       user: _authBloc.currentUserData,
@@ -106,8 +94,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       day: _selectedDate,
     );
     _liveAttendance.reset();
-    _personsAttendanceAnalyses = const {};
-    _recordedDays = const {};
+    _past.clear();
     unawaited(_restartSession());
   }
 
@@ -175,12 +162,12 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   }
 
   void _reloadAttendanceAnalyses() {
-    _personsAttendanceAnalyses = const {};
+    _past.clearTrackRecords();
     _emitLoaded();
     unawaited(_loadAttendanceAnalyses());
   }
 
-  void onSearch(String? query) => _searchSubject.sink.add(query);
+  void onSearch(String? query) => _search.type(query);
 
   void retry() => unawaited(_restartSession());
 
@@ -196,49 +183,23 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       _meeting,
       entry,
     );
-    final personId = entry.person.id;
-    final effectiveAttendanceRecord = _liveAttendance.effectiveRecord((
-      personId,
-      _asServant,
-    ));
-    final newIsPresent = effectiveAttendanceRecord == null;
-    final attendanceTime = _selectedDate.replaceTime(clock.now());
+    final key = (entry.person.id, _asServant);
+    final newIsPresent = _liveAttendance.effectiveRecord(key) == null;
+    final attendanceTime = newIsPresent
+        ? _selectedDate.replaceTime(clock.now())
+        : null;
 
     await _runOptimisticAttendance(
       entry: entry,
-      optimisticTime: newIsPresent ? attendanceTime : null,
+      optimisticTime: attendanceTime,
       tracking: _analytics.markTracking(state, entry, newIsPresent),
-      action: () async {
-        if (newIsPresent) {
-          final record = await _dao.markAttendance(
-            meetingId: _meeting.id,
-            personId: personId,
-            asServant: _asServant,
-            datetime: attendanceTime,
-          );
-
-          presenter.showUndo(
-            personName: entry.person.name,
-            change: AttendanceUndoableChange.markedPresent,
-            onUndo: () => _dao.unmarkAttendance(attendanceRecordId: record.id),
-          );
-        } else if (entry.attendance?.id case final attendanceRecordId?) {
-          final record = await _dao.unmarkAttendance(
-            attendanceRecordId: attendanceRecordId,
-          );
-
-          presenter.showUndo(
-            personName: entry.person.name,
-            change: AttendanceUndoableChange.markedAbsent,
-            onUndo: () => _dao.markAttendance(
-              meetingId: record.meetingId,
-              personId: record.personId,
-              datetime: record.datetime,
-              asServant: record.asServant,
-            ),
-          );
-        }
-      },
+      action: () => _markWriter.save(
+        entry,
+        meeting: _meeting,
+        asServant: _asServant,
+        attendanceTime: attendanceTime,
+        presenter: presenter,
+      ),
     );
   }
 
@@ -280,8 +241,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     required AttendanceSaveTracking tracking,
     required Future<void> Function() action,
   }) async {
-    final personId = entry.person.id;
-    final key = (personId, _asServant);
+    final key = (entry.person.id, _asServant);
     if (_liveAttendance.isPending(key)) return;
 
     _liveAttendance.beginOptimistic(key, switch (optimisticTime) {
@@ -289,14 +249,12 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       final time => AttendanceRecord(
         id: _meeting.id,
         meetingId: _meeting.id,
-        personId: personId,
+        personId: entry.person.id,
         datetime: time,
         asServant: _asServant,
       ),
     });
-    if (optimisticTime != null) {
-      _recordedDays = {..._recordedDays, _selectedDate};
-    }
+    if (optimisticTime != null) _past.addRecordedDay(_selectedDate);
     _emitLoaded();
 
     try {
@@ -316,80 +274,39 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
 
   Future<void> _restartSession() async {
     try {
-      await _loadRoster(showLoading: true);
+      _meetingRoster.markLoading();
+      _emitLoaded();
+      await _meetingRoster.loadOf(
+        _meeting,
+        groupByStudyYear: _grouping == AttendanceGrouping.studyYear,
+      );
       if (isClosed) return;
+
+      _emitLoaded();
       _subscribeAttendance();
       unawaited(_loadAttendanceAnalyses());
-      unawaited(_loadRecordedDays());
+      unawaited(_showOrLogFailure(_past.loadRecordedDaysOf(_meeting)));
     } catch (error, stackTrace) {
       _onRosterError(error, stackTrace);
     }
   }
 
-  Future<void> _loadRecordedDays() async {
-    try {
-      final analysis = await _dao.getMeetingsAttendanceAnalysis(
-        subject: MeetingAnalysisSubject(_meeting),
-        range: DateTimeRange(start: DateTime(2019), end: DateTime.now()),
-      );
-      if (isClosed) return;
+  Future<void> _loadAttendanceAnalyses() => _showOrLogFailure(
+    _past.loadTrackRecordsBefore(
+      _selectedDate,
+      meeting: _meeting,
+      windowDays: _streakWindowDays,
+      asServant: _asServant,
+    ),
+  );
 
-      _recordedDays = {...analysis.attendedDays, ..._recordedDays};
-      _emitLoaded();
+  Future<void> _showOrLogFailure(Future<void> loadedPast) async {
+    try {
+      await loadedPast;
     } catch (error, stackTrace) {
       _logError(error, stackTrace);
     }
-  }
 
-  Future<void> _loadAttendanceAnalyses() async {
-    final requestId = ++_trackRequestId;
-
-    try {
-      final attendanceAnalyses = await _dao.getAttendanceAnalyses(
-        meeting: _meeting,
-        // Ends the day before selectedDate so marking attendance today doesn't
-        // retroactively change the shown incoming track record.
-        range: DateTimeRange(
-          start: DateUtils.addDaysToDate(_selectedDate, -_streakWindowDays),
-          end: DateUtils.addDaysToDate(_selectedDate, -1),
-        ),
-        asServant: _asServant,
-      );
-
-      if (requestId != _trackRequestId || isClosed) return;
-
-      _personsAttendanceAnalyses = {
-        for (final analysis in attendanceAnalyses) analysis.personId: analysis,
-      };
-      _emitLoaded();
-    } catch (error, stackTrace) {
-      _logError(error, stackTrace);
-
-      if (requestId != _trackRequestId || isClosed) return;
-
-      _personsAttendanceAnalyses = const {};
-      _emitLoaded();
-    }
-  }
-
-  Future<void> _loadRoster({required bool showLoading}) async {
-    if (showLoading) {
-      _rosterStatus = RosterStatus.loading;
-      _rosterPersons = const [];
-      _emitLoaded();
-    }
-
-    final requestId = ++_rosterRequestId;
-
-    final entries = await _dao.getMeetingRoster(
-      meetingId: _meeting.id,
-      groupByStudyYear: _grouping == AttendanceGrouping.studyYear,
-    );
-
-    if (requestId != _rosterRequestId || isClosed) return;
-
-    _rosterPersons = entries;
-    _rosterStatus = RosterStatus.ready;
     _emitLoaded();
   }
 
@@ -407,7 +324,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   void _onServerAttendanceRecords(List<AttendanceRecord> records) {
     if (isClosed) return;
 
-    if (records.isNotEmpty) _recordedDays = {..._recordedDays, _selectedDate};
+    if (records.isNotEmpty) _past.addRecordedDay(_selectedDate);
     _liveAttendance.refreshWithServerRecords(records);
     _emitLoaded();
   }
@@ -416,39 +333,36 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     _logError(error, stackTrace);
     if (isClosed) return;
 
-    _rosterStatus = RosterStatus.error;
+    _meetingRoster.markFailed();
     _emitLoaded();
   }
 
   void _emitLoaded() {
     if (isClosed) return;
 
-    final allEligibleEntries = _rosterPersons
-        .map(_withLiveAttendanceAndAnalysis)
+    final allEligibleEntries = _meetingRoster.entries
+        .map(
+          (entry) => entry.copyWith(
+            attendanceRecord: _liveAttendance.effectiveRecord((
+              entry.person.id,
+              entry.asServant,
+            )),
+            personAttendanceAnalysis: _past.trackRecordOf(entry.person.id),
+          ),
+        )
         .where(_access.audienceView.matches)
         .toList();
 
-    final filteredEntries = allEligibleEntries
-        .where(_presenceFilter.matches)
-        .where((e) => e.matchesSearch(_searchQuery))
-        .toList();
-
-    final sorted = filteredEntries.sorted(_effectiveSort.compare);
-
-    _gutterIndex = _alphabet.buildGutterLettersIndex(
-      sorted,
-      nameOf: (e) => e.person.name,
-      navigable: (e) =>
-          !(_presenceFilter == AttendancePresenceFilter.all &&
-              _sort is AttendanceSortingByTime) ||
-          !e.attended,
-    );
-    final sortedGutterLetters = _alphabet.sortGutterLettersFirst(
-      _gutterIndex.keys.toList(),
+    _roster = ArrangedRoster.of(
+      allEligibleEntries,
+      presenceFilter: _presenceFilter,
+      grouping: _grouping,
+      sort: _sort,
+      searchQuery: _search.settledQuery,
     );
 
     final isPresenceFilterWaitingForRecords =
-        _rosterStatus == RosterStatus.ready &&
+        _meetingRoster.status == RosterStatus.ready &&
         _presenceFilter != AttendancePresenceFilter.all &&
         !_liveAttendance.haveServerRecordsArrived;
 
@@ -461,11 +375,11 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       sort: _sort,
       rosterStatus: isPresenceFilterWaitingForRecords
           ? RosterStatus.loading
-          : _rosterStatus,
-      searchQuery: _searchQuery,
-      recordedDays: _recordedDays,
-      entries: sorted,
-      gutterLetters: sortedGutterLetters,
+          : _meetingRoster.status,
+      searchQuery: _search.settledQuery,
+      recordedDays: _past.recordedDays,
+      entries: _roster.entries,
+      gutterLetters: _roster.gutterLetters,
       streakWindowDays: _streakWindowDays,
       presentCount: _liveAttendance.haveServerRecordsArrived
           ? allEligibleEntries.where((e) => e.attended).length
@@ -474,18 +388,6 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     );
     _analytics.maybeTrackRosterChange(state, loaded);
     emit(loaded);
-  }
-
-  MeetingRosterEntry _withLiveAttendanceAndAnalysis(MeetingRosterEntry entry) {
-    final record = _liveAttendance.effectiveRecord((
-      entry.person.id,
-      entry.asServant,
-    ));
-
-    return entry.copyWith(
-      attendanceRecord: record,
-      personAttendanceAnalysis: _personsAttendanceAnalyses[entry.person.id],
-    );
   }
 
   void _logError(Object error, StackTrace stackTrace) => unawaited(
@@ -503,7 +405,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     await _userSub?.cancel();
     await _attendanceSub?.cancel();
     await _searchSub?.cancel();
-    await _searchSubject.close();
+    await _search.close();
     await super.close();
   }
 }

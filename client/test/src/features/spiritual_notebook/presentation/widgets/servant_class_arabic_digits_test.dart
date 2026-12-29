@@ -171,6 +171,9 @@ void main() {
       onRefresh: () async {},
       onOpenMedals: () {},
       onOpenRule: () {},
+      answers: const PersonAnswersHidden(),
+      onRetryAnswers: () {},
+      onOpenAnswers: () {},
       onDaySelected: (_) {},
       onCall: (_) {},
     ),
@@ -202,7 +205,11 @@ void main() {
         await pumpTall(
           tester,
           ServantMemberRuleView(
-            state: ServantMemberRuleLoaded(rule: rule, canSetRule: canSetRule),
+            state: ServantMemberRuleLoaded(
+              today: const CairoDay(year: 2026, month: 12, day: 1),
+              rule: rule,
+              canSetRule: canSetRule,
+            ),
             displayName: 'ماركو مينا',
           ),
         );
@@ -257,7 +264,7 @@ void main() {
                 daysPerPart: 120,
                 names: [],
               ),
-              current: const LevelChoice(level: 3, part: 2),
+              current: const LevelAndPart(level: 3, part: 2),
             ),
             child: const Text('open'),
           ),

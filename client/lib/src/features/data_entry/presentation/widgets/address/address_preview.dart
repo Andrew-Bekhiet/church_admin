@@ -53,7 +53,7 @@ class AddressPreview extends StatelessWidget {
               ),
               Text(
                 hasText ? composedText : 'اكتب العنوان لتظهر المعاينة هنا',
-                key: ValueKey(composedText),
+                key: AddressPreviewKeys.composedText,
                 style: hasText
                     ? textTheme.bodyLarge
                     : textTheme.bodyMedium?.copyWith(
@@ -66,4 +66,8 @@ class AddressPreview extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AddressPreviewKeys extends WidgetKeys {
+  static const Key composedText = ValueKey((AddressPreviewKeys, #composedText));
 }

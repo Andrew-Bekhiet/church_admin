@@ -50,7 +50,7 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
       expand: false,
       initialChildSize: 0.6,
       maxChildSize: 0.9,
-      builder: (context, scrollController) => Column(
+      builder: (_, scrollController) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Padding(
@@ -65,15 +65,16 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
           Expanded(
             child: StreamBuilder<List<Meeting>>(
               stream: _meetingsStream,
-              builder: (context, snapshot) {
+              builder: (_, snapshot) {
                 if (snapshot.hasError) {
                   return const Center(child: Text('تعذر تحميل الاجتماعات'));
                 }
-                if (!snapshot.hasData) {
+                final loadedMeetings = snapshot.data;
+                if (loadedMeetings == null) {
                   return const Center(child: CircularProgressIndicator());
                 }
 
-                final meetings = snapshot.data!
+                final meetings = loadedMeetings
                     .where((meeting) => !meeting.isArchived)
                     .toList();
 
@@ -111,7 +112,7 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
   }
 }
 
-abstract final class SelectMeetingBottomSheetKeys {
+abstract final class SelectMeetingBottomSheetKeys extends WidgetKeys {
   static Key meeting(String meetingId) =>
-      ValueKey('Select Meeting Bottom Sheet $meetingId Key');
+      ValueKey((SelectMeetingBottomSheetKeys, #meeting, meetingId));
 }

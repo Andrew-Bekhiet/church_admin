@@ -13,16 +13,26 @@ void main() {
     family: family,
     familyId: family.id,
   );
-  const okLabel = 'حسنًا';
 
   late EditPersonScreenHarness harness;
 
-  Future<void> pickDate(WidgetTester tester, String label) async {
-    await harness.scrollTo(tester, find.text(label));
-    await tester.tap(find.text(label));
+  Future<void> confirm(WidgetTester tester, Type pickerDialog) async {
+    await tester.tap(
+      find
+          .descendant(
+            of: find.byType(pickerDialog),
+            matching: find.byType(TextButton),
+          )
+          .last,
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(okLabel));
+  }
+
+  Future<void> pickDate(WidgetTester tester, Key field) async {
+    await harness.scrollTo(tester, find.byKey(field));
+    await tester.tap(find.byKey(field));
     await tester.pumpAndSettle();
+    await confirm(tester, DatePickerDialog);
   }
 
   setUp(() {
@@ -34,7 +44,7 @@ void main() {
   testWidgets('the last communion is picked as a date only', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    await pickDate(tester, 'أخر تناول');
+    await pickDate(tester, PersonEditPastoralDatesSectionKeys.lastKodas);
 
     expect(find.byType(TimePickerDialog), findsNothing);
   });
@@ -42,7 +52,7 @@ void main() {
   testWidgets('the last visit is picked as a date and a time', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    await pickDate(tester, 'أخر افتقاد');
+    await pickDate(tester, PersonEditPastoralDatesSectionKeys.lastVisit);
 
     expect(find.byType(TimePickerDialog), findsOneWidget);
   });
@@ -52,7 +62,7 @@ void main() {
   ) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    await pickDate(tester, 'أخر تناول');
+    await pickDate(tester, PersonEditPastoralDatesSectionKeys.lastKodas);
     await harness.tapSave(tester);
 
     expect(
@@ -66,9 +76,8 @@ void main() {
   ) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    await pickDate(tester, 'أخر افتقاد');
-    await tester.tap(find.text(okLabel));
-    await tester.pumpAndSettle();
+    await pickDate(tester, PersonEditPastoralDatesSectionKeys.lastVisit);
+    await confirm(tester, TimePickerDialog);
     await harness.tapSave(tester);
 
     expect(harness.persons.updatedPeople.single.lastVisit, isNotNull);

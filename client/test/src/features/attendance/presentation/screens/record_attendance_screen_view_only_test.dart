@@ -29,6 +29,10 @@ void main() {
       )
       .explanation;
 
+  Iterable<String> shownTextsOf(WidgetTester tester) => tester
+      .widgetList<RichText>(find.byType(RichText))
+      .map((richText) => richText.text.toPlainText());
+
   String? summaryOf(WidgetTester tester, AttendancePresenceFilter filter) =>
       tester
           .widget<Text>(
@@ -71,13 +75,13 @@ void main() {
           roster: [mina],
         );
         await harness.open(tester, meeting);
-        final explanation = find.text(explanationOf(tester));
-        expect(explanation, findsNothing);
+        final explanation = explanationOf(tester);
+        expect(shownTextsOf(tester), isNot(contains(explanation)));
 
         await tester.tap(RecordAttendanceScreenHarness.viewOnlyChip);
         await tester.pump(kThemeAnimationDuration);
 
-        expect(explanation, findsOneWidget);
+        expect(shownTextsOf(tester), contains(explanation));
       },
     );
 

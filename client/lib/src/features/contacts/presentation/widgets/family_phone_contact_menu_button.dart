@@ -27,7 +27,7 @@ class FamilyPhoneContactMenuButton extends StatelessWidget {
             child: Text(RolePhoneContactLabel(role).text),
           ),
       ],
-      builder: (context, controller, child) => OutlinedButton.icon(
+      builder: (_, controller, _) => OutlinedButton.icon(
         key: FamilyPhoneContactMenuButtonKeys.button,
         icon: const Icon(Symbols.family_restroom),
         label: Text(label),
@@ -39,9 +39,12 @@ class FamilyPhoneContactMenuButton extends StatelessWidget {
   }
 }
 
-abstract final class FamilyPhoneContactMenuButtonKeys {
-  static const Key button = Key('family_phone_contact_menu_button');
+abstract final class FamilyPhoneContactMenuButtonKeys extends WidgetKeys {
+  static const Key button = ValueKey((
+    FamilyPhoneContactMenuButtonKeys,
+    #button,
+  ));
 
   static Key roleItem(String roleId) =>
-      Key('family_phone_contact_menu_button_role_$roleId');
+      ValueKey((FamilyPhoneContactMenuButtonKeys, #roleItem, roleId));
 }

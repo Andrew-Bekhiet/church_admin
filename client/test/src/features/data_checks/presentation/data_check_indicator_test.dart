@@ -159,7 +159,13 @@ void main() {
       await tester.tap(find.byType(DataCheckIndicator));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.text(DataCheckOverride.markedComplete.label));
+      await tester.tap(
+        find.byKey(
+          DataCheckOverrideSelectorKeys.segmentFor(
+            DataCheckOverride.markedComplete,
+          ),
+        ),
+      );
       await tester.pump();
       await tester.binding.handlePopRoute();
       await tester.pump();

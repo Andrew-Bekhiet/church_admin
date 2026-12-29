@@ -133,11 +133,13 @@ void main() {
 
       await api.addLibraryBook(
         opId: opId,
-        title: 'بستان الرهبان',
-        driveUrl: 'https://drive.google.com/file/d/1Ab/view',
-        stages: const ['prep', 'servant'],
-        notify: true,
-        notifyText: 'كتاب جميل للصوم',
+        book: const AddBookSheetResult(
+          title: 'بستان الرهبان',
+          driveUrl: 'https://drive.google.com/file/d/1Ab/view',
+          stages: {LibraryStage.prep, LibraryStage.servant},
+          notify: true,
+          notifyText: 'كتاب جميل للصوم',
+        ),
       );
 
       expect(server.requests.single.data, {

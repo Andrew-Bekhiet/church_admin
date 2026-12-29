@@ -30,6 +30,9 @@ class HomeBirthdaysSection extends StatelessWidget {
   }
 }
 
-abstract final class HomeBirthdaysSectionKeys {
-  static const Key birthdaysButtonKey = Key('birthdays_button');
+abstract final class HomeBirthdaysSectionKeys extends WidgetKeys {
+  static const Key birthdaysButtonKey = ValueKey((
+    HomeBirthdaysSectionKeys,
+    #birthdaysButtonKey,
+  ));
 }

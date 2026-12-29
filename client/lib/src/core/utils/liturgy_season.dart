@@ -5,6 +5,14 @@ enum LiturgySeason {
   holyWeek,
   pentecost;
 
+  static const _julianLeapCycleYears = 4;
+  static const _metonicCycleYears = 19;
+  static const _epactDaysInLunarMonth = 30;
+  static const _julianPaschalEpactOffset = 15;
+  static const _leapCycleWeekdayWeight = 2;
+  static const _weekCycleWeekdayWeight = 4;
+  static const _julianPaschalWeekdayOffset = 34;
+
   static LiturgySeason? get current {
     final now = clock.now();
 
@@ -39,11 +47,19 @@ enum LiturgySeason {
 
 DateTime getRessurectionDate([int? year]) {
   year ??= DateTime.now().year;
-  final int a = year % 4;
-  final int b = year % 7;
-  final int c = year % 19;
-  final int d = (19 * c + 15) % 30;
-  final int e = (2 * a + 4 * b - d + 34) % 7;
+  final int a = year % LiturgySeason._julianLeapCycleYears;
+  final int b = year % DateTime.daysPerWeek;
+  final int c = year % LiturgySeason._metonicCycleYears;
+  final int d =
+      (LiturgySeason._metonicCycleYears * c +
+          LiturgySeason._julianPaschalEpactOffset) %
+      LiturgySeason._epactDaysInLunarMonth;
+  final int e =
+      (LiturgySeason._leapCycleWeekdayWeight * a +
+          LiturgySeason._weekCycleWeekdayWeight * b -
+          d +
+          LiturgySeason._julianPaschalWeekdayOffset) %
+      DateTime.daysPerWeek;
 
   return DateTime(year, (d + e + 114) ~/ 31, ((d + e + 114) % 31) + 14);
 }

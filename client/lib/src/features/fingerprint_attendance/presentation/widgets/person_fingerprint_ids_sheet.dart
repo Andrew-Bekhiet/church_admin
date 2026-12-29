@@ -30,17 +30,10 @@ class PersonFingerprintIdsSheet extends StatefulWidget {
 }
 
 class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
-  late final FingerprintEmployeeCodeFormController _form;
-
-  @override
-  void initState() {
-    super.initState();
-    _form = FingerprintEmployeeCodeFormController(
-      addEmployeeCode: context
-          .read<PersonFingerprintIdsCubit>()
-          .addEmployeeCode,
-    );
-  }
+  late final _form = FingerprintEmployeeCodeFormController(
+    addEmployeeCode: (employeeCode) =>
+        context.read<PersonFingerprintIdsCubit>().addEmployeeCode(employeeCode),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -138,7 +131,7 @@ class _PersonFingerprintIdsSheetState extends State<PersonFingerprintIdsSheet> {
                   ),
                   AdvancedFieldBuilder<String, FingerprintEmployeeCodeError>(
                     field: _form.employeeCode,
-                    builder: (context, _, _) => FilledButton.icon(
+                    builder: (_, _, _) => FilledButton.icon(
                       key: PersonFingerprintIdsSheetKeys.addButton,
                       onPressed: state.acceptsWrites && !_form.isBlank
                           ? _addEmployeeCodeIfValid

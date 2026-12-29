@@ -46,7 +46,7 @@ class FakeDeviceInfoPlatform extends DeviceInfoPlatform {
         digitalProductId: Uint8List(0),
         displayVersion: 'displayVersion',
         editionId: 'editionId',
-        installDate: DateTime.now(),
+        installDate: DateTime.utc(2026, 12, 7),
         productId: 'productId',
         productName: 'productName',
         registeredOwner: 'registeredOwner',

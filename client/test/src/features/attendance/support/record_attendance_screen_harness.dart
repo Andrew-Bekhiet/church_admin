@@ -74,7 +74,8 @@ final class RecordAttendanceScreenHarness {
       AppTypography.cairo: 'assets/fonts/Cairo-VariableFont.ttf',
       AppTypography.elMessiri: 'assets/fonts/ElMessiri-VariableFont.ttf',
     }.entries) {
-      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+      final fontLoader = FontLoader(family)..addFont(rootBundle.load(asset));
+      await fontLoader.load();
     }
   }
 

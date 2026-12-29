@@ -13,7 +13,10 @@ void main() {
       HomeModeChip(mode: mode, onPressed: () {}),
     );
 
-    expect(find.byIcon(mode.icon), findsOneWidget);
+    expect(
+      tester.widget<Icon>(find.byKey(HomeModeChipKeys.modeIcon)).icon,
+      mode.icon,
+    );
   });
 
   testWidgets('is exposed to accessibility as a button naming the other mode', (

@@ -38,9 +38,13 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
 
   bool get haveDayRecordsArrived => presentCount != null;
 
-  int? get absentCount => (presentCount != null && eligibleCount != null)
-      ? (eligibleCount! - presentCount!).clamp(0, eligibleCount!)
-      : null;
+  int? get absentCount => switch ((presentCount, eligibleCount)) {
+    (final present?, final eligible?) => (eligible - present).clamp(
+      0,
+      eligible,
+    ),
+    _ => null,
+  };
 
   @override
   List<Object?> get props => [

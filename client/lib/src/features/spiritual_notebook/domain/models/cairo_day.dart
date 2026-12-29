@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
+import 'package:intl/intl.dart';
 import 'package:timezone/data/latest_10y.dart' as tz_data;
 import 'package:timezone/timezone.dart' as tz;
 
@@ -19,7 +20,7 @@ class CairoDay extends Equatable {
   }
 
   static const _cairoZone = 'Africa/Cairo';
-  static const _daysPerWeek = 7;
+  static final DateFormat _wireFormat = DateFormat('yyyy-MM-dd', 'en_US');
 
   static bool _zonesLoaded = false;
 
@@ -37,13 +38,10 @@ class CairoDay extends Equatable {
   final int day;
 
   /// The day as the Core sends and takes it: `YYYY-MM-DD`.
-  String get wire =>
-      '${year.toString().padLeft(4, '0')}-'
-      '${month.toString().padLeft(2, '0')}-'
-      '${day.toString().padLeft(2, '0')}';
+  String get wire => _wireFormat.format(_utc);
 
-  /// The Core's rule weekday: 0 is Sunday, 6 is Saturday.
-  int get weekday => _utc.weekday % _daysPerWeek;
+  CoreWeekday get weekday =>
+      CoreWeekday.values[_utc.weekday % DateTime.daysPerWeek];
 
   @override
   List<Object?> get props => [year, month, day];
@@ -78,8 +76,8 @@ class CairoDay extends Equatable {
   String nameFrom(CairoDay today) => switch (today.daysSince(this)) {
     0 => 'النهارده',
     1 => 'امبارح',
-    final daysAgo when daysAgo > 1 && daysAgo < _daysPerWeek =>
-      'يوم ${NotebookItemCatalog.weekdayLabel(weekday)}',
+    final daysAgo when daysAgo > 1 && daysAgo < DateTime.daysPerWeek =>
+      'يوم ${weekday.label}',
     _ => 'يوم ${wire.leftToRightDate}',
   };
 }

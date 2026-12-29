@@ -804,8 +804,8 @@ class MockUserPreferencesService extends _i1.Mock
 
   @override
   void onTransition(
-    _i8.Bloc<dynamic, dynamic>? bloc,
-    _i8.Transition<dynamic, dynamic>? transition,
+    _i8.Bloc<Object?, Object?>? bloc,
+    _i8.Transition<Object?, Object?>? transition,
   ) => super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValueForMissingStub: null,
@@ -979,8 +979,8 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i6.Future<void> onTransition(
-    _i8.Bloc<dynamic, dynamic>? bloc,
-    _i8.Transition<dynamic, dynamic>? transition,
+    _i8.Bloc<Object?, Object?>? bloc,
+    _i8.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValue: _i6.Future<void>.value(),
@@ -1088,13 +1088,6 @@ class MockLoggingService extends _i1.Mock implements _i3.LoggingService {
   ) as _i6.Future<void>);
 
   @override
-  _i6.Future<void> dispose() => (super.noSuchMethod(
-    Invocation.method(#dispose, []),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
-
-  @override
   _i6.Future<void> startSyncingWithFeatureFlags() => (super.noSuchMethod(
     Invocation.method(#startSyncingWithFeatureFlags, []),
     returnValue: _i6.Future<void>.value(),
@@ -1179,6 +1172,13 @@ class MockLoggingService extends _i1.Mock implements _i3.LoggingService {
     _i3.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
+
+  @override
+  _i6.Future<void> dispose() => (super.noSuchMethod(
+    Invocation.method(#dispose, []),
     returnValue: _i6.Future<void>.value(),
     returnValueForMissingStub: _i6.Future<void>.value(),
   ) as _i6.Future<void>);

@@ -30,7 +30,7 @@ class AttendanceSearchBar extends StatelessWidget {
         color: theme.colorScheme.surfaceContainerHigh,
         child: ValueListenableBuilder(
           valueListenable: controller,
-          builder: (context, value, child) => TextField(
+          builder: (context, value, _) => TextField(
             controller: controller,
             textInputAction: TextInputAction.search,
             onChanged: _onChanged,

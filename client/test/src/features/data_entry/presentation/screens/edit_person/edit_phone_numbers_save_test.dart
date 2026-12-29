@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -57,9 +58,14 @@ void main() {
     testWidgets('says why', (tester) async {
       await addNumberAndSave(tester, '0100');
 
+      final contact = tester.widget<PhoneContactField>(
+        find.byType(PhoneContactField),
+      );
       expect(
-        find.text(PhoneContactError.invalidPhone.message),
-        findsOneWidget,
+        tester.errorIn(
+          find.byKey(PhoneContactFieldKeys.phoneField(contact.contact.key)),
+        ),
+        PhoneContactError.invalidPhone.message,
       );
     });
   });
