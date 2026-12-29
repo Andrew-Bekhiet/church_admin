@@ -54,7 +54,7 @@ class ClassFormController extends ObjectFormController<Class> {
     final chosenService = service.fieldValue;
 
     return initialDraft.copyWith(
-      name: editedName,
+      name: PersonFormValues.text(initialDraft.name, name.fieldValue),
       serviceGender: gender.fieldValue,
       service: chosenService,
       serviceId: chosenService?.id,

@@ -205,7 +205,7 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     }
     final message = switch (outcome) {
       RefreshFailed() => 'تعذر تحميل بيانات المخدوم',
-      EncouragementSkipped(reason: 'not_linked') =>
+      EncouragementSkipped(reason: EncouragementSkipReason.notLinked) =>
         'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش',
       EncouragementSkipped() => 'تعذر إرسال التشجيع',
       EncouragementFailed(error: CoreRateLimitedException()) =>

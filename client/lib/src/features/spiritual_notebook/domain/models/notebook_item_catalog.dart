@@ -30,17 +30,8 @@ class NotebookItemCatalog {
   static IconData iconFor(String key) =>
       ProgramItem.tryParse(key)?.icon ?? Symbols.check_circle;
 
-  static String treeShapeLabel(String? shape) => switch (shape) {
-    'seed' => 'بذرة',
-    'sprout' => 'برعم',
-    'seedling' => 'شتلة',
-    'young_tree' => 'شجرة صغيرة',
-    'leafy_tree' => 'شجرة مورقة',
-    'big_tree' => 'شجرة كبيرة',
-    'fruiting_tree' => 'شجرة مثمرة',
-    'perennial_tree' => 'شجرة معمّرة',
-    _ => 'شجرة جديدة',
-  };
+  static String treeShapeLabel(String? shape) =>
+      TreeShape.maybeFromWire(shape)?.label ?? 'شجرة جديدة';
 
   /// The name on a rule's tile, narrower than a prayer button.
   static String tileLabelFor(String key) =>

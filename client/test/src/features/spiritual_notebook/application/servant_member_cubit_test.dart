@@ -230,7 +230,9 @@ void main() {
         cubit.state,
         ServantMemberLoaded.from(
           loaded,
-          outcome: const EncouragementSkipped('outside_assignment'),
+          outcome: const EncouragementSkipped(
+            EncouragementSkipReason.outsideAssignment,
+          ),
         ),
       ),
     );

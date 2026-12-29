@@ -157,7 +157,9 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
           : ServantMemberLoaded.from(
               page,
               outcome: EncouragementSkipped(
-                result.skippedReasons[personRef] ?? '',
+                EncouragementSkipReason.maybeFromWire(
+                  result.skippedReasons[personRef],
+                ),
               ),
             ),
       fail: (page, error) => ServantMemberLoaded.from(

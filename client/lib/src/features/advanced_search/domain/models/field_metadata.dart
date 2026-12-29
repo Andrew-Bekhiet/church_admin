@@ -84,8 +84,8 @@ class FieldMetadata<T extends Object> with Equatable {
 
     return {
       name:
-          name == 'id' ||
-              name == 'uid' ||
+          KnownFieldName.id.isNameOf(this) ||
+              KnownFieldName.uid.isNameOf(this) ||
               serializedValue is Map ||
               serializedValue is List
           ? serializedValue

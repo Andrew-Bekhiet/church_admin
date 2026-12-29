@@ -71,7 +71,7 @@ class ServiceFormController extends ObjectFormController<Service>
     final next = nextService.fieldValue;
 
     return initialDraft.copyWith(
-      name: editedName,
+      name: PersonFormValues.text(initialDraft.name, name.fieldValue),
       nextService: next,
       nextServiceId: next?.id,
       studyYearFrom: range?.from,

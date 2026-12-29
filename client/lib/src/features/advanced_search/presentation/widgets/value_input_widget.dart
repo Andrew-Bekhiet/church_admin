@@ -28,7 +28,7 @@ class ValueInputWidget extends StatelessWidget {
     final Widget widget;
 
     switch (field) {
-      case FieldMetadata(:final name) when name == 'birthday':
+      case _ when KnownFieldName.birthday.isNameOf(field):
         widget = BirthdayFilter(
           value: value as String?,
           onChanged: onChanged,

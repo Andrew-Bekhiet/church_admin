@@ -73,6 +73,17 @@ class PersonFormController extends AdvancedFormController {
     recordedByUserId: _currentUser?.uid,
   );
 
+  List<PersonFormSection> get _sections => [
+    identity,
+    household,
+    memberships,
+    work,
+    maritalStatusAndType,
+    churchAndSpiritual,
+    hobbiesTagsAndNotes,
+    pastoralDates,
+  ];
+
   bool get isCreate => intent is CreatePerson;
 
   bool get wasModified => value.wasModified;
@@ -186,8 +197,7 @@ class PersonFormController extends AdvancedFormController {
     if (!isCreate) unawaited(memberships.loadSavedMemberships());
   }
 
-  Person toPerson() => value.subforms
-      .whereType<PersonFormSection>()
+  Person toPerson() => _sections
       .fold(
         _startingPerson.copyWith(color: color.fieldValue),
         (person, section) => section.editedVersionOf(person),

@@ -49,7 +49,7 @@ class StoreFormController extends ObjectFormController<Store> {
 
   @override
   Store toObject() => initialDraft.copyWith(
-    name: editedName,
+    name: PersonFormValues.text(initialDraft.name, name.fieldValue),
     address: address.toAddress(),
     family: family.fieldValue,
     familyId: family.fieldValue?.id,

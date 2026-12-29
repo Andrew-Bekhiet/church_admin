@@ -118,13 +118,12 @@ class ViewableObjectService {
   }
 
   String? getFormattedValue(Viewable object, FieldMetadata? field) {
-    final fieldName = field?.name;
-
     if (field == null) return null;
 
     final value = field.getValue(object);
 
-    if (value == null || field.name == 'name' && value == object.name) {
+    if (value == null ||
+        KnownFieldName.name.isNameOf(field) && value == object.name) {
       return null;
     }
 
@@ -155,7 +154,7 @@ class ViewableObjectService {
             ? 'نعم'
             : 'لا';
 
-      case final String value when fieldName == 'birthday':
+      case final String value when KnownFieldName.birthday.isNameOf(field):
         return DateFormat(
           'd MMMM',
           'ar_EG',
