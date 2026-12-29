@@ -136,7 +136,9 @@ class PersonEditorRobot {
     await tester.tapOn(
       find.byKey(FamilyPhoneContactMenuButtonKeys.roleItem(roleId)),
     );
-    final contact = tester.widget<PhoneContactField>(contactOfRole);
+    final contact = tester.widget<PhoneContactField>(
+      await tester.waitFor(contactOfRole),
+    );
     await tester.typeInto(
       find.byKey(PhoneContactFieldKeys.phoneField(contact.contact.key)),
       phone,
