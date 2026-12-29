@@ -109,7 +109,7 @@ void main() {
                     children: [
                       ViewableObjectWidget($class),
                       ViewableObjectWidget(service),
-                      ViewableObjectWidget(studyYear),
+                      if (studyYear != null) ViewableObjectWidget(studyYear),
                     ],
                   ),
                 ),

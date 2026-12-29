@@ -141,7 +141,6 @@ class _ViewFamilyState extends State<ViewFamily> {
       objectId: widget.familyId,
       object: widget.family,
       objectStream: stream,
-      childrenTypes: const [Person, _ChildrenFamily, _ParentFamily, Store],
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,

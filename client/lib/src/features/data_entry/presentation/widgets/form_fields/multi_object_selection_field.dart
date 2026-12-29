@@ -92,12 +92,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
                                 icon: const Icon(Symbols.add),
                                 onPressed: () async {
                                   final customObject = await onCreateCustom
-                                      ?.call(
-                                        search.value ??
-                                            (throw StateError(
-                                              'Only a typed name is created',
-                                            )),
-                                      );
+                                      ?.call(newName);
                                   if (search.isClosed) return;
                                   if (customObject != null) {
                                     selection.select(customObject);

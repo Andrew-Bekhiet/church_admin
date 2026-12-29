@@ -57,7 +57,6 @@ class _ViewGroupState extends State<ViewGroup> {
       object: widget.group,
       objectId: widget.groupId,
       objectStream: stream,
-      childrenTypes: const [Group],
       sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
         filtersWidget: IconButton(
           visualDensity: VisualDensity.compact,

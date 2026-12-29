@@ -119,7 +119,6 @@ class _ViewAreaState extends State<ViewArea> {
       objectId: widget.areaId,
       object: widget.area,
       objectStream: stream,
-      childrenTypes: const [Street, Family, Person, Store],
       tabsContentBuilders: {
         Street: (_) => OrderedViewableObjectList(
           arrangementController: _streetsArrangement,

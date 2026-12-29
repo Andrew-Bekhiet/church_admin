@@ -50,7 +50,6 @@ class _ViewStoreState extends State<ViewStore> {
       objectId: widget.storeId,
       object: widget.store,
       objectStream: stream,
-      childrenTypes: const [Person],
       tabsContentBuilders: {
         Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,

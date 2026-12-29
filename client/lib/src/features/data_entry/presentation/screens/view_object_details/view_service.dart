@@ -114,7 +114,6 @@ class _ViewServiceState extends State<ViewService> {
       objectId: widget.serviceId,
       object: widget.service,
       objectStream: stream,
-      childrenTypes: const [Class, Group, Person],
       detailsBuilder: (context, service) => SliverList(
         delegate: SliverChildListDelegate(
           [

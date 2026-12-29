@@ -70,7 +70,6 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
   final String objectId;
 
   final Stream<T?> objectStream;
-  final List<Type> childrenTypes;
 
   final WidgetBuilder notFoundBuilder;
   final WidgetBuilderWithObject<T> editButtonBuilder;
@@ -93,7 +92,6 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
     required this.notFoundBuilder,
     required this.editButtonBuilder,
     required this.detailsBuilder,
-    this.childrenTypes = const [],
     this.tabsContentBuilders = const {},
     this.bottomNavBarBuilder,
     this.appBarActionsBuilder,
@@ -102,9 +100,9 @@ class ViewObjectDetails<T extends ViewableWithIDAndImage>
     this.object,
     super.key,
   }) : assert(
-         childrenTypes.length == 0 || sliverPersistentHeaderDelegate != null,
-       ),
-       assert(childrenTypes.length == tabsContentBuilders.length);
+         tabsContentBuilders.length == 0 ||
+             sliverPersistentHeaderDelegate != null,
+       );
 
   @override
   State<ViewObjectDetails<T>> createState() => _ViewObjectDetailsState<T>();
@@ -150,10 +148,8 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
         final isObjectFullyLoaded =
             snapshot.connectionState == ConnectionState.active;
 
-        final currentUserData =
-            AuthBloc.I.currentUserData ??
-            (throw StateError('Only a signed-in user views object details'));
-        final canEditObject = currentUserData.canEditObject(objectData);
+        final canEditObject =
+            AuthBloc.I.currentUserData?.canEditObject(objectData) ?? false;
 
         final baseAppBarActions = [
           if (!isObjectFullyLoaded)
@@ -194,7 +190,7 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
             ),
         ];
 
-        final body = widget.childrenTypes.isEmpty
+        final body = widget.tabsContentBuilders.isEmpty
             ? CustomScrollView(
                 controller: _scrollController,
                 slivers: slivers,
@@ -211,14 +207,10 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
                 ],
                 body: TabBarView(
                   key: ValueKey(objectData.id),
-                  children: widget.childrenTypes
+                  children: widget.tabsContentBuilders.values
                       .mapIndexed(
-                        (i, type) => LazyTabPage(
-                          index: i,
-                          builder:
-                              widget.tabsContentBuilders[type] ??
-                              (throw StateError('$type has no tab content')),
-                        ),
+                        (i, tabBuilder) =>
+                            LazyTabPage(index: i, builder: tabBuilder),
                       )
                       .toList(),
                 ),
@@ -239,7 +231,7 @@ class _ViewObjectDetailsState<T extends ViewableWithIDAndImage>
           child: Theme(
             data: pageTheme,
             child: DefaultTabController(
-              length: widget.childrenTypes.length,
+              length: widget.tabsContentBuilders.length,
               child: Scaffold(
                 body: NotificationListener<ScrollEndNotification>(
                   onNotification: _onScrollEnd,

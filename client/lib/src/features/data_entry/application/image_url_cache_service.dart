@@ -94,9 +94,9 @@ class ImageUrlCacheService {
     String url,
   ) async {
     final cacheKey = imageInfo.cacheKey;
-    final lastUpdatedTime =
-        imageInfo.lastUpdatedTime ??
-        (throw StateError('Only an object with an image caches its url'));
+    final lastUpdatedTime = imageInfo.lastUpdatedTime;
+    if (lastUpdatedTime == null) return;
+
     final updatedTime = lastUpdatedTime.toIso8601String();
 
     final oldCache = box.get(cacheKey);
