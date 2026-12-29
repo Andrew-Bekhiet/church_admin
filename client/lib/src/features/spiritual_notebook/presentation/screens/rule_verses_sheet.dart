@@ -11,22 +11,25 @@ class RuleVersesSheet extends StatefulWidget {
     BuildContext context, {
     required CairoDay startsOn,
     bool isOwn = false,
+    CairoDay? endsOn,
   }) => showModalBottomSheet<NewVersesItem>(
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
     isDismissible: false,
     enableDrag: false,
-    builder: (context) => RuleVersesSheet(startsOn: startsOn, isOwn: isOwn),
+    builder: (context) =>
+        RuleVersesSheet(startsOn: startsOn, endsOn: endsOn, isOwn: isOwn),
   );
 
   final CairoDay startsOn;
-
+  final CairoDay? endsOn;
   final bool isOwn;
 
   const RuleVersesSheet({
     required this.startsOn,
     this.isOwn = false,
+    this.endsOn,
     super.key,
   });
 
@@ -38,6 +41,12 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
   late final _form = SplitVersesFormController(isOwn: widget.isOwn);
   final _books = BibleBooksCubit();
   final _split = VerseSplitCubit();
+  final _dated = DatedVersesFormController();
+  late final _window = DatedVersesWindow.of(
+    today: CairoDay.today(),
+    startsOn: widget.startsOn,
+    endsOn: widget.endsOn,
+  );
   final SplitSections _sections = (
     numbers: GlobalKey(),
     days: GlobalKey(),
@@ -53,10 +62,10 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _form,
-    builder: (context, form, child) => UnsavedChangesGuard(
-      hasUnsavedChanges: form.wasModified,
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([_form, _dated]),
+    builder: (context, child) => UnsavedChangesGuard(
+      hasUnsavedChanges: _form.value.wasModified || _dated.value.wasModified,
       isSaving: false,
       words: LeavingWords.ruleEditor(isSaving: false),
       child: child ?? const SizedBox.shrink(),
@@ -135,9 +144,23 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
                           style: SpiritualNotebookColors.of(
                             context,
                           ).submitButtonStyle,
-                          onPressed: () => unawaited(_submit()),
+                          onPressed: () => unawaited(_submitSplit()),
                           child: const Text('ضيف الآيات'),
                         ),
+                ),
+              ],
+              VersesWay.byDay => [
+                DatedVersesFields(
+                  form: _dated,
+                  window: _window,
+                  onAdd: () => unawaited(_writeDay()),
+                  onEdit: (passage) => unawaited(_writeDay(passage)),
+                ),
+                FilledButton(
+                  key: RuleVersesSheetKeys.submit,
+                  style: SpiritualNotebookColors.of(context).submitButtonStyle,
+                  onPressed: () => unawaited(_submitDated()),
+                  child: const Text('ضيف الآيات'),
                 ),
               ],
             },
@@ -149,7 +172,27 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
 
   void _askSplit() => _split.ask(_form.choiceFrom(widget.startsOn.wire));
 
-  Future<void> _submit() async {
+  Future<void> _writeDay([DatedPassage? editing]) async {
+    if (!context.isCurrentRoute) return;
+    final passage = await DatedPassageSheet.show(
+      context,
+      books: _books,
+      window: _window,
+      takenDates: _dated.takenDates(except: editing),
+      editing: editing,
+      isOwn: widget.isOwn,
+    );
+    if (passage != null && mounted) _dated.put(passage, replacing: editing);
+  }
+
+  Future<void> _submitDated() async {
+    final chosen = await _dated.validatedVerses();
+    if (chosen != null && mounted) {
+      context.popIfCurrent<NewVersesItem?>(chosen);
+    }
+  }
+
+  Future<void> _submitSplit() async {
     final chosen = await _form.validatedVerses();
     if (!mounted) return;
     if (chosen != null) return context.popIfCurrent<NewVersesItem?>(chosen);
@@ -168,6 +211,7 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
     unawaited(_split.close());
     unawaited(_books.close());
     _form.dispose();
+    _dated.dispose();
 
     super.dispose();
   }

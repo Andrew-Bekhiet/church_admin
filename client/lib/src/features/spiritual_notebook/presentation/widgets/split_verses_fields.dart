@@ -31,43 +31,20 @@ class SplitVersesFields extends StatelessWidget {
   ) => AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
     field: form.book,
     builder: (context, picked, _) => switch (picked.value) {
-      null => switch (books) {
-        BibleBooksLoaded(:final books) => BibleBookPicker(
-          books: books,
-          onPicked: form.book.setValue,
-        ),
-        BibleBooksFailed(:final error) => CoreStatusView.retryableError(
-          title: 'تعذر تحميل أسفار الكتاب',
-          message: error.userMessage,
-          onRetry: onRetryBooks,
-        ),
-        BibleBooksNotAsked() || BibleBooksLoading() => const Padding(
-          padding: EdgeInsetsDirectional.all(24),
-          child: Center(child: CircularProgressIndicator()),
-        ),
-      },
+      null => BibleBooksChooser(
+        books: books,
+        onPicked: form.book.setValue,
+        onRetry: onRetryBooks,
+      ),
       final book => Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         spacing: 14,
         children: [
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  book.name,
-                  style: TextTheme.of(context).titleMedium,
-                ),
-              ),
-              TextButton(
-                key: SplitVersesFieldsKeys.changeBook,
-                style: TextButton.styleFrom(
-                  foregroundColor: ColorScheme.of(context).onSurface,
-                ),
-                onPressed: () => form.book.setValue(null),
-                child: const Text('تغيير'),
-              ),
-            ],
+          PickedBookRow(
+            name: book.name,
+            changeKey: SplitVersesFieldsKeys.changeBook,
+            onChange: () => form.book.setValue(null),
           ),
           Column(
             key: sections.numbers,
@@ -104,21 +81,11 @@ class SplitVersesFields extends StatelessWidget {
           if (!form.isOwn)
             KeyedSubtree(
               key: sections.message,
-              child: AdvancedFieldBuilder<String, SplitVersesError>(
+              child: VersesMessageField<SplitVersesError>(
                 field: form.message,
-                builder: (context, message, _) =>
-                    AdvancedTextInput<SplitVersesError>(
-                      key: SplitVersesFieldsKeys.message,
-                      field: form.message,
-                      labelText: 'رسالة (لو حابب)',
-                      maxLines: null,
-                      textInputAction: TextInputAction.newline,
-                      counterText:
-                          '${message.value.coreLength.inArabicDigits} من '
-                          '${SplitVersesError.maxMessageLength.inArabicDigits}',
-                      translateError: (error) => error.messageFor(book),
-                      errorKey: SplitVersesFieldsKeys.messageError,
-                    ),
+                inputKey: SplitVersesFieldsKeys.message,
+                errorKey: SplitVersesFieldsKeys.messageError,
+                translateError: (error) => error.messageFor(book),
               ),
             ),
           PushHourField(form.remindAt),

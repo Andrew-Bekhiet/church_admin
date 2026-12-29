@@ -3,15 +3,15 @@ import 'package:church_admin/church_admin.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PushHourField extends StatelessWidget {
-  final AdvancedFieldController<String?, SplitVersesError> field;
+class PushHourField<E extends Object> extends StatelessWidget {
+  final AdvancedFieldController<String?, E> field;
 
   const PushHourField(this.field, {super.key});
 
   @override
   Widget build(
     BuildContext context,
-  ) => AdvancedFieldBuilder<String?, SplitVersesError>(
+  ) => AdvancedFieldBuilder<String?, E>(
     field: field,
     builder: (context, state, _) => InputDecorator(
       decoration: const InputDecoration(labelText: 'ساعة الإشعار'),

@@ -167,6 +167,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
       writeVerses: () => RuleVersesSheet.showNew(
         context,
         startsOn: _cubit.state.draft.startsOn,
+        endsOn: _cubit.state.draft.endsOn,
       ),
       sheet: (_) => BlocBuilder<GroupRuleEditorCubit, GroupRuleEditorState>(
         bloc: _cubit,
