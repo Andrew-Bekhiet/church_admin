@@ -200,7 +200,12 @@ void main() {
         find.byKey(ServantNotebookHeaderKeys.tree),
       );
       final labelStyle = tester
-          .widget<LivingTree>(find.byKey(ServantNotebookHeaderKeys.tree))
+          .widget<LivingTree>(
+            find.descendant(
+              of: find.byKey(ServantNotebookHeaderKeys.tree),
+              matching: find.byType(LivingTree),
+            ),
+          )
           .labelStyle;
       expect(
         labelStyle.fontFamily,

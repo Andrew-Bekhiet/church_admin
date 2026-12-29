@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:church_admin/src/core/widgets/session_replay_mask.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown_slice.dart';
 import 'package:collection/collection.dart';
 import 'package:fl_chart/fl_chart.dart';
@@ -31,44 +32,46 @@ class AttendanceBreakdownPie extends StatelessWidget {
     return ExcludeSemantics(
       child: SizedBox.square(
         dimension: _outerRadius * 2,
-        child: PieChart(
-          PieChartData(
-            sectionsSpace: 2,
-            centerSpaceRadius: _holeRadius,
-            startDegreeOffset: -90,
-            pieTouchData: PieTouchData(enabled: false),
-            sections: [
-              if (attendedCount == 0)
-                PieChartSectionData(
-                  value: 1,
-                  color: ColorScheme.of(context).outlineVariant,
-                  radius: _ringThickness,
-                  showTitle: false,
-                ),
-              for (final AttendanceBreakdownSlice(:counts, :color) in slices)
-                if (counts.attended > 0)
+        child: SessionReplayMask(
+          child: PieChart(
+            PieChartData(
+              sectionsSpace: 2,
+              centerSpaceRadius: _holeRadius,
+              startDegreeOffset: -90,
+              pieTouchData: PieTouchData(enabled: false),
+              sections: [
+                if (attendedCount == 0)
                   PieChartSectionData(
-                    value: counts.attended.toDouble(),
-                    color: color,
+                    value: 1,
+                    color: ColorScheme.of(context).outlineVariant,
                     radius: _ringThickness,
-                    cornerRadius: 3,
-                    title: counts.rateLabel,
-                    showTitle:
-                        slices.length > 1 &&
-                        _fitsInSlice(
-                          counts.rateLabel,
-                          style: labelStyle,
-                          textScaler: textScaler,
-                          shareOfPie: counts.attended / attendedCount,
-                        ),
-                    titleStyle: labelStyle?.copyWith(
-                      color:
-                          color.computeLuminance() > _minLuminanceForDarkLabel
-                          ? Colors.black87
-                          : Colors.white,
-                    ),
+                    showTitle: false,
                   ),
-            ],
+                for (final AttendanceBreakdownSlice(:counts, :color) in slices)
+                  if (counts.attended > 0)
+                    PieChartSectionData(
+                      value: counts.attended.toDouble(),
+                      color: color,
+                      radius: _ringThickness,
+                      cornerRadius: 3,
+                      title: counts.rateLabel,
+                      showTitle:
+                          slices.length > 1 &&
+                          _fitsInSlice(
+                            counts.rateLabel,
+                            style: labelStyle,
+                            textScaler: textScaler,
+                            shareOfPie: counts.attended / attendedCount,
+                          ),
+                      titleStyle: labelStyle?.copyWith(
+                        color:
+                            color.computeLuminance() > _minLuminanceForDarkLabel
+                            ? Colors.black87
+                            : Colors.white,
+                      ),
+                    ),
+              ],
+            ),
           ),
         ),
       ),

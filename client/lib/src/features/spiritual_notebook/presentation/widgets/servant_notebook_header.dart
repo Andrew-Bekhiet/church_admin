@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_i
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/replay_masked_living_tree.dart';
 import 'package:collection/collection.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -129,10 +130,9 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                     ? null
                     : texts.notebookDay.header.openProgressHint,
                 onTap: openProgress,
-                child: LivingTree.fromInput(
+                child: ReplayMaskedLivingTree(
                   key: ServantNotebookHeaderKeys.tree,
                   input: widget.tree,
-                  frame: TreeFrame.card,
                   controller: _treeController,
                   labelStyle:
                       textTheme.labelMedium?.copyWith(

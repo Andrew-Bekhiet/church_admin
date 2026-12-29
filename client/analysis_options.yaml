@@ -101,8 +101,9 @@ church_admin_lints:
           - lib/src/features/{analytics,logging}/data/**
           - lib/src/core/services/post_hog_client.dart
           - lib/src/core/providers.dart
-          # Both wrap widgets, which a data folder may not hold.
+          # These wrap widgets, which a data folder may not hold.
           - lib/main.dart
+          - lib/src/core/widgets/session_replay_mask.dart
           - lib/src/core/widgets/session_replay_unmask.dart
         must_not_import:
           - package:posthog_flutter/**

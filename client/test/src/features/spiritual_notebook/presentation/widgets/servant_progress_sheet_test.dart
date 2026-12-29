@@ -80,7 +80,10 @@ void main() {
       await pumpSheet(tester, progressOf(completeDays: 18, daysNeeded: 30));
 
       final drawn = tester.widget<LivingTree>(
-        find.byKey(ServantTreeStatusCardKeys.tree),
+        find.descendant(
+          of: find.byKey(ServantTreeStatusCardKeys.tree),
+          matching: find.byType(LivingTree),
+        ),
       );
       expect(
         (drawn.stage, drawn.thirst),
