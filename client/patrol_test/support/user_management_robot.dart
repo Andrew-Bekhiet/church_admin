@@ -10,6 +10,8 @@ import 'e2e_app.dart';
 import 'e2e_widget_tester.dart';
 
 class UserManagementRobot {
+  static const double _scrollStep = 300;
+
   final WidgetTester tester;
   final String password;
 
@@ -149,7 +151,7 @@ class UserManagementRobot {
     );
     await tester.scrollUntilVisible(
       linkedUserButton,
-      300,
+      _scrollStep,
       scrollable: personDetails,
     );
     await tester.tapOn(linkedUserButton);

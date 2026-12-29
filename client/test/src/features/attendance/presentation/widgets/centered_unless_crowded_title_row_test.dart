@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   const rowWidth = 300.0;
   const spacing = 8.0;
-  const titleKey = Key('title');
-  const trailingKey = Key('trailing');
+  const titleKey = ValueKey(#title);
+  const trailingKey = ValueKey(#trailing);
 
   Future<void> pumpRow(
     WidgetTester tester, {

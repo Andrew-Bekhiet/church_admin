@@ -2,7 +2,6 @@ import 'package:church_admin/church_admin.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:uuid/uuid.dart';
 
 part 'person.freezed.dart';
 part 'person.g.dart';
@@ -238,26 +237,6 @@ class Person extends ViewableWithIDAndImage
   @QueryableField(label: 'الموقع')
   Point? get geolocation => address?.geolocation;
 
-  bool get isStudent => workStatus == WorkStatus.student;
-
-  bool get isUniversityStudent =>
-      isStudent && (_studyYearOrder ?? 0) >= StudyYear.firstUniversityOrder;
-
-  bool get canHaveDiscipline => !isStudent || isUniversityStudent;
-
-  int? get _studyYearOrder => studyYear?.order ?? studyYearId;
-
-  bool get _isInKnownSchoolYear =>
-      isStudent && !isUniversityStudent && _studyYearOrder != null;
-
-  Discipline? get _disciplineUnlessInKnownSchoolYear =>
-      _isInKnownSchoolYear ? null : discipline;
-
-  List<FamilyPhoneContact> get visibleFamilyContacts => switch (personType) {
-    PersonType(isFamilyAdmin: true) => const [],
-    _ => familyContacts,
-  };
-
   @override
   String get typeName => AdvancedQueriesMetadata().person.name;
   @override
@@ -340,358 +319,24 @@ class Person extends ViewableWithIDAndImage
     this.editHistoryAggregate,
   }) : lastConfession =
            lastConfession ??
-           confessionHistoryAggregate?.aggregate.max ??
-           confessionHistory?.singleOrNull,
-       lastKodas =
-           lastKodas ??
-           kodasHistoryAggregate?.aggregate.max ??
-           kodasHistory?.singleOrNull,
+           confessionHistoryAggregate.latestOr(confessionHistory),
+       lastKodas = lastKodas ?? kodasHistoryAggregate.latestOr(kodasHistory),
        lastAttendance =
            lastAttendance ??
-           attendanceHistoryAggregate?.aggregate.max ??
-           attendanceHistory?.singleOrNull,
-       lastCall =
-           lastCall ??
-           callHistoryAggregate?.aggregate.max ??
-           callHistory?.singleOrNull,
-       lastVisit =
-           lastVisit ??
-           visitHistoryAggregate?.aggregate.max ??
-           visitHistory?.singleOrNull,
-       lastEdit =
-           lastEdit ??
-           editHistoryAggregate?.aggregate.max ??
-           editHistory?.singleOrNull;
+           attendanceHistoryAggregate.latestOr(attendanceHistory),
+       lastCall = lastCall ?? callHistoryAggregate.latestOr(callHistory),
+       lastVisit = lastVisit ?? visitHistoryAggregate.latestOr(visitHistory),
+       lastEdit = lastEdit ?? editHistoryAggregate.latestOr(editHistory);
 
   factory Person.fromJson(Map<String, Object?> json) => _$PersonFromJson(json);
 
   @override
   Json toJson() => _$PersonToJson(this);
-
-  bool spiritDataUpToDate({
-    Duration maxAge = maxSpiritDataAge,
-    DateTime? now,
-  }) {
-    final earliestDate = (now ?? DateTime.now()).subtract(maxAge);
-
-    return lastKodas != null &&
-        lastConfession != null &&
-        !lastKodas!.time.isBefore(earliestDate) &&
-        !lastConfession!.time.isBefore(earliestDate);
-  }
-
-  Input_PersonsInsertInput toInsertInput() => Input_PersonsInsertInput(
-    nationalId: nationalId,
-    name: name,
-    birthdate: birthdate,
-    gender: gender.isMale,
-    isShammas: isShammas,
-    shammasLevelId: shammasLevel?.id.toUuid(),
-    schoolId: school?.id.toUuid(),
-    collegeId: college?.id.toUuid(),
-    churchId: church?.id.toUuid(),
-    fatherId: father?.id.toUuid(),
-    workStatus: workStatus?.name,
-    jobId: job?.id.toUuid(),
-    jobDescription: jobDescription,
-    qualificationId: qualification?.id.toUuid(),
-    disciplineId: _disciplineUnlessInKnownSchoolYear?.id.toUuid(),
-    martialStatus: martialStatus?.name,
-    personTypeId: personType?.id.toUuid(),
-    stateId: state?.id.toUuid(),
-    isServant: isServant,
-    servingChurchId: servingChurch?.id.toUuid(),
-    serviceType: serviceType,
-    notes: notes,
-    contacts: Input_ContactsArrRelInsertInput(
-      data: contacts.map((c) => c.toInsertInput()).toList(),
-    ),
-    family: switch ((family, address)) {
-      (null, final address?) => Input_FamiliesObjRelInsertInput(
-        data: Family(
-          id: Namespace.nil.value,
-          name: name.split(' ').sublist(1).join(' '),
-          address: address.copyWith(family: null),
-          contacts: familyContacts,
-        ).toInsertInput(),
-      ),
-      _ => null,
-    },
-    familyId: family?.id.toUuid(),
-    storeId: store?.id.toUuid(),
-    studyYearId: studyYear?.order,
-    groups: groups != null
-        ? Input_PersonsGroupsArrRelInsertInput(
-            data: groups!
-                .map(
-                  (g) => Input_PersonsGroupsInsertInput(
-                    groupId: g.id.toUuid(),
-                  ),
-                )
-                .toList(),
-          )
-        : null,
-    services: services != null
-        ? Input_PersonsServicesArrRelInsertInput(
-            data: services!
-                .map(
-                  (s) => Input_PersonsServicesInsertInput(
-                    serviceId: s.id.toUuid(),
-                  ),
-                )
-                .toList(),
-          )
-        : null,
-    uid: uid?.toUuid(),
-    tags: tags != null
-        ? Input_PersonsTagsArrRelInsertInput(
-            data: tags!
-                .map(
-                  (t) => Input_PersonsTagsInsertInput(tagId: t.id.toUuid()),
-                )
-                .toList(),
-          )
-        : null,
-    hobbies: hobbies != null
-        ? Input_PersonsHobbiesArrRelInsertInput(
-            data: hobbies!
-                .map(
-                  (h) => Input_PersonsHobbiesInsertInput(
-                    hobbyId: h.id.toUuid(),
-                  ),
-                )
-                .toList(),
-          )
-        : null,
-    color: colorToInt(color),
-    kodasHistory: Input_HistoryKodasHistoryArrRelInsertInput(
-      data: [
-        if (lastKodas != null)
-          Input_HistoryKodasHistoryInsertInput(
-            day: Input_HistoryAttendanceDaysObjRelInsertInput(
-              data: Input_HistoryAttendanceDaysInsertInput(
-                day: lastKodas!.time,
-              ),
-              onConflict: Input_HistoryAttendanceDaysOnConflict(
-                constraint:
-                    Enum_HistoryAttendanceDaysConstraint.attendance_days_pkey,
-                updateColumns: [
-                  Enum_HistoryAttendanceDaysUpdateColumn.day,
-                ],
-              ),
-            ),
-          ),
-      ],
-      onConflict: Input_HistoryKodasHistoryOnConflict(
-        constraint: Enum_HistoryKodasHistoryConstraint
-            .kodas_history_day_id_person_id_key,
-      ),
-    ),
-    confessionHistory: Input_HistoryConfessionHistoryArrRelInsertInput(
-      data: [
-        if (lastConfession != null)
-          Input_HistoryConfessionHistoryInsertInput(
-            day: Input_HistoryAttendanceDaysObjRelInsertInput(
-              data: Input_HistoryAttendanceDaysInsertInput(
-                day: lastConfession!.time,
-              ),
-              onConflict: Input_HistoryAttendanceDaysOnConflict(
-                constraint:
-                    Enum_HistoryAttendanceDaysConstraint.attendance_days_pkey,
-                updateColumns: [
-                  Enum_HistoryAttendanceDaysUpdateColumn.day,
-                ],
-              ),
-            ),
-          ),
-      ],
-      onConflict: Input_HistoryConfessionHistoryOnConflict(
-        constraint: Enum_HistoryConfessionHistoryConstraint
-            .confession_history_day_id_person_id_key,
-      ),
-    ),
-    visitHistory: Input_HistoryVisitHistoryArrRelInsertInput(
-      data: [
-        if (lastVisit != null)
-          Input_HistoryVisitHistoryInsertInput(
-            time: lastVisit!.time,
-            isFatherVisit: lastVisit!.isFatherVisit,
-            table: 'persons',
-          ),
-      ],
-    ),
-    callHistory: Input_HistoryCallHistoryArrRelInsertInput(
-      data: [
-        if (lastCall != null)
-          Input_HistoryCallHistoryInsertInput(
-            time: lastCall!.time,
-          ),
-      ],
-    ),
-  );
-
-  Input_PersonsSetInput toUpdateInput(Person oldPerson) {
-    Input_PersonsSetInput result = Input_PersonsSetInput();
-
-    if (name != oldPerson.name) {
-      result = result.copyWith(name: name);
-    }
-
-    if (nationalId != oldPerson.nationalId) {
-      result = result.copyWith(nationalId: nationalId);
-    }
-
-    if (birthdate != oldPerson.birthdate) {
-      result = result.copyWith(birthdate: birthdate);
-    }
-
-    if (jobDescription != oldPerson.jobDescription) {
-      result = result.copyWith(jobDescription: jobDescription);
-    }
-
-    if (servingChurch?.id != oldPerson.servingChurch?.id) {
-      result = result.copyWith(servingChurchId: servingChurch?.id.toUuid());
-    }
-
-    if (serviceType != oldPerson.serviceType) {
-      result = result.copyWith(serviceType: serviceType);
-    }
-
-    if (isServant != oldPerson.isServant) {
-      result = result.copyWith(
-        isServant: isServant,
-        servingChurchId: isServant ? result.servingChurchId : null,
-        serviceType: isServant ? result.serviceType : null,
-      );
-    }
-
-    if (notes != oldPerson.notes) {
-      result = result.copyWith(notes: notes);
-    }
-
-    if (color != oldPerson.color) {
-      result = result.copyWith(color: colorToInt(color));
-    }
-
-    if (shammasLevel?.id != oldPerson.shammasLevel?.id) {
-      result = result.copyWith(shammasLevelId: shammasLevel?.id.toUuid());
-    }
-
-    if (school?.id != oldPerson.school?.id) {
-      result = result.copyWith(schoolId: school?.id.toUuid());
-    }
-
-    if (college?.id != oldPerson.college?.id) {
-      result = result.copyWith(collegeId: college?.id.toUuid());
-    }
-
-    if (studyYear?.order != oldPerson.studyYear?.order) {
-      result = result.copyWith(
-        studyYearId: studyYear?.order,
-        schoolId: (studyYear?.order ?? 0) < StudyYear.firstUniversityOrder
-            ? school?.id.toUuid()
-            : null,
-        collegeId: (studyYear?.order ?? 12) >= 12 ? college?.id.toUuid() : null,
-      );
-    }
-
-    if (church?.id != oldPerson.church?.id) {
-      result = result.copyWith(churchId: church?.id.toUuid());
-    }
-
-    if (father?.id != oldPerson.father?.id) {
-      result = result.copyWith(fatherId: father?.id.toUuid());
-    }
-
-    if (job?.id != oldPerson.job?.id) {
-      result = result.copyWith(jobId: job?.id.toUuid());
-    }
-
-    if (qualification?.id != oldPerson.qualification?.id) {
-      result = result.copyWith(qualificationId: qualification?.id.toUuid());
-    }
-
-    if (_disciplineUnlessInKnownSchoolYear?.id != oldPerson.discipline?.id) {
-      result = result.copyWith(
-        disciplineId: _disciplineUnlessInKnownSchoolYear?.id.toUuid(),
-      );
-    }
-
-    if (martialStatus != oldPerson.martialStatus) {
-      result = result.copyWith(martialStatus: martialStatus?.name);
-    }
-
-    if (personType?.id != oldPerson.personType?.id) {
-      result = result.copyWith(personTypeId: personType?.id.toUuid());
-    }
-
-    if (state?.id != oldPerson.state?.id) {
-      result = result.copyWith(stateId: state?.id.toUuid());
-    }
-
-    if (family?.id != oldPerson.family?.id) {
-      result = result.copyWith(familyId: family?.id.toUuid());
-    }
-
-    if (store?.id != oldPerson.store?.id) {
-      result = result.copyWith(storeId: store?.id.toUuid());
-    }
-
-    if (workStatus != oldPerson.workStatus) {
-      result = result.copyWith(
-        workStatus: workStatus?.name,
-        studyYearId: workStatus == WorkStatus.student
-            ? result.studyYearId
-            : null,
-        schoolId:
-            workStatus == WorkStatus.student &&
-                (studyYear?.order ?? 0) < StudyYear.firstUniversityOrder
-            ? result.schoolId
-            : null,
-        collegeId:
-            workStatus == WorkStatus.student && (studyYear?.order ?? 12) >= 12
-            ? result.collegeId
-            : null,
-        jobId:
-            workStatus == WorkStatus.employed ||
-                workStatus == WorkStatus.retired
-            ? result.jobId
-            : null,
-        jobDescription:
-            workStatus == WorkStatus.employed ||
-                workStatus == WorkStatus.retired
-            ? result.jobDescription
-            : null,
-        qualificationId: workStatus != WorkStatus.student
-            ? result.qualificationId
-            : null,
-      );
-    }
-
-    if (isShammas != oldPerson.isShammas) {
-      result = result.copyWith(
-        isShammas: isShammas,
-        shammasLevelId: isShammas ? result.shammasLevelId : null,
-      );
-    }
-
-    if (gender != oldPerson.gender) {
-      final staysShammas = isShammas && gender.canBeShammas;
-
-      result = result.copyWith(
-        gender: gender.isMale,
-        isShammas: staysShammas,
-        shammasLevelId: staysShammas ? result.shammasLevelId : null,
-      );
-    }
-
-    return result;
-  }
 }
 
 // Extends the generated private base, which only this library can see
 // ignore: solid_lints/avoid_multiple_declarations_per_file
-class PersonFields extends _PersonFields {
+class PersonFields extends _PersonFields with AddressDetailFields {
   FieldMetadata<String> get uid => FieldMetadata<String>(
     parentType: Person,
     name: 'uid',
@@ -706,20 +351,6 @@ class PersonFields extends _PersonFields {
     name: 'mainPhone',
     label: 'رقم الهاتف',
   );
-
-  FieldMetadata<Area> get area => address.redirectTo(
-    AddressFields().area,
-    isExpandable: false,
-  );
-
-  FieldMetadata<Street> get street =>
-      address.redirectTo(AddressFields().street, isExpandable: false);
-
-  FieldMetadata<District> get district =>
-      address.redirectTo(AddressFields().district, isExpandable: false);
-
-  FieldMetadata<String> get fullAddressText =>
-      address.redirectTo(AddressFields().fullAddressText, isExpandable: false);
 
   @override
   FieldMetadata<Point> get geolocation =>
@@ -780,36 +411,9 @@ class PersonFields extends _PersonFields {
   }.toList();
 
   @override
-  Map<String, FieldMetadata<Object>> get allFieldsByName {
-    return {
-      for (final field in allFields) field.name: field,
-    };
-  }
+  Map<String, FieldMetadata<Object>> get allFieldsByName => {
+    for (final field in allFields) field.name: field,
+  };
 
   PersonFields();
 }
-
-List<Class>? personsClassesFromJson(List? data) =>
-    data?.map((e) => Class.fromJson(e['class'])).toList();
-List<Json>? personsClassesToJson(List<Class>? classes) =>
-    classes?.map((e) => {'class': e.toJson()}).toList();
-
-List<Group>? personsGroupsFromJson(List? data) =>
-    data?.map((e) => Group.fromJson(e['group'])).toList();
-List<Json>? personsGroupsToJson(List<Group>? groups) =>
-    groups?.map((e) => {'group': e.toJson()}).toList();
-
-List<Service>? personsServicesFromJson(List? data) =>
-    data?.map((e) => Service.fromJson(e['service'])).toList();
-List<Json>? personsServicesToJson(List<Service>? services) =>
-    services?.map((e) => {'service': e.toJson()}).toList();
-
-List<Tag>? personsTagsFromJson(List? data) =>
-    data?.map((e) => Tag.fromJson(e['tag'])).toList();
-List<Json>? personsTagsToJson(List<Tag>? tags) =>
-    tags?.map((e) => {'tag': e.toJson()}).toList();
-
-List<Hobby>? personsHobbiesFromJson(List? data) =>
-    data?.map((e) => Hobby.fromJson(e['hobby'])).toList();
-List<Json>? personsHobbiesToJson(List<Hobby>? hobbies) =>
-    hobbies?.map((e) => {'hobby': e.toJson()}).toList();

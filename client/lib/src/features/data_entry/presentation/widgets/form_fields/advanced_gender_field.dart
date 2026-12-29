@@ -24,7 +24,7 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
 
     return AdvancedFieldBuilder<Gender, E>(
       field: field,
-      builder: (context, state, _) => InputDecorator(
+      builder: (_, state, _) => InputDecorator(
         decoration: InputDecoration(
           labelText: label,
           enabled: !state.readOnly,
@@ -52,7 +52,11 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
                         onTap: state.readOnly
                             ? null
                             : () => field.setValue(gender),
-                        child: Text(optionLabel, style: optionStyle),
+                        child: Text(
+                          optionLabel,
+                          key: AdvancedGenderFieldKeys.optionFor(gender),
+                          style: optionStyle,
+                        ),
                       ),
                     ],
                   ),
@@ -67,4 +71,9 @@ class AdvancedGenderField<E extends Object> extends StatelessWidget {
   void _maybeSetValue(Gender? gender) {
     if (gender != null) field.setValue(gender);
   }
+}
+
+abstract final class AdvancedGenderFieldKeys extends WidgetKeys {
+  static Key optionFor(Gender gender) =>
+      ValueKey((AdvancedGenderFieldKeys, #optionFor, gender));
 }

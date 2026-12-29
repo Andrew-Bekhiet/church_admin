@@ -17,7 +17,11 @@ class ListSortRobot {
   ) => {
     for (final MapEntry(:key, :value) in sorts.entries)
       key: [
-        {...value.first! as Map, 'value': 'desc'},
+        {
+          ...(value.first as Map? ??
+              (throw StateError('A stored sort key is never null'))),
+          'value': 'desc',
+        },
         ...value.skip(1),
       ],
   };
@@ -76,11 +80,11 @@ class ListSortRobot {
 
   /// Waits for the list on the selected tab to show exactly [ids], in order.
   Future<void> expectListOrder(List<String> ids) async {
-    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+    final stopwatch = Stopwatch()..start();
     List<String>? shownIds;
 
     while (!const ListEquality<String>().equals(shownIds, ids)) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'The list showed $shownIds instead of $ids; '
           '${_describeSelectedTab()}',
@@ -131,11 +135,11 @@ class ListSortRobot {
     String uid,
     Map<String, List<Object?>> expected,
   ) async {
-    final deadline = DateTime.now().add(_storedSortTimeout);
+    final stopwatch = Stopwatch()..start();
     var stored = <String, dynamic>{};
 
     while (!_storesAll(stored, expected)) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > _storedSortTimeout) {
         throw TestFailure('Stored sorts $stored do not include $expected');
       }
       await Future<void>.delayed(_storedSortPollInterval);
@@ -151,8 +155,8 @@ class ListSortRobot {
         ),
       );
 
-  /// A sort written back by the app names a redirected field with its alias
-  /// and label, which the seeded defaults leave out; neither changes the sort.
+  // A sort written back by the app names a redirected field with its alias
+  // and label, which the seeded defaults leave out; neither changes the sort.
   Object? _withoutDisplayNames(Object? json) => switch (json) {
     final Map<Object?, Object?> map => {
       for (final MapEntry(:key, :value) in map.entries)
@@ -219,8 +223,8 @@ class ListSortRobot {
     }
   }
 
-  /// While a pushed screen animates in, the screen below it is still on
-  /// stage with the same keys; the route pushed last is built last.
+  // While a pushed screen animates in, the screen below it is still on
+  // stage with the same keys; the route pushed last is built last.
   Finder _onTopScreen(Finder finder) => find.descendant(
     of: find.byWidgetPredicate((widget) => widget is ViewObjectDetails).last,
     matching: finder,
@@ -229,14 +233,17 @@ class ListSortRobot {
   String? _idOf(Viewable item) => item is ViewableWithID ? item.id : null;
 
   Future<void> _push(AppRoute route, Finder screen) async {
-    unawaited(route.push($appRouter.navigatorKey.currentContext!));
+    final navigatorContext =
+        $appRouter.navigatorKey.currentContext ??
+        (throw StateError('The app router is not mounted'));
+    unawaited(route.push(navigatorContext));
     await tester.waitFor(screen);
     await _scrollTabsIntoView();
   }
 
-  /// The tabs sit below the expanded app bar and the screen's details, out of
-  /// the built area on screens with long details. Jumping the outer scroll to
-  /// its end pins them under the app bar, past the screen's scroll snapping.
+  // The tabs sit below the expanded app bar and the screen's details, out of
+  // the built area on screens with long details. Jumping the outer scroll to
+  // its end pins them under the app bar, past the screen's scroll snapping.
   Future<void> _scrollTabsIntoView() async {
     final screenBody = await tester.waitFor(
       _onTopScreen(find.byType(NestedScrollView)),
@@ -248,13 +255,13 @@ class ListSortRobot {
     final firstTab = _onTopScreen(
       find.byKey(ChipTabBarKeys.tab(0)),
     ).hitTestable();
-    final deadline = DateTime.now().add(E2eWidgetTester.defaultTimeout);
+    final stopwatch = Stopwatch()..start();
     bool isScrolledToTabs() =>
         firstTab.evaluate().isNotEmpty &&
         outerScroll.position.pixels == outerScroll.position.maxScrollExtent;
 
     while (!isScrolledToTabs()) {
-      if (DateTime.now().isAfter(deadline)) {
+      if (stopwatch.elapsed > E2eWidgetTester.defaultTimeout) {
         throw tester.failureShowingScreen(
           'The screen tabs never came into view',
         );

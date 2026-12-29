@@ -29,18 +29,23 @@ class FunctionsService {
     String? contentType,
   }) async {
     final hash = Object.hash(table, id, contentType);
-    _pendingDownloadUrls[hash] ??= httpsCallable('getDownloadUrl')
-        .call({'table': table, 'id': id, 'contentType': contentType})
-        .then((value) {
-          // Map.remove returns the removed value
-          // which the analyzer marks as unawaited
-          unawaited(_pendingDownloadUrls.remove(hash));
+    final pendingDownloadUrl = _pendingDownloadUrls[hash] ??=
+        httpsCallable('getDownloadUrl')
+            .call<String>({
+              'table': table,
+              'id': id,
+              'contentType': contentType,
+            })
+            .then((value) {
+              // Map.remove returns the removed value
+              // which the analyzer marks as unawaited
+              unawaited(_pendingDownloadUrls.remove(hash));
 
-          return value.data;
-        });
+              return value.data;
+            });
 
     try {
-      return await _pendingDownloadUrls[hash]!;
+      return await pendingDownloadUrl;
     } catch (e) {
       // Map.remove returns the removed value
       // which the analyzer marks as unawaited
@@ -54,13 +59,15 @@ class FunctionsService {
     String id, {
     String? contentType,
   }) async {
-    return (await httpsCallable(
-      'getUploadUrl',
-    ).call({'table': table, 'id': id, 'contentType': contentType})).data;
+    return (await httpsCallable('getUploadUrl').call<String>({
+      'table': table,
+      'id': id,
+      'contentType': contentType,
+    })).data;
   }
 
   Future<void> deletePhoto(String table, String id) async {
-    await httpsCallable('deletePhoto').call({'table': table, 'id': id});
+    await httpsCallable('deletePhoto').call<void>({'table': table, 'id': id});
   }
 
   Future<bool> tryClaimAccount() async {
@@ -79,7 +86,7 @@ class FunctionsService {
     }
   }
 
-  Future<Response> uploadPhoto({
+  Future<Response<void>> uploadPhoto({
     required String url,
     required Stream<List<int>> fileStream,
     String? contentType,
@@ -99,7 +106,7 @@ class FunctionsService {
 
   Future<bool> checkHasuraHealth() async {
     final res = await _dio
-        .getUri(
+        .getUri<Object?>(
           Uri.parse(
             SecretsService.I.hasuraServer,
           ).replace(pathSegments: ['healthz']),
@@ -110,29 +117,32 @@ class FunctionsService {
   }
 
   Future<void> applyInvitationCode(String invitationCode) async {
-    await httpsCallable('applyInvitationCode').call({'code': invitationCode});
+    await httpsCallable('applyInvitationCode')
+        .call<void>({'code': invitationCode});
   }
 
   Future<void> registerFirebaseInstallation(String installationId) async {
     await httpsCallable(
       'registerFirebaseInstallation',
-    ).call({'installationId': installationId});
+    ).call<void>({'installationId': installationId});
   }
 
   Future<String> getAppDownloadLink(String platform) async {
     final response = await httpsCallable(
       'getAppDownloadLink',
-    ).call({'platform': platform});
+    ).call<String>({'platform': platform});
 
     return response.data;
   }
 
   Future<void> deleteMyAccount() async {
-    await httpsCallable('deleteMyAccount').call();
+    await httpsCallable('deleteMyAccount').call<void>();
   }
 
   Future<String> createUser(CreateUserRequest request) async {
-    final result = await httpsCallable('createUser').call(request.toJson());
+    final result = await httpsCallable(
+      'createUser',
+    ).call<Map<dynamic, dynamic>>(request.toJson());
 
     return result.data['uid'] as String;
   }
@@ -143,7 +153,7 @@ class FunctionsService {
     List<String> classesIds = const [],
     List<String> groupsIds = const [],
   }) async {
-    final response = await httpsCallable('exportData').call({
+    final response = await httpsCallable('exportData').call<Object?>({
       'areasIds': areasIds,
       'servicesIds': servicesIds,
       'classesIds': classesIds,

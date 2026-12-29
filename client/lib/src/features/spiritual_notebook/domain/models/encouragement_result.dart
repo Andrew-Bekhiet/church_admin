@@ -7,8 +7,8 @@ part 'encouragement_result.g.dart';
 @coreModel
 @coreFromJson
 class EncouragementResult with _$EncouragementResult {
-  /// The reason for each person at [key] that was skipped; one sent without
-  /// a person or a reason is left out.
+  // The reason for each person at [key] that was skipped; one sent without
+  // a person or a reason is left out.
   static Object? _skippedReasons(Map<dynamic, dynamic> json, String key) => {
     for (final skipped in CoreJson.objects(json, key) ?? const [])
       if (skipped case {

@@ -29,16 +29,26 @@ class HomeModeCard extends StatelessWidget {
         child: Row(
           spacing: 8,
           children: [
-            Icon(mode.icon, color: contentColor),
+            Icon(
+              mode.icon,
+              key: HomeModeCardKeys.modeIcon,
+              color: contentColor,
+            ),
             Expanded(
               child: Text(
                 mode.label,
+                key: HomeModeCardKeys.label,
                 style: textTheme.titleMedium?.copyWith(
                   color: contentColor,
                 ),
               ),
             ),
-            if (isSelected) Icon(Symbols.check_circle, color: contentColor),
+            if (isSelected)
+              Icon(
+                Symbols.check_circle,
+                key: HomeModeCardKeys.selectedCheck,
+                color: contentColor,
+              ),
           ],
         ),
       ),
@@ -62,4 +72,10 @@ class HomeModeCard extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class HomeModeCardKeys extends WidgetKeys {
+  static const Key label = ValueKey((HomeModeCardKeys, #label));
+  static const Key modeIcon = ValueKey((HomeModeCardKeys, #modeIcon));
+  static const Key selectedCheck = ValueKey((HomeModeCardKeys, #selectedCheck));
 }

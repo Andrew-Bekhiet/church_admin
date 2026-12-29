@@ -111,7 +111,8 @@ class AreaFields extends _AreaFields {
   AreaFields._();
 }
 
-List<User>? adminUsersFromJson(List? data) =>
-    data?.map((e) => User.fromJson(e['user'])).toList();
+List<User>? adminUsersFromJson(List<dynamic>? data) => data
+    ?.map((e) => User.fromJson((e as Map)['user'] as Map<String, Object?>))
+    .toList();
 List<Json>? adminUsersToJson(List<User>? users) =>
     users?.map((e) => {'user': e.toJson()}).toList();

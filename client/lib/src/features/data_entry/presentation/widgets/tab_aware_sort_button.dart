@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +21,6 @@ class TabAwareSortButton extends StatelessWidget {
   }
 }
 
-abstract final class TabAwareSortButtonKeys {
-  static const button = Key('TabAwareSortButton.button');
+abstract final class TabAwareSortButtonKeys extends WidgetKeys {
+  static const button = ValueKey((TabAwareSortButtonKeys, #button));
 }

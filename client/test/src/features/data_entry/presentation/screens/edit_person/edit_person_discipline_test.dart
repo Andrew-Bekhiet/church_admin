@@ -4,6 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -40,7 +41,7 @@ void main() {
       name,
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ObjectSelectionDialogKeys.createFromSearch));
+    await tester.tap(find.byKey(ObjectSelectionDialogKeys.addCustomButton));
     await tester.pumpAndSettle();
   }
 
@@ -101,18 +102,18 @@ void main() {
     );
 
     expect(
-      find.descendant(
-        of: harness.optionFor(ofBachelor),
-        matching: find.text(bachelor.name),
+      tester.textIn(
+        find.byKey(ViewableObjectWidgetKeys.secondLineFor(ofBachelor.id)),
       ),
-      findsOneWidget,
+      bachelor.name,
     );
     expect(
-      find.descendant(
-        of: harness.optionFor(ofBachelorOfEngineering),
-        matching: find.text('${bachelor.name}، ${engineering.name}'),
+      tester.textIn(
+        find.byKey(
+          ViewableObjectWidgetKeys.secondLineFor(ofBachelorOfEngineering.id),
+        ),
       ),
-      findsOneWidget,
+      '${bachelor.name}، ${engineering.name}',
     );
   });
 

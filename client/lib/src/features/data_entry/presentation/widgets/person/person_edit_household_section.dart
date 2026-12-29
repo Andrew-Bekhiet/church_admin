@@ -21,7 +21,7 @@ class PersonEditHouseholdSection extends StatelessWidget {
       children: [
         ListenableBuilder(
           listenable: form.family,
-          builder: (context, _) => switch (form.showsAddress) {
+          builder: (_, _) => switch (form.showsAddress) {
             true => Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
@@ -54,6 +54,9 @@ class PersonEditHouseholdSection extends StatelessWidget {
   }
 }
 
-abstract final class PersonEditHouseholdSectionKeys {
-  static const Key familyField = ValueKey('Person Edit Family Field Key');
+abstract final class PersonEditHouseholdSectionKeys extends WidgetKeys {
+  static const Key familyField = ValueKey((
+    PersonEditHouseholdSectionKeys,
+    #familyField,
+  ));
 }

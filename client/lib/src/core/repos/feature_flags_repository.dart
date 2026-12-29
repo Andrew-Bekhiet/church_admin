@@ -32,6 +32,8 @@ class FeatureFlagsRepository {
   static const String spiritualNotebookBetaKey = 'spiritual_notebook_beta';
   static const String spiritualNotebookGroupRulesKey =
       'spiritual_notebook_group_rules';
+  static const String spiritualNotebookRuleQuestionsKey =
+      'spiritual_notebook_rule_questions';
 
   final FirebaseRemoteConfig _remoteConfig;
   final PackageInfo _packageInfo;
@@ -72,6 +74,10 @@ class FeatureFlagsRepository {
   /// whole service. Off, no screen offers it.
   bool get enableSpiritualNotebookGroupRules =>
       _remoteConfig.getBool(spiritualNotebookGroupRulesKey);
+
+  /// Off, no screen offers or shows reflection questions or own items.
+  bool get enableSpiritualNotebookRuleQuestions =>
+      _remoteConfig.getBool(spiritualNotebookRuleQuestionsKey);
 
   /// Whether the notebook still shows its «بيتا» chip.
   bool get isSpiritualNotebookBeta =>
@@ -154,6 +160,7 @@ class FeatureFlagsRepository {
       spiritualNotebookSupervisionKey: false,
       spiritualNotebookBetaKey: true,
       spiritualNotebookGroupRulesKey: false,
+      spiritualNotebookRuleQuestionsKey: false,
       allowAddingCustomObjectsKey: [
         advancedQueriesMetadata.district.name,
         advancedQueriesMetadata.college.name,

@@ -60,7 +60,7 @@ class ExportListSavedFilesBody extends StatelessWidget {
     return ListView.builder(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: files.length,
-      itemBuilder: (context, index) {
+      itemBuilder: (_, index) {
         final file = files[index];
 
         final lastModifiedLabel = DateFormat(

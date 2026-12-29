@@ -7,7 +7,13 @@ import 'package:material_ui/material_ui.dart';
 class ServantFollowersCard extends StatelessWidget {
   final List<FollowerView> followers;
 
-  const ServantFollowersCard({required this.followers, super.key});
+  final bool showsWhoReadsAnswers;
+
+  const ServantFollowersCard({
+    required this.followers,
+    required this.showsWhoReadsAnswers,
+    super.key,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -39,9 +45,19 @@ class ServantFollowersCard extends StatelessWidget {
               leading: const Icon(Symbols.visibility),
               isThreeLine: true,
               title: Text(follower.name),
-              subtitle: Text(
-                '${follower.roleLabel} · ${follower.permissionsLabel}\n${follower.lastViewedLabel}',
-                key: ServantFollowersCardKeys.followerDetailsFor(i),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    '${follower.roleLabel} · ${follower.permissionsLabel}\n${follower.lastViewedLabel}',
+                    key: ServantFollowersCardKeys.followerDetailsFor(i),
+                  ),
+                  if (showsWhoReadsAnswers && follower.readsSharedAnswers)
+                    Text(
+                      'بيقرا إجاباتك اللي بتوصل لخدامك',
+                      key: ServantFollowersCardKeys.readsAnswersFor(i),
+                    ),
+                ],
               ),
             ),
           ],
@@ -59,4 +75,7 @@ abstract final class ServantFollowersCardKeys extends WidgetKeys {
 
   static Key followerDetailsFor(int index) =>
       ValueKey((ServantFollowersCardKeys, #followerDetailsFor, index));
+
+  static Key readsAnswersFor(int index) =>
+      ValueKey((ServantFollowersCardKeys, #readsAnswersFor, index));
 }

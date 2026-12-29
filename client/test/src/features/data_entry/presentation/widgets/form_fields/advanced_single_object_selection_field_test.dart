@@ -64,7 +64,7 @@ void main() {
     Future<Person> Function(String) onCreateCustom,
   ) async {
     await searchPickerFor(tester, name, onCreateCustom);
-    await tester.tap(find.byKey(ObjectSelectionDialogKeys.createFromSearch));
+    await tester.tap(find.byKey(ObjectSelectionDialogKeys.addCustomButton));
     await tester.pumpAndSettle();
   }
 
@@ -120,7 +120,7 @@ void main() {
         Future<Person> create(String name) async =>
             Person(id: 'new', name: name);
         final createButton = find.byKey(
-          ObjectSelectionDialogKeys.createFromSearch,
+          ObjectSelectionDialogKeys.addCustomButton,
         );
         await searchPickerFor(tester, newName, create);
         expect(createButton, findsOneWidget);

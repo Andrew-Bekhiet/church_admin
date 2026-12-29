@@ -9,6 +9,10 @@ class ServantLinkRequestCard extends StatelessWidget {
   /// The class the request waits in.
   final String className;
   final bool isSubmitting;
+
+  /// Which decision is on its way, if this card's.
+  final bool isApproving;
+  final bool isRejecting;
   final VoidCallback onApprove;
   final VoidCallback onReject;
 
@@ -18,6 +22,8 @@ class ServantLinkRequestCard extends StatelessWidget {
     required this.isSubmitting,
     required this.onApprove,
     required this.onReject,
+    this.isApproving = false,
+    this.isRejecting = false,
     super.key,
   });
 
@@ -108,7 +114,14 @@ class ServantLinkRequestCard extends StatelessWidget {
                     onPressed: isSubmitting || !request.canBeApproved
                         ? null
                         : onApprove,
-                    child: const Text('اقبل في الفصل'),
+                    child: ServantProgressButtonLabel.keepingSize(
+                      label: 'اقبل في الفصل',
+                      isInProgress: isApproving,
+                      progressKey:
+                          ServantLinkRequestCardKeys.approveProgressFor(
+                            request.id,
+                          ),
+                    ),
                   ),
                 ),
                 Expanded(
@@ -118,7 +131,13 @@ class ServantLinkRequestCard extends StatelessWidget {
                       foregroundColor: colorScheme.onSurface,
                     ),
                     onPressed: isSubmitting ? null : onReject,
-                    child: const Text('ارفض'),
+                    child: ServantProgressButtonLabel.keepingSize(
+                      label: 'ارفض',
+                      isInProgress: isRejecting,
+                      progressKey: ServantLinkRequestCardKeys.rejectProgressFor(
+                        request.id,
+                      ),
+                    ),
                   ),
                 ),
               ],
@@ -145,4 +164,8 @@ abstract final class ServantLinkRequestCardKeys extends WidgetKeys {
       ValueKey((ServantLinkRequestCardKeys, #approveFor, requestId));
   static Key rejectFor(String requestId) =>
       ValueKey((ServantLinkRequestCardKeys, #rejectFor, requestId));
+  static Key approveProgressFor(String requestId) =>
+      ValueKey((ServantLinkRequestCardKeys, #approveProgressFor, requestId));
+  static Key rejectProgressFor(String requestId) =>
+      ValueKey((ServantLinkRequestCardKeys, #rejectProgressFor, requestId));
 }

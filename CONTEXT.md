@@ -188,3 +188,34 @@ _Avoid_: class (for a cohort that is not a class)
 **Cohort member**:
 A person in a cohort: a مخدوم in a class, service or group, or a servant in the servants of a service.
 _Avoid_: child, follower
+
+**Rule item**:
+One thing a spiritual rule asks for, such as a prayer or a number of chapters, as one weekday has it: with that day's target, source and raise.
+_Avoid_: task, habit
+
+**Grouped item**:
+A rule item over the whole week: the weekdays that have it, each with the item as it is on that day.
+
+**Rule entry**:
+One place on a rule's screen: a **held** entry is an item the rule has, an **offered** one an item it does not have and may take. A **removed** entry is an offered one the rule had when it was read.
+_Avoid_: enabled, disabled item
+
+**Rule question**:
+What a rule asks on its days and a notebook answers in words, never ticks.
+_Avoid_: task, check item
+
+**Standing question**:
+A rule question the Core itself keeps: its words and kind are fixed, and a servant chooses its days, who reads the answer and whether it counts.
+_Avoid_: default question
+
+**Answer**:
+What was written for a rule question on one day, private to its writer or shared with his followers, as the question said when it was first written.
+_Avoid_: reply
+
+**Verses**:
+A few verses a rule asks for and a notebook ticks as read: a chapter **split** over its days, or a passage chosen **by day** for each date.
+_Avoid_: reading (for verses)
+
+**Own items**:
+What a servant adds for himself on top of his rule; his followers see them and never write them.
+_Avoid_: own rule (for these items alone)

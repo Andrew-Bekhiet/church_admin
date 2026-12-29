@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../shown_texts.dart';
 import 'send_message_screen_harness.dart';
 
 void main() {
@@ -63,11 +64,8 @@ void main() {
     await start(tester);
 
     expect(
-      find.descendant(
-        of: find.byKey(MessageQueueBottomBarKeys.openChatButton),
-        matching: find.text(const SmsChannelLabels().openChatLabel),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(MessageQueueBottomBarKeys.openChatButton)),
+      const SmsChannelLabels().openChatLabel,
     );
   });
 
@@ -84,11 +82,8 @@ void main() {
     await openMessage(tester);
 
     expect(
-      find.descendant(
-        of: find.byKey(OpenFailedNoticeKeys.self),
-        matching: find.text(const SmsChannelLabels().openFailedTitle),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(OpenFailedNoticeKeys.title)),
+      const SmsChannelLabels().openFailedTitle,
     );
   });
 

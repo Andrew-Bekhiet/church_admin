@@ -50,7 +50,7 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
                 builder: (context, snapshot) => switch (snapshot.data) {
                   null || '' => const SizedBox.shrink(),
                   final newName => OutlinedButton.icon(
-                    key: ObjectSelectionDialogKeys.createFromSearch,
+                    key: ObjectSelectionDialogKeys.addCustomButton,
                     icon: const Icon(Symbols.add),
                     onPressed: () =>
                         Navigator.of(context).pop(NewObjectNamed<T>(newName)),
@@ -84,7 +84,8 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
 }
 
 abstract final class ObjectSelectionDialogKeys extends WidgetKeys {
-  static const Key createFromSearch = ValueKey(
-    (ObjectSelectionDialogKeys, #createFromSearch),
-  );
+  static const Key addCustomButton = ValueKey((
+    ObjectSelectionDialogKeys,
+    #addCustomButton,
+  ));
 }

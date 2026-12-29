@@ -81,7 +81,7 @@ class _AttendanceAnalysisScaffoldState
             asServant: widget.asServant,
           ),
           child: BlocConsumer<PersonMeetingsCubit, PersonMeetingsState>(
-            listener: (context, state) {
+            listener: (_, state) {
               if (state is! PersonMeetingsLoaded) return;
 
               _seedMeetings(state.meetings);

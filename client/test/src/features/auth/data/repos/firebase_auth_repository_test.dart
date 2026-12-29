@@ -7,6 +7,8 @@ class _MockFirebaseAuth extends Mock implements firebase_auth.FirebaseAuth {}
 
 class _MockFirebaseUser extends Mock implements firebase_auth.User {}
 
+class _MockIdTokenResult extends Mock implements firebase_auth.IdTokenResult {}
+
 void main() {
   late _MockFirebaseAuth firebaseAuth;
   late FirebaseAuthRepository repository;
@@ -111,6 +113,37 @@ void main() {
       signInFailsWith(code);
 
       await expectLater(signIn(), throwsA(failure));
+    });
+  }
+
+  final incompleteSessions = {
+    'no email': (email: null, token: 'token', claims: <String, dynamic>{}),
+    'no ID token': (
+      email: 'user@example.com',
+      token: null,
+      claims: <String, dynamic>{},
+    ),
+    'no claims': (email: 'user@example.com', token: 'token', claims: null),
+  };
+
+  for (final MapEntry(key: missing, value: session)
+      in incompleteSessions.entries) {
+    test('a session with $missing is a failure, not a signed-in or a '
+        'signed-out user', () async {
+      final idToken = _MockIdTokenResult();
+      when(() => idToken.token).thenReturn(session.token);
+      when(() => idToken.claims).thenReturn(session.claims);
+      final user = _MockFirebaseUser();
+      when(() => user.uid).thenReturn('uid');
+      when(() => user.email).thenReturn(session.email);
+      when(() => user.emailVerified).thenReturn(true);
+      when(user.getIdTokenResult).thenAnswer((_) async => idToken);
+      when(firebaseAuth.userChanges).thenAnswer((_) => Stream.value(user));
+
+      await expectLater(
+        repository.userChanges,
+        emitsInOrder([emitsError(isA<StateError>()), emitsDone]),
+      );
     });
   }
 
