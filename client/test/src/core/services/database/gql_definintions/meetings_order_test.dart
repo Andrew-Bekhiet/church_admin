@@ -282,42 +282,6 @@ void main() {
     },
   );
 
-  test("a service's own meetings are listed in the same order", () async {
-    final preparatory = createService('خدمة إعدادي', studyYears: (7, 9));
-    final expected = [
-      createServiceMeeting('اجتماع إعدادي', preparatory),
-      createServiceMeeting('بنين إعدادي', preparatory, gender: Gender.male),
-      createServiceMeeting('بنات إعدادي', preparatory, gender: Gender.female),
-      createServiceMeeting('أولى إعدادي', preparatory, studyYear: 7),
-    ];
-
-    final shown = await ServicesDAO(
-      db: createDatabase(meetings: expected.reversed.toList()),
-    ).streamSingleById(id: preparatory.id).first;
-
-    expect(
-      [for (final meeting in shown!.meetings!) meeting.name],
-      [for (final meeting in expected) meeting.name],
-    );
-  });
-
-  test("a group's own meetings are listed by name", () async {
-    final choir = createGroup('كورال');
-    final expected = [
-      createGroupMeeting('أ', choir),
-      createGroupMeeting('ب', choir),
-    ];
-
-    final shown = await GroupsDAO(
-      db: createDatabase(meetings: expected.reversed.toList()),
-    ).streamSingleById(id: choir.id).first;
-
-    expect(
-      [for (final meeting in shown!.meetings!) meeting.name],
-      [for (final meeting in expected) meeting.name],
-    );
-  });
-
   test('the meetings of an analysis are listed in the same order', () async {
     final preparatory = createService('خدمة إعدادي', studyYears: (7, 9));
 

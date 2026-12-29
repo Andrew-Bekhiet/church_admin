@@ -8,7 +8,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 class PersonContactSection extends StatelessWidget {
-  static const int _maxDeviceContactPhotoBytes = 100 * 1024 * 1024;
+  static const int _maxDeviceContactPhotoMebibytes = 100;
+  static const int _bytesPerKibibyte = 1024;
+  static const int _maxDeviceContactPhotoBytes =
+      _maxDeviceContactPhotoMebibytes * _bytesPerKibibyte * _bytesPerKibibyte;
 
   final Person person;
 
@@ -16,7 +19,7 @@ class PersonContactSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final labelSmall = Theme.of(context).textTheme.labelSmall!;
+    final labelSmall = Theme.of(context).textTheme.labelSmall;
 
     return Column(
       children: [
@@ -46,8 +49,8 @@ class PersonContactSection extends StatelessWidget {
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(person));
                   Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ViewGeodataMap(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ViewGeodataMap(
                         initialPerson: person,
                         initialGeomapOptions: GeomapOptions(),
                       ),
@@ -60,23 +63,20 @@ class PersonContactSection extends StatelessWidget {
         ),
         ListTile(
           title: const Text('السن'),
-          subtitle: person.birthdate != null
-              ? Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Text(
-                        person.birthdate!.toDurationString(
-                          appendSince: false,
-                        ),
-                      ),
-                    ),
-                    Text(
-                      DateFormat('yyyy/M/d').format(person.birthdate!),
-                      style: labelSmall,
-                    ),
-                  ],
-                )
-              : null,
+          subtitle: switch (person.birthdate) {
+            final birthdate? => Row(
+              children: <Widget>[
+                Expanded(
+                  child: Text(birthdate.toDurationString(appendSince: false)),
+                ),
+                Text(
+                  DateFormat('yyyy/M/d').format(birthdate),
+                  style: labelSmall,
+                ),
+              ],
+            ),
+            null => null,
+          },
         ),
       ],
     );
@@ -84,7 +84,7 @@ class PersonContactSection extends StatelessWidget {
 
   Future<void> _phoneCall(
     BuildContext context,
-    String? number, {
+    String number, {
     required bool isFamilyNumber,
   }) async {
     final dialogChoice = await showDialog<ContactCallPromptChoice>(
@@ -93,12 +93,14 @@ class PersonContactSection extends StatelessWidget {
         title: const Text('هل تريد اجراء مكالمة الأن'),
         actions: [
           FilledButton.icon(
+            key: PersonContactSectionKeys.callNowButton,
             icon: const Icon(Symbols.call),
             label: const Text('اجراء مكالمة الأن'),
             onPressed: () =>
                 Navigator.of(context).pop(ContactCallPromptChoice.call),
           ),
           FilledButton.tonalIcon(
+            key: PersonContactSectionKeys.dialerOnlyButton,
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             icon: const Icon(Symbols.dialpad),
             label: const Text('نسخ في لوحة الاتصال فقط'),
@@ -131,11 +133,11 @@ class PersonContactSection extends StatelessWidget {
       lastCall: DateTime.now(),
     );
 
-    scaffoldMessenger.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
+    scaffoldMessenger?.showSnackBar(const SnackBar(content: Text('تم بنجاح')));
   }
 
   Future<void> _maybeLaunchCall(
-    String? number,
+    String number,
     ContactCallPromptChoice callPromptChoice,
   ) async {
     if (callPromptChoice == ContactCallPromptChoice.cancel) return;
@@ -144,14 +146,14 @@ class PersonContactSection extends StatelessWidget {
       await Permission.phone.request();
     }
     await LauncherService.I.launchCall(
-      PhoneNumberService.I.formatInternational(number!),
+      PhoneNumberService.I.formatInternational(number),
     );
   }
 
   Future<bool> _askToRecordCallDate(BuildContext context) async {
-    final recordLastCall = await showDialog(
+    final recordLastCall = await showDialog<bool>(
       context: context,
-      builder: (context) => const ConfirmationDialog(
+      builder: (_) => const ConfirmationDialog(
         title: 'هل تريد تسجيل تاريخ هذه المكالمة؟',
         confirmLabel: 'تسجيل',
         cancelLabel: 'تخطي',
@@ -181,7 +183,7 @@ class PersonContactSection extends StatelessWidget {
 
     if (!context.mounted) return;
 
-    final dialogResult = await showDialog(
+    final dialogResult = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('ادخل اسم جهة الاتصال:'),
@@ -196,6 +198,7 @@ class PersonContactSection extends StatelessWidget {
         ),
         actions: [
           OutlinedButton(
+            key: PersonContactSectionKeys.saveContactButton,
             onPressed: () => Navigator.of(context).pop(true),
             child: const Text('حفظ جهة الاتصال'),
           ),
@@ -253,4 +256,19 @@ class PersonContactSection extends StatelessWidget {
 
     return contacts.Photo(fullSize: await imageFile.readAsBytes());
   }
+}
+
+abstract final class PersonContactSectionKeys extends WidgetKeys {
+  static const Key callNowButton = ValueKey((
+    PersonContactSectionKeys,
+    #callNowButton,
+  ));
+  static const Key dialerOnlyButton = ValueKey((
+    PersonContactSectionKeys,
+    #dialerOnlyButton,
+  ));
+  static const Key saveContactButton = ValueKey((
+    PersonContactSectionKeys,
+    #saveContactButton,
+  ));
 }

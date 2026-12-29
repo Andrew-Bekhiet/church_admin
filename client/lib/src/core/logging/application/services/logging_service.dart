@@ -72,15 +72,6 @@ class LoggingService {
     }
   }
 
-  Future<void> dispose() async {
-    await _featureFlagsSubscription?.cancel();
-    _featureFlagsSubscription = null;
-
-    if (FlutterError.onError == _onFlutterError) {
-      FlutterError.onError = _previousOnError;
-    }
-  }
-
   Future<void> startSyncingWithFeatureFlags() async {
     await _syncWithFeatureFlags();
 
@@ -207,11 +198,22 @@ class LoggingService {
     BuildContext context,
     LogRecord record,
   ) async {
-    showDialog(
+    showDialog<void>(
       context: context,
-      builder: (context) => CAErrorDialog(exception: record.error!),
+      builder: (_) => CAErrorDialog(
+        exception: record.error ?? _formatRecordMessage(record),
+      ),
     );
 
     await error(record);
+  }
+
+  Future<void> dispose() async {
+    await _featureFlagsSubscription?.cancel();
+    _featureFlagsSubscription = null;
+
+    if (FlutterError.onError == _onFlutterError) {
+      FlutterError.onError = _previousOnError;
+    }
   }
 }

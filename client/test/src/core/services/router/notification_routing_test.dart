@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../shown_texts.dart';
 import 'support/app_routing_harness.dart';
 
 void main() {
@@ -25,11 +26,8 @@ void main() {
       await harness.tapNotification(tester, notification);
 
       expect(
-        find.descendant(
-          of: find.byType(NotificationDetailsDialog),
-          matching: find.text(notification.title),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(NotificationDetailsDialogKeys.title)),
+        notification.title,
       );
       expect(find.byType(SettingsScreen), findsOneWidget);
     },

@@ -1,0 +1,113 @@
+include: package:solid_lints/analysis_options.yaml
+
+plugins:
+  solid_lints: ^2.0.0
+  church_admin_lints:
+    path: packages/church_admin_lints
+
+church_admin_lints:
+  avoid_nested_cascade: true
+  widget_key_value: true
+  doc_comment_on_private_member: true
+  dispose_last: true
+  dispose_returns_void: true
+  widget_keys_last: true
+  avoid_private_widget_classes: true
+  avoid_returning_closures: true
+  avoid_assignment_in_argument: true
+  prefer_stadium_border: true
+  prefer_bloc_test: true
+  avoid_part_directives: true
+  avoid_finders_by_content: true
+
+solid_lints:
+  diagnostics:
+    avoid_duplicate_code:
+      min_tokens: 40
+      exclude:
+        - method_name: initState
+        - method_name: dispose
+    avoid_late_keyword:
+      ignored_types:
+        - AnimationController
+        - AppLifecycleListener
+        - StreamSubscription
+        - Timer
+    avoid_multiple_declarations_per_file:
+      ignored_types:
+        - State
+        - WidgetKeys
+      maximum_loc: 15
+    feature_envy:
+      atfd_threshold: 6
+      laa_threshold: 0.33
+      fdp_threshold: 2
+    member_ordering:
+      order:
+        - static_getters_setters
+        - static_fields
+        - static_methods
+        - fields
+        - getters_setters
+        - constructors
+        - methods
+      widgets_order:
+        - static_getters_setters
+        - static_fields
+        - static_methods
+        - fields
+        - getters_setters
+        - constructors
+        - init_state_method
+        - did_change_dependencies_method
+        - did_update_widget_method
+        - build_method
+        - deactivate_method
+        - dispose_method
+    named_parameters_ordering:
+      order:
+        - required
+        - required_super
+        - default
+        - nullable
+        - super
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - "build/**"
+    - "**.g.dart"
+    - "**.freezed.dart"
+    - "**.gr.dart"
+    - "**.gql.dart"
+    - "**.graphql.dart"
+    - "**/__generated__/**"
+
+linter:
+  rules:
+    avoid_catches_without_on_clauses: false
+    avoid_positional_boolean_parameters: false
+    flutter_style_todos: false
+    no_default_cases: false
+    omit_local_variable_types: false
+    public_member_api_docs: false
+    sort_constructors_first: false
+    specify_nonobvious_property_types: false
+    lines_longer_than_80_chars: false
+    prefer_asserts_with_message: false
+    prefer_foreach: false
+    avoid_futureor_void: true
+    avoid_init_to_null: true
+    close_sinks: true
+    library_names: true
+    no_literal_bool_comparisons: true
+    package_prefixed_library_names: true
+    prefer_mixin: true
+    prefer_void_to_null: true
+    unnecessary_null_aware_operator_on_extension_on_nullable: true
+    unreachable_from_main: true
+    use_decorated_box: true
+    use_truncating_division: true

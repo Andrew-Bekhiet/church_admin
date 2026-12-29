@@ -82,7 +82,7 @@ class FamiliesDAO extends FullCRUDDAO<Family>
         document: transformDocument(documentNodeMutationupdateFamily),
         operationName: 'updateFamily',
         variables: helper.variables.toJson(),
-        parserFn: db.parser.singleOrNullParser(Family.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(data, Family.fromJson),
       ),
     );
   }
@@ -94,7 +94,7 @@ class FamiliesDAO extends FullCRUDDAO<Family>
       variables: Variables_Query_getFamilyRelatedFamilies(
         familyId: familyId.toUuid(),
       ).toJson(),
-      parserFn: db.parser.singleOrNullParser(Family.fromJson),
+      parserFn: (data) => db.parser.parseSingleOrNull(data, Family.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsed(queryOptions);
@@ -139,7 +139,11 @@ class FamiliesDAO extends FullCRUDDAO<Family>
               db.varsTransformer.transformrequestForPagination<Family>(request),
           parserFn:
               streamAllConfig.parserFn ??
-              db.parser.singleListParser(fromJson, pageSize: request.pageSize),
+              ((data) => db.parser.parsePage(
+                data,
+                fromJson,
+                pageSize: request.pageSize,
+              )),
         ),
   );
 }

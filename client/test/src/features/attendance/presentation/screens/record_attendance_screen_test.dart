@@ -16,6 +16,7 @@ import '../../../../fakes/mock_history_dao.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 class _MockFingerprintSyncStatusDAO extends Mock
@@ -303,13 +304,11 @@ void main() {
         );
 
         expect(
-          tester
-              .widget<Text>(
-                find.byKey(
-                  FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
-                ),
-              )
-              .data,
+          tester.textIn(
+            find.byKey(
+              FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
+            ),
+          ),
           'منذ 3 دقائق',
         );
       });
@@ -349,13 +348,11 @@ void main() {
         await tester.pump();
 
         expect(
-          tester
-              .widget<Text>(
-                find.byKey(
-                  FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
-                ),
-              )
-              .data,
+          tester.textIn(
+            find.byKey(
+              FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
+            ),
+          ),
           'منذ دقيقتين',
         );
       });
@@ -377,16 +374,18 @@ void main() {
   );
 
   testWidgets(
-    'a meeting without an automatic attendance schedule never asks the '
-    'server for the fingerprint sync status',
+    'a meeting without an automatic attendance schedule leaves the '
+    'fingerprint sync status of the server unwatched',
     (tester) async {
+      final lastSyncedAt = StreamController<DateTime?>.broadcast();
+      addTearDown(lastSyncedAt.close);
       when(
         fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced,
-      ).thenAnswer((_) => Stream.value(DateTime.utc(2026, 11, 20, 7, 5)));
+      ).thenAnswer((_) => lastSyncedAt.stream);
 
       await openScreenOf(tester, meeting);
 
-      verifyNever(fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced);
+      expect(lastSyncedAt.hasListener, isFalse);
     },
   );
 

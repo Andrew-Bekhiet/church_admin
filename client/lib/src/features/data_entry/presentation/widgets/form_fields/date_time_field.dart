@@ -56,17 +56,19 @@ class DateTimeField extends StatelessWidget {
           if (nullable) focusScope.nextFocus();
         }
       },
-      decoration: (context, state) => ClearableDateFieldDecoration.build(
+      decoration: (_, state) => ClearableDateFieldDecoration.build(
         label: label,
         nullable: nullable,
         decoration: decoration,
         state: state,
         onChanged: onChanged,
       ),
-      builder: (context, state) {
-        return state.value != null
-            ? Text(dateFormat.format(state.value!))
-            : null;
+      builder: (_, state) {
+        if (state.value case final value?) {
+          return Text(dateFormat.format(value));
+        }
+
+        return null;
       },
       validator:
           validator ??

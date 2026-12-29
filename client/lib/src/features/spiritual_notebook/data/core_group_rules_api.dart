@@ -1,13 +1,17 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 
 /// A class's or service's rules («قانون <الفصل>») and the books a reading
 /// takes.
 class CoreGroupRulesApi {
   final CoreHttpClient _http;
 
-  /// The book list, read once a session: it is the same for everyone and
-  /// changes only with a Core release.
+  // The book list, read once a session: it is the same for everyone and
+  // changes only with a Core release.
   List<BibleBook>? _bibleBooks;
+
+  // Read once a session, as the books are.
+  List<BookVerseCounts>? _verseCounts;
 
   CoreGroupRulesApi({required this._http});
 
@@ -91,6 +95,45 @@ class CoreGroupRulesApi {
     if (books.isNotEmpty) _bibleBooks = books;
 
     return books;
+  }
+
+  Future<List<BookVerseCounts>> getVerseCounts() async {
+    if (_verseCounts case final counts?) return counts;
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(const ['bible', 'verse-counts']),
+    );
+    final counts = response.data.itemsOf(BookVerseCounts.fromJson);
+    if (counts.isNotEmpty) _verseCounts = counts;
+
+    return counts;
+  }
+
+  /// What a split would give each day of [weekdays] (0 for Sunday) from
+  /// [startDate].
+  Future<VerseSplit> getVerseSplit({
+    required String book,
+    required int chapter,
+    required int perDay,
+    required String startDate,
+    required Set<CoreWeekday> weekdays,
+  }) async {
+    final response = await _http.request<Map<String, dynamic>>(
+      'GET',
+      CoreHttpClient.pathOf(const ['bible', 'split']),
+      queryParameters: {
+        'book': book,
+        'chapter': chapter,
+        'per_day': perDay,
+        'start_date': startDate,
+        'weekdays': weekdays
+            .map((weekday) => weekday.number)
+            .sorted((a, b) => a.compareTo(b))
+            .join(','),
+      },
+    );
+
+    return VerseSplit.fromJson(response.data ?? const {});
   }
 
   Future<GroupRule> _writeCohortRule(

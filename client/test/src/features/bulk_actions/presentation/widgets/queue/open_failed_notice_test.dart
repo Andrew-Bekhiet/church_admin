@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 
 void main() {
   const whatsappLabels = WhatsappChannelLabels();
@@ -45,11 +46,8 @@ void main() {
     );
 
     expect(
-      find.descendant(
-        of: find.byKey(OpenFailedNoticeKeys.sendInsteadButton),
-        matching: find.text(smsLabels.sendInsteadLabel),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(OpenFailedNoticeKeys.sendInsteadButton)),
+      smsLabels.sendInsteadLabel,
     );
   });
 }

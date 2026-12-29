@@ -45,12 +45,9 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
                 listControllerFor(DatabaseService.I.metadata.districts, s),
             initialValue: address.district,
             dialogFieldLabel: 'الحي',
-            builder: (context, state) {
-              if (state.value == null) {
-                return null;
-              }
-
-              return Text(state.value!.name);
+            builder: (_, state) => switch (state.value) {
+              final selected? => Text(selected.name),
+              null => null,
             },
             onChanged: onDistrictChanged,
           ),
@@ -63,26 +60,24 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             listController: (s) => listControllerFor(
               DatabaseService.I.streets,
               s,
-              where: address.area != null
-                  ? [
-                      Filter(
-                        StreetFields().areasRel.redirectTo(
-                          AreasStreetsFields().areaId,
-                        ),
-                        PrimitiveOperator.eq,
-                        address.area!.id,
-                      ),
-                    ]
-                  : <Filter>[],
+              where: switch (address.area) {
+                final area? => [
+                  Filter(
+                    StreetFields().areasRel.redirectTo(
+                      AreasStreetsFields().areaId,
+                    ),
+                    PrimitiveOperator.eq,
+                    area.id,
+                  ),
+                ],
+                null => <Filter>[],
+              },
             ),
             initialValue: address.street,
             dialogFieldLabel: 'الشارع الرئيسي',
-            builder: (context, state) {
-              if (state.value == null) {
-                return null;
-              }
-
-              return Text(state.value!.name);
+            builder: (_, state) => switch (state.value) {
+              final selected? => Text(selected.name),
+              null => null,
             },
             onChanged: onStreetChanged,
             validator: (value) =>
@@ -97,24 +92,22 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
             listController: (s) => listControllerFor(
               DatabaseService.I.areas,
               s,
-              where: address.street != null
-                  ? [
-                      Filter(
-                        AreaFields().streets.redirectTo(StreetFields().id),
-                        PrimitiveOperator.eq,
-                        address.street!.id,
-                      ),
-                    ]
-                  : [],
+              where: switch (address.street) {
+                final street? => [
+                  Filter(
+                    AreaFields().streets.redirectTo(StreetFields().id),
+                    PrimitiveOperator.eq,
+                    street.id,
+                  ),
+                ],
+                null => <Filter>[],
+              },
             ),
             initialValue: address.area,
             dialogFieldLabel: 'المنطقة',
-            builder: (context, state) {
-              if (state.value == null) {
-                return null;
-              }
-
-              return Text(state.value!.name);
+            builder: (_, state) => switch (state.value) {
+              final selected? => Text(selected.name),
+              null => null,
             },
             onChanged: onAreaChanged,
             validator: (value) =>
@@ -126,8 +119,17 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
   }
 }
 
-abstract final class AddressDistrictStreetAreaFieldsKeys {
-  static const Key district = ValueKey('Address District Field Key');
-  static const Key street = ValueKey('Address Street Field Key');
-  static const Key area = ValueKey('Address Area Field Key');
+abstract final class AddressDistrictStreetAreaFieldsKeys extends WidgetKeys {
+  static const Key district = ValueKey((
+    AddressDistrictStreetAreaFieldsKeys,
+    #district,
+  ));
+  static const Key street = ValueKey((
+    AddressDistrictStreetAreaFieldsKeys,
+    #street,
+  ));
+  static const Key area = ValueKey((
+    AddressDistrictStreetAreaFieldsKeys,
+    #area,
+  ));
 }

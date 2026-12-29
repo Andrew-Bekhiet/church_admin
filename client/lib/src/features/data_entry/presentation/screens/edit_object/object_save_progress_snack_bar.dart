@@ -28,7 +28,7 @@ class _ObjectSaveProgressSnackBarState
       ObjectSaveProgress
     >(
       bloc: widget.progress,
-      listener: (context, progress) => _showWhileSaving(progress),
+      listener: (_, progress) => _showWhileSaving(progress),
       child: widget.child,
     );
   }

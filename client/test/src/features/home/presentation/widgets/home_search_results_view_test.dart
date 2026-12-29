@@ -4,6 +4,7 @@ import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/mock_image_url_cache_service.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/home_widget_pump.dart';
 
@@ -38,7 +39,10 @@ void main() {
       HomeSearchFailed(Exception('boom')),
     );
 
-    expect(find.text('حدث خطأ أثناء البحث، حاول مرة أخرى'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(HomeSearchResultsViewKeys.failedMessage)),
+      'حدث خطأ أثناء البحث، حاول مرة أخرى',
+    );
   });
 
   group('found', () {
@@ -51,7 +55,12 @@ void main() {
       await HomeSearchResultsViewPump.pump(tester, HomeSearchFound(sections));
 
       for (final section in sections) {
-        expect(find.text(section.label), findsOneWidget);
+        expect(
+          tester.textIn(
+            find.byKey(HomeSearchResultsViewKeys.sectionTitleFor(section)),
+          ),
+          section.label,
+        );
       }
     });
 

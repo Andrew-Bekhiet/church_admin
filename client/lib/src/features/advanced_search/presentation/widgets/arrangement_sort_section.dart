@@ -69,6 +69,6 @@ class ArrangementSortSection extends StatelessWidget {
   }
 }
 
-abstract final class ArrangementSortSectionKeys {
-  static const addSort = Key('ArrangementSortSection.addSort');
+abstract final class ArrangementSortSectionKeys extends WidgetKeys {
+  static const addSort = ValueKey((ArrangementSortSectionKeys, #addSort));
 }

@@ -34,10 +34,10 @@ class _ServantRequestsBellActionState extends State<ServantRequestsBellAction> {
   Widget build(BuildContext context) {
     return BlocConsumer<CoreSessionCubit, CoreSessionState>(
       bloc: _sessionCubit,
-      listener: (context, session) {
+      listener: (_, session) {
         if (session is CoreSessionReady) unawaited(_bootstrapCubit.load());
       },
-      builder: (context, session) => switch (session) {
+      builder: (_, session) => switch (session) {
         CoreSessionReady() =>
           BlocBuilder<
             SpiritualNotebookBootstrapCubit,

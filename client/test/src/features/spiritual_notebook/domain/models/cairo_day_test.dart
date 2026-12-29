@@ -33,7 +33,7 @@ void main() {
     test('numbers weekdays from Sunday as the Core does', () {
       final sunday = CairoDay.tryParseWire('2026-12-06');
 
-      expect(sunday?.weekday, 0);
+      expect(sunday?.weekday, CoreWeekday.sunday);
     });
 
     test('crosses a month when adding days', () {

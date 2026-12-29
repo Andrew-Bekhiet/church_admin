@@ -18,11 +18,6 @@ class UserDataWiper {
 
   void register(void Function() clear) => _clears.add(clear);
 
-  Future<void> dispose() async {
-    _clears.clear();
-    await _subscription?.cancel();
-  }
-
   Future<void> _wipe() async {
     for (final clear in _clears.reversed) {
       try {
@@ -33,5 +28,10 @@ class UserDataWiper {
         );
       }
     }
+  }
+
+  Future<void> dispose() async {
+    _clears.clear();
+    await _subscription?.cancel();
   }
 }

@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -138,8 +139,8 @@ void main() {
       await typeIncompleteNumberAndSave(tester);
 
       expect(
-        find.text(PhoneContactError.invalidPhone.message),
-        findsOneWidget,
+        tester.errorIn(phoneField(savedContactId)),
+        PhoneContactError.invalidPhone.message,
       );
     });
   });
