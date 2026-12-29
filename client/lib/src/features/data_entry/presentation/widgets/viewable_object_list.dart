@@ -51,17 +51,6 @@ class _ViewableObjectListState<T extends Viewable>
   ViewableObjectListController<T> get objectsController =>
       widget.objectsController;
 
-  Widget Function(BuildContext, int) _itemBuilderFor(List<T> items) =>
-      (context, i) => ViewableObjectListIndexedItem<T>(
-        index: i,
-        items: items,
-        objectsController: objectsController,
-        type: widget.type,
-        addSeparator: widget.addSeparator,
-        itemBuilder: widget.itemBuilder,
-        viewableObjectWidgetConfig: widget.viewableObjectWidgetConfig,
-      );
-
   @override
   Widget build(BuildContext context) {
     final list = NotificationListener<ScrollNotification>(
@@ -87,8 +76,6 @@ class _ViewableObjectListState<T extends Viewable>
             return const Center(child: CircularProgressIndicator());
           }
 
-          final itemBuilder = _itemBuilderFor(items);
-
           return CustomScrollView(
             scrollCacheExtent: const ScrollCacheExtent.pixels(250),
             controller: widget.scrollController,
@@ -106,13 +93,21 @@ class _ViewableObjectListState<T extends Viewable>
                       crossAxisSpacing: 4,
                       mainAxisSpacing: 4,
                     ),
-                    itemBuilder: itemBuilder,
+                    itemBuilder: (_, i) => ViewableObjectListIndexedItem(
+                      index: i,
+                      items: items,
+                      list: widget,
+                    ),
                     itemCount: items.length + (items.length % 2) + 2,
                   ),
 
                   ViewableObjectListType.list when widget.itemsExpandable =>
                     SliverList.builder(
-                      itemBuilder: itemBuilder,
+                      itemBuilder: (_, i) => ViewableObjectListIndexedItem(
+                        index: i,
+                        items: items,
+                        list: widget,
+                      ),
                       itemCount: items.length + 2,
                     ),
 
@@ -120,9 +115,17 @@ class _ViewableObjectListState<T extends Viewable>
                     SliverPrototypeExtentList.builder(
                       prototypeItem: HeroMode(
                         enabled: false,
-                        child: itemBuilder(context, 0),
+                        child: ViewableObjectListIndexedItem(
+                          index: 0,
+                          items: items,
+                          list: widget,
+                        ),
                       ),
-                      itemBuilder: itemBuilder,
+                      itemBuilder: (_, i) => ViewableObjectListIndexedItem(
+                        index: i,
+                        items: items,
+                        list: widget,
+                      ),
                       itemCount: items.length + 2,
                     ),
                 },

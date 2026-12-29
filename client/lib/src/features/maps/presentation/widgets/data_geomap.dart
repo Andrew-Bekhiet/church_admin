@@ -2,6 +2,9 @@ import 'dart:async';
 
 import 'package:async/async.dart';
 import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/features/maps/presentation/widgets/areas_layer.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/locations_layer.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/streets_layer.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:geolocator/geolocator.dart';
@@ -10,10 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
-part 'areas_layer.dart';
-part 'locations_layer.dart';
 part 'map_stream_response.dart';
-part 'streets_layer.dart';
 
 class DataGeomap extends StatefulWidget {
   final Person? initialPerson;
@@ -130,9 +130,9 @@ class DataGeomapState extends State<DataGeomap> {
                   ': ${CurrentPlatformService.I.effectiveValue.name}',
             ),
             if (_currentMapOptions.layers.contains(GeoMapLayer.areas))
-              _AreasLayer(areas: areas),
+              AreasLayer(areas: areas),
             if (_currentMapOptions.layers.contains(GeoMapLayer.streets))
-              _StreetsLayer(streets: streets),
+              StreetsLayer(streets: streets),
             if (currentLocation != null)
               CurrentLocationLayer(
                 positionStream: _userLocationStream,
@@ -143,7 +143,7 @@ class DataGeomapState extends State<DataGeomap> {
               GeoMapLayer.families,
               GeoMapLayer.persons,
             }).isNotEmpty)
-              _LocationsLayer(
+              LocationsLayer(
                 objects: {
                   if (_currentMapOptions.layers.contains(GeoMapLayer.stores))
                     ...stores,

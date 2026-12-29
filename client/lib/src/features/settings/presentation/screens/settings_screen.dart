@@ -19,10 +19,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   bool _needsSaving = false;
 
-  void Function(bool _) _onThemeChoiceChanged(ThemeChoice value) =>
-      (_) => setState(() {
-        themeChoice = value;
-      });
+  void _chooseTheme(ThemeChoice value) => setState(() {
+    themeChoice = value;
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -55,7 +54,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             label: const Text('المظهر الداكن'),
                             selected: themeChoice == ThemeChoice.dark,
-                            onSelected: _onThemeChoiceChanged(ThemeChoice.dark),
+                            onSelected: (_) => _chooseTheme(ThemeChoice.dark),
                           ),
                           ChoiceChip(
                             key: SettingsScreenKeys.themeChipFor(
@@ -63,9 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             label: const Text('المظهر الفاتح'),
                             selected: themeChoice == ThemeChoice.light,
-                            onSelected: _onThemeChoiceChanged(
-                              ThemeChoice.light,
-                            ),
+                            onSelected: (_) => _chooseTheme(ThemeChoice.light),
                           ),
                           ChoiceChip(
                             key: SettingsScreenKeys.themeChipFor(
@@ -73,9 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             ),
                             label: const Text('حسب النظام'),
                             selected: themeChoice == ThemeChoice.system,
-                            onSelected: _onThemeChoiceChanged(
-                              ThemeChoice.system,
-                            ),
+                            onSelected: (_) => _chooseTheme(ThemeChoice.system),
                           ),
                         ],
                       ),

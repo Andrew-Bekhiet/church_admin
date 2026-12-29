@@ -1,9 +1,23 @@
 import 'package:church_admin_lints/src/config/lint_options_loader.dart';
 import 'package:church_admin_lints/src/rule_base/house_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_assignment_in_argument/avoid_assignment_in_argument_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_nested_cascade/avoid_nested_cascade_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_private_widget_classes/avoid_private_widget_classes_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_returning_closures/avoid_returning_closures_rule.dart';
+import 'package:church_admin_lints/src/rules/dispose_last/dispose_last_rule.dart';
+import 'package:church_admin_lints/src/rules/dispose_returns_void/dispose_returns_void_rule.dart';
+import 'package:church_admin_lints/src/rules/prefer_stadium_border/prefer_stadium_border_rule.dart';
+import 'package:church_admin_lints/src/rules/widget_keys_last/widget_keys_last_rule.dart';
 
 abstract final class HouseRules {
   static List<HouseRule> all(LintOptionsLoader optionsLoader) => [
     AvoidNestedCascadeRule(optionsLoader: optionsLoader),
+    DisposeLastRule(optionsLoader: optionsLoader),
+    DisposeReturnsVoidRule(optionsLoader: optionsLoader),
+    WidgetKeysLastRule(optionsLoader: optionsLoader),
+    AvoidPrivateWidgetClassesRule(optionsLoader: optionsLoader),
+    AvoidReturningClosuresRule(optionsLoader: optionsLoader),
+    AvoidAssignmentInArgumentRule(optionsLoader: optionsLoader),
+    PreferStadiumBorderRule(optionsLoader: optionsLoader),
   ];
 }

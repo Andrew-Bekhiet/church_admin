@@ -86,14 +86,6 @@ class _LocalAuthLockState extends State<LocalAuthLock>
     return true;
   }
 
-  @override
-  void dispose() {
-    WidgetsBinding.instance.removeObserver(this);
-    widget.router.removeListener(_updateLock);
-    unawaited(_authChangesListener.cancel());
-    super.dispose();
-  }
-
   void _updateLock() {
     if (!mounted) return;
 
@@ -117,5 +109,13 @@ class _LocalAuthLockState extends State<LocalAuthLock>
     return isProtectedRouteOpen &&
         AuthBloc.I.isSignedIn &&
         LocalAuthService.I.shouldAuthenticate;
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    widget.router.removeListener(_updateLock);
+    unawaited(_authChangesListener.cancel());
+    super.dispose();
   }
 }

@@ -8,10 +8,10 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 ## Structure
 
-- **No private `_Foo` widget classes, test files included, and no `part`/`part of` beyond the two exceptions below.** A sealed class and its subclasses share one file while it stays under 420 lines; `avoid_multiple_declarations_per_file` allows that family, companions of 15 lines or fewer, and any `<Widget>Keys` companion (it extends `WidgetKeys`, which `analysis_options.yaml` exempts).
+- **No `part`/`part of` beyond the two exceptions below.** A sealed class and its subclasses share one file while it stays under 420 lines; `avoid_multiple_declarations_per_file` allows that family, companions of 15 lines or fewer, and any `<Widget>Keys` companion (it extends `WidgetKeys`, which `analysis_options.yaml` exempts).
 - **One `part` exception is the sealed `AppRoute` family**, which is too large for one file. `core/services/router/app_route.dart` is the library: it holds every import and a `part` per route, and each route stays in its feature's `presentation/navigation/` folder as a `part of` file. A part cannot import or have parts of its own, so a new route adds its imports to `app_route.dart`. A route's fields mirror its screen's constructor parameters, so callers build a route with the screen's own arguments: no wrapper extra objects. Tests cannot subclass `AppRoute`: use real routes and stub what the test router's `builder` renders.
 - **The sealed `AnalyticsEvent` family is the other `part` exception.** `core/analytics/domain/models/analytics_event.dart` is the library: it holds every import and a `part` per feature event file, and each feature's events stay in its `domain/analytics/` folder as a `part of` file. Enums or types that non-analytics code uses go in the feature's `domain/models/`, not in the part file. An event serialises itself and its properties; callers hand it domain values, never a ready-made property map, and feature domain models carry no analytics keys. Keep properties coarse enough to answer a product question: no counts of individual edits, durations in days rather than milliseconds.
-- **Widget keys live in a `<Widget>Keys` companion** (`abstract final class <Widget>Keys extends WidgetKeys`) right after the widget, in its file, however many keys it holds. A widget class never holds a static key itself.
+- **Widget keys live in a `<Widget>Keys` companion** (`abstract final class <Widget>Keys extends WidgetKeys`) at the end of the widget's file, however many keys it holds. A widget class never holds a static key itself.
 - **A key's value is a record of its Keys class and a symbol of the member's name**, so no two keys can be equal, whatever they are named:
 
   ```dart
@@ -27,7 +27,6 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **Never return widgets from methods** (`Widget _buildFoo()`). Extract a widget class, or if the subtree is small (under ~100 lines) inline it at the call site. Non-widget helpers returning `String`/data are fine.
 - **No top-level variables or functions.** Use `static` members on the class that owns them. Inside a class that has instances, a private helper is an instance method, not a `static` one, placed below the first member that calls it.
 - **Files under 350 lines; 420 is a hard maximum.** Split before you reach it.
-- **`dispose()` is the last member** of any class that has one (controllers, notifiers, form controllers, not only widget `State`).
 
 ## Idioms
 
@@ -42,11 +41,10 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **No provider for a plain Dart type** such as `Provider<List<AnalyticsBackend>>`. Build the list where it is consumed.
 - **A helper with one caller is inlined at that caller as an expression.** When it needs a name, make it a private method on the class. Never declare a nested (local) function.
 - **`Row.spacing` / `Column.spacing`** instead of `SizedBox` gaps; `MainAxisAlignment.space*` instead of `Expanded` where it fits; `Padding` instead of `SizedBox` in linear layouts.
-- **Shape APIs over numeric approximations.** `ShapeDecoration(shape: StadiumBorder())`, not `BorderRadius.circular(999)`; `EdgeInsetsDirectional.only(start:, end:)`, not `fromSTEB`; a bare `const Divider()` over one with hand-set colour and height — the theme owns those.
+- **Shape APIs over numeric approximations.** `EdgeInsetsDirectional.only(start:, end:)`, not `fromSTEB`; a bare `const Divider()` over one with hand-set colour and height — the theme owns those.
 - **Bind an indexed element to a local** (`final user = users[index];`) before using it more than once.
 - **Blank line between `switch` cases that each have their own body.** Stacked case labels that fall through to one shared body stay together with no blank line between them.
 - **Return early** rather than nesting in `else`; in loops, `continue` early instead of wrapping the rest of the body in a condition.
-- **`dispose()` returns `void`.** `Future<void> dispose() async` compiles and the analyzer accepts it, because any type is assignable to `void` in an override. It is still wrong: awaiting before `super.dispose()` defers the super call past the frame in which the framework treats the state as disposed. Close sinks with `unawaited(x.close())` and keep `dispose` synchronous.
 - **`close_sinks` does not catch a missing `dispose()`,** only an incomplete one. A `BehaviorSubject` field on a `State` with no `dispose` at all is invisible to it, so check by hand.
 - **Handle errors thoroughly** with typed Dart exceptions, and carry user-facing messages as error codes so they can be localised later.
 - **Presentation talks only to blocs/cubits and `application/` advanced_forms form controllers, never to repositories or data sources.** `AnalyticsService` and `LoggingService` are the exceptions: presentation may call them directly.
@@ -56,7 +54,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **Keep the upstream message** when mapping a Firebase error to a typed exception. The code drives the UI's wording; the original message is what explains the real cause.
 - **A data class carries the resolved value, not a mode flag plus its inputs.** `UserAdminSubgroup(title:)`, with the caller computing the title once, not `UserAdminSubgroup(splitByStudyYear:, studyYear:)` with a derived `title` getter.
 - **Name a callback for what it does** (`_loadNextPage`), not for the event that fires it (`_onUsersPageArrived`). Pass a tear-off (`onModeSelected: cubit.openFirstTabOf`) instead of a lambda that only forwards its argument.
-- **No assignment inside an argument or another expression**, such as `dao: groups = FakeGroupsDAO()`. Assign in its own statement first; in tests, a shared fake is a `late` variable assigned in `setUp`.
+- **No assignment inside another expression**, such as a list element. The analyzer reports only arguments.
 - **A queryable field's `FieldMetadata.name` is stored data.** Users' saved sort and second-line preferences and notification queries hold it as JSON, so renaming a field's Dart name silently drops what they saved. Give the backend's name through `@QueryableField(graphqlName:)` and leave `name` alone, or migrate the stored JSON in the same change.
 - **rxdart `share()` and `shareValue()` never reconnect after their last listener leaves.** `refCount` cancels the source and closes the subject at zero listeners, so a later listener gets the replayed value and then done. `switchMap` cancels the old inner stream before it listens to the new one, so a shared stream inside a `switchMap` mapper hits zero on every switch. `publishValue()` with an explicit `connect()` stays alive but replays the latest error to each new listener. Before sharing a stream across `switchMap` inners, write one test that pushes a later value after a switch and one that pushes an error; a request-count test alone passes on a frozen stream. `SharedCountSubscription` is the working example.
 - **Import Material and Cupertino from `package:material_ui`**, never `package:flutter/material.dart`.

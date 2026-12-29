@@ -45,7 +45,7 @@ class StoreFormController extends ObjectFormController<Store> {
 
   ViewableObjectListController<Family> familiesMatching(
     Stream<String?> search,
-  ) => SearchableDaoListController.over(_familiesDAO)(search);
+  ) => SearchableDaoListController.over(_familiesDAO, search);
 
   @override
   Store toObject() => initialDraft.copyWith(

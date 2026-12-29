@@ -39,12 +39,6 @@ class ListSelectionHostState extends State<ListSelectionHost> {
     ),
   );
 
-  @override
-  void dispose() {
-    unawaited(_activeSubscription?.cancel());
-    super.dispose();
-  }
-
   void register(
     ListSelectionCubit selection, {
     required ViewableObjectListController list,
@@ -74,6 +68,12 @@ class ListSelectionHostState extends State<ListSelectionHost> {
 
   void _endActiveSelectionUnlessPopped(bool didPop, Object? _) {
     if (!didPop) _active?.selection.endUnlessAlwaysActive();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_activeSubscription?.cancel());
+    super.dispose();
   }
 }
 

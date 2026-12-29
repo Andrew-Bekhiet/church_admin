@@ -7,10 +7,8 @@ class AddRuleItemSheet extends StatefulWidget {
   static Future<NewRuleItem?> pickNewItem(
     BuildContext context, {
     required WidgetBuilder sheet,
-    required Widget Function(ValueChanged<String> onChosen)? Function()
-    suggestions,
+    required Future<NewRuleItem?> Function() writeQuestion,
     required Future<NewRuleItem?> Function() writeVerses,
-    bool isOwn = false,
   }) async {
     final result = await showModalBottomSheet<AddRuleItemResult>(
       context: context,
@@ -21,11 +19,7 @@ class AddRuleItemSheet extends StatefulWidget {
 
     return switch (result) {
       AddNewItem(:final item) => item,
-      WriteQuestion() when context.mounted => QuestionSheet.showNew(
-        context,
-        isOwn: isOwn,
-        suggestions: suggestions(),
-      ),
+      WriteQuestion() when context.mounted => writeQuestion(),
       WriteVerses() when context.mounted => writeVerses(),
       WriteQuestion() || WriteVerses() || null => null,
     };

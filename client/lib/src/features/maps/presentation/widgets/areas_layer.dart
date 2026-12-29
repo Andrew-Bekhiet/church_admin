@@ -1,9 +1,13 @@
-part of 'data_geomap.dart';
+import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:flutter_map/flutter_map.dart';
+import 'package:latlong2/latlong.dart';
+import 'package:material_ui/material_ui.dart';
 
-class _AreasLayer extends StatelessWidget {
+class AreasLayer extends StatelessWidget {
   final Set<Area> areas;
-  const _AreasLayer({
+  const AreasLayer({
     required this.areas,
+    super.key,
   });
 
   @override

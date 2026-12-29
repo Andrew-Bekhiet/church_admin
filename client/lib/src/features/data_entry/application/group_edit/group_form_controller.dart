@@ -43,7 +43,7 @@ class GroupFormController extends ObjectFormController<Group>
 
   ViewableObjectListController<Service> servicesMatching(
     Stream<String?> search,
-  ) => SearchableDaoListController.over(_servicesDAO)(search);
+  ) => SearchableDaoListController.over(_servicesDAO, search);
 
   @override
   Group toObject() => initialDraft.copyWith(

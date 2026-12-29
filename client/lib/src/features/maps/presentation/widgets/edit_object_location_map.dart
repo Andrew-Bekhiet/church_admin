@@ -142,16 +142,6 @@ class _EditObjectLocationMap<T extends ViewableWithID>
     );
   }
 
-  @override
-  void dispose() {
-    unawaited(_mapOptionsStream.close());
-    unawaited(_userLocationSubject.close());
-    unawaited(resultObject.close());
-    _sheetScrollController.dispose();
-
-    super.dispose();
-  }
-
   void _setLocation(Point location, LocationSetMethod method) {
     _lastSetMethod = method;
     AnalyticsService.I.track(LocationSet(resultObject.value, method));
@@ -242,5 +232,15 @@ class _EditObjectLocationMap<T extends ViewableWithID>
     }
 
     return locationResult;
+  }
+
+  @override
+  void dispose() {
+    unawaited(_mapOptionsStream.close());
+    unawaited(_userLocationSubject.close());
+    unawaited(resultObject.close());
+    _sheetScrollController.dispose();
+
+    super.dispose();
   }
 }

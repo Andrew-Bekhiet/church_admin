@@ -43,6 +43,14 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   /// None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
 
+  late final _suggestions = switch (_questions) {
+    final questions? => (ValueChanged<String> onChosen) => RuleSuggestions(
+      questions: questions,
+      onChosen: onChosen,
+    ),
+    null => null,
+  };
+
   @override
   void initState() {
     super.initState();
@@ -139,7 +147,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
         context,
         entry: entry,
         oldAnswers: _oldAnswersOf(draft).of(entry.item.key),
-        suggestions: _suggestions(),
+        suggestions: _suggestions,
       ),
       RuleItem(verses: _?) => RuleVersesSheet.show(
         context,
@@ -174,7 +182,8 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     if (!context.isCurrentRoute) return;
     final item = await AddRuleItemSheet.pickNewItem(
       context,
-      suggestions: _suggestions,
+      writeQuestion: () =>
+          QuestionSheet.showNew(context, suggestions: _suggestions),
       writeVerses: () => RuleVersesSheet.showNew(
         context,
         startsOn: _cubit.state.draft.startsOn,
@@ -200,15 +209,6 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     from: draft.startsOn,
     today: draft.today,
   );
-
-  Widget Function(ValueChanged<String> onChosen)? _suggestions() =>
-      switch (_questions) {
-        final questions? => (onChosen) => RuleSuggestions(
-          questions: questions,
-          onChosen: onChosen,
-        ),
-        null => null,
-      };
 
   Future<void> _save() async {
     _cubit.showWhatStopsSaving();

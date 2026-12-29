@@ -38,14 +38,16 @@ class PersonsDAO extends FullCRUDDAO<Person>
       UpdateObjectConfig(
         document: documentNodeMutationupdatePerson,
         varsConstructor: _updatePersonVarsConstructor,
-        parserFn: db.parser.singleOrNullParser(fromJson, 'updatePersonsByPk'),
+        parserFn: (data) =>
+            db.parser.parseSingleOrNull(data, fromJson, 'updatePersonsByPk'),
       );
   @override
   late final CreateObjectConfig<Person> baseCreateObjectConfig =
       CreateObjectConfig(
         document: documentNodeMutationinsertPerson,
         varsConstructor: _createPersonVarsConstructor,
-        parserFn: db.parser.singleParser(fromJson, 'insertPersonsOne'),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, fromJson, 'insertPersonsOne'),
       );
 
   PersonsDAO({required super.db}) : super(fromJson: Person.fromJson);
@@ -103,7 +105,7 @@ class PersonsDAO extends FullCRUDDAO<Person>
       variables: Variables_Query_personServicesClassesGroups(
         id: personId.toUuid(),
       ).toJson(),
-      parserFn: db.parser.singleOrNullParser(Person.fromJson),
+      parserFn: (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsed(queryOptions);
@@ -118,7 +120,7 @@ class PersonsDAO extends FullCRUDDAO<Person>
       variables: Variables_Query_personsPhoneContacts(
         ids: personsIds.map((id) => id.toUuid()).toList(),
       ).toJson(),
-      parserFn: db.parser.listParser(Person.fromJson),
+      parserFn: (data) => db.parser.parseList(data, Person.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsed(queryOptions, onlineFirst: true);
@@ -237,7 +239,7 @@ class PersonsDAO extends FullCRUDDAO<Person>
         visitHistory: options.visitHistoryAnalysis,
         editHistory: options.editHistoryAnalysis,
       ).toJson(),
-      parserFn: db.parser.singleOrNullParser(Person.fromJson),
+      parserFn: (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
     );
 
     return graphQLClient.queryAndReturnParsedNullable(queryOptions);

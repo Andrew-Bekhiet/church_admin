@@ -152,12 +152,6 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    unawaited(controller.dispose());
-    super.dispose();
-  }
-
   void _onTypeChanged(QueryableType newType) {
     controller.changeSelectedQueryableType(newType);
   }
@@ -257,6 +251,12 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     await resultsSearchTracking.cancel();
     await viewableObjectListController.dispose();
     await searchQuery.close();
+  }
+
+  @override
+  void dispose() {
+    unawaited(controller.dispose());
+    super.dispose();
   }
 }
 

@@ -64,13 +64,6 @@ class _EditUserScreenState extends State<EditUserScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    unawaited(_cubit.close());
-
-    super.dispose();
-  }
-
   void _listenToFormState(BuildContext context, UserFormState state) {
     switch (state) {
       case UserFormSaved(:final uid):
@@ -105,4 +98,11 @@ class _EditUserScreenState extends State<EditUserScreen> {
       'لا يمكنك إضافة مستخدم خارج نطاق صلاحياتك',
     _ => error.toString(),
   };
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+
+    super.dispose();
+  }
 }

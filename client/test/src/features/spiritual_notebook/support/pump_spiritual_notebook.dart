@@ -19,7 +19,8 @@ abstract final class SpiritualNotebookTestApp {
       supportedLocales: const [Locale('ar', 'EG')],
       locale: const Locale('ar', 'EG'),
       theme: theme ?? _themeOf(brightness),
-      builder: _rtlBuilder(disableAnimations: disableAnimations),
+      builder: (context, appChild) =>
+          _inRtl(context, appChild, disableAnimations: disableAnimations),
       home: Scaffold(body: child),
     ),
   );
@@ -41,7 +42,8 @@ abstract final class SpiritualNotebookTestApp {
         supportedLocales: const [Locale('ar', 'EG')],
         locale: const Locale('ar', 'EG'),
         theme: _themeOf(Brightness.light),
-        builder: _rtlBuilder(disableAnimations: disableAnimations),
+        builder: (context, appChild) =>
+            _inRtl(context, appChild, disableAnimations: disableAnimations),
       ),
     );
 
@@ -53,14 +55,15 @@ abstract final class SpiritualNotebookTestApp {
     extensions: [SpiritualNotebookColors.forBrightness(brightness)],
   );
 
-  static TransitionBuilder _rtlBuilder({required bool disableAnimations}) =>
-      (context, appChild) => MediaQuery(
-        data: MediaQuery.of(
-          context,
-        ).copyWith(disableAnimations: disableAnimations),
-        child: Directionality(
-          textDirection: TextDirection.rtl,
-          child: appChild ?? const SizedBox.shrink(),
-        ),
-      );
+  static Widget _inRtl(
+    BuildContext context,
+    Widget? appChild, {
+    required bool disableAnimations,
+  }) => MediaQuery(
+    data: MediaQuery.of(context).copyWith(disableAnimations: disableAnimations),
+    child: Directionality(
+      textDirection: TextDirection.rtl,
+      child: appChild ?? const SizedBox.shrink(),
+    ),
+  );
 }

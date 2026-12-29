@@ -77,12 +77,6 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
     );
   }
 
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
   void _submit() => Navigator.of(context).pop(
     MapsLinkDialogResult(
       link: _controller.text,
@@ -109,5 +103,11 @@ class _MapsLinkDialogState extends State<MapsLinkDialog> {
         selection: TextSelection(baseOffset: 0, extentOffset: text.length),
       );
     });
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
   }
 }

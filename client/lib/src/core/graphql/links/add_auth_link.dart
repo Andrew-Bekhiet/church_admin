@@ -45,10 +45,8 @@ class AddAuthLink extends Link {
 
   void reconnectSocket() => _wsLink?.getSocketClient?.onConnectionLost();
 
-  HttpLinkHeaders Function(HttpLinkHeaders?) _getHeadersWithToken(
-    String token,
-  ) =>
-      (headers) => HttpLinkHeaders(
+  HttpLinkHeaders _withToken(HttpLinkHeaders? headers, String token) =>
+      HttpLinkHeaders(
         headers: {
           ...headers?.headers ?? {},
           'Authorization': 'Bearer $token',
@@ -74,7 +72,7 @@ class AddAuthLink extends Link {
         .asyncExpand(
           (t) => _httpLink!.request(
             request.updateContextEntry<HttpLinkHeaders>(
-              _getHeadersWithToken(t),
+              (headers) => _withToken(headers, t),
             ),
             forward,
           ),

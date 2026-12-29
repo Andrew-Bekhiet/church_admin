@@ -57,7 +57,7 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
         variables: _getEffectiveStreamAllVars(streamAllConfig, request),
         parserFn:
             streamAllConfig.parserFn ??
-            db.parser.singleListParser(fromJson, pageSize: pageSize),
+            ((data) => db.parser.parsePage(data, fromJson, pageSize: pageSize)),
       ),
       onlineFirst: onlineFirst,
     );
@@ -157,10 +157,11 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
               variables: _getEffectiveStreamAllVars(streamAllConfig, request),
               parserFn:
                   streamAllConfig.parserFn ??
-                  db.parser.singleListParser(
+                  ((data) => db.parser.parsePage(
+                    data,
                     fromJson,
                     pageSize: request.pageSize,
-                  ),
+                  )),
             ),
       ),
       countStream,
@@ -199,7 +200,7 @@ mixin StreamableDAO<T extends ViewableWithID> on DAOBase<T> {
                     {},
                 parserFn:
                     streamSingleByIdConfig.parserFn ??
-                    db.parser.singleOrNullParser(fromJson),
+                    ((data) => db.parser.parseSingleOrNull(data, fromJson)),
               ),
         )
         .map((p) => p.parsedData);

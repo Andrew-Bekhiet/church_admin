@@ -147,18 +147,6 @@ class _LoginScreenState extends State<LoginScreen> {
     );
   }
 
-  @override
-  void dispose() {
-    _emailController.dispose();
-    _passwordController.dispose();
-    _passwordConfirmationController.dispose();
-
-    _termsOfServiceRecognizer.dispose();
-    _privacyPolicyRecognizer.dispose();
-
-    super.dispose();
-  }
-
   Future<void> _submit() async {
     if (!(_formKey.currentState?.validate() ?? false)) return;
 
@@ -186,5 +174,17 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     }
+  }
+
+  @override
+  void dispose() {
+    _emailController.dispose();
+    _passwordController.dispose();
+    _passwordConfirmationController.dispose();
+
+    _termsOfServiceRecognizer.dispose();
+    _privacyPolicyRecognizer.dispose();
+
+    super.dispose();
   }
 }

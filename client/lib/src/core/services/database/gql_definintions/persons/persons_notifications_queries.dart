@@ -21,11 +21,8 @@ class PersonsNotificationsQueries {
           where: where,
           limit: limit,
         ).toJson(),
-        parserFn: (json) => db.parser
-            .singleListParser(
-              Person.fromJson,
-              pageSize: limit ?? 100,
-            )(json)
+        parserFn: (data) => db.parser
+            .parsePage(data, Person.fromJson, pageSize: limit ?? 100)
             .data,
       ),
     );
