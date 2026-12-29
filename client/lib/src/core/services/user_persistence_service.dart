@@ -16,12 +16,13 @@ class UserPersistenceService {
 
   late final StreamSubscription<bool> _connectivitySubscription;
 
-  bool get canRecordPersistence =>
-      recordPersistence && _auth.currentUserData != null;
-
-  String get _currentUid =>
-      _auth.currentUserData?.uid ??
-      (throw StateError('Only a signed-in user has a last seen record'));
+  DatabaseReference? get _lastSeenReferenceIfRecorded =>
+      switch (_auth.currentUserData) {
+        final user? when recordPersistence => _firebaseDatabase.ref().child(
+          'Users/${user.uid}/lastSeen',
+        ),
+        _ => null,
+      };
 
   UserPersistenceService({
     required this._firebaseDatabase,
@@ -40,43 +41,23 @@ class UserPersistenceService {
     await recordActive();
   }
 
-  Future<void> scheduleOnDisconnect() async {
-    if (!canRecordPersistence) return;
+  Future<void> recordActive() async {
+    final lastSeen = _lastSeenReferenceIfRecorded;
+    if (lastSeen == null) return;
 
-    await _firebaseDatabase
-        .ref()
-        .child('Users/$_currentUid/lastSeen')
+    await lastSeen.set('Active');
+    await lastSeen
         .onDisconnect()
         .set(ServerValue.timestamp)
         .catchError((_) => null);
   }
 
-  Future<void> cancelOnDisconnect() async {
-    await _firebaseDatabase
-        .ref()
-        .child('Users/$_currentUid/lastSeen')
-        .onDisconnect()
-        .cancel();
-  }
-
-  Future<void> recordActive() async {
-    if (!canRecordPersistence) return;
-
-    await _firebaseDatabase
-        .ref()
-        .child('Users/$_currentUid/lastSeen')
-        .set('Active');
-    await scheduleOnDisconnect();
-  }
-
   Future<void> recordLastSeen() async {
-    if (!canRecordPersistence) return;
+    final lastSeen = _lastSeenReferenceIfRecorded;
+    if (lastSeen == null) return;
 
-    await _firebaseDatabase
-        .ref()
-        .child('Users/$_currentUid/lastSeen')
-        .set(ServerValue.timestamp);
-    await cancelOnDisconnect();
+    await lastSeen.set(ServerValue.timestamp);
+    await lastSeen.onDisconnect().cancel();
   }
 
   @mustCallSuper

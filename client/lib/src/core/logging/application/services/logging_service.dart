@@ -201,9 +201,7 @@ class LoggingService {
     showDialog<void>(
       context: context,
       builder: (_) => CAErrorDialog(
-        exception:
-            record.error ??
-            (throw StateError('Only a record with an error has a dialog')),
+        exception: record.error ?? _formatRecordMessage(record),
       ),
     );
 
