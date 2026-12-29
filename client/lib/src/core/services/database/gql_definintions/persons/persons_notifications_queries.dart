@@ -21,11 +21,12 @@ class PersonsNotificationsQueries {
           where: where,
           limit: limit,
         ).toJson(),
-        parserFn: (json) => db.parser
-            .singleListParser(
+        parserFn: (data) => db.parser
+            .parsePage(
+              data,
               Person.fromJson,
-              pageSize: limit ?? 100,
-            )(json)
+              pageSize: limit ?? PaginatableStream.defaultPageSize,
+            )
             .data,
       ),
     );
@@ -140,14 +141,7 @@ class PersonsNotificationsQueries {
       where: [
         Input_PersonsBoolExp(
           birthday: Input_StringComparisonExp(
-            //2022-06-25T12:30:00.440Z => 06-25
-            $_eq: date
-                .toIso8601String()
-                .split('-')
-                .sublist(1, 3)
-                .join('-')
-                .split('T')
-                .first,
+            $_eq: BirthdayOperator.valueFormat.format(date),
           ),
         ),
       ],

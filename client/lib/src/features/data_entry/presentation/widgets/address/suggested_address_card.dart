@@ -36,6 +36,7 @@ class SuggestedAddressCard extends StatelessWidget {
                       ),
                     ),
                     TextButton.icon(
+                      key: SuggestedAddressCardKeys.useSuggestion,
                       onPressed: onUseSuggestion,
                       icon: const Icon(Symbols.done),
                       label: const Text('استخدام العنوان المقترح'),
@@ -57,4 +58,11 @@ class SuggestedAddressCard extends StatelessWidget {
       },
     );
   }
+}
+
+abstract final class SuggestedAddressCardKeys extends WidgetKeys {
+  static const Key useSuggestion = ValueKey((
+    SuggestedAddressCardKeys,
+    #useSuggestion,
+  ));
 }

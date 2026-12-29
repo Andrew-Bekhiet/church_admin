@@ -113,7 +113,8 @@ class Street extends ViewableWithIDAndImage
   }
 }
 
-List<Area>? streetsAreasFromJson(List? data) =>
-    data?.map((e) => Area.fromJson(e['area'])).toList();
+List<Area>? streetsAreasFromJson(List<dynamic>? data) => data
+    ?.map((e) => Area.fromJson((e as Map)['area'] as Map<String, Object?>))
+    .toList();
 List<Json>? streetsAreasToJson(List<Area>? areas) =>
     areas?.map((e) => {'area': e.toJson()}).toList();

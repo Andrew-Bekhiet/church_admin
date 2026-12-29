@@ -25,7 +25,7 @@ class EditMeetingFields extends StatelessWidget {
         ),
         ListenableBuilder(
           listenable: Listenable.merge([form.studyYear, form.gender]),
-          builder: (context, _) =>
+          builder: (_, _) =>
               AdvancedDropdownField<MeetingAudience, MeetingEditError>(
                 key: EditMeetingFieldsKeys.audience,
                 field: form.audience,
@@ -51,7 +51,7 @@ class EditMeetingFields extends StatelessWidget {
           ),
           AdvancedFieldBuilder<StudyYear?, MeetingEditError>(
             field: form.studyYear,
-            builder: (context, _, _) => AdvancedGenderField<MeetingEditError>(
+            builder: (_, _, _) => AdvancedGenderField<MeetingEditError>(
               key: EditMeetingFieldsKeys.gender,
               field: form.gender,
               maleLabel: 'بنيــن',

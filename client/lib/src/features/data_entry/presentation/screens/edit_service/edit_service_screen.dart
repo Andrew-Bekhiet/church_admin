@@ -38,7 +38,7 @@ class _EditServiceScreenState extends State<EditServiceScreen> {
     return EditObjectScaffold<Service>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (service) =>
           ViewServiceRoute(id: service.id, service: service),
       nameHint: 'اسم الخدمة',
@@ -80,6 +80,6 @@ class _EditServiceScreenState extends State<EditServiceScreen> {
   }
 }
 
-abstract final class EditServiceScreenKeys {
-  static const Key studyYears = ValueKey('Edit Service Study Years Key');
+abstract final class EditServiceScreenKeys extends WidgetKeys {
+  static const Key studyYears = ValueKey((EditServiceScreenKeys, #studyYears));
 }

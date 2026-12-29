@@ -25,7 +25,7 @@ interface class AuthStorage {
     final authDataJson = await _secureStorage.read(key: authUserKey);
 
     return authDataJson != null
-        ? AuthUser.fromJson(jsonDecode(authDataJson))
+        ? AuthUser.fromJson(jsonDecode(authDataJson) as Map<String, dynamic>)
         : null;
   }
 
@@ -54,7 +54,9 @@ interface class AuthStorage {
   Future<User?> getUserFromCache() async {
     final userJson = await _secureStorage.read(key: userKey);
 
-    return userJson != null ? User.fromJson(jsonDecode(userJson)) : null;
+    return userJson != null
+        ? User.fromJson(jsonDecode(userJson) as Map<String, Object?>)
+        : null;
   }
 
   Future<void> writeUserToCache(User? user) async {

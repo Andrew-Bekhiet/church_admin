@@ -10,11 +10,10 @@ part 'program_streak_def.g.dart';
 @coreModel
 @coreFromJson
 class ProgramStreakDef with _$ProgramStreakDef {
-  /// [key] of the streak's `milestones`.
   static Object? _inMilestones(Map<dynamic, dynamic> json, String key) =>
       CoreJson.object(json, 'milestones')[key];
 
-  /// The numbers in [key] of the streak's `milestones`, smallest first.
+  // The numbers in [key] of the streak's `milestones`, smallest first.
   static Object? _sortedMilestones(Map<dynamic, dynamic> json, String key) =>
       CoreJson.list(
         CoreJson.object(json, 'milestones'),

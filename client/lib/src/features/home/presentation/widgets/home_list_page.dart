@@ -19,7 +19,7 @@ class HomeListPage extends StatelessWidget {
               previous.currentTabIndex != current.currentTabIndex ||
               previous.currentTabTotal != current.currentTabTotal ||
               previous.listTypeOf(tab) != current.listTypeOf(tab),
-          builder: (context, state) {
+          builder: (_, state) {
             final isCurrent = state.currentTab == tab;
 
             return HomeListHeader(

@@ -18,7 +18,7 @@ class ImageObjectWidget extends StatelessWidget {
   final BorderRadius? borderRadius;
   final double? blurhashSize;
 
-  void Function() _onImageTap(
+  void _openFullscreen(
     BuildContext context, {
     required String downloadUrlOrCache,
     required String cacheKey,
@@ -27,40 +27,38 @@ class ImageObjectWidget extends StatelessWidget {
     required IconData defaultIcon,
     required Widget imagePlaceholder,
   }) {
-    return () {
-      AnalyticsService.I.track(PhotoFullscreenOpen(imageObject));
-      Navigator.of(context).push(
-        PageRouteBuilder(
-          opaque: false,
-          barrierDismissible: true,
-          barrierColor: Colors.black45,
-          pageBuilder: (context, _, _) => Dialog(
-            backgroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            child: Hero(
-              transitionOnUserGestures: true,
-              tag: heroTag ?? imageObject,
-              child: PhotoView.customChild(
-                backgroundDecoration: const BoxDecoration(
-                  color: Colors.transparent,
-                ),
-                tightMode: true,
-                childSize: constraints.smallest,
-                child: ImageObjectFromUrl(
-                  cacheKey: cacheKey,
-                  defaultIcon: defaultIcon,
-                  imageUrl: downloadUrlOrCache,
-                  maxHeight: constraints.maxHeight,
-                  fullQuality: true,
-                  hasBlurhash: hasBlurhash,
-                  imagePlaceholder: imagePlaceholder,
-                ),
+    AnalyticsService.I.track(PhotoFullscreenOpen(imageObject));
+    Navigator.of(context).push(
+      PageRouteBuilder<void>(
+        opaque: false,
+        barrierDismissible: true,
+        barrierColor: Colors.black45,
+        pageBuilder: (_, _, _) => Dialog(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          child: Hero(
+            transitionOnUserGestures: true,
+            tag: heroTag ?? imageObject,
+            child: PhotoView.customChild(
+              backgroundDecoration: const BoxDecoration(
+                color: Colors.transparent,
+              ),
+              tightMode: true,
+              childSize: constraints.smallest,
+              child: ImageObjectFromUrl(
+                cacheKey: cacheKey,
+                defaultIcon: defaultIcon,
+                imageUrl: downloadUrlOrCache,
+                maxHeight: constraints.maxHeight,
+                fullQuality: true,
+                hasBlurhash: hasBlurhash,
+                imagePlaceholder: imagePlaceholder,
               ),
             ),
           ),
         ),
-      );
-    };
+      ),
+    );
   }
 
   ImageObjectWidget(
@@ -84,19 +82,23 @@ class ImageObjectWidget extends StatelessWidget {
     );
     final constraints = BoxConstraints.expand(width: size, height: size);
     final String cacheKey = imageObject.imageInfo.photoCacheKey;
-    final BorderRadius? borderRadius = circleCrop
-        ? null
-        : this.borderRadius ??
-              (isDense ? denseClipBorderRadius : clipBorderRadius);
+    final ShapeBorder imageShape = circleCrop
+        ? const CircleBorder()
+        : RoundedRectangleBorder(
+            borderRadius:
+                borderRadius ??
+                (isDense ? denseClipBorderRadius : clipBorderRadius),
+          );
 
     return Hero(
       transitionOnUserGestures: true,
       tag: heroTag ?? imageObject,
       child: Builder(
-        builder: (context) {
+        builder: (_) {
           if (!imageObject.hasImage) {
             return Icon(
               defaultIcon,
+              key: ImageObjectWidgetKeys.defaultIcon,
               size: size,
             );
           }
@@ -110,9 +112,7 @@ class ImageObjectWidget extends StatelessWidget {
             child: Material(
               type: MaterialType.transparency,
               clipBehavior: Clip.antiAlias,
-              shape: circleCrop
-                  ? const CircleBorder()
-                  : RoundedRectangleBorder(borderRadius: borderRadius!),
+              shape: imageShape,
               child: FutureBuilder<String>(
                 key: ValueKey(cacheKey),
                 initialData: cachedImageUrl,
@@ -141,7 +141,7 @@ class ImageObjectWidget extends StatelessWidget {
                   );
 
                   return InkWell(
-                    onTap: _onImageTap(
+                    onTap: () => _openFullscreen(
                       context,
                       downloadUrlOrCache: downloadUrlOrCache,
                       cacheKey: cacheKey,
@@ -160,4 +160,11 @@ class ImageObjectWidget extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ImageObjectWidgetKeys extends WidgetKeys {
+  static const Key defaultIcon = ValueKey((
+    ImageObjectWidgetKeys,
+    #defaultIcon,
+  ));
 }

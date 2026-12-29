@@ -1,0 +1,62 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// A rule's questions under their title, with the way to the standing ones.
+class RuleQuestionsSection extends StatelessWidget {
+  final List<RuleEntry> entries;
+  final List<CoreCohort> knownCohorts;
+  final ValueChanged<RuleEntry>? onTap;
+
+  /// Questions are shown and take no tap.
+  final bool locksQuestions;
+
+  final bool isReadOnly;
+  final bool isReadersOwn;
+
+  /// Closed while [onTap] is none.
+  final VoidCallback? onStandingQuestions;
+
+  final String? removedLabel;
+
+  const RuleQuestionsSection({
+    required this.entries,
+    required this.knownCohorts,
+    required this.onTap,
+    required this.locksQuestions,
+    required this.isReadOnly,
+    required this.onStandingQuestions,
+    this.isReadersOwn = false,
+    this.removedLabel,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: 8,
+    children: [
+      RuleSectionTitle(
+        title: RuleItemSection.questions.label,
+        trailing: onStandingQuestions == null
+            ? null
+            : TextButton(
+                key: RuleSectionsViewKeys.standingQuestions,
+                style: TextButton.styleFrom(
+                  foregroundColor: ColorScheme.of(context).onSurface,
+                ),
+                onPressed: onTap == null ? null : onStandingQuestions,
+                child: const Text('الأسئلة الثابتة'),
+              ),
+      ),
+      RuleQuestionList(
+        entries: entries,
+        knownCohorts: knownCohorts,
+        onTap: locksQuestions ? null : onTap,
+        showsAnswerReader: onStandingQuestions != null,
+        isReadOnly: isReadOnly,
+        isReadersOwn: isReadersOwn,
+        removedLabel: removedLabel,
+      ),
+    ],
+  );
+}

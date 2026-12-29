@@ -10,6 +10,8 @@ import 'package:mocktail/mocktail.dart';
 void main() {
   const privateDetails = 'Private member details';
   const onboarding = 'Onboarding';
+  const privateDetailsKey = ValueKey(#privateDetails);
+  const onboardingKey = ValueKey(#onboarding);
   const home = HomeScreenRoute();
   const details = ViewPersonRoute(id: 'person-id');
   const onboardingRoute = LoginRoute();
@@ -77,12 +79,14 @@ void main() {
         ViewPersonRoute() => const Scaffold(
           body: Column(
             children: [
-              Text(privateDetails),
+              Text(privateDetails, key: privateDetailsKey),
               TextField(autofocus: true),
             ],
           ),
         ),
-        LoginRoute() => const Scaffold(body: Text(onboarding)),
+        LoginRoute() => const Scaffold(
+          body: Text(onboarding, key: onboardingKey),
+        ),
         _ => route.build(context),
       },
     );
@@ -111,7 +115,7 @@ void main() {
     (tester) async {
       await openApp(tester, at: [home, details]);
 
-      expect(find.text(privateDetails).hitTestable(), findsOneWidget);
+      expect(find.byKey(privateDetailsKey).hitTestable(), findsOneWidget);
       expect(lockScreen, findsNothing);
     },
   );
@@ -124,7 +128,7 @@ void main() {
 
       await setReauthDue(tester, due: true);
 
-      expect(find.text(privateDetails).hitTestable(), findsNothing);
+      expect(find.byKey(privateDetailsKey).hitTestable(), findsNothing);
       expect(lockScreen.hitTestable(), findsOneWidget);
     },
   );
@@ -160,7 +164,7 @@ void main() {
 
       await setReauthDue(tester, due: true);
 
-      expect(find.text(onboarding).hitTestable(), findsOneWidget);
+      expect(find.byKey(onboardingKey).hitTestable(), findsOneWidget);
       expect(lockScreen, findsNothing);
     },
   );
@@ -173,7 +177,7 @@ void main() {
 
       await setReauthDue(tester, due: false);
 
-      expect(find.text(privateDetails).hitTestable(), findsOneWidget);
+      expect(find.byKey(privateDetailsKey).hitTestable(), findsOneWidget);
       expect(lockScreen, findsNothing);
     },
   );
@@ -212,7 +216,7 @@ void main() {
       await tester.pumpAndSettle();
       await setReauthDue(tester, due: false);
 
-      expect(find.text(privateDetails).hitTestable(), findsOneWidget);
+      expect(find.byKey(privateDetailsKey).hitTestable(), findsOneWidget);
     },
   );
 

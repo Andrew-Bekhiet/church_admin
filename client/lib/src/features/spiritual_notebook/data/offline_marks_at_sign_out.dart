@@ -48,7 +48,6 @@ class OfflineMarksAtSignOut {
     }
   }
 
-  /// Forgets the marks still queued; returns how many there were.
   Future<int> _forgetQueuedMarks() async {
     final unsent = await _offlineMarkQueue.readAll();
     await _offlineMarkQueue.clear();

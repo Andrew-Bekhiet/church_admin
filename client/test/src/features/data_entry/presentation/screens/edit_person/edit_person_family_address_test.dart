@@ -67,8 +67,11 @@ void main() {
       'address read-only', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    await harness.scrollTo(tester, find.text('العائلة'));
-    await tester.tap(find.text('العائلة'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditHouseholdSectionKeys.familyField),
+    );
+    await tester.tap(find.byKey(PersonEditHouseholdSectionKeys.familyField));
     await tester.pumpAndSettle();
     await tester.tap(familyItem(otherFamily.id));
     await tester.pumpAndSettle();

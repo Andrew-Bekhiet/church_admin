@@ -12,18 +12,24 @@ class HomeSearchResultsView extends StatelessWidget {
 
     return switch (state) {
       HomeSearchIdle() => Center(
-        child: Text('ابدأ بالكتابة للبحث ...', style: textTheme.headlineSmall),
+        child: Text(
+          'ابدأ بالكتابة للبحث ...',
+          key: HomeSearchResultsViewKeys.idleMessage,
+          style: textTheme.headlineSmall,
+        ),
       ),
       HomeSearchLoading() => const Center(child: CircularProgressIndicator()),
       HomeSearchNothingFound() => Center(
         child: Text(
           'لم يتم العثور على أي نتائج',
+          key: HomeSearchResultsViewKeys.nothingFoundMessage,
           style: textTheme.headlineSmall,
         ),
       ),
       HomeSearchFailed() => Center(
         child: Text(
           'حدث خطأ أثناء البحث، حاول مرة أخرى',
+          key: HomeSearchResultsViewKeys.failedMessage,
           style: textTheme.headlineSmall,
         ),
       ),
@@ -32,7 +38,7 @@ class HomeSearchResultsView extends StatelessWidget {
           bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
         itemCount: sections.length,
-        itemBuilder: (context, index) {
+        itemBuilder: (_, index) {
           final section = sections[index];
 
           return Column(
@@ -44,7 +50,11 @@ class HomeSearchResultsView extends StatelessWidget {
                   horizontal: 8,
                   vertical: 10,
                 ),
-                child: Text(section.label, style: textTheme.headlineSmall),
+                child: Text(
+                  section.label,
+                  key: HomeSearchResultsViewKeys.sectionTitleFor(section),
+                  style: textTheme.headlineSmall,
+                ),
               ),
               Padding(
                 padding: const EdgeInsetsDirectional.symmetric(
@@ -74,4 +84,25 @@ class HomeSearchResultsView extends StatelessWidget {
       ),
     };
   }
+}
+
+abstract final class HomeSearchResultsViewKeys extends WidgetKeys {
+  static const Key idleMessage = ValueKey((
+    HomeSearchResultsViewKeys,
+    #idleMessage,
+  ));
+  static const Key nothingFoundMessage = ValueKey((
+    HomeSearchResultsViewKeys,
+    #nothingFoundMessage,
+  ));
+  static const Key failedMessage = ValueKey((
+    HomeSearchResultsViewKeys,
+    #failedMessage,
+  ));
+
+  static Key sectionTitleFor(HomeSearchSection section) => ValueKey((
+    HomeSearchResultsViewKeys,
+    #sectionTitleFor,
+    section.label,
+  ));
 }

@@ -44,6 +44,9 @@ class EditPersonSaveButton extends StatelessWidget {
   }
 }
 
-abstract final class EditPersonSaveButtonKeys {
-  static const Key saveButton = ValueKey('Edit Person Save Button Key');
+abstract final class EditPersonSaveButtonKeys extends WidgetKeys {
+  static const Key saveButton = ValueKey((
+    EditPersonSaveButtonKeys,
+    #saveButton,
+  ));
 }

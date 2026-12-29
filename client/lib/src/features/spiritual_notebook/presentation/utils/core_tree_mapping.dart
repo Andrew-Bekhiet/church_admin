@@ -7,12 +7,19 @@ import 'package:khen_efi_tree/khen_efi_tree.dart';
 ///
 /// The Core decides the tree; this only picks the drawing for it.
 class CoreTreeMapping {
-  /// The Core counts thirst in levels 1 to 15 (the program's
-  /// `tree.thirst_levels`): 14 steps from the first to the last.
+  // The Core counts thirst in levels 1 to 15 (the program's
+  // `tree.thirst_levels`): 14 steps from the first to the last.
   static const double _thirstSteps = 14;
+  static const int _lastSeedStage = 2;
+  static const int _lastSproutStage = 5;
+  static const int _lastSeedlingStage = 8;
+  static const int _lastYoungTreeStage = 11;
+  static const int _lastLeafyTreeStage = 15;
+  static const int _lastBigTreeStage = 20;
+  static const int _lastFruitingTreeStage = 25;
 
-  /// Level 1 is also the first hours of thirst (core-api `thirstOf`): half a
-  /// step draws that tree drier than a watered one and wetter than level 2.
+  // Level 1 is also the first hours of thirst (core-api `thirstOf`): half a
+  // step draws that tree drier than a watered one and wetter than level 2.
   static const double _firstHoursOfThirst = 0.5;
 
   /// The program's stages: they name the shape of a tree the Core sends
@@ -22,49 +29,46 @@ class CoreTreeMapping {
   const CoreTreeMapping({this.stages = const []});
 
   TreeInput inputOf(TreeSnapshot tree) {
-    final namedShape = [
-      tree.shape,
-      stages.firstWhereOrNull((def) => def.stage == tree.stage)?.name,
-    ].firstWhereOrNull((shape) => _stageDrawnFor(shape) != null);
+    final stageDef = stages.firstWhereOrNull((def) => def.stage == tree.stage);
+    final namedShape =
+        TreeShape.maybeFromWire(tree.shape) ??
+        TreeShape.maybeFromWire(stageDef?.name);
     final emptyGround = namedShape == null && tree.stage <= 0;
     final shape = namedShape ?? _shapeAtStage(tree.stage);
     final thirst = _thirstOf(tree);
 
     return TreeInput(
-      stage: _stageDrawnFor(shape) ?? TreeStage.seed,
+      stage: _stageDrawnFor(shape),
       thirst: thirst,
-      fruits: shape == 'fruiting_tree' || shape == 'perennial_tree'
-          ? tree.shapePart ?? 1
-          : 0,
+      fruits: shape.bearsFruit ? tree.shapePart ?? 1 : 0,
       thirstIntensity: _thirstIntensityOf(thirst, tree.thirst.level),
       emptyGround: emptyGround,
     );
   }
 
-  /// The drawing of the Core's shape names; null for a name it does not
-  /// know.
-  TreeStage? _stageDrawnFor(String? shape) => switch (shape) {
-    'seed' => TreeStage.seed,
-    'sprout' => TreeStage.sprout,
-    'seedling' => TreeStage.sapling,
-    'young_tree' => TreeStage.young,
-    'leafy_tree' => TreeStage.leafy,
-    'big_tree' || 'fruiting_tree' || 'perennial_tree' => TreeStage.big,
-    _ => null,
+  TreeStage _stageDrawnFor(TreeShape shape) => switch (shape) {
+    TreeShape.seed => TreeStage.seed,
+    TreeShape.sprout => TreeStage.sprout,
+    TreeShape.seedling => TreeStage.sapling,
+    TreeShape.youngTree => TreeStage.young,
+    TreeShape.leafyTree => TreeStage.leafy,
+    TreeShape.bigTree ||
+    TreeShape.fruitingTree ||
+    TreeShape.perennialTree => TreeStage.big,
   };
 
-  /// The shape of each of the program's thirty stages (core-api
-  /// `program_v5_tree_rules`), for a tree that comes with neither a shape
-  /// nor its program.
-  String _shapeAtStage(int stage) => switch (stage) {
-    <= 2 => 'seed',
-    <= 5 => 'sprout',
-    <= 8 => 'seedling',
-    <= 11 => 'young_tree',
-    <= 15 => 'leafy_tree',
-    <= 20 => 'big_tree',
-    <= 25 => 'fruiting_tree',
-    _ => 'perennial_tree',
+  // The shape of each of the program's thirty stages (core-api
+  // `program_v5_tree_rules`), for a tree that comes with neither a shape
+  // nor its program.
+  TreeShape _shapeAtStage(int stage) => switch (stage) {
+    <= _lastSeedStage => TreeShape.seed,
+    <= _lastSproutStage => TreeShape.sprout,
+    <= _lastSeedlingStage => TreeShape.seedling,
+    <= _lastYoungTreeStage => TreeShape.youngTree,
+    <= _lastLeafyTreeStage => TreeShape.leafyTree,
+    <= _lastBigTreeStage => TreeShape.bigTree,
+    <= _lastFruitingTreeStage => TreeShape.fruitingTree,
+    _ => TreeShape.perennialTree,
   };
 
   Thirst _thirstOf(TreeSnapshot tree) {
@@ -80,7 +84,6 @@ class CoreTreeMapping {
     };
   }
 
-  /// 0 (watered) to 1 (the last level), from the Core's thirst [level].
   double _thirstIntensityOf(Thirst thirst, int level) {
     if (level <= 0) return 0;
 

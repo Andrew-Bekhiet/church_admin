@@ -6,20 +6,12 @@ class ViewableObjectListIndexedItem<T extends Viewable>
     extends StatelessWidget {
   final int index;
   final List<T> items;
-  final ViewableObjectListController<T> objectsController;
-  final ViewableObjectListType type;
-  final bool addSeparator;
-  final ItemBuilder<T>? itemBuilder;
-  final ViewableObjectWidgetConfig<T>? viewableObjectWidgetConfig;
+  final ViewableObjectList<T> list;
 
   const ViewableObjectListIndexedItem({
     required this.index,
     required this.items,
-    required this.objectsController,
-    required this.type,
-    required this.addSeparator,
-    this.itemBuilder,
-    this.viewableObjectWidgetConfig,
+    required this.list,
     super.key,
   });
 
@@ -27,11 +19,12 @@ class ViewableObjectListIndexedItem<T extends Viewable>
   Widget build(BuildContext context) {
     if (index >= items.length) {
       return StreamBuilder(
-        stream: objectsController.onLoadingChanged,
-        builder: (context, state) =>
+        stream: list.objectsController.onLoadingChanged,
+        builder: (_, state) =>
             state.hasData &&
                 state.requireData &&
-                (type != ViewableObjectListType.list || index == items.length)
+                (list.type != ViewableObjectListType.list ||
+                    index == items.length)
             ? const Center(child: CircularProgressIndicator())
             : const SizedBox(height: 120),
       );
@@ -41,12 +34,12 @@ class ViewableObjectListIndexedItem<T extends Viewable>
       key: ValueKey(items[index]),
       item: items[index],
       selection: context.read<ListSelectionCubit>(),
-      itemBuilder: itemBuilder,
-      viewableObjectWidgetConfig: viewableObjectWidgetConfig,
+      itemBuilder: list.itemBuilder,
+      viewableObjectWidgetConfig: list.viewableObjectWidgetConfig,
       addSeparator:
-          addSeparator &&
+          list.addSeparator &&
           index < items.length - 1 &&
-          type == ViewableObjectListType.list,
+          list.type == ViewableObjectListType.list,
     );
   }
 }

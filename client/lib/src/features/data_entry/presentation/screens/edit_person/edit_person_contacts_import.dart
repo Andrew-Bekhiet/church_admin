@@ -42,7 +42,7 @@ class EditPersonContactsImport {
           ({bool useContactName, Set<({String label, String number})> numbers})
         >(
           context: context,
-          builder: (context) => ContactImportDialog(contact: contact),
+          builder: (_) => ContactImportDialog(contact: contact),
         );
     if (result == null) {
       AnalyticsService.I.track(

@@ -50,6 +50,7 @@ class PhotoPickerAppBar extends StatelessWidget {
                 child: Image.file(File(photo.path), height: photoSize),
               ),
               (DeletePhoto(), _) || (KeepPhoto(), false) => DecoratedBox(
+                key: PhotoPickerAppBarKeys.emptyPhoto,
                 decoration: ShapeDecoration(
                   shape: const CircleBorder(),
                   color: colorScheme.primaryContainer,
@@ -97,4 +98,11 @@ class PhotoPickerAppBar extends StatelessWidget {
     );
     if (newPhoto != null) onChanged(ReplacePhoto(newPhoto));
   }
+}
+
+abstract final class PhotoPickerAppBarKeys extends WidgetKeys {
+  static const Key emptyPhoto = ValueKey((
+    PhotoPickerAppBarKeys,
+    #emptyPhoto,
+  ));
 }

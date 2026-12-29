@@ -65,16 +65,26 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       MeetingsAnalysisRoute() ||
       RecordAttendanceRoute() ||
       ServantNotebookRoute() ||
+      OwnAnswersRoute() ||
       ServantAccountRoute() ||
       ServantClassRoute() ||
       ServantMemberRoute() ||
       ServantMemberLookupRoute() ||
       ServantOwnMedalsRoute() ||
       ServantOwnRuleRoute() ||
+      OwnItemsRoute() ||
       ServantRequestsRoute() ||
       ServantLibraryRoute() ||
+      CohortAnswersRoute() ||
       CohortRulesRoute() ||
+      PersonAnswersRoute() ||
       GroupRuleEditorRoute() ||
+      GroupRuleRoute() ||
+      ServantMemberRuleRoute() ||
+      ServantMemberMedalsRoute() ||
+      ServantLeaderboardRoute() ||
+      StandingQuestionsRoute() ||
+      AnswerQuestionRoute() ||
       EditPersonRoute() ||
       EditAreaRoute() ||
       EditServiceRoute() ||
@@ -121,7 +131,12 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       (ServantAccountRoute.routePath, _) => const ServantAccountRoute(),
       // Their profile comes with the session, not the address: reopen the
       // notebook they belong to.
-      (ServantOwnMedalsRoute.routePath || ServantOwnRuleRoute.routePath, _) =>
+      (
+        ServantOwnMedalsRoute.routePath ||
+            ServantOwnRuleRoute.routePath ||
+            OwnAnswersRoute.routePath,
+        _,
+      ) =>
         const ServantNotebookRoute(),
       (ServantRequestsRoute.routePath, _) => const ServantRequestsRoute(),
       (ServantLibraryRoute.routePath, _) => const ServantLibraryRoute(),
@@ -188,8 +203,17 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
             EditMeetingRoute.routePath ||
             ServantMemberRoute.routePath ||
             ServantMemberLookupRoute.routePath ||
+            CohortAnswersRoute.routePath ||
             CohortRulesRoute.routePath ||
-            GroupRuleEditorRoute.routePath,
+            PersonAnswersRoute.routePath ||
+            GroupRuleEditorRoute.routePath ||
+            GroupRuleRoute.routePath ||
+            ServantMemberRuleRoute.routePath ||
+            ServantMemberMedalsRoute.routePath ||
+            ServantLeaderboardRoute.routePath ||
+            StandingQuestionsRoute.routePath ||
+            AnswerQuestionRoute.routePath ||
+            OwnItemsRoute.routePath,
         _,
       ) =>
         AppRoute.home,

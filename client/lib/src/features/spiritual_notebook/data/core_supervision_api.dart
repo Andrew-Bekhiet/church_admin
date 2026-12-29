@@ -230,25 +230,22 @@ class CoreSupervisionApi {
 
   Future<LibraryBook> addLibraryBook({
     required String opId,
-    required String title,
-    required String driveUrl,
-    List<String> stages = const [],
-    bool notify = false,
-    String? author,
-    String? category,
-    int? pages,
-    String? note,
-    String? notifyText,
+    required AddBookSheetResult book,
   }) async {
+    final author = book.author;
+    final category = book.category;
+    final pages = book.pages;
+    final note = book.note;
+    final notifyText = book.notifyText;
     final response = await _http.request<Map<String, dynamic>>(
       'POST',
       CoreHttpClient.pathOf(const ['library', 'books']),
       data: {
         'op_id': opId,
-        'title': title,
-        'drive_url': driveUrl,
-        'stages': stages,
-        'notify': notify,
+        'title': book.title,
+        'drive_url': book.driveUrl,
+        'stages': [for (final stage in book.stages) stage.wireName],
+        'notify': book.notify,
         if (author != null && author.trim().isNotEmpty) 'author': author.trim(),
         if (category != null && category.trim().isNotEmpty)
           'category': category.trim(),

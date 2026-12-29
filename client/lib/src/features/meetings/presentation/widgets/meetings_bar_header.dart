@@ -76,7 +76,7 @@ class MeetingsBarHeader extends StatelessWidget {
         MediaQuery.textScalerOf(context).scale(labelSize) / labelSize;
 
     return LayoutBuilder(
-      builder: (context, constraints) {
+      builder: (_, constraints) {
         final fitsOneRow =
             constraints.maxWidth >=
             _oneRowWidthAtDefaultTextSize * labelEnlargement;

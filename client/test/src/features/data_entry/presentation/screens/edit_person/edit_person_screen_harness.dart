@@ -25,6 +25,7 @@ import '../../../../../fakes/mock_database_service.dart';
 import '../../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../../fakes/mock_user_preferences_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../../shown_texts.dart';
 
 class FakeHobbiesDAO extends Fake implements HobbiesDAO {
   List<Hobby> hobbies = const [];
@@ -156,14 +157,17 @@ class EditPersonScreenHarness {
     Widget openButtonPage(BuildContext context) => Scaffold(
       body: TextButton(
         onPressed: () => unawaited(editRoute.push(context)),
-        child: const Text('open'),
+        child: const Text('open', key: EditPersonScreenHarnessKeys.openButton),
       ),
     );
 
     final router = KaiselRouterConfig<AppRoute>(
       initial: const HomeScreenRoute(),
       builder: (context, route) => switch (route) {
-        ViewPersonRoute(:final id) => Text('viewing $id'),
+        ViewPersonRoute(:final id) => Text(
+          'viewing $id',
+          key: EditPersonScreenHarnessKeys.viewedPerson,
+        ),
         HomeScreenRoute() || SettingsRoute() => openButtonPage(context),
         _ => route.build(context),
       },
@@ -188,7 +192,7 @@ class EditPersonScreenHarness {
       unawaited(router.router.push(const SettingsRoute()));
       await tester.pumpAndSettle();
     }
-    await tester.tap(find.text('open'));
+    await tester.tap(find.byKey(EditPersonScreenHarnessKeys.openButton));
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
     if (membershipsLoaded) await tester.pumpAndSettle();
@@ -211,6 +215,11 @@ class EditPersonScreenHarness {
     }
   }
 
+  void expectDiscardDialogShown(WidgetTester tester) => expect(
+    tester.textIn(find.byKey(ConfirmationDialogKeys.title)),
+    discardDialogTitle,
+  );
+
   Future<void> pressBack(WidgetTester tester) async {
     await tester.pump();
     await tester.binding.handlePopRoute();
@@ -222,4 +231,19 @@ class EditPersonScreenHarness {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
   }
+}
+
+abstract final class EditPersonScreenHarnessKeys extends WidgetKeys {
+  static const Key openButton = ValueKey((
+    EditPersonScreenHarnessKeys,
+    #openButton,
+  ));
+  static const Key earlierMessage = ValueKey((
+    EditPersonScreenHarnessKeys,
+    #earlierMessage,
+  ));
+  static const Key viewedPerson = ValueKey((
+    EditPersonScreenHarnessKeys,
+    #viewedPerson,
+  ));
 }
