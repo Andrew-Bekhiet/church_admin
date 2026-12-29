@@ -10,12 +10,10 @@ enum LogicalOperator<
   FilterT extends Filter<Value>
 >
     implements Operator<List<FilterT>> {
-  or('_or', 'أو'),
-  and('_and', 'و'),
-  not('_not', 'ليس');
+  or('_or'),
+  and('_and'),
+  not('_not');
 
-  @override
-  final String label;
   final String _value;
 
   @override
@@ -24,7 +22,7 @@ enum LogicalOperator<
   @override
   bool get acceptsValue => true;
 
-  const LogicalOperator(this._value, this.label);
+  const LogicalOperator(this._value);
 
   @override
   Json queryToJson(FieldMetadata field, List<FilterT> filterValue) {

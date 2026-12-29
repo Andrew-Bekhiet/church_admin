@@ -29,7 +29,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.name : null,
     parentType: Class,
     name: 'name',
-    label: 'الاسم',
+    label: t.meetings.classFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.color : null,
     parentType: Class,
     name: 'color',
-    label: 'اللون',
+    label: t.meetings.classFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -51,7 +51,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.photoUpdatedAt : null,
     parentType: Class,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.meetings.classFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -65,7 +65,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.service : null,
     parentType: Class,
     name: 'service',
-    label: 'الخدمة',
+    label: t.meetings.classFields.service,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -78,7 +78,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.studyYear : null,
     parentType: Class,
     name: 'studyYear',
-    label: 'السنة الدراسية',
+    label: t.meetings.classFields.studyYear,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -91,7 +91,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.studyYearTo : null,
     parentType: Class,
     name: 'studyYearTo',
-    label: 'السنة الدراسية: إلى',
+    label: t.meetings.classFields.studyYearTo,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -104,7 +104,7 @@ class ClassFields {
     getValue: (obj) => obj is Class ? obj.serviceGender : null,
     parentType: Class,
     name: 'serviceGender',
-    label: 'نوع المخدومين المسؤول عنهم',
+    label: t.meetings.classFields.serviceGender,
     isCodeOnly: false,
     operators: {...GenderOperator.values},
   );
@@ -114,7 +114,7 @@ class ClassFields {
         getValue: (obj) => obj is Class ? obj.lastEdit : null,
         parentType: Class,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.meetings.classFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,

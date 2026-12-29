@@ -29,7 +29,7 @@ class GroupFields {
     getValue: (obj) => obj is Group ? obj.name : null,
     parentType: Group,
     name: 'name',
-    label: 'الاسم',
+    label: t.meetings.groupFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class GroupFields {
     getValue: (obj) => obj is Group ? obj.color : null,
     parentType: Group,
     name: 'color',
-    label: 'اللون',
+    label: t.meetings.groupFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -51,7 +51,7 @@ class GroupFields {
     getValue: (obj) => obj is Group ? obj.photoUpdatedAt : null,
     parentType: Group,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.meetings.groupFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -65,7 +65,7 @@ class GroupFields {
     getValue: (obj) => obj is Group ? obj.service : null,
     parentType: Group,
     name: 'service',
-    label: 'الخدمة',
+    label: t.meetings.groupFields.service,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -78,7 +78,7 @@ class GroupFields {
     getValue: (obj) => obj is Group ? obj.defaultMeeting : null,
     parentType: Group,
     name: 'defaultMeeting',
-    label: 'الاجتماع الافتراضي',
+    label: t.meetings.groupFields.defaultMeeting,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -111,7 +111,7 @@ class GroupFields {
         getValue: (obj) => obj is Group ? obj.lastEdit : null,
         parentType: Group,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.meetings.groupFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,

@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_spelling.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -105,7 +107,9 @@ class FiltersBuilder extends StatelessWidget {
             ]),
             icon: const Icon(Symbols.filter_alt),
             label: Text(
-              'إضافة شرط ل${queryableType.label.replaceFirst(RegExp('^ال'), 'ل')}',
+              Translations.of(context).advancedSearch.filters.add(
+                typeLabel: queryableType.label.behindLam,
+              ),
             ),
           ),
       ],

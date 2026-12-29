@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
@@ -22,7 +23,7 @@ part 'address.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'العنوان')
+@Queryable()
 class Address with _$Address implements ToJson {
   static const int houseCodeMaxLength = 5;
 
@@ -43,43 +44,43 @@ class Address with _$Address implements ToJson {
   @QueryableField.self(codeOnly: true, orderable: false)
   final String? id;
 
-  @QueryableField(label: 'المنطقة')
+  @QueryableField()
   final Area? area;
 
   final String countryIsoCode;
 
-  @QueryableField(label: 'رقم العمارة')
+  @QueryableField()
   final String? houseCode;
 
-  @QueryableField(label: 'الشارع')
+  @QueryableField()
   final Street? street;
 
-  @QueryableField(label: 'الشارع الفرعي')
+  @QueryableField()
   final String? substreetName;
 
-  @QueryableField(label: 'الحي')
+  @QueryableField()
   final District? district;
 
-  @QueryableField(label: 'علامة مميزة')
+  @QueryableField()
   final String? specialLandmark;
 
-  @QueryableField(label: 'رقم الدور')
+  @QueryableField()
   final int? storeyNumber;
 
-  @QueryableField(label: 'رقم الشقة')
+  @QueryableField()
   final int? apartmentNumber;
 
-  @QueryableField(label: 'العنوان الكامل')
+  @QueryableField()
   final String? fullAddressText;
 
   @JsonKey(fromJson: pointFromJson, toJson: pointToJson)
-  @QueryableField(label: 'الموقع')
+  @QueryableField()
   final Point? geolocation;
 
-  @QueryableField(label: 'العائلة')
+  @QueryableField()
   final Family? family;
 
-  @QueryableField(label: 'المتجر')
+  @QueryableField()
   final Store? store;
 
   String get textComposedFromParts => [

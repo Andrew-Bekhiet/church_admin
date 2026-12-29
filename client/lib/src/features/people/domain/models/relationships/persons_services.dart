@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
@@ -8,12 +9,12 @@ import 'package:json_annotation/json_annotation.dart';
 
 part 'persons_services.g.dart';
 
-@Queryable(label: 'خدمات المخدوم')
+@Queryable()
 @JsonSerializable()
 class PersonsServices {
-  @QueryableField(label: 'بيانات المخدوم')
+  @QueryableField()
   final Person person;
-  @QueryableField(label: 'الخدمة')
+  @QueryableField()
   final Service service;
   @QueryableField(label: 'personId')
   final String personId;

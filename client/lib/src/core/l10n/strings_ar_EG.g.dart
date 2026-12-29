@@ -52,26 +52,47 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   }) => Translations(meta: meta ?? this.$meta);
 
   // Translations
+  late final Translations$advancedSearch$ar_EG advancedSearch =
+      Translations$advancedSearch$ar_EG._(_root);
+  late final Translations$attendance$ar_EG attendance =
+      Translations$attendance$ar_EG._(_root);
   late final Translations$auth$ar_EG auth = Translations$auth$ar_EG._(_root);
   late final Translations$bulkActions$ar_EG bulkActions =
       Translations$bulkActions$ar_EG._(_root);
   late final Translations$contacts$ar_EG contacts =
       Translations$contacts$ar_EG._(_root);
   late final Translations$core$ar_EG core = Translations$core$ar_EG._(_root);
+  late final Translations$dataAnalysis$ar_EG dataAnalysis =
+      Translations$dataAnalysis$ar_EG._(_root);
+  late final Translations$dataChecks$ar_EG dataChecks =
+      Translations$dataChecks$ar_EG._(_root);
   late final Translations$dataExport$ar_EG dataExport =
       Translations$dataExport$ar_EG._(_root);
   late final Translations$downloadApp$ar_EG downloadApp =
       Translations$downloadApp$ar_EG._(_root);
+  late final Translations$families$ar_EG families =
+      Translations$families$ar_EG._(_root);
   late final Translations$fingerprintAttendance$ar_EG fingerprintAttendance =
       Translations$fingerprintAttendance$ar_EG._(_root);
+  late final Translations$history$ar_EG history = Translations$history$ar_EG._(
+    _root,
+  );
   late final Translations$home$ar_EG home = Translations$home$ar_EG._(_root);
   late final Translations$localAuth$ar_EG localAuth =
       Translations$localAuth$ar_EG._(_root);
   late final Translations$maps$ar_EG maps = Translations$maps$ar_EG._(_root);
+  late final Translations$meetings$ar_EG meetings =
+      Translations$meetings$ar_EG._(_root);
   late final Translations$messageTemplates$ar_EG messageTemplates =
       Translations$messageTemplates$ar_EG._(_root);
   late final Translations$notifications$ar_EG notifications =
       Translations$notifications$ar_EG._(_root);
+  late final Translations$people$ar_EG people = Translations$people$ar_EG._(
+    _root,
+  );
+  late final Translations$places$ar_EG places = Translations$places$ar_EG._(
+    _root,
+  );
   late final Translations$settings$ar_EG settings =
       Translations$settings$ar_EG._(_root);
   late final Translations$underMaintenance$ar_EG underMaintenance =
@@ -81,6 +102,58 @@ class Translations with BaseTranslations<AppLocale, Translations> {
   late final Translations$updates$ar_EG updates = Translations$updates$ar_EG._(
     _root,
   );
+  late final Translations$userManagement$ar_EG userManagement =
+      Translations$userManagement$ar_EG._(_root);
+}
+
+// Path: advancedSearch
+class Translations$advancedSearch$ar_EG {
+  Translations$advancedSearch$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$advancedSearch$screen$ar_EG screen =
+      Translations$advancedSearch$screen$ar_EG._(_root);
+  late final Translations$advancedSearch$results$ar_EG results =
+      Translations$advancedSearch$results$ar_EG._(_root);
+  late final Translations$advancedSearch$limit$ar_EG limit =
+      Translations$advancedSearch$limit$ar_EG._(_root);
+  late final Translations$advancedSearch$birthday$ar_EG birthday =
+      Translations$advancedSearch$birthday$ar_EG._(_root);
+  late final Translations$advancedSearch$filter$ar_EG filter =
+      Translations$advancedSearch$filter$ar_EG._(_root);
+  late final Translations$advancedSearch$polygon$ar_EG polygon =
+      Translations$advancedSearch$polygon$ar_EG._(_root);
+  late final Translations$advancedSearch$value$ar_EG value =
+      Translations$advancedSearch$value$ar_EG._(_root);
+  late final Translations$advancedSearch$operator$ar_EG operator =
+      Translations$advancedSearch$operator$ar_EG._(_root);
+  late final Translations$advancedSearch$filters$ar_EG filters =
+      Translations$advancedSearch$filters$ar_EG._(_root);
+  late final Translations$advancedSearch$arrangementSheet$ar_EG
+  arrangementSheet = Translations$advancedSearch$arrangementSheet$ar_EG._(
+    _root,
+  );
+  late final Translations$advancedSearch$arrangementSort$ar_EG arrangementSort =
+      Translations$advancedSearch$arrangementSort$ar_EG._(_root);
+  late final Translations$advancedSearch$arrangementSecondLine$ar_EG
+  arrangementSecondLine =
+      Translations$advancedSearch$arrangementSecondLine$ar_EG._(_root);
+  late final Translations$advancedSearch$sortDirection$ar_EG sortDirection =
+      Translations$advancedSearch$sortDirection$ar_EG._(_root);
+}
+
+// Path: attendance
+class Translations$attendance$ar_EG {
+  Translations$attendance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$attendance$attendanceRecordFields$ar_EG
+  attendanceRecordFields =
+      Translations$attendance$attendanceRecordFields$ar_EG._(_root);
 }
 
 // Path: auth
@@ -258,6 +331,30 @@ class Translations$core$ar_EG {
       Translations$core$formattedValue$ar_EG._(_root);
 }
 
+// Path: dataAnalysis
+class Translations$dataAnalysis$ar_EG {
+  Translations$dataAnalysis$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$dataAnalysis$aggregateDataFields$ar_EG
+  aggregateDataFields = Translations$dataAnalysis$aggregateDataFields$ar_EG._(
+    _root,
+  );
+}
+
+// Path: dataChecks
+class Translations$dataChecks$ar_EG {
+  Translations$dataChecks$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$dataChecks$dataCheckFields$ar_EG dataCheckFields =
+      Translations$dataChecks$dataCheckFields$ar_EG._(_root);
+}
+
 // Path: dataExport
 class Translations$dataExport$ar_EG {
   Translations$dataExport$ar_EG._(this._root);
@@ -288,6 +385,29 @@ class Translations$downloadApp$ar_EG {
   downloadAppScreen = Translations$downloadApp$downloadAppScreen$ar_EG._(_root);
 }
 
+// Path: families
+class Translations$families$ar_EG {
+  Translations$families$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$families$churchFields$ar_EG churchFields =
+      Translations$families$churchFields$ar_EG._(_root);
+  late final Translations$families$familyFields$ar_EG familyFields =
+      Translations$families$familyFields$ar_EG._(_root);
+  late final Translations$families$martialStatusFields$ar_EG
+  martialStatusFields = Translations$families$martialStatusFields$ar_EG._(
+    _root,
+  );
+  late final Translations$families$personTypeFields$ar_EG personTypeFields =
+      Translations$families$personTypeFields$ar_EG._(_root);
+  late final Translations$families$familiesFamiliesFields$ar_EG
+  familiesFamiliesFields = Translations$families$familiesFamiliesFields$ar_EG._(
+    _root,
+  );
+}
+
 // Path: fingerprintAttendance
 class Translations$fingerprintAttendance$ar_EG {
   Translations$fingerprintAttendance$ar_EG._(this._root);
@@ -316,6 +436,18 @@ class Translations$fingerprintAttendance$ar_EG {
       Translations$fingerprintAttendance$idsButton$ar_EG._(_root);
   late final Translations$fingerprintAttendance$idsSheet$ar_EG idsSheet =
       Translations$fingerprintAttendance$idsSheet$ar_EG._(_root);
+}
+
+// Path: history
+class Translations$history$ar_EG {
+  Translations$history$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$history$lastRecordedByInfoFields$ar_EG
+  lastRecordedByInfoFields =
+      Translations$history$lastRecordedByInfoFields$ar_EG._(_root);
 }
 
 // Path: home
@@ -469,6 +601,25 @@ class Translations$maps$ar_EG {
       Translations$maps$viewGeodata$ar_EG._(_root);
 }
 
+// Path: meetings
+class Translations$meetings$ar_EG {
+  Translations$meetings$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$meetings$classFields$ar_EG classFields =
+      Translations$meetings$classFields$ar_EG._(_root);
+  late final Translations$meetings$groupFields$ar_EG groupFields =
+      Translations$meetings$groupFields$ar_EG._(_root);
+  late final Translations$meetings$meetingFields$ar_EG meetingFields =
+      Translations$meetings$meetingFields$ar_EG._(_root);
+  late final Translations$meetings$serviceFields$ar_EG serviceFields =
+      Translations$meetings$serviceFields$ar_EG._(_root);
+  late final Translations$meetings$studyYearFields$ar_EG studyYearFields =
+      Translations$meetings$studyYearFields$ar_EG._(_root);
+}
+
 // Path: messageTemplates
 class Translations$messageTemplates$ar_EG {
   Translations$messageTemplates$ar_EG._(this._root);
@@ -493,6 +644,74 @@ class Translations$notifications$ar_EG {
       Translations$notifications$remoteChannel$ar_EG._(_root);
   late final Translations$notifications$details$ar_EG details =
       Translations$notifications$details$ar_EG._(_root);
+}
+
+// Path: people
+class Translations$people$ar_EG {
+  Translations$people$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$people$collegeFields$ar_EG collegeFields =
+      Translations$people$collegeFields$ar_EG._(_root);
+  late final Translations$people$fatherFields$ar_EG fatherFields =
+      Translations$people$fatherFields$ar_EG._(_root);
+  late final Translations$people$hobbyFields$ar_EG hobbyFields =
+      Translations$people$hobbyFields$ar_EG._(_root);
+  late final Translations$people$jobFields$ar_EG jobFields =
+      Translations$people$jobFields$ar_EG._(_root);
+  late final Translations$people$personFields$ar_EG personFields =
+      Translations$people$personFields$ar_EG._(_root);
+  late final Translations$people$personStateFields$ar_EG personStateFields =
+      Translations$people$personStateFields$ar_EG._(_root);
+  late final Translations$people$qualificationFields$ar_EG qualificationFields =
+      Translations$people$qualificationFields$ar_EG._(_root);
+  late final Translations$people$classesPersonsFields$ar_EG
+  classesPersonsFields = Translations$people$classesPersonsFields$ar_EG._(
+    _root,
+  );
+  late final Translations$people$personsGroupsFields$ar_EG personsGroupsFields =
+      Translations$people$personsGroupsFields$ar_EG._(_root);
+  late final Translations$people$personsHobbiesFields$ar_EG
+  personsHobbiesFields = Translations$people$personsHobbiesFields$ar_EG._(
+    _root,
+  );
+  late final Translations$people$personsServicesFields$ar_EG
+  personsServicesFields = Translations$people$personsServicesFields$ar_EG._(
+    _root,
+  );
+  late final Translations$people$personsTagsFields$ar_EG personsTagsFields =
+      Translations$people$personsTagsFields$ar_EG._(_root);
+  late final Translations$people$schoolFields$ar_EG schoolFields =
+      Translations$people$schoolFields$ar_EG._(_root);
+  late final Translations$people$shammasLevelFields$ar_EG shammasLevelFields =
+      Translations$people$shammasLevelFields$ar_EG._(_root);
+  late final Translations$people$tagFields$ar_EG tagFields =
+      Translations$people$tagFields$ar_EG._(_root);
+  late final Translations$people$workStatusFields$ar_EG workStatusFields =
+      Translations$people$workStatusFields$ar_EG._(_root);
+}
+
+// Path: places
+class Translations$places$ar_EG {
+  Translations$places$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$places$addressFields$ar_EG addressFields =
+      Translations$places$addressFields$ar_EG._(_root);
+  late final Translations$places$areaFields$ar_EG areaFields =
+      Translations$places$areaFields$ar_EG._(_root);
+  late final Translations$places$districtFields$ar_EG districtFields =
+      Translations$places$districtFields$ar_EG._(_root);
+  late final Translations$places$areasStreetsFields$ar_EG areasStreetsFields =
+      Translations$places$areasStreetsFields$ar_EG._(_root);
+  late final Translations$places$storeFields$ar_EG storeFields =
+      Translations$places$storeFields$ar_EG._(_root);
+  late final Translations$places$streetFields$ar_EG streetFields =
+      Translations$places$streetFields$ar_EG._(_root);
 }
 
 // Path: settings
@@ -549,6 +768,325 @@ class Translations$updates$ar_EG {
       Translations$updates$outdatedFeature$ar_EG._(_root);
   late final Translations$updates$updateBanner$ar_EG updateBanner =
       Translations$updates$updateBanner$ar_EG._(_root);
+}
+
+// Path: userManagement
+class Translations$userManagement$ar_EG {
+  Translations$userManagement$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$userManagement$adminOnDataFields$ar_EG
+  adminOnDataFields = Translations$userManagement$adminOnDataFields$ar_EG._(
+    _root,
+  );
+  late final Translations$userManagement$usersPermissionsRelFields$ar_EG
+  usersPermissionsRelFields =
+      Translations$userManagement$usersPermissionsRelFields$ar_EG._(_root);
+  late final Translations$userManagement$userFields$ar_EG userFields =
+      Translations$userManagement$userFields$ar_EG._(_root);
+  late final Translations$userManagement$userPermissionFields$ar_EG
+  userPermissionFields =
+      Translations$userManagement$userPermissionFields$ar_EG._(_root);
+}
+
+// Path: advancedSearch.screen
+class Translations$advancedSearch$screen$ar_EG {
+  Translations$advancedSearch$screen$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'البحث المتقدم'
+  String get title => 'البحث المتقدم';
+
+  /// ar-EG: 'بحث في '
+  String get searchIn => 'بحث في ';
+
+  /// ar-EG: 'إضافة ترتيب'
+  String get addOrderBy => 'إضافة ترتيب';
+
+  /// ar-EG: 'ترتيب حسب'
+  String get sortedBy => 'ترتيب حسب';
+
+  /// ar-EG: 'ابحث'
+  String get search => 'ابحث';
+}
+
+// Path: advancedSearch.results
+class Translations$advancedSearch$results$ar_EG {
+  Translations$advancedSearch$results$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'النتائج'
+  String get title => 'النتائج';
+
+  /// ar-EG: '${totalCount: int} من ${typeLabel: String}'
+  String count({required int totalCount, required String typeLabel}) =>
+      '${totalCount} من ${typeLabel}';
+}
+
+// Path: advancedSearch.limit
+class Translations$advancedSearch$limit$ar_EG {
+  Translations$advancedSearch$limit$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الحد الأقصى'
+  String get label => 'الحد الأقصى';
+
+  /// ar-EG: 'إضافة حد أقصى'
+  String get add => 'إضافة حد أقصى';
+}
+
+// Path: advancedSearch.birthday
+class Translations$advancedSearch$birthday$ar_EG {
+  Translations$advancedSearch$birthday$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أي يوم'
+  String get anyDay => 'أي يوم';
+}
+
+// Path: advancedSearch.filter
+class Translations$advancedSearch$filter$ar_EG {
+  Translations$advancedSearch$filter$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بشرط'
+  String get condition => 'بشرط';
+}
+
+// Path: advancedSearch.polygon
+class Translations$advancedSearch$polygon$ar_EG {
+  Translations$advancedSearch$polygon$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مساحة على الخريطة'
+  String get areaOnMap => 'مساحة على الخريطة';
+}
+
+// Path: advancedSearch.value
+class Translations$advancedSearch$value$ar_EG {
+  Translations$advancedSearch$value$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'القيمة'
+  String get label => 'القيمة';
+
+  /// ar-EG: 'الفترة'
+  String get period => 'الفترة';
+
+  /// ar-EG: 'اختيار القيم المطلوبة'
+  String get chooseValues => 'اختيار القيم المطلوبة';
+}
+
+// Path: advancedSearch.operator
+class Translations$advancedSearch$operator$ar_EG {
+  Translations$advancedSearch$operator$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'يساوي'
+  String get equals => 'يساوي';
+
+  /// ar-EG: 'لا يساوي'
+  String get notEquals => 'لا يساوي';
+
+  /// ar-EG: 'يساوي بالضبط'
+  String get equalsExactly => 'يساوي بالضبط';
+
+  /// ar-EG: 'لا يساوي بالضبط'
+  String get notEqualsExactly => 'لا يساوي بالضبط';
+
+  /// ar-EG: 'يحتوي على'
+  String get contains => 'يحتوي على';
+
+  /// ar-EG: 'لا يحتوي على'
+  String get doesNotContain => 'لا يحتوي على';
+
+  /// ar-EG: 'يبدأ بـ'
+  String get startsWith => 'يبدأ بـ';
+
+  /// ar-EG: 'ينتهي بـ'
+  String get endsWith => 'ينتهي بـ';
+
+  /// ar-EG: 'فارغ'
+  String get isEmpty => 'فارغ';
+
+  /// ar-EG: 'ليس فارغاً'
+  String get isNotEmpty => 'ليس فارغاً';
+
+  /// ar-EG: 'في نفس اليوم'
+  String get sameDay => 'في نفس اليوم';
+
+  /// ar-EG: 'بعد'
+  String get after => 'بعد';
+
+  /// ar-EG: 'في نفس اليوم أو بعد'
+  String get sameDayOrAfter => 'في نفس اليوم أو بعد';
+
+  /// ar-EG: 'قبل'
+  String get before => 'قبل';
+
+  /// ar-EG: 'في نفس اليوم أو قبل'
+  String get sameDayOrBefore => 'في نفس اليوم أو قبل';
+
+  /// ar-EG: 'بين تاريخين'
+  String get betweenDates => 'بين تاريخين';
+
+  /// ar-EG: 'يتقاطع مع'
+  String get intersects => 'يتقاطع مع';
+
+  /// ar-EG: 'و'
+  String get and => 'و';
+
+  /// ar-EG: 'أي من'
+  String get anyOf => 'أي من';
+
+  /// ar-EG: 'ليس أي من'
+  String get noneOf => 'ليس أي من';
+
+  /// ar-EG: 'أو'
+  String get or => 'أو';
+
+  /// ar-EG: 'ليس'
+  String get not => 'ليس';
+
+  /// ar-EG: 'على بعد ${meters: double} متر من'
+  String withinDistance({required double meters}) => 'على بعد ${meters} متر من';
+}
+
+// Path: advancedSearch.filters
+class Translations$advancedSearch$filters$ar_EG {
+  Translations$advancedSearch$filters$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إضافة شرط ل${typeLabel: String}'
+  String add({required String typeLabel}) => 'إضافة شرط ل${typeLabel}';
+}
+
+// Path: advancedSearch.arrangementSheet
+class Translations$advancedSearch$arrangementSheet$ar_EG {
+  Translations$advancedSearch$arrangementSheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ترتيب وعرض ${typeLabel: String}'
+  String title({required String typeLabel}) => 'ترتيب وعرض ${typeLabel}';
+
+  /// ar-EG: 'إلغاء'
+  String get cancel => 'إلغاء';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+}
+
+// Path: advancedSearch.arrangementSort
+class Translations$advancedSearch$arrangementSort$ar_EG {
+  Translations$advancedSearch$arrangementSort$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الترتيب'
+  String get title => 'الترتيب';
+
+  /// ar-EG: 'ترتيب العناصر في القائمة'
+  String get caption => 'ترتيب العناصر في القائمة';
+
+  /// ar-EG: 'حسب'
+  String get firstSort => 'حسب';
+
+  /// ar-EG: 'ثم حسب'
+  String get nextSort => 'ثم حسب';
+
+  /// ar-EG: 'إضافة ترتيب'
+  String get add => 'إضافة ترتيب';
+}
+
+// Path: advancedSearch.arrangementSecondLine
+class Translations$advancedSearch$arrangementSecondLine$ar_EG {
+  Translations$advancedSearch$arrangementSecondLine$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'السطر الثاني'
+  String get title => 'السطر الثاني';
+
+  /// ar-EG: 'ما يظهر تحت اسم كل عنصر في القائمة'
+  String get caption => 'ما يظهر تحت اسم كل عنصر في القائمة';
+
+  /// ar-EG: 'حقل الترتيب'
+  String get followSort => 'حقل الترتيب';
+
+  /// ar-EG: 'حقل آخر'
+  String get chooseAnother => 'حقل آخر';
+
+  /// ar-EG: 'لا يوجد سطر ثانٍ'
+  String get none => 'لا يوجد سطر ثانٍ';
+}
+
+// Path: advancedSearch.sortDirection
+class Translations$advancedSearch$sortDirection$ar_EG {
+  Translations$advancedSearch$sortDirection$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تصاعدي'
+  String get ascending => 'تصاعدي';
+
+  /// ar-EG: 'تنازلي'
+  String get descending => 'تنازلي';
+}
+
+// Path: attendance.attendanceRecordFields
+class Translations$attendance$attendanceRecordFields$ar_EG {
+  Translations$attendance$attendanceRecordFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'حضور الاجتماع'
+  String get title => 'حضور الاجتماع';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'الخادم الذي سجل'
+  String get recordedByUser => 'الخادم الذي سجل';
 }
 
 // Path: auth.loading
@@ -1679,6 +2217,57 @@ class Translations$core$formattedValue$ar_EG {
   String get no => 'لا';
 }
 
+// Path: dataAnalysis.aggregateDataFields
+class Translations$dataAnalysis$aggregateDataFields$ar_EG {
+  Translations$dataAnalysis$aggregateDataFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإحصائيات'
+  String get title => 'الإحصائيات';
+
+  /// ar-EG: 'العدد'
+  String get count => 'العدد';
+
+  /// ar-EG: 'أقصى'
+  String get max => 'أقصى';
+
+  /// ar-EG: 'أدنى'
+  String get min => 'أدنى';
+}
+
+// Path: dataChecks.dataCheckFields
+class Translations$dataChecks$dataCheckFields$ar_EG {
+  Translations$dataChecks$dataCheckFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اكتمال البيانات'
+  String get title => 'اكتمال البيانات';
+
+  /// ar-EG: 'نسبة اكتمال البيانات'
+  String get completenessPercent => 'نسبة اكتمال البيانات';
+
+  /// ar-EG: 'البيانات مكتملة'
+  String get isComplete => 'البيانات مكتملة';
+
+  /// ar-EG: 'بيانات العائلة مكتملة'
+  String get familyCheck => 'بيانات العائلة مكتملة';
+
+  /// ar-EG: 'العنوان مكتمل'
+  String get addressCheck => 'العنوان مكتمل';
+
+  /// ar-EG: 'تعديل يدوي'
+  String get userOverride => 'تعديل يدوي';
+
+  /// ar-EG: 'العائلة'
+  String get familyId => 'العائلة';
+}
+
 // Path: dataExport.savedFiles
 class Translations$dataExport$savedFiles$ar_EG {
   Translations$dataExport$savedFiles$ar_EG._(this._root);
@@ -1824,6 +2413,123 @@ class Translations$downloadApp$downloadAppScreen$ar_EG {
   String get loadingLink => 'جاري تحميل الرابط';
 }
 
+// Path: families.churchFields
+class Translations$families$churchFields$ar_EG {
+  Translations$families$churchFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الكنائس'
+  String get title => 'الكنائس';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: families.familyFields
+class Translations$families$familyFields$ar_EG {
+  Translations$families$familyFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'العائلات'
+  String get title => 'العائلات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'تفاصيل العنوان'
+  String get address => 'تفاصيل العنوان';
+
+  /// ar-EG: 'الحالة الاجتماعية'
+  String get status => 'الحالة الاجتماعية';
+
+  /// ar-EG: 'تاريخ الزواج'
+  String get marriageDate => 'تاريخ الزواج';
+
+  /// ar-EG: 'اسم الزوج المتوفي'
+  String get deceasedSpouseName => 'اسم الزوج المتوفي';
+
+  /// ar-EG: 'الكنيسة'
+  String get church => 'الكنيسة';
+
+  /// ar-EG: 'ملاحظات'
+  String get notes => 'ملاحظات';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+
+  /// ar-EG: 'أخر افتقاد'
+  String get lastVisit => 'أخر افتقاد';
+
+  /// ar-EG: 'آخر افتقاد للأب الكاهن'
+  String get lastFatherVisit => 'آخر افتقاد للأب الكاهن';
+
+  /// ar-EG: 'اكتمال البيانات'
+  String get dataCheck => 'اكتمال البيانات';
+
+  /// ar-EG: 'الموقع'
+  String get geolocation => 'الموقع';
+}
+
+// Path: families.martialStatusFields
+class Translations$families$martialStatusFields$ar_EG {
+  Translations$families$martialStatusFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الحالات الاجتماعية'
+  String get title => 'الحالات الاجتماعية';
+}
+
+// Path: families.personTypeFields
+class Translations$families$personTypeFields$ar_EG {
+  Translations$families$personTypeFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'نوع الفرد في العائلة'
+  String get title => 'نوع الفرد في العائلة';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'الترتيب'
+  String get order => 'الترتيب';
+
+  /// ar-EG: 'مسؤول عن العائلة'
+  String get isFamilyAdmin => 'مسؤول عن العائلة';
+
+  /// ar-EG: 'مخفي'
+  String get isHidden => 'مخفي';
+}
+
+// Path: families.familiesFamiliesFields
+class Translations$families$familiesFamiliesFields$ar_EG {
+  Translations$families$familiesFamiliesFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'العائلات'
+  String get title => 'العائلات';
+}
+
 // Path: fingerprintAttendance.lastSync
 class Translations$fingerprintAttendance$lastSync$ar_EG {
   Translations$fingerprintAttendance$lastSync$ar_EG._(this._root);
@@ -1921,6 +2627,27 @@ class Translations$fingerprintAttendance$idsSheet$ar_EG {
 
   /// ar-EG: 'حذف'
   String get removeConfirm => 'حذف';
+}
+
+// Path: history.lastRecordedByInfoFields
+class Translations$history$lastRecordedByInfoFields$ar_EG {
+  Translations$history$lastRecordedByInfoFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بيانات آخر تسجيل'
+  String get title => 'بيانات آخر تسجيل';
+
+  /// ar-EG: 'الوقت'
+  String get time => 'الوقت';
+
+  /// ar-EG: 'بيانات الخادم'
+  String get user => 'بيانات الخادم';
+
+  /// ar-EG: 'زيارة أب كاهن'
+  String get isFatherVisit => 'زيارة أب كاهن';
 }
 
 // Path: home.createTabs
@@ -2412,6 +3139,162 @@ class Translations$maps$viewGeodata$ar_EG {
   String get refreshTooltip => 'تحديث البيانات';
 }
 
+// Path: meetings.classFields
+class Translations$meetings$classFields$ar_EG {
+  Translations$meetings$classFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الفصول'
+  String get title => 'الفصول';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'السنة الدراسية: إلى'
+  String get studyYearTo => 'السنة الدراسية: إلى';
+
+  /// ar-EG: 'نوع المخدومين المسؤول عنهم'
+  String get serviceGender => 'نوع المخدومين المسؤول عنهم';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+}
+
+// Path: meetings.groupFields
+class Translations$meetings$groupFields$ar_EG {
+  Translations$meetings$groupFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المجموعات'
+  String get title => 'المجموعات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+
+  /// ar-EG: 'الاجتماع الافتراضي'
+  String get defaultMeeting => 'الاجتماع الافتراضي';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+}
+
+// Path: meetings.meetingFields
+class Translations$meetings$meetingFields$ar_EG {
+  Translations$meetings$meetingFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اجتماع'
+  String get title => 'اجتماع';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'نوع المخدومين المسؤول عنهم'
+  String get serviceGender => 'نوع المخدومين المسؤول عنهم';
+
+  /// ar-EG: 'المجموعة'
+  String get group => 'المجموعة';
+}
+
+// Path: meetings.serviceFields
+class Translations$meetings$serviceFields$ar_EG {
+  Translations$meetings$serviceFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الخدمات'
+  String get title => 'الخدمات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'السنة الدراسية: من'
+  String get studyYearFrom => 'السنة الدراسية: من';
+
+  /// ar-EG: 'السنة الدراسية: إلى'
+  String get studyYearTo => 'السنة الدراسية: إلى';
+
+  /// ar-EG: 'الخدمة التالية'
+  String get nextService => 'الخدمة التالية';
+
+  /// ar-EG: 'الاجتماع الافتراضي'
+  String get defaultMeeting => 'الاجتماع الافتراضي';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'الفصول'
+  String get classes => 'الفصول';
+
+  /// ar-EG: 'المجموعات'
+  String get groups => 'المجموعات';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+}
+
+// Path: meetings.studyYearFields
+class Translations$meetings$studyYearFields$ar_EG {
+  Translations$meetings$studyYearFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'السنوات الدراسية'
+  String get title => 'السنوات الدراسية';
+
+  /// ar-EG: 'الترتيب'
+  String get order => 'الترتيب';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
 // Path: messageTemplates.field
 class Translations$messageTemplates$field$ar_EG {
   Translations$messageTemplates$field$ar_EG._(this._root);
@@ -2474,6 +3357,567 @@ class Translations$notifications$details$ar_EG {
 
   /// ar-EG: 'حسنًا'
   String get ok => 'حسنًا';
+}
+
+// Path: people.collegeFields
+class Translations$people$collegeFields$ar_EG {
+  Translations$people$collegeFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الكليات'
+  String get title => 'الكليات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: people.fatherFields
+class Translations$people$fatherFields$ar_EG {
+  Translations$people$fatherFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أباء الاعتراف'
+  String get title => 'أباء الاعتراف';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: people.hobbyFields
+class Translations$people$hobbyFields$ar_EG {
+  Translations$people$hobbyFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الهوايات'
+  String get title => 'الهوايات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+}
+
+// Path: people.jobFields
+class Translations$people$jobFields$ar_EG {
+  Translations$people$jobFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الوظائف'
+  String get title => 'الوظائف';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: people.personFields
+class Translations$people$personFields$ar_EG {
+  Translations$people$personFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المخدومين'
+  String get title => 'المخدومين';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'تفاصيل العنوان'
+  String get address => 'تفاصيل العنوان';
+
+  /// ar-EG: 'تاريخ الميلاد'
+  String get birthdate => 'تاريخ الميلاد';
+
+  /// ar-EG: 'يوم وشهر الميلاد'
+  String get birthday => 'يوم وشهر الميلاد';
+
+  /// ar-EG: 'النوع'
+  String get gender => 'النوع';
+
+  /// ar-EG: 'شماس؟'
+  String get isShammas => 'شماس؟';
+
+  /// ar-EG: 'رتبة الشموسية'
+  String get shammasLevel => 'رتبة الشموسية';
+
+  /// ar-EG: 'المدرسة'
+  String get school => 'المدرسة';
+
+  /// ar-EG: 'الكلية'
+  String get college => 'الكلية';
+
+  /// ar-EG: 'الكنيسة'
+  String get church => 'الكنيسة';
+
+  /// ar-EG: 'اب الاعتراف'
+  String get father => 'اب الاعتراف';
+
+  /// ar-EG: 'حالة العمل'
+  String get workStatus => 'حالة العمل';
+
+  /// ar-EG: 'الوظيفة'
+  String get job => 'الوظيفة';
+
+  /// ar-EG: 'تفاصيل الوظيفة'
+  String get jobDescription => 'تفاصيل الوظيفة';
+
+  /// ar-EG: 'المؤهل'
+  String get qualification => 'المؤهل';
+
+  /// ar-EG: 'الحالة الاجتماعية'
+  String get martialStatus => 'الحالة الاجتماعية';
+
+  /// ar-EG: 'نوع الفرد في العائلة'
+  String get personType => 'نوع الفرد في العائلة';
+
+  /// ar-EG: 'الحالة الروحية'
+  String get state => 'الحالة الروحية';
+
+  /// ar-EG: 'خادم؟'
+  String get isServant => 'خادم؟';
+
+  /// ar-EG: 'الكنيسة التي يخدم بها'
+  String get servingChurch => 'الكنيسة التي يخدم بها';
+
+  /// ar-EG: 'نوع الخدمة'
+  String get serviceType => 'نوع الخدمة';
+
+  /// ar-EG: 'ملاحظات'
+  String get notes => 'ملاحظات';
+
+  /// ar-EG: 'العائلة'
+  String get family => 'العائلة';
+
+  /// ar-EG: 'المتجر'
+  String get store => 'المتجر';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'أخر اعتراف'
+  String get lastConfession => 'أخر اعتراف';
+
+  /// ar-EG: 'أخر تناول'
+  String get lastKodas => 'أخر تناول';
+
+  /// ar-EG: 'أخر حضور'
+  String get lastAttendance => 'أخر حضور';
+
+  /// ar-EG: 'أخر مكالمات'
+  String get lastCall => 'أخر مكالمات';
+
+  /// ar-EG: 'أخر افتقاد'
+  String get lastVisit => 'أخر افتقاد';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+
+  /// ar-EG: 'اكتمال البيانات'
+  String get dataCheck => 'اكتمال البيانات';
+
+  /// ar-EG: 'بيانات الخادم'
+  String get user => 'بيانات الخادم';
+
+  /// ar-EG: 'سجل التناول'
+  String get kodasHistory => 'سجل التناول';
+
+  /// ar-EG: 'سجل الحضور'
+  String get attendanceHistory => 'سجل الحضور';
+
+  /// ar-EG: 'سجل الاعتراف'
+  String get confessionHistory => 'سجل الاعتراف';
+
+  /// ar-EG: 'سجل المكالمات'
+  String get callHistory => 'سجل المكالمات';
+
+  /// ar-EG: 'سجل الافتقاد'
+  String get visitHistory => 'سجل الافتقاد';
+
+  /// ar-EG: 'سجل تحديث البيانات'
+  String get editHistory => 'سجل تحديث البيانات';
+
+  /// ar-EG: 'الموقع'
+  String get geolocation => 'الموقع';
+}
+
+// Path: people.personStateFields
+class Translations$people$personStateFields$ar_EG {
+  Translations$people$personStateFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الحالات الروحية'
+  String get title => 'الحالات الروحية';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+}
+
+// Path: people.qualificationFields
+class Translations$people$qualificationFields$ar_EG {
+  Translations$people$qualificationFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المؤهلات'
+  String get title => 'المؤهلات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: people.classesPersonsFields
+class Translations$people$classesPersonsFields$ar_EG {
+  Translations$people$classesPersonsFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فصول المخدوم'
+  String get title => 'فصول المخدوم';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'الفصل'
+  String get kClass => 'الفصل';
+}
+
+// Path: people.personsGroupsFields
+class Translations$people$personsGroupsFields$ar_EG {
+  Translations$people$personsGroupsFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مجموعات المخدوم'
+  String get title => 'مجموعات المخدوم';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'المجموعة'
+  String get group => 'المجموعة';
+}
+
+// Path: people.personsHobbiesFields
+class Translations$people$personsHobbiesFields$ar_EG {
+  Translations$people$personsHobbiesFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'هوايات المخدوم'
+  String get title => 'هوايات المخدوم';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'الهواية'
+  String get hobby => 'الهواية';
+}
+
+// Path: people.personsServicesFields
+class Translations$people$personsServicesFields$ar_EG {
+  Translations$people$personsServicesFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'خدمات المخدوم'
+  String get title => 'خدمات المخدوم';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+}
+
+// Path: people.personsTagsFields
+class Translations$people$personsTagsFields$ar_EG {
+  Translations$people$personsTagsFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'شارات المخدوم'
+  String get title => 'شارات المخدوم';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'الشارة'
+  String get tag => 'الشارة';
+}
+
+// Path: people.schoolFields
+class Translations$people$schoolFields$ar_EG {
+  Translations$people$schoolFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المدارس'
+  String get title => 'المدارس';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: people.shammasLevelFields
+class Translations$people$shammasLevelFields$ar_EG {
+  Translations$people$shammasLevelFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'رتب الشموسية'
+  String get title => 'رتب الشموسية';
+
+  /// ar-EG: 'الترتيب'
+  String get order => 'الترتيب';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: people.tagFields
+class Translations$people$tagFields$ar_EG {
+  Translations$people$tagFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الشارات'
+  String get title => 'الشارات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+}
+
+// Path: people.workStatusFields
+class Translations$people$workStatusFields$ar_EG {
+  Translations$people$workStatusFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'حالات العمل'
+  String get title => 'حالات العمل';
+}
+
+// Path: places.addressFields
+class Translations$places$addressFields$ar_EG {
+  Translations$places$addressFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'العنوان'
+  String get title => 'العنوان';
+
+  /// ar-EG: 'المنطقة'
+  String get area => 'المنطقة';
+
+  /// ar-EG: 'رقم العمارة'
+  String get houseCode => 'رقم العمارة';
+
+  /// ar-EG: 'الشارع'
+  String get street => 'الشارع';
+
+  /// ar-EG: 'الشارع الفرعي'
+  String get substreetName => 'الشارع الفرعي';
+
+  /// ar-EG: 'الحي'
+  String get district => 'الحي';
+
+  /// ar-EG: 'علامة مميزة'
+  String get specialLandmark => 'علامة مميزة';
+
+  /// ar-EG: 'رقم الدور'
+  String get storeyNumber => 'رقم الدور';
+
+  /// ar-EG: 'رقم الشقة'
+  String get apartmentNumber => 'رقم الشقة';
+
+  /// ar-EG: 'العنوان الكامل'
+  String get fullAddressText => 'العنوان الكامل';
+
+  /// ar-EG: 'الموقع'
+  String get geolocation => 'الموقع';
+
+  /// ar-EG: 'العائلة'
+  String get family => 'العائلة';
+
+  /// ar-EG: 'المتجر'
+  String get store => 'المتجر';
+}
+
+// Path: places.areaFields
+class Translations$places$areaFields$ar_EG {
+  Translations$places$areaFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المناطق'
+  String get title => 'المناطق';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'الموقع'
+  String get bounds => 'الموقع';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'أخر افتقاد'
+  String get lastVisit => 'أخر افتقاد';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+}
+
+// Path: places.districtFields
+class Translations$places$districtFields$ar_EG {
+  Translations$places$districtFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الأحياء السكنية'
+  String get title => 'الأحياء السكنية';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+}
+
+// Path: places.areasStreetsFields
+class Translations$places$areasStreetsFields$ar_EG {
+  Translations$places$areasStreetsFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المنطقة'
+  String get title => 'المنطقة';
+
+  /// ar-EG: 'المنطقة'
+  String get area => 'المنطقة';
+
+  /// ar-EG: 'الشارع'
+  String get street => 'الشارع';
+}
+
+// Path: places.storeFields
+class Translations$places$storeFields$ar_EG {
+  Translations$places$storeFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المتاجر'
+  String get title => 'المتاجر';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'تفاصيل العنوان'
+  String get address => 'تفاصيل العنوان';
+
+  /// ar-EG: 'العائلة'
+  String get family => 'العائلة';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'الموقع'
+  String get geolocation => 'الموقع';
+}
+
+// Path: places.streetFields
+class Translations$places$streetFields$ar_EG {
+  Translations$places$streetFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الشوارع'
+  String get title => 'الشوارع';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'الموقع'
+  String get line => 'الموقع';
+
+  /// ar-EG: 'اللون'
+  String get color => 'اللون';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'أخر افتقاد'
+  String get lastVisit => 'أخر افتقاد';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
 }
 
 // Path: settings.screen
@@ -2662,6 +4106,156 @@ class Translations$updates$updateBanner$ar_EG {
 
   /// ar-EG: 'ما الجديد؟'
   String get whatsNew => 'ما الجديد؟';
+}
+
+// Path: userManagement.adminOnDataFields
+class Translations$userManagement$adminOnDataFields$ar_EG {
+  Translations$userManagement$adminOnDataFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'صلاحيات الإدارة على البيانات'
+  String get title => 'صلاحيات الإدارة على البيانات';
+
+  /// ar-EG: 'المنطقة'
+  String get area => 'المنطقة';
+
+  /// ar-EG: 'يمكنه تصدير بيانات المنطقة'
+  String get areaAllowExport => 'يمكنه تصدير بيانات المنطقة';
+
+  /// ar-EG: 'يمكنه تعديل المنطقة'
+  String get areaAllowEdit => 'يمكنه تعديل المنطقة';
+
+  /// ar-EG: 'مسؤول عن خدام المنطقة'
+  String get areaAdminOnUsers => 'مسؤول عن خدام المنطقة';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get serviceStudyYearData => 'السنة الدراسية';
+
+  /// ar-EG: 'نوع المخدومين المسؤول عنهم'
+  String get serviceGender => 'نوع المخدومين المسؤول عنهم';
+
+  /// ar-EG: 'يمكنه تصدير بيانات الخدمة'
+  String get serviceAllowExport => 'يمكنه تصدير بيانات الخدمة';
+
+  /// ar-EG: 'يمكنه تعديل الخدمة'
+  String get serviceAllowEdit => 'يمكنه تعديل الخدمة';
+
+  /// ar-EG: 'يمكنه تسجيل الحضور للمخدومين بالخدمة'
+  String get serviceAllowRecordAttendance =>
+      'يمكنه تسجيل الحضور للمخدومين بالخدمة';
+
+  /// ar-EG: 'يمكنه تسجيل الحضور للخدام بالخدمة'
+  String get serviceAllowRecordServantsAttendance =>
+      'يمكنه تسجيل الحضور للخدام بالخدمة';
+
+  /// ar-EG: 'مسؤول عن خدام الخدمة'
+  String get serviceAdminOnUsers => 'مسؤول عن خدام الخدمة';
+
+  /// ar-EG: 'يمكنه رؤية وتعديل عائلات المخدومين بالخدمة'
+  String get serviceWriteRelatedFamilies =>
+      'يمكنه رؤية وتعديل عائلات المخدومين بالخدمة';
+
+  /// ar-EG: 'الفصول'
+  String get classes => 'الفصول';
+
+  /// ar-EG: 'المجموعة'
+  String get group => 'المجموعة';
+
+  /// ar-EG: 'يمكنه تصدير بيانات المجموعة'
+  String get groupAllowExport => 'يمكنه تصدير بيانات المجموعة';
+
+  /// ar-EG: 'يمكنه تعديل المجموعة'
+  String get groupAllowEdit => 'يمكنه تعديل المجموعة';
+
+  /// ar-EG: 'يمكنه تسجيل الحضور للمخدومين بالمجموعة'
+  String get groupAllowRecordAttendance =>
+      'يمكنه تسجيل الحضور للمخدومين بالمجموعة';
+
+  /// ar-EG: 'يمكنه تسجيل الحضور للخدام بالمجموعة'
+  String get groupAllowRecordServantsAttendance =>
+      'يمكنه تسجيل الحضور للخدام بالمجموعة';
+
+  /// ar-EG: 'مسؤول عن خدام المجموعة'
+  String get groupAdminOnUsers => 'مسؤول عن خدام المجموعة';
+
+  /// ar-EG: 'يمكنه رؤية وتعديل عائلات المخدومين بالمجموعة'
+  String get groupWriteRelatedFamilies =>
+      'يمكنه رؤية وتعديل عائلات المخدومين بالمجموعة';
+
+  /// ar-EG: 'بيانات الخادم'
+  String get user => 'بيانات الخادم';
+}
+
+// Path: userManagement.usersPermissionsRelFields
+class Translations$userManagement$usersPermissionsRelFields$ar_EG {
+  Translations$userManagement$usersPermissionsRelFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'صلاحيات المستخدم'
+  String get title => 'صلاحيات المستخدم';
+
+  /// ar-EG: 'بيانات الخادم'
+  String get user => 'بيانات الخادم';
+
+  /// ar-EG: 'الصلاحية'
+  String get permission => 'الصلاحية';
+}
+
+// Path: userManagement.userFields
+class Translations$userManagement$userFields$ar_EG {
+  Translations$userManagement$userFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الخدام'
+  String get title => 'الخدام';
+
+  /// ar-EG: 'معرف المستخدم'
+  String get uid => 'معرف المستخدم';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'البريد الإلكتروني'
+  String get email => 'البريد الإلكتروني';
+
+  /// ar-EG: 'أخر تحديث للصورة'
+  String get photoUpdatedAt => 'أخر تحديث للصورة';
+
+  /// ar-EG: 'مسؤول عن'
+  String get adminOn => 'مسؤول عن';
+
+  /// ar-EG: 'أخر تحديث البيانات'
+  String get lastEdit => 'أخر تحديث البيانات';
+
+  /// ar-EG: 'بيانات المخدوم'
+  String get person => 'بيانات المخدوم';
+
+  /// ar-EG: 'نوع الحساب'
+  String get userType => 'نوع الحساب';
+}
+
+// Path: userManagement.userPermissionFields
+class Translations$userManagement$userPermissionFields$ar_EG {
+  Translations$userManagement$userPermissionFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'صلاحيات المستخدمين'
+  String get title => 'صلاحيات المستخدمين';
 }
 
 // Path: notifications.reminders.kodas

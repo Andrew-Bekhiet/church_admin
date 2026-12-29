@@ -14,13 +14,10 @@ import 'package:church_admin/src/features/entity_kit/domain/models/viewable_enum
 /// Person.color -> MultiSelectOperator.noneOf -> [Color.red, Color.blue]
 /// User.permissions -> MultiSelectOperator.anyOf -> [UserPermission.readAllData, UserPermission.writeAllData]
 enum MultiSelectOperator<V extends Object> implements Operator<List<V>?> {
-  anyOf._('_in', 'أي من'),
-  noneOf._('_nin', 'ليس أي من'),
-  isEmpty._('isEmpty', 'فارغ'),
-  isNotEmpty._('isNotEmpty', 'ليس فارغاً');
-
-  @override
-  final String label;
+  anyOf._('_in'),
+  noneOf._('_nin'),
+  isEmpty._('isEmpty'),
+  isNotEmpty._('isNotEmpty');
 
   final String name;
 
@@ -30,7 +27,7 @@ enum MultiSelectOperator<V extends Object> implements Operator<List<V>?> {
   @override
   bool get acceptsValue => !{isEmpty, isNotEmpty}.contains(this);
 
-  const MultiSelectOperator._(this.name, this.label);
+  const MultiSelectOperator._(this.name);
 
   @override
   Json queryToJson(FieldMetadata field, List<V>? filterValue) {

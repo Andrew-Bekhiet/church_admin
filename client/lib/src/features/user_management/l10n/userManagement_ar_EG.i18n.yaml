@@ -1,0 +1,40 @@
+adminOnDataFields:
+  title: صلاحيات الإدارة على البيانات
+  area: المنطقة
+  areaAllowExport: يمكنه تصدير بيانات المنطقة
+  areaAllowEdit: يمكنه تعديل المنطقة
+  areaAdminOnUsers: مسؤول عن خدام المنطقة
+  service: الخدمة
+  serviceStudyYearData: السنة الدراسية
+  serviceGender: نوع المخدومين المسؤول عنهم
+  serviceAllowExport: يمكنه تصدير بيانات الخدمة
+  serviceAllowEdit: يمكنه تعديل الخدمة
+  serviceAllowRecordAttendance: يمكنه تسجيل الحضور للمخدومين بالخدمة
+  serviceAllowRecordServantsAttendance: يمكنه تسجيل الحضور للخدام بالخدمة
+  serviceAdminOnUsers: مسؤول عن خدام الخدمة
+  serviceWriteRelatedFamilies: يمكنه رؤية وتعديل عائلات المخدومين بالخدمة
+  classes: الفصول
+  group: المجموعة
+  groupAllowExport: يمكنه تصدير بيانات المجموعة
+  groupAllowEdit: يمكنه تعديل المجموعة
+  groupAllowRecordAttendance: يمكنه تسجيل الحضور للمخدومين بالمجموعة
+  groupAllowRecordServantsAttendance: يمكنه تسجيل الحضور للخدام بالمجموعة
+  groupAdminOnUsers: مسؤول عن خدام المجموعة
+  groupWriteRelatedFamilies: يمكنه رؤية وتعديل عائلات المخدومين بالمجموعة
+  user: بيانات الخادم
+usersPermissionsRelFields:
+  title: صلاحيات المستخدم
+  user: بيانات الخادم
+  permission: الصلاحية
+userFields:
+  title: الخدام
+  uid: معرف المستخدم
+  name: الاسم
+  email: البريد الإلكتروني
+  photoUpdatedAt: أخر تحديث للصورة
+  adminOn: مسؤول عن
+  lastEdit: أخر تحديث البيانات
+  person: بيانات المخدوم
+  userType: نوع الحساب
+userPermissionFields:
+  title: صلاحيات المستخدمين

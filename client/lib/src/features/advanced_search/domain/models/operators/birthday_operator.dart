@@ -9,9 +9,6 @@ enum BirthdayOperator implements Operator<String?> {
   static final DateFormat valueFormat = DateFormat('MM-dd', 'en_US');
 
   @override
-  final String label = '=';
-
-  @override
   String get serializationId => 'BirthdayOperator.$name';
 
   @override

@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -13,7 +14,7 @@ part 'school.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'المدارس')
+@Queryable()
 class School extends ViewableWithID with _$School implements SerializableExtra {
   @override
   @JsonKey(defaultValue: '')
@@ -21,7 +22,7 @@ class School extends ViewableWithID with _$School implements SerializableExtra {
   final String id;
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @override

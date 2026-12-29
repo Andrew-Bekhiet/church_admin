@@ -20,7 +20,7 @@ class AreasStreetsFields {
     getValue: (obj) => obj is AreasStreets ? obj.area : null,
     parentType: AreasStreets,
     name: 'area',
-    label: 'المنطقة',
+    label: t.places.areasStreetsFields.area,
     isCodeOnly: false,
     operators: {...MultiSelectOperator.values},
   );
@@ -29,7 +29,7 @@ class AreasStreetsFields {
     getValue: (obj) => obj is AreasStreets ? obj.street : null,
     parentType: AreasStreets,
     name: 'street',
-    label: 'الشارع',
+    label: t.places.areasStreetsFields.street,
     isCodeOnly: false,
     operators: {...MultiSelectOperator.values},
   );

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -50,6 +51,8 @@ class ValueInputWidget extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).advancedSearch;
+
     if (!operator.acceptsValue) {
       return const SizedBox.shrink();
     }
@@ -72,7 +75,7 @@ class ValueInputWidget extends ConsumerWidget {
       case FieldMetadata<bool>():
       case _ when operator is Operator<bool>:
         widget = CheckboxListTile(
-          title: const Text('القيمة'),
+          title: Text(texts.value.label),
           value: value as bool?,
           tristate: true,
           onChanged: onChanged,
@@ -99,7 +102,7 @@ class ValueInputWidget extends ConsumerWidget {
                   decimal: field.type == double,
                 )
               : TextInputType.text,
-          decoration: const InputDecoration(labelText: 'القيمة'),
+          decoration: InputDecoration(labelText: texts.value.label),
         );
 
       case FieldMetadata<Color>():
@@ -110,14 +113,14 @@ class ValueInputWidget extends ConsumerWidget {
 
       case FieldMetadata<DateTime>() when operator is DateRangeOperator:
         widget = DateTimeRangeField(
-          label: 'الفترة',
+          label: texts.value.period,
           initialValue: value as DateTimeRange?,
           onChanged: onChanged,
         );
 
       case FieldMetadata<DateTime>():
         widget = DateTimeField(
-          label: 'القيمة',
+          label: texts.value.label,
           initialValue: value as DateTime?,
           onChanged: onChanged,
         );
@@ -145,7 +148,7 @@ class ValueInputWidget extends ConsumerWidget {
             null => null,
           },
           initialValue: (value as List<ViewableEnumWithID>? ?? []).toSet(),
-          labelText: 'اختيار القيم المطلوبة',
+          labelText: texts.value.chooseValues,
           nullable: false,
           onChanged: (v) => onChanged(v?.toList()),
         );
@@ -167,7 +170,7 @@ class ValueInputWidget extends ConsumerWidget {
             null => null,
           },
           initialValue: (value as List<ViewableWithID>? ?? []).toSet(),
-          labelText: 'اختيار القيم المطلوبة',
+          labelText: texts.value.chooseValues,
           nullable: false,
           onChanged: (v) => onChanged(v?.toList()),
         );

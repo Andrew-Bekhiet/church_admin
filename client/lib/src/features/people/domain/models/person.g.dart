@@ -25,7 +25,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.name : null,
     parentType: Person,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.personFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -34,7 +34,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.address : null,
     parentType: Person,
     name: 'address',
-    label: 'تفاصيل العنوان',
+    label: t.people.personFields.address,
     isCodeOnly: false,
   );
 
@@ -42,7 +42,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.birthdate : null,
     parentType: Person,
     name: 'birthdate',
-    label: 'تاريخ الميلاد',
+    label: t.people.personFields.birthdate,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -56,7 +56,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.birthday : null,
     parentType: Person,
     name: 'birthday',
-    label: 'يوم وشهر الميلاد',
+    label: t.people.personFields.birthday,
     isCodeOnly: false,
     operators: {
       ...BirthdayOperator.values,
@@ -69,7 +69,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.gender : null,
     parentType: Person,
     name: 'gender',
-    label: 'النوع',
+    label: t.people.personFields.gender,
     isCodeOnly: false,
     operators: {...GenderOperator.values},
   );
@@ -78,7 +78,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.isShammas : null,
     parentType: Person,
     name: 'isShammas',
-    label: 'شماس؟',
+    label: t.people.personFields.isShammas,
     isCodeOnly: false,
     operators: {...BooleanOperator.values},
   );
@@ -87,7 +87,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.shammasLevel : null,
     parentType: Person,
     name: 'shammasLevel',
-    label: 'رتبة الشموسية',
+    label: t.people.personFields.shammasLevel,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -100,7 +100,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.school : null,
     parentType: Person,
     name: 'school',
-    label: 'المدرسة',
+    label: t.people.personFields.school,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -113,7 +113,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.college : null,
     parentType: Person,
     name: 'college',
-    label: 'الكلية',
+    label: t.people.personFields.college,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -126,7 +126,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.church : null,
     parentType: Person,
     name: 'church',
-    label: 'الكنيسة',
+    label: t.people.personFields.church,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -139,7 +139,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.father : null,
     parentType: Person,
     name: 'father',
-    label: 'اب الاعتراف',
+    label: t.people.personFields.father,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -152,7 +152,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.workStatus : null,
     parentType: Person,
     name: 'workStatus',
-    label: 'حالة العمل',
+    label: t.people.personFields.workStatus,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -165,7 +165,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.job : null,
     parentType: Person,
     name: 'job',
-    label: 'الوظيفة',
+    label: t.people.personFields.job,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -178,7 +178,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.jobDescription : null,
     parentType: Person,
     name: 'jobDescription',
-    label: 'تفاصيل الوظيفة',
+    label: t.people.personFields.jobDescription,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -192,7 +192,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.qualification : null,
         parentType: Person,
         name: 'qualification',
-        label: 'المؤهل',
+        label: t.people.personFields.qualification,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -206,7 +206,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.martialStatus : null,
         parentType: Person,
         name: 'martialStatus',
-        label: 'الحالة الاجتماعية',
+        label: t.people.personFields.martialStatus,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -219,7 +219,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.personType : null,
     parentType: Person,
     name: 'personType',
-    label: 'نوع الفرد في العائلة',
+    label: t.people.personFields.personType,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -232,7 +232,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.state : null,
     parentType: Person,
     name: 'state',
-    label: 'الحالة الروحية',
+    label: t.people.personFields.state,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -245,7 +245,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.isServant : null,
     parentType: Person,
     name: 'isServant',
-    label: 'خادم؟',
+    label: t.people.personFields.isServant,
     isCodeOnly: false,
     operators: {...BooleanOperator.values},
   );
@@ -254,7 +254,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.servingChurch : null,
     parentType: Person,
     name: 'servingChurch',
-    label: 'الكنيسة التي يخدم بها',
+    label: t.people.personFields.servingChurch,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -267,7 +267,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.serviceType : null,
     parentType: Person,
     name: 'serviceType',
-    label: 'نوع الخدمة',
+    label: t.people.personFields.serviceType,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -280,7 +280,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.notes : null,
     parentType: Person,
     name: 'notes',
-    label: 'ملاحظات',
+    label: t.people.personFields.notes,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -293,7 +293,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.family : null,
     parentType: Person,
     name: 'family',
-    label: 'العائلة',
+    label: t.people.personFields.family,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -306,7 +306,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.store : null,
     parentType: Person,
     name: 'store',
-    label: 'المتجر',
+    label: t.people.personFields.store,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -319,7 +319,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.studyYear : null,
     parentType: Person,
     name: 'studyYear',
-    label: 'السنة الدراسية',
+    label: t.people.personFields.studyYear,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -332,7 +332,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.color : null,
     parentType: Person,
     name: 'color',
-    label: 'اللون',
+    label: t.people.personFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -345,7 +345,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.photoUpdatedAt : null,
     parentType: Person,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.people.personFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -360,7 +360,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.lastConfession : null,
         parentType: Person,
         name: 'lastConfession',
-        label: 'أخر اعتراف',
+        label: t.people.personFields.lastConfession,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -374,7 +374,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.lastKodas : null,
         parentType: Person,
         name: 'lastKodas',
-        label: 'أخر تناول',
+        label: t.people.personFields.lastKodas,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -388,7 +388,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.lastAttendance : null,
         parentType: Person,
         name: 'lastAttendance',
-        label: 'أخر حضور',
+        label: t.people.personFields.lastAttendance,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -402,7 +402,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.lastCall : null,
         parentType: Person,
         name: 'lastCall',
-        label: 'أخر مكالمات',
+        label: t.people.personFields.lastCall,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -416,7 +416,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.lastVisit : null,
         parentType: Person,
         name: 'lastVisit',
-        label: 'أخر افتقاد',
+        label: t.people.personFields.lastVisit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -430,7 +430,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.lastEdit : null,
         parentType: Person,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.people.personFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -443,7 +443,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.dataCheck : null,
     parentType: Person,
     name: 'dataCheck',
-    label: 'اكتمال البيانات',
+    label: t.people.personFields.dataCheck,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -534,7 +534,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.user : null,
     parentType: Person,
     name: 'user',
-    label: 'بيانات الخادم',
+    label: t.people.personFields.user,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -548,7 +548,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.kodasHistory : null,
         parentType: Person,
         name: 'kodasHistory',
-        label: 'سجل التناول',
+        label: t.people.personFields.kodasHistory,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -559,7 +559,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.attendanceHistory : null,
         parentType: Person,
         name: 'attendanceHistory',
-        label: 'سجل الحضور',
+        label: t.people.personFields.attendanceHistory,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -570,7 +570,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.confessionHistory : null,
         parentType: Person,
         name: 'confessionHistory',
-        label: 'سجل الاعتراف',
+        label: t.people.personFields.confessionHistory,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -581,7 +581,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.callHistory : null,
         parentType: Person,
         name: 'callHistory',
-        label: 'سجل المكالمات',
+        label: t.people.personFields.callHistory,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -592,7 +592,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.visitHistory : null,
         parentType: Person,
         name: 'visitHistory',
-        label: 'سجل الافتقاد',
+        label: t.people.personFields.visitHistory,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -603,7 +603,7 @@ class _PersonFields {
         getValue: (obj) => obj is Person ? obj.editHistory : null,
         parentType: Person,
         name: 'editHistory',
-        label: 'سجل تحديث البيانات',
+        label: t.people.personFields.editHistory,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -669,7 +669,7 @@ class _PersonFields {
     getValue: (obj) => obj is Person ? obj.geolocation : null,
     parentType: Person,
     name: 'geolocation',
-    label: 'الموقع',
+    label: t.people.personFields.geolocation,
     isCodeOnly: false,
     operators: {
       ...SpatialOperator.values,

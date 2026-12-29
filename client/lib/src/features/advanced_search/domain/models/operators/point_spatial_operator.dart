@@ -7,9 +7,6 @@ enum PointSpatialOperator implements Operator<Point> {
   intersects;
 
   @override
-  String get label => 'يتقاطع مع';
-
-  @override
   String get serializationId => 'PointSpatialOperator.$name';
 
   @override

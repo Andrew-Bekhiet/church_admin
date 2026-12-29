@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
@@ -21,6 +22,7 @@ class SelectPolygon extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).advancedSearch;
     final viewableObjectService = ref.read(viewableObjectServiceProvider);
 
     return TappableFormField<Polygon?>(
@@ -67,7 +69,7 @@ class SelectPolygon extends ConsumerWidget {
       ),
       initialValue: initialValue,
       builder: (_, state) => state.value != null
-          ? const ListTile(title: Text('مساحة على الخريطة'))
+          ? ListTile(title: Text(texts.polygon.areaOnMap))
           : null,
     );
   }

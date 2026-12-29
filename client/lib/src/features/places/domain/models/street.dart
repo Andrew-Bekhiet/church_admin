@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
@@ -28,7 +29,7 @@ part 'street.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'الشوارع')
+@Queryable()
 class Street extends ViewableWithIDAndImage
     with _$Street
     implements SerializableExtra {
@@ -39,20 +40,20 @@ class Street extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @JsonKey(fromJson: lineFromJson, toJson: lineToJson)
-  @QueryableField(label: 'الموقع')
+  @QueryableField()
   final Line? line;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
@@ -62,10 +63,10 @@ class Street extends ViewableWithIDAndImage
   @QueryableField.manyToMany(through: AreasStreets)
   final List<Area>? areas;
 
-  @QueryableField(label: 'أخر افتقاد')
+  @QueryableField()
   final LastRecordedByInfo? lastVisit;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @JsonKey(includeToJson: false)

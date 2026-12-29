@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
@@ -73,8 +74,10 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('البحث المتقدم')),
+      appBar: AppBar(title: Text(texts.screen.title)),
       body: Padding(
         padding: const EdgeInsets.all(8),
         child: SingleChildScrollView(
@@ -83,7 +86,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
             children: [
               Row(
                 children: [
-                  const Text('بحث في '),
+                  Text(texts.screen.searchIn),
                   const SizedBox(width: 10),
                   Expanded(
                     child: DropdownButtonFormField<QueryableType>(
@@ -160,7 +163,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
               ElevatedButton.icon(
                 onPressed: _onAddOrderByStatement,
                 icon: const Icon(Symbols.sort),
-                label: const Text('إضافة ترتيب'),
+                label: Text(texts.screen.addOrderBy),
               ),
               const Divider(),
               AdvancedSearchLimitField(
@@ -172,7 +175,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
               FilledButton.icon(
                 key: AdvancedSearchScreenKeys.searchButton,
                 onPressed: _execute,
-                label: const Text('ابحث'),
+                label: Text(texts.screen.search),
                 icon: const Icon(Symbols.search),
               ),
             ],
@@ -233,7 +236,7 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
                 child: AppBar(
                   title: TitleSearchField(
                     searchStream: searchQuery,
-                    title: const Text('النتائج'),
+                    title: Text(t.advancedSearch.results.title),
                   ),
                   actions: [
                     IconButton(
@@ -272,7 +275,10 @@ class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
 
                   return BottomAppBar(
                     child: Text(
-                      '$totalCount من ${controller.query.queryableType.label}',
+                      Translations.of(context).advancedSearch.results.count(
+                        totalCount: totalCount,
+                        typeLabel: controller.query.queryableType.label,
+                      ),
                       key: AdvancedSearchScreenKeys.resultsCount,
                       style: Theme.of(context).textTheme.titleLarge,
                       textAlign: TextAlign.center,

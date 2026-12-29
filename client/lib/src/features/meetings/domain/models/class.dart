@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
@@ -32,7 +33,7 @@ part 'class.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'الفصول')
+@Queryable()
 class Class extends ViewableWithIDAndImage
     with _$Class
     implements SerializableExtra {
@@ -43,41 +44,41 @@ class Class extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
   final String? blurhash;
 
-  @QueryableField(label: 'الخدمة')
+  @QueryableField()
   final Service? service;
 
   final String? serviceId;
 
-  @QueryableField(label: 'السنة الدراسية')
+  @QueryableField()
   final StudyYear? studyYear;
 
   final int? serviceStudyYear;
 
-  @QueryableField(label: 'السنة الدراسية: إلى')
+  @QueryableField()
   final StudyYear? studyYearTo;
 
   final int? serviceStudyYearTo;
 
   @GenderIsMaleConverter()
-  @QueryableField(label: 'نوع المخدومين المسؤول عنهم')
+  @QueryableField()
   final Gender serviceGender;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @JsonKey(fromJson: adminUsersFromJson, toJson: adminUsersToJson)

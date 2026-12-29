@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -28,7 +29,7 @@ part 'area.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'المناطق', extensible: true)
+@Queryable(extensible: true)
 class Area extends ViewableWithIDAndImage
     with _$Area
     implements SerializableExtra {
@@ -39,29 +40,29 @@ class Area extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @JsonKey(fromJson: polygonFromJson, toJson: polygonToJson)
-  @QueryableField(label: 'الموقع')
+  @QueryableField()
   final Polygon? bounds;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
   final String? blurhash;
 
-  @QueryableField(label: 'أخر افتقاد')
+  @QueryableField()
   final LastRecordedByInfo? lastVisit;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @JsonKey(fromJson: adminUsersFromJson, toJson: adminUsersToJson)

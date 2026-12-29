@@ -29,7 +29,7 @@ class DistrictFields {
     getValue: (obj) => obj is District ? obj.name : null,
     parentType: District,
     name: 'name',
-    label: 'الاسم',
+    label: t.places.districtFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

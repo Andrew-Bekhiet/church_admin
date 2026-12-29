@@ -5,25 +5,20 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/contacts/utils/phone_number_format.dart';
 
 enum PhoneOperator implements Operator<String?> {
-  contains('يحتوي على'),
-  doesNotContain('لا يحتوي على'),
-  startsWith('يبدأ بـ'),
-  endsWith('ينتهي بـ'),
-  eq('يساوي بالضبط'),
-  neq('لا يساوي بالضبط'),
-  isEmpty('فارغ'),
-  isNotEmpty('ليس فارغاً');
-
-  @override
-  final String label;
+  contains,
+  doesNotContain,
+  startsWith,
+  endsWith,
+  eq,
+  neq,
+  isEmpty,
+  isNotEmpty;
 
   @override
   String get serializationId => 'PhoneOperator.$name';
 
   @override
   bool get acceptsValue => !{isEmpty, isNotEmpty}.contains(this);
-
-  const PhoneOperator(this.label);
 
   @override
   Json queryToJson(FieldMetadata field, String? filterValue) {

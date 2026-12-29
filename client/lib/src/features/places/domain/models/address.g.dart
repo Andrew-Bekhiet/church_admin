@@ -29,7 +29,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.area : null,
     parentType: Address,
     name: 'area',
-    label: 'المنطقة',
+    label: t.places.addressFields.area,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -42,7 +42,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.houseCode : null,
     parentType: Address,
     name: 'houseCode',
-    label: 'رقم العمارة',
+    label: t.places.addressFields.houseCode,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -55,7 +55,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.street : null,
     parentType: Address,
     name: 'street',
-    label: 'الشارع',
+    label: t.places.addressFields.street,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -68,7 +68,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.substreetName : null,
     parentType: Address,
     name: 'substreetName',
-    label: 'الشارع الفرعي',
+    label: t.places.addressFields.substreetName,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -81,7 +81,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.district : null,
     parentType: Address,
     name: 'district',
-    label: 'الحي',
+    label: t.places.addressFields.district,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -94,7 +94,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.specialLandmark : null,
     parentType: Address,
     name: 'specialLandmark',
-    label: 'علامة مميزة',
+    label: t.places.addressFields.specialLandmark,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -107,7 +107,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.storeyNumber : null,
     parentType: Address,
     name: 'storeyNumber',
-    label: 'رقم الدور',
+    label: t.places.addressFields.storeyNumber,
     isCodeOnly: false,
     operators: {
       ...PrimitiveOperator.values,
@@ -120,7 +120,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.apartmentNumber : null,
     parentType: Address,
     name: 'apartmentNumber',
-    label: 'رقم الشقة',
+    label: t.places.addressFields.apartmentNumber,
     isCodeOnly: false,
     operators: {
       ...PrimitiveOperator.values,
@@ -133,7 +133,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.fullAddressText : null,
     parentType: Address,
     name: 'fullAddressText',
-    label: 'العنوان الكامل',
+    label: t.places.addressFields.fullAddressText,
     isCodeOnly: false,
     operators: {
       ...StringOperator.values,
@@ -146,7 +146,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.geolocation : null,
     parentType: Address,
     name: 'geolocation',
-    label: 'الموقع',
+    label: t.places.addressFields.geolocation,
     isCodeOnly: false,
     operators: {
       ...SpatialOperator.values,
@@ -159,7 +159,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.family : null,
     parentType: Address,
     name: 'family',
-    label: 'العائلة',
+    label: t.places.addressFields.family,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -172,7 +172,7 @@ class AddressFields {
     getValue: (obj) => obj is Address ? obj.store : null,
     parentType: Address,
     name: 'store',
-    label: 'المتجر',
+    label: t.places.addressFields.store,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,

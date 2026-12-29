@@ -8,9 +8,6 @@ class WithinDistanceOperator implements Operator<Point> {
   final double meters;
 
   @override
-  String get label => 'على بعد $meters متر من';
-
-  @override
   String get serializationId => 'WithinDistanceOperator.$meters';
 
   @override

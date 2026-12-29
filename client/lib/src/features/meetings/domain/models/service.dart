@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
@@ -32,7 +33,7 @@ part 'service.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'الخدمات')
+@Queryable()
 class Service extends ViewableWithIDAndImage
     with _$Service
     implements SerializableExtra {
@@ -43,49 +44,49 @@ class Service extends ViewableWithIDAndImage
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
-  @QueryableField(label: 'السنة الدراسية: من')
+  @QueryableField()
   final StudyYear? studyYearFrom;
 
-  @QueryableField(label: 'السنة الدراسية: إلى')
+  @QueryableField()
   final StudyYear? studyYearTo;
 
   final int? studyYearFromId;
 
   final int? studyYearToId;
 
-  @QueryableField(label: 'الخدمة التالية')
+  @QueryableField()
   final Service? nextService;
 
   final String? nextServiceId;
 
-  @QueryableField(label: 'الاجتماع الافتراضي')
+  @QueryableField()
   final Meeting? defaultMeeting;
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   @LocalDateTimeConverter()
-  @QueryableField(label: 'أخر تحديث للصورة')
+  @QueryableField()
   final DateTime? photoUpdatedAt;
 
   @override
   final String? blurhash;
 
-  @QueryableField(label: 'الفصول')
+  @QueryableField()
   final List<Class>? classes;
 
-  @QueryableField(label: 'المجموعات')
+  @QueryableField()
   final List<Group>? groups;
 
   @QueryableField(label: 'meetings')
   final List<Meeting>? meetings;
 
-  @QueryableField(label: 'أخر تحديث البيانات')
+  @QueryableField()
   final LastRecordedByInfo? lastEdit;
 
   @JsonKey(fromJson: adminUsersFromJson, toJson: adminUsersToJson)

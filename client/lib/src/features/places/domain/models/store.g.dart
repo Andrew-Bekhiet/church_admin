@@ -25,7 +25,7 @@ class _StoreFields {
     getValue: (obj) => obj is Store ? obj.name : null,
     parentType: Store,
     name: 'name',
-    label: 'الاسم',
+    label: t.places.storeFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -34,7 +34,7 @@ class _StoreFields {
     getValue: (obj) => obj is Store ? obj.address : null,
     parentType: Store,
     name: 'address',
-    label: 'تفاصيل العنوان',
+    label: t.places.storeFields.address,
     isCodeOnly: false,
   );
 
@@ -42,7 +42,7 @@ class _StoreFields {
     getValue: (obj) => obj is Store ? obj.family : null,
     parentType: Store,
     name: 'family',
-    label: 'العائلة',
+    label: t.places.storeFields.family,
     isCodeOnly: false,
     operators: {
       ...MultiSelectOperator.values,
@@ -55,7 +55,7 @@ class _StoreFields {
     getValue: (obj) => obj is Store ? obj.color : null,
     parentType: Store,
     name: 'color',
-    label: 'اللون',
+    label: t.places.storeFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -69,7 +69,7 @@ class _StoreFields {
         getValue: (obj) => obj is Store ? obj.lastEdit : null,
         parentType: Store,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.places.storeFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -82,7 +82,7 @@ class _StoreFields {
     getValue: (obj) => obj is Store ? obj.photoUpdatedAt : null,
     parentType: Store,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.places.storeFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -96,7 +96,7 @@ class _StoreFields {
     getValue: (obj) => obj is Store ? obj.geolocation : null,
     parentType: Store,
     name: 'geolocation',
-    label: 'الموقع',
+    label: t.places.storeFields.geolocation,
     isCodeOnly: false,
     operators: {
       ...SpatialOperator.values,

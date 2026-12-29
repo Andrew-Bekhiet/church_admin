@@ -8,9 +8,6 @@ abstract interface class Operator<V> {
   /// Example values: "LogicalOperator.and", "StringOperator.contains"
   String get serializationId;
 
-  /// A human-readable label for the operator.
-  String get label;
-
   bool get acceptsValue => true;
 
   /// Serializes the operator value.

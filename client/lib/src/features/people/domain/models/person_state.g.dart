@@ -29,7 +29,7 @@ class PersonStateFields {
     getValue: (obj) => obj is PersonState ? obj.name : null,
     parentType: PersonState,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.personStateFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class PersonStateFields {
     getValue: (obj) => obj is PersonState ? obj.color : null,
     parentType: PersonState,
     name: 'color',
-    label: 'اللون',
+    label: t.people.personStateFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,

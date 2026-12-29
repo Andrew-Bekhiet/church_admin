@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
@@ -13,7 +14,7 @@ class OrderByWidget extends StatelessWidget {
   final SearchableTypes searchableTypes;
   final OrderBy orderBy;
   final void Function(OrderBy) onChanged;
-  final String labelText;
+  final String? labelText;
   final void Function()? onRemoved;
 
   const OrderByWidget({
@@ -22,13 +23,14 @@ class OrderByWidget extends StatelessWidget {
     required this.searchableTypes,
     required this.orderBy,
     required this.onChanged,
-    this.labelText = 'ترتيب حسب',
+    this.labelText,
     this.onRemoved,
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
     final themeData = Theme.of(context);
 
     return FieldPathPicker(
@@ -36,7 +38,7 @@ class OrderByWidget extends StatelessWidget {
       fields: fields,
       searchableTypes: searchableTypes,
       field: orderBy.field,
-      labelText: labelText,
+      labelText: labelText ?? texts.screen.sortedBy,
       onChanged: (newField) => onChanged(
         OrderBy(field: newField, value: orderBy.value),
       ),
@@ -68,8 +70,8 @@ class OrderByWidget extends StatelessWidget {
                   Expanded(
                     child: Text(
                       switch (orderBy.value) {
-                        OrderByValue.asc => 'تصاعدي',
-                        OrderByValue.desc => 'تنازلي',
+                        OrderByValue.asc => texts.sortDirection.ascending,
+                        OrderByValue.desc => texts.sortDirection.descending,
                       },
                       textAlign: TextAlign.center,
                       style: themeData.textTheme.titleMedium,

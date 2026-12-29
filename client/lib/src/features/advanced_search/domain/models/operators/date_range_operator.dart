@@ -8,9 +8,6 @@ enum DateRangeOperator implements Operator<DateTimeRange> {
   isBetween;
 
   @override
-  String get label => 'بين تاريخين';
-
-  @override
   String get serializationId => 'DateRangeOperator.$name';
 
   @override

@@ -1,8 +1,9 @@
-"""Fail when a translation is used by no hand-written Dart file and no other translation.
+"""Fail when a translation is used by no Dart file and no other translation.
 
 Usage: python3 tool/l10n/unused_keys.py [file.i18n.yaml ...]   (run from client/, all files by default)
 
-A key counts as used when some non-generated file under lib/ or test/ mentions `.<leaf>`, or
+A key counts as used when some Dart file under lib/ or test/, other than slang's own, mentions
+`.<leaf>`, or
 `<leaf>` alone in a file that extends a generated texts class, or another text links to it with
 `@:`. Keys under a map, context or plural node are skipped: code
 reads those by value. Exits 1 when it lists a key.
@@ -67,7 +68,7 @@ def main():
         p.read_text(encoding="utf-8")
         for root in ("lib", "test")
         for p in pathlib.Path(root).rglob("*.dart")
-        if not p.name.endswith(".g.dart")
+        if not re.fullmatch(r"strings(_\w+)?\.g\.dart", p.name)
     ]
     read_leaves = set(re.findall(r"\.(\w+)", "\n".join(sources)))
     for source in sources:

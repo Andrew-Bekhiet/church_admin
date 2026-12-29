@@ -29,7 +29,7 @@ class ChurchFields {
     getValue: (obj) => obj is Church ? obj.name : null,
     parentType: Church,
     name: 'name',
-    label: 'الاسم',
+    label: t.families.churchFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

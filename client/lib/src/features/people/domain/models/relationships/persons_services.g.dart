@@ -20,7 +20,7 @@ class PersonsServicesFields {
     getValue: (obj) => obj is PersonsServices ? obj.person : null,
     parentType: PersonsServices,
     name: 'person',
-    label: 'بيانات المخدوم',
+    label: t.people.personsServicesFields.person,
     isCodeOnly: false,
     operators: {...MultiSelectOperator.values},
   );
@@ -29,7 +29,7 @@ class PersonsServicesFields {
     getValue: (obj) => obj is PersonsServices ? obj.service : null,
     parentType: PersonsServices,
     name: 'service',
-    label: 'الخدمة',
+    label: t.people.personsServicesFields.service,
     isCodeOnly: false,
     operators: {...MultiSelectOperator.values},
   );

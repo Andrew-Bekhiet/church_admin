@@ -1,7 +1,7 @@
 import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 
-@Queryable(label: 'حالات العمل')
+@Queryable()
 enum WorkStatus implements LabeledEnum {
   student('طالب'),
   employed('يعمل'),

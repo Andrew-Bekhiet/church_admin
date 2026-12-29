@@ -29,7 +29,7 @@ class PersonTypeFields {
     getValue: (obj) => obj is PersonType ? obj.name : null,
     parentType: PersonType,
     name: 'name',
-    label: 'الاسم',
+    label: t.families.personTypeFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -38,7 +38,7 @@ class PersonTypeFields {
     getValue: (obj) => obj is PersonType ? obj.order : null,
     parentType: PersonType,
     name: 'order',
-    label: 'الترتيب',
+    label: t.families.personTypeFields.order,
     isCodeOnly: false,
     operators: {...PrimitiveOperator.values},
   );
@@ -47,7 +47,7 @@ class PersonTypeFields {
     getValue: (obj) => obj is PersonType ? obj.isFamilyAdmin : null,
     parentType: PersonType,
     name: 'isFamilyAdmin',
-    label: 'مسؤول عن العائلة',
+    label: t.families.personTypeFields.isFamilyAdmin,
     isCodeOnly: false,
     operators: {...BooleanOperator.values},
   );
@@ -56,7 +56,7 @@ class PersonTypeFields {
     getValue: (obj) => obj is PersonType ? obj.isHidden : null,
     parentType: PersonType,
     name: 'isHidden',
-    label: 'مخفي',
+    label: t.families.personTypeFields.isHidden,
     isCodeOnly: true,
     operators: {...BooleanOperator.values},
   );

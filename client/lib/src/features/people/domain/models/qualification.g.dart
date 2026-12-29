@@ -29,7 +29,7 @@ class QualificationFields {
     getValue: (obj) => obj is Qualification ? obj.name : null,
     parentType: Qualification,
     name: 'name',
-    label: 'الاسم',
+    label: t.people.qualificationFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );

@@ -25,7 +25,7 @@ class _AreaFields {
     getValue: (obj) => obj is Area ? obj.name : null,
     parentType: Area,
     name: 'name',
-    label: 'الاسم',
+    label: t.places.areaFields.name,
     isCodeOnly: false,
     operators: {...StringOperator.values},
   );
@@ -34,7 +34,7 @@ class _AreaFields {
     getValue: (obj) => obj is Area ? obj.bounds : null,
     parentType: Area,
     name: 'bounds',
-    label: 'الموقع',
+    label: t.places.areaFields.bounds,
     isCodeOnly: false,
     operators: {
       ...SpatialOperator.values,
@@ -47,7 +47,7 @@ class _AreaFields {
     getValue: (obj) => obj is Area ? obj.color : null,
     parentType: Area,
     name: 'color',
-    label: 'اللون',
+    label: t.places.areaFields.color,
     isCodeOnly: false,
     operators: {
       ...ColorOperator.values,
@@ -60,7 +60,7 @@ class _AreaFields {
     getValue: (obj) => obj is Area ? obj.photoUpdatedAt : null,
     parentType: Area,
     name: 'photoUpdatedAt',
-    label: 'أخر تحديث للصورة',
+    label: t.places.areaFields.photoUpdatedAt,
     isCodeOnly: false,
     operators: {
       ...DateTimeOperator.values,
@@ -75,7 +75,7 @@ class _AreaFields {
         getValue: (obj) => obj is Area ? obj.lastVisit : null,
         parentType: Area,
         name: 'lastVisit',
-        label: 'أخر افتقاد',
+        label: t.places.areaFields.lastVisit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,
@@ -89,7 +89,7 @@ class _AreaFields {
         getValue: (obj) => obj is Area ? obj.lastEdit : null,
         parentType: Area,
         name: 'lastEdit',
-        label: 'أخر تحديث البيانات',
+        label: t.places.areaFields.lastEdit,
         isCodeOnly: false,
         operators: {
           ...MultiSelectOperator.values,

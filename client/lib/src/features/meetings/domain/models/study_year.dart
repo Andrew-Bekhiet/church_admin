@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -14,19 +15,19 @@ part 'study_year.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'السنوات الدراسية', keyField: 'order', extensible: true)
+@Queryable(keyField: 'order', extensible: true)
 class StudyYear extends ViewableWithID
     with _$StudyYear
     implements SerializableExtra {
   static const int lastSchoolYearOrder = 12;
 
   @JsonKey(defaultValue: 0)
-  @QueryableField(label: 'الترتيب')
+  @QueryableField()
   final int order;
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @override

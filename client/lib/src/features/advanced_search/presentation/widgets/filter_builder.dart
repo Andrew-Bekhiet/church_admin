@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
@@ -6,6 +7,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/filter.d
 import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/redirecting_field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/utils/operator_label.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/value_input_widget.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -63,7 +65,12 @@ class FilterBuilder extends StatelessWidget {
                 flex: 3,
                 child: DropdownButtonFormField<FieldMetadata<Object>>(
                   key: FilterBuilderKeys.fieldDropdown,
-                  decoration: const InputDecoration(labelText: 'بشرط'),
+                  decoration: InputDecoration(
+                    labelText: Translations.of(context)
+                        .advancedSearch
+                        .filter
+                        .condition,
+                  ),
                   borderRadius: const BorderRadius.all(Radius.circular(20)),
                   isExpanded: true,
                   initialValue: parentField,
@@ -97,7 +104,10 @@ class FilterBuilder extends StatelessWidget {
                             key: FilterBuilderKeys.operatorItem(o),
                             alignment: Alignment.center,
                             value: o,
-                            child: Text(o.label, textAlign: TextAlign.center),
+                            child: Text(
+                              o.labelIn(Translations.of(context)),
+                              textAlign: TextAlign.center,
+                            ),
                           ),
                         )
                         .toList(),

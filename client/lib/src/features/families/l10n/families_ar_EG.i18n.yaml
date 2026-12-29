@@ -1,0 +1,29 @@
+churchFields:
+  title: الكنائس
+  name: الاسم
+familyFields:
+  title: العائلات
+  name: الاسم
+  address: تفاصيل العنوان
+  status: الحالة الاجتماعية
+  marriageDate: تاريخ الزواج
+  deceasedSpouseName: اسم الزوج المتوفي
+  church: الكنيسة
+  notes: ملاحظات
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  lastEdit: أخر تحديث البيانات
+  lastVisit: أخر افتقاد
+  lastFatherVisit: آخر افتقاد للأب الكاهن
+  dataCheck: اكتمال البيانات
+  geolocation: الموقع
+martialStatusFields:
+  title: الحالات الاجتماعية
+personTypeFields:
+  title: نوع الفرد في العائلة
+  name: الاسم
+  order: الترتيب
+  isFamilyAdmin: مسؤول عن العائلة
+  isHidden: مخفي
+familiesFamiliesFields:
+  title: العائلات

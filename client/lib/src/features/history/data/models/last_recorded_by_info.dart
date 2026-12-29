@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/models/local_date_time_converter.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
@@ -17,21 +18,21 @@ part 'last_recorded_by_info.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'بيانات آخر تسجيل')
+@Queryable()
 class LastRecordedByInfo extends ViewableWithID
     with _$LastRecordedByInfo
     implements SerializableExtra {
   @LocalDateTimeConverter()
-  @QueryableField(label: 'الوقت')
+  @QueryableField()
   final DateTime time;
 
   @JsonKey(readValue: readRecordedBy)
   final String? recordedBy;
 
-  @QueryableField(label: 'بيانات الخادم')
+  @QueryableField()
   final User? user;
 
-  @QueryableField(label: 'زيارة أب كاهن', codeOnly: true, orderable: false)
+  @QueryableField(codeOnly: true, orderable: false)
   final bool isFatherVisit;
 
   @override

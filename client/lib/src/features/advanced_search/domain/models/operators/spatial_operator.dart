@@ -7,9 +7,6 @@ enum SpatialOperator implements Operator<Polygon> {
   intersects;
 
   @override
-  String get label => 'يتقاطع مع';
-
-  @override
   String get serializationId => 'SpatialOperator.$name';
 
   @override

@@ -10,7 +10,7 @@ part 'families_families.g.dart';
 /// Not intended to be used directly
 ///
 /// Used only for statically typed queries
-@Queryable(label: 'العائلات')
+@Queryable()
 @JsonSerializable()
 class FamiliesFamilies {
   @QueryableField(label: 'parent')
