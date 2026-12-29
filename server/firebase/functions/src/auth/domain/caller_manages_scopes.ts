@@ -1,5 +1,5 @@
-import { https } from "firebase-functions/v2";
 import * as z from "zod";
+import { Refusal } from "../../platform/pure/refusal";
 
 export type AdminOnEntry = {
   adminOnArea?: string | null;
@@ -75,7 +75,7 @@ export function assertCallerHoldsPermissions(
 ): void {
   if (permissions.every((p) => callerPermissions.includes(p))) return;
 
-  throw new https.HttpsError(
+  throw new Refusal(
     "permission-denied",
     "user/permission-not-grantable",
   );
@@ -86,7 +86,7 @@ export function assertCallerManagesScopes(
   scopes: AdminOnEntry[],
 ): void {
   if (scopes.length === 0) {
-    throw new https.HttpsError(
+    throw new Refusal(
       "failed-precondition",
       "invitation/scope-required",
     );
@@ -96,7 +96,7 @@ export function assertCallerManagesScopes(
     const container = containerOf(scope);
 
     if (!container) {
-      throw new https.HttpsError(
+      throw new Refusal(
         "failed-precondition",
         "invitation/scope-required",
       );
@@ -107,7 +107,7 @@ export function assertCallerManagesScopes(
     );
 
     if (!callerManagesScope) {
-      throw new https.HttpsError(
+      throw new Refusal(
         "permission-denied",
         "invitation/scope-not-manageable",
       );

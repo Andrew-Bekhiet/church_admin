@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { Message } from "firebase-admin/messaging";
 import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
-import { khenEtfiPushDeliveryWebhook } from "../../src/khen_etfi/khen_etfi_push_delivery_webhook";
+import { khenEtfiPushDeliveryWebhook } from "../../src/khen_etfi/send_khen_etfi_pushes";
 import {
   ensureStudyYearsAndPersonTypesExist,
   newPushToken,
