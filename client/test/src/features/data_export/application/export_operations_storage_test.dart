@@ -59,6 +59,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
     );
 
     int capturedProgressIndex = 0;
@@ -100,6 +101,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
     );
 
     for (final folder in ['a', 'b', 'c']) {
@@ -125,6 +127,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
     );
     final bothStarted = Completer<void>();
     final canFinish = Completer<void>();
@@ -172,6 +175,7 @@ void main() {
         dioClient: mockDio,
         fileSystem: mockFileSystem,
         userDataWiper: MockUserDataWiper(),
+        readAccountId: () => 'account-1',
       );
       when(
         () => mockDio.downloadUri(
@@ -210,6 +214,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
     );
     when(
       () => mockDio.downloadUri(
@@ -253,6 +258,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
     );
     when(
       () => mockDio.downloadUri(
@@ -296,6 +302,7 @@ void main() {
         dioClient: mockDio,
         fileSystem: mockFileSystem,
         userDataWiper: MockUserDataWiper(),
+        readAccountId: () => 'account-1',
       );
       when(
         () => mockDio.downloadUri(
@@ -329,6 +336,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
     );
     final exportsDirectory = await unit.getExportsDirectory();
 
@@ -336,10 +344,10 @@ void main() {
 
     final testFilePaths = List.generate(
       10,
-      (i) => p.join(exportsDirectory.path, 'file$i.xlsx'),
+      (i) => p.join(exportsDirectory.path, 'account-1', 'file$i.xlsx'),
     );
     for (final filePath in testFilePaths) {
-      mockFileSystem.file(filePath).createSync();
+      mockFileSystem.file(filePath).createSync(recursive: true);
     }
 
     expect(

@@ -17,11 +17,13 @@ class ExportOperationsStorage {
       dioClient: ref.read(dioProvider),
       fileSystem: ref.read(fileSystemProvider),
       userDataWiper: ref.read(userDataWiperProvider),
+      readAccountId: () => ref.read(authBlocProvider).currentUserData?.uid,
     ),
   );
 
   final Dio _dioClient;
   final FileSystem _fileSystem;
+  final String? Function() _readAccountId;
 
   int _deletionsCount = 0;
 
@@ -30,6 +32,7 @@ class ExportOperationsStorage {
   ExportOperationsStorage({
     required this._dioClient,
     required this._fileSystem,
+    required this._readAccountId,
     required UserDataWiper userDataWiper,
   }) {
     userDataWiper.register(deleteSavedFiles);
@@ -45,8 +48,10 @@ class ExportOperationsStorage {
     final downloadUri = Uri.parse(downloadUrl);
     final File savedFile;
 
-    final exportsDir = await _maybeCreateExportsDirectory();
-    final downloadDir = await exportsDir.createTemp('.unfinished');
+    final accountDir = await _prepareAccountDirectoryIfSignedIn();
+    if (accountDir == null) throw const SavedExportsDeletedException();
+
+    final downloadDir = await accountDir.createTemp('.unfinished');
     try {
       final fileName = downloadUri.pathSegments.last;
       final download = downloadDir.childFile(fileName);
@@ -61,7 +66,12 @@ class ExportOperationsStorage {
       );
       _throwIfDeletedSince(deletionsCountBeforeRequest);
 
-      savedFile = download.renameSync(_findUnusedPathIn(exportsDir, fileName));
+      savedFile = download.renameSync(_findUnusedPathIn(accountDir, fileName));
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        LoggableAddress.stripQueryFromError(error),
+        stackTrace,
+      );
     } finally {
       await _tryDeleteDownloadDirectory(downloadDir);
     }
@@ -71,9 +81,10 @@ class ExportOperationsStorage {
   }
 
   Future<List<DataExportFile>> listSavedFiles() async {
-    final exportsDir = await _maybeCreateExportsDirectory();
+    final accountDir = await _prepareAccountDirectoryIfSignedIn();
+    if (accountDir == null) return const [];
 
-    return exportsDir
+    return accountDir
         .list()
         .whereType<File>()
         .map(DataExportFile.fromFile)
@@ -124,10 +135,29 @@ class ExportOperationsStorage {
     return path;
   }
 
-  Future<Directory> _maybeCreateExportsDirectory() async {
-    final exportsDir = await getExportsDirectory();
+  /// Null while nobody is signed in. Each account has its own directory, so
+  /// that files a sign-out has not deleted yet, or could not delete, never show
+  /// up for the next account.
+  Future<Directory?> _prepareAccountDirectoryIfSignedIn() async {
+    final accountId = _readAccountId();
+    if (accountId == null) return null;
 
-    return exportsDir.create(recursive: true);
+    final exportsDir = await getExportsDirectory();
+    final accountDir = await exportsDir
+        .childDirectory(accountId)
+        .create(recursive: true);
+    _moveFilesSavedOutsideAccountDirectories(from: exportsDir, to: accountDir);
+
+    return accountDir;
+  }
+
+  void _moveFilesSavedOutsideAccountDirectories({
+    required Directory from,
+    required Directory to,
+  }) {
+    for (final file in from.listSync().whereType<File>()) {
+      file.renameSync(_findUnusedPathIn(to, p.basename(file.path)));
+    }
   }
 
   @visibleForTesting
