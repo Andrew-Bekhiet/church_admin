@@ -9,7 +9,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_rules_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/group_rule_editor_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/group_rule_editor_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_settings_card.dart';
@@ -252,7 +251,7 @@ void main() {
 
     expect(
       tester.textOf(RuleSaveBarKeys.error),
-      CohortRulesScreen.featureOffMessage,
+      'الميزة دي لسه مش متاحة',
     );
     expect(saved, isEmpty);
   });

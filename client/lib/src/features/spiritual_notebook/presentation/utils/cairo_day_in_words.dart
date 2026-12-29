@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:intl/intl.dart';
 
@@ -13,11 +14,11 @@ extension CairoDayInWords on CairoDay {
       year == today.year ? dayNameAndMonth : dayNameMonthAndYear;
 
   String ruleEndBeforeChapterFrom(CairoDay today) =>
-      'القانون هيخلص يوم ${dayInWordsFrom(today)}، قبل ما الإصحاح يخلص';
+      t.notebookVerses.split.ruleEndsFirst(day: dayInWordsFrom(today));
 
   String inWordsFrom(CairoDay today) => switch (daysSince(today)) {
-    0 => 'النهارده',
-    1 => 'بكرة',
+    0 => t.notebook.day.today,
+    1 => t.notebook.day.tomorrow,
     _ => dayInWordsFrom(today),
   };
 

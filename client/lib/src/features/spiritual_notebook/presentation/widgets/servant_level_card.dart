@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
@@ -28,64 +28,72 @@ class ServantLevelCard extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Card.outlined(
-    key: ServantLevelCardKeys.self,
-    color: ColorScheme.of(context).surfaceContainerLowest,
-    child: ListTile(
-      leading: const Icon(Symbols.stairs),
-      title: const Text('المستوى', key: ServantLevelCardKeys.title),
-      subtitle: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          if ((level, part) case (final level?, final part?))
-            Text(
-              [
-                levelName ?? 'المستوى ${level.inArabicDigits}',
-                'الجزء ${part.inArabicDigits}',
-              ].join('، '),
-              key: ServantLevelCardKeys.value,
-            ),
-          if (isSaving)
-            Semantics(
-              liveRegion: true,
-              child: const Row(
-                spacing: 8,
-                children: [
-                  ServantInlineProgress(
-                    progressKey: ServantLevelCardKeys.savingProgress,
-                    isStillWithoutMotion: true,
-                  ),
-                  Flexible(
-                    child: Text(
-                      'جاري حفظ المستوى...',
-                      key: ServantLevelCardKeys.saving,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return Card.outlined(
+      key: ServantLevelCardKeys.self,
+      color: ColorScheme.of(context).surfaceContainerLowest,
+      child: ListTile(
+        leading: const Icon(Symbols.stairs),
+        title: Text(
+          texts.notebookRules.levelDialog.level,
+          key: ServantLevelCardKeys.title,
+        ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if ((level, part) case (final level?, final part?))
+              Text(
+                [
+                  levelName ?? texts.notebook.level(level: level),
+                  texts.notebookRules.levelDialog.partOption(part: part),
+                ].join(texts.notebook.listSeparator),
+                key: ServantLevelCardKeys.value,
+              ),
+            if (isSaving)
+              Semantics(
+                liveRegion: true,
+                child: Row(
+                  spacing: 8,
+                  children: [
+                    const ServantInlineProgress(
+                      progressKey: ServantLevelCardKeys.savingProgress,
+                      isStillWithoutMotion: true,
                     ),
+                    Flexible(
+                      child: Text(
+                        texts.notebookRules.levelCard.saving,
+                        key: ServantLevelCardKeys.saving,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            if (onEdit case final edit?)
+              Align(
+                alignment: AlignmentDirectional.centerEnd,
+                child: TextButton(
+                  key: ServantLevelCardKeys.edit,
+                  style: TextButton.styleFrom(
+                    foregroundColor: SpiritualNotebookColors.of(context)
+                        .warning,
+                    minimumSize: const Size.square(48),
                   ),
-                ],
-              ),
-            ),
-          if (onEdit case final edit?)
-            Align(
-              alignment: AlignmentDirectional.centerEnd,
-              child: TextButton(
-                key: ServantLevelCardKeys.edit,
-                style: TextButton.styleFrom(
-                  foregroundColor: SpiritualNotebookColors.of(context).warning,
-                  minimumSize: const Size.square(48),
-                ),
-                onPressed: isEditEnabled ? edit : null,
-                child: const Text(
-                  'تعديل',
-                  key: ServantLevelCardKeys.editLabel,
-                  semanticsLabel: 'تعديل المستوى',
+                  onPressed: isEditEnabled ? edit : null,
+                  child: Text(
+                    texts.notebook.actions.edit,
+                    key: ServantLevelCardKeys.editLabel,
+                    semanticsLabel: texts.notebookRules.memberRule.editLevel,
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }
 
 abstract final class ServantLevelCardKeys extends WidgetKeys {

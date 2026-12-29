@@ -113,7 +113,7 @@ void main() {
       );
 
       expect(
-        find.semantics.byLabel(NotebookSkeleton.semanticLabel),
+        find.semantics.byLabel('جاري التحميل'),
         findsOne,
       );
       semantics.dispose();

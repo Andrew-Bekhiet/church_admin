@@ -1,0 +1,64 @@
+title: نوتتي
+screen:
+  loadFailed: تعذر تحميل النوتة
+  offTitle: النوتة مش متاحة لحسابك دلوقتي
+  offHint: أول ما تتفتح لحسابك هتلاقيها هنا.
+appBar:
+  ownRule: قانوني الروحي
+  medals: أوسمتي
+  account: حسابي
+  answers: إجاباتي
+notice:
+  sacramentRecorded(context=SacramentKind, param=kind):
+    communion: تم تسجيل التناول
+    confession: تم تسجيل الاعتراف
+  markRefused: "علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
+  marksRefused: "${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
+  streakMilestone: "مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل"
+offlineBanner:
+  queuedMarks: "فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع"
+header:
+  openProgressHint: اضغط لعرض تفاصيل شجرتك ومستواك
+  watered: "شجرتك شربت ${dayName: String}"
+  waterLeft: "فاضل ${count: wholeNumber} من مية ${dayName: String}"
+  level: "${levelName: String}، ج${part: wholeNumber}"
+  treeSemantics: "شجرتك ${shape: String}، ${thirst: String}"
+  treeStage: "${shape: String} · المرحلة ${stage: wholeNumber}"
+weekStrip:
+  selectHint: اضغط لاختيار اليوم
+  complete: مكتمل
+  partlyMarked: معلّم جزئياً
+  notMarked: غير معلّم
+  semantics: "يوم ${day: String}: ${status: String}"
+  daySemantics: "يوم ${weekday: String} ${day: wholeNumber}: ${status: String}"
+water:
+  title: "مية ${dayName: String}"
+  titleToday: مية النهارده
+  watered: اتسقت
+  notYet: لسه
+  full: مكتمل
+  notFull: غير مكتمل
+checks:
+  otherPrayers: باقي الصلوات
+  restOfRule: باقي القانون
+ringCounter:
+  decrease: "إنقاص ${label: String}"
+  increase: "زيادة ${label: String}"
+  semantics: "${label: String}: ${count: wholeNumber} من ${target: wholeNumber}"
+  completeSemantics: "${label: String}: ${count: wholeNumber} من ${target: wholeNumber}، مكتمل"
+sacraments:
+  communion: التناول
+  confession: الاعتراف
+tree:
+  waterBefore: "اسقيها قبل يوم ${date: String} عشان متدبلش"
+  statusSemantics: "${shape: String}، الحالة: ${thirst: String}، المرحلة ${stage: wholeNumber}"
+  status: "الحالة: ${thirst: String} · المرحلة ${stage: wholeNumber}"
+progressSheet:
+  title: شجرتي ومستوايا
+  streak: سلسلة الأيام
+  longestStreak: أطول سلسلة
+  countedItems: "بيتحسب في السلسلة: ${items: String}"
+  levelAndPart: "${levelName: String}، الجزء ${part: wholeNumber}"
+  completeDays: "${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل"
+  levelProgressSemantics: "تقدم المستوى: ${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل"
+  nextMilestone: "الهدف الجاي: سلسلة ${days: wholeNumber} يوم"

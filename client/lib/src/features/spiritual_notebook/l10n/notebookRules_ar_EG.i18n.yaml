@@ -1,0 +1,264 @@
+source(context=RuleSource, param=source):
+  program: قانون المرحلة الافتراضي
+  personal: قانون شخصي
+  cohort: من قانون جماعي
+  own: ضافه لنفسه
+ruleName:
+  unnamed: القانون الجماعي
+  named: "قانون ${name: String}"
+origin:
+  from: "من ${from: String}"
+  setBy: "حطّه ${name: String}"
+  raised: "زوّده ${rule: String} لـ ${target: wholeNumber}"
+setBy:
+  program: من البرنامج
+  personal: شخصي
+  since: "من يوم: ${date: String}"
+summary:
+  addedItems(plural, param=count):
+    one: وبند زيادة
+    two: وبندين زيادة
+    few: "و${count: wholeNumber} بنود زيادة"
+    other: "و${count: wholeNumber} بند زيادة"
+  ownRuleTakesOver: "${rule: String} هو اللي ماشي دلوقتي. لو حفظت قانون شخصي، هيبقى هو اللي ماشي."
+  items(plural, param=count):
+    one: بند واحد
+    two: بندين
+    few: "${count: wholeNumber} بنود"
+    other: "${count: wholeNumber} بند"
+  questions(plural, param=count):
+    one: سؤال واحد
+    two: سؤالين
+    few: "${count: wholeNumber} أسئلة"
+    other: "${count: wholeNumber} سؤال"
+item:
+  chaptersPerDay(plural, param=count):
+    one: إصحاح في اليوم
+    two: إصحاحين في اليوم
+    few: "${count: wholeNumber} إصحاحات في اليوم"
+    other: "${count: wholeNumber} إصحاح في اليوم"
+  chapterRange: "من إصحاح ${from: wholeNumber} لحد ${to: wholeNumber}"
+  free: بند حر
+  check: علامة
+  detail: "${chapters: String}، ${perDay: String}"
+  dayChapters: "${from: wholeNumber} لحد ${to: wholeNumber}"
+  differingChaptersPerDay: "${chapters: String}، إصحاحات في اليوم"
+  targetRange: "${least: wholeNumber} لـ ${most: wholeNumber}"
+  targetOutOfRange: "اكتب رقم من ${least: wholeNumber} لـ ${most: wholeNumber}"
+  changedThere: بيتغير من هناك
+  inRule: في القانون
+  notInRule: مش في القانون
+  lockedHere: مقفول هنا
+  remove: شيل البند
+  removed: اتشال
+  removedOnSave: هيتشال لما تحفظ
+  targetDiffers: "مختلف حسب اليوم: لو غيّرت الرقم هنا، يبقى لكل الأيام"
+targetStepper:
+  dailyTarget: الهدف اليومي
+  chaptersPerDay: إصحاحات في اليوم
+  decrease: تقليل الهدف
+  increase: زيادة الهدف
+ownRule:
+  title: قانوني الروحي
+  loadFailed: تعذر تحميل القانون الروحي
+memberRule:
+  title: "قانون ${name: String}"
+  editLevel: تعديل المستوى
+  loadFailed: تعذر تحميل القانون
+  saved: تم حفظ القانون الروحي
+  levelSaved: "تم تحديث المستوى ويبدأ من ${date: String}"
+  forbidden: ليست لديك صلاحية تعديل القانون والمستوى
+  groupItemsTitle: من قوانين جماعية
+  groupItemsNote: بتتغير من قانون الفصل أو الخدمة، مش من هنا.
+  changeStartsFrom: التعديل يبدأ من
+  changesComingRule: "التعديل ده على القانون اللي بيبدأ من ${date: String}"
+header:
+  upcomingFrom: "قانون جديد يبدأ من ${date: String}"
+  yoursFrom: "قانونك من ${setter: String}"
+  empty: مفيش بنود هنا.
+editor:
+  save: حفظ القانون الروحي
+levelDialog:
+  title: تعديل المستوى
+  level: المستوى
+  part: الجزء
+  partOption: "الجزء ${part: wholeNumber}"
+  startsTomorrow: الجزء الجديد بيبدأ من بكرة، والأيام الكاملة بتبدأ من الأول.
+addItem:
+  title: ضيف بند
+  choice(context=AddRuleItemChoice, param=choice):
+    program: بند من القانون
+    custom: بند حر
+    reading: قراية من الكتاب
+    question: سؤال تأمل
+    verses: آيات
+  itemOrQuestion: ضيف بند أو سؤال
+customItem:
+  title: اسم البند
+  titleMissing: اكتب اسم البند
+  check: علامة
+  count: عدد
+  dailyTarget: الهدف اليومي
+  submit: ضيف البند
+readingItem:
+  booksFailed: تعذر تحميل أسفار الكتاب
+  chaptersPerDay: إصحاحات في اليوم
+  less: أقل
+  more: أكتر
+  submit: ضيف القراية
+  chaptersInBook(plural, param=count):
+    one: إصحاح واحد
+    two: إصحاحين
+    few: "${count: wholeNumber} إصحاحات"
+    other: "${count: wholeNumber} إصحاح"
+  outsideBook: "${book: String} فيه ${chapters: String}: اكتب من ${first: wholeNumber} لـ ${last: wholeNumber}"
+  startAfterEnd: إصحاح البداية لازم يكون قبل النهاية
+  fromChapter: من إصحاح
+  toChapter: لحد إصحاح
+bookPicker:
+  hint: دوّر على السفر
+  noMatch: مفيش سفر بالاسم ده
+  chapterCount: "عدد الإصحاحات: ${count: wholeNumber}"
+groupRules:
+  title: "قانون ${cohortName: String}"
+  fallbackTitle: القوانين
+  featureOff: الميزة دي لسه مش متاحة
+  add: قانون جديد
+  loadFailed: تعذر تحميل القوانين
+  ended: تم إنهاء القانون
+  empty: مفيش قانون شغال أو جاي دلوقتي.
+  endedEmpty: مفيش قوانين خلصت.
+  status(context=GroupRuleStatus, param=status):
+    active: شغال دلوقتي
+    upcoming: جاي
+    ended: خلص
+  mode(context=GroupRuleMode, param=mode):
+    add: بنود زيادة
+    replace: قانون كامل
+  rulesOf:
+    service: قانون الخدمة
+    classCohort: قانون الفصل
+    servants: قانون الخدام
+  single: القانون
+  over: القانون خلص
+groupRuleCard:
+  menu: خيارات القانون
+  end: إنهاء
+  setBy: "اللي حطّه ${name: String}"
+  starts: "من ${start: String}"
+  next: "من ${date: String}: ${change: String}"
+  newItems: بنود جديدة
+  fromService: من الخدمة
+  until: "لحد ${end: String}"
+endDialog:
+  title: إنهاء القانون
+  today: النهارده آخر يوم
+  otherDay: اختار آخر يوم
+  confirmTitle: "تنهي ${rule: String}؟"
+  dayChanged: اليوم اتغيّر، راجع وأكّد تاني.
+  confirm: أنهيه
+  pastStays: الأيام اللي فاتت بتفضل زي ما هي.
+  pastAndAnswersStay: الأيام اللي فاتت والإجابات بتفضل زي ما هي.
+  runsOneDay: "القانون لسه ما وصلش لحد، وهيشتغل يوم ${day: String} بس."
+  runsUntil: "القانون لسه ما وصلش لحد. هيبدأ يوم ${start: String}، وآخر يوم ليه ${end: String}."
+  endsToday: "القانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة. ${past: String}"
+  endsOn: "القانون هيخلص يوم ${day: String} بالليل، ومش هيوصل لحد من بعده. ${past: String}"
+groupRuleEditor:
+  createTitle: قانون جديد
+  editTitle: تعديل القانون
+  becomesFullRule: ده هيبقى قانونهم كله.
+  audienceTitle: لمين؟
+  audience(context=GroupAudience, param=audience):
+    members: المخدومين
+    servants: الخدام
+  noItems: لسه مفيش بنود. دوس «ضيف بند» وضيف أول بند.
+  save: حفظ القانون
+  kind: النوع
+  modeChoice(context=GroupRuleMode, param=mode):
+    add: زوّد بنود
+    replace: قانون كامل
+  modeEffect(context=GroupRuleMode, param=mode):
+    add: بيتضاف على قانون كل واحد
+    replace: بياخد مكان قانون كل واحد
+  startsFrom: يبدأ من
+  endsOn: لحد
+  endOpen: مفتوح
+  otherDay: تاريخ
+  problem(context=GroupRuleDraftProblem, param=problem):
+    noItems: ضيف بند واحد على الأقل
+    dayWithoutCoreItem: كل يوم فيه بنود لازم يكون فيه بند واحد على الأقل من القانون الأساسي
+    endsBeforeStart: آخر يوم مينفعش يكون قبل أول يوم
+    versesOutsideDates: فيه آيات في يوم برة أيام القانون
+sourceToItsWriter:
+  own: ضفته لنفسك
+sourceTag:
+  program: قانون المرحلة
+people:
+  members(plural, param=count):
+    one: "${count: wholeNumber} مخدوم"
+    two: "${count: wholeNumber} مخدومين"
+    few: "${count: wholeNumber} مخدومين"
+    other: "${count: wholeNumber} مخدوم"
+  servants(plural, param=count):
+    one: "${count: wholeNumber} خادم"
+    two: "${count: wholeNumber} خادمين"
+    few: "${count: wholeNumber} خدام"
+    other: "${count: wholeNumber} خادم"
+  everyone(plural, param=count):
+    one: "${count: wholeNumber} مخدوم وخادم"
+    two: "${count: wholeNumber} مخدومين وخدام"
+    few: "${count: wholeNumber} مخدومين وخدام"
+    other: "${count: wholeNumber} مخدوم وخادم"
+reach:
+  people: "هيوصل لـ ${people: String}"
+  allMembersAndServants: هيوصل للمخدومين والخدام
+  allServants: هيوصل لكل الخدام
+  wholeService: هيوصل للخدمة كلها
+  wholeClass: هيوصل للفصل كله
+itemSection(context=RuleItemSection, param=section):
+  prayers: الصلوات
+  numbers: أرقام
+  questions: أسئلة
+  others: باقي القانون
+levelCard:
+  saving: جاري حفظ المستوى...
+ownItems:
+  title: بنودي أنا
+  readersNote: أبونا والمسؤولين بيشوفوا البنود والأسئلة اللي ضفتها، بس إجاباتك ليك لوحدك
+  invitationWithQuestions: ضيف لنفسك بند أو قراية أو سؤال فوق قانونك.
+  invitation: ضيف لنفسك بند أو قراية فوق قانونك.
+  sectionLoadFailed: ما قدرناش نجيب بنودك.
+  add: + ضيف
+  addedByHimself: هو اللي ضافها لنفسه، ومش بتتغير من هنا.
+  dayOverfull: "يوم ${day: String} فيه أكتر من ${max: wholeNumber} بند، وده أقصى حاجة. شيل بند عشان تحفظ."
+  dayFull: "ما ضفناهوش: يوم ${day: String} فيه ${max: wholeNumber} بند، وده أقصى حاجة."
+  notAdded: ما ضفناهوش. جرّب تاني.
+  unavailableTitle: بنودك مش متاحة دلوقتي
+  unavailableHint: ارجع لقانونك وجرّب بعدين.
+  loadFailed: تعذر تحميل بنودك
+  saved: اتحفظت بنودك
+  savedWithoutOne: "اتحفظت بنودك. اللي في قانونك ما حفظناهوش تاني في أيامه: ${item: String}"
+  savedWithoutSome: "اتحفظت بنودك. اللي في قانونك ما حفظناهمش تاني في أيامهم: ${items: String}"
+  saveUnconfirmed: ما اتأكدناش إن بنودك اتحفظت. راجع تاريخ الموبايل ووقته وجرّب تاني.
+  saveWithdrawn: بنودك مش متاحة دلوقتي، فما حفظناش حاجة.
+  ruleNotChecked: "ما قدرناش نراجع قانونك، فما حفظناش حاجة. ${reason: String}"
+  changedElsewhere: بنودك اتغيّرت من مكان تاني. حطينا تعديلاتك على الموجود دلوقتي، راجعها واحفظ تاني.
+ruleEditor:
+  tapHint: دوسة تضيف أو تعدّل الأيام
+  savingTitle: القانون بيتحفظ
+  savingExplanation: لو خرجت دلوقتي مش هتعرف اتحفظ ولا لأ.
+  leaveTitle: تسيب التعديلات؟
+  leaveExplanation: اللي غيّرته لسه ما اتحفظش.
+  discard: سيبها
+  keepEditing: كمّل تعديل
+saveFailed:
+  questionsClosed: "القانون ما اتحفظش. ممكن الأسئلة تكون مقفولة ${where: String}. شيل السؤال الجديد وتقدر تحفظ الباقي."
+  versesClosed: "القانون ما اتحفظش. ممكن الآيات تكون مقفولة ${where: String}. شيل بند الآيات وتقدر تحفظ الباقي."
+  inCohort: "في ${cohort: String}"
+  withYou: عندك
+  withMember: عند المخدوم ده
+groupRuleDraft:
+  kindAndAudiences: "${kind: String}، ${audiences: String}"
+  startsOn: "من ${start: String}"
+  until: "${start: String} لحد ${end: String}"
+  openEnded: "${start: String}، مفتوح"

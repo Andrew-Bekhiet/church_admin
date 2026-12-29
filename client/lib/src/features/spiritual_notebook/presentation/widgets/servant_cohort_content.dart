@@ -1,8 +1,10 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_cohort_filter.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
@@ -46,6 +48,7 @@ class ServantCohortContent extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -76,24 +79,26 @@ class ServantCohortContent extends StatelessWidget {
                 cards: [
                   ServantStatCard(
                     key: ServantCohortContentKeys.statCompletedToday,
-                    value:
-                        '${summary.completedTodayCount.inArabicDigits} '
-                        'من ${summary.linkedCount.inArabicDigits}',
-                    label: 'كمّلوا النهارده',
+                    value: texts.notebook.valueOfGoal(
+                      value: summary.completedTodayCount,
+                      goal: summary.linkedCount,
+                    ),
+                    label: texts.notebookClass.followUp.completedToday,
                   ),
                   ServantStatCard(
                     key: ServantCohortContentKeys.statNeedsFollowUp,
                     value: summary.needsEncouragementCount.inArabicDigits,
-                    label: 'محتاجين متابعة',
-                    semanticHint: 'اضغط لعرض المحتاجين متابعة',
+                    label: texts.notebookClass.followUp.needsFollowUp,
+                    semanticHint:
+                        texts.notebookClass.followUp.needsFollowUpHint,
                     onTap: () =>
                         onFilterSelected(ServantCohortFilter.needsFollowUp),
                   ),
                   ServantStatCard(
                     key: ServantCohortContentKeys.statThirsty,
                     value: summary.thirstyCount.inArabicDigits,
-                    label: 'شجرتهم عطشانة',
-                    semanticHint: 'اضغط لعرض اللي شجرتهم عطشانة',
+                    label: texts.notebookClass.followUp.thirsty,
+                    semanticHint: texts.notebookClass.followUp.thirstyHint,
                     onTap: () => onFilterSelected(ServantCohortFilter.thirsty),
                   ),
                 ],
@@ -125,8 +130,9 @@ class ServantCohortContent extends StatelessWidget {
                       )
                     : const Icon(Symbols.favorite),
                 label: Text(
-                  'شجّع المحتاجين '
-                  '(${(summary?.needsEncouragementCount ?? 0).inArabicDigits})',
+                  texts.notebookClass.followUp.encourageAll(
+                    count: summary?.needsEncouragementCount ?? 0,
+                  ),
                 ),
               ),
             ],
@@ -142,8 +148,8 @@ class ServantCohortContent extends StatelessWidget {
                     foregroundColor: notebookColors.onWarningContainer,
                     child: const Icon(Symbols.trophy),
                   ),
-                  title: const Text('الترتيب'),
-                  subtitle: const Text('شوف نقط وترتيب السنة الدراسية'),
+                  title: Text(texts.notebookClass.leaderboard.title),
+                  subtitle: Text(texts.notebookClass.followUp.leaderboardHint),
                   trailing: const Icon(Symbols.chevron_forward),
                   onTap: onOpenLeaderboard,
                 ),
@@ -159,7 +165,9 @@ class ServantCohortContent extends StatelessWidget {
                     FilterChip(
                       key: ServantCohortContentKeys.filterChipFor(option),
                       selected: filter == option,
-                      label: Text(option.label),
+                      label: Text(
+                        texts.notebookClass.followUp.filter(filter: option),
+                      ),
                       onSelected: (_) => onFilterSelected(option),
                     ),
                 ],
@@ -174,7 +182,7 @@ class ServantCohortContent extends StatelessWidget {
             child: switch (state) {
               ServantCohortComingSoon() => ServantComingSoonCard(
                 key: ServantCohortContentKeys.comingSoon,
-                title: 'المتابعة',
+                title: texts.notebookClass.tab(tab: ServantClassTab.followUp),
                 child: Card.outlined(
                   child: Padding(
                     padding: const EdgeInsetsDirectional.all(16),
@@ -182,10 +190,12 @@ class ServantCohortContent extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       spacing: 8,
                       children: [
-                        Text('متابعة المخدومين', style: textTheme.titleMedium),
                         Text(
-                          'شجرة كل مخدوم، وأيامه السبعة، والفلاتر، '
-                          'و«شجّع المحتاجين».',
+                          texts.notebookClass.followUp.comingSoonTitle,
+                          style: textTheme.titleMedium,
+                        ),
+                        Text(
+                          texts.notebookClass.followUp.comingSoonHint,
                           style: textTheme.bodyMedium,
                         ),
                       ],
@@ -200,7 +210,7 @@ class ServantCohortContent extends StatelessWidget {
               ServantCohortLoadFailed(:final error) =>
                 CoreStatusView.retryableError(
                   key: ServantCohortContentKeys.loadFailed,
-                  title: 'حصلت مشكلة في تحميل البيانات',
+                  title: texts.notebookClass.followUp.loadFailed,
                   message: error.userMessage,
                   onRetry: onRefresh,
                 ),
@@ -209,8 +219,8 @@ class ServantCohortContent extends StatelessWidget {
                 CoreStatusView(
                   key: ServantCohortContentKeys.emptyFor(loaded.filter),
                   icon: Symbols.person_search,
-                  title: 'مفيش حد في القائمة دي',
-                  subtitle: 'جرّب تغيّر الفلتر أو تعمل تحديث.',
+                  title: texts.notebookClass.followUp.emptyTitle,
+                  subtitle: texts.notebookClass.followUp.emptyHint,
                 ),
               final ServantCohortLoaded loaded => ServantCohortMembersCard(
                 key: ServantCohortContentKeys.memberListFor(loaded.filter),

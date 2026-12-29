@@ -1,16 +1,14 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/answer_followers_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/followers_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/answer_followers_in_words.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Above the field: what is asked, who reads the answer, and a saved answer
 /// the words were not written over.
 class AnswerQuestionHeader extends StatelessWidget {
-  static const String _newerTitle =
-      'فيه إجابة محفوظة أحدث من اللي بدأت عليه، ولو حفظت كلامك هيحل محلها:';
-
   final String question;
   final String? askedBy;
   final AnswerVisibility visibility;
@@ -30,6 +28,7 @@ class AnswerQuestionHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final quietStyle = textTheme.bodyMedium?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
@@ -48,7 +47,10 @@ class AnswerQuestionHeader extends StatelessWidget {
           style: textTheme.headlineSmall,
         ),
         Text(
-          [?askedBy, followers.inWordsFor(visibility)].join('، '),
+          [
+            ?askedBy,
+            followers.inWordsFor(visibility),
+          ].join(texts.notebook.listSeparator),
           key: AnswerQuestionHeaderKeys.readers,
           style: quietStyle,
         ),
@@ -58,8 +60,8 @@ class AnswerQuestionHeader extends StatelessWidget {
             child: TextButton(
               key: AnswerQuestionHeaderKeys.retryReaders,
               onPressed: onRetryFollowers,
-              child: const Text(
-                'إعادة المحاولة',
+              child: Text(
+                texts.notebook.actions.retry,
                 key: AnswerQuestionHeaderKeys.retryFollowersLabel,
               ),
             ),
@@ -75,7 +77,7 @@ class AnswerQuestionHeader extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.all(12),
                 child: Text(
                   [
-                    _newerTitle,
+                    texts.notebookAnswers.answer.newerSaved,
                     newer.text,
                     ?newer.verse?.inWords,
                   ].join('\n'),

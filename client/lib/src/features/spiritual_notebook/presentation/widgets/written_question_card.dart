@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -31,7 +32,7 @@ class WrittenQuestionCard extends StatelessWidget {
       subtitle: Text(question.visibility.followerLabel),
       trailing: IconButton(
         key: WrittenQuestionCardKeys.removeFor(index),
-        tooltip: 'شيل السؤال',
+        tooltip: Translations.of(context).notebookAnswers.question.remove,
         icon: const Icon(Symbols.close),
         onPressed: onRemove,
       ),

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
@@ -14,7 +15,9 @@ class GroupRuleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Scaffold(
     key: GroupRuleScreenKeys.content,
-    appBar: AppBar(title: const Text('القانون')),
+    appBar: AppBar(
+      title: Text(Translations.of(context).notebookRules.groupRules.single),
+    ),
     body: ListView(
       padding: const EdgeInsetsDirectional.only(
         start: 16,

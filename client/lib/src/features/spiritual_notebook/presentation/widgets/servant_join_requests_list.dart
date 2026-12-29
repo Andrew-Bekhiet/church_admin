@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -43,12 +44,14 @@ class ServantJoinRequestsList extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
+
     if (requests.isEmpty) {
-      return const CoreStatusView(
+      return CoreStatusView(
         key: ServantJoinRequestsListKeys.empty,
         icon: Symbols.check_circle,
-        title: 'مفيش طلبات انضمام دلوقتي',
-        subtitle: 'أول ما حد يطلب ينضم لفصل من فصولك أو يدخل من لينك الفصل، هيظهر هنا.',
+        title: texts.link.emptyTitle,
+        subtitle: texts.link.emptyHint,
       );
     }
 
@@ -63,7 +66,7 @@ class ServantJoinRequestsList extends StatelessWidget {
               key: ServantJoinRequestsListKeys.approveAllButton,
               onPressed: isSubmitting ? null : onApproveAll,
               child: ServantProgressButtonLabel.keepingSize(
-                label: 'أكّد المطابقين',
+                label: texts.link.approveAll,
                 isInProgress:
                     runningAction?.$1 ==
                     ServantRequestsActionKind.approveAllLinks,

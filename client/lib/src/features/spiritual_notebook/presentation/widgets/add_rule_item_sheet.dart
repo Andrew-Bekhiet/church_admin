@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
@@ -66,6 +67,7 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final choice = _choice;
 
@@ -87,11 +89,14 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
               if (choice != null)
                 IconButton(
                   key: AddRuleItemSheetKeys.back,
-                  tooltip: 'رجوع',
+                  tooltip: texts.notebook.actions.back,
                   icon: const Icon(Symbols.arrow_back),
                   onPressed: () => setState(() => _choice = null),
                 ),
-              Text(choice?.label ?? 'ضيف بند', style: textTheme.titleLarge),
+              Text(
+                choice?.label ?? texts.notebookRules.addItem.title,
+                style: textTheme.titleLarge,
+              ),
             ],
           ),
           switch (choice) {

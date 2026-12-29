@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
@@ -38,6 +39,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
     final colorScheme = ColorScheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final textTheme = TextTheme.of(context);
@@ -71,7 +73,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     child: Text(
-                      'دخل من لينك الفصل',
+                      texts.joinedByLink.title,
                       key: ServantJoinedByLinkCardKeys.titleFor(id),
                       style: textTheme.labelMedium?.copyWith(
                         color: colorScheme.onSecondaryContainer,
@@ -133,7 +135,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
               ],
             ),
             Text(
-              'اتضاف للفصل على طول، راجعه',
+              texts.joinedByLink.note,
               key: ServantJoinedByLinkCardKeys.noteFor(id),
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
@@ -159,8 +161,8 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                 ),
                 child: Text(
                   isInClassData
-                      ? 'موجود في بيانات الفصل'
-                      : 'مش في بيانات الفصل',
+                      ? texts.joinedByLink.inClassData
+                      : texts.joinedByLink.notInClassData,
                   key: ServantJoinedByLinkCardKeys.tagFor(id),
                   style: textTheme.labelMedium?.copyWith(
                     color: isInClassData
@@ -185,7 +187,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                     ),
                     onPressed: isBusy ? null : onKeep,
                     child: ServantProgressButtonLabel(
-                      label: 'تمام، سيبه',
+                      label: texts.joinedByLink.keep,
                       isInProgress:
                           busyAction == ServantJoinedByLinkAction.keep,
                       progressKey: ServantJoinedByLinkCardKeys.keepProgressFor(
@@ -211,7 +213,7 @@ class ServantJoinedByLinkCard extends StatelessWidget {
                     ),
                     onPressed: isBusy ? null : onRemove,
                     child: ServantProgressButtonLabel(
-                      label: 'شيله من الفصل',
+                      label: texts.joinedByLink.remove,
                       isInProgress:
                           busyAction == ServantJoinedByLinkAction.remove,
                       progressKey:

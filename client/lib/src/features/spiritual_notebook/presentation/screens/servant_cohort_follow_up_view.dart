@@ -1,9 +1,9 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -102,6 +102,7 @@ class _ServantCohortFollowUpViewState
       state.summary.needsEncouragementCount > 0;
 
   void _reportOutcome(BuildContext context, ServantCohortState state) {
+    final texts = Translations.of(context).notebookClass;
     final bootstrap = context.read<SpiritualNotebookBootstrapCubit>();
     if (state
         case ServantCohortLoadFailed(
@@ -114,10 +115,11 @@ class _ServantCohortFollowUpViewState
       widget.onSummaryLoaded(summary);
     }
     final message = switch (state) {
-      ServantCohortEncouraged(:final result) =>
-        'اتبعت تشجيع لـ ${result.sent.length.inArabicDigits}',
+      ServantCohortEncouraged(:final result) => texts.encouragement.sentToAll(
+        count: result.sent.length,
+      ),
       ServantCohortEncourageFailed(error: CoreRateLimitedException()) =>
-        'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)',
+        texts.encouragement.dailyLimit,
       ServantCohortEncourageFailed(:final error) => error.userMessage,
       _ => null,
     };
@@ -128,13 +130,15 @@ class _ServantCohortFollowUpViewState
   }
 
   Future<void> _encourageAll(BuildContext context) async {
+    final texts = Translations.of(context).notebookClass;
+
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     final String? text;
     try {
       text = await EncouragementSheet.show(
         context,
-        title: 'تشجيع لكل اللي محتاجين تشجيع',
+        title: texts.encouragement.forAllTitle,
       );
     } finally {
       _isSheetOpen = false;

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
@@ -36,15 +37,20 @@ class ReadingSpec with _$ReadingSpec {
   final String? startDate;
 
   /// Its chapters in words («من إصحاح ١ لحد ٢٨»).
-  String get chaptersInWords =>
-      'من إصحاح ${fromChapter.inArabicDigits} لحد ${toChapter.inArabicDigits}';
+  String get chaptersInWords => t.notebookRules.item.chapterRange(
+    from: fromChapter,
+    to: toChapter,
+  );
 
   /// A day's reading: its book and chapters («أعمال الرسل ٣», «أعمال الرسل ٣
   /// لحد ٤»).
   String get dayInWords {
     final chapters = fromChapter == toChapter
         ? fromChapter.inArabicDigits
-        : '${fromChapter.inArabicDigits} لحد ${toChapter.inArabicDigits}';
+        : t.notebookRules.item.dayChapters(
+            from: fromChapter,
+            to: toChapter,
+          );
 
     return '${bookName ?? book} $chapters';
   }

@@ -1,0 +1,138 @@
+title: فصلي
+loadFailed: تعذر تحميل الفصول
+noClassesTitle: مفيش فصول متاحة دلوقتي
+noClassesHint: لو عندك خدمة أو فصل في Church Admin هتظهر هنا بعد المزامنة.
+cohortKind(context=CoreCohortKind, param=kind):
+  service: خدمة
+  classCohort: فصل
+  group: مجموعة
+  servants: متابعة الخدام
+people:
+  addedLater: أول ما يتضافوا هيظهروا هنا.
+  followedServants: الخدام اللي بتتابعهم في «المتابعة».
+  empty:
+    servants: مفيش قايمة مخدومين هنا
+    classCohort: مفيش مخدومين في الفصل ده لسه
+    service: مفيش مخدومين في الخدمة دي لسه
+    group: مفيش مخدومين في المجموعة دي لسه
+followUp:
+  comingSoonTitle: متابعة المخدومين
+  comingSoonHint: شجرة كل مخدوم، وأيامه السبعة، والفلاتر، و«شجّع المحتاجين».
+  loadFailed: حصلت مشكلة في تحميل البيانات
+  emptyTitle: مفيش حد في القائمة دي
+  emptyHint: جرّب تغيّر الفلتر أو تعمل تحديث.
+  completedToday: كمّلوا النهارده
+  needsFollowUp: محتاجين متابعة
+  needsFollowUpHint: اضغط لعرض المحتاجين متابعة
+  thirsty: شجرتهم عطشانة
+  thirstyHint: اضغط لعرض اللي شجرتهم عطشانة
+  encourageAll: "شجّع المحتاجين (${count: wholeNumber})"
+  leaderboardHint: شوف نقط وترتيب السنة الدراسية
+  filter(context=ServantCohortFilter, param=filter):
+    all: الكل
+    thirsty: عطشانين
+    notCompletedToday: ما كمّلوش النهارده
+    needsFollowUp: محتاجين متابعة
+    notLinked: لسه مفعّلوش
+encouragement:
+  forAllTitle: تشجيع لكل اللي محتاجين تشجيع
+  forMemberTitle: "تشجيع لـ ${name: String}"
+  sentToAll: "اتبعت تشجيع لـ ${count: wholeNumber}"
+  dailyLimit: وصلت للحد اليومي للتشجيع (٥ مرات يومياً)
+  notLinked: لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش
+  notSent: تعذر إرسال التشجيع
+  hint: هتوصله في الإشعارات، وأوّلها اسمه.
+  ownWords: أو اكتب بكلامك
+  send: ابعت
+  idea:
+    weMissYou: وحشتنا يا بطل، مستنيينك تكمّل يومك النهارده
+    blessing: ربنا يباركك ويقوّيك، شجعتنا بمواظبتك الجميلة
+    prayAgain: صلواتك وحشتنا، ابدأ النهارده حتى لو بصلاة صغيرة
+person:
+  joinedFromApp: انضم من الأبلكيشن
+  unknownInitial: ؟
+memberLookup:
+  notFollowedTitle: مش من المخدومين اللي بتتابعهم
+  notFollowedHint: النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.
+member:
+  notSyncedTitle: لسه بيتجهز، جرّب بعدين
+  notSyncedHint: بيانات المخدوم لسه موصلتش للنوتة الروحية.
+  notebookOffTitle: النوتة مقفولة للخدمة دي
+  notebookOffHint: ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.
+  loadFailed: تعذر تحميل بيانات المخدوم
+  notLinkedTitle: لسه مفعّلش الأبلكيشن
+  notLinkedHint: أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.
+  privacyNote: مش بتشوف كتابته ولا خزنته ولا مراجعة نفسه.
+  rule: قانونه الروحي
+  sendingEncouragement: جاري الإرسال...
+  encourage: ابعتله تشجيع
+  encouragementSent: "اتبعتت لـ ${name: String}، هتوصله في الإشعارات"
+  privateParts: مش بتشوف خزنته ولا مراجعة نفسه، ولا إجاباته الخاصة.
+memberDay:
+  loadFailed: تعذر تحميل علامات اليوم
+  title: "علامات يوم ${date: String}"
+lastSevenDays:
+  title: آخر ٧ أيام
+  complete: "${count: wholeNumber} من ٧ كاملين"
+  dayHint: اضغط لعرض علامات اليوم
+  semantics: "كمّل ${count: wholeNumber} من ${days: wholeNumber} أيام"
+memberStats:
+  streak: سلسلة الأيام
+  levelAndPart: "المستوى (ج${part: wholeNumber})"
+  medals: وسام
+  medalsHint: اضغط لعرض الأوسمة
+contact:
+  lastCommunion: آخر تناول
+  lastConfession: آخر اعتراف
+  notRecorded: غير مسجل
+  birthDate: تاريخ الميلاد
+  phone: التليفون
+  call: اتصال
+memberTile:
+  notLinked: لسه مفعّلش الأبلكيشن
+  lastDay: "النهارده آخر يوم لشجرته، سلسلة ${streak: wholeNumber}"
+  needsEncouragement: "محتاج تشجيع، ${days: wholeNumber} من ٧ أيام"
+  status: "${days: wholeNumber} من ٧ أيام، المستوى ${level: wholeNumber}، سلسلة ${streak: wholeNumber}"
+  semantics: "${name: String}، ${status: String}"
+  openHint: اضغط لفتح صفحة المخدوم
+memberTree:
+  none: مفيش شجرة لسه
+  thirstyFor: "عطشانة من ${duration: String}"
+  thirstyDays(plural, param=count):
+    one: يوم
+    two: يومين
+    few: "${count: wholeNumber} أيام"
+    other: "${count: wholeNumber} يوم"
+  semantics: "${tree: String}، ${thirst: String}"
+leaderboard:
+  title: الترتيب
+  howItCounts: النقط بتتحسب إزاي؟
+  offTitle: الترتيب غير مفعّل
+  offHint: ميزة النقط والترتيب مقفولة حالياً للسنة دي.
+  loadFailed: تعذر تحميل الترتيب
+  emptyTitle: مفيش نقط مسجلة دلوقتي
+  emptyHint: أول ما المخدومين يعلّموا في نوتتهم هيظهر الترتيب هنا.
+  completeItem: كل بند مكتمل
+  completeDay: اليوم الكامل
+  finishedBook: كتاب مكتمل
+  items: "البنود (${count: wholeNumber})"
+  completeDays: "الأيام الكاملة (${count: wholeNumber})"
+  books: "الكتب (${count: wholeNumber})"
+  openMember: صفحة المخدوم
+  everyone: مشوار الكل
+  rowHint: اضغط لعرض تفاصيل النقط
+  studyYear: السنة
+  period: الفترة
+  periodChoice(context=LeaderboardPeriod, param=period):
+    year: السنة (من النيروز)
+    month: الشهر ده
+  points: "${points: wholeNumber} نقطة"
+  entrySemantics: "المركز ${rank: wholeNumber}، ${name: String}، ${points: wholeNumber} نقطة"
+tab(context=ServantClassTab, param=tab):
+  followUp: المتابعة
+  answers: الإجابات
+  requests: الطلبات
+  people: المخدومين
+requestsTab:
+  count: "الطلبات (${count: wholeNumber})"
+  semantics: "الطلبات، ${requests: String}"

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -8,7 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantRuleHeader extends StatelessWidget {
-  static const String _nameless = '؟';
+  static String get _nameless => t.notebookClass.person.unknownInitial;
 
   /// Whose rule it is.
   final String displayName;
@@ -72,7 +73,10 @@ class ServantRuleHeader extends StatelessWidget {
                     spacing: 4,
                     children: [
                       Text(
-                        setter == null ? displayName : 'قانونك من $setter',
+                        setter == null
+                            ? displayName
+                            : Translations.of(context).notebookRules.header
+                                  .yoursFrom(setter: setter),
                         key: ServantRuleHeaderKeys.heading,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -110,8 +114,9 @@ class ServantRuleHeader extends StatelessWidget {
                 color: colorScheme.onPrimaryContainer,
               ),
               title: Text(
-                'قانون جديد يبدأ من '
-                '${upcoming.effectiveDate?.leftToRightDate ?? ''}',
+                Translations.of(context).notebookRules.header.upcomingFrom(
+                  date: upcoming.effectiveDate?.leftToRightDate ?? '',
+                ),
                 key: ServantRuleHeaderKeys.upcomingStart,
                 style: textTheme.titleSmall?.copyWith(
                   color: colorScheme.onPrimaryContainer,

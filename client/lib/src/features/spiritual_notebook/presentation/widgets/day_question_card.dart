@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer_state.dart';
@@ -31,6 +32,7 @@ class DayQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final colors = SpiritualNotebookColors.of(context);
@@ -75,7 +77,7 @@ class DayQuestionCard extends StatelessWidget {
                         [
                           ?askedBy,
                           if (!isWithheld) visibility.label,
-                        ].join('، '),
+                        ].join(texts.notebook.listSeparator),
                         key: DayQuestionCardKeys.visibility,
                         style: quietStyle,
                       ),
@@ -100,7 +102,7 @@ class DayQuestionCard extends StatelessWidget {
                 ],
                 AnswerWithheld() => [
                   Text(
-                    'اتجاوب، وكلام الإجابة مش ظاهر هنا',
+                    texts.notebookAnswers.answer.withheld,
                     key: DayQuestionCardKeys.withheld,
                     style: quietStyle,
                   ),
@@ -109,7 +111,7 @@ class DayQuestionCard extends StatelessWidget {
               },
               if (isWaiting && !isWithheld)
                 Text(
-                  'كتبت كلام لسه ما اتحفظش',
+                  texts.notebookAnswers.answer.unsavedWords,
                   key: DayQuestionCardKeys.waiting,
                   style: quietStyle,
                 ),
@@ -122,7 +124,11 @@ class DayQuestionCard extends StatelessWidget {
                     foregroundColor: colors.onWarning,
                   ),
                   onPressed: open,
-                  child: Text(isWaiting ? 'افتح اللي كتبته' : 'اكتب'),
+                  child: Text(
+                    isWaiting
+                        ? texts.notebookAnswers.answer.openWritten
+                        : texts.notebookAnswers.answer.write,
+                  ),
                 ),
             ],
           ),

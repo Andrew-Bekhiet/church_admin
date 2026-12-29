@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
@@ -36,8 +37,6 @@ import 'package:material_ui/material_ui.dart';
 /// from an older Core); the list is read again when the editor returns.
 /// Without them there is no «قانون جديد» and no «تعديل».
 class CohortRulesScreen extends ConsumerStatefulWidget {
-  static const String featureOffMessage = 'الميزة دي لسه مش متاحة';
-
   final CoreCohort cohort;
 
   /// Opens the editor on a new rule; completes when it closes.
@@ -78,6 +77,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final onCreate = widget.onCreate;
     final onEdit = widget.onEdit;
     final onOpen = widget.onOpen;
@@ -87,7 +87,9 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       child: BlocConsumer<CohortRulesCubit, CohortRulesState>(
         listener: _reportOutcome,
         builder: (_, state) => Scaffold(
-          appBar: AppBar(title: Text('قانون ${widget.cohort.name}')),
+          appBar: AppBar(
+            title: Text(texts.groupRules.title(cohortName: widget.cohort.name)),
+          ),
           floatingActionButton: switch (state) {
             CohortRulesLoaded(canSetRule: true, :final offered)
                 when onCreate != null =>
@@ -96,7 +98,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
                 onPressed: () =>
                     unawaited(_openEditor(() => onCreate(offered))),
                 icon: const Icon(Symbols.add),
-                label: const Text('قانون جديد'),
+                label: Text(texts.groupRules.add),
               ),
             _ => null,
           },
@@ -108,13 +110,15 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
             CohortRulesFeatureDisabled() => CoreStatusView(
               key: CohortRulesScreenKeys.featureDisabled,
               icon: Symbols.schedule,
-              title: widget.cohort.kind.rulesLabel ?? 'القوانين',
-              subtitle: CohortRulesScreen.featureOffMessage,
+              title:
+                  widget.cohort.kind.rulesLabel ??
+                  texts.groupRules.fallbackTitle,
+              subtitle: texts.groupRules.featureOff,
             ),
             CohortRulesLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: CohortRulesScreenKeys.loadFailed,
-                title: 'تعذر تحميل القوانين',
+                title: texts.groupRules.loadFailed,
                 message: error.userMessage,
                 onRetry: () => unawaited(_cubit.load()),
               ),
@@ -147,9 +151,11 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
 
   void _reportOutcome(BuildContext context, CohortRulesState state) {
     final message = switch (state) {
-      CohortRuleEnded() => 'تم إنهاء القانون',
+      CohortRuleEnded() => Translations.of(
+        context,
+      ).notebookRules.groupRules.ended,
       CohortRuleEndFailed(error: CoreFeatureDisabledException()) =>
-        CohortRulesScreen.featureOffMessage,
+        Translations.of(context).notebookRules.groupRules.featureOff,
       CohortRuleEndFailed(:final error) ||
       CohortRulesEndedLoadFailed(:final error) => error.userMessage,
       _ => null,
@@ -164,6 +170,8 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       openPageUnlessOneIsOpen(open, onClosed: (_) => _cubit.load());
 
   Future<void> _endRule(GroupRule rule) async {
+    final texts = Translations.of(context);
+
     if (!context.isCurrentRoute) return;
     if (rule.earliestLastDayOn(CairoDay.today()) == null) {
       return _sayRuleIsOver();
@@ -183,7 +191,7 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       final which = [
         rule.currentMode.label,
         ?rule.audiences.inWords,
-      ].join('، ');
+      ].join(texts.notebook.listSeparator);
       final words = rule.endInWords(
         lastDay,
         today: today,
@@ -192,13 +200,13 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
       final isConfirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(
-          title: 'تنهي ${rule.title}؟',
+          title: texts.notebookRules.endDialog.confirmTitle(rule: rule.title),
           explanation: [
             which,
-            if (isDayChanged) 'اليوم اتغيّر، راجع وأكّد تاني.',
+            if (isDayChanged) texts.notebookRules.endDialog.dayChanged,
             words,
           ].join('\n'),
-          confirmLabel: 'أنهيه',
+          confirmLabel: texts.notebookRules.endDialog.confirm,
         ),
       );
       if (isConfirmed != true || !mounted) return;
@@ -214,8 +222,11 @@ class _CohortRulesScreenState extends ConsumerState<CohortRulesScreen>
 
   Future<void> _sayRuleIsOver() {
     ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('القانون خلص', key: CohortRulesScreenKeys.outcome),
+      SnackBar(
+        content: Text(
+          Translations.of(context).notebookRules.groupRules.over,
+          key: CohortRulesScreenKeys.outcome,
+        ),
       ),
     );
 

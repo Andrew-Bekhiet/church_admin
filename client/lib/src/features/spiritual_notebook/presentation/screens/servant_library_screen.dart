@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
@@ -51,6 +52,7 @@ class _ServantLibraryScreenState extends ConsumerState<ServantLibraryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookLibrary;
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
@@ -74,7 +76,7 @@ class _ServantLibraryScreenState extends ConsumerState<ServantLibraryScreen> {
             ServantLibraryLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: ServantLibraryScreenKeys.loadFailed,
-                title: 'تعذر تحميل المكتبة',
+                title: texts.loadFailed,
                 message: error.userMessage,
                 onRetry: () => unawaited(_load()),
               ),
@@ -109,11 +111,14 @@ class _ServantLibraryScreenState extends ConsumerState<ServantLibraryScreen> {
   }
 
   void _reportOutcome(BuildContext context, ServantLibraryState state) {
+    final texts = Translations.of(context).notebookLibrary;
     final message = switch (state) {
-      ServantLibraryBookAdded() => 'تمت إضافة الكتاب للمكتبة',
-      ServantLibraryBookDeleted(:final book) => 'اتمسح «${book.title}»',
+      ServantLibraryBookAdded() => texts.outcome.added,
+      ServantLibraryBookDeleted(:final book) => texts.outcome.deleted(
+        title: book.title,
+      ),
       ServantLibraryActionFailed(error: CoreForbiddenException()) =>
-        'إضافة الكتب ومسحها للأب الكاهن بس',
+        texts.outcome.forbidden,
       ServantLibraryActionFailed(:final error) => error.userMessage,
       _ => null,
     };
@@ -131,13 +136,14 @@ class _ServantLibraryScreenState extends ConsumerState<ServantLibraryScreen> {
   }
 
   Future<void> _deleteBook(BuildContext context, LibraryBook book) async {
+    final texts = Translations.of(context);
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'امسح «${book.title}»؟',
-        explanation: 'هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.',
-        confirmLabel: 'امسح',
-        cancelLabel: 'رجوع',
+        title: texts.notebookLibrary.deleteDialog.title(title: book.title),
+        explanation: texts.notebookLibrary.deleteDialog.explanation,
+        confirmLabel: texts.notebookLibrary.deleteDialog.confirm,
+        cancelLabel: texts.notebook.actions.back,
         isDestructive: true,
       ),
     );

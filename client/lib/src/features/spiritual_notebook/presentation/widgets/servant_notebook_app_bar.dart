@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -27,12 +28,13 @@ class ServantNotebookAppBar extends StatelessWidget
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookDay;
     // Four buttons leave a narrow phone too little room for one line.
     final isTight =
         onOpenOwnAnswers != null &&
         MediaQuery.sizeOf(context).width < _oneLineWidth;
     final title = [
-      const Text('نوتتي', key: ServantNotebookAppBarKeys.title),
+      Text(texts.title, key: ServantNotebookAppBarKeys.title),
       if (isBeta)
         const SpiritualNotebookTag.beta(key: ServantNotebookAppBarKeys.betaTag),
     ];
@@ -57,26 +59,26 @@ class ServantNotebookAppBar extends StatelessWidget
       actions: [
         IconButton(
           key: ServantNotebookAppBarKeys.ownRuleButton,
-          tooltip: 'قانوني الروحي',
+          tooltip: texts.appBar.ownRule,
           icon: const Icon(Symbols.assignment),
           onPressed: onOpenOwnRule,
         ),
         if (onOpenOwnAnswers case final open?)
           IconButton(
             key: ServantNotebookAppBarKeys.ownAnswersButton,
-            tooltip: 'إجاباتي',
+            tooltip: texts.appBar.answers,
             icon: const Icon(Symbols.edit_note),
             onPressed: open,
           ),
         IconButton(
           key: ServantNotebookAppBarKeys.medalsButton,
-          tooltip: 'أوسمتي',
+          tooltip: texts.appBar.medals,
           icon: const Icon(Symbols.workspace_premium),
           onPressed: onOpenMedals,
         ),
         IconButton(
           key: ServantNotebookAppBarKeys.accountButton,
-          tooltip: 'حسابي',
+          tooltip: texts.appBar.account,
           icon: const Icon(Symbols.account_circle),
           onPressed: onOpenAccount,
         ),

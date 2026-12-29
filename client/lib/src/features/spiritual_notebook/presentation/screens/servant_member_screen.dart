@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
@@ -249,13 +250,17 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
   }
 
   Future<void> _sendEncouragement(BuildContext context) async {
+    final texts = Translations.of(context).notebookClass;
+
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     final String? text;
     try {
       text = await EncouragementSheet.show(
         context,
-        title: 'تشجيع لـ ${widget.person.firstName}',
+        title: texts.encouragement.forMemberTitle(
+          name: widget.person.firstName,
+        ),
       );
     } finally {
       _isSheetOpen = false;
@@ -306,7 +311,9 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
 
   Future<void> _openMedals(MedalCollection medals) => openPageUnlessOneIsOpen(
     () => ServantMemberMedalsRoute(
-      title: 'أوسمة ${widget.person.firstName}',
+      title: Translations.of(
+        context,
+      ).notebookMedals.memberTitle(name: widget.person.firstName),
       medals: medals,
     ).pushForResult<void>(context),
   );
@@ -325,6 +332,8 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     String day,
     List<CoreCohort> knownCohorts,
   ) async {
+    final texts = Translations.of(context).notebookClass;
+
     if (_isSheetOpen) return;
     _isSheetOpen = true;
     try {
@@ -340,7 +349,7 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
       final read = dayView;
       if (read == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('تعذر تحميل علامات اليوم')),
+          SnackBar(content: Text(texts.memberDay.loadFailed)),
         );
 
         return;

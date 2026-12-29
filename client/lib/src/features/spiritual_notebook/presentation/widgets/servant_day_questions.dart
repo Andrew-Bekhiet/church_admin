@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/day_question_card.dart';
@@ -32,7 +33,7 @@ class ServantDayQuestions extends StatelessWidget {
     spacing: 10,
     children: [
       Text(
-        'سؤال $dayName',
+        Translations.of(context).notebookAnswers.question.ofDay(day: dayName),
         key: ServantDayQuestionsKeys.title,
         style: TextTheme.of(context).titleMedium,
       ),

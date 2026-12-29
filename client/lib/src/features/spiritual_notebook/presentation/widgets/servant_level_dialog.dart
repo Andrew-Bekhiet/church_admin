@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
@@ -39,10 +39,11 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final levels = widget.levels;
 
     return AlertDialog(
-      title: const Text('تعديل المستوى'),
+      title: Text(texts.notebookRules.levelDialog.title),
       content: Column(
         mainAxisSize: MainAxisSize.min,
         spacing: 12,
@@ -50,7 +51,9 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
           DropdownButtonFormField<int>(
             key: ServantLevelDialogKeys.levelField,
             initialValue: _level,
-            decoration: const InputDecoration(labelText: 'المستوى'),
+            decoration: InputDecoration(
+              labelText: texts.notebookRules.levelDialog.level,
+            ),
             items: [
               for (int level = 1; level <= levels.count; level++)
                 DropdownMenuItem(
@@ -68,13 +71,15 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
           DropdownButtonFormField<int>(
             key: ServantLevelDialogKeys.partField,
             initialValue: _part,
-            decoration: const InputDecoration(labelText: 'الجزء'),
+            decoration: InputDecoration(
+              labelText: texts.notebookRules.levelDialog.part,
+            ),
             items: [
               for (int part = 1; part <= levels.partsPerLevel; part++)
                 DropdownMenuItem(
                   value: part,
                   child: Text(
-                    'الجزء ${part.inArabicDigits}',
+                    texts.notebookRules.levelDialog.partOption(part: part),
                     key: ServantLevelDialogKeys.partOptionFor(part),
                   ),
                 ),
@@ -84,7 +89,7 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
             },
           ),
           Text(
-            'الجزء الجديد بيبدأ من بكرة، والأيام الكاملة بتبدأ من الأول.',
+            texts.notebookRules.levelDialog.startsTomorrow,
             style: TextTheme.of(context).bodySmall,
           ),
         ],
@@ -93,7 +98,7 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
         TextButton(
           key: ServantLevelDialogKeys.cancelButton,
           onPressed: _close,
-          child: const Text('إلغاء'),
+          child: Text(texts.notebook.actions.cancel),
         ),
         FilledButton(
           key: ServantLevelDialogKeys.saveButton,
@@ -103,7 +108,7 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
             ),
             _ => null,
           },
-          child: const Text('حفظ'),
+          child: Text(texts.notebook.actions.save),
         ),
       ],
     );

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
@@ -21,12 +22,14 @@ class ServantPrefsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 12,
       children: [
         Text(
-          'إعدادات التنبيهات',
+          texts.notifications.title,
           style: TextTheme.of(
             context,
           ).titleMedium?.copyWith(fontWeight: FontWeight.w700),
@@ -49,7 +52,9 @@ class ServantPrefsCard extends StatelessWidget {
                     key: ServantPrefsCardKeys.titleFor(pref.kind),
                   ),
                   subtitle: switch (pref.time) {
-                    final time? => Text('الساعة ${time.asArabicTime}'),
+                    final time? => Text(
+                      texts.notifications.time(time: time.asArabicTime),
+                    ),
                     null => null,
                   },
                   value: pref.enabled,

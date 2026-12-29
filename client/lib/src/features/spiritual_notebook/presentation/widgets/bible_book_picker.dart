@@ -1,4 +1,5 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_spelling.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -20,13 +21,13 @@ class BibleBookPicker extends StatefulWidget {
 }
 
 class _BibleBookPickerState extends State<BibleBookPicker> {
-  static final RegExp _alef = RegExp('[أإآ]');
   static const double _listHeight = 320;
 
   String _query = '';
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final textTheme = TextTheme.of(context);
     final mutedColor = ColorScheme.of(context).onSurfaceVariant;
     final query = _normalized(_query);
@@ -43,9 +44,9 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
       children: [
         TextField(
           key: BibleBookPickerKeys.search,
-          decoration: const InputDecoration(
-            prefixIcon: Icon(Symbols.search),
-            hintText: 'دوّر على السفر',
+          decoration: InputDecoration(
+            prefixIcon: const Icon(Symbols.search),
+            hintText: texts.bookPicker.hint,
           ),
           onChanged: (text) => setState(() => _query = text),
         ),
@@ -53,7 +54,7 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
           Padding(
             padding: const EdgeInsetsDirectional.all(16),
             child: Text(
-              'مفيش سفر بالاسم ده',
+              texts.bookPicker.noMatch,
               key: BibleBookPickerKeys.noMatch,
               style: textTheme.bodyMedium?.copyWith(color: mutedColor),
             ),
@@ -70,7 +71,7 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
                     leading: const Icon(Symbols.menu_book),
                     title: Text(book.name),
                     subtitle: Text(
-                      'عدد الإصحاحات: ${book.chapters.inArabicDigits}',
+                      texts.bookPicker.chapterCount(count: book.chapters),
                     ),
                     onTap: () => widget.onPicked(book),
                   ),
@@ -81,13 +82,7 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
     );
   }
 
-  // [text] without the differences a search should not care about: the
-  // alef's hamza, a final ya and ta marbuta.
-  String _normalized(String text) => text
-      .trim()
-      .replaceAll(_alef, 'ا')
-      .replaceAll('ى', 'ي')
-      .replaceAll('ة', 'ه');
+  String _normalized(String text) => text.trim().withPlainLetters;
 }
 
 abstract final class BibleBookPickerKeys extends WidgetKeys {

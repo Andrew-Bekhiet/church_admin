@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_data.dart';
@@ -20,6 +21,7 @@ class ServantLeaderboardBoard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
 
@@ -49,7 +51,7 @@ class ServantLeaderboardBoard extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         Text(
-          'مشوار الكل',
+          texts.leaderboard.everyone,
           style: textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w700),
         ),
         const SizedBox(height: 8),
@@ -63,10 +65,12 @@ class ServantLeaderboardBoard extends StatelessWidget {
                 Semantics(
                   container: true,
                   button: true,
-                  label:
-                      'المركز ${entry.rank.inArabicDigits}، ${entry.name}، '
-                      '${entry.points.inArabicDigits} نقطة',
-                  hint: 'اضغط لعرض تفاصيل النقط',
+                  label: texts.leaderboard.entrySemantics(
+                    rank: entry.rank,
+                    name: entry.name,
+                    points: entry.points,
+                  ),
+                  hint: texts.leaderboard.rowHint,
                   child: ListTile(
                     key: ServantLeaderboardBoardKeys.rowFor(index),
                     leading: CircleAvatar(

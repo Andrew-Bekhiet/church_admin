@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -35,6 +36,8 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
+
     return Scaffold(
       appBar: AppBar(title: Text(widget.person.displayName)),
       body: CoreSessionGate(
@@ -50,7 +53,7 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
                 )) {
                   return CoreStatusView.retryableError(
                     key: ServantMemberLookupScreenKeys.loadFailed,
-                    title: 'تعذر تحميل الفصول',
+                    title: texts.loadFailed,
                     message: error.userMessage,
                     onRetry: () => unawaited(
                       context.read<SpiritualNotebookBootstrapCubit>().load(
@@ -66,11 +69,11 @@ class _ServantMemberLookupScreenState extends State<ServantMemberLookupScreen> {
                 };
                 if (bootstrap is SpiritualNotebookBootstrapLoaded &&
                     cohort == null) {
-                  return const CoreStatusView(
+                  return CoreStatusView(
                     key: ServantMemberLookupScreenKeys.notFollowed,
                     icon: Symbols.person_off,
-                    title: 'مش من المخدومين اللي بتتابعهم',
-                    subtitle: 'النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.',
+                    title: texts.memberLookup.notFollowedTitle,
+                    subtitle: texts.memberLookup.notFollowedHint,
                   );
                 }
                 if (cohort != null) _openMemberAfterThisFrame(cohort);

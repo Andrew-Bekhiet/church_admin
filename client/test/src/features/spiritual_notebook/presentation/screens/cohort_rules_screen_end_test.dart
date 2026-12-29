@@ -8,8 +8,6 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile_role.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_rules_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/end_group_rule_dialog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_card.dart';
@@ -285,7 +283,7 @@ void main() {
     expect(
       question(tester),
       startsWith(
-        '${GroupRuleMode.add.label}، ${GroupAudience.members.label}\n',
+        'بنود زيادة، المخدومين\n',
       ),
     );
   });
@@ -300,7 +298,7 @@ void main() {
 
     expect(
       tester.widget<Text>(find.byKey(CohortRulesScreenKeys.outcome)).data,
-      CohortRulesScreen.featureOffMessage,
+      'الميزة دي لسه مش متاحة',
     );
   });
 

@@ -4,11 +4,10 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/core_serializ
 @coreEnum
 enum LeaderboardPeriod {
   /// Since the last Nayrouz.
-  year('year', 'السنة (من النيروز)'),
-  month('month', 'الشهر ده');
+  year('year'),
+  month('month');
 
   final String wireName;
-  final String label;
 
-  const LeaderboardPeriod(this.wireName, this.label);
+  const LeaderboardPeriod(this.wireName);
 }

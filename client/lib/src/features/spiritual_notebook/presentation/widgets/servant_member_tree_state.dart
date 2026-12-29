@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
@@ -33,7 +34,8 @@ class ServantMemberTreeState extends StatelessWidget {
     final displayLabel = _displayLabel();
     final thirstyText = _thirstyText();
     final semanticLabel = thirstyText != null
-        ? '$displayLabel، $thirstyText'
+        ? Translations.of(context).notebookClass.memberTree
+              .semantics(tree: displayLabel, thirst: thirstyText)
         : displayLabel;
 
     return Semantics(
@@ -95,7 +97,7 @@ class ServantMemberTreeState extends StatelessWidget {
   }
 
   String _displayLabel() {
-    if (stage <= 0) return 'مفيش شجرة لسه';
+    if (stage <= 0) return t.notebookClass.memberTree.none;
     if (shapeLabel case final label? when label.isNotEmpty) return label;
 
     return NotebookItemCatalog.treeShapeLabel(null);
@@ -106,7 +108,7 @@ class ServantMemberTreeState extends StatelessWidget {
     final trimmed = thirstyFor?.trim();
     if (trimmed == null || trimmed.isEmpty) return null;
 
-    return 'عطشانة من $trimmed';
+    return t.notebookClass.memberTree.thirstyFor(duration: trimmed);
   }
 }
 

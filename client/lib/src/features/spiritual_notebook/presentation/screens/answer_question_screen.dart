@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -76,6 +77,7 @@ class _AnswerQuestionScreenState extends ConsumerState<AnswerQuestionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final hasKeyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return BlocConsumer<AnswerQuestionCubit, AnswerQuestionState>(
@@ -115,7 +117,7 @@ class _AnswerQuestionScreenState extends ConsumerState<AnswerQuestionScreen> {
             null => null,
           },
           child: Scaffold(
-            appBar: AppBar(title: const Text('إجابتك')),
+            appBar: AppBar(title: Text(texts.notebookAnswers.answer.title)),
             body: Column(
               children: [
                 Expanded(
@@ -174,7 +176,7 @@ class _AnswerQuestionScreenState extends ConsumerState<AnswerQuestionScreen> {
                   ),
                 ),
                 RuleSaveBar(
-                  label: 'احفظ',
+                  label: texts.notebook.actions.saveNow,
                   isSaving: state is AnswerQuestionSaving,
                   // Room for the field while the keyboard is up.
                   note: hasKeyboard ? null : state.noteInWords,

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_items.dart';
@@ -5,24 +6,20 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/progr
 /// Why a class's or service's rule cannot be saved as it is.
 enum GroupRuleDraftProblem {
   /// No day has an item.
-  noItems('ضيف بند واحد على الأقل'),
+  noItems,
 
   /// A day of «قانون كامل» has items but none of the core ones.
-  dayWithoutCoreItem(
-    'كل يوم فيه بنود لازم يكون فيه بند واحد على الأقل من القانون الأساسي',
-  ),
+  dayWithoutCoreItem,
 
   /// The last day comes before the first.
-  endsBeforeStart('آخر يوم مينفعش يكون قبل أول يوم'),
+  endsBeforeStart,
 
-  versesOutsideDates('فيه آيات في يوم برة أيام القانون');
+  versesOutsideDates;
 
-  final String message;
+  String get message => t.notebookRules.groupRuleEditor.problem(problem: this);
 
   /// Whether it is said with the dates rather than with the items.
   bool get isAboutDates => this == endsBeforeStart;
-
-  const GroupRuleDraftProblem(this.message);
 
   static GroupRuleDraftProblem? firstOf(GroupRuleDraft draft) {
     final weekdays = draft.weekdays;

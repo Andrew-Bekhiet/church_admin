@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_prayer.dart';
@@ -21,6 +22,7 @@ class ServantDayVerses extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookVerses;
     final textTheme = TextTheme.of(context);
     final mutedStyle = textTheme.bodySmall?.copyWith(
       color: ColorScheme.of(context).onSurfaceVariant,
@@ -31,7 +33,7 @@ class ServantDayVerses extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       spacing: 10,
       children: [
-        Text('آيات $dayName', style: textTheme.titleMedium),
+        Text(texts.ofDay(day: dayName), style: textTheme.titleMedium),
         for (final item in items)
           Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -62,7 +64,7 @@ class ServantDayVerses extends StatelessWidget {
                 prayers: [
                   ServantPrayer(
                     id: item.key,
-                    label: 'قريتها',
+                    label: texts.read,
                     done: item.isCompleted,
                   ),
                 ],

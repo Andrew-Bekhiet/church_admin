@@ -1,5 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/dated_verses_form_controller.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -28,73 +28,76 @@ class DatedVersesFields extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) =>
-      AdvancedFieldBuilder<List<DatedPassage>, DatedVersesError>(
-        field: form.passages,
-        builder: (context, passages, _) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            for (final passage in passages.value)
-              ListTile(
-                key: DatedVersesFieldsKeys.rowFor(passage.date),
-                contentPadding: EdgeInsets.zero,
-                title: Text(
-                  CairoDay.tryParseWire(passage.date)?.dayNameMonthAndYear ??
-                      passage.date,
-                  key: DatedVersesFieldsKeys.dateFor(passage.date),
-                ),
-                subtitle: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookVerses;
+
+    return AdvancedFieldBuilder<List<DatedPassage>, DatedVersesError>(
+      field: form.passages,
+      builder: (context, passages, _) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 14,
+        children: [
+          for (final passage in passages.value)
+            ListTile(
+              key: DatedVersesFieldsKeys.rowFor(passage.date),
+              contentPadding: EdgeInsets.zero,
+              title: Text(
+                CairoDay.tryParseWire(passage.date)?.dayNameMonthAndYear ??
+                    passage.date,
+                key: DatedVersesFieldsKeys.dateFor(passage.date),
+              ),
+              subtitle: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Text(
+                    passage.inWords,
+                    key: DatedVersesFieldsKeys.versesFor(passage.date),
+                  ),
+                  if (passage.message case final message?)
                     Text(
-                      passage.inWords,
-                      key: DatedVersesFieldsKeys.versesFor(passage.date),
+                      message,
+                      key: DatedVersesFieldsKeys.messageFor(passage.date),
                     ),
-                    if (passage.message case final message?)
-                      Text(
-                        message,
-                        key: DatedVersesFieldsKeys.messageFor(passage.date),
-                      ),
-                  ],
-                ),
-                trailing: IconButton(
-                  key: DatedVersesFieldsKeys.removeFor(passage.date),
-                  tooltip: 'شيل اليوم',
-                  icon: const Icon(Symbols.delete),
-                  onPressed: () => form.remove(passage),
-                ),
-                onTap: () => onEdit(passage),
+                ],
               ),
-            if (passages.error case final error?)
-              AnnouncedErrorText(
-                error.messageFor(window: window),
-                textKey: DatedVersesFieldsKeys.error,
+              trailing: IconButton(
+                key: DatedVersesFieldsKeys.removeFor(passage.date),
+                tooltip: texts.dated.removeDay,
+                icon: const Icon(Symbols.delete),
+                onPressed: () => form.remove(passage),
               ),
-            if (window.isEmpty)
-              const Text(
-                'القانون خلص، مفيش تاريخ ينفع تضيفه',
-                key: DatedVersesFieldsKeys.noDates,
-              )
-            else if (form.isFull)
-              Text(
-                'أقصى حاجة ${DatedVersesWindow.maxDates.inArabicDigits} يوم',
-                key: DatedVersesFieldsKeys.full,
-              ),
-            OutlinedButton.icon(
-              key: DatedVersesFieldsKeys.add,
-              style: OutlinedButton.styleFrom(
-                foregroundColor: ColorScheme.of(context).onSurface,
-              ),
-              onPressed: window.isEmpty || form.isFull ? null : onAdd,
-              icon: const Icon(Symbols.add),
-              label: const Text('ضيف يوم'),
+              onTap: () => onEdit(passage),
             ),
-            PushHourField(form.remindAt),
-          ],
-        ),
-      );
+          if (passages.error case final error?)
+            AnnouncedErrorText(
+              error.messageFor(window: window),
+              textKey: DatedVersesFieldsKeys.error,
+            ),
+          if (window.isEmpty)
+            Text(
+              texts.dated.ruleIsOver,
+              key: DatedVersesFieldsKeys.noDates,
+            )
+          else if (form.isFull)
+            Text(
+              texts.dated.atMost(max: DatedVersesWindow.maxDates),
+              key: DatedVersesFieldsKeys.full,
+            ),
+          OutlinedButton.icon(
+            key: DatedVersesFieldsKeys.add,
+            style: OutlinedButton.styleFrom(
+              foregroundColor: ColorScheme.of(context).onSurface,
+            ),
+            onPressed: window.isEmpty || form.isFull ? null : onAdd,
+            icon: const Icon(Symbols.add),
+            label: Text(texts.dated.addDay),
+          ),
+          PushHourField(form.remindAt),
+        ],
+      ),
+    );
+  }
 }
 
 abstract final class DatedVersesFieldsKeys extends WidgetKeys {

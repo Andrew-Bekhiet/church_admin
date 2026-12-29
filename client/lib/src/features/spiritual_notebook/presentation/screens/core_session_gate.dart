@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_session_cubit.dart';
@@ -73,6 +74,7 @@ class _CoreSessionGateState extends ConsumerState<CoreSessionGate> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebook;
     final disableAnimations = MediaQuery.disableAnimationsOf(context);
     final switchDuration = disableAnimations
         ? Duration.zero
@@ -105,25 +107,25 @@ class _CoreSessionGateState extends ConsumerState<CoreSessionGate> {
             CoreSessionNotProvisioned() => CoreStatusView(
               key: CoreSessionGateKeys.notProvisioned,
               icon: Symbols.hourglass_top,
-              title: 'حسابك لسه بيتجهز',
-              subtitle: 'أول ما بياناتك تتزامن مع النوتة الروحية هتقدر تستخدمها هنا. باقي التطبيق شغال طبيعي.',
-              actionLabel: 'جرّب تاني',
+              title: texts.sessionGate.notProvisionedTitle,
+              subtitle: texts.sessionGate.notProvisionedHint,
+              actionLabel: texts.actions.tryAgain,
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
             CoreSessionUnavailable() => CoreStatusView(
               key: CoreSessionGateKeys.unavailable,
               icon: Symbols.cloud_off,
-              title: 'مش قادرين نوصل للنوتة دلوقتي',
-              subtitle: 'تأكد من الاتصال بالإنترنت وجرّب تاني. باقي التطبيق شغال طبيعي.',
-              actionLabel: 'إعادة المحاولة',
+              title: texts.sessionGate.unavailableTitle,
+              subtitle: texts.sessionGate.unavailableHint,
+              actionLabel: texts.actions.retry,
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
             CoreSessionSignedOut() => CoreStatusView(
               key: CoreSessionGateKeys.signedOut,
               icon: Symbols.lock,
-              title: 'محتاجين نجدد الجلسة',
-              subtitle: 'اضغط إعادة المحاولة لتسجيل الدخول في النوتة الروحية.',
-              actionLabel: 'إعادة المحاولة',
+              title: texts.sessionGate.signedOutTitle,
+              subtitle: texts.sessionGate.signedOutHint,
+              actionLabel: texts.actions.retry,
               onAction: () => unawaited(_sessionCubit.retry()),
             ),
             CoreSessionReady() => null,

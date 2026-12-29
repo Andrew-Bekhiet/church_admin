@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -48,82 +49,87 @@ class _CohortQuestionsViewState extends ConsumerState<CohortQuestionsView> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<CohortQuestionsCubit, CohortQuestionsState>(
-        // Another cohort starts from the cubit's state now, not the last built.
-        key: ValueKey(widget.cohort.id),
-        bloc: _cubit,
-        builder: (_, state) => switch (state) {
-          CohortQuestionsLoading() => const NotebookSkeleton.page(
-            shape: NotebookSkeletonShape.cards,
-          ),
-          CohortQuestionsFeatureDisabled() => const ScrollWhenTooTall(
-            child: CoreStatusView(
-              key: CohortQuestionsViewKeys.off,
-              icon: Symbols.visibility_off,
-              title: 'الأسئلة مش مفعّلة',
-              subtitle: 'ميزة الأسئلة مش مفعّلة حالياً.',
-            ),
-          ),
-          CohortQuestionsLoadFailed(error: CoreForbiddenException()) =>
-            const ScrollWhenTooTall(
-              child: CoreStatusView(
-                key: CohortQuestionsViewKeys.forbidden,
-                icon: Symbols.visibility_off,
-                title: 'مش متاح ليك',
-                subtitle: 'ليست لديك صلاحية تشوف أسئلة الفصل ده.',
-              ),
-            ),
-          CohortQuestionsLoadFailed(:final error) => ScrollWhenTooTall(
-            child: CoreStatusView.retryableError(
-              title: 'تعذر تحميل الأسئلة',
-              message: error.userMessage,
-              onRetry: () => unawaited(_load()),
-            ),
-          ),
-          CohortQuestionsLoaded(questions: []) => const ScrollWhenTooTall(
-            child: CoreStatusView(
-              key: CohortQuestionsViewKeys.empty,
-              icon: Symbols.psychology_alt,
-              title: 'مفيش أسئلة دلوقتي',
-              subtitle: 'أول ما القانون يبقى فيه سؤال هيظهر هنا.',
-            ),
-          ),
-          CohortQuestionsLoaded(:final questions) => ListView.separated(
-            padding: const EdgeInsetsDirectional.all(16),
-            itemCount: questions.length,
-            separatorBuilder: (_, _) => const SizedBox(height: 10),
-            itemBuilder: (context, index) {
-              final question = questions[index];
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
 
-              return Card.outlined(
-                margin: EdgeInsets.zero,
-                color: ColorScheme.of(context).surfaceContainerLowest,
-                clipBehavior: Clip.antiAlias,
-                child: ListTile(
-                  key: CohortQuestionsViewKeys.questionFor(question.key),
-                  title: Text(
-                    question.question.text,
-                    key: CohortQuestionsViewKeys.textFor(question.key),
-                  ),
-                  subtitle: Text(
-                    key: CohortQuestionsViewKeys.lineFor(question.key),
-                    [
-                      switch (question.question.visibility) {
-                        AnswerVisibility.shared => 'الإجابات بتوصل للخدام',
-                        AnswerVisibility.private => 'بيظهر مين جاوب بس',
-                      },
-                      question.cohortName,
-                    ].join('، '),
-                  ),
-                  trailing: const Icon(Symbols.chevron_forward),
-                  onTap: () => unawaited(_openAnswers(question)),
-                ),
-              );
-            },
+    return BlocBuilder<CohortQuestionsCubit, CohortQuestionsState>(
+      // Another cohort starts from the cubit's state now, not the last built.
+      key: ValueKey(widget.cohort.id),
+      bloc: _cubit,
+      builder: (_, state) => switch (state) {
+        CohortQuestionsLoading() => const NotebookSkeleton.page(
+          shape: NotebookSkeletonShape.cards,
+        ),
+        CohortQuestionsFeatureDisabled() => ScrollWhenTooTall(
+          child: CoreStatusView(
+            key: CohortQuestionsViewKeys.off,
+            icon: Symbols.visibility_off,
+            title: texts.notebookAnswers.question.offTitle,
+            subtitle: texts.notebookAnswers.question.offHint,
           ),
-        },
-      );
+        ),
+        CohortQuestionsLoadFailed(error: CoreForbiddenException()) =>
+          ScrollWhenTooTall(
+            child: CoreStatusView(
+              key: CohortQuestionsViewKeys.forbidden,
+              icon: Symbols.visibility_off,
+              title: texts.notebookAnswers.cohort.forbiddenTitle,
+              subtitle: texts.notebookAnswers.cohort.forbiddenHint,
+            ),
+          ),
+        CohortQuestionsLoadFailed(:final error) => ScrollWhenTooTall(
+          child: CoreStatusView.retryableError(
+            title: texts.notebookAnswers.question.loadFailed,
+            message: error.userMessage,
+            onRetry: () => unawaited(_load()),
+          ),
+        ),
+        CohortQuestionsLoaded(questions: []) => ScrollWhenTooTall(
+          child: CoreStatusView(
+            key: CohortQuestionsViewKeys.empty,
+            icon: Symbols.psychology_alt,
+            title: texts.notebookAnswers.cohort.noQuestionsTitle,
+            subtitle: texts.notebookAnswers.cohort.noQuestionsHint,
+          ),
+        ),
+        CohortQuestionsLoaded(:final questions) => ListView.separated(
+          padding: const EdgeInsetsDirectional.all(16),
+          itemCount: questions.length,
+          separatorBuilder: (_, _) => const SizedBox(height: 10),
+          itemBuilder: (context, index) {
+            final question = questions[index];
+
+            return Card.outlined(
+              margin: EdgeInsets.zero,
+              color: ColorScheme.of(context).surfaceContainerLowest,
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                key: CohortQuestionsViewKeys.questionFor(question.key),
+                title: Text(
+                  question.question.text,
+                  key: CohortQuestionsViewKeys.textFor(question.key),
+                ),
+                subtitle: Text(
+                  key: CohortQuestionsViewKeys.lineFor(question.key),
+                  [
+                    switch (question.question.visibility) {
+                      AnswerVisibility.shared =>
+                        texts.notebookAnswers.cohort.answersShown,
+                      AnswerVisibility.private =>
+                        texts.notebookAnswers.cohort.onlyWhoAnswered,
+                    },
+                    question.cohortName,
+                  ].join(texts.notebook.listSeparator),
+                ),
+                trailing: const Icon(Symbols.chevron_forward),
+                onTap: () => unawaited(_openAnswers(question)),
+              ),
+            );
+          },
+        ),
+      },
+    );
+  }
 
   Future<void> _load() => _cubit.load(widget.cohort);
 

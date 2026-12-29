@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
@@ -24,12 +25,18 @@ class LinkRequestWritten with _$LinkRequestWritten {
       genderLabel,
     if (EditRequestField.studyYear.display(studyYear) case final year?) year,
     if (phone case final phone?)
-      'موبايله: ${phone.leftToRightWithArabicDigits}',
+      t.notebookRequests.written.phone(
+        number: phone.leftToRightWithArabicDigits,
+      ),
     if (fatherPhone case final phone?)
-      'الأب: ${phone.leftToRightWithArabicDigits}',
+      t.notebookRequests.written.fatherPhone(
+        number: phone.leftToRightWithArabicDigits,
+      ),
     if (motherPhone case final phone?)
-      'الأم: ${phone.leftToRightWithArabicDigits}',
-  ].join('، ');
+      t.notebookRequests.written.motherPhone(
+        number: phone.leftToRightWithArabicDigits,
+      ),
+  ].join(t.notebook.listSeparator);
 
   const LinkRequestWritten({
     this.gender,

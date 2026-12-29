@@ -22,7 +22,7 @@ class ServantPrayerButtons extends StatelessWidget {
   const ServantPrayerButtons({
     required this.prayers,
     required this.onToggle,
-    this.title = 'باقي الصلوات',
+    required this.title,
     this.markedStyle,
     this.unmarkedColor,
     super.key,

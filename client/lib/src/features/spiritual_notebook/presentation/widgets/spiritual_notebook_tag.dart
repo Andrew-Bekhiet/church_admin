@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,7 +6,12 @@ import 'package:material_ui/material_ui.dart';
 class SpiritualNotebookTag extends StatelessWidget {
   static const double _pillSidePadding = 10;
 
-  final String label;
+  static String _betaIn(Translations texts) => texts.notebook.tag.beta;
+
+  static String _comingSoonIn(Translations texts) =>
+      texts.notebook.tag.comingSoon;
+
+  final String Function(Translations texts) labelIn;
 
   final IconData? icon;
   final SpiritualNotebookTagTone tone;
@@ -16,7 +22,7 @@ class SpiritualNotebookTag extends StatelessWidget {
   final int? maxLines;
 
   const SpiritualNotebookTag({
-    required this.label,
+    required this.labelIn,
     required this.tone,
     required this.shape,
     required this.sidePadding,
@@ -26,7 +32,7 @@ class SpiritualNotebookTag extends StatelessWidget {
   });
 
   const SpiritualNotebookTag.beta({super.key})
-    : label = 'بيتا',
+    : labelIn = _betaIn,
       icon = null,
       tone = SpiritualNotebookTagTone.primary,
       shape = const StadiumBorder(),
@@ -34,7 +40,7 @@ class SpiritualNotebookTag extends StatelessWidget {
       maxLines = 1;
 
   const SpiritualNotebookTag.comingSoon({super.key})
-    : label = 'قريبا',
+    : labelIn = _comingSoonIn,
       icon = null,
       tone = SpiritualNotebookTagTone.outlinedNeutral,
       shape = const StadiumBorder(),
@@ -83,7 +89,7 @@ class SpiritualNotebookTag extends StatelessWidget {
             if (icon case final icon?) Icon(icon, size: 12, color: foreground),
             Flexible(
               child: Text(
-                label,
+                labelIn(Translations.of(context)),
                 key: SpiritualNotebookTagKeys.label,
                 style: TextTheme.of(context).labelSmall?.copyWith(
                   color: foreground,

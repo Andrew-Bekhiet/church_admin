@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_item_form_controller.dart';
@@ -82,7 +83,7 @@ class _RuleItemSheetState extends State<RuleItemSheet> {
               onPressed: () async {
                 await _submit();
               },
-              child: const Text('تمام'),
+              child: Text(Translations.of(context).notebook.actions.done),
             ),
             if (widget.entry is HeldRuleEntry)
               RemoveRuleItemButton(

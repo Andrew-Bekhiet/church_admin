@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -33,10 +34,12 @@ class OwnAnswerCard extends StatelessWidget {
               children: [
                 Text(
                   [
-                    CairoDay.tryParseWire(answer.day)?.dayAndMonth ??
-                        answer.day.withArabicDigits,
-                    answer.visibility.label,
-                  ].where((part) => part.isNotEmpty).join('، '),
+                        CairoDay.tryParseWire(answer.day)?.dayAndMonth ??
+                            answer.day.withArabicDigits,
+                        answer.visibility.label,
+                      ]
+                      .where((part) => part.isNotEmpty)
+                      .join(Translations.of(context).notebook.listSeparator),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

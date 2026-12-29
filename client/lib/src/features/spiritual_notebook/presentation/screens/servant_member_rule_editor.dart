@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
@@ -55,6 +56,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final rule = state.ruleOnFirstDay;
     final isSaving = state is ServantMemberRuleWriting;
     final mutedStyle = TextTheme.of(context).bodyMedium?.copyWith(
@@ -72,7 +74,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: ServantMemberRuleScreenKeys.ownRuleTakesOver,
             style: mutedStyle,
           ),
-        const RuleSectionTitle(title: 'التعديل يبدأ من'),
+        RuleSectionTitle(title: texts.memberRule.changeStartsFrom),
         RuleStartChips(
           today: state.today,
           startsOn: state.firstDay,
@@ -83,7 +85,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
           Semantics(
             liveRegion: true,
             child: Text(
-              'التعديل ده على القانون اللي بيبدأ من ${since.dayAndMonth}',
+              texts.memberRule.changesComingRule(date: since.dayAndMonth),
               key: ServantMemberRuleScreenKeys.comingRule,
               style: mutedStyle,
             ),
@@ -94,7 +96,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             key: problemKey,
             textKey: ServantMemberRuleScreenKeys.versesOutsideDates,
           ),
-        Text('دوسة تضيف أو تعدّل الأيام', style: mutedStyle),
+        Text(texts.ruleEditor.tapHint, style: mutedStyle),
         RuleSectionsView(
           entries: state.entries,
           today: state.today,

@@ -1,8 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
@@ -27,7 +27,6 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_editor.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_section.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
@@ -103,6 +102,7 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final bibleBooks = _books;
 
     return BlocConsumer<OwnRuleCubit, OwnRuleState>(
@@ -113,16 +113,16 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
         isSaving: state is OwnRuleSaving,
         words: LeavingWords.ruleEditor(isSaving: state is OwnRuleSaving),
         child: Scaffold(
-          appBar: AppBar(title: const Text(OwnItemsSection.title)),
+          appBar: AppBar(title: Text(texts.notebookRules.ownItems.title)),
           bottomNavigationBar: switch (state) {
             final OwnRuleEditing own => RuleSaveBar(
-              label: 'احفظ',
+              label: texts.notebook.actions.saveNow,
               isSaving: own is OwnRuleSaving,
               error: switch ((own.overfullDay, own)) {
-                (final day?, _) =>
-                  'يوم ${day.label} فيه أكتر من '
-                      '${OwnRuleEditing.maxItemsPerDay.inArabicDigits} بند، '
-                      'وده أقصى حاجة. شيل بند عشان تحفظ.',
+                (final day?, _) => texts.notebookRules.ownItems.dayOverfull(
+                  day: day.label,
+                  max: OwnRuleEditing.maxItemsPerDay,
+                ),
                 (null, final OwnRuleNotSaved notSaved) => notSaved.inWords,
                 _ => null,
               },
@@ -135,15 +135,15 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
               key: OwnItemsScreenKeys.loading,
               shape: NotebookSkeletonShape.rule,
             ),
-            OwnRuleHidden() => const CoreStatusView(
+            OwnRuleHidden() => CoreStatusView(
               key: OwnItemsScreenKeys.hidden,
               icon: Symbols.info,
-              title: 'بنودك مش متاحة دلوقتي',
-              subtitle: 'ارجع لقانونك وجرّب بعدين.',
+              title: texts.notebookRules.ownItems.unavailableTitle,
+              subtitle: texts.notebookRules.ownItems.unavailableHint,
             ),
             OwnRuleLoadFailed(:final error) => CoreStatusView.retryableError(
               key: OwnItemsScreenKeys.loadFailed,
-              title: 'تعذر تحميل بنودك',
+              title: texts.notebookRules.ownItems.loadFailed,
               message: error.userMessage,
               onRetry: () => unawaited(_cubit.load()),
             ),
@@ -166,15 +166,18 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
   }
 
   void _onState(BuildContext _, OwnRuleState state) {
+    final texts = Translations.of(context);
+
     switch (state) {
       case OwnRuleSaved(:final leftOut):
         _say(switch (leftOut) {
-          [] => 'اتحفظت بنودك',
-          [final name] =>
-            'اتحفظت بنودك. اللي في قانونك ما حفظناهوش تاني في أيامه: $name',
-          _ =>
-            'اتحفظت بنودك. اللي في قانونك ما حفظناهمش تاني في أيامهم: '
-                '${leftOut.join('، ')}',
+          [] => texts.notebookRules.ownItems.saved,
+          [final name] => texts.notebookRules.ownItems.savedWithoutOne(
+            item: name,
+          ),
+          _ => texts.notebookRules.ownItems.savedWithoutSome(
+            items: leftOut.join(texts.notebook.listSeparator),
+          ),
         });
         widget.onSaved(state.saved);
       case OwnRuleEditing() when !_isItemOpened:
@@ -271,6 +274,7 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
   }
 
   void _add(NewRuleItem item) {
+    final texts = Translations.of(context).notebookRules;
     final result = _cubit.addItem(item);
     if (!mounted) return;
     switch (result) {
@@ -278,12 +282,13 @@ class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
         break;
       case OwnItemDayFull(:final weekday):
         _say(
-          'ما ضفناهوش: يوم ${weekday.label} فيه '
-          '${OwnRuleEditing.maxItemsPerDay.inArabicDigits} بند، '
-          'وده أقصى حاجة.',
+          texts.ownItems.dayFull(
+            day: weekday.label,
+            max: OwnRuleEditing.maxItemsPerDay,
+          ),
         );
       case OwnItemNotTaken():
-        _say('ما ضفناهوش. جرّب تاني.');
+        _say(texts.ownItems.notAdded);
     }
   }
 

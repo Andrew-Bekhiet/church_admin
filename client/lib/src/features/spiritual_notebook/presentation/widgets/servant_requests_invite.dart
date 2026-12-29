@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_invite.dart';
@@ -43,6 +44,7 @@ class ServantRequestsInvite extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRequests;
     final localizations = MaterialLocalizations.of(context);
     final link = invite?.shareableOn(CohortInvite.appLinkDomain);
     final lastDay = switch (invite?.expiresAt) {
@@ -73,9 +75,13 @@ class ServantRequestsInvite extends StatelessWidget {
             className: selected.name,
             link: link,
             expiresText: [
-              'اللي يدخل منه بينضم للفصل على طول، فشاركه مع فصلك بس',
+              texts.invite.joinsDirectly,
               if (lastDay case CairoDay(:final year, :final month, :final day))
-                'صالح لحد ${localizations.formatShortMonthDay(DateTime.utc(year, month, day))}',
+                texts.invite.validUntil(
+                  date: localizations.formatShortMonthDay(
+                    DateTime.utc(year, month, day),
+                  ),
+                ),
             ].join(' · '),
             onCopy: () => onCopy(link),
             onShare: () => onShare(link),
@@ -90,7 +96,7 @@ class ServantRequestsInvite extends StatelessWidget {
                     dimension: _iconSize,
                   )
                 : const Icon(Symbols.qr_code_2),
-            label: Text('اعمل لينك دعوة لـ${selected.name}'),
+            label: Text(texts.invite.create(className: selected.name)),
           ),
       ],
     );

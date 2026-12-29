@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_window.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
@@ -7,37 +7,46 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 
 extension VersesRefusalInWords on VersesRefusal {
   String inWords(RuleWeek week, {required String where}) {
-    final name = week.itemWith(itemKey)?.whole.nameInRule ?? 'الآيات';
+    final name =
+        week.itemWith(itemKey)?.whole.nameInRule ??
+        t.notebookVerses.refused.unnamedItem;
     final today = CairoDay.today();
     final lead = switch (date) {
-      final date? => '$name، يوم ${date.dayNameAndMonthFrom(today)}',
+      final date? => t.notebookVerses.refused.onDay(
+        item: name,
+        day: date.dayNameAndMonthFrom(today),
+      ),
       null => name,
     };
-    final number = verse?.inArabicDigits ?? '';
-    final instead = verseInstead?.inArabicDigits ?? '';
     final start = ruleStart?.dayInWordsFrom(today) ?? '';
 
-    return switch (reason) {
-      .missingVerse =>
-        '$lead: مفيش آية $number في الإصحاح ده. افتح البند وعدّلها.',
-      .joinedVerse =>
-        '$lead: الآية $number مكتوبة في سطر واحد مع الآية $instead، '
-            'اختار $instead.',
-      .dateBeforeRule =>
-        '$lead: اليوم ده قبل أول يوم في القانون ($start). '
-            'غيّر تاريخه أو شيله.',
-      .startsAfterRule =>
-        '$lead: الآيات دي بتبدأ بعد أول يوم للتعديل ($start). '
-            'غيّر أول يوم، أو شيل البند وضيفه من جديد.',
-      .tooManyDates =>
-        '$lead: أقصى حاجة ${DatedVersesWindow.maxDates.inArabicDigits} يوم. '
-            'شيل من الأيام.',
-      .notAllowed =>
-        '$lead: ما اتحفظش. ممكن الآيات تكون مقفولة $where. '
-            'شيل بند الآيات وتقدر تحفظ الباقي.',
-      .other =>
-        '$lead: الآيات دي ما اتقبلتش. افتح البند وراجعها، '
-            'أو شيله واحفظ الباقي.',
+    return switch (this) {
+      VersesRefusal(reason: .missingVerse, verse: final number?) =>
+        t.notebookVerses.refused.missingVerse(item: lead, verse: number),
+      VersesRefusal(
+        reason: .joinedVerse,
+        verse: final number?,
+        verseInstead: final instead?,
+      ) =>
+        t.notebookVerses.refused.joinedVerse(
+          item: lead,
+          verse: number,
+          instead: instead,
+        ),
+      VersesRefusal(reason: .dateBeforeRule) =>
+        t.notebookVerses.refused.dateBeforeRule(item: lead, start: start),
+      VersesRefusal(reason: .startsAfterRule) =>
+        t.notebookVerses.refused.startsAfterRule(item: lead, start: start),
+      VersesRefusal(reason: .tooManyDates) =>
+        t.notebookVerses.refused.tooManyDates(
+          item: lead,
+          max: DatedVersesWindow.maxDates,
+        ),
+      VersesRefusal(reason: .notAllowed) => t.notebookVerses.refused.notAllowed(
+        item: lead,
+        where: where,
+      ),
+      VersesRefusal() => t.notebookVerses.refused.other(item: lead),
     };
   }
 }

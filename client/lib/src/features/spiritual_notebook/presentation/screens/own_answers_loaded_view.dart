@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_answers_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answer.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answers_filter.dart';
@@ -63,7 +64,11 @@ class OwnAnswersLoadedView extends StatelessWidget {
                         bottom: 8,
                       ),
                       child: Text(
-                        month?.monthAndYear ?? 'من غير تاريخ',
+                        month?.monthAndYear ??
+                            Translations.of(context)
+                                .notebookAnswers
+                                .own
+                                .withoutDate,
                         style: textTheme.titleMedium,
                       ),
                     ),

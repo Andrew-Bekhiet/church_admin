@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_verses_sheet.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -19,7 +20,7 @@ class RuleVersesHeader extends StatelessWidget {
       ),
       IconButton(
         key: RuleVersesSheetKeys.close,
-        tooltip: 'إغلاق',
+        tooltip: Translations.of(context).notebook.actions.close,
         icon: const Icon(Symbols.close),
         onPressed: onClose,
       ),

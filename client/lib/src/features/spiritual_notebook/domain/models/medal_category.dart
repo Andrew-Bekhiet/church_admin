@@ -4,17 +4,16 @@ import 'package:church_admin/src/features/spiritual_notebook/utils/core_serializ
 /// lists them.
 @coreEnum
 enum MedalCategory {
-  streak('streak', 'الثبات'),
-  completeDays('complete_days', 'الأيام الكاملة'),
-  tree('tree', 'الشجرة'),
-  fruits('fruits', 'الثمر'),
-  level('level', 'المستوى'),
+  streak('streak'),
+  completeDays('complete_days'),
+  tree('tree'),
+  fruits('fruits'),
+  level('level'),
 
   /// A category the Core added after this app: its medals still show.
-  other('', 'أوسمة تانية');
+  other('');
 
   final String wireName;
-  final String label;
 
-  const MedalCategory(this.wireName, this.label);
+  const MedalCategory(this.wireName);
 }

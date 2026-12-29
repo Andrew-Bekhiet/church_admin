@@ -23,6 +23,7 @@ void main() {
             child: ServantPrayerButtons(
               prayers: samplePrayers,
               onToggle: (_) {},
+              title: 'باقي الصلوات',
             ),
           ),
         );
@@ -64,6 +65,7 @@ void main() {
           child: ServantPrayerButtons(
             prayers: samplePrayers,
             onToggle: toggledIds.add,
+            title: 'باقي الصلوات',
           ),
         ),
       );
@@ -82,7 +84,11 @@ void main() {
         tester,
         const Padding(
           padding: EdgeInsetsDirectional.all(16),
-          child: ServantPrayerButtons(prayers: samplePrayers, onToggle: null),
+          child: ServantPrayerButtons(
+            prayers: samplePrayers,
+            onToggle: null,
+            title: 'باقي الصلوات',
+          ),
         ),
       );
 
@@ -112,6 +118,7 @@ void main() {
             child: ServantPrayerButtons(
               prayers: samplePrayers,
               onToggle: (_) {},
+              title: 'باقي الصلوات',
             ),
           ),
         );
@@ -151,7 +158,11 @@ void main() {
     testWidgets('renders nothing when prayers list is empty', (tester) async {
       await SpiritualNotebookTestApp.pump(
         tester,
-        ServantPrayerButtons(prayers: const [], onToggle: (_) {}),
+        ServantPrayerButtons(
+          prayers: const [],
+          onToggle: (_) {},
+          title: 'باقي الصلوات',
+        ),
       );
 
       expect(find.byKey(ServantPrayerButtonsKeys.title), findsNothing);

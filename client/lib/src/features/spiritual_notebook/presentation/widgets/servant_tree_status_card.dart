@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -29,6 +29,7 @@ class ServantTreeStatusCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
     final thirstState = tree?.thirst.state ?? TreeThirstState.none;
@@ -45,8 +46,11 @@ class ServantTreeStatusCard extends StatelessWidget {
 
     return Semantics(
       container: true,
-      label:
-          '$shapeLabel، الحالة: ${thirstState.arabicLabel}، المرحلة ${(tree?.stage ?? 0).inArabicDigits}',
+      label: texts.notebookDay.tree.statusSemantics(
+        shape: shapeLabel,
+        thirst: texts.notebook.treeThirst(thirst: thirstState),
+        stage: tree?.stage ?? 0,
+      ),
       child: Card.filled(
         color: notebookColors.thirstContainerColor(thirstState),
         child: Padding(
@@ -80,7 +84,10 @@ class ServantTreeStatusCard extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'الحالة: ${thirstState.arabicLabel} · المرحلة ${(tree?.stage ?? 0).inArabicDigits}',
+                      texts.notebookDay.tree.status(
+                        thirst: texts.notebook.treeThirst(thirst: thirstState),
+                        stage: tree?.stage ?? 0,
+                      ),
                       style: textTheme.bodySmall?.copyWith(color: onContainer),
                     ),
                     if (tree case TreeSnapshot(
@@ -88,7 +95,9 @@ class ServantTreeStatusCard extends StatelessWidget {
                       thirst: TreeThirst(:final diesAt?),
                     ))
                       Text(
-                        'اسقيها قبل يوم ${CairoDay.of(diesAt).wire.leftToRightDate} عشان متدبلش',
+                        texts.notebookDay.tree.waterBefore(
+                          date: CairoDay.of(diesAt).wire.leftToRightDate,
+                        ),
                         key: ServantTreeStatusCardKeys.diesOn,
                         style: textTheme.bodySmall?.copyWith(
                           color: onContainer,

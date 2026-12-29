@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
@@ -24,6 +25,7 @@ class ServantMedalSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final medal = this.medal;
@@ -48,7 +50,7 @@ class ServantMedalSheet extends StatelessWidget {
               ),
             ),
             Text(
-              medal.definition.name,
+              medal.definition.title,
               key: ServantMedalSheetKeys.name,
               textAlign: TextAlign.center,
               style: textTheme.titleLarge?.copyWith(
@@ -74,7 +76,7 @@ class ServantMedalSheet extends StatelessWidget {
                   spacing: 6,
                   children: [
                     Text(
-                      'إزاي يتاخد',
+                      texts.notebookMedals.sheet.howToEarn,
                       style: textTheme.labelLarge?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),
@@ -90,7 +92,9 @@ class ServantMedalSheet extends StatelessWidget {
             ),
             switch (medal) {
               EarnedMedal(:final awardedOn?) => Text(
-                'اتاخد في ${awardedOn.dayAndMonth}',
+                texts.notebookMedals.status.earnedOn(
+                  date: awardedOn.dayAndMonth,
+                ),
                 key: ServantMedalSheetKeys.awardedOn,
                 textAlign: TextAlign.center,
                 style: textTheme.bodyMedium,
@@ -101,9 +105,12 @@ class ServantMedalSheet extends StatelessWidget {
                 children: [
                   Text(
                     [
-                      'لحد دلوقتي ${progress.inWords}',
-                      if (medal.remainingInWords case final left?) 'فاضل $left',
-                    ].join('، '),
+                      texts.notebookMedals.status.soFar(
+                        progress: progress.inWords,
+                      ),
+                      if (medal.remainingInWords case final left?)
+                        texts.notebookMedals.status.left(amount: left),
+                    ].join(texts.notebook.listSeparator),
                     key: ServantMedalSheetKeys.progress,
                     textAlign: TextAlign.center,
                     style: textTheme.bodyMedium,

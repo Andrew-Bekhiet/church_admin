@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answers_empty_reason.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
@@ -15,30 +16,34 @@ class OwnAnswersEmptyView extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => switch (reason) {
-    OwnAnswersEmptyReason.nothingWritten => const CoreStatusView(
-      key: OwnAnswersEmptyViewKeys.nothingWritten,
-      icon: Symbols.edit_note,
-      title: 'لسه مكتبتش إجابات',
-      subtitle: 'أول ما تجاوب سؤال هتلاقيه هنا.',
-    ),
-    OwnAnswersEmptyReason.nothingUnderChip => CoreStatusView(
-      key: OwnAnswersEmptyViewKeys.nothingUnderChip,
-      icon: Symbols.edit_note,
-      title: 'لسه مفيش حاجة هنا',
-      subtitle: isAllRead
-          ? 'مفيش إجابات تحت الاختيار ده لسه.'
-          : 'دوّرنا في اللي وصل بس.',
-    ),
-    OwnAnswersEmptyReason.nothingFound => CoreStatusView(
-      key: OwnAnswersEmptyViewKeys.nothingFound,
-      icon: Symbols.search_off,
-      title: 'مفيش إجابة بالشكل ده',
-      subtitle: isAllRead
-          ? 'جرّب كلمة تانية أو اختار «الكل».'
-          : 'دوّرنا في اللي وصل بس.',
-    ),
-  };
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
+
+    return switch (reason) {
+      OwnAnswersEmptyReason.nothingWritten => CoreStatusView(
+        key: OwnAnswersEmptyViewKeys.nothingWritten,
+        icon: Symbols.edit_note,
+        title: texts.own.nothingWrittenTitle,
+        subtitle: texts.own.nothingWrittenHint,
+      ),
+      OwnAnswersEmptyReason.nothingUnderChip => CoreStatusView(
+        key: OwnAnswersEmptyViewKeys.nothingUnderChip,
+        icon: Symbols.edit_note,
+        title: texts.own.nothingUnderChipTitle,
+        subtitle: isAllRead
+            ? texts.own.nothingUnderChipHint
+            : texts.own.searchedReceivedOnly,
+      ),
+      OwnAnswersEmptyReason.nothingFound => CoreStatusView(
+        key: OwnAnswersEmptyViewKeys.nothingFound,
+        icon: Symbols.search_off,
+        title: texts.own.nothingFoundTitle,
+        subtitle: isAllRead
+            ? texts.own.nothingFoundHint
+            : texts.own.searchedReceivedOnly,
+      ),
+    };
+  }
 }
 
 abstract final class OwnAnswersEmptyViewKeys extends WidgetKeys {

@@ -1,14 +1,6 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
-import 'package:intl/intl.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 
 extension RequestsInWords on int {
   /// This many requests, at least one.
-  String get requestsInWords => Intl.plural(
-    this,
-    one: 'طلب واحد',
-    two: 'طلبين',
-    few: '$inArabicDigits طلبات',
-    other: '$inArabicDigits طلب',
-    locale: 'ar_EG',
-  );
+  String get requestsInWords => t.notebookRequests.count(count: this);
 }

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -30,8 +31,8 @@ class RuleLockedItems extends StatelessWidget {
       !_isOwn && rule.groupTagsDiffer(known: knownCohorts);
 
   String get _whyLocked => _isOwn
-      ? 'هو اللي ضافها لنفسه، ومش بتتغير من هنا.'
-      : 'بتتغير من قانون الفصل أو الخدمة، مش من هنا.';
+      ? t.notebookRules.ownItems.addedByHimself
+      : t.notebookRules.memberRule.groupItemsNote;
 
   const RuleLockedItems({
     required this.rule,
@@ -59,7 +60,7 @@ class RuleLockedItems extends StatelessWidget {
         RuleSectionTitle(
           title: title,
           trailing: Text(
-            'مقفول هنا',
+            Translations.of(context).notebookRules.item.lockedHere,
             style: TextTheme.of(
               context,
             ).labelMedium?.copyWith(color: mutedColor),

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_rules_cubit.dart';
@@ -39,6 +40,7 @@ class CohortRulesView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final cubit = context.read<CohortRulesCubit>();
     final textTheme = TextTheme.of(context);
     final ended = state.rulesWith(GroupRuleStatus.ended);
@@ -60,7 +62,7 @@ class CohortRulesView extends StatelessWidget {
             Padding(
               padding: const EdgeInsetsDirectional.symmetric(vertical: 24),
               child: Text(
-                'مفيش قانون شغال أو جاي دلوقتي.',
+                texts.notebookRules.groupRules.empty,
                 key: CohortRulesViewKeys.empty,
                 style: textTheme.bodyLarge,
                 textAlign: TextAlign.center,
@@ -75,7 +77,7 @@ class CohortRulesView extends StatelessWidget {
               Padding(
                 padding: const EdgeInsetsDirectional.only(top: 12, bottom: 4),
                 child: Text(
-                  status.label,
+                  texts.notebookRules.groupRules.status(status: status),
                   key: CohortRulesViewKeys.sectionFor(status),
                   style: textTheme.titleSmall,
                 ),
@@ -104,7 +106,9 @@ class CohortRulesView extends StatelessWidget {
             tilePadding: EdgeInsetsDirectional.zero,
             title: Text(
               [
-                GroupRuleStatus.ended.label,
+                texts.notebookRules.groupRules.status(
+                  status: GroupRuleStatus.ended,
+                ),
                 if (state.hasEnded) '(${ended.length.inArabicDigits})',
               ].join(' '),
               key: CohortRulesViewKeys.endedTitle,
@@ -124,13 +128,13 @@ class CohortRulesView extends StatelessWidget {
                 TextButton(
                   key: CohortRulesViewKeys.endedRetry,
                   onPressed: () => unawaited(cubit.loadEnded()),
-                  child: const Text('إعادة المحاولة'),
+                  child: Text(texts.notebook.actions.retry),
                 )
               else if (ended.isEmpty)
                 Padding(
                   padding: const EdgeInsetsDirectional.all(16),
                   child: Text(
-                    'مفيش قوانين خلصت.',
+                    texts.notebookRules.groupRules.endedEmpty,
                     key: CohortRulesViewKeys.endedEmpty,
                     style: textTheme.bodyMedium,
                   ),

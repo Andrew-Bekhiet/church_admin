@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_note.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/day_question_card.dart';
@@ -18,29 +19,33 @@ class QuestionChangePreview extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    spacing: 14,
-    children: [
-      if (oldAnswers?.on(question) case final note?)
-        Text(
-          note,
-          key: QuestionSheetKeys.oldAnswers,
-          style: TextTheme.of(context).bodyMedium?.copyWith(
-            color: ColorScheme.of(context).onSurfaceVariant,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      spacing: 14,
+      children: [
+        if (oldAnswers?.on(question) case final note?)
+          Text(
+            note,
+            key: QuestionSheetKeys.oldAnswers,
+            style: TextTheme.of(context).bodyMedium?.copyWith(
+              color: ColorScheme.of(context).onSurfaceVariant,
+            ),
           ),
-        ),
-      if (question.text.isNotEmpty) ...[
-        Text(
-          isOwn ? 'هيظهر لك كده' : 'هيظهر للمخدوم كده',
-          style: TextTheme.of(context).titleSmall,
-        ),
-        DayQuestionCard(
-          key: QuestionSheetKeys.preview,
-          question: question.text,
-          visibility: question.visibility,
-        ),
+        if (question.text.isNotEmpty) ...[
+          Text(
+            isOwn ? texts.question.previewOwn : texts.question.previewMember,
+            style: TextTheme.of(context).titleSmall,
+          ),
+          DayQuestionCard(
+            key: QuestionSheetKeys.preview,
+            question: question.text,
+            visibility: question.visibility,
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 }

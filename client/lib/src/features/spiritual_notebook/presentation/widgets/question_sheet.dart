@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/question_form_controller.dart';
@@ -96,121 +97,133 @@ class _QuestionSheetState extends State<QuestionSheet> {
   final _daysSection = GlobalKey();
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _form,
-    builder: (_, form, child) => UnsavedChangesGuard(
-      hasUnsavedChanges: form.wasModified,
-      isSaving: false,
-      words: LeavingWords.ruleEditor(isSaving: false),
-      child: child ?? const SizedBox.shrink(),
-    ),
-    child: Padding(
-      padding: EdgeInsetsDirectional.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return ValueListenableBuilder(
+      valueListenable: _form,
+      builder: (_, form, child) => UnsavedChangesGuard(
+        hasUnsavedChanges: form.wasModified,
+        isSaving: false,
+        words: LeavingWords.ruleEditor(isSaving: false),
+        child: child ?? const SizedBox.shrink(),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.only(
-          start: 20,
-          top: 12,
-          end: 20,
-          bottom: 24,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            QuestionSheetHeader(isNew: widget.entry == null),
-            if (_form.isStanding)
-              Text(
-                _form.question.text,
-                style: TextTheme.of(context).titleMedium,
-              )
-            else ...[
-              KeyedSubtree(
-                key: _textSection,
-                child: QuestionTextField(_form.text),
-              ),
-              // Only into an empty field: one would replace what he typed.
-              if (widget.suggestions case final suggestions?)
-                AdvancedFieldBuilder<String, QuestionError>(
-                  field: _form.text,
-                  builder: (_, text, _) => text.value.coreLength == 0
-                      ? suggestions(_form.text.setValue)
-                      : const SizedBox.shrink(),
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(
+            start: 20,
+            top: 12,
+            end: 20,
+            bottom: 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              QuestionSheetHeader(isNew: widget.entry == null),
+              if (_form.isStanding)
+                Text(
+                  _form.question.text,
+                  style: TextTheme.of(context).titleMedium,
+                )
+              else ...[
+                KeyedSubtree(
+                  key: _textSection,
+                  child: QuestionTextField(_form.text),
                 ),
-              QuestionChoices(
-                title: 'الإجابة',
-                field: _form.kind,
-                choices: [
-                  for (final kind in AnswerKind.values)
-                    (QuestionSheetKeys.kindFor(kind), kind.label, kind),
-                ],
+                // Only into an empty field: one would replace what he typed.
+                if (widget.suggestions case final suggestions?)
+                  AdvancedFieldBuilder<String, QuestionError>(
+                    field: _form.text,
+                    builder: (_, text, _) => text.value.coreLength == 0
+                        ? suggestions(_form.text.setValue)
+                        : const SizedBox.shrink(),
+                  ),
+                QuestionChoices(
+                  title: texts.notebookAnswers.question.answer,
+                  field: _form.kind,
+                  choices: [
+                    for (final kind in AnswerKind.values)
+                      (
+                        QuestionSheetKeys.kindFor(kind),
+                        texts.notebookAnswers.kind(kind: kind),
+                        kind,
+                      ),
+                  ],
+                ),
+              ],
+              if (!widget.isOwn) ...[
+                QuestionChoices(
+                  title: texts.notebookAnswers.question.reachesServants,
+                  field: _form.visibility,
+                  choices: [
+                    for (final visibility in AnswerVisibility.values)
+                      (
+                        QuestionSheetKeys.visibilityFor(visibility),
+                        visibility.choiceLabel,
+                        visibility,
+                      ),
+                  ],
+                ),
+                AdvancedFieldBuilder<bool, QuestionError>(
+                  field: _form.countsInPoints,
+                  builder: (_, counts, _) => SwitchListTile(
+                    key: QuestionSheetKeys.countsInPoints,
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(texts.notebookAnswers.question.countsInPoints),
+                    value: counts.value,
+                    onChanged: _form.countsInPoints.setValue,
+                  ),
+                ),
+              ],
+              AdvancedFieldBuilder<Set<CoreWeekday>, QuestionError>(
+                key: _daysSection,
+                field: _form.days,
+                builder: (_, days, _) => WeekdayChips(
+                  days: days.value,
+                  error: days.error?.message,
+                  onChanged: _form.days.setValue,
+                ),
               ),
+              ListenableBuilder(
+                listenable: _form.onValuesChanged,
+                builder: (_, _) => QuestionChangePreview(
+                  question: _form.question,
+                  oldAnswers: widget.oldAnswers,
+                  isOwn: widget.isOwn,
+                ),
+              ),
+              FilledButton(
+                key: QuestionSheetKeys.submit,
+                style: SpiritualNotebookColors.of(context).submitButtonStyle,
+                onPressed: () => unawaited(_submit()),
+                child: Text(
+                  widget.entry == null
+                      ? texts.notebookAnswers.question.add
+                      : texts.notebook.actions.done,
+                ),
+              ),
+              if (widget.entry case final HeldRuleEntry entry)
+                TextButton(
+                  key: QuestionSheetKeys.remove,
+                  style: TextButton.styleFrom(
+                    foregroundColor: ColorScheme.of(context).error,
+                  ),
+                  onPressed: () => context.popIfCurrent<RuleItemEdit?>(
+                    RemoveRuleItem(entry.item),
+                  ),
+                  child: Text(texts.notebookAnswers.question.remove),
+                ),
             ],
-            if (!widget.isOwn) ...[
-              QuestionChoices(
-                title: 'الإجابة توصل للخدام؟',
-                field: _form.visibility,
-                choices: [
-                  for (final visibility in AnswerVisibility.values)
-                    (
-                      QuestionSheetKeys.visibilityFor(visibility),
-                      visibility.choiceLabel,
-                      visibility,
-                    ),
-                ],
-              ),
-              AdvancedFieldBuilder<bool, QuestionError>(
-                field: _form.countsInPoints,
-                builder: (_, counts, _) => SwitchListTile(
-                  key: QuestionSheetKeys.countsInPoints,
-                  contentPadding: EdgeInsets.zero,
-                  title: const Text('يحسب في النقط'),
-                  value: counts.value,
-                  onChanged: _form.countsInPoints.setValue,
-                ),
-              ),
-            ],
-            AdvancedFieldBuilder<Set<CoreWeekday>, QuestionError>(
-              key: _daysSection,
-              field: _form.days,
-              builder: (_, days, _) => WeekdayChips(
-                days: days.value,
-                error: days.error?.message,
-                onChanged: _form.days.setValue,
-              ),
-            ),
-            ListenableBuilder(
-              listenable: _form.onValuesChanged,
-              builder: (_, _) => QuestionChangePreview(
-                question: _form.question,
-                oldAnswers: widget.oldAnswers,
-                isOwn: widget.isOwn,
-              ),
-            ),
-            FilledButton(
-              key: QuestionSheetKeys.submit,
-              style: SpiritualNotebookColors.of(context).submitButtonStyle,
-              onPressed: () => unawaited(_submit()),
-              child: Text(widget.entry == null ? 'ضيف السؤال' : 'تمام'),
-            ),
-            if (widget.entry case final HeldRuleEntry entry)
-              TextButton(
-                key: QuestionSheetKeys.remove,
-                style: TextButton.styleFrom(
-                  foregroundColor: ColorScheme.of(context).error,
-                ),
-                onPressed: () => context.popIfCurrent<RuleItemEdit?>(
-                  RemoveRuleItem(entry.item),
-                ),
-                child: const Text('شيل السؤال'),
-              ),
-          ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _submit() async {
     final chosen = await _form.validatedQuestion();

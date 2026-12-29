@@ -1,12 +1,12 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+
 /// Why a book the priest filled in cannot be added yet.
 enum AddBookError {
-  titleMissing('اكتب عنوان الكتاب'),
-  driveUrlInvalid('اكتب لينك ملف من جوجل درايف (https)'),
-  pagesInvalid('اكتب عدد صفحات من ١ لـ ١٠٠٠٠');
+  titleMissing,
+  driveUrlInvalid,
+  pagesInvalid;
 
   static String messageOf(AddBookError error) => error.message;
 
-  final String message;
-
-  const AddBookError(this.message);
+  String get message => t.notebookLibrary.form.error(error: this);
 }

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -36,16 +37,20 @@ class _RejectEditRequestDialogState extends State<RejectEditRequestDialog> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return ConfirmationDialog(
-      title: 'ترفض تعديل ${widget.displayName}؟',
-      confirmLabel: 'ارفض التعديل',
-      cancelLabel: 'رجوع',
+      title: texts.notebookRequests.rejectEditDialog.title(
+        name: widget.displayName,
+      ),
+      confirmLabel: texts.notebookRequests.rejectEditDialog.confirm,
+      cancelLabel: texts.notebook.actions.back,
       isDestructive: true,
       field: AdvancedTextInput<ServantMessageError>(
         key: RejectEditRequestDialogKeys.reasonField,
         field: _form.text,
         translateError: ServantMessageError.messageOf,
-        labelText: 'سبب الرفض (اختياري)',
+        labelText: texts.notebookRequests.rejectEditDialog.reason,
         maxLength: ServantMessageFormController.rejectionReasonMaxLength,
         maxLines: 2,
       ),

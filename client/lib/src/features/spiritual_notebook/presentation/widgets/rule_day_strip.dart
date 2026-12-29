@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_choice_chip.dart';
@@ -23,7 +24,11 @@ class RuleDayStrip extends StatelessWidget {
         spacing: 6,
         children: [
           for (final (key, label, day) in [
-            (RuleDayStripKeys.all, 'الكل', null),
+            (
+              RuleDayStripKeys.all,
+              Translations.of(context).notebook.all,
+              null,
+            ),
             for (final day in CoreWeekday.values)
               (RuleDayStripKeys.dayFor(day), day.shortLabel, day),
           ])

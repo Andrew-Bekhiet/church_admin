@@ -1,23 +1,22 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 
 extension CoreApiExceptionUserMessage on CoreApiException {
   String get userMessage => switch (this) {
-    CoreNetworkException() => 'مفيش اتصال بالإنترنت، جرّب تاني بعد شوية.',
+    CoreNetworkException() => t.notebook.error.noConnection,
     CoreUnauthenticatedException() ||
-    CoreTokenExpiredException() => 'الجلسة انتهت، جرّب تسجّل دخول تاني.',
-    CoreUserNotProvisionedException() => 'حسابك لسه بيتجهز في النوتة الروحية.',
-    CoreForbiddenException() => 'ليست لديك صلاحية لتنفيذ العملية دي.',
-    CoreFeatureDisabledException() => 'الميزة دي مش مفعّلة حالياً.',
-    CoreNotFoundException() => 'العنصر المطلوب مش موجود.',
-    CorePersonNotSyncedException() => 'لسه بيتجهز، جرّب بعدين.',
-    CoreConflictException() => 'العملية اتنفذت قبل كده أو فيها تعارض.',
-    CoreValidationException() =>
-      'البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.',
+    CoreTokenExpiredException() => t.notebook.error.sessionEnded,
+    CoreUserNotProvisionedException() => t.notebook.error.accountNotReady,
+    CoreForbiddenException() => t.notebook.error.forbidden,
+    CoreFeatureDisabledException() => t.notebook.error.featureDisabled,
+    CoreNotFoundException() => t.notebook.error.notFound,
+    CorePersonNotSyncedException() => t.notebook.error.personNotSynced,
+    CoreConflictException() => t.notebook.error.conflict,
+    CoreValidationException() => t.notebook.error.invalid,
     CoreRateLimitedException(:final retryAfterSeconds) =>
-      'وصلت للحد المسموح، جرّب تاني بعد ${retryAfterSeconds.inArabicDigits} ثانية.',
+      t.notebook.error.rateLimited(seconds: retryAfterSeconds),
     CoreServerException(requestId: final requestId?) =>
-      'حصلت مشكلة، جرّب تاني بعد شوية. رقم الطلب: $requestId',
-    CoreServerException() => 'حصلت مشكلة، جرّب تاني بعد شوية.',
+      t.notebook.error.serverRequest(requestId: requestId),
+    CoreServerException() => t.notebook.error.server,
   };
 }

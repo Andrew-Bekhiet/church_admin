@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
@@ -16,6 +17,7 @@ class MemberDayQuestionRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final questionShown = item.question?.text ?? item.name;
     final isAnswered = item.answerState is! Unanswered;
     final opens = answer?.text != null || answer?.verse != null;
@@ -25,7 +27,9 @@ class MemberDayQuestionRow extends StatelessWidget {
       key: MemberDayQuestionRowKeys.nameFor(item.key),
     );
     final answered = Text(
-      isAnswered ? 'جاوب' : 'لسه',
+      isAnswered
+          ? texts.notebookAnswers.person.answered
+          : texts.notebookAnswers.person.notYet,
       key: MemberDayQuestionRowKeys.answeredFor(item.key),
     );
     final words = switch (answer) {

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_levels_def.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_screen.dart';
@@ -34,6 +35,7 @@ class ServantMemberWithoutPageView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
     final state = this.state;
     final status = switch (state) {
       ServantMemberLoading() => const NotebookSkeleton.page(
@@ -43,29 +45,29 @@ class ServantMemberWithoutPageView extends StatelessWidget {
       ServantMemberComingSoon() => CoreStatusView.followUpComingSoon(
         key: ServantMemberScreenKeys.comingSoon,
       ),
-      ServantMemberNotSynced() => const CoreStatusView(
+      ServantMemberNotSynced() => CoreStatusView(
         key: ServantMemberScreenKeys.notSynced,
         icon: Symbols.hourglass_top,
-        title: 'لسه بيتجهز، جرّب بعدين',
-        subtitle: 'بيانات المخدوم لسه موصلتش للنوتة الروحية.',
+        title: texts.member.notSyncedTitle,
+        subtitle: texts.member.notSyncedHint,
       ),
-      ServantMemberFeatureDisabled() => const CoreStatusView(
+      ServantMemberFeatureDisabled() => CoreStatusView(
         key: ServantMemberScreenKeys.featureDisabled,
         icon: Symbols.visibility_off,
-        title: 'النوتة مقفولة للخدمة دي',
-        subtitle: 'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.',
+        title: texts.member.notebookOffTitle,
+        subtitle: texts.member.notebookOffHint,
       ),
       ServantMemberLoadFailed(:final error) => CoreStatusView.retryableError(
         key: ServantMemberScreenKeys.loadFailed,
-        title: 'تعذر تحميل بيانات المخدوم',
+        title: texts.member.loadFailed,
         message: error.userMessage,
         onRetry: onRetry,
       ),
-      ServantMemberUnlinked() => const CoreStatusView(
+      ServantMemberUnlinked() => CoreStatusView(
         key: ServantMemberScreenKeys.unlinked,
         icon: Symbols.smartphone,
-        title: 'لسه مفعّلش الأبلكيشن',
-        subtitle: 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.',
+        title: texts.member.notLinkedTitle,
+        subtitle: texts.member.notLinkedHint,
       ),
     };
     final openRule = onOpenRule;

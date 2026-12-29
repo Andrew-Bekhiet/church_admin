@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
@@ -55,6 +56,8 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return BlocBuilder<
       SpiritualNotebookBootstrapCubit,
       SpiritualNotebookBootstrapState
@@ -66,7 +69,7 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
         )) {
           return CoreStatusView.retryableError(
             key: ServantRequestsViewKeys.classesFailed,
-            title: 'تعذر تحميل الفصول',
+            title: texts.notebookClass.loadFailed,
             message: error.userMessage,
             onRetry: () => unawaited(bootstrapCubit.load(force: true)),
           );
@@ -82,10 +85,10 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
           return CoreStatusView(
             key: ServantRequestsViewKeys.nothingToReview,
             icon: Symbols.fact_check,
-            title: 'مفيش طلبات هنا',
+            title: texts.notebookRequests.noClassesTitle,
             subtitle: widget.cohort == null
-                ? 'الطلبات بتوصل لخادم الفصل، ولسه مفيش فصل متسجل ليك.'
-                : 'مش متاح ليك تشوف طلبات الفصل ده.',
+                ? texts.notebookRequests.noClassesHint
+                : texts.notebookRequests.notAllowed,
           );
         }
         // A person who joins from an invite lands in its cohort, so
@@ -157,7 +160,7 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
             ServantRequestsLoadFailed(:final error) =>
               CoreStatusView.retryableError(
                 key: ServantRequestsViewKeys.loadFailed,
-                title: 'تعذر تحميل الطلبات',
+                title: texts.notebookRequests.loadFailed,
                 message: error.userMessage,
                 onRetry: () => unawaited(_cubit.refresh()),
               ),
@@ -178,6 +181,8 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
       };
 
   Future<void> _approveLink(LinkRequest request) async {
+    final texts = Translations.of(context).notebook;
+
     if (!request.needsCandidateSelection) {
       await _cubit.approveLink(
         request,
@@ -203,7 +208,7 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
                 [
                   ?candidate.birthDate?.leftToRightDate,
                   ?candidate.phoneMatches?.label,
-                ].join('، '),
+                ].join(texts.listSeparator),
                 key: ServantRequestsViewKeys.candidateDetailFor(
                   candidate.personRef ?? '',
                 ),
@@ -218,15 +223,18 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
   }
 
   Future<void> _confirmRejectLink(LinkRequest request) async {
+    final texts = Translations.of(context);
+
     if (!context.isCurrentRoute) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'ترفض طلب ${request.typedName}؟',
-        explanation:
-            'هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.',
-        confirmLabel: 'ارفض الطلب',
-        cancelLabel: 'رجوع',
+        title: texts.notebookRequests.rejectLinkDialog.title(
+          name: request.typedName,
+        ),
+        explanation: texts.notebookRequests.rejectLinkDialog.explanation,
+        confirmLabel: texts.notebookRequests.rejectLinkDialog.confirm,
+        cancelLabel: texts.notebook.actions.back,
         isDestructive: true,
       ),
     );
@@ -240,16 +248,20 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
     LinkRequest request,
     ServantJoinedByLinkAction action,
   ) async {
+    final texts = Translations.of(context);
+
     if (_cubit.state is ServantRequestsSubmitting) return;
     if (action == ServantJoinedByLinkAction.remove) {
       if (!context.isCurrentRoute) return;
       final confirmed = await showDialog<bool>(
         context: context,
         builder: (_) => ConfirmationDialog(
-          title: 'تشيل ${request.typedName} من الفصل؟',
-          explanation: 'هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.',
-          confirmLabel: 'شيله من الفصل',
-          cancelLabel: 'رجوع',
+          title: texts.notebookRequests.joinedByLink.removeTitle(
+            name: request.typedName,
+          ),
+          explanation: texts.notebookRequests.joinedByLink.removeExplanation,
+          confirmLabel: texts.notebookRequests.joinedByLink.remove,
+          cancelLabel: texts.notebook.actions.back,
           isDestructive: true,
         ),
       );
@@ -278,17 +290,22 @@ class _ServantRequestsViewState extends ConsumerState<ServantRequestsView> {
   }
 
   Future<void> _copyInvite(String link) async {
+    final texts = Translations.of(context).notebookRequests;
+
     await Clipboard.setData(ClipboardData(text: link));
     if (!mounted) return;
     ScaffoldMessenger.of(
       context,
-    ).showSnackBar(const SnackBar(content: Text('تم نسخ لينك الدعوة')));
+    ).showSnackBar(SnackBar(content: Text(texts.invite.copied)));
   }
 
   // Shares the link; a phone with nothing to share it to leaves it as is.
   void _shareInvite(CoreCohort cohort, String link) => ref
       .read(shareServiceProvider)
-      .shareText('انضم لفصل ${cohort.name} في تطبيق خين اتفي:\n$link')
+      .shareText(
+        Translations.of(context).notebookRequests.invite
+            .shareMessage(className: cohort.name, link: link),
+      )
       .ignore();
 }
 

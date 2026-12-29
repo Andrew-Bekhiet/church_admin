@@ -43,7 +43,7 @@ void main() {
 
       expect(
         tester.getSemantics(find.byKey(key)),
-        isSemantics(label: NotebookSkeleton.semanticLabel),
+        isSemantics(label: 'جاري التحميل'),
       );
       semantics.dispose();
     });

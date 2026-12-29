@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -19,8 +20,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OwnAnswersScreen extends ConsumerStatefulWidget {
-  static const String title = 'إجاباتي';
-
   final String profileId;
 
   /// Completes once he is back, so what he changed there is read again.
@@ -53,50 +52,53 @@ class _OwnAnswersScreenState extends ConsumerState<OwnAnswersScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocConsumer<OpenAnswerCubit, OpenAnswerState>(
-        bloc: _opening,
-        listener: (_, opening) => _openOrSayWhyNot(opening),
-        builder: (_, opening) => Scaffold(
-          appBar: AppBar(
-            title: const Text(OwnAnswersScreen.title),
-            bottom: opening is OpenAnswerReading
-                ? const PreferredSize(
-                    preferredSize: Size.fromHeight(4),
-                    child: LinearProgressIndicator(
-                      key: OwnAnswersScreenKeys.opening,
-                    ),
-                  )
-                : null,
-          ),
-          body: BlocBuilder<OwnAnswersCubit, OwnAnswersState>(
-            bloc: _cubit,
-            builder: (_, state) => switch (state) {
-              OwnAnswersLoading() => const NotebookSkeleton.page(
-                key: OwnAnswersScreenKeys.loading,
-                shape: NotebookSkeletonShape.cards,
-              ),
-              OwnAnswersLoadFailed(:final error) => ScrollWhenTooTall(
-                child: CoreStatusView.retryableError(
-                  key: OwnAnswersScreenKeys.loadFailed,
-                  title: 'تعذر تحميل إجاباتك',
-                  message: error.userMessage,
-                  onRetry: () => unawaited(_cubit.retry()),
-                ),
-              ),
-              final OwnAnswersLoaded loaded => OwnAnswersLoadedView(
-                state: loaded,
-                onRefresh: _cubit.load,
-                onRetry: () => unawaited(_cubit.retry()),
-                onFilter: _cubit.filterBy,
-                onSearch: _cubit.search,
-                onOpenAnswer: (answer) =>
-                    unawaited(_opening.readQuestionOf(answer)),
-              ),
-            },
-          ),
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
+
+    return BlocConsumer<OpenAnswerCubit, OpenAnswerState>(
+      bloc: _opening,
+      listener: (_, opening) => _openOrSayWhyNot(opening),
+      builder: (_, opening) => Scaffold(
+        appBar: AppBar(
+          title: Text(texts.own.title),
+          bottom: opening is OpenAnswerReading
+              ? const PreferredSize(
+                  preferredSize: Size.fromHeight(4),
+                  child: LinearProgressIndicator(
+                    key: OwnAnswersScreenKeys.opening,
+                  ),
+                )
+              : null,
         ),
-      );
+        body: BlocBuilder<OwnAnswersCubit, OwnAnswersState>(
+          bloc: _cubit,
+          builder: (_, state) => switch (state) {
+            OwnAnswersLoading() => const NotebookSkeleton.page(
+              key: OwnAnswersScreenKeys.loading,
+              shape: NotebookSkeletonShape.cards,
+            ),
+            OwnAnswersLoadFailed(:final error) => ScrollWhenTooTall(
+              child: CoreStatusView.retryableError(
+                key: OwnAnswersScreenKeys.loadFailed,
+                title: texts.own.loadFailed,
+                message: error.userMessage,
+                onRetry: () => unawaited(_cubit.retry()),
+              ),
+            ),
+            final OwnAnswersLoaded loaded => OwnAnswersLoadedView(
+              state: loaded,
+              onRefresh: _cubit.load,
+              onRetry: () => unawaited(_cubit.retry()),
+              onFilter: _cubit.filterBy,
+              onSearch: _cubit.search,
+              onOpenAnswer: (answer) =>
+                  unawaited(_opening.readQuestionOf(answer)),
+            ),
+          },
+        ),
+      ),
+    );
+  }
 
   void _openOrSayWhyNot(OpenAnswerState opening) {
     switch (opening) {
@@ -107,7 +109,7 @@ class _OwnAnswersScreenState extends ConsumerState<OwnAnswersScreen> {
       case OpenAnswerGone():
         _say(
           OwnAnswersScreenKeys.questionGone,
-          'السؤال ده مبقاش في قانون اليوم ده',
+          Translations.of(context).notebookAnswers.own.questionLeftRule,
         );
       case OpenAnswerIdle() || OpenAnswerReading():
         break;

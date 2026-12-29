@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
@@ -101,7 +102,9 @@ final class HeldRuleEntry extends RuleEntry {
   @override
   String? get readingInWords => switch (item.reading) {
     final reading? when held.commonTarget == null =>
-      '${reading.chaptersInWords}، إصحاحات في اليوم',
+      t.notebookRules.item.differingChaptersPerDay(
+        chapters: reading.chaptersInWords,
+      ),
     _ => super.readingInWords,
   };
 
@@ -116,7 +119,7 @@ final class HeldRuleEntry extends RuleEntry {
 
   String lockedInWords({Iterable<CoreCohort> known = const []}) => [
     for (final source in sources(known: known)) source.label,
-    'بيتغير من هناك',
+    t.notebookRules.item.changedThere,
   ].join('. ');
 
   /// Each rule it comes from once. Where its days differ in it, only the

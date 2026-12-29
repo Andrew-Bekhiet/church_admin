@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/verse_split_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_verses.dart';
@@ -37,8 +38,8 @@ class SplitVersesOutcome extends StatelessWidget {
     children: [
       if (recountedFrom case final from?)
         Text(
-          'الآيات هتتعد من تاني من يوم ${from.dayInWordsFrom(CairoDay.today())} '
-          'بالعدد والأيام دول.',
+          Translations.of(context).notebookVerses.split
+              .recounted(day: from.dayInWordsFrom(CairoDay.today())),
           key: RuleVersesSheetKeys.recounted,
         ),
       VerseSplitPreview(state: state, onRetry: onRetry, endsOn: endsOn),

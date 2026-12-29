@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_error.dart';
@@ -12,21 +12,24 @@ extension DatedVersesErrorInWords on DatedVersesError {
     BibleBook? book,
     int? lastVerse,
   }) => switch (this) {
-    DatedVersesError.noDates => 'ضيف يوم واحد على الأقل',
-    DatedVersesError.noDate => 'اختار التاريخ',
+    DatedVersesError.noDates => t.notebookVerses.datedError.noDates,
+    DatedVersesError.noDate => t.notebookVerses.dated.pickDate,
     DatedVersesError.beforeFirstDay =>
-      'اختار من ${window.first.dayInWordsFrom(CairoDay.today())} أو بعده',
-    DatedVersesError.afterLastDay =>
-      'آخر يوم ينفع ${window.last.dayNameMonthAndYear}',
-    DatedVersesError.dateTaken => 'التاريخ ده متضاف قبل كده',
-    DatedVersesError.noBook => 'اختار السفر',
+      t.notebookVerses.datedError.beforeFirstDay(
+        day: window.first.dayInWordsFrom(CairoDay.today()),
+      ),
+    DatedVersesError.afterLastDay => t.notebookVerses.datedError.afterLastDay(
+      day: window.last.dayNameMonthAndYear,
+    ),
+    DatedVersesError.dateTaken => t.notebookVerses.datedError.dateTaken,
+    DatedVersesError.noBook => t.notebookVerses.datedError.noBook,
     DatedVersesError.chapterOutside =>
       SplitVersesError.chapterOutside.messageFor(book),
     DatedVersesError.verseOutside => switch (lastVerse) {
-      final last? => 'اكتب من ${1.inArabicDigits} لـ ${last.inArabicDigits}',
-      null => 'اكتب رقم الآية',
+      final last? => t.notebook.invalid.outsideRange(first: 1, last: last),
+      null => t.notebookVerses.datedError.noVerse,
     },
-    DatedVersesError.toBeforeFrom => 'آخر آية قبل أول آية',
+    DatedVersesError.toBeforeFrom => t.notebookVerses.datedError.toBeforeFrom,
     DatedVersesError.messageTooLong =>
       SplitVersesError.messageTooLong.messageFor(book),
     DatedVersesError.messageUnreadable =>

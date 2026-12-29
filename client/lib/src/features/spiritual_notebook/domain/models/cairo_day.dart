@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:clock/clock.dart';
@@ -75,10 +76,10 @@ class CairoDay extends Equatable {
   /// «امبارح», the weekday («يوم الخميس») within the past week, else the
   /// date.
   String nameFrom(CairoDay today) => switch (today.daysSince(this)) {
-    0 => 'النهارده',
-    1 => 'امبارح',
+    0 => t.notebook.day.today,
+    1 => t.notebook.day.yesterday,
     final daysAgo when daysAgo > 1 && daysAgo < DateTime.daysPerWeek =>
-      'يوم ${weekday.label}',
-    _ => 'يوم ${wire.leftToRightDate}',
+      t.notebook.day.onDate(date: weekday.label),
+    _ => t.notebook.day.onDate(date: wire.leftToRightDate),
   };
 }

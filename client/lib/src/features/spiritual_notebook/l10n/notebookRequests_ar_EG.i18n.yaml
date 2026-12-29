@@ -1,0 +1,113 @@
+title: الطلبات
+loadFailed: تعذر تحميل الطلبات
+noClassesTitle: مفيش طلبات هنا
+noClassesHint: الطلبات بتوصل لخادم الفصل، ولسه مفيش فصل متسجل ليك.
+allClasses: كل فصولك في مكان واحد
+sections:
+  join: "انضمام (${count: wholeNumber})"
+  edit: "تعديل بيانات (${count: wholeNumber})"
+bell:
+  newRequests: "الطلبات، ${count: wholeNumber} جديدة"
+outcome:
+  linkApproved: "تم قبول طلب ${name: String}"
+  linkRejected: "تم رفض طلب ${name: String}"
+  joinedKept: "${name: String} فضل في الفصل"
+  joinedRemoved: "${name: String} اتشال من الفصل"
+  editApproved: "تمت الموافقة على تعديل ${name: String}"
+  editApprovedWaits: "تمت الموافقة على تعديل ${name: String}، وهيظهر في بياناته بعد شوية"
+  editRejected: "تم رفض تعديل ${name: String}"
+  alreadyDecided: الطلب ده اتحسم قبل كده بشكل تاني، حدّثنا القائمة
+  noLinksApproved: مفيش طلبات اتأكدت
+  linksApproved: "تم تأكيد ${requests: String}"
+link:
+  tier(context=LinkRequestTier, param=tier):
+    high: تطابق قوي
+    medium: تطابق متوسط
+    weak: مفيش تطابق
+  source(context=LinkRequestSource, param=source):
+    join: بيانات مكتوبة
+    sibling: أخ أو أخت
+    written: سجّل من لينك الفصل
+  state(context=LinkRequestState, param=state):
+    provisional: مربوط مؤقتاً
+    pending: بانتظار الموافقة
+    approved: اتقبل
+    rejected: اترفض
+  phoneMatch(context=PhoneMatch, param=match):
+    self: رقمه هو
+    father: رقم الأب
+    mother: رقم الأم
+  twin: توأم
+  typedBirthDate: "تاريخ الميلاد المكتوب: ${date: String}"
+  held: "المطابق في الكنيسة: ${names: String}"
+  approve: اقبل في الفصل
+  approveAll: أكّد المطابقين
+  emptyTitle: مفيش طلبات انضمام دلوقتي
+  emptyHint: أول ما حد يطلب ينضم لفصل من فصولك أو يدخل من لينك الفصل، هيظهر هنا.
+  typedPhoneIs: "الموبايل المكتوب هو ${owner: String}"
+rejectLinkDialog:
+  title: "ترفض طلب ${name: String}؟"
+  explanation: هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.
+  confirm: ارفض الطلب
+joinedByLink:
+  title: دخل من لينك الفصل
+  note: اتضاف للفصل على طول، راجعه
+  inClassData: موجود في بيانات الفصل
+  notInClassData: مش في بيانات الفصل
+  keep: تمام، سيبه
+  remove: شيله من الفصل
+  removeTitle: "تشيل ${name: String} من الفصل؟"
+  removeExplanation: هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.
+written:
+  phone: "موبايله: ${number: String}"
+  fatherPhone: "الأب: ${number: String}"
+  motherPhone: "الأم: ${number: String}"
+edit:
+  field(context=EditRequestField, param=field):
+    name: الاسم
+    birthDate: تاريخ الميلاد
+    gender: النوع
+    studyYear: السنة الدراسية
+    phone: رقم الموبايل
+    fatherPhone: رقم الأب
+    motherPhone: رقم الأم
+  asked: "عايز يبقى: ${value: String}"
+  note: "ملاحظة: ${note: String}"
+  approve: وافق
+  emptyTitle: مفيش طلبات تعديل دلوقتي
+  emptyHint: لما حد من فصولك يطلب يعدّل بياناته من الأبلكيشن، هيظهر هنا.
+  current: "${field: String} دلوقتي: ${value: String}"
+  cleared: مسح
+rejectEditDialog:
+  title: "ترفض تعديل ${name: String}؟"
+  reason: سبب الرفض (اختياري)
+  confirm: ارفض التعديل
+studyYear:
+  school:
+    firstPrimary: أولى ابتدائي
+    secondPrimary: تانية ابتدائي
+    thirdPrimary: تالتة ابتدائي
+    fourthPrimary: رابعة ابتدائي
+    fifthPrimary: خامسة ابتدائي
+    sixthPrimary: سادسة ابتدائي
+    firstPreparatory: أولى إعدادي
+    secondPreparatory: تانية إعدادي
+    thirdPreparatory: تالتة إعدادي
+    firstSecondary: أولى ثانوي
+    secondSecondary: تانية ثانوي
+    thirdSecondary: تالتة ثانوي
+  university: "جامعة (سنة ${year: wholeNumber})"
+invite:
+  title: لينك الدعوة
+  create: "اعمل لينك دعوة لـ${className: String}"
+  joinsDirectly: اللي يدخل منه بينضم للفصل على طول، فشاركه مع فصلك بس
+  validUntil: "صالح لحد ${date: String}"
+  qrSemantics: "رمز QR لدعوة ${className: String}"
+  copied: تم نسخ لينك الدعوة
+  shareMessage: "انضم لفصل ${className: String} في تطبيق خين اتفي:\n${link: String}"
+notAllowed: مش متاح ليك تشوف طلبات الفصل ده.
+count(plural, param=count):
+  one: طلب واحد
+  two: طلبين
+  few: "${count: wholeNumber} طلبات"
+  other: "${count: wholeNumber} طلب"

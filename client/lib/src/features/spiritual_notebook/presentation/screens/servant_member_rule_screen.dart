@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
@@ -87,6 +88,7 @@ class _ServantMemberRuleScreenState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
@@ -108,18 +110,20 @@ class _ServantMemberRuleScreenState
           ),
           child: Scaffold(
             appBar: AppBar(
-              title: Text('قانون ${widget.person.firstName}'),
+              title: Text(
+                texts.memberRule.title(name: widget.person.firstName),
+              ),
             ),
             bottomNavigationBar: switch (state) {
               final ServantMemberRuleLoaded loaded when loaded.canSetRule =>
                 RuleSaveBar(
-                  label: 'حفظ القانون الروحي',
+                  label: texts.editor.save,
                   isSaving: loaded is ServantMemberRuleSaving,
                   error: loaded.ruleSaveError?.inRuleSaveWords(
                     addsQuestion: loaded.draft.addsQuestionTo(
                       loaded.savedWeek,
                     ),
-                    where: 'عند المخدوم ده',
+                    where: texts.saveFailed.withMember,
                     week: loaded.draft,
                   ),
                   onSave: () => unawaited(_save()),
@@ -142,7 +146,7 @@ class _ServantMemberRuleScreenState
                 ServantMemberRuleLoadFailed(:final error) =>
                   CoreStatusView.retryableError(
                     key: ServantMemberRuleScreenKeys.loadFailed,
-                    title: 'تعذر تحميل القانون',
+                    title: texts.memberRule.loadFailed,
                     message: error.userMessage,
                     onRetry: () => unawaited(_cubit.loadRule()),
                   ),
@@ -173,7 +177,9 @@ class _ServantMemberRuleScreenState
 
   void _reportOutcome(BuildContext context, ServantMemberRuleState state) {
     final message = switch (state) {
-      ServantMemberRuleSaved() => 'تم حفظ القانون الروحي',
+      ServantMemberRuleSaved() => Translations.of(
+        context,
+      ).notebookRules.memberRule.saved,
       ServantMemberRuleSaveFailed(
         ruleSaveError: final CoreForbiddenException error,
       ) =>

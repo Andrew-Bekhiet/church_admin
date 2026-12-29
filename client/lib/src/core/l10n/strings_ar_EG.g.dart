@@ -87,6 +87,26 @@ class Translations with BaseTranslations<AppLocale, Translations> {
       Translations$meetings$ar_EG._(_root);
   late final Translations$messageTemplates$ar_EG messageTemplates =
       Translations$messageTemplates$ar_EG._(_root);
+  late final Translations$notebook$ar_EG notebook =
+      Translations$notebook$ar_EG._(_root);
+  late final Translations$notebookAccount$ar_EG notebookAccount =
+      Translations$notebookAccount$ar_EG._(_root);
+  late final Translations$notebookAnswers$ar_EG notebookAnswers =
+      Translations$notebookAnswers$ar_EG._(_root);
+  late final Translations$notebookClass$ar_EG notebookClass =
+      Translations$notebookClass$ar_EG._(_root);
+  late final Translations$notebookDay$ar_EG notebookDay =
+      Translations$notebookDay$ar_EG._(_root);
+  late final Translations$notebookLibrary$ar_EG notebookLibrary =
+      Translations$notebookLibrary$ar_EG._(_root);
+  late final Translations$notebookMedals$ar_EG notebookMedals =
+      Translations$notebookMedals$ar_EG._(_root);
+  late final Translations$notebookRequests$ar_EG notebookRequests =
+      Translations$notebookRequests$ar_EG._(_root);
+  late final Translations$notebookRules$ar_EG notebookRules =
+      Translations$notebookRules$ar_EG._(_root);
+  late final Translations$notebookVerses$ar_EG notebookVerses =
+      Translations$notebookVerses$ar_EG._(_root);
   late final Translations$notifications$ar_EG notifications =
       Translations$notifications$ar_EG._(_root);
   late final Translations$people$ar_EG people = Translations$people$ar_EG._(
@@ -960,6 +980,804 @@ class Translations$messageTemplates$ar_EG {
   // Translations
   late final Translations$messageTemplates$field$ar_EG field =
       Translations$messageTemplates$field$ar_EG._(_root);
+}
+
+// Path: notebook
+class Translations$notebook$ar_EG {
+  Translations$notebook$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '، '
+  String get listSeparator => '، ';
+
+  /// ar-EG: '${value: wholeNumber} من ${goal: wholeNumber}'
+  String valueOfGoal({required num value, required num goal}) =>
+      '${_root.$meta.types['wholeNumber']!.format(value)} من ${_root.$meta.types['wholeNumber']!.format(goal)}';
+
+  late final Translations$notebook$actions$ar_EG actions =
+      Translations$notebook$actions$ar_EG._(_root);
+  late final Translations$notebook$statusView$ar_EG statusView =
+      Translations$notebook$statusView$ar_EG._(_root);
+  late final Translations$notebook$error$ar_EG error =
+      Translations$notebook$error$ar_EG._(_root);
+
+  /// ar-EG: '(tooLong) {الكلام أطول من المسموح}'
+  String messageError({required ServantMessageError error}) {
+    switch (error) {
+      case ServantMessageError.tooLong:
+        return 'الكلام أطول من المسموح';
+    }
+  }
+
+  late final Translations$notebook$sessionGate$ar_EG sessionGate =
+      Translations$notebook$sessionGate$ar_EG._(_root);
+  late final Translations$notebook$tag$ar_EG tag =
+      Translations$notebook$tag$ar_EG._(_root);
+  late final Translations$notebook$progressButton$ar_EG progressButton =
+      Translations$notebook$progressButton$ar_EG._(_root);
+  late final Translations$notebook$day$ar_EG day =
+      Translations$notebook$day$ar_EG._(_root);
+
+  /// ar-EG: '(none) {لسه مفيش شجرة} (watered) {مروية} (thirsty) {عطشانة} (wilting) {بتذبل} (lastDay) {النهارده آخر يوم لشجرته} (dead) {ماتت}'
+  String treeThirst({required TreeThirstState thirst}) {
+    switch (thirst) {
+      case TreeThirstState.none:
+        return 'لسه مفيش شجرة';
+      case TreeThirstState.watered:
+        return 'مروية';
+      case TreeThirstState.thirsty:
+        return 'عطشانة';
+      case TreeThirstState.wilting:
+        return 'بتذبل';
+      case TreeThirstState.lastDay:
+        return 'النهارده آخر يوم لشجرته';
+      case TreeThirstState.dead:
+        return 'ماتت';
+    }
+  }
+
+  /// ar-EG: 'المستوى ${level: wholeNumber}'
+  String level({required num level}) =>
+      'المستوى ${_root.$meta.types['wholeNumber']!.format(level)}';
+
+  late final Translations$notebook$streak$ar_EG streak =
+      Translations$notebook$streak$ar_EG._(_root);
+
+  /// ar-EG: 'بند في قانونك'
+  String get unknownItem => 'بند في قانونك';
+
+  /// ar-EG: 'شجرة جديدة'
+  String get unknownTreeShape => 'شجرة جديدة';
+
+  /// ar-EG: '(prime) {صلاة باكر} (terce) {الساعة التالتة} (sext) {الساعة السادسة} (none) {الساعة التاسعة} (vespers) {صلاة الغروب} (compline) {صلاة النوم} (midnight) {صلاة نصف الليل} (bible) {قراءة الكتاب المقدس} (jesusPrayer) {صلاة يسوع} (metanoia) {الميطانيات} (fasting) {الصوم}'
+  String item({required ProgramItem item}) {
+    switch (item) {
+      case ProgramItem.prime:
+        return 'صلاة باكر';
+      case ProgramItem.terce:
+        return 'الساعة التالتة';
+      case ProgramItem.sext:
+        return 'الساعة السادسة';
+      case ProgramItem.none:
+        return 'الساعة التاسعة';
+      case ProgramItem.vespers:
+        return 'صلاة الغروب';
+      case ProgramItem.compline:
+        return 'صلاة النوم';
+      case ProgramItem.midnight:
+        return 'صلاة نصف الليل';
+      case ProgramItem.bible:
+        return 'قراءة الكتاب المقدس';
+      case ProgramItem.jesusPrayer:
+        return 'صلاة يسوع';
+      case ProgramItem.metanoia:
+        return 'الميطانيات';
+      case ProgramItem.fasting:
+        return 'الصوم';
+    }
+  }
+
+  late final Translations$notebook$itemShort$ar_EG itemShort =
+      Translations$notebook$itemShort$ar_EG._(_root);
+  late final Translations$notebook$itemTile$ar_EG itemTile =
+      Translations$notebook$itemTile$ar_EG._(_root);
+  late final Translations$notebook$itemUnit$ar_EG itemUnit =
+      Translations$notebook$itemUnit$ar_EG._(_root);
+
+  /// ar-EG: 'آيات'
+  String get verses => 'آيات';
+
+  /// ar-EG: '(sunday) {الأحد} (monday) {الإثنين} (tuesday) {الثلاثاء} (wednesday) {الأربعاء} (thursday) {الخميس} (friday) {الجمعة} (saturday) {السبت}'
+  String weekday({required CoreWeekday weekday}) {
+    switch (weekday) {
+      case CoreWeekday.sunday:
+        return 'الأحد';
+      case CoreWeekday.monday:
+        return 'الإثنين';
+      case CoreWeekday.tuesday:
+        return 'الثلاثاء';
+      case CoreWeekday.wednesday:
+        return 'الأربعاء';
+      case CoreWeekday.thursday:
+        return 'الخميس';
+      case CoreWeekday.friday:
+        return 'الجمعة';
+      case CoreWeekday.saturday:
+        return 'السبت';
+    }
+  }
+
+  /// ar-EG: '(sunday) {أحد} (monday) {اتنين} (tuesday) {تلات} (wednesday) {أربع} (thursday) {خميس} (friday) {جمعة} (saturday) {سبت}'
+  String weekdayShort({required CoreWeekday weekday}) {
+    switch (weekday) {
+      case CoreWeekday.sunday:
+        return 'أحد';
+      case CoreWeekday.monday:
+        return 'اتنين';
+      case CoreWeekday.tuesday:
+        return 'تلات';
+      case CoreWeekday.wednesday:
+        return 'أربع';
+      case CoreWeekday.thursday:
+        return 'خميس';
+      case CoreWeekday.friday:
+        return 'جمعة';
+      case CoreWeekday.saturday:
+        return 'سبت';
+    }
+  }
+
+  /// ar-EG: '(everyDay) {كل يوم} (workWeek) {أيام الأسبوع} (weekend) {الويك إند}'
+  String weekdays({required WeekdaySet weekdays}) {
+    switch (weekdays) {
+      case WeekdaySet.everyDay:
+        return 'كل يوم';
+      case WeekdaySet.workWeek:
+        return 'أيام الأسبوع';
+      case WeekdaySet.weekend:
+        return 'الويك إند';
+    }
+  }
+
+  /// ar-EG: 'الأيام'
+  String get weekdaysTitle => 'الأيام';
+
+  /// ar-EG: '(seed) {بذرة} (sprout) {برعم} (seedling) {شتلة} (youngTree) {شجرة صغيرة} (leafyTree) {شجرة مورقة} (bigTree) {شجرة كبيرة} (fruitingTree) {شجرة مثمرة} (perennialTree) {شجرة معمّرة}'
+  String treeShape({required TreeShape shape}) {
+    switch (shape) {
+      case TreeShape.seed:
+        return 'بذرة';
+      case TreeShape.sprout:
+        return 'برعم';
+      case TreeShape.seedling:
+        return 'شتلة';
+      case TreeShape.youngTree:
+        return 'شجرة صغيرة';
+      case TreeShape.leafyTree:
+        return 'شجرة مورقة';
+      case TreeShape.bigTree:
+        return 'شجرة كبيرة';
+      case TreeShape.fruitingTree:
+        return 'شجرة مثمرة';
+      case TreeShape.perennialTree:
+        return 'شجرة معمّرة';
+    }
+  }
+
+  /// ar-EG: 'جاري التحميل'
+  String get loading => 'جاري التحميل';
+
+  /// ar-EG: ' و'
+  String get andSeparator => ' و';
+
+  late final Translations$notebook$invalid$ar_EG invalid =
+      Translations$notebook$invalid$ar_EG._(_root);
+  late final Translations$notebook$leaving$ar_EG leaving =
+      Translations$notebook$leaving$ar_EG._(_root);
+
+  /// ar-EG: 'الكل'
+  String get all => 'الكل';
+}
+
+// Path: notebookAccount
+class Translations$notebookAccount$ar_EG {
+  Translations$notebookAccount$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'حسابي'
+  String get title => 'حسابي';
+
+  /// ar-EG: 'تعذر تحميل حسابك'
+  String get loadFailed => 'تعذر تحميل حسابك';
+
+  late final Translations$notebookAccount$header$ar_EG header =
+      Translations$notebookAccount$header$ar_EG._(_root);
+  late final Translations$notebookAccount$claimCode$ar_EG claimCode =
+      Translations$notebookAccount$claimCode$ar_EG._(_root);
+  late final Translations$notebookAccount$followers$ar_EG followers =
+      Translations$notebookAccount$followers$ar_EG._(_root);
+  late final Translations$notebookAccount$inbox$ar_EG inbox =
+      Translations$notebookAccount$inbox$ar_EG._(_root);
+  late final Translations$notebookAccount$notifications$ar_EG notifications =
+      Translations$notebookAccount$notifications$ar_EG._(_root);
+  late final Translations$notebookAccount$itemReminders$ar_EG itemReminders =
+      Translations$notebookAccount$itemReminders$ar_EG._(_root);
+}
+
+// Path: notebookAnswers
+class Translations$notebookAnswers$ar_EG {
+  Translations$notebookAnswers$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(text) {كتابة} (verseText) {آية وكتابة}'
+  String kind({required AnswerKind kind}) {
+    switch (kind) {
+      case AnswerKind.text:
+        return 'كتابة';
+      case AnswerKind.verseText:
+        return 'آية وكتابة';
+    }
+  }
+
+  /// ar-EG: '(private) {خاصة} (shared) {بتوصل لخدامك}'
+  String visibility({required AnswerVisibility visibility}) {
+    switch (visibility) {
+      case AnswerVisibility.private:
+        return 'خاصة';
+      case AnswerVisibility.shared:
+        return 'بتوصل لخدامك';
+    }
+  }
+
+  late final Translations$notebookAnswers$visibilityToFollower$ar_EG
+  visibilityToFollower =
+      Translations$notebookAnswers$visibilityToFollower$ar_EG._(_root);
+
+  /// ar-EG: '(private) {لأ، خاصة} (shared) {أيوه}'
+  String visibilityChoice({required AnswerVisibility visibility}) {
+    switch (visibility) {
+      case AnswerVisibility.private:
+        return 'لأ، خاصة';
+      case AnswerVisibility.shared:
+        return 'أيوه';
+    }
+  }
+
+  late final Translations$notebookAnswers$readers$ar_EG readers =
+      Translations$notebookAnswers$readers$ar_EG._(_root);
+  late final Translations$notebookAnswers$question$ar_EG question =
+      Translations$notebookAnswers$question$ar_EG._(_root);
+  late final Translations$notebookAnswers$answer$ar_EG answer =
+      Translations$notebookAnswers$answer$ar_EG._(_root);
+  late final Translations$notebookAnswers$notSaved$ar_EG notSaved =
+      Translations$notebookAnswers$notSaved$ar_EG._(_root);
+  late final Translations$notebookAnswers$leaving$ar_EG leaving =
+      Translations$notebookAnswers$leaving$ar_EG._(_root);
+  late final Translations$notebookAnswers$own$ar_EG own =
+      Translations$notebookAnswers$own$ar_EG._(_root);
+  late final Translations$notebookAnswers$person$ar_EG person =
+      Translations$notebookAnswers$person$ar_EG._(_root);
+  late final Translations$notebookAnswers$cohort$ar_EG cohort =
+      Translations$notebookAnswers$cohort$ar_EG._(_root);
+}
+
+// Path: notebookClass
+class Translations$notebookClass$ar_EG {
+  Translations$notebookClass$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فصلي'
+  String get title => 'فصلي';
+
+  /// ar-EG: 'تعذر تحميل الفصول'
+  String get loadFailed => 'تعذر تحميل الفصول';
+
+  /// ar-EG: 'مفيش فصول متاحة دلوقتي'
+  String get noClassesTitle => 'مفيش فصول متاحة دلوقتي';
+
+  /// ar-EG: 'لو عندك خدمة أو فصل في Church Admin هتظهر هنا بعد المزامنة.'
+  String get noClassesHint =>
+      'لو عندك خدمة أو فصل في Church Admin هتظهر هنا بعد المزامنة.';
+
+  /// ar-EG: '(service) {خدمة} (classCohort) {فصل} (group) {مجموعة} (servants) {متابعة الخدام}'
+  String cohortKind({required CoreCohortKind kind}) {
+    switch (kind) {
+      case CoreCohortKind.service:
+        return 'خدمة';
+      case CoreCohortKind.classCohort:
+        return 'فصل';
+      case CoreCohortKind.group:
+        return 'مجموعة';
+      case CoreCohortKind.servants:
+        return 'متابعة الخدام';
+    }
+  }
+
+  late final Translations$notebookClass$people$ar_EG people =
+      Translations$notebookClass$people$ar_EG._(_root);
+  late final Translations$notebookClass$followUp$ar_EG followUp =
+      Translations$notebookClass$followUp$ar_EG._(_root);
+  late final Translations$notebookClass$encouragement$ar_EG encouragement =
+      Translations$notebookClass$encouragement$ar_EG._(_root);
+  late final Translations$notebookClass$person$ar_EG person =
+      Translations$notebookClass$person$ar_EG._(_root);
+  late final Translations$notebookClass$memberLookup$ar_EG memberLookup =
+      Translations$notebookClass$memberLookup$ar_EG._(_root);
+  late final Translations$notebookClass$member$ar_EG member =
+      Translations$notebookClass$member$ar_EG._(_root);
+  late final Translations$notebookClass$memberDay$ar_EG memberDay =
+      Translations$notebookClass$memberDay$ar_EG._(_root);
+  late final Translations$notebookClass$lastSevenDays$ar_EG lastSevenDays =
+      Translations$notebookClass$lastSevenDays$ar_EG._(_root);
+  late final Translations$notebookClass$memberStats$ar_EG memberStats =
+      Translations$notebookClass$memberStats$ar_EG._(_root);
+  late final Translations$notebookClass$contact$ar_EG contact =
+      Translations$notebookClass$contact$ar_EG._(_root);
+  late final Translations$notebookClass$memberTile$ar_EG memberTile =
+      Translations$notebookClass$memberTile$ar_EG._(_root);
+  late final Translations$notebookClass$memberTree$ar_EG memberTree =
+      Translations$notebookClass$memberTree$ar_EG._(_root);
+  late final Translations$notebookClass$leaderboard$ar_EG leaderboard =
+      Translations$notebookClass$leaderboard$ar_EG._(_root);
+
+  /// ar-EG: '(followUp) {المتابعة} (answers) {الإجابات} (requests) {الطلبات} (people) {المخدومين}'
+  String tab({required ServantClassTab tab}) {
+    switch (tab) {
+      case ServantClassTab.followUp:
+        return 'المتابعة';
+      case ServantClassTab.answers:
+        return 'الإجابات';
+      case ServantClassTab.requests:
+        return 'الطلبات';
+      case ServantClassTab.people:
+        return 'المخدومين';
+    }
+  }
+
+  late final Translations$notebookClass$requestsTab$ar_EG requestsTab =
+      Translations$notebookClass$requestsTab$ar_EG._(_root);
+}
+
+// Path: notebookDay
+class Translations$notebookDay$ar_EG {
+  Translations$notebookDay$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'نوتتي'
+  String get title => 'نوتتي';
+
+  late final Translations$notebookDay$screen$ar_EG screen =
+      Translations$notebookDay$screen$ar_EG._(_root);
+  late final Translations$notebookDay$appBar$ar_EG appBar =
+      Translations$notebookDay$appBar$ar_EG._(_root);
+  late final Translations$notebookDay$notice$ar_EG notice =
+      Translations$notebookDay$notice$ar_EG._(_root);
+  late final Translations$notebookDay$offlineBanner$ar_EG offlineBanner =
+      Translations$notebookDay$offlineBanner$ar_EG._(_root);
+  late final Translations$notebookDay$header$ar_EG header =
+      Translations$notebookDay$header$ar_EG._(_root);
+  late final Translations$notebookDay$weekStrip$ar_EG weekStrip =
+      Translations$notebookDay$weekStrip$ar_EG._(_root);
+  late final Translations$notebookDay$water$ar_EG water =
+      Translations$notebookDay$water$ar_EG._(_root);
+  late final Translations$notebookDay$checks$ar_EG checks =
+      Translations$notebookDay$checks$ar_EG._(_root);
+  late final Translations$notebookDay$ringCounter$ar_EG ringCounter =
+      Translations$notebookDay$ringCounter$ar_EG._(_root);
+  late final Translations$notebookDay$sacraments$ar_EG sacraments =
+      Translations$notebookDay$sacraments$ar_EG._(_root);
+  late final Translations$notebookDay$tree$ar_EG tree =
+      Translations$notebookDay$tree$ar_EG._(_root);
+  late final Translations$notebookDay$progressSheet$ar_EG progressSheet =
+      Translations$notebookDay$progressSheet$ar_EG._(_root);
+}
+
+// Path: notebookLibrary
+class Translations$notebookLibrary$ar_EG {
+  Translations$notebookLibrary$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'المكتبة'
+  String get title => 'المكتبة';
+
+  /// ar-EG: 'تعذر تحميل المكتبة'
+  String get loadFailed => 'تعذر تحميل المكتبة';
+
+  /// ar-EG: 'اقرا، وشارك الكتب مع فصلك'
+  String get intro => 'اقرا، وشارك الكتب مع فصلك';
+
+  late final Translations$notebookLibrary$stats$ar_EG stats =
+      Translations$notebookLibrary$stats$ar_EG._(_root);
+
+  /// ar-EG: 'ضيف كتاب'
+  String get addBook => 'ضيف كتاب';
+
+  /// ar-EG: 'مفيش كتب في المكتبة لسه'
+  String get emptyTitle => 'مفيش كتب في المكتبة لسه';
+
+  /// ar-EG: 'الكتب اللي بيضيفها الأب الكاهن هتظهر هنا.'
+  String get emptyHint => 'الكتب اللي بيضيفها الأب الكاهن هتظهر هنا.';
+
+  late final Translations$notebookLibrary$outcome$ar_EG outcome =
+      Translations$notebookLibrary$outcome$ar_EG._(_root);
+  late final Translations$notebookLibrary$deleteDialog$ar_EG deleteDialog =
+      Translations$notebookLibrary$deleteDialog$ar_EG._(_root);
+  late final Translations$notebookLibrary$book$ar_EG book =
+      Translations$notebookLibrary$book$ar_EG._(_root);
+  late final Translations$notebookLibrary$form$ar_EG form =
+      Translations$notebookLibrary$form$ar_EG._(_root);
+}
+
+// Path: notebookMedals
+class Translations$notebookMedals$ar_EG {
+  Translations$notebookMedals$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أوسمتي'
+  String get ownTitle => 'أوسمتي';
+
+  /// ar-EG: 'أوسمة ${name: String}'
+  String memberTitle({required String name}) => 'أوسمة ${name}';
+
+  /// ar-EG: 'تعذر تحميل الأوسمة'
+  String get loadFailed => 'تعذر تحميل الأوسمة';
+
+  /// ar-EG: '(streak7) {أسبوع ثبات} (streak30) {٣٠ يوم ثبات} (streak100) {١٠٠ يوم ثبات} (streak365) {سنة ثبات} (complete10) {١٠ أيام كاملة} (complete50) {٥٠ يوم كامل} (complete200) {٢٠٠ يوم كامل} (complete500) {٥٠٠ يوم كامل} (treeSeedling) {شتلة} (treeBig) {شجرة كبيرة} (fruit1) {أول ثمرة} (fruit10) {شجرة معمّرة} (level2) {المستوى التاني} (level8) {الأجبية كاملة} (unknown) {وسام}'
+  String name({required CoreMedal medal}) {
+    switch (medal) {
+      case CoreMedal.streak7:
+        return 'أسبوع ثبات';
+      case CoreMedal.streak30:
+        return '٣٠ يوم ثبات';
+      case CoreMedal.streak100:
+        return '١٠٠ يوم ثبات';
+      case CoreMedal.streak365:
+        return 'سنة ثبات';
+      case CoreMedal.complete10:
+        return '١٠ أيام كاملة';
+      case CoreMedal.complete50:
+        return '٥٠ يوم كامل';
+      case CoreMedal.complete200:
+        return '٢٠٠ يوم كامل';
+      case CoreMedal.complete500:
+        return '٥٠٠ يوم كامل';
+      case CoreMedal.treeSeedling:
+        return 'شتلة';
+      case CoreMedal.treeBig:
+        return 'شجرة كبيرة';
+      case CoreMedal.fruit1:
+        return 'أول ثمرة';
+      case CoreMedal.fruit10:
+        return 'شجرة معمّرة';
+      case CoreMedal.level2:
+        return 'المستوى التاني';
+      case CoreMedal.level8:
+        return 'الأجبية كاملة';
+      case CoreMedal.unknown:
+        return 'وسام';
+    }
+  }
+
+  /// ar-EG: '(streak7) {تكمّل نوتتك ٧ أيام ورا بعض.} (streak30) {تكمّل نوتتك ٣٠ يوم ورا بعض.} (streak100) {تكمّل نوتتك ١٠٠ يوم ورا بعض.} (streak365) {تكمّل نوتتك ٣٦٥ يوم ورا بعض.} (complete10) {تكمّل ١٠ أيام في نوتتك.} (complete50) {تكمّل ٥٠ يوم في نوتتك.} (complete200) {تكمّل ٢٠٠ يوم في نوتتك.} (complete500) {تكمّل ٥٠٠ يوم في نوتتك.} (treeSeedling) {شجرتك تبقى شتلة.} (treeBig) {شجرتك تبقى شجرة كبيرة.} (fruit1) {شجرتك تطرح أول ثمرها.} (fruit10) {شجرتك توصل لآخر مرحلة.} (level2) {توصل للمستوى التاني.} (level8) {توصل للمستوى التامن.} (unknown) {وسام من النوتة الروحية.}'
+  String description({required CoreMedal medal}) {
+    switch (medal) {
+      case CoreMedal.streak7:
+        return 'تكمّل نوتتك ٧ أيام ورا بعض.';
+      case CoreMedal.streak30:
+        return 'تكمّل نوتتك ٣٠ يوم ورا بعض.';
+      case CoreMedal.streak100:
+        return 'تكمّل نوتتك ١٠٠ يوم ورا بعض.';
+      case CoreMedal.streak365:
+        return 'تكمّل نوتتك ٣٦٥ يوم ورا بعض.';
+      case CoreMedal.complete10:
+        return 'تكمّل ١٠ أيام في نوتتك.';
+      case CoreMedal.complete50:
+        return 'تكمّل ٥٠ يوم في نوتتك.';
+      case CoreMedal.complete200:
+        return 'تكمّل ٢٠٠ يوم في نوتتك.';
+      case CoreMedal.complete500:
+        return 'تكمّل ٥٠٠ يوم في نوتتك.';
+      case CoreMedal.treeSeedling:
+        return 'شجرتك تبقى شتلة.';
+      case CoreMedal.treeBig:
+        return 'شجرتك تبقى شجرة كبيرة.';
+      case CoreMedal.fruit1:
+        return 'شجرتك تطرح أول ثمرها.';
+      case CoreMedal.fruit10:
+        return 'شجرتك توصل لآخر مرحلة.';
+      case CoreMedal.level2:
+        return 'توصل للمستوى التاني.';
+      case CoreMedal.level8:
+        return 'توصل للمستوى التامن.';
+      case CoreMedal.unknown:
+        return 'وسام من النوتة الروحية.';
+    }
+  }
+
+  /// ar-EG: '(streak) {الثبات} (completeDays) {الأيام الكاملة} (tree) {الشجرة} (fruits) {الثمر} (level) {المستوى} (other) {أوسمة تانية}'
+  String category({required MedalCategory category}) {
+    switch (category) {
+      case MedalCategory.streak:
+        return 'الثبات';
+      case MedalCategory.completeDays:
+        return 'الأيام الكاملة';
+      case MedalCategory.tree:
+        return 'الشجرة';
+      case MedalCategory.fruits:
+        return 'الثمر';
+      case MedalCategory.level:
+        return 'المستوى';
+      case MedalCategory.other:
+        return 'أوسمة تانية';
+    }
+  }
+
+  /// ar-EG: '(bronze) {برونز} (silver) {فضة} (gold) {دهب} (diamond) {ماس}'
+  String grade({required MedalGrade grade}) {
+    switch (grade) {
+      case MedalGrade.bronze:
+        return 'برونز';
+      case MedalGrade.silver:
+        return 'فضة';
+      case MedalGrade.gold:
+        return 'دهب';
+      case MedalGrade.diamond:
+        return 'ماس';
+    }
+  }
+
+  late final Translations$notebookMedals$amount$ar_EG amount =
+      Translations$notebookMedals$amount$ar_EG._(_root);
+  late final Translations$notebookMedals$earnedBy$ar_EG earnedBy =
+      Translations$notebookMedals$earnedBy$ar_EG._(_root);
+  late final Translations$notebookMedals$collection$ar_EG collection =
+      Translations$notebookMedals$collection$ar_EG._(_root);
+  late final Translations$notebookMedals$status$ar_EG status =
+      Translations$notebookMedals$status$ar_EG._(_root);
+  late final Translations$notebookMedals$tile$ar_EG tile =
+      Translations$notebookMedals$tile$ar_EG._(_root);
+  late final Translations$notebookMedals$sheet$ar_EG sheet =
+      Translations$notebookMedals$sheet$ar_EG._(_root);
+}
+
+// Path: notebookRequests
+class Translations$notebookRequests$ar_EG {
+  Translations$notebookRequests$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الطلبات'
+  String get title => 'الطلبات';
+
+  /// ar-EG: 'تعذر تحميل الطلبات'
+  String get loadFailed => 'تعذر تحميل الطلبات';
+
+  /// ar-EG: 'مفيش طلبات هنا'
+  String get noClassesTitle => 'مفيش طلبات هنا';
+
+  /// ar-EG: 'الطلبات بتوصل لخادم الفصل، ولسه مفيش فصل متسجل ليك.'
+  String get noClassesHint =>
+      'الطلبات بتوصل لخادم الفصل، ولسه مفيش فصل متسجل ليك.';
+
+  /// ar-EG: 'كل فصولك في مكان واحد'
+  String get allClasses => 'كل فصولك في مكان واحد';
+
+  late final Translations$notebookRequests$sections$ar_EG sections =
+      Translations$notebookRequests$sections$ar_EG._(_root);
+  late final Translations$notebookRequests$bell$ar_EG bell =
+      Translations$notebookRequests$bell$ar_EG._(_root);
+  late final Translations$notebookRequests$outcome$ar_EG outcome =
+      Translations$notebookRequests$outcome$ar_EG._(_root);
+  late final Translations$notebookRequests$link$ar_EG link =
+      Translations$notebookRequests$link$ar_EG._(_root);
+  late final Translations$notebookRequests$rejectLinkDialog$ar_EG
+  rejectLinkDialog = Translations$notebookRequests$rejectLinkDialog$ar_EG._(
+    _root,
+  );
+  late final Translations$notebookRequests$joinedByLink$ar_EG joinedByLink =
+      Translations$notebookRequests$joinedByLink$ar_EG._(_root);
+  late final Translations$notebookRequests$written$ar_EG written =
+      Translations$notebookRequests$written$ar_EG._(_root);
+  late final Translations$notebookRequests$edit$ar_EG edit =
+      Translations$notebookRequests$edit$ar_EG._(_root);
+  late final Translations$notebookRequests$rejectEditDialog$ar_EG
+  rejectEditDialog = Translations$notebookRequests$rejectEditDialog$ar_EG._(
+    _root,
+  );
+  late final Translations$notebookRequests$studyYear$ar_EG studyYear =
+      Translations$notebookRequests$studyYear$ar_EG._(_root);
+  late final Translations$notebookRequests$invite$ar_EG invite =
+      Translations$notebookRequests$invite$ar_EG._(_root);
+
+  /// ar-EG: 'مش متاح ليك تشوف طلبات الفصل ده.'
+  String get notAllowed => 'مش متاح ليك تشوف طلبات الفصل ده.';
+
+  /// ar-EG: '(one) {طلب واحد} (two) {طلبين} (few) {${count: wholeNumber} طلبات} (other) {${count: wholeNumber} طلب}'
+  String count({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'طلب واحد',
+        two: 'طلبين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} طلبات',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} طلب',
+      );
+}
+
+// Path: notebookRules
+class Translations$notebookRules$ar_EG {
+  Translations$notebookRules$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(program) {قانون المرحلة الافتراضي} (personal) {قانون شخصي} (cohort) {من قانون جماعي} (own) {ضافه لنفسه}'
+  String source({required RuleSource source}) {
+    switch (source) {
+      case RuleSource.program:
+        return 'قانون المرحلة الافتراضي';
+      case RuleSource.personal:
+        return 'قانون شخصي';
+      case RuleSource.cohort:
+        return 'من قانون جماعي';
+      case RuleSource.own:
+        return 'ضافه لنفسه';
+    }
+  }
+
+  late final Translations$notebookRules$ruleName$ar_EG ruleName =
+      Translations$notebookRules$ruleName$ar_EG._(_root);
+  late final Translations$notebookRules$origin$ar_EG origin =
+      Translations$notebookRules$origin$ar_EG._(_root);
+  late final Translations$notebookRules$setBy$ar_EG setBy =
+      Translations$notebookRules$setBy$ar_EG._(_root);
+  late final Translations$notebookRules$summary$ar_EG summary =
+      Translations$notebookRules$summary$ar_EG._(_root);
+  late final Translations$notebookRules$item$ar_EG item =
+      Translations$notebookRules$item$ar_EG._(_root);
+  late final Translations$notebookRules$targetStepper$ar_EG targetStepper =
+      Translations$notebookRules$targetStepper$ar_EG._(_root);
+  late final Translations$notebookRules$ownRule$ar_EG ownRule =
+      Translations$notebookRules$ownRule$ar_EG._(_root);
+  late final Translations$notebookRules$memberRule$ar_EG memberRule =
+      Translations$notebookRules$memberRule$ar_EG._(_root);
+  late final Translations$notebookRules$header$ar_EG header =
+      Translations$notebookRules$header$ar_EG._(_root);
+  late final Translations$notebookRules$editor$ar_EG editor =
+      Translations$notebookRules$editor$ar_EG._(_root);
+  late final Translations$notebookRules$levelDialog$ar_EG levelDialog =
+      Translations$notebookRules$levelDialog$ar_EG._(_root);
+  late final Translations$notebookRules$addItem$ar_EG addItem =
+      Translations$notebookRules$addItem$ar_EG._(_root);
+  late final Translations$notebookRules$customItem$ar_EG customItem =
+      Translations$notebookRules$customItem$ar_EG._(_root);
+  late final Translations$notebookRules$readingItem$ar_EG readingItem =
+      Translations$notebookRules$readingItem$ar_EG._(_root);
+  late final Translations$notebookRules$bookPicker$ar_EG bookPicker =
+      Translations$notebookRules$bookPicker$ar_EG._(_root);
+  late final Translations$notebookRules$groupRules$ar_EG groupRules =
+      Translations$notebookRules$groupRules$ar_EG._(_root);
+  late final Translations$notebookRules$groupRuleCard$ar_EG groupRuleCard =
+      Translations$notebookRules$groupRuleCard$ar_EG._(_root);
+  late final Translations$notebookRules$endDialog$ar_EG endDialog =
+      Translations$notebookRules$endDialog$ar_EG._(_root);
+  late final Translations$notebookRules$groupRuleEditor$ar_EG groupRuleEditor =
+      Translations$notebookRules$groupRuleEditor$ar_EG._(_root);
+  late final Translations$notebookRules$sourceToItsWriter$ar_EG
+  sourceToItsWriter = Translations$notebookRules$sourceToItsWriter$ar_EG._(
+    _root,
+  );
+  late final Translations$notebookRules$sourceTag$ar_EG sourceTag =
+      Translations$notebookRules$sourceTag$ar_EG._(_root);
+  late final Translations$notebookRules$people$ar_EG people =
+      Translations$notebookRules$people$ar_EG._(_root);
+  late final Translations$notebookRules$reach$ar_EG reach =
+      Translations$notebookRules$reach$ar_EG._(_root);
+
+  /// ar-EG: '(prayers) {الصلوات} (numbers) {أرقام} (questions) {أسئلة} (others) {باقي القانون}'
+  String itemSection({required RuleItemSection section}) {
+    switch (section) {
+      case RuleItemSection.prayers:
+        return 'الصلوات';
+      case RuleItemSection.numbers:
+        return 'أرقام';
+      case RuleItemSection.questions:
+        return 'أسئلة';
+      case RuleItemSection.others:
+        return 'باقي القانون';
+    }
+  }
+
+  late final Translations$notebookRules$levelCard$ar_EG levelCard =
+      Translations$notebookRules$levelCard$ar_EG._(_root);
+  late final Translations$notebookRules$ownItems$ar_EG ownItems =
+      Translations$notebookRules$ownItems$ar_EG._(_root);
+  late final Translations$notebookRules$ruleEditor$ar_EG ruleEditor =
+      Translations$notebookRules$ruleEditor$ar_EG._(_root);
+  late final Translations$notebookRules$saveFailed$ar_EG saveFailed =
+      Translations$notebookRules$saveFailed$ar_EG._(_root);
+  late final Translations$notebookRules$groupRuleDraft$ar_EG groupRuleDraft =
+      Translations$notebookRules$groupRuleDraft$ar_EG._(_root);
+}
+
+// Path: notebookVerses
+class Translations$notebookVerses$ar_EG {
+  Translations$notebookVerses$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${book: String} ${chapter: wholeNumber}: ${verse: wholeNumber}'
+  String passage({
+    required String book,
+    required num chapter,
+    required num verse,
+  }) =>
+      '${book} ${_root.$meta.types['wholeNumber']!.format(chapter)}: ${_root.$meta.types['wholeNumber']!.format(verse)}';
+
+  /// ar-EG: '${book: String} ${chapter: wholeNumber}: ${from: wholeNumber} لـ ${to: wholeNumber}'
+  String passageRange({
+    required String book,
+    required num chapter,
+    required num from,
+    required num to,
+  }) =>
+      '${book} ${_root.$meta.types['wholeNumber']!.format(chapter)}: ${_root.$meta.types['wholeNumber']!.format(from)} لـ ${_root.$meta.types['wholeNumber']!.format(to)}';
+
+  /// ar-EG: 'آيات ${day: String}'
+  String ofDay({required String day}) => 'آيات ${day}';
+
+  /// ar-EG: 'قريتها'
+  String get read => 'قريتها';
+
+  /// ar-EG: '(split) {قسّم إصحاح} (byDay) {أحدد كل يوم}'
+  String way({required VersesWay way}) {
+    switch (way) {
+      case VersesWay.split:
+        return 'قسّم إصحاح';
+      case VersesWay.byDay:
+        return 'أحدد كل يوم';
+    }
+  }
+
+  late final Translations$notebookVerses$sheet$ar_EG sheet =
+      Translations$notebookVerses$sheet$ar_EG._(_root);
+  late final Translations$notebookVerses$picker$ar_EG picker =
+      Translations$notebookVerses$picker$ar_EG._(_root);
+  late final Translations$notebookVerses$split$ar_EG split =
+      Translations$notebookVerses$split$ar_EG._(_root);
+  late final Translations$notebookVerses$dated$ar_EG dated =
+      Translations$notebookVerses$dated$ar_EG._(_root);
+  late final Translations$notebookVerses$datedError$ar_EG datedError =
+      Translations$notebookVerses$datedError$ar_EG._(_root);
+  late final Translations$notebookVerses$outsideDates$ar_EG outsideDates =
+      Translations$notebookVerses$outsideDates$ar_EG._(_root);
+  late final Translations$notebookVerses$refused$ar_EG refused =
+      Translations$notebookVerses$refused$ar_EG._(_root);
 }
 
 // Path: notifications
@@ -5232,6 +6050,3591 @@ class Translations$messageTemplates$field$ar_EG {
   String insert({required String field}) => 'أدرج ${field}';
 }
 
+// Path: notebook.actions
+class Translations$notebook$actions$ar_EG {
+  Translations$notebook$actions$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إعادة المحاولة'
+  String get retry => 'إعادة المحاولة';
+
+  /// ar-EG: 'جرّب تاني'
+  String get tryAgain => 'جرّب تاني';
+
+  /// ar-EG: 'تحديث'
+  String get refresh => 'تحديث';
+
+  /// ar-EG: 'رجوع'
+  String get back => 'رجوع';
+
+  /// ar-EG: 'إلغاء'
+  String get cancel => 'إلغاء';
+
+  /// ar-EG: 'حفظ'
+  String get save => 'حفظ';
+
+  /// ar-EG: 'تغيير'
+  String get change => 'تغيير';
+
+  /// ar-EG: 'ارفض'
+  String get reject => 'ارفض';
+
+  /// ar-EG: 'نسخ'
+  String get copy => 'نسخ';
+
+  /// ar-EG: 'مشاركة'
+  String get share => 'مشاركة';
+
+  /// ar-EG: 'تمام'
+  String get done => 'تمام';
+
+  /// ar-EG: 'إغلاق'
+  String get close => 'إغلاق';
+
+  /// ar-EG: 'المزيد'
+  String get more => 'المزيد';
+
+  /// ar-EG: 'احفظ'
+  String get saveNow => 'احفظ';
+
+  /// ar-EG: 'تعديل'
+  String get edit => 'تعديل';
+}
+
+// Path: notebook.statusView
+class Translations$notebook$statusView$ar_EG {
+  Translations$notebook$statusView$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جرّب تاني بعد شوية.'
+  String get tryLater => 'جرّب تاني بعد شوية.';
+
+  /// ar-EG: 'متابعة المخدومين قريبا'
+  String get followUpComingSoonTitle => 'متابعة المخدومين قريبا';
+
+  /// ar-EG: 'هتقدر تتابع نوتة كل مخدوم وتشجّعه من هنا قريب.'
+  String get followUpComingSoonHint =>
+      'هتقدر تتابع نوتة كل مخدوم وتشجّعه من هنا قريب.';
+}
+
+// Path: notebook.error
+class Translations$notebook$error$ar_EG {
+  Translations$notebook$error$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مفيش اتصال بالإنترنت، جرّب تاني بعد شوية.'
+  String get noConnection => 'مفيش اتصال بالإنترنت، جرّب تاني بعد شوية.';
+
+  /// ar-EG: 'الجلسة انتهت، جرّب تسجّل دخول تاني.'
+  String get sessionEnded => 'الجلسة انتهت، جرّب تسجّل دخول تاني.';
+
+  /// ar-EG: 'حسابك لسه بيتجهز في النوتة الروحية.'
+  String get accountNotReady => 'حسابك لسه بيتجهز في النوتة الروحية.';
+
+  /// ar-EG: 'ليست لديك صلاحية لتنفيذ العملية دي.'
+  String get forbidden => 'ليست لديك صلاحية لتنفيذ العملية دي.';
+
+  /// ar-EG: 'الميزة دي مش مفعّلة حالياً.'
+  String get featureDisabled => 'الميزة دي مش مفعّلة حالياً.';
+
+  /// ar-EG: 'العنصر المطلوب مش موجود.'
+  String get notFound => 'العنصر المطلوب مش موجود.';
+
+  /// ar-EG: 'لسه بيتجهز، جرّب بعدين.'
+  String get personNotSynced => 'لسه بيتجهز، جرّب بعدين.';
+
+  /// ar-EG: 'العملية اتنفذت قبل كده أو فيها تعارض.'
+  String get conflict => 'العملية اتنفذت قبل كده أو فيها تعارض.';
+
+  /// ar-EG: 'البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.'
+  String get invalid => 'البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.';
+
+  /// ar-EG: 'وصلت للحد المسموح، جرّب تاني بعد ${seconds: wholeNumber} ثانية.'
+  String rateLimited({required num seconds}) =>
+      'وصلت للحد المسموح، جرّب تاني بعد ${_root.$meta.types['wholeNumber']!.format(seconds)} ثانية.';
+
+  /// ar-EG: 'حصلت مشكلة، جرّب تاني بعد شوية.'
+  String get server => 'حصلت مشكلة، جرّب تاني بعد شوية.';
+
+  /// ar-EG: 'حصلت مشكلة، جرّب تاني بعد شوية. رقم الطلب: ${requestId: String}'
+  String serverRequest({required String requestId}) =>
+      'حصلت مشكلة، جرّب تاني بعد شوية. رقم الطلب: ${requestId}';
+}
+
+// Path: notebook.sessionGate
+class Translations$notebook$sessionGate$ar_EG {
+  Translations$notebook$sessionGate$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'حسابك لسه بيتجهز'
+  String get notProvisionedTitle => 'حسابك لسه بيتجهز';
+
+  /// ar-EG: 'أول ما بياناتك تتزامن مع النوتة الروحية هتقدر تستخدمها هنا. باقي التطبيق شغال طبيعي.'
+  String get notProvisionedHint =>
+      'أول ما بياناتك تتزامن مع النوتة الروحية هتقدر تستخدمها هنا. باقي التطبيق شغال طبيعي.';
+
+  /// ar-EG: 'مش قادرين نوصل للنوتة دلوقتي'
+  String get unavailableTitle => 'مش قادرين نوصل للنوتة دلوقتي';
+
+  /// ar-EG: 'تأكد من الاتصال بالإنترنت وجرّب تاني. باقي التطبيق شغال طبيعي.'
+  String get unavailableHint =>
+      'تأكد من الاتصال بالإنترنت وجرّب تاني. باقي التطبيق شغال طبيعي.';
+
+  /// ar-EG: 'محتاجين نجدد الجلسة'
+  String get signedOutTitle => 'محتاجين نجدد الجلسة';
+
+  /// ar-EG: 'اضغط إعادة المحاولة لتسجيل الدخول في النوتة الروحية.'
+  String get signedOutHint =>
+      'اضغط إعادة المحاولة لتسجيل الدخول في النوتة الروحية.';
+}
+
+// Path: notebook.tag
+class Translations$notebook$tag$ar_EG {
+  Translations$notebook$tag$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بيتا'
+  String get beta => 'بيتا';
+
+  /// ar-EG: 'قريبا'
+  String get comingSoon => 'قريبا';
+
+  /// ar-EG: '${title: String}، قريبا'
+  String comingSoonSemantics({required String title}) => '${title}، قريبا';
+}
+
+// Path: notebook.progressButton
+class Translations$notebook$progressButton$ar_EG {
+  Translations$notebook$progressButton$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جاري التنفيذ'
+  String get inProgress => 'جاري التنفيذ';
+}
+
+// Path: notebook.day
+class Translations$notebook$day$ar_EG {
+  Translations$notebook$day$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'النهارده'
+  String get today => 'النهارده';
+
+  /// ar-EG: 'بكرة'
+  String get tomorrow => 'بكرة';
+
+  /// ar-EG: 'امبارح'
+  String get yesterday => 'امبارح';
+
+  /// ar-EG: 'يوم ${date: String}'
+  String onDate({required String date}) => 'يوم ${date}';
+
+  /// ar-EG: 'يوم ${weekday: String}'
+  String onWeekday({required String weekday}) => 'يوم ${weekday}';
+}
+
+// Path: notebook.streak
+class Translations$notebook$streak$ar_EG {
+  Translations$notebook$streak$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أول يوم'
+  String get first => 'أول يوم';
+
+  /// ar-EG: 'يومين ورا بعض'
+  String get two => 'يومين ورا بعض';
+
+  /// ar-EG: '${days: wholeNumber} أيام ورا بعض'
+  String few({required num days}) =>
+      '${_root.$meta.types['wholeNumber']!.format(days)} أيام ورا بعض';
+
+  /// ar-EG: '${days: wholeNumber} يوم ورا بعض'
+  String many({required num days}) =>
+      '${_root.$meta.types['wholeNumber']!.format(days)} يوم ورا بعض';
+}
+
+// Path: notebook.itemShort
+class Translations$notebook$itemShort$ar_EG {
+  Translations$notebook$itemShort$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'باكر'
+  String get prime => 'باكر';
+
+  /// ar-EG: 'الغروب'
+  String get vespers => 'الغروب';
+
+  /// ar-EG: 'النوم'
+  String get compline => 'النوم';
+
+  /// ar-EG: 'نصف الليل'
+  String get midnight => 'نصف الليل';
+
+  /// ar-EG: 'الكتاب'
+  String get bible => 'الكتاب';
+}
+
+// Path: notebook.itemTile
+class Translations$notebook$itemTile$ar_EG {
+  Translations$notebook$itemTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'التالتة'
+  String get terce => 'التالتة';
+
+  /// ar-EG: 'السادسة'
+  String get sext => 'السادسة';
+
+  /// ar-EG: 'التاسعة'
+  String get none => 'التاسعة';
+}
+
+// Path: notebook.itemUnit
+class Translations$notebook$itemUnit$ar_EG {
+  Translations$notebook$itemUnit$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(few) {إصحاحات} (other) {إصحاح}'
+  String chapters({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        few: 'إصحاحات',
+        other: 'إصحاح',
+      );
+
+  /// ar-EG: '(few) {ميطانيات} (other) {ميطانية}'
+  String metanoias({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        few: 'ميطانيات',
+        other: 'ميطانية',
+      );
+}
+
+// Path: notebook.invalid
+class Translations$notebook$invalid$ar_EG {
+  Translations$notebook$invalid$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اختار يوم واحد على الأقل'
+  String get noDay => 'اختار يوم واحد على الأقل';
+
+  /// ar-EG: 'اكتب من ${first: wholeNumber} لـ ${last: wholeNumber}'
+  String outsideRange({required num first, required num last}) =>
+      'اكتب من ${_root.$meta.types['wholeNumber']!.format(first)} لـ ${_root.$meta.types['wholeNumber']!.format(last)}';
+}
+
+// Path: notebook.leaving
+class Translations$notebook$leaving$ar_EG {
+  Translations$notebook$leaving$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اخرج'
+  String get leave => 'اخرج';
+
+  /// ar-EG: 'استنى'
+  String get wait => 'استنى';
+}
+
+// Path: notebookAccount.header
+class Translations$notebookAccount$header$ar_EG {
+  Translations$notebookAccount$header$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'خ'
+  String get initial => 'خ';
+
+  /// ar-EG: 'حساب خادم في النوتة الروحية'
+  String get subtitle => 'حساب خادم في النوتة الروحية';
+}
+
+// Path: notebookAccount.claimCode
+class Translations$notebookAccount$claimCode$ar_EG {
+  Translations$notebookAccount$claimCode$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'افتح نوتتي في تطبيق المخدوم'
+  String get title => 'افتح نوتتي في تطبيق المخدوم';
+
+  /// ar-EG: 'لو عندك تطبيق المخدوم (كولي أمر)، تقدر تفتح نوتتك كخادم هناك بكود صالح ١٠ دقائق.'
+  String get explanation =>
+      'لو عندك تطبيق المخدوم (كولي أمر)، تقدر تفتح نوتتك كخادم هناك بكود صالح ١٠ دقائق.';
+
+  /// ar-EG: 'اعرض كود الربط'
+  String get show => 'اعرض كود الربط';
+
+  /// ar-EG: 'اعرض كود جديد'
+  String get showNew => 'اعرض كود جديد';
+
+  /// ar-EG: 'صالح لحد الساعة ${time: String}'
+  String validUntil({required String time}) => 'صالح لحد الساعة ${time}';
+
+  /// ar-EG: 'نسخ الكود'
+  String get copy => 'نسخ الكود';
+
+  /// ar-EG: 'تم نسخ الكود'
+  String get copied => 'تم نسخ الكود';
+}
+
+// Path: notebookAccount.followers
+class Translations$notebookAccount$followers$ar_EG {
+  Translations$notebookAccount$followers$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مين بيتابعني'
+  String get title => 'مين بيتابعني';
+
+  /// ar-EG: 'مفيش حد بيتابع نوتتك حالياً.'
+  String get empty => 'مفيش حد بيتابع نوتتك حالياً.';
+
+  /// ar-EG: '(priest) {الأب الكاهن} (serviceLeader) {أمين الخدمة} (servant) {خادم}'
+  String role({required FollowerRole role}) {
+    switch (role) {
+      case FollowerRole.priest:
+        return 'الأب الكاهن';
+      case FollowerRole.serviceLeader:
+        return 'أمين الخدمة';
+      case FollowerRole.servant:
+        return 'خادم';
+    }
+  }
+
+  late final Translations$notebookAccount$followers$permission$ar_EG
+  permission = Translations$notebookAccount$followers$permission$ar_EG._(_root);
+
+  /// ar-EG: 'آخر مرة بص: ${date: String}'
+  String lastViewed({required String date}) => 'آخر مرة بص: ${date}';
+
+  /// ar-EG: 'لسه مبصّش على نوتتك'
+  String get neverViewed => 'لسه مبصّش على نوتتك';
+
+  /// ar-EG: 'بيقرا إجاباتك اللي بتوصل لخدامك'
+  String get readsSharedAnswers => 'بيقرا إجاباتك اللي بتوصل لخدامك';
+}
+
+// Path: notebookAccount.inbox
+class Translations$notebookAccount$inbox$ar_EG {
+  Translations$notebookAccount$inbox$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإشعارات (${count: wholeNumber} غير مقروء)'
+  String title({required num count}) =>
+      'الإشعارات (${_root.$meta.types['wholeNumber']!.format(count)} غير مقروء)';
+
+  /// ar-EG: 'مفيش إشعارات دلوقتي.'
+  String get empty => 'مفيش إشعارات دلوقتي.';
+
+  /// ar-EG: 'عرض المزيد'
+  String get loadMore => 'عرض المزيد';
+}
+
+// Path: notebookAccount.notifications
+class Translations$notebookAccount$notifications$ar_EG {
+  Translations$notebookAccount$notifications$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إعدادات التنبيهات'
+  String get title => 'إعدادات التنبيهات';
+
+  /// ar-EG: 'الساعة ${time: String}'
+  String time({required String time}) => 'الساعة ${time}';
+
+  /// ar-EG: 'تنبيهات تانية'
+  String get unknownKind => 'تنبيهات تانية';
+
+  /// ar-EG: '(treeReminder) {تذكير لما شجرتك تعطش} (levelUp) {لما توصل لمستوى جديد} (medal) {لما تاخد وسام} (link) {طلبات الربط} (encouragement) {التشجيع} (ruleChanged) {لما قانونك يتغير} (levelChanged) {لما مستواك يتغير} (communionReminder) {تذكير التناول} (confessionReminder) {تذكير الاعتراف} (itemReminder) {تذكيرات بنود القانون} (library) {الكتب الجديدة في المكتبة} (editRequest) {طلبات تعديل البيانات} (fastReminder) {تذكير الصوم}'
+  String kind({required NotificationKind kind}) {
+    switch (kind) {
+      case NotificationKind.treeReminder:
+        return 'تذكير لما شجرتك تعطش';
+      case NotificationKind.levelUp:
+        return 'لما توصل لمستوى جديد';
+      case NotificationKind.medal:
+        return 'لما تاخد وسام';
+      case NotificationKind.link:
+        return 'طلبات الربط';
+      case NotificationKind.encouragement:
+        return 'التشجيع';
+      case NotificationKind.ruleChanged:
+        return 'لما قانونك يتغير';
+      case NotificationKind.levelChanged:
+        return 'لما مستواك يتغير';
+      case NotificationKind.communionReminder:
+        return 'تذكير التناول';
+      case NotificationKind.confessionReminder:
+        return 'تذكير الاعتراف';
+      case NotificationKind.itemReminder:
+        return 'تذكيرات بنود القانون';
+      case NotificationKind.library:
+        return 'الكتب الجديدة في المكتبة';
+      case NotificationKind.editRequest:
+        return 'طلبات تعديل البيانات';
+      case NotificationKind.fastReminder:
+        return 'تذكير الصوم';
+    }
+  }
+}
+
+// Path: notebookAccount.itemReminders
+class Translations$notebookAccount$itemReminders$ar_EG {
+  Translations$notebookAccount$itemReminders$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تذكيرات البنود'
+  String get title => 'تذكيرات البنود';
+}
+
+// Path: notebookAnswers.visibilityToFollower
+class Translations$notebookAnswers$visibilityToFollower$ar_EG {
+  Translations$notebookAnswers$visibilityToFollower$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'توصل للخدام'
+  String get shared => 'توصل للخدام';
+}
+
+// Path: notebookAnswers.readers
+class Translations$notebookAnswers$readers$ar_EG {
+  Translations$notebookAnswers$readers$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'خادم'
+  String get servant => 'خادم';
+
+  /// ar-EG: 'خادم كمان'
+  String get anotherServant => 'خادم كمان';
+
+  /// ar-EG: 'خادمين'
+  String get twoServants => 'خادمين';
+
+  /// ar-EG: '${count: wholeNumber} خدام'
+  String servants({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} خدام';
+
+  /// ar-EG: '${who: String} هيقراها'
+  String oneWillRead({required String who}) => '${who} هيقراها';
+
+  /// ar-EG: '${who: String} هيقروها'
+  String manyWillRead({required String who}) => '${who} هيقروها';
+
+  /// ar-EG: '${visibility: String}، محدش بيقراها غيرك'
+  String nobodyElse({required String visibility}) =>
+      '${visibility}، محدش بيقراها غيرك';
+
+  /// ar-EG: '${visibility: String}، بنجيب أساميهم'
+  String loading({required String visibility}) =>
+      '${visibility}، بنجيب أساميهم';
+
+  /// ar-EG: '${visibility: String}، ومعرفناش نجيب أساميهم دلوقتي'
+  String loadFailed({required String visibility}) =>
+      '${visibility}، ومعرفناش نجيب أساميهم دلوقتي';
+
+  /// ar-EG: 'ومفيش حد بيشوف نوتتك دلوقتي'
+  String get nobodyFollows => 'ومفيش حد بيشوف نوتتك دلوقتي';
+}
+
+// Path: notebookAnswers.question
+class Translations$notebookAnswers$question$ar_EG {
+  Translations$notebookAnswers$question$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'السؤال'
+  String get title => 'السؤال';
+
+  /// ar-EG: 'اكتب السؤال'
+  String get noText => 'اكتب السؤال';
+
+  /// ar-EG: 'السؤال أطول من ${max: wholeNumber} حرف'
+  String textTooLong({required num max}) =>
+      'السؤال أطول من ${_root.$meta.types['wholeNumber']!.format(max)} حرف';
+
+  /// ar-EG: 'الإجابة'
+  String get answer => 'الإجابة';
+
+  /// ar-EG: 'الإجابة: ${kind: String}'
+  String answerAs({required String kind}) => 'الإجابة: ${kind}';
+
+  /// ar-EG: 'الإجابة توصل للخدام؟'
+  String get reachesServants => 'الإجابة توصل للخدام؟';
+
+  /// ar-EG: 'يحسب في النقط'
+  String get countsInPoints => 'يحسب في النقط';
+
+  /// ar-EG: 'سؤال تأمل'
+  String get newTitle => 'سؤال تأمل';
+
+  /// ar-EG: 'تعديل السؤال'
+  String get editTitle => 'تعديل السؤال';
+
+  /// ar-EG: 'ضيف السؤال'
+  String get add => 'ضيف السؤال';
+
+  /// ar-EG: 'شيل السؤال'
+  String get remove => 'شيل السؤال';
+
+  /// ar-EG: 'هيظهر لك كده'
+  String get previewOwn => 'هيظهر لك كده';
+
+  /// ar-EG: 'هيظهر للمخدوم كده'
+  String get previewMember => 'هيظهر للمخدوم كده';
+
+  /// ar-EG: 'الأسئلة الثابتة'
+  String get standingTitle => 'الأسئلة الثابتة';
+
+  /// ar-EG: 'تعذر تحميل الأسئلة'
+  String get loadFailed => 'تعذر تحميل الأسئلة';
+
+  /// ar-EG: 'مفيش أسئلة جاهزة دلوقتي.'
+  String get noneReady => 'مفيش أسئلة جاهزة دلوقتي.';
+
+  /// ar-EG: 'أسئلة جاهزة. شغّل السؤال مرة واحدة، وهيفضل في القانون لحد ما تقفله.'
+  String get readyHint =>
+      'أسئلة جاهزة. شغّل السؤال مرة واحدة، وهيفضل في القانون لحد ما تقفله.';
+
+  /// ar-EG: '+ اكتب سؤال من عندك'
+  String get writeYourOwn => '+ اكتب سؤال من عندك';
+
+  /// ar-EG: 'سؤال ${day: String}'
+  String ofDay({required String day}) => 'سؤال ${day}';
+
+  /// ar-EG: 'الإجابات اللي اتكتبت وهي «بتوصل» هتفضل توصلك. ومن ${since: String} الإجابات الجديدة هتبقى خاصة.'
+  String sharedStaysShared({required String since}) =>
+      'الإجابات اللي اتكتبت وهي «بتوصل» هتفضل توصلك. ومن ${since} الإجابات الجديدة هتبقى خاصة.';
+
+  /// ar-EG: 'الإجابات اللي اتكتبت وهي «خاصة» هتفضل خاصة. ومن ${since: String} الإجابات الجديدة هتوصلك.'
+  String privateStaysPrivate({required String since}) =>
+      'الإجابات اللي اتكتبت وهي «خاصة» هتفضل خاصة. ومن ${since} الإجابات الجديدة هتوصلك.';
+
+  /// ar-EG: 'الإجابات اللي اتكتبت هتفضل على السؤال القديم.'
+  String get oldAnswersStay => 'الإجابات اللي اتكتبت هتفضل على السؤال القديم.';
+
+  /// ar-EG: 'الأسئلة مش مفعّلة'
+  String get offTitle => 'الأسئلة مش مفعّلة';
+
+  /// ar-EG: 'ميزة الأسئلة مش مفعّلة حالياً.'
+  String get offHint => 'ميزة الأسئلة مش مفعّلة حالياً.';
+}
+
+// Path: notebookAnswers.answer
+class Translations$notebookAnswers$answer$ar_EG {
+  Translations$notebookAnswers$answer$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إجابتك'
+  String get title => 'إجابتك';
+
+  /// ar-EG: 'اكتب إجابتك الأول'
+  String get empty => 'اكتب إجابتك الأول';
+
+  /// ar-EG: 'الإجابة أطول من اللازم، اختصرها'
+  String get tooLong => 'الإجابة أطول من اللازم، اختصرها';
+
+  /// ar-EG: 'اختار آية'
+  String get pickVerse => 'اختار آية';
+
+  /// ar-EG: 'شيل الآية'
+  String get removeVerse => 'شيل الآية';
+
+  /// ar-EG: 'فيه إجابة محفوظة أحدث من اللي بدأت عليه، ولو حفظت كلامك هيحل محلها:'
+  String get newerSaved =>
+      'فيه إجابة محفوظة أحدث من اللي بدأت عليه، ولو حفظت كلامك هيحل محلها:';
+
+  /// ar-EG: 'اكتب'
+  String get write => 'اكتب';
+
+  /// ar-EG: 'افتح اللي كتبته'
+  String get openWritten => 'افتح اللي كتبته';
+
+  /// ar-EG: 'كتبت كلام لسه ما اتحفظش'
+  String get unsavedWords => 'كتبت كلام لسه ما اتحفظش';
+
+  /// ar-EG: 'اتجاوب، وكلام الإجابة مش ظاهر هنا'
+  String get withheld => 'اتجاوب، وكلام الإجابة مش ظاهر هنا';
+
+  /// ar-EG: 'إجابتك اتحفظت'
+  String get saved => 'إجابتك اتحفظت';
+
+  /// ar-EG: 'اليوم ده اتقفل'
+  String get dayClosed => 'اليوم ده اتقفل';
+
+  /// ar-EG: 'اليوم ده اتقفل، وإجابتك محفوظة'
+  String get dayClosedAnswerSaved => 'اليوم ده اتقفل، وإجابتك محفوظة';
+
+  /// ar-EG: 'السؤال ده اتشال من يومك'
+  String get questionGone => 'السؤال ده اتشال من يومك';
+
+  /// ar-EG: 'تقدر تعدّلها طول ما اليوم مفتوح'
+  String get editableWhileOpen => 'تقدر تعدّلها طول ما اليوم مفتوح';
+}
+
+// Path: notebookAnswers.notSaved
+class Translations$notebookAnswers$notSaved$ar_EG {
+  Translations$notebookAnswers$notSaved$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإجابة ما اتحفظتش: ${reason: String}'
+  String because({required String reason}) => 'الإجابة ما اتحفظتش: ${reason}';
+
+  /// ar-EG: 'الإجابة ما اتحفظتش، احفظ تاني'
+  String get saveAgain => 'الإجابة ما اتحفظتش، احفظ تاني';
+
+  /// ar-EG: 'الإجابة ما اتحفظتش. ${reason: String}'
+  String withReason({required String reason}) =>
+      'الإجابة ما اتحفظتش. ${reason}';
+
+  /// ar-EG: 'الإجابة ما اتحفظتش زي ما كتبتها، احفظ تاني'
+  String get savedDifferently => 'الإجابة ما اتحفظتش زي ما كتبتها، احفظ تاني';
+
+  /// ar-EG: 'السؤال أو اللي بيقرا إجابتك اتغيّر، بص عليه فوق واحفظ تاني'
+  String get questionChanged =>
+      'السؤال أو اللي بيقرا إجابتك اتغيّر، بص عليه فوق واحفظ تاني';
+
+  /// ar-EG: 'اليوم ده اتقفل وكلامك ما اتحفظش. انسخه لو محتاجه'
+  String get dayClosed => 'اليوم ده اتقفل وكلامك ما اتحفظش. انسخه لو محتاجه';
+
+  /// ar-EG: 'السؤال ده اتشال من يومك وكلامك ما اتحفظش. انسخه لو محتاجه'
+  String get questionGone =>
+      'السؤال ده اتشال من يومك وكلامك ما اتحفظش. انسخه لو محتاجه';
+
+  /// ar-EG: 'الإجابة ما اتحفظتش، اكتب إجابتك في حدود ${max: wholeNumber} حرف'
+  String tooLong({required num max}) =>
+      'الإجابة ما اتحفظتش، اكتب إجابتك في حدود ${_root.$meta.types['wholeNumber']!.format(max)} حرف';
+}
+
+// Path: notebookAnswers.leaving
+class Translations$notebookAnswers$leaving$ar_EG {
+  Translations$notebookAnswers$leaving$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإجابة بتتحفظ'
+  String get savingTitle => 'الإجابة بتتحفظ';
+
+  /// ar-EG: 'لو خرجت دلوقتي مش هتعرف اتحفظت ولا لأ.'
+  String get savingExplanation => 'لو خرجت دلوقتي مش هتعرف اتحفظت ولا لأ.';
+
+  /// ar-EG: 'تسيب الإجابة؟'
+  String get title => 'تسيب الإجابة؟';
+
+  /// ar-EG: 'ما اتحفظتش، ولو خرجت مش هتلاقيها تاني. انسخ كلامك لو محتاجه.'
+  String get lost =>
+      'ما اتحفظتش، ولو خرجت مش هتلاقيها تاني. انسخ كلامك لو محتاجه.';
+
+  /// ar-EG: 'لسه ما اتحفظتش. اللي كتبته هيفضل على الموبايل، وتقدر تحفظه طول ما اليوم مفتوح.'
+  String get keptOnPhone =>
+      'لسه ما اتحفظتش. اللي كتبته هيفضل على الموبايل، وتقدر تحفظه طول ما اليوم مفتوح.';
+
+  /// ar-EG: 'كمّل'
+  String get goOn => 'كمّل';
+}
+
+// Path: notebookAnswers.own
+class Translations$notebookAnswers$own$ar_EG {
+  Translations$notebookAnswers$own$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إجاباتي'
+  String get title => 'إجاباتي';
+
+  /// ar-EG: 'تعذر تحميل إجاباتك'
+  String get loadFailed => 'تعذر تحميل إجاباتك';
+
+  /// ar-EG: 'ما قدرناش نحدّث إجاباتك'
+  String get refreshFailed => 'ما قدرناش نحدّث إجاباتك';
+
+  /// ar-EG: 'لسه في إجابات ما وصلتش'
+  String get moreToCome => 'لسه في إجابات ما وصلتش';
+
+  /// ar-EG: 'دوّر في إجاباتك'
+  String get search => 'دوّر في إجاباتك';
+
+  /// ar-EG: 'من غير تاريخ'
+  String get withoutDate => 'من غير تاريخ';
+
+  /// ar-EG: 'السؤال ده مبقاش في قانون اليوم ده'
+  String get questionLeftRule => 'السؤال ده مبقاش في قانون اليوم ده';
+
+  /// ar-EG: '(all) {الكل} (verses) {آياتي} (messages) {رسايل ربنا ليّا}'
+  String filter({required OwnAnswersFilter filter}) {
+    switch (filter) {
+      case OwnAnswersFilter.all:
+        return 'الكل';
+      case OwnAnswersFilter.verses:
+        return 'آياتي';
+      case OwnAnswersFilter.messages:
+        return 'رسايل ربنا ليّا';
+    }
+  }
+
+  /// ar-EG: '(one) {آية واحدة جمعتها} (two) {آيتين جمعتهم} (few) {${count: wholeNumber} آيات جمعتهم} (other) {${count: wholeNumber} آية جمعتهم}'
+  String versesCollected({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'آية واحدة جمعتها',
+        two: 'آيتين جمعتهم',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} آيات جمعتهم',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} آية جمعتهم',
+      );
+
+  /// ar-EG: 'لسه مكتبتش إجابات'
+  String get nothingWrittenTitle => 'لسه مكتبتش إجابات';
+
+  /// ar-EG: 'أول ما تجاوب سؤال هتلاقيه هنا.'
+  String get nothingWrittenHint => 'أول ما تجاوب سؤال هتلاقيه هنا.';
+
+  /// ar-EG: 'لسه مفيش حاجة هنا'
+  String get nothingUnderChipTitle => 'لسه مفيش حاجة هنا';
+
+  /// ar-EG: 'مفيش إجابات تحت الاختيار ده لسه.'
+  String get nothingUnderChipHint => 'مفيش إجابات تحت الاختيار ده لسه.';
+
+  /// ar-EG: 'مفيش إجابة بالشكل ده'
+  String get nothingFoundTitle => 'مفيش إجابة بالشكل ده';
+
+  /// ar-EG: 'جرّب كلمة تانية أو اختار «الكل».'
+  String get nothingFoundHint => 'جرّب كلمة تانية أو اختار «الكل».';
+
+  /// ar-EG: 'دوّرنا في اللي وصل بس.'
+  String get searchedReceivedOnly => 'دوّرنا في اللي وصل بس.';
+}
+
+// Path: notebookAnswers.person
+class Translations$notebookAnswers$person$ar_EG {
+  Translations$notebookAnswers$person$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إجاباته'
+  String get title => 'إجاباته';
+
+  /// ar-EG: 'إجابات ${name: String}'
+  String titleOf({required String name}) => 'إجابات ${name}';
+
+  /// ar-EG: 'كل إجاباته'
+  String get all => 'كل إجاباته';
+
+  /// ar-EG: 'بنجيب إجاباته'
+  String get loading => 'بنجيب إجاباته';
+
+  /// ar-EG: 'تعذر تحميل إجاباته.'
+  String get loadFailed => 'تعذر تحميل إجاباته.';
+
+  /// ar-EG: 'إجابات اليوم ده أقدم من اللي بيتجاب هنا، تلاقيها في «كل إجاباته».'
+  String get outOfReach =>
+      'إجابات اليوم ده أقدم من اللي بيتجاب هنا، تلاقيها في «كل إجاباته».';
+
+  /// ar-EG: 'لسه مفيش إجابات'
+  String get emptyTitle => 'لسه مفيش إجابات';
+
+  /// ar-EG: 'أول ما يجاوب سؤال هتلاقيه هنا.'
+  String get emptyHint => 'أول ما يجاوب سؤال هتلاقيه هنا.';
+
+  /// ar-EG: 'لسه مجاوبش على أسئلة.'
+  String get noAnswers => 'لسه مجاوبش على أسئلة.';
+
+  /// ar-EG: 'مفيش كلام إجابات ظاهر ليك هنا.'
+  String get noWordsShown => 'مفيش كلام إجابات ظاهر ليك هنا.';
+
+  /// ar-EG: 'السؤال وقتها: ${question: String}'
+  String questionThen({required String question}) =>
+      'السؤال وقتها: ${question}';
+
+  /// ar-EG: 'جاوب'
+  String get answered => 'جاوب';
+
+  /// ar-EG: 'كلام الإجابة مش ظاهر ليك'
+  String get wordsWithheld => 'كلام الإجابة مش ظاهر ليك';
+
+  /// ar-EG: 'جاوب، وكلام الإجابة مش ظاهر ليك'
+  String get answeredWordsWithheld => 'جاوب، وكلام الإجابة مش ظاهر ليك';
+
+  /// ar-EG: 'لسه'
+  String get notYet => 'لسه';
+}
+
+// Path: notebookAnswers.cohort
+class Translations$notebookAnswers$cohort$ar_EG {
+  Translations$notebookAnswers$cohort$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإجابات'
+  String get title => 'الإجابات';
+
+  /// ar-EG: 'تعذر تحميل الإجابات'
+  String get loadFailed => 'تعذر تحميل الإجابات';
+
+  /// ar-EG: 'السؤال ده مبقاش في قانون شغال، فإجاباته مش بتظهر.'
+  String get questionLeftRule =>
+      'السؤال ده مبقاش في قانون شغال، فإجاباته مش بتظهر.';
+
+  /// ar-EG: 'اسمه مش متاح'
+  String get nameUnavailable => 'اسمه مش متاح';
+
+  /// ar-EG: 'يوم قبل'
+  String get dayBefore => 'يوم قبل';
+
+  /// ar-EG: 'يوم بعد'
+  String get dayAfter => 'يوم بعد';
+
+  /// ar-EG: 'مش متاح ليك'
+  String get forbiddenTitle => 'مش متاح ليك';
+
+  /// ar-EG: 'ليست لديك صلاحية تشوف أسئلة الفصل ده.'
+  String get forbiddenHint => 'ليست لديك صلاحية تشوف أسئلة الفصل ده.';
+
+  /// ar-EG: 'مفيش أسئلة دلوقتي'
+  String get noQuestionsTitle => 'مفيش أسئلة دلوقتي';
+
+  /// ar-EG: 'أول ما القانون يبقى فيه سؤال هيظهر هنا.'
+  String get noQuestionsHint => 'أول ما القانون يبقى فيه سؤال هيظهر هنا.';
+
+  /// ar-EG: 'الإجابات بتوصل للخدام'
+  String get answersShown => 'الإجابات بتوصل للخدام';
+
+  /// ar-EG: 'بيظهر مين جاوب بس'
+  String get onlyWhoAnswered => 'بيظهر مين جاوب بس';
+
+  /// ar-EG: '(zero) {محدش جاوب} (one) {جاوب واحد} (two) {جاوب اتنين} (other) {جاوبوا ${count: wholeNumber}}'
+  String answered({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        zero: 'محدش جاوب',
+        one: 'جاوب واحد',
+        two: 'جاوب اتنين',
+        other: 'جاوبوا ${_root.$meta.types['wholeNumber']!.format(count)}',
+      );
+
+  /// ar-EG: '(zero) {مفيش إجابة ظاهرة ليك} (one) {إجابة واحدة ظاهرة ليك} (two) {إجابتين ظاهرين ليك} (few) {${count: wholeNumber} إجابات ظاهرة ليك} (other) {${count: wholeNumber} إجابة ظاهرة ليك}'
+  String shownToYou({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    zero: 'مفيش إجابة ظاهرة ليك',
+    one: 'إجابة واحدة ظاهرة ليك',
+    two: 'إجابتين ظاهرين ليك',
+    few: '${_root.$meta.types['wholeNumber']!.format(count)} إجابات ظاهرة ليك',
+    other: '${_root.$meta.types['wholeNumber']!.format(count)} إجابة ظاهرة ليك',
+  );
+
+  /// ar-EG: '(zero) {محدش فاضل} (one) {لسه واحد} (two) {لسه اتنين} (other) {لسه ${count: wholeNumber}}'
+  String notYet({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        zero: 'محدش فاضل',
+        one: 'لسه واحد',
+        two: 'لسه اتنين',
+        other: 'لسه ${_root.$meta.types['wholeNumber']!.format(count)}',
+      );
+}
+
+// Path: notebookClass.people
+class Translations$notebookClass$people$ar_EG {
+  Translations$notebookClass$people$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أول ما يتضافوا هيظهروا هنا.'
+  String get addedLater => 'أول ما يتضافوا هيظهروا هنا.';
+
+  /// ar-EG: 'الخدام اللي بتتابعهم في «المتابعة».'
+  String get followedServants => 'الخدام اللي بتتابعهم في «المتابعة».';
+
+  late final Translations$notebookClass$people$empty$ar_EG empty =
+      Translations$notebookClass$people$empty$ar_EG._(_root);
+}
+
+// Path: notebookClass.followUp
+class Translations$notebookClass$followUp$ar_EG {
+  Translations$notebookClass$followUp$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'متابعة المخدومين'
+  String get comingSoonTitle => 'متابعة المخدومين';
+
+  /// ar-EG: 'شجرة كل مخدوم، وأيامه السبعة، والفلاتر، و«شجّع المحتاجين».'
+  String get comingSoonHint =>
+      'شجرة كل مخدوم، وأيامه السبعة، والفلاتر، و«شجّع المحتاجين».';
+
+  /// ar-EG: 'حصلت مشكلة في تحميل البيانات'
+  String get loadFailed => 'حصلت مشكلة في تحميل البيانات';
+
+  /// ar-EG: 'مفيش حد في القائمة دي'
+  String get emptyTitle => 'مفيش حد في القائمة دي';
+
+  /// ar-EG: 'جرّب تغيّر الفلتر أو تعمل تحديث.'
+  String get emptyHint => 'جرّب تغيّر الفلتر أو تعمل تحديث.';
+
+  /// ar-EG: 'كمّلوا النهارده'
+  String get completedToday => 'كمّلوا النهارده';
+
+  /// ar-EG: 'محتاجين متابعة'
+  String get needsFollowUp => 'محتاجين متابعة';
+
+  /// ar-EG: 'اضغط لعرض المحتاجين متابعة'
+  String get needsFollowUpHint => 'اضغط لعرض المحتاجين متابعة';
+
+  /// ar-EG: 'شجرتهم عطشانة'
+  String get thirsty => 'شجرتهم عطشانة';
+
+  /// ar-EG: 'اضغط لعرض اللي شجرتهم عطشانة'
+  String get thirstyHint => 'اضغط لعرض اللي شجرتهم عطشانة';
+
+  /// ar-EG: 'شجّع المحتاجين (${count: wholeNumber})'
+  String encourageAll({required num count}) =>
+      'شجّع المحتاجين (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'شوف نقط وترتيب السنة الدراسية'
+  String get leaderboardHint => 'شوف نقط وترتيب السنة الدراسية';
+
+  /// ar-EG: '(all) {الكل} (thirsty) {عطشانين} (notCompletedToday) {ما كمّلوش النهارده} (needsFollowUp) {محتاجين متابعة} (notLinked) {لسه مفعّلوش}'
+  String filter({required ServantCohortFilter filter}) {
+    switch (filter) {
+      case ServantCohortFilter.all:
+        return 'الكل';
+      case ServantCohortFilter.thirsty:
+        return 'عطشانين';
+      case ServantCohortFilter.notCompletedToday:
+        return 'ما كمّلوش النهارده';
+      case ServantCohortFilter.needsFollowUp:
+        return 'محتاجين متابعة';
+      case ServantCohortFilter.notLinked:
+        return 'لسه مفعّلوش';
+    }
+  }
+}
+
+// Path: notebookClass.encouragement
+class Translations$notebookClass$encouragement$ar_EG {
+  Translations$notebookClass$encouragement$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تشجيع لكل اللي محتاجين تشجيع'
+  String get forAllTitle => 'تشجيع لكل اللي محتاجين تشجيع';
+
+  /// ar-EG: 'تشجيع لـ ${name: String}'
+  String forMemberTitle({required String name}) => 'تشجيع لـ ${name}';
+
+  /// ar-EG: 'اتبعت تشجيع لـ ${count: wholeNumber}'
+  String sentToAll({required num count}) =>
+      'اتبعت تشجيع لـ ${_root.$meta.types['wholeNumber']!.format(count)}';
+
+  /// ar-EG: 'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)'
+  String get dailyLimit => 'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)';
+
+  /// ar-EG: 'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش'
+  String get notLinked => 'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش';
+
+  /// ar-EG: 'تعذر إرسال التشجيع'
+  String get notSent => 'تعذر إرسال التشجيع';
+
+  /// ar-EG: 'هتوصله في الإشعارات، وأوّلها اسمه.'
+  String get hint => 'هتوصله في الإشعارات، وأوّلها اسمه.';
+
+  /// ar-EG: 'أو اكتب بكلامك'
+  String get ownWords => 'أو اكتب بكلامك';
+
+  /// ar-EG: 'ابعت'
+  String get send => 'ابعت';
+
+  late final Translations$notebookClass$encouragement$idea$ar_EG idea =
+      Translations$notebookClass$encouragement$idea$ar_EG._(_root);
+}
+
+// Path: notebookClass.person
+class Translations$notebookClass$person$ar_EG {
+  Translations$notebookClass$person$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'انضم من الأبلكيشن'
+  String get joinedFromApp => 'انضم من الأبلكيشن';
+
+  /// ar-EG: '؟'
+  String get unknownInitial => '؟';
+}
+
+// Path: notebookClass.memberLookup
+class Translations$notebookClass$memberLookup$ar_EG {
+  Translations$notebookClass$memberLookup$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مش من المخدومين اللي بتتابعهم'
+  String get notFollowedTitle => 'مش من المخدومين اللي بتتابعهم';
+
+  /// ar-EG: 'النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.'
+  String get notFollowedHint =>
+      'النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.';
+}
+
+// Path: notebookClass.member
+class Translations$notebookClass$member$ar_EG {
+  Translations$notebookClass$member$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'لسه بيتجهز، جرّب بعدين'
+  String get notSyncedTitle => 'لسه بيتجهز، جرّب بعدين';
+
+  /// ar-EG: 'بيانات المخدوم لسه موصلتش للنوتة الروحية.'
+  String get notSyncedHint => 'بيانات المخدوم لسه موصلتش للنوتة الروحية.';
+
+  /// ar-EG: 'النوتة مقفولة للخدمة دي'
+  String get notebookOffTitle => 'النوتة مقفولة للخدمة دي';
+
+  /// ar-EG: 'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.'
+  String get notebookOffHint =>
+      'ميزة النوتة الروحية مش مفعّلة حالياً للمخدوم ده.';
+
+  /// ar-EG: 'تعذر تحميل بيانات المخدوم'
+  String get loadFailed => 'تعذر تحميل بيانات المخدوم';
+
+  /// ar-EG: 'لسه مفعّلش الأبلكيشن'
+  String get notLinkedTitle => 'لسه مفعّلش الأبلكيشن';
+
+  /// ar-EG: 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.'
+  String get notLinkedHint => 'أول ما يسجّل ويدخل في فصلك هتظهر متابعته هنا.';
+
+  /// ar-EG: 'مش بتشوف كتابته ولا خزنته ولا مراجعة نفسه.'
+  String get privacyNote => 'مش بتشوف كتابته ولا خزنته ولا مراجعة نفسه.';
+
+  /// ar-EG: 'قانونه الروحي'
+  String get rule => 'قانونه الروحي';
+
+  /// ar-EG: 'جاري الإرسال...'
+  String get sendingEncouragement => 'جاري الإرسال...';
+
+  /// ar-EG: 'ابعتله تشجيع'
+  String get encourage => 'ابعتله تشجيع';
+
+  /// ar-EG: 'اتبعتت لـ ${name: String}، هتوصله في الإشعارات'
+  String encouragementSent({required String name}) =>
+      'اتبعتت لـ ${name}، هتوصله في الإشعارات';
+
+  /// ar-EG: 'مش بتشوف خزنته ولا مراجعة نفسه، ولا إجاباته الخاصة.'
+  String get privateParts =>
+      'مش بتشوف خزنته ولا مراجعة نفسه، ولا إجاباته الخاصة.';
+}
+
+// Path: notebookClass.memberDay
+class Translations$notebookClass$memberDay$ar_EG {
+  Translations$notebookClass$memberDay$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعذر تحميل علامات اليوم'
+  String get loadFailed => 'تعذر تحميل علامات اليوم';
+
+  /// ar-EG: 'علامات يوم ${date: String}'
+  String title({required String date}) => 'علامات يوم ${date}';
+}
+
+// Path: notebookClass.lastSevenDays
+class Translations$notebookClass$lastSevenDays$ar_EG {
+  Translations$notebookClass$lastSevenDays$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'آخر ٧ أيام'
+  String get title => 'آخر ٧ أيام';
+
+  /// ar-EG: '${count: wholeNumber} من ٧ كاملين'
+  String complete({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} من ٧ كاملين';
+
+  /// ar-EG: 'اضغط لعرض علامات اليوم'
+  String get dayHint => 'اضغط لعرض علامات اليوم';
+
+  /// ar-EG: 'كمّل ${count: wholeNumber} من ${days: wholeNumber} أيام'
+  String semantics({required num count, required num days}) =>
+      'كمّل ${_root.$meta.types['wholeNumber']!.format(count)} من ${_root.$meta.types['wholeNumber']!.format(days)} أيام';
+}
+
+// Path: notebookClass.memberStats
+class Translations$notebookClass$memberStats$ar_EG {
+  Translations$notebookClass$memberStats$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'سلسلة الأيام'
+  String get streak => 'سلسلة الأيام';
+
+  /// ar-EG: 'المستوى (ج${part: wholeNumber})'
+  String levelAndPart({required num part}) =>
+      'المستوى (ج${_root.$meta.types['wholeNumber']!.format(part)})';
+
+  /// ar-EG: 'وسام'
+  String get medals => 'وسام';
+
+  /// ar-EG: 'اضغط لعرض الأوسمة'
+  String get medalsHint => 'اضغط لعرض الأوسمة';
+}
+
+// Path: notebookClass.contact
+class Translations$notebookClass$contact$ar_EG {
+  Translations$notebookClass$contact$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'آخر تناول'
+  String get lastCommunion => 'آخر تناول';
+
+  /// ar-EG: 'آخر اعتراف'
+  String get lastConfession => 'آخر اعتراف';
+
+  /// ar-EG: 'غير مسجل'
+  String get notRecorded => 'غير مسجل';
+
+  /// ar-EG: 'تاريخ الميلاد'
+  String get birthDate => 'تاريخ الميلاد';
+
+  /// ar-EG: 'التليفون'
+  String get phone => 'التليفون';
+
+  /// ar-EG: 'اتصال'
+  String get call => 'اتصال';
+}
+
+// Path: notebookClass.memberTile
+class Translations$notebookClass$memberTile$ar_EG {
+  Translations$notebookClass$memberTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'لسه مفعّلش الأبلكيشن'
+  String get notLinked => 'لسه مفعّلش الأبلكيشن';
+
+  /// ar-EG: 'النهارده آخر يوم لشجرته، سلسلة ${streak: wholeNumber}'
+  String lastDay({required num streak}) =>
+      'النهارده آخر يوم لشجرته، سلسلة ${_root.$meta.types['wholeNumber']!.format(streak)}';
+
+  /// ar-EG: 'محتاج تشجيع، ${days: wholeNumber} من ٧ أيام'
+  String needsEncouragement({required num days}) =>
+      'محتاج تشجيع، ${_root.$meta.types['wholeNumber']!.format(days)} من ٧ أيام';
+
+  /// ar-EG: '${days: wholeNumber} من ٧ أيام، المستوى ${level: wholeNumber}، سلسلة ${streak: wholeNumber}'
+  String status({required num days, required num level, required num streak}) =>
+      '${_root.$meta.types['wholeNumber']!.format(days)} من ٧ أيام، المستوى ${_root.$meta.types['wholeNumber']!.format(level)}، سلسلة ${_root.$meta.types['wholeNumber']!.format(streak)}';
+
+  /// ar-EG: '${name: String}، ${status: String}'
+  String semantics({required String name, required String status}) =>
+      '${name}، ${status}';
+
+  /// ar-EG: 'اضغط لفتح صفحة المخدوم'
+  String get openHint => 'اضغط لفتح صفحة المخدوم';
+}
+
+// Path: notebookClass.memberTree
+class Translations$notebookClass$memberTree$ar_EG {
+  Translations$notebookClass$memberTree$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مفيش شجرة لسه'
+  String get none => 'مفيش شجرة لسه';
+
+  /// ar-EG: 'عطشانة من ${duration: String}'
+  String thirstyFor({required String duration}) => 'عطشانة من ${duration}';
+
+  /// ar-EG: '(one) {يوم} (two) {يومين} (few) {${count: wholeNumber} أيام} (other) {${count: wholeNumber} يوم}'
+  String thirstyDays({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'يوم',
+        two: 'يومين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} أيام',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} يوم',
+      );
+
+  /// ar-EG: '${tree: String}، ${thirst: String}'
+  String semantics({required String tree, required String thirst}) =>
+      '${tree}، ${thirst}';
+}
+
+// Path: notebookClass.leaderboard
+class Translations$notebookClass$leaderboard$ar_EG {
+  Translations$notebookClass$leaderboard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الترتيب'
+  String get title => 'الترتيب';
+
+  /// ar-EG: 'النقط بتتحسب إزاي؟'
+  String get howItCounts => 'النقط بتتحسب إزاي؟';
+
+  /// ar-EG: 'الترتيب غير مفعّل'
+  String get offTitle => 'الترتيب غير مفعّل';
+
+  /// ar-EG: 'ميزة النقط والترتيب مقفولة حالياً للسنة دي.'
+  String get offHint => 'ميزة النقط والترتيب مقفولة حالياً للسنة دي.';
+
+  /// ar-EG: 'تعذر تحميل الترتيب'
+  String get loadFailed => 'تعذر تحميل الترتيب';
+
+  /// ar-EG: 'مفيش نقط مسجلة دلوقتي'
+  String get emptyTitle => 'مفيش نقط مسجلة دلوقتي';
+
+  /// ar-EG: 'أول ما المخدومين يعلّموا في نوتتهم هيظهر الترتيب هنا.'
+  String get emptyHint =>
+      'أول ما المخدومين يعلّموا في نوتتهم هيظهر الترتيب هنا.';
+
+  /// ar-EG: 'كل بند مكتمل'
+  String get completeItem => 'كل بند مكتمل';
+
+  /// ar-EG: 'اليوم الكامل'
+  String get completeDay => 'اليوم الكامل';
+
+  /// ar-EG: 'كتاب مكتمل'
+  String get finishedBook => 'كتاب مكتمل';
+
+  /// ar-EG: 'البنود (${count: wholeNumber})'
+  String items({required num count}) =>
+      'البنود (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'الأيام الكاملة (${count: wholeNumber})'
+  String completeDays({required num count}) =>
+      'الأيام الكاملة (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'الكتب (${count: wholeNumber})'
+  String books({required num count}) =>
+      'الكتب (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'صفحة المخدوم'
+  String get openMember => 'صفحة المخدوم';
+
+  /// ar-EG: 'مشوار الكل'
+  String get everyone => 'مشوار الكل';
+
+  /// ar-EG: 'اضغط لعرض تفاصيل النقط'
+  String get rowHint => 'اضغط لعرض تفاصيل النقط';
+
+  /// ar-EG: 'السنة'
+  String get studyYear => 'السنة';
+
+  /// ar-EG: 'الفترة'
+  String get period => 'الفترة';
+
+  /// ar-EG: '(year) {السنة (من النيروز)} (month) {الشهر ده}'
+  String periodChoice({required LeaderboardPeriod period}) {
+    switch (period) {
+      case LeaderboardPeriod.year:
+        return 'السنة (من النيروز)';
+      case LeaderboardPeriod.month:
+        return 'الشهر ده';
+    }
+  }
+
+  /// ar-EG: '${points: wholeNumber} نقطة'
+  String points({required num points}) =>
+      '${_root.$meta.types['wholeNumber']!.format(points)} نقطة';
+
+  /// ar-EG: 'المركز ${rank: wholeNumber}، ${name: String}، ${points: wholeNumber} نقطة'
+  String entrySemantics({
+    required num rank,
+    required String name,
+    required num points,
+  }) =>
+      'المركز ${_root.$meta.types['wholeNumber']!.format(rank)}، ${name}، ${_root.$meta.types['wholeNumber']!.format(points)} نقطة';
+}
+
+// Path: notebookClass.requestsTab
+class Translations$notebookClass$requestsTab$ar_EG {
+  Translations$notebookClass$requestsTab$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الطلبات (${count: wholeNumber})'
+  String count({required num count}) =>
+      'الطلبات (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'الطلبات، ${requests: String}'
+  String semantics({required String requests}) => 'الطلبات، ${requests}';
+}
+
+// Path: notebookDay.screen
+class Translations$notebookDay$screen$ar_EG {
+  Translations$notebookDay$screen$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعذر تحميل النوتة'
+  String get loadFailed => 'تعذر تحميل النوتة';
+
+  /// ar-EG: 'النوتة مش متاحة لحسابك دلوقتي'
+  String get offTitle => 'النوتة مش متاحة لحسابك دلوقتي';
+
+  /// ar-EG: 'أول ما تتفتح لحسابك هتلاقيها هنا.'
+  String get offHint => 'أول ما تتفتح لحسابك هتلاقيها هنا.';
+}
+
+// Path: notebookDay.appBar
+class Translations$notebookDay$appBar$ar_EG {
+  Translations$notebookDay$appBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانوني الروحي'
+  String get ownRule => 'قانوني الروحي';
+
+  /// ar-EG: 'أوسمتي'
+  String get medals => 'أوسمتي';
+
+  /// ar-EG: 'حسابي'
+  String get account => 'حسابي';
+
+  /// ar-EG: 'إجاباتي'
+  String get answers => 'إجاباتي';
+}
+
+// Path: notebookDay.notice
+class Translations$notebookDay$notice$ar_EG {
+  Translations$notebookDay$notice$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(communion) {تم تسجيل التناول} (confession) {تم تسجيل الاعتراف}'
+  String sacramentRecorded({required SacramentKind kind}) {
+    switch (kind) {
+      case SacramentKind.communion:
+        return 'تم تسجيل التناول';
+      case SacramentKind.confession:
+        return 'تم تسجيل الاعتراف';
+    }
+  }
+
+  /// ar-EG: 'علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.'
+  String get markRefused =>
+      'علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.';
+
+  /// ar-EG: '${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.'
+  String marksRefused({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها.';
+
+  /// ar-EG: 'مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل'
+  String streakMilestone({required num days}) =>
+      'مبروك! وصلت لسلسلة ${_root.$meta.types['wholeNumber']!.format(days)} يوم متواصل';
+}
+
+// Path: notebookDay.offlineBanner
+class Translations$notebookDay$offlineBanner$ar_EG {
+  Translations$notebookDay$offlineBanner$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع'
+  String queuedMarks({required num count}) =>
+      'فيه ${_root.$meta.types['wholeNumber']!.format(count)} علامة محفوظة وهتتبعت أول ما النت يرجع';
+}
+
+// Path: notebookDay.header
+class Translations$notebookDay$header$ar_EG {
+  Translations$notebookDay$header$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اضغط لعرض تفاصيل شجرتك ومستواك'
+  String get openProgressHint => 'اضغط لعرض تفاصيل شجرتك ومستواك';
+
+  /// ar-EG: 'شجرتك شربت ${dayName: String}'
+  String watered({required String dayName}) => 'شجرتك شربت ${dayName}';
+
+  /// ar-EG: 'فاضل ${count: wholeNumber} من مية ${dayName: String}'
+  String waterLeft({required num count, required String dayName}) =>
+      'فاضل ${_root.$meta.types['wholeNumber']!.format(count)} من مية ${dayName}';
+
+  /// ar-EG: '${levelName: String}، ج${part: wholeNumber}'
+  String level({required String levelName, required num part}) =>
+      '${levelName}، ج${_root.$meta.types['wholeNumber']!.format(part)}';
+
+  /// ar-EG: 'شجرتك ${shape: String}، ${thirst: String}'
+  String treeSemantics({required String shape, required String thirst}) =>
+      'شجرتك ${shape}، ${thirst}';
+
+  /// ar-EG: '${shape: String} · المرحلة ${stage: wholeNumber}'
+  String treeStage({required String shape, required num stage}) =>
+      '${shape} · المرحلة ${_root.$meta.types['wholeNumber']!.format(stage)}';
+}
+
+// Path: notebookDay.weekStrip
+class Translations$notebookDay$weekStrip$ar_EG {
+  Translations$notebookDay$weekStrip$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اضغط لاختيار اليوم'
+  String get selectHint => 'اضغط لاختيار اليوم';
+
+  /// ar-EG: 'مكتمل'
+  String get complete => 'مكتمل';
+
+  /// ar-EG: 'معلّم جزئياً'
+  String get partlyMarked => 'معلّم جزئياً';
+
+  /// ar-EG: 'غير معلّم'
+  String get notMarked => 'غير معلّم';
+
+  /// ar-EG: 'يوم ${day: String}: ${status: String}'
+  String semantics({required String day, required String status}) =>
+      'يوم ${day}: ${status}';
+
+  /// ar-EG: 'يوم ${weekday: String} ${day: wholeNumber}: ${status: String}'
+  String daySemantics({
+    required String weekday,
+    required num day,
+    required String status,
+  }) =>
+      'يوم ${weekday} ${_root.$meta.types['wholeNumber']!.format(day)}: ${status}';
+}
+
+// Path: notebookDay.water
+class Translations$notebookDay$water$ar_EG {
+  Translations$notebookDay$water$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مية ${dayName: String}'
+  String title({required String dayName}) => 'مية ${dayName}';
+
+  /// ar-EG: 'مية النهارده'
+  String get titleToday => 'مية النهارده';
+
+  /// ar-EG: 'اتسقت'
+  String get watered => 'اتسقت';
+
+  /// ar-EG: 'لسه'
+  String get notYet => 'لسه';
+
+  /// ar-EG: 'مكتمل'
+  String get full => 'مكتمل';
+
+  /// ar-EG: 'غير مكتمل'
+  String get notFull => 'غير مكتمل';
+}
+
+// Path: notebookDay.checks
+class Translations$notebookDay$checks$ar_EG {
+  Translations$notebookDay$checks$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'باقي الصلوات'
+  String get otherPrayers => 'باقي الصلوات';
+
+  /// ar-EG: 'باقي القانون'
+  String get restOfRule => 'باقي القانون';
+}
+
+// Path: notebookDay.ringCounter
+class Translations$notebookDay$ringCounter$ar_EG {
+  Translations$notebookDay$ringCounter$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إنقاص ${label: String}'
+  String decrease({required String label}) => 'إنقاص ${label}';
+
+  /// ar-EG: 'زيادة ${label: String}'
+  String increase({required String label}) => 'زيادة ${label}';
+
+  /// ar-EG: '${label: String}: ${count: wholeNumber} من ${target: wholeNumber}'
+  String semantics({
+    required String label,
+    required num count,
+    required num target,
+  }) =>
+      '${label}: ${_root.$meta.types['wholeNumber']!.format(count)} من ${_root.$meta.types['wholeNumber']!.format(target)}';
+
+  /// ar-EG: '${label: String}: ${count: wholeNumber} من ${target: wholeNumber}، مكتمل'
+  String completeSemantics({
+    required String label,
+    required num count,
+    required num target,
+  }) =>
+      '${label}: ${_root.$meta.types['wholeNumber']!.format(count)} من ${_root.$meta.types['wholeNumber']!.format(target)}، مكتمل';
+}
+
+// Path: notebookDay.sacraments
+class Translations$notebookDay$sacraments$ar_EG {
+  Translations$notebookDay$sacraments$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'التناول'
+  String get communion => 'التناول';
+
+  /// ar-EG: 'الاعتراف'
+  String get confession => 'الاعتراف';
+}
+
+// Path: notebookDay.tree
+class Translations$notebookDay$tree$ar_EG {
+  Translations$notebookDay$tree$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اسقيها قبل يوم ${date: String} عشان متدبلش'
+  String waterBefore({required String date}) =>
+      'اسقيها قبل يوم ${date} عشان متدبلش';
+
+  /// ar-EG: '${shape: String}، الحالة: ${thirst: String}، المرحلة ${stage: wholeNumber}'
+  String statusSemantics({
+    required String shape,
+    required String thirst,
+    required num stage,
+  }) =>
+      '${shape}، الحالة: ${thirst}، المرحلة ${_root.$meta.types['wholeNumber']!.format(stage)}';
+
+  /// ar-EG: 'الحالة: ${thirst: String} · المرحلة ${stage: wholeNumber}'
+  String status({required String thirst, required num stage}) =>
+      'الحالة: ${thirst} · المرحلة ${_root.$meta.types['wholeNumber']!.format(stage)}';
+}
+
+// Path: notebookDay.progressSheet
+class Translations$notebookDay$progressSheet$ar_EG {
+  Translations$notebookDay$progressSheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'شجرتي ومستوايا'
+  String get title => 'شجرتي ومستوايا';
+
+  /// ar-EG: 'سلسلة الأيام'
+  String get streak => 'سلسلة الأيام';
+
+  /// ar-EG: 'أطول سلسلة'
+  String get longestStreak => 'أطول سلسلة';
+
+  /// ar-EG: 'بيتحسب في السلسلة: ${items: String}'
+  String countedItems({required String items}) => 'بيتحسب في السلسلة: ${items}';
+
+  /// ar-EG: '${levelName: String}، الجزء ${part: wholeNumber}'
+  String levelAndPart({required String levelName, required num part}) =>
+      '${levelName}، الجزء ${_root.$meta.types['wholeNumber']!.format(part)}';
+
+  /// ar-EG: '${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل'
+  String completeDays({required num done, required num needed}) =>
+      '${_root.$meta.types['wholeNumber']!.format(done)} من ${_root.$meta.types['wholeNumber']!.format(needed)} يوم مكتمل';
+
+  /// ar-EG: 'تقدم المستوى: ${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل'
+  String levelProgressSemantics({required num done, required num needed}) =>
+      'تقدم المستوى: ${_root.$meta.types['wholeNumber']!.format(done)} من ${_root.$meta.types['wholeNumber']!.format(needed)} يوم مكتمل';
+
+  /// ar-EG: 'الهدف الجاي: سلسلة ${days: wholeNumber} يوم'
+  String nextMilestone({required num days}) =>
+      'الهدف الجاي: سلسلة ${_root.$meta.types['wholeNumber']!.format(days)} يوم';
+}
+
+// Path: notebookLibrary.stats
+class Translations$notebookLibrary$stats$ar_EG {
+  Translations$notebookLibrary$stats$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'كتاب'
+  String get books => 'كتاب';
+
+  /// ar-EG: 'خلّصوا كتاب'
+  String get finished => 'خلّصوا كتاب';
+
+  /// ar-EG: 'فتحوا كتب'
+  String get opened => 'فتحوا كتب';
+}
+
+// Path: notebookLibrary.outcome
+class Translations$notebookLibrary$outcome$ar_EG {
+  Translations$notebookLibrary$outcome$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تمت إضافة الكتاب للمكتبة'
+  String get added => 'تمت إضافة الكتاب للمكتبة';
+
+  /// ar-EG: 'اتمسح «${title: String}»'
+  String deleted({required String title}) => 'اتمسح «${title}»';
+
+  /// ar-EG: 'إضافة الكتب ومسحها للأب الكاهن بس'
+  String get forbidden => 'إضافة الكتب ومسحها للأب الكاهن بس';
+}
+
+// Path: notebookLibrary.deleteDialog
+class Translations$notebookLibrary$deleteDialog$ar_EG {
+  Translations$notebookLibrary$deleteDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'امسح «${title: String}»؟'
+  String title({required String title}) => 'امسح «${title}»؟';
+
+  /// ar-EG: 'هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.'
+  String get explanation =>
+      'هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.';
+
+  /// ar-EG: 'امسح'
+  String get confirm => 'امسح';
+}
+
+// Path: notebookLibrary.book
+class Translations$notebookLibrary$book$ar_EG {
+  Translations$notebookLibrary$book$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فتحوه ${count: wholeNumber}'
+  String opened({required num count}) =>
+      'فتحوه ${_root.$meta.types['wholeNumber']!.format(count)}';
+
+  /// ar-EG: 'خلّصوه ${count: wholeNumber}'
+  String finished({required num count}) =>
+      'خلّصوه ${_root.$meta.types['wholeNumber']!.format(count)}';
+
+  /// ar-EG: 'مسح الكتاب'
+  String get delete => 'مسح الكتاب';
+
+  /// ar-EG: '${count: wholeNumber} صفحة'
+  String pages({required num count}) =>
+      '${_root.$meta.types['wholeNumber']!.format(count)} صفحة';
+}
+
+// Path: notebookLibrary.form
+class Translations$notebookLibrary$form$ar_EG {
+  Translations$notebookLibrary$form$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ضيف كتاب للمكتبة'
+  String get title => 'ضيف كتاب للمكتبة';
+
+  /// ar-EG: 'لينك الكتاب من جوجل درايف'
+  String get driveUrl => 'لينك الكتاب من جوجل درايف';
+
+  /// ar-EG: 'اسم الكتاب'
+  String get bookTitle => 'اسم الكتاب';
+
+  /// ar-EG: 'الكاتب (اختياري)'
+  String get author => 'الكاتب (اختياري)';
+
+  /// ar-EG: 'التصنيف (اختياري)'
+  String get category => 'التصنيف (اختياري)';
+
+  /// ar-EG: 'عدد الصفحات'
+  String get pages => 'عدد الصفحات';
+
+  /// ar-EG: 'كلمة للمخدومين (اختياري)'
+  String get note => 'كلمة للمخدومين (اختياري)';
+
+  /// ar-EG: '(primary) {ابتدائي} (prep) {إعدادي} (secondary) {ثانوي} (university) {جامعة} (servant) {خدام}'
+  String stage({required LibraryStage stage}) {
+    switch (stage) {
+      case LibraryStage.primary:
+        return 'ابتدائي';
+      case LibraryStage.prep:
+        return 'إعدادي';
+      case LibraryStage.secondary:
+        return 'ثانوي';
+      case LibraryStage.university:
+        return 'جامعة';
+      case LibraryStage.servant:
+        return 'خدام';
+    }
+  }
+
+  /// ar-EG: 'من غير اختيار: الكنيسة كلها تشوفه'
+  String get stagesHint => 'من غير اختيار: الكنيسة كلها تشوفه';
+
+  /// ar-EG: 'ابعتلهم إشعار'
+  String get notify => 'ابعتلهم إشعار';
+
+  /// ar-EG: 'في كتاب جديد في المكتبة'
+  String get defaultNotification => 'في كتاب جديد في المكتبة';
+
+  /// ar-EG: '«في كتاب جديد في المكتبة»'
+  String get notifyHint => '«في كتاب جديد في المكتبة»';
+
+  /// ar-EG: 'نص الإشعار (اختياري)'
+  String get notifyText => 'نص الإشعار (اختياري)';
+
+  /// ar-EG: 'ضيف الكتاب'
+  String get submit => 'ضيف الكتاب';
+
+  /// ar-EG: '(titleMissing) {اكتب عنوان الكتاب} (driveUrlInvalid) {اكتب لينك ملف من جوجل درايف (https)} (pagesInvalid) {اكتب عدد صفحات من ١ لـ ١٠٠٠٠}'
+  String error({required AddBookError error}) {
+    switch (error) {
+      case AddBookError.titleMissing:
+        return 'اكتب عنوان الكتاب';
+      case AddBookError.driveUrlInvalid:
+        return 'اكتب لينك ملف من جوجل درايف (https)';
+      case AddBookError.pagesInvalid:
+        return 'اكتب عدد صفحات من ١ لـ ١٠٠٠٠';
+    }
+  }
+}
+
+// Path: notebookMedals.amount
+class Translations$notebookMedals$amount$ar_EG {
+  Translations$notebookMedals$amount$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(one) {يوم} (two) {يومين} (few) {${count: wholeNumber} أيام} (other) {${count: wholeNumber} يوم}'
+  String days({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'يوم',
+        two: 'يومين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} أيام',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} يوم',
+      );
+
+  /// ar-EG: '(one) {مرحلة} (two) {مرحلتين} (few) {${count: wholeNumber} مراحل} (other) {${count: wholeNumber} مرحلة}'
+  String stages({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'مرحلة',
+        two: 'مرحلتين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مراحل',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مرحلة',
+      );
+
+  /// ar-EG: '(one) {ثمرة} (two) {ثمرتين} (few) {${count: wholeNumber} ثمرات} (other) {${count: wholeNumber} ثمرة}'
+  String fruits({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'ثمرة',
+        two: 'ثمرتين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} ثمرات',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} ثمرة',
+      );
+
+  /// ar-EG: '(one) {مستوى} (two) {مستويين} (few) {${count: wholeNumber} مستويات} (other) {${count: wholeNumber} مستوى}'
+  String levels({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'مستوى',
+        two: 'مستويين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مستويات',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مستوى',
+      );
+}
+
+// Path: notebookMedals.earnedBy
+class Translations$notebookMedals$earnedBy$ar_EG {
+  Translations$notebookMedals$earnedBy$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'شجرتك توصل للمرحلة ${stage: wholeNumber}.'
+  String treeStage({required num stage}) =>
+      'شجرتك توصل للمرحلة ${_root.$meta.types['wholeNumber']!.format(stage)}.';
+
+  /// ar-EG: 'شجرتك تطرح أول ثمرها.'
+  String get firstFruit => 'شجرتك تطرح أول ثمرها.';
+
+  List<String> get levelOrdinals => [
+    'الأول',
+    'التاني',
+    'التالت',
+    'الرابع',
+    'الخامس',
+    'السادس',
+    'السابع',
+    'التامن',
+    'التاسع',
+    'العاشر',
+  ];
+
+  /// ar-EG: 'توصل للمستوى ${ordinal: String}.'
+  String level({required String ordinal}) => 'توصل للمستوى ${ordinal}.';
+
+  /// ar-EG: 'توصل للمستوى ${level: wholeNumber}.'
+  String laterLevel({required num level}) =>
+      'توصل للمستوى ${_root.$meta.types['wholeNumber']!.format(level)}.';
+
+  /// ar-EG: 'تكمّل نوتتك (one) {يوم} (two) {يومين} (few) {${count: wholeNumber} أيام} (other) {${count: wholeNumber} يوم} ورا بعض.'
+  String longestStreak({required num count}) =>
+      'تكمّل نوتتك ${_root.notebookMedals.amount.days(count: count)} ورا بعض.';
+
+  /// ar-EG: 'تكمّل (one) {يوم} (two) {يومين} (few) {${count: wholeNumber} أيام} (other) {${count: wholeNumber} يوم} في نوتتك.'
+  String completeDays({required num count}) =>
+      'تكمّل ${_root.notebookMedals.amount.days(count: count)} في نوتتك.';
+
+  /// ar-EG: 'شجرتك تطرح (one) {ثمرة} (two) {ثمرتين} (few) {${count: wholeNumber} ثمرات} (other) {${count: wholeNumber} ثمرة}.'
+  String fruits({required num count}) =>
+      'شجرتك تطرح ${_root.notebookMedals.amount.fruits(count: count)}.';
+}
+
+// Path: notebookMedals.collection
+class Translations$notebookMedals$collection$ar_EG {
+  Translations$notebookMedals$collection$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${value: wholeNumber} من ${goal: wholeNumber} وسام'
+  String count({required num value, required num goal}) =>
+      '${_root.$meta.types['wholeNumber']!.format(value)} من ${_root.$meta.types['wholeNumber']!.format(goal)} وسام';
+
+  /// ar-EG: 'الجاي: ${medal: String}'
+  String next({required String medal}) => 'الجاي: ${medal}';
+
+  /// ar-EG: 'آخر وسام: ${medal: String}'
+  String lastEarned({required String medal}) => 'آخر وسام: ${medal}';
+
+  /// ar-EG: 'لسه مفيش أوسمة، وأول وسام قريب'
+  String get noneEarned => 'لسه مفيش أوسمة، وأول وسام قريب';
+}
+
+// Path: notebookMedals.status
+class Translations$notebookMedals$status$ar_EG {
+  Translations$notebookMedals$status$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اتاخد في ${date: String}'
+  String earnedOn({required String date}) => 'اتاخد في ${date}';
+
+  /// ar-EG: 'فاضل ${amount: String}'
+  String left({required String amount}) => 'فاضل ${amount}';
+
+  /// ar-EG: 'لحد دلوقتي ${progress: String}'
+  String soFar({required String progress}) => 'لحد دلوقتي ${progress}';
+}
+
+// Path: notebookMedals.tile
+class Translations$notebookMedals$tile$ar_EG {
+  Translations$notebookMedals$tile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'وسام ${medal: String}'
+  String earned({required String medal}) => 'وسام ${medal}';
+
+  /// ar-EG: 'وسام لسه مقفول: ${medal: String}'
+  String locked({required String medal}) => 'وسام لسه مقفول: ${medal}';
+
+  /// ar-EG: 'اضغط لعرض التفاصيل'
+  String get openHint => 'اضغط لعرض التفاصيل';
+}
+
+// Path: notebookMedals.sheet
+class Translations$notebookMedals$sheet$ar_EG {
+  Translations$notebookMedals$sheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إزاي يتاخد'
+  String get howToEarn => 'إزاي يتاخد';
+}
+
+// Path: notebookRequests.sections
+class Translations$notebookRequests$sections$ar_EG {
+  Translations$notebookRequests$sections$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'انضمام (${count: wholeNumber})'
+  String join({required num count}) =>
+      'انضمام (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'تعديل بيانات (${count: wholeNumber})'
+  String edit({required num count}) =>
+      'تعديل بيانات (${_root.$meta.types['wholeNumber']!.format(count)})';
+}
+
+// Path: notebookRequests.bell
+class Translations$notebookRequests$bell$ar_EG {
+  Translations$notebookRequests$bell$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الطلبات، ${count: wholeNumber} جديدة'
+  String newRequests({required num count}) =>
+      'الطلبات، ${_root.$meta.types['wholeNumber']!.format(count)} جديدة';
+}
+
+// Path: notebookRequests.outcome
+class Translations$notebookRequests$outcome$ar_EG {
+  Translations$notebookRequests$outcome$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تم قبول طلب ${name: String}'
+  String linkApproved({required String name}) => 'تم قبول طلب ${name}';
+
+  /// ar-EG: 'تم رفض طلب ${name: String}'
+  String linkRejected({required String name}) => 'تم رفض طلب ${name}';
+
+  /// ar-EG: '${name: String} فضل في الفصل'
+  String joinedKept({required String name}) => '${name} فضل في الفصل';
+
+  /// ar-EG: '${name: String} اتشال من الفصل'
+  String joinedRemoved({required String name}) => '${name} اتشال من الفصل';
+
+  /// ar-EG: 'تمت الموافقة على تعديل ${name: String}'
+  String editApproved({required String name}) =>
+      'تمت الموافقة على تعديل ${name}';
+
+  /// ar-EG: 'تمت الموافقة على تعديل ${name: String}، وهيظهر في بياناته بعد شوية'
+  String editApprovedWaits({required String name}) =>
+      'تمت الموافقة على تعديل ${name}، وهيظهر في بياناته بعد شوية';
+
+  /// ar-EG: 'تم رفض تعديل ${name: String}'
+  String editRejected({required String name}) => 'تم رفض تعديل ${name}';
+
+  /// ar-EG: 'الطلب ده اتحسم قبل كده بشكل تاني، حدّثنا القائمة'
+  String get alreadyDecided =>
+      'الطلب ده اتحسم قبل كده بشكل تاني، حدّثنا القائمة';
+
+  /// ar-EG: 'مفيش طلبات اتأكدت'
+  String get noLinksApproved => 'مفيش طلبات اتأكدت';
+
+  /// ar-EG: 'تم تأكيد ${requests: String}'
+  String linksApproved({required String requests}) => 'تم تأكيد ${requests}';
+}
+
+// Path: notebookRequests.link
+class Translations$notebookRequests$link$ar_EG {
+  Translations$notebookRequests$link$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(high) {تطابق قوي} (medium) {تطابق متوسط} (weak) {مفيش تطابق}'
+  String tier({required LinkRequestTier tier}) {
+    switch (tier) {
+      case LinkRequestTier.high:
+        return 'تطابق قوي';
+      case LinkRequestTier.medium:
+        return 'تطابق متوسط';
+      case LinkRequestTier.weak:
+        return 'مفيش تطابق';
+    }
+  }
+
+  /// ar-EG: '(join) {بيانات مكتوبة} (sibling) {أخ أو أخت} (written) {سجّل من لينك الفصل}'
+  String source({required LinkRequestSource source}) {
+    switch (source) {
+      case LinkRequestSource.join:
+        return 'بيانات مكتوبة';
+      case LinkRequestSource.sibling:
+        return 'أخ أو أخت';
+      case LinkRequestSource.written:
+        return 'سجّل من لينك الفصل';
+    }
+  }
+
+  /// ar-EG: '(provisional) {مربوط مؤقتاً} (pending) {بانتظار الموافقة} (approved) {اتقبل} (rejected) {اترفض}'
+  String state({required LinkRequestState state}) {
+    switch (state) {
+      case LinkRequestState.provisional:
+        return 'مربوط مؤقتاً';
+      case LinkRequestState.pending:
+        return 'بانتظار الموافقة';
+      case LinkRequestState.approved:
+        return 'اتقبل';
+      case LinkRequestState.rejected:
+        return 'اترفض';
+    }
+  }
+
+  /// ar-EG: '(self) {رقمه هو} (father) {رقم الأب} (mother) {رقم الأم}'
+  String phoneMatch({required PhoneMatch match}) {
+    switch (match) {
+      case PhoneMatch.self:
+        return 'رقمه هو';
+      case PhoneMatch.father:
+        return 'رقم الأب';
+      case PhoneMatch.mother:
+        return 'رقم الأم';
+    }
+  }
+
+  /// ar-EG: 'توأم'
+  String get twin => 'توأم';
+
+  /// ar-EG: 'تاريخ الميلاد المكتوب: ${date: String}'
+  String typedBirthDate({required String date}) =>
+      'تاريخ الميلاد المكتوب: ${date}';
+
+  /// ar-EG: 'المطابق في الكنيسة: ${names: String}'
+  String held({required String names}) => 'المطابق في الكنيسة: ${names}';
+
+  /// ar-EG: 'اقبل في الفصل'
+  String get approve => 'اقبل في الفصل';
+
+  /// ar-EG: 'أكّد المطابقين'
+  String get approveAll => 'أكّد المطابقين';
+
+  /// ar-EG: 'مفيش طلبات انضمام دلوقتي'
+  String get emptyTitle => 'مفيش طلبات انضمام دلوقتي';
+
+  /// ar-EG: 'أول ما حد يطلب ينضم لفصل من فصولك أو يدخل من لينك الفصل، هيظهر هنا.'
+  String get emptyHint =>
+      'أول ما حد يطلب ينضم لفصل من فصولك أو يدخل من لينك الفصل، هيظهر هنا.';
+
+  /// ar-EG: 'الموبايل المكتوب هو ${owner: String}'
+  String typedPhoneIs({required String owner}) =>
+      'الموبايل المكتوب هو ${owner}';
+}
+
+// Path: notebookRequests.rejectLinkDialog
+class Translations$notebookRequests$rejectLinkDialog$ar_EG {
+  Translations$notebookRequests$rejectLinkDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ترفض طلب ${name: String}؟'
+  String title({required String name}) => 'ترفض طلب ${name}؟';
+
+  /// ar-EG: 'هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.'
+  String get explanation =>
+      'هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.';
+
+  /// ar-EG: 'ارفض الطلب'
+  String get confirm => 'ارفض الطلب';
+}
+
+// Path: notebookRequests.joinedByLink
+class Translations$notebookRequests$joinedByLink$ar_EG {
+  Translations$notebookRequests$joinedByLink$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'دخل من لينك الفصل'
+  String get title => 'دخل من لينك الفصل';
+
+  /// ar-EG: 'اتضاف للفصل على طول، راجعه'
+  String get note => 'اتضاف للفصل على طول، راجعه';
+
+  /// ar-EG: 'موجود في بيانات الفصل'
+  String get inClassData => 'موجود في بيانات الفصل';
+
+  /// ar-EG: 'مش في بيانات الفصل'
+  String get notInClassData => 'مش في بيانات الفصل';
+
+  /// ar-EG: 'تمام، سيبه'
+  String get keep => 'تمام، سيبه';
+
+  /// ar-EG: 'شيله من الفصل'
+  String get remove => 'شيله من الفصل';
+
+  /// ar-EG: 'تشيل ${name: String} من الفصل؟'
+  String removeTitle({required String name}) => 'تشيل ${name} من الفصل؟';
+
+  /// ar-EG: 'هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.'
+  String get removeExplanation =>
+      'هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.';
+}
+
+// Path: notebookRequests.written
+class Translations$notebookRequests$written$ar_EG {
+  Translations$notebookRequests$written$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'موبايله: ${number: String}'
+  String phone({required String number}) => 'موبايله: ${number}';
+
+  /// ar-EG: 'الأب: ${number: String}'
+  String fatherPhone({required String number}) => 'الأب: ${number}';
+
+  /// ar-EG: 'الأم: ${number: String}'
+  String motherPhone({required String number}) => 'الأم: ${number}';
+}
+
+// Path: notebookRequests.edit
+class Translations$notebookRequests$edit$ar_EG {
+  Translations$notebookRequests$edit$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(name) {الاسم} (birthDate) {تاريخ الميلاد} (gender) {النوع} (studyYear) {السنة الدراسية} (phone) {رقم الموبايل} (fatherPhone) {رقم الأب} (motherPhone) {رقم الأم}'
+  String field({required EditRequestField field}) {
+    switch (field) {
+      case EditRequestField.name:
+        return 'الاسم';
+      case EditRequestField.birthDate:
+        return 'تاريخ الميلاد';
+      case EditRequestField.gender:
+        return 'النوع';
+      case EditRequestField.studyYear:
+        return 'السنة الدراسية';
+      case EditRequestField.phone:
+        return 'رقم الموبايل';
+      case EditRequestField.fatherPhone:
+        return 'رقم الأب';
+      case EditRequestField.motherPhone:
+        return 'رقم الأم';
+    }
+  }
+
+  /// ar-EG: 'عايز يبقى: ${value: String}'
+  String asked({required String value}) => 'عايز يبقى: ${value}';
+
+  /// ar-EG: 'ملاحظة: ${note: String}'
+  String note({required String note}) => 'ملاحظة: ${note}';
+
+  /// ar-EG: 'وافق'
+  String get approve => 'وافق';
+
+  /// ar-EG: 'مفيش طلبات تعديل دلوقتي'
+  String get emptyTitle => 'مفيش طلبات تعديل دلوقتي';
+
+  /// ar-EG: 'لما حد من فصولك يطلب يعدّل بياناته من الأبلكيشن، هيظهر هنا.'
+  String get emptyHint =>
+      'لما حد من فصولك يطلب يعدّل بياناته من الأبلكيشن، هيظهر هنا.';
+
+  /// ar-EG: '${field: String} دلوقتي: ${value: String}'
+  String current({required String field, required String value}) =>
+      '${field} دلوقتي: ${value}';
+
+  /// ar-EG: 'مسح'
+  String get cleared => 'مسح';
+}
+
+// Path: notebookRequests.rejectEditDialog
+class Translations$notebookRequests$rejectEditDialog$ar_EG {
+  Translations$notebookRequests$rejectEditDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ترفض تعديل ${name: String}؟'
+  String title({required String name}) => 'ترفض تعديل ${name}؟';
+
+  /// ar-EG: 'سبب الرفض (اختياري)'
+  String get reason => 'سبب الرفض (اختياري)';
+
+  /// ar-EG: 'ارفض التعديل'
+  String get confirm => 'ارفض التعديل';
+}
+
+// Path: notebookRequests.studyYear
+class Translations$notebookRequests$studyYear$ar_EG {
+  Translations$notebookRequests$studyYear$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$notebookRequests$studyYear$school$ar_EG school =
+      Translations$notebookRequests$studyYear$school$ar_EG._(_root);
+
+  /// ar-EG: 'جامعة (سنة ${year: wholeNumber})'
+  String university({required num year}) =>
+      'جامعة (سنة ${_root.$meta.types['wholeNumber']!.format(year)})';
+}
+
+// Path: notebookRequests.invite
+class Translations$notebookRequests$invite$ar_EG {
+  Translations$notebookRequests$invite$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'لينك الدعوة'
+  String get title => 'لينك الدعوة';
+
+  /// ar-EG: 'اعمل لينك دعوة لـ${className: String}'
+  String create({required String className}) => 'اعمل لينك دعوة لـ${className}';
+
+  /// ar-EG: 'اللي يدخل منه بينضم للفصل على طول، فشاركه مع فصلك بس'
+  String get joinsDirectly =>
+      'اللي يدخل منه بينضم للفصل على طول، فشاركه مع فصلك بس';
+
+  /// ar-EG: 'صالح لحد ${date: String}'
+  String validUntil({required String date}) => 'صالح لحد ${date}';
+
+  /// ar-EG: 'رمز QR لدعوة ${className: String}'
+  String qrSemantics({required String className}) =>
+      'رمز QR لدعوة ${className}';
+
+  /// ar-EG: 'تم نسخ لينك الدعوة'
+  String get copied => 'تم نسخ لينك الدعوة';
+
+  /// ar-EG: 'انضم لفصل ${className: String} في تطبيق خين اتفي: ${link: String}'
+  String shareMessage({required String className, required String link}) =>
+      'انضم لفصل ${className} في تطبيق خين اتفي:\n${link}';
+}
+
+// Path: notebookRules.ruleName
+class Translations$notebookRules$ruleName$ar_EG {
+  Translations$notebookRules$ruleName$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'القانون الجماعي'
+  String get unnamed => 'القانون الجماعي';
+
+  /// ar-EG: 'قانون ${name: String}'
+  String named({required String name}) => 'قانون ${name}';
+}
+
+// Path: notebookRules.origin
+class Translations$notebookRules$origin$ar_EG {
+  Translations$notebookRules$origin$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'من ${from: String}'
+  String from({required String from}) => 'من ${from}';
+
+  /// ar-EG: 'حطّه ${name: String}'
+  String setBy({required String name}) => 'حطّه ${name}';
+
+  /// ar-EG: 'زوّده ${rule: String} لـ ${target: wholeNumber}'
+  String raised({required String rule, required num target}) =>
+      'زوّده ${rule} لـ ${_root.$meta.types['wholeNumber']!.format(target)}';
+}
+
+// Path: notebookRules.setBy
+class Translations$notebookRules$setBy$ar_EG {
+  Translations$notebookRules$setBy$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'من البرنامج'
+  String get program => 'من البرنامج';
+
+  /// ar-EG: 'شخصي'
+  String get personal => 'شخصي';
+
+  /// ar-EG: 'من يوم: ${date: String}'
+  String since({required String date}) => 'من يوم: ${date}';
+}
+
+// Path: notebookRules.summary
+class Translations$notebookRules$summary$ar_EG {
+  Translations$notebookRules$summary$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(one) {وبند زيادة} (two) {وبندين زيادة} (few) {و${count: wholeNumber} بنود زيادة} (other) {و${count: wholeNumber} بند زيادة}'
+  String addedItems({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'وبند زيادة',
+        two: 'وبندين زيادة',
+        few: 'و${_root.$meta.types['wholeNumber']!.format(count)} بنود زيادة',
+        other: 'و${_root.$meta.types['wholeNumber']!.format(count)} بند زيادة',
+      );
+
+  /// ar-EG: '${rule: String} هو اللي ماشي دلوقتي. لو حفظت قانون شخصي، هيبقى هو اللي ماشي.'
+  String ownRuleTakesOver({required String rule}) =>
+      '${rule} هو اللي ماشي دلوقتي. لو حفظت قانون شخصي، هيبقى هو اللي ماشي.';
+
+  /// ar-EG: '(one) {بند واحد} (two) {بندين} (few) {${count: wholeNumber} بنود} (other) {${count: wholeNumber} بند}'
+  String items({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'بند واحد',
+        two: 'بندين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} بنود',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} بند',
+      );
+
+  /// ar-EG: '(one) {سؤال واحد} (two) {سؤالين} (few) {${count: wholeNumber} أسئلة} (other) {${count: wholeNumber} سؤال}'
+  String questions({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'سؤال واحد',
+        two: 'سؤالين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} أسئلة',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} سؤال',
+      );
+}
+
+// Path: notebookRules.item
+class Translations$notebookRules$item$ar_EG {
+  Translations$notebookRules$item$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(one) {إصحاح في اليوم} (two) {إصحاحين في اليوم} (few) {${count: wholeNumber} إصحاحات في اليوم} (other) {${count: wholeNumber} إصحاح في اليوم}'
+  String chaptersPerDay({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one: 'إصحاح في اليوم',
+    two: 'إصحاحين في اليوم',
+    few: '${_root.$meta.types['wholeNumber']!.format(count)} إصحاحات في اليوم',
+    other: '${_root.$meta.types['wholeNumber']!.format(count)} إصحاح في اليوم',
+  );
+
+  /// ar-EG: 'من إصحاح ${from: wholeNumber} لحد ${to: wholeNumber}'
+  String chapterRange({required num from, required num to}) =>
+      'من إصحاح ${_root.$meta.types['wholeNumber']!.format(from)} لحد ${_root.$meta.types['wholeNumber']!.format(to)}';
+
+  /// ar-EG: 'بند حر'
+  String get free => 'بند حر';
+
+  /// ar-EG: 'علامة'
+  String get check => 'علامة';
+
+  /// ar-EG: '${chapters: String}، ${perDay: String}'
+  String detail({required String chapters, required String perDay}) =>
+      '${chapters}، ${perDay}';
+
+  /// ar-EG: '${from: wholeNumber} لحد ${to: wholeNumber}'
+  String dayChapters({required num from, required num to}) =>
+      '${_root.$meta.types['wholeNumber']!.format(from)} لحد ${_root.$meta.types['wholeNumber']!.format(to)}';
+
+  /// ar-EG: '${chapters: String}، إصحاحات في اليوم'
+  String differingChaptersPerDay({required String chapters}) =>
+      '${chapters}، إصحاحات في اليوم';
+
+  /// ar-EG: '${least: wholeNumber} لـ ${most: wholeNumber}'
+  String targetRange({required num least, required num most}) =>
+      '${_root.$meta.types['wholeNumber']!.format(least)} لـ ${_root.$meta.types['wholeNumber']!.format(most)}';
+
+  /// ar-EG: 'اكتب رقم من ${least: wholeNumber} لـ ${most: wholeNumber}'
+  String targetOutOfRange({required num least, required num most}) =>
+      'اكتب رقم من ${_root.$meta.types['wholeNumber']!.format(least)} لـ ${_root.$meta.types['wholeNumber']!.format(most)}';
+
+  /// ar-EG: 'بيتغير من هناك'
+  String get changedThere => 'بيتغير من هناك';
+
+  /// ar-EG: 'في القانون'
+  String get inRule => 'في القانون';
+
+  /// ar-EG: 'مش في القانون'
+  String get notInRule => 'مش في القانون';
+
+  /// ar-EG: 'مقفول هنا'
+  String get lockedHere => 'مقفول هنا';
+
+  /// ar-EG: 'شيل البند'
+  String get remove => 'شيل البند';
+
+  /// ar-EG: 'اتشال'
+  String get removed => 'اتشال';
+
+  /// ar-EG: 'هيتشال لما تحفظ'
+  String get removedOnSave => 'هيتشال لما تحفظ';
+
+  /// ar-EG: 'مختلف حسب اليوم: لو غيّرت الرقم هنا، يبقى لكل الأيام'
+  String get targetDiffers =>
+      'مختلف حسب اليوم: لو غيّرت الرقم هنا، يبقى لكل الأيام';
+}
+
+// Path: notebookRules.targetStepper
+class Translations$notebookRules$targetStepper$ar_EG {
+  Translations$notebookRules$targetStepper$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الهدف اليومي'
+  String get dailyTarget => 'الهدف اليومي';
+
+  /// ar-EG: 'إصحاحات في اليوم'
+  String get chaptersPerDay => 'إصحاحات في اليوم';
+
+  /// ar-EG: 'تقليل الهدف'
+  String get decrease => 'تقليل الهدف';
+
+  /// ar-EG: 'زيادة الهدف'
+  String get increase => 'زيادة الهدف';
+}
+
+// Path: notebookRules.ownRule
+class Translations$notebookRules$ownRule$ar_EG {
+  Translations$notebookRules$ownRule$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانوني الروحي'
+  String get title => 'قانوني الروحي';
+
+  /// ar-EG: 'تعذر تحميل القانون الروحي'
+  String get loadFailed => 'تعذر تحميل القانون الروحي';
+}
+
+// Path: notebookRules.memberRule
+class Translations$notebookRules$memberRule$ar_EG {
+  Translations$notebookRules$memberRule$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانون ${name: String}'
+  String title({required String name}) => 'قانون ${name}';
+
+  /// ar-EG: 'تعديل المستوى'
+  String get editLevel => 'تعديل المستوى';
+
+  /// ar-EG: 'تعذر تحميل القانون'
+  String get loadFailed => 'تعذر تحميل القانون';
+
+  /// ar-EG: 'تم حفظ القانون الروحي'
+  String get saved => 'تم حفظ القانون الروحي';
+
+  /// ar-EG: 'تم تحديث المستوى ويبدأ من ${date: String}'
+  String levelSaved({required String date}) =>
+      'تم تحديث المستوى ويبدأ من ${date}';
+
+  /// ar-EG: 'ليست لديك صلاحية تعديل القانون والمستوى'
+  String get forbidden => 'ليست لديك صلاحية تعديل القانون والمستوى';
+
+  /// ar-EG: 'من قوانين جماعية'
+  String get groupItemsTitle => 'من قوانين جماعية';
+
+  /// ar-EG: 'بتتغير من قانون الفصل أو الخدمة، مش من هنا.'
+  String get groupItemsNote => 'بتتغير من قانون الفصل أو الخدمة، مش من هنا.';
+
+  /// ar-EG: 'التعديل يبدأ من'
+  String get changeStartsFrom => 'التعديل يبدأ من';
+
+  /// ar-EG: 'التعديل ده على القانون اللي بيبدأ من ${date: String}'
+  String changesComingRule({required String date}) =>
+      'التعديل ده على القانون اللي بيبدأ من ${date}';
+}
+
+// Path: notebookRules.header
+class Translations$notebookRules$header$ar_EG {
+  Translations$notebookRules$header$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانون جديد يبدأ من ${date: String}'
+  String upcomingFrom({required String date}) => 'قانون جديد يبدأ من ${date}';
+
+  /// ar-EG: 'قانونك من ${setter: String}'
+  String yoursFrom({required String setter}) => 'قانونك من ${setter}';
+
+  /// ar-EG: 'مفيش بنود هنا.'
+  String get empty => 'مفيش بنود هنا.';
+}
+
+// Path: notebookRules.editor
+class Translations$notebookRules$editor$ar_EG {
+  Translations$notebookRules$editor$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'حفظ القانون الروحي'
+  String get save => 'حفظ القانون الروحي';
+}
+
+// Path: notebookRules.levelDialog
+class Translations$notebookRules$levelDialog$ar_EG {
+  Translations$notebookRules$levelDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعديل المستوى'
+  String get title => 'تعديل المستوى';
+
+  /// ar-EG: 'المستوى'
+  String get level => 'المستوى';
+
+  /// ar-EG: 'الجزء'
+  String get part => 'الجزء';
+
+  /// ar-EG: 'الجزء ${part: wholeNumber}'
+  String partOption({required num part}) =>
+      'الجزء ${_root.$meta.types['wholeNumber']!.format(part)}';
+
+  /// ar-EG: 'الجزء الجديد بيبدأ من بكرة، والأيام الكاملة بتبدأ من الأول.'
+  String get startsTomorrow =>
+      'الجزء الجديد بيبدأ من بكرة، والأيام الكاملة بتبدأ من الأول.';
+}
+
+// Path: notebookRules.addItem
+class Translations$notebookRules$addItem$ar_EG {
+  Translations$notebookRules$addItem$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ضيف بند'
+  String get title => 'ضيف بند';
+
+  /// ar-EG: '(program) {بند من القانون} (custom) {بند حر} (reading) {قراية من الكتاب} (question) {سؤال تأمل} (verses) {آيات}'
+  String choice({required AddRuleItemChoice choice}) {
+    switch (choice) {
+      case AddRuleItemChoice.program:
+        return 'بند من القانون';
+      case AddRuleItemChoice.custom:
+        return 'بند حر';
+      case AddRuleItemChoice.reading:
+        return 'قراية من الكتاب';
+      case AddRuleItemChoice.question:
+        return 'سؤال تأمل';
+      case AddRuleItemChoice.verses:
+        return 'آيات';
+    }
+  }
+
+  /// ar-EG: 'ضيف بند أو سؤال'
+  String get itemOrQuestion => 'ضيف بند أو سؤال';
+}
+
+// Path: notebookRules.customItem
+class Translations$notebookRules$customItem$ar_EG {
+  Translations$notebookRules$customItem$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اسم البند'
+  String get title => 'اسم البند';
+
+  /// ar-EG: 'اكتب اسم البند'
+  String get titleMissing => 'اكتب اسم البند';
+
+  /// ar-EG: 'علامة'
+  String get check => 'علامة';
+
+  /// ar-EG: 'عدد'
+  String get count => 'عدد';
+
+  /// ar-EG: 'الهدف اليومي'
+  String get dailyTarget => 'الهدف اليومي';
+
+  /// ar-EG: 'ضيف البند'
+  String get submit => 'ضيف البند';
+}
+
+// Path: notebookRules.readingItem
+class Translations$notebookRules$readingItem$ar_EG {
+  Translations$notebookRules$readingItem$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعذر تحميل أسفار الكتاب'
+  String get booksFailed => 'تعذر تحميل أسفار الكتاب';
+
+  /// ar-EG: 'إصحاحات في اليوم'
+  String get chaptersPerDay => 'إصحاحات في اليوم';
+
+  /// ar-EG: 'أقل'
+  String get less => 'أقل';
+
+  /// ar-EG: 'أكتر'
+  String get more => 'أكتر';
+
+  /// ar-EG: 'ضيف القراية'
+  String get submit => 'ضيف القراية';
+
+  /// ar-EG: '(one) {إصحاح واحد} (two) {إصحاحين} (few) {${count: wholeNumber} إصحاحات} (other) {${count: wholeNumber} إصحاح}'
+  String chaptersInBook({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'إصحاح واحد',
+        two: 'إصحاحين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} إصحاحات',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} إصحاح',
+      );
+
+  /// ar-EG: '${book: String} فيه ${chapters: String}: اكتب من ${first: wholeNumber} لـ ${last: wholeNumber}'
+  String outsideBook({
+    required String book,
+    required String chapters,
+    required num first,
+    required num last,
+  }) =>
+      '${book} فيه ${chapters}: اكتب من ${_root.$meta.types['wholeNumber']!.format(first)} لـ ${_root.$meta.types['wholeNumber']!.format(last)}';
+
+  /// ar-EG: 'إصحاح البداية لازم يكون قبل النهاية'
+  String get startAfterEnd => 'إصحاح البداية لازم يكون قبل النهاية';
+
+  /// ar-EG: 'من إصحاح'
+  String get fromChapter => 'من إصحاح';
+
+  /// ar-EG: 'لحد إصحاح'
+  String get toChapter => 'لحد إصحاح';
+}
+
+// Path: notebookRules.bookPicker
+class Translations$notebookRules$bookPicker$ar_EG {
+  Translations$notebookRules$bookPicker$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'دوّر على السفر'
+  String get hint => 'دوّر على السفر';
+
+  /// ar-EG: 'مفيش سفر بالاسم ده'
+  String get noMatch => 'مفيش سفر بالاسم ده';
+
+  /// ar-EG: 'عدد الإصحاحات: ${count: wholeNumber}'
+  String chapterCount({required num count}) =>
+      'عدد الإصحاحات: ${_root.$meta.types['wholeNumber']!.format(count)}';
+}
+
+// Path: notebookRules.groupRules
+class Translations$notebookRules$groupRules$ar_EG {
+  Translations$notebookRules$groupRules$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانون ${cohortName: String}'
+  String title({required String cohortName}) => 'قانون ${cohortName}';
+
+  /// ar-EG: 'القوانين'
+  String get fallbackTitle => 'القوانين';
+
+  /// ar-EG: 'الميزة دي لسه مش متاحة'
+  String get featureOff => 'الميزة دي لسه مش متاحة';
+
+  /// ar-EG: 'قانون جديد'
+  String get add => 'قانون جديد';
+
+  /// ar-EG: 'تعذر تحميل القوانين'
+  String get loadFailed => 'تعذر تحميل القوانين';
+
+  /// ar-EG: 'تم إنهاء القانون'
+  String get ended => 'تم إنهاء القانون';
+
+  /// ar-EG: 'مفيش قانون شغال أو جاي دلوقتي.'
+  String get empty => 'مفيش قانون شغال أو جاي دلوقتي.';
+
+  /// ar-EG: 'مفيش قوانين خلصت.'
+  String get endedEmpty => 'مفيش قوانين خلصت.';
+
+  /// ar-EG: '(active) {شغال دلوقتي} (upcoming) {جاي} (ended) {خلص}'
+  String status({required GroupRuleStatus status}) {
+    switch (status) {
+      case GroupRuleStatus.active:
+        return 'شغال دلوقتي';
+      case GroupRuleStatus.upcoming:
+        return 'جاي';
+      case GroupRuleStatus.ended:
+        return 'خلص';
+    }
+  }
+
+  /// ar-EG: '(add) {بنود زيادة} (replace) {قانون كامل}'
+  String mode({required GroupRuleMode mode}) {
+    switch (mode) {
+      case GroupRuleMode.add:
+        return 'بنود زيادة';
+      case GroupRuleMode.replace:
+        return 'قانون كامل';
+    }
+  }
+
+  late final Translations$notebookRules$groupRules$rulesOf$ar_EG rulesOf =
+      Translations$notebookRules$groupRules$rulesOf$ar_EG._(_root);
+
+  /// ar-EG: 'القانون'
+  String get single => 'القانون';
+
+  /// ar-EG: 'القانون خلص'
+  String get over => 'القانون خلص';
+}
+
+// Path: notebookRules.groupRuleCard
+class Translations$notebookRules$groupRuleCard$ar_EG {
+  Translations$notebookRules$groupRuleCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'خيارات القانون'
+  String get menu => 'خيارات القانون';
+
+  /// ar-EG: 'إنهاء'
+  String get end => 'إنهاء';
+
+  /// ar-EG: 'اللي حطّه ${name: String}'
+  String setBy({required String name}) => 'اللي حطّه ${name}';
+
+  /// ar-EG: 'من ${start: String}'
+  String starts({required String start}) => 'من ${start}';
+
+  /// ar-EG: 'من ${date: String}: ${change: String}'
+  String next({required String date, required String change}) =>
+      'من ${date}: ${change}';
+
+  /// ar-EG: 'بنود جديدة'
+  String get newItems => 'بنود جديدة';
+
+  /// ar-EG: 'من الخدمة'
+  String get fromService => 'من الخدمة';
+
+  /// ar-EG: 'لحد ${end: String}'
+  String until({required String end}) => 'لحد ${end}';
+}
+
+// Path: notebookRules.endDialog
+class Translations$notebookRules$endDialog$ar_EG {
+  Translations$notebookRules$endDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إنهاء القانون'
+  String get title => 'إنهاء القانون';
+
+  /// ar-EG: 'النهارده آخر يوم'
+  String get today => 'النهارده آخر يوم';
+
+  /// ar-EG: 'اختار آخر يوم'
+  String get otherDay => 'اختار آخر يوم';
+
+  /// ar-EG: 'تنهي ${rule: String}؟'
+  String confirmTitle({required String rule}) => 'تنهي ${rule}؟';
+
+  /// ar-EG: 'اليوم اتغيّر، راجع وأكّد تاني.'
+  String get dayChanged => 'اليوم اتغيّر، راجع وأكّد تاني.';
+
+  /// ar-EG: 'أنهيه'
+  String get confirm => 'أنهيه';
+
+  /// ar-EG: 'الأيام اللي فاتت بتفضل زي ما هي.'
+  String get pastStays => 'الأيام اللي فاتت بتفضل زي ما هي.';
+
+  /// ar-EG: 'الأيام اللي فاتت والإجابات بتفضل زي ما هي.'
+  String get pastAndAnswersStay => 'الأيام اللي فاتت والإجابات بتفضل زي ما هي.';
+
+  /// ar-EG: 'القانون لسه ما وصلش لحد، وهيشتغل يوم ${day: String} بس.'
+  String runsOneDay({required String day}) =>
+      'القانون لسه ما وصلش لحد، وهيشتغل يوم ${day} بس.';
+
+  /// ar-EG: 'القانون لسه ما وصلش لحد. هيبدأ يوم ${start: String}، وآخر يوم ليه ${end: String}.'
+  String runsUntil({required String start, required String end}) =>
+      'القانون لسه ما وصلش لحد. هيبدأ يوم ${start}، وآخر يوم ليه ${end}.';
+
+  /// ar-EG: 'القانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة. ${past: String}'
+  String endsToday({required String past}) =>
+      'القانون هيخلص النهارده بالليل، ومش هيوصل لحد من بكرة. ${past}';
+
+  /// ar-EG: 'القانون هيخلص يوم ${day: String} بالليل، ومش هيوصل لحد من بعده. ${past: String}'
+  String endsOn({required String day, required String past}) =>
+      'القانون هيخلص يوم ${day} بالليل، ومش هيوصل لحد من بعده. ${past}';
+}
+
+// Path: notebookRules.groupRuleEditor
+class Translations$notebookRules$groupRuleEditor$ar_EG {
+  Translations$notebookRules$groupRuleEditor$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانون جديد'
+  String get createTitle => 'قانون جديد';
+
+  /// ar-EG: 'تعديل القانون'
+  String get editTitle => 'تعديل القانون';
+
+  /// ar-EG: 'ده هيبقى قانونهم كله.'
+  String get becomesFullRule => 'ده هيبقى قانونهم كله.';
+
+  /// ar-EG: 'لمين؟'
+  String get audienceTitle => 'لمين؟';
+
+  /// ar-EG: '(members) {المخدومين} (servants) {الخدام}'
+  String audience({required GroupAudience audience}) {
+    switch (audience) {
+      case GroupAudience.members:
+        return 'المخدومين';
+      case GroupAudience.servants:
+        return 'الخدام';
+    }
+  }
+
+  /// ar-EG: 'لسه مفيش بنود. دوس «ضيف بند» وضيف أول بند.'
+  String get noItems => 'لسه مفيش بنود. دوس «ضيف بند» وضيف أول بند.';
+
+  /// ar-EG: 'حفظ القانون'
+  String get save => 'حفظ القانون';
+
+  /// ar-EG: 'النوع'
+  String get kind => 'النوع';
+
+  /// ar-EG: '(add) {زوّد بنود} (replace) {قانون كامل}'
+  String modeChoice({required GroupRuleMode mode}) {
+    switch (mode) {
+      case GroupRuleMode.add:
+        return 'زوّد بنود';
+      case GroupRuleMode.replace:
+        return 'قانون كامل';
+    }
+  }
+
+  /// ar-EG: '(add) {بيتضاف على قانون كل واحد} (replace) {بياخد مكان قانون كل واحد}'
+  String modeEffect({required GroupRuleMode mode}) {
+    switch (mode) {
+      case GroupRuleMode.add:
+        return 'بيتضاف على قانون كل واحد';
+      case GroupRuleMode.replace:
+        return 'بياخد مكان قانون كل واحد';
+    }
+  }
+
+  /// ar-EG: 'يبدأ من'
+  String get startsFrom => 'يبدأ من';
+
+  /// ar-EG: 'لحد'
+  String get endsOn => 'لحد';
+
+  /// ar-EG: 'مفتوح'
+  String get endOpen => 'مفتوح';
+
+  /// ar-EG: 'تاريخ'
+  String get otherDay => 'تاريخ';
+
+  /// ar-EG: '(noItems) {ضيف بند واحد على الأقل} (dayWithoutCoreItem) {كل يوم فيه بنود لازم يكون فيه بند واحد على الأقل من القانون الأساسي} (endsBeforeStart) {آخر يوم مينفعش يكون قبل أول يوم} (versesOutsideDates) {فيه آيات في يوم برة أيام القانون}'
+  String problem({required GroupRuleDraftProblem problem}) {
+    switch (problem) {
+      case GroupRuleDraftProblem.noItems:
+        return 'ضيف بند واحد على الأقل';
+      case GroupRuleDraftProblem.dayWithoutCoreItem:
+        return 'كل يوم فيه بنود لازم يكون فيه بند واحد على الأقل من القانون الأساسي';
+      case GroupRuleDraftProblem.endsBeforeStart:
+        return 'آخر يوم مينفعش يكون قبل أول يوم';
+      case GroupRuleDraftProblem.versesOutsideDates:
+        return 'فيه آيات في يوم برة أيام القانون';
+    }
+  }
+}
+
+// Path: notebookRules.sourceToItsWriter
+class Translations$notebookRules$sourceToItsWriter$ar_EG {
+  Translations$notebookRules$sourceToItsWriter$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ضفته لنفسك'
+  String get own => 'ضفته لنفسك';
+}
+
+// Path: notebookRules.sourceTag
+class Translations$notebookRules$sourceTag$ar_EG {
+  Translations$notebookRules$sourceTag$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانون المرحلة'
+  String get program => 'قانون المرحلة';
+}
+
+// Path: notebookRules.people
+class Translations$notebookRules$people$ar_EG {
+  Translations$notebookRules$people$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '(one) {${count: wholeNumber} مخدوم} (two) {${count: wholeNumber} مخدومين} (few) {${count: wholeNumber} مخدومين} (other) {${count: wholeNumber} مخدوم}'
+  String members({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
+        two: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
+      );
+
+  /// ar-EG: '(one) {${count: wholeNumber} خادم} (two) {${count: wholeNumber} خادمين} (few) {${count: wholeNumber} خدام} (other) {${count: wholeNumber} خادم}'
+  String servants({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: '${_root.$meta.types['wholeNumber']!.format(count)} خادم',
+        two: '${_root.$meta.types['wholeNumber']!.format(count)} خادمين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} خدام',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} خادم',
+      );
+
+  /// ar-EG: '(one) {${count: wholeNumber} مخدوم وخادم} (two) {${count: wholeNumber} مخدومين وخدام} (few) {${count: wholeNumber} مخدومين وخدام} (other) {${count: wholeNumber} مخدوم وخادم}'
+  String everyone({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم وخادم',
+        two: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين وخدام',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين وخدام',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم وخادم',
+      );
+}
+
+// Path: notebookRules.reach
+class Translations$notebookRules$reach$ar_EG {
+  Translations$notebookRules$reach$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'هيوصل لـ ${people: String}'
+  String people({required String people}) => 'هيوصل لـ ${people}';
+
+  /// ar-EG: 'هيوصل للمخدومين والخدام'
+  String get allMembersAndServants => 'هيوصل للمخدومين والخدام';
+
+  /// ar-EG: 'هيوصل لكل الخدام'
+  String get allServants => 'هيوصل لكل الخدام';
+
+  /// ar-EG: 'هيوصل للخدمة كلها'
+  String get wholeService => 'هيوصل للخدمة كلها';
+
+  /// ar-EG: 'هيوصل للفصل كله'
+  String get wholeClass => 'هيوصل للفصل كله';
+}
+
+// Path: notebookRules.levelCard
+class Translations$notebookRules$levelCard$ar_EG {
+  Translations$notebookRules$levelCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جاري حفظ المستوى...'
+  String get saving => 'جاري حفظ المستوى...';
+}
+
+// Path: notebookRules.ownItems
+class Translations$notebookRules$ownItems$ar_EG {
+  Translations$notebookRules$ownItems$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بنودي أنا'
+  String get title => 'بنودي أنا';
+
+  /// ar-EG: 'أبونا والمسؤولين بيشوفوا البنود والأسئلة اللي ضفتها، بس إجاباتك ليك لوحدك'
+  String get readersNote =>
+      'أبونا والمسؤولين بيشوفوا البنود والأسئلة اللي ضفتها، بس إجاباتك ليك لوحدك';
+
+  /// ar-EG: 'ضيف لنفسك بند أو قراية أو سؤال فوق قانونك.'
+  String get invitationWithQuestions =>
+      'ضيف لنفسك بند أو قراية أو سؤال فوق قانونك.';
+
+  /// ar-EG: 'ضيف لنفسك بند أو قراية فوق قانونك.'
+  String get invitation => 'ضيف لنفسك بند أو قراية فوق قانونك.';
+
+  /// ar-EG: 'ما قدرناش نجيب بنودك.'
+  String get sectionLoadFailed => 'ما قدرناش نجيب بنودك.';
+
+  /// ar-EG: '+ ضيف'
+  String get add => '+ ضيف';
+
+  /// ar-EG: 'هو اللي ضافها لنفسه، ومش بتتغير من هنا.'
+  String get addedByHimself => 'هو اللي ضافها لنفسه، ومش بتتغير من هنا.';
+
+  /// ar-EG: 'يوم ${day: String} فيه أكتر من ${max: wholeNumber} بند، وده أقصى حاجة. شيل بند عشان تحفظ.'
+  String dayOverfull({required String day, required num max}) =>
+      'يوم ${day} فيه أكتر من ${_root.$meta.types['wholeNumber']!.format(max)} بند، وده أقصى حاجة. شيل بند عشان تحفظ.';
+
+  /// ar-EG: 'ما ضفناهوش: يوم ${day: String} فيه ${max: wholeNumber} بند، وده أقصى حاجة.'
+  String dayFull({required String day, required num max}) =>
+      'ما ضفناهوش: يوم ${day} فيه ${_root.$meta.types['wholeNumber']!.format(max)} بند، وده أقصى حاجة.';
+
+  /// ar-EG: 'ما ضفناهوش. جرّب تاني.'
+  String get notAdded => 'ما ضفناهوش. جرّب تاني.';
+
+  /// ar-EG: 'بنودك مش متاحة دلوقتي'
+  String get unavailableTitle => 'بنودك مش متاحة دلوقتي';
+
+  /// ar-EG: 'ارجع لقانونك وجرّب بعدين.'
+  String get unavailableHint => 'ارجع لقانونك وجرّب بعدين.';
+
+  /// ar-EG: 'تعذر تحميل بنودك'
+  String get loadFailed => 'تعذر تحميل بنودك';
+
+  /// ar-EG: 'اتحفظت بنودك'
+  String get saved => 'اتحفظت بنودك';
+
+  /// ar-EG: 'اتحفظت بنودك. اللي في قانونك ما حفظناهوش تاني في أيامه: ${item: String}'
+  String savedWithoutOne({required String item}) =>
+      'اتحفظت بنودك. اللي في قانونك ما حفظناهوش تاني في أيامه: ${item}';
+
+  /// ar-EG: 'اتحفظت بنودك. اللي في قانونك ما حفظناهمش تاني في أيامهم: ${items: String}'
+  String savedWithoutSome({required String items}) =>
+      'اتحفظت بنودك. اللي في قانونك ما حفظناهمش تاني في أيامهم: ${items}';
+
+  /// ar-EG: 'ما اتأكدناش إن بنودك اتحفظت. راجع تاريخ الموبايل ووقته وجرّب تاني.'
+  String get saveUnconfirmed =>
+      'ما اتأكدناش إن بنودك اتحفظت. راجع تاريخ الموبايل ووقته وجرّب تاني.';
+
+  /// ar-EG: 'بنودك مش متاحة دلوقتي، فما حفظناش حاجة.'
+  String get saveWithdrawn => 'بنودك مش متاحة دلوقتي، فما حفظناش حاجة.';
+
+  /// ar-EG: 'ما قدرناش نراجع قانونك، فما حفظناش حاجة. ${reason: String}'
+  String ruleNotChecked({required String reason}) =>
+      'ما قدرناش نراجع قانونك، فما حفظناش حاجة. ${reason}';
+
+  /// ar-EG: 'بنودك اتغيّرت من مكان تاني. حطينا تعديلاتك على الموجود دلوقتي، راجعها واحفظ تاني.'
+  String get changedElsewhere =>
+      'بنودك اتغيّرت من مكان تاني. حطينا تعديلاتك على الموجود دلوقتي، راجعها واحفظ تاني.';
+}
+
+// Path: notebookRules.ruleEditor
+class Translations$notebookRules$ruleEditor$ar_EG {
+  Translations$notebookRules$ruleEditor$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'دوسة تضيف أو تعدّل الأيام'
+  String get tapHint => 'دوسة تضيف أو تعدّل الأيام';
+
+  /// ar-EG: 'القانون بيتحفظ'
+  String get savingTitle => 'القانون بيتحفظ';
+
+  /// ar-EG: 'لو خرجت دلوقتي مش هتعرف اتحفظ ولا لأ.'
+  String get savingExplanation => 'لو خرجت دلوقتي مش هتعرف اتحفظ ولا لأ.';
+
+  /// ar-EG: 'تسيب التعديلات؟'
+  String get leaveTitle => 'تسيب التعديلات؟';
+
+  /// ar-EG: 'اللي غيّرته لسه ما اتحفظش.'
+  String get leaveExplanation => 'اللي غيّرته لسه ما اتحفظش.';
+
+  /// ar-EG: 'سيبها'
+  String get discard => 'سيبها';
+
+  /// ar-EG: 'كمّل تعديل'
+  String get keepEditing => 'كمّل تعديل';
+}
+
+// Path: notebookRules.saveFailed
+class Translations$notebookRules$saveFailed$ar_EG {
+  Translations$notebookRules$saveFailed$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'القانون ما اتحفظش. ممكن الأسئلة تكون مقفولة ${where: String}. شيل السؤال الجديد وتقدر تحفظ الباقي.'
+  String questionsClosed({required String where}) =>
+      'القانون ما اتحفظش. ممكن الأسئلة تكون مقفولة ${where}. شيل السؤال الجديد وتقدر تحفظ الباقي.';
+
+  /// ar-EG: 'القانون ما اتحفظش. ممكن الآيات تكون مقفولة ${where: String}. شيل بند الآيات وتقدر تحفظ الباقي.'
+  String versesClosed({required String where}) =>
+      'القانون ما اتحفظش. ممكن الآيات تكون مقفولة ${where}. شيل بند الآيات وتقدر تحفظ الباقي.';
+
+  /// ar-EG: 'في ${cohort: String}'
+  String inCohort({required String cohort}) => 'في ${cohort}';
+
+  /// ar-EG: 'عندك'
+  String get withYou => 'عندك';
+
+  /// ar-EG: 'عند المخدوم ده'
+  String get withMember => 'عند المخدوم ده';
+}
+
+// Path: notebookRules.groupRuleDraft
+class Translations$notebookRules$groupRuleDraft$ar_EG {
+  Translations$notebookRules$groupRuleDraft$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${kind: String}، ${audiences: String}'
+  String kindAndAudiences({required String kind, required String audiences}) =>
+      '${kind}، ${audiences}';
+
+  /// ar-EG: 'من ${start: String}'
+  String startsOn({required String start}) => 'من ${start}';
+
+  /// ar-EG: '${start: String} لحد ${end: String}'
+  String until({required String start, required String end}) =>
+      '${start} لحد ${end}';
+
+  /// ar-EG: '${start: String}، مفتوح'
+  String openEnded({required String start}) => '${start}، مفتوح';
+}
+
+// Path: notebookVerses.sheet
+class Translations$notebookVerses$sheet$ar_EG {
+  Translations$notebookVerses$sheet$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ضيف الآيات'
+  String get add => 'ضيف الآيات';
+
+  /// ar-EG: 'رسالة (لو حابب)'
+  String get message => 'رسالة (لو حابب)';
+
+  /// ar-EG: 'الرسالة أطول من ${max: wholeNumber} حرف'
+  String messageTooLong({required num max}) =>
+      'الرسالة أطول من ${_root.$meta.types['wholeNumber']!.format(max)} حرف';
+
+  /// ar-EG: 'في الرسالة رمز مش هينفع يتحفظ، امسحه'
+  String get messageUnreadable => 'في الرسالة رمز مش هينفع يتحفظ، امسحه';
+
+  /// ar-EG: 'ساعة الإشعار'
+  String get pushHour => 'ساعة الإشعار';
+
+  /// ar-EG: 'من غير إشعار'
+  String get noPush => 'من غير إشعار';
+
+  /// ar-EG: 'هيظهر لك كده'
+  String get previewOwn => 'هيظهر لك كده';
+
+  /// ar-EG: 'هيظهر للمخدوم كده'
+  String get previewMember => 'هيظهر للمخدوم كده';
+}
+
+// Path: notebookVerses.picker
+class Translations$notebookVerses$picker$ar_EG {
+  Translations$notebookVerses$picker$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الأصحاح'
+  String get chapter => 'الأصحاح';
+
+  /// ar-EG: 'الآية'
+  String get verse => 'الآية';
+
+  /// ar-EG: '${field: String} من ${first: wholeNumber} لـ ${last: wholeNumber}'
+  String outsideRange({
+    required String field,
+    required num first,
+    required num last,
+  }) =>
+      '${field} من ${_root.$meta.types['wholeNumber']!.format(first)} لـ ${_root.$meta.types['wholeNumber']!.format(last)}';
+}
+
+// Path: notebookVerses.split
+class Translations$notebookVerses$split$ar_EG {
+  Translations$notebookVerses$split$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الإصحاح'
+  String get chapter => 'الإصحاح';
+
+  /// ar-EG: 'كام آية في اليوم'
+  String get perDay => 'كام آية في اليوم';
+
+  /// ar-EG: '(one) {آية في اليوم} (two) {آيتين في اليوم} (few) {${count: wholeNumber} آيات في اليوم} (other) {${count: wholeNumber} آية في اليوم}'
+  String pace({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'آية في اليوم',
+        two: 'آيتين في اليوم',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} آيات في اليوم',
+        other:
+            '${_root.$meta.types['wholeNumber']!.format(count)} آية في اليوم',
+      );
+
+  /// ar-EG: '${pace: String}، لحد ${day: String}'
+  String paceUntil({required String pace, required String day}) =>
+      '${pace}، لحد ${day}';
+
+  /// ar-EG: '${pace: String}، ${ruleEnd: String}'
+  String paceRuleEndsFirst({required String pace, required String ruleEnd}) =>
+      '${pace}، ${ruleEnd}';
+
+  /// ar-EG: 'القانون هيخلص يوم ${day: String}، قبل ما الإصحاح يخلص'
+  String ruleEndsFirst({required String day}) =>
+      'القانون هيخلص يوم ${day}، قبل ما الإصحاح يخلص';
+
+  /// ar-EG: 'هيخلص يوم ${day: String}'
+  String endsOn({required String day}) => 'هيخلص يوم ${day}';
+
+  /// ar-EG: '(one) {الإصحاح فيه آية واحدة} (two) {الإصحاح فيه آيتين} (few) {الإصحاح فيه ${count: wholeNumber} آيات} (other) {الإصحاح فيه ${count: wholeNumber} آية}'
+  String versesInChapter({
+    required num count,
+  }) => (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+    count,
+    one: 'الإصحاح فيه آية واحدة',
+    two: 'الإصحاح فيه آيتين',
+    few: 'الإصحاح فيه ${_root.$meta.types['wholeNumber']!.format(count)} آيات',
+    other: 'الإصحاح فيه ${_root.$meta.types['wholeNumber']!.format(count)} آية',
+  );
+
+  /// ar-EG: 'مش هينفع تتقسم كده. غيّر الإصحاح أو عدد الآيات أو الأيام.'
+  String get notPossible =>
+      'مش هينفع تتقسم كده. غيّر الإصحاح أو عدد الآيات أو الأيام.';
+
+  /// ar-EG: 'الآيات هتتعد من تاني من يوم ${day: String} بالعدد والأيام دول.'
+  String recounted({required String day}) =>
+      'الآيات هتتعد من تاني من يوم ${day} بالعدد والأيام دول.';
+}
+
+// Path: notebookVerses.dated
+class Translations$notebookVerses$dated$ar_EG {
+  Translations$notebookVerses$dated$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ضيف يوم'
+  String get addDay => 'ضيف يوم';
+
+  /// ar-EG: 'عدّل اليوم'
+  String get editDay => 'عدّل اليوم';
+
+  /// ar-EG: 'شيل اليوم'
+  String get removeDay => 'شيل اليوم';
+
+  /// ar-EG: 'ضيف اليوم'
+  String get submitDay => 'ضيف اليوم';
+
+  /// ar-EG: 'اختار التاريخ'
+  String get pickDate => 'اختار التاريخ';
+
+  /// ar-EG: 'من آية'
+  String get fromVerse => 'من آية';
+
+  /// ar-EG: 'لحد آية'
+  String get toVerse => 'لحد آية';
+
+  /// ar-EG: 'القانون خلص، مفيش تاريخ ينفع تضيفه'
+  String get ruleIsOver => 'القانون خلص، مفيش تاريخ ينفع تضيفه';
+
+  /// ar-EG: 'أقصى حاجة ${max: wholeNumber} يوم'
+  String atMost({required num max}) =>
+      'أقصى حاجة ${_root.$meta.types['wholeNumber']!.format(max)} يوم';
+
+  /// ar-EG: '(one) {يوم واحد} (two) {يومين} (few) {${count: wholeNumber} أيام} (other) {${count: wholeNumber} يوم}'
+  String count({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'يوم واحد',
+        two: 'يومين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} أيام',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} يوم',
+      );
+
+  /// ar-EG: '${count: String}، مفيش أيام جاية'
+  String noneToCome({required String count}) => '${count}، مفيش أيام جاية';
+
+  /// ar-EG: '${count: String}، الجاي ${day: String}'
+  String next({required String count, required String day}) =>
+      '${count}، الجاي ${day}';
+}
+
+// Path: notebookVerses.datedError
+class Translations$notebookVerses$datedError$ar_EG {
+  Translations$notebookVerses$datedError$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'ضيف يوم واحد على الأقل'
+  String get noDates => 'ضيف يوم واحد على الأقل';
+
+  /// ar-EG: 'اختار من ${day: String} أو بعده'
+  String beforeFirstDay({required String day}) => 'اختار من ${day} أو بعده';
+
+  /// ar-EG: 'آخر يوم ينفع ${day: String}'
+  String afterLastDay({required String day}) => 'آخر يوم ينفع ${day}';
+
+  /// ar-EG: 'التاريخ ده متضاف قبل كده'
+  String get dateTaken => 'التاريخ ده متضاف قبل كده';
+
+  /// ar-EG: 'اختار السفر'
+  String get noBook => 'اختار السفر';
+
+  /// ar-EG: 'اكتب رقم الآية'
+  String get noVerse => 'اكتب رقم الآية';
+
+  /// ar-EG: 'آخر آية قبل أول آية'
+  String get toBeforeFrom => 'آخر آية قبل أول آية';
+}
+
+// Path: notebookVerses.outsideDates
+class Translations$notebookVerses$outsideDates$ar_EG {
+  Translations$notebookVerses$outsideDates$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${item: String}: يوم ${day: String} ${bound: String}. غيّر تاريخه أو شيله، أو غيّر ${change: String}.'
+  String message({
+    required String item,
+    required String day,
+    required String bound,
+    required String change,
+  }) => '${item}: يوم ${day} ${bound}. غيّر تاريخه أو شيله، أو غيّر ${change}.';
+
+  /// ar-EG: 'بعد آخر يوم في القانون'
+  String get afterLastDay => 'بعد آخر يوم في القانون';
+
+  /// ar-EG: 'قبل أول يوم في القانون'
+  String get beforeFirstDay => 'قبل أول يوم في القانون';
+
+  /// ar-EG: 'قبل اليوم اللي التعديل بيبدأ منه'
+  String get beforeChangeStarts => 'قبل اليوم اللي التعديل بيبدأ منه';
+
+  /// ar-EG: 'آخر يوم'
+  String get lastDay => 'آخر يوم';
+
+  /// ar-EG: 'أول يوم'
+  String get firstDay => 'أول يوم';
+
+  /// ar-EG: 'يوم البداية'
+  String get startDay => 'يوم البداية';
+}
+
+// Path: notebookVerses.refused
+class Translations$notebookVerses$refused$ar_EG {
+  Translations$notebookVerses$refused$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الآيات'
+  String get unnamedItem => 'الآيات';
+
+  /// ar-EG: '${item: String}، يوم ${day: String}'
+  String onDay({required String item, required String day}) =>
+      '${item}، يوم ${day}';
+
+  /// ar-EG: '${item: String}: مفيش آية ${verse: wholeNumber} في الإصحاح ده. افتح البند وعدّلها.'
+  String missingVerse({required String item, required num verse}) =>
+      '${item}: مفيش آية ${_root.$meta.types['wholeNumber']!.format(verse)} في الإصحاح ده. افتح البند وعدّلها.';
+
+  /// ar-EG: '${item: String}: الآية ${verse: wholeNumber} مكتوبة في سطر واحد مع الآية ${instead: wholeNumber}، اختار ${instead: wholeNumber}.'
+  String joinedVerse({
+    required String item,
+    required num verse,
+    required num instead,
+  }) =>
+      '${item}: الآية ${_root.$meta.types['wholeNumber']!.format(verse)} مكتوبة في سطر واحد مع الآية ${_root.$meta.types['wholeNumber']!.format(instead)}، اختار ${_root.$meta.types['wholeNumber']!.format(instead)}.';
+
+  /// ar-EG: '${item: String}: اليوم ده قبل أول يوم في القانون (${start: String}). غيّر تاريخه أو شيله.'
+  String dateBeforeRule({required String item, required String start}) =>
+      '${item}: اليوم ده قبل أول يوم في القانون (${start}). غيّر تاريخه أو شيله.';
+
+  /// ar-EG: '${item: String}: الآيات دي بتبدأ بعد أول يوم للتعديل (${start: String}). غيّر أول يوم، أو شيل البند وضيفه من جديد.'
+  String startsAfterRule({required String item, required String start}) =>
+      '${item}: الآيات دي بتبدأ بعد أول يوم للتعديل (${start}). غيّر أول يوم، أو شيل البند وضيفه من جديد.';
+
+  /// ar-EG: '${item: String}: أقصى حاجة ${max: wholeNumber} يوم. شيل من الأيام.'
+  String tooManyDates({required String item, required num max}) =>
+      '${item}: أقصى حاجة ${_root.$meta.types['wholeNumber']!.format(max)} يوم. شيل من الأيام.';
+
+  /// ar-EG: '${item: String}: ما اتحفظش. ممكن الآيات تكون مقفولة ${where: String}. شيل بند الآيات وتقدر تحفظ الباقي.'
+  String notAllowed({required String item, required String where}) =>
+      '${item}: ما اتحفظش. ممكن الآيات تكون مقفولة ${where}. شيل بند الآيات وتقدر تحفظ الباقي.';
+
+  /// ar-EG: '${item: String}: الآيات دي ما اتقبلتش. افتح البند وراجعها، أو شيله واحفظ الباقي.'
+  String other({required String item}) =>
+      '${item}: الآيات دي ما اتقبلتش. افتح البند وراجعها، أو شيله واحفظ الباقي.';
+}
+
 // Path: notifications.reminders
 class Translations$notifications$reminders$ar_EG {
   Translations$notifications$reminders$ar_EG._(this._root);
@@ -7366,6 +11769,126 @@ class Translations$userManagement$permissionsSet$ar_EG {
 
   /// ar-EG: '، '
   String get separator => '، ';
+}
+
+// Path: notebookAccount.followers.permission
+class Translations$notebookAccount$followers$permission$ar_EG {
+  Translations$notebookAccount$followers$permission$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'بيشوف نوتتك'
+  String get view => 'بيشوف نوتتك';
+
+  /// ar-EG: 'بيحدد قانونك'
+  String get setRule => 'بيحدد قانونك';
+
+  /// ar-EG: 'بيتابع الخدام'
+  String get followServants => 'بيتابع الخدام';
+}
+
+// Path: notebookClass.people.empty
+class Translations$notebookClass$people$empty$ar_EG {
+  Translations$notebookClass$people$empty$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'مفيش قايمة مخدومين هنا'
+  String get servants => 'مفيش قايمة مخدومين هنا';
+
+  /// ar-EG: 'مفيش مخدومين في الفصل ده لسه'
+  String get classCohort => 'مفيش مخدومين في الفصل ده لسه';
+
+  /// ar-EG: 'مفيش مخدومين في الخدمة دي لسه'
+  String get service => 'مفيش مخدومين في الخدمة دي لسه';
+
+  /// ar-EG: 'مفيش مخدومين في المجموعة دي لسه'
+  String get group => 'مفيش مخدومين في المجموعة دي لسه';
+}
+
+// Path: notebookClass.encouragement.idea
+class Translations$notebookClass$encouragement$idea$ar_EG {
+  Translations$notebookClass$encouragement$idea$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'وحشتنا يا بطل، مستنيينك تكمّل يومك النهارده'
+  String get weMissYou => 'وحشتنا يا بطل، مستنيينك تكمّل يومك النهارده';
+
+  /// ar-EG: 'ربنا يباركك ويقوّيك، شجعتنا بمواظبتك الجميلة'
+  String get blessing => 'ربنا يباركك ويقوّيك، شجعتنا بمواظبتك الجميلة';
+
+  /// ar-EG: 'صلواتك وحشتنا، ابدأ النهارده حتى لو بصلاة صغيرة'
+  String get prayAgain => 'صلواتك وحشتنا، ابدأ النهارده حتى لو بصلاة صغيرة';
+}
+
+// Path: notebookRequests.studyYear.school
+class Translations$notebookRequests$studyYear$school$ar_EG {
+  Translations$notebookRequests$studyYear$school$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أولى ابتدائي'
+  String get firstPrimary => 'أولى ابتدائي';
+
+  /// ar-EG: 'تانية ابتدائي'
+  String get secondPrimary => 'تانية ابتدائي';
+
+  /// ar-EG: 'تالتة ابتدائي'
+  String get thirdPrimary => 'تالتة ابتدائي';
+
+  /// ar-EG: 'رابعة ابتدائي'
+  String get fourthPrimary => 'رابعة ابتدائي';
+
+  /// ar-EG: 'خامسة ابتدائي'
+  String get fifthPrimary => 'خامسة ابتدائي';
+
+  /// ar-EG: 'سادسة ابتدائي'
+  String get sixthPrimary => 'سادسة ابتدائي';
+
+  /// ar-EG: 'أولى إعدادي'
+  String get firstPreparatory => 'أولى إعدادي';
+
+  /// ar-EG: 'تانية إعدادي'
+  String get secondPreparatory => 'تانية إعدادي';
+
+  /// ar-EG: 'تالتة إعدادي'
+  String get thirdPreparatory => 'تالتة إعدادي';
+
+  /// ar-EG: 'أولى ثانوي'
+  String get firstSecondary => 'أولى ثانوي';
+
+  /// ar-EG: 'تانية ثانوي'
+  String get secondSecondary => 'تانية ثانوي';
+
+  /// ar-EG: 'تالتة ثانوي'
+  String get thirdSecondary => 'تالتة ثانوي';
+}
+
+// Path: notebookRules.groupRules.rulesOf
+class Translations$notebookRules$groupRules$rulesOf$ar_EG {
+  Translations$notebookRules$groupRules$rulesOf$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'قانون الخدمة'
+  String get service => 'قانون الخدمة';
+
+  /// ar-EG: 'قانون الفصل'
+  String get classCohort => 'قانون الفصل';
+
+  /// ar-EG: 'قانون الخدام'
+  String get servants => 'قانون الخدام';
 }
 
 // Path: notifications.reminders.kodas

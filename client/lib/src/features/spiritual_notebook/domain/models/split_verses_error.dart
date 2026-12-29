@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
 
 enum SplitVersesError {
@@ -14,11 +14,13 @@ enum SplitVersesError {
   String messageFor(BibleBook? book) => switch (this) {
     chapterOutside => '${book?.name ?? ''}: ${_range(book?.chapters ?? 1)}',
     perDayOutside => _range(maxPerDay),
-    noDay => 'اختار يوم واحد على الأقل',
-    messageTooLong => 'الرسالة أطول من ${maxMessageLength.inArabicDigits} حرف',
-    messageUnreadable => 'في الرسالة رمز مش هينفع يتحفظ، امسحه',
+    noDay => t.notebook.invalid.noDay,
+    messageTooLong => t.notebookVerses.sheet.messageTooLong(
+      max: maxMessageLength,
+    ),
+    messageUnreadable => t.notebookVerses.sheet.messageUnreadable,
   };
 
   String _range(int last) =>
-      'اكتب من ${1.inArabicDigits} لـ ${last.inArabicDigits}';
+      t.notebook.invalid.outsideRange(first: 1, last: last);
 }

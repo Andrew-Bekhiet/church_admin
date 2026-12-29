@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
@@ -21,6 +21,7 @@ class ServantMedalSections extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
 
@@ -44,15 +45,17 @@ class ServantMedalSections extends StatelessWidget {
                     children: [
                       Expanded(
                         child: Text(
-                          category.label,
+                          texts.notebookMedals.category(category: category),
                           style: textTheme.titleSmall?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
                         ),
                       ),
                       Text(
-                        '${medals.whereType<EarnedMedal>().length.inArabicDigits}'
-                        ' من ${medals.length.inArabicDigits}',
+                        texts.notebook.valueOfGoal(
+                          value: medals.whereType<EarnedMedal>().length,
+                          goal: medals.length,
+                        ),
                         key: ServantMedalSectionsKeys.countFor(category),
                         style: textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,

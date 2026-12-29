@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
@@ -53,6 +53,7 @@ class ServantNotebookDaySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookDay;
     final water = dayView.waterItems;
     final counters = dayView.counterItems;
     final checks = dayView.checkItems;
@@ -71,7 +72,7 @@ class ServantNotebookDaySection extends StatelessWidget {
         if (water.isNotEmpty)
           ServantWaterToday(
             key: ServantNotebookDaySectionKeys.water,
-            title: 'مية $dayName',
+            title: texts.water.title(dayName: dayName),
             drops: [
               for (final item in water)
                 ServantWaterDrop(
@@ -130,8 +131,8 @@ class ServantNotebookDaySection extends StatelessWidget {
           ServantPrayerButtons(
             key: ServantNotebookDaySectionKeys.prayers,
             title: checks.every((item) => item.isPrayer)
-                ? 'باقي الصلوات'
-                : 'باقي القانون',
+                ? texts.checks.otherPrayers
+                : texts.checks.restOfRule,
             prayers: [
               for (final item in checks)
                 ServantPrayer(
@@ -156,10 +157,12 @@ class ServantNotebookDaySection extends StatelessWidget {
   }
 
   String _dropSublabel(DayItem item) => switch (item) {
-    DayItem(isCheck: true, isCompleted: true) => 'اتسقت',
-    DayItem(isCheck: true) => 'لسه',
-    DayItem(:final value, :final target) =>
-      '${value.inArabicDigits} من ${target.inArabicDigits}',
+    DayItem(isCheck: true, isCompleted: true) => t.notebookDay.water.watered,
+    DayItem(isCheck: true) => t.notebookDay.water.notYet,
+    DayItem(:final value, :final target) => t.notebook.valueOfGoal(
+      value: value,
+      goal: target,
+    ),
   };
 
   // A tap toggles a drop done or not, and counts a counted one up to its

@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
@@ -34,12 +34,14 @@ class ItemSource with _$ItemSource {
 
   /// «حطّه <الاسم>», when the Core names who set it.
   String? get setByInWords => switch (setByName) {
-    final name? when name.isNotEmpty => 'حطّه $name',
+    final name? when name.isNotEmpty => t.notebookRules.origin.setBy(
+      name: name,
+    ),
     _ => null,
   };
 
   String? get _fromSetterInWords => switch (setByName) {
-    final name? when name.isNotEmpty => 'من $name',
+    final name? when name.isNotEmpty => t.notebookRules.origin.from(from: name),
     _ => null,
   };
 
@@ -62,7 +64,8 @@ class ItemSource with _$ItemSource {
   /// whether it is a class or a service.
   String origin({Iterable<CoreCohort> known = const []}) =>
       switch (ruleName(known: known)) {
-        final rule? when (cohortName ?? '').isNotEmpty => 'من $rule',
+        final rule? when (cohortName ?? '').isNotEmpty =>
+          t.notebookRules.origin.from(from: rule),
         _ => kind.label,
       };
 
@@ -73,14 +76,14 @@ class ItemSource with _$ItemSource {
     Iterable<CoreCohort> known = const [],
     bool toItsWriter = false,
   }) => switch (kind) {
-    RuleSource.program => 'قانون المرحلة',
+    RuleSource.program => t.notebookRules.sourceTag.program,
 
     RuleSource.own => toItsWriter ? kind.labelToItsWriter : kind.label,
 
     RuleSource.personal => _fromSetterInWords,
 
     RuleSource.cohort => switch (_cohortKindIn(known)?.rulesLabel) {
-      final label? => 'من $label',
+      final label? => t.notebookRules.origin.from(from: label),
       null => origin(known: known),
     },
   };
@@ -92,7 +95,7 @@ class ItemSource with _$ItemSource {
   String? ruleName({Iterable<CoreCohort> known = const []}) {
     final name = cohortName ?? '';
     if (kind != RuleSource.cohort) return null;
-    if (name.isEmpty) return 'القانون الجماعي';
+    if (name.isEmpty) return t.notebookRules.ruleName.unnamed;
     final namedKind = switch (_cohortKindIn(known)) {
       CoreCohortKind.classCohort => CoreCohortKind.classCohort,
       CoreCohortKind.service ||
@@ -100,7 +103,7 @@ class ItemSource with _$ItemSource {
       _ => null,
     };
 
-    return 'قانون ${namedKind?.named(name) ?? name}';
+    return t.notebookRules.ruleName.named(name: namedKind?.named(name) ?? name);
   }
 
   CoreCohortKind? _cohortKindIn(Iterable<CoreCohort> known) =>
@@ -113,7 +116,7 @@ class ItemSource with _$ItemSource {
     int target, {
     Iterable<CoreCohort> known = const [],
   }) => switch (ruleName(known: known)) {
-    final rule? => 'زوّده $rule لـ ${target.inArabicDigits}',
+    final rule? => t.notebookRules.origin.raised(rule: rule, target: target),
     null => null,
   };
 
@@ -122,5 +125,5 @@ class ItemSource with _$ItemSource {
   String inWords({Iterable<CoreCohort> known = const []}) => [
     origin(known: known),
     ?setByInWords,
-  ].join('، ');
+  ].join(t.notebook.listSeparator);
 }

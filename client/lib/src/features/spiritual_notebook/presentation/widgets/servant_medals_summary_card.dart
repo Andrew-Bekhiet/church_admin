@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
@@ -16,6 +17,7 @@ class ServantMedalsSummaryCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final lastEarned = medals.lastEarned;
@@ -49,24 +51,28 @@ class ServantMedalsSummaryCard extends StatelessWidget {
                   if (lastEarned != null)
                     Text(
                       [
-                        'آخر وسام: ${lastEarned.definition.name}',
+                        texts.notebookMedals.collection.lastEarned(
+                          medal: lastEarned.definition.title,
+                        ),
                         ?lastEarned.awardedOn?.dayAndMonth,
-                      ].join('، '),
+                      ].join(texts.notebook.listSeparator),
                       key: ServantMedalsSummaryCardKeys.lastEarned,
                       style: textTheme.bodyMedium,
                     )
                   else
                     Text(
-                      'لسه مفيش أوسمة، وأول وسام قريب',
+                      texts.notebookMedals.collection.noneEarned,
                       key: ServantMedalsSummaryCardKeys.noneEarned,
                       style: textTheme.bodyMedium,
                     ),
                   if (next != null) ...[
                     Text(
                       [
-                        'الجاي: ${next.definition.name}',
+                        texts.notebookMedals.collection.next(
+                          medal: next.definition.title,
+                        ),
                         if (next.remainingInWords case final left?)
-                          'فاضل $left',
+                          texts.notebookMedals.status.left(amount: left),
                       ].join(' · '),
                       key: ServantMedalsSummaryCardKeys.next,
                       style: textTheme.bodySmall?.copyWith(

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/painters/dashed_tile_border_painter.dart';
 import 'package:material_ui/material_ui.dart';
@@ -28,6 +29,7 @@ class RuleTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final colorScheme = ColorScheme.of(context);
 
     return Semantics(
@@ -35,8 +37,8 @@ class RuleTile extends StatelessWidget {
       button: onTap != null,
       value: switch ((isReadOnly, isInRule)) {
         (true, _) => null,
-        (false, true) => 'في القانون',
-        (false, false) => 'مش في القانون',
+        (false, true) => texts.item.inRule,
+        (false, false) => texts.item.notInRule,
       },
       child: CustomPaint(
         key: RuleTileKeys.border,

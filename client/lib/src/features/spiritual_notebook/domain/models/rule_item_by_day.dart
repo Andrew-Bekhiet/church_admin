@@ -1,5 +1,6 @@
 import 'dart:math';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
@@ -50,14 +51,15 @@ class RuleItemByDay extends Equatable {
             (set) => const SetEquality<CoreWeekday>().equals(days, set.days),
           )
           ?.label ??
-      days.map((day) => day.shortLabel).join('، ');
+      days.map((day) => day.shortLabel).join(t.notebook.listSeparator);
 
   /// One number, or the least and the most when it differs by day.
   String get targetInWords => switch (commonTarget) {
     final target? => target.inArabicDigits,
-    null =>
-      '${_targets.reduce(min).inArabicDigits} لـ '
-          '${_targets.reduce(max).inArabicDigits}',
+    null => t.notebookRules.item.targetRange(
+      least: _targets.reduce(min),
+      most: _targets.reduce(max),
+    ),
   };
 
   /// Each of its targets with the days that have it.

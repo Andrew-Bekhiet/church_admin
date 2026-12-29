@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_book.dart';
@@ -38,6 +39,7 @@ class ServantLibraryLoadedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookLibrary;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final isSubmitting = state is ServantLibrarySubmitting;
@@ -53,7 +55,7 @@ class ServantLibraryLoadedView extends StatelessWidget {
         ),
         children: [
           Text(
-            'اقرا، وشارك الكتب مع فصلك',
+            texts.intro,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
@@ -63,15 +65,15 @@ class ServantLibraryLoadedView extends StatelessWidget {
             cards: [
               ServantStatCard(
                 value: state.books.length.inArabicDigits,
-                label: 'كتاب',
+                label: texts.stats.books,
               ),
               ServantStatCard(
                 value: state.totalFinished.inArabicDigits,
-                label: 'خلّصوا كتاب',
+                label: texts.stats.finished,
               ),
               ServantStatCard(
                 value: state.totalOpened.inArabicDigits,
-                label: 'فتحوا كتب',
+                label: texts.stats.opened,
               ),
             ],
           ),
@@ -86,16 +88,16 @@ class ServantLibraryLoadedView extends StatelessWidget {
                       dimension: _iconSize,
                     )
                   : const Icon(Symbols.add),
-              label: const Text('ضيف كتاب'),
+              label: Text(texts.addBook),
             ),
           ],
           const SizedBox(height: 16),
           if (state.books.isEmpty)
-            const CoreStatusView(
+            CoreStatusView(
               key: ServantLibraryScreenKeys.emptyState,
               icon: Symbols.menu_book,
-              title: 'مفيش كتب في المكتبة لسه',
-              subtitle: 'الكتب اللي بيضيفها الأب الكاهن هتظهر هنا.',
+              title: texts.emptyTitle,
+              subtitle: texts.emptyHint,
             )
           else
             Card.outlined(

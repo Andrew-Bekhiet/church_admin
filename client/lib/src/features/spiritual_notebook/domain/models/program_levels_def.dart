@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
@@ -36,6 +36,6 @@ class ProgramLevelsDef with _$ProgramLevelsDef {
     final index = level - 1;
     if (index >= 0 && index < names.length) return names[index];
 
-    return 'المستوى ${level.inArabicDigits}';
+    return t.notebook.level(level: level);
   }
 }

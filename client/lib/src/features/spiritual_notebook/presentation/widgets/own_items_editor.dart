@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_section.dart';
@@ -29,6 +30,8 @@ class OwnItemsEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return ListView(
       padding: const EdgeInsetsDirectional.only(
         start: 16,
@@ -37,16 +40,19 @@ class OwnItemsEditor extends StatelessWidget {
         bottom: 24,
       ),
       children: [
-        const Padding(
-          padding: EdgeInsetsDirectional.only(bottom: 16),
+        Padding(
+          padding: const EdgeInsetsDirectional.only(bottom: 16),
           child: Text(
-            OwnItemsSection.readersNote,
+            texts.notebookRules.ownItems.readersNote,
             key: OwnItemsEditorKeys.note,
           ),
         ),
         if (entries.isEmpty)
           Text(
-            OwnItemsSection.invitation(asksQuestions: asksQuestions),
+            OwnItemsSection.invitationIn(
+              texts,
+              asksQuestions: asksQuestions,
+            ),
             key: OwnItemsEditorKeys.empty,
           )
         else
@@ -54,7 +60,10 @@ class OwnItemsEditor extends StatelessWidget {
             entries: entries,
             locksQuestions: !asksQuestions,
             locksVerses: locksVerses,
-            removedQuestionLabel: 'هيتشال لما تحفظ',
+            removedQuestionLabel: Translations.of(context)
+                .notebookRules
+                .item
+                .removedOnSave,
             onTap: isSaving ? null : onEditItem,
           ),
         Padding(

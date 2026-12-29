@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -53,17 +54,21 @@ class FollowerView with _$FollowerView {
   String get permissionsLabel => [
     for (final permission in permissions)
       switch (permission) {
-        CoreServantPermission.view => 'بيشوف نوتتك',
-        CoreServantPermission.setRule => 'بيحدد قانونك',
-        CoreServantPermission.followServants => 'بيتابع الخدام',
+        CoreServantPermission.view =>
+          t.notebookAccount.followers.permission.view,
+        CoreServantPermission.setRule =>
+          t.notebookAccount.followers.permission.setRule,
+        CoreServantPermission.followServants =>
+          t.notebookAccount.followers.permission.followServants,
       },
   ].join(' · ');
 
   /// When he last looked, as a Cairo day.
   String get lastViewedLabel => switch (lastViewedAt) {
-    final viewedAt? =>
-      'آخر مرة بص: ${CairoDay.of(viewedAt).wire.leftToRightDate}',
-    null => 'لسه مبصّش على نوتتك',
+    final viewedAt? => t.notebookAccount.followers.lastViewed(
+      date: CairoDay.of(viewedAt).wire.leftToRightDate,
+    ),
+    null => t.notebookAccount.followers.neverViewed,
   };
 
   const FollowerView({

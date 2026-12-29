@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/tree_watering.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
@@ -22,7 +22,6 @@ class ServantNotebookHeader extends StatefulWidget {
   static const double _height = 226;
   static const double _radius = 24;
   static const double _overlayOpacity = 0.92;
-  static const String _openProgressHint = 'اضغط لعرض تفاصيل شجرتك ومستواك';
 
   /// The tree as Khen Etfi draws it.
   final TreeInput tree;
@@ -69,6 +68,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final notebookColors = SpiritualNotebookColors.of(context);
@@ -79,13 +79,19 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
     final water = widget.water;
     final waterLeft = water.whereNot((item) => item.isCompleted).length;
     final (statusText, statusColor) = switch (water.length) {
-      0 => (thirst.arabicLabel, notebookColors.thirstColor(thirst)),
+      0 => (
+        texts.notebook.treeThirst(thirst: thirst),
+        notebookColors.thirstColor(thirst),
+      ),
       _ when waterLeft <= 0 => (
-        'شجرتك شربت ${widget.dayName}',
+        texts.notebookDay.header.watered(dayName: widget.dayName),
         notebookColors.success,
       ),
       _ => (
-        'فاضل ${waterLeft.inArabicDigits} من مية ${widget.dayName}',
+        texts.notebookDay.header.waterLeft(
+          count: waterLeft,
+          dayName: widget.dayName,
+        ),
         thirst.needsAttention
             ? notebookColors.thirstColor(thirst)
             : colorScheme.primary,
@@ -116,10 +122,16 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
               Semantics(
                 image: openProgress == null,
                 button: openProgress != null,
-                label: 'شجرتك $shapeLabel، ${thirst.arabicLabel}',
+                label: texts.notebookDay.header.treeSemantics(
+                  shape: shapeLabel,
+                  thirst: texts.notebook.treeThirst(thirst: thirst),
+                ),
                 hint: openProgress == null
                     ? null
-                    : ServantNotebookHeader._openProgressHint,
+                    : Translations.of(context)
+                          .notebookDay
+                          .header
+                          .openProgressHint,
                 onTap: openProgress,
                 child: LivingTree.fromInput(
                   key: ServantNotebookHeaderKeys.tree,
@@ -152,7 +164,10 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                           ),
                           child: Text(
                             tree.stage > 0
-                                ? '$shapeLabel · المرحلة ${tree.stage.inArabicDigits}'
+                                ? texts.notebookDay.header.treeStage(
+                                    shape: shapeLabel,
+                                    stage: tree.stage,
+                                  )
                                 : shapeLabel,
                             key: ServantNotebookHeaderKeys.stage,
                             style: textTheme.labelLarge?.copyWith(
@@ -205,7 +220,10 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                   child: Semantics(
                     hint: openProgress == null
                         ? null
-                        : ServantNotebookHeader._openProgressHint,
+                        : Translations.of(context)
+                              .notebookDay
+                              .header
+                              .openProgressHint,
                     child: InkWell(
                       key: ServantNotebookHeaderKeys.progressBar,
                       onTap: openProgress,
@@ -228,7 +246,10 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                               ),
                             ),
                             Text(
-                              '${widget.levelName}، ج${progress.part.inArabicDigits}',
+                              texts.notebookDay.header.level(
+                                levelName: widget.levelName,
+                                part: progress.part,
+                              ),
                               key: ServantNotebookHeaderKeys.level,
                               style: textTheme.labelLarge?.copyWith(
                                 color: colorScheme.onSurfaceVariant,

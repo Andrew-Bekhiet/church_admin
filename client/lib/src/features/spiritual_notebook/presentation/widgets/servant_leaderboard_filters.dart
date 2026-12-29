@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_period.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/notebook_item_catalog.dart';
@@ -22,6 +23,7 @@ class ServantLeaderboardFilters extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
     final textTheme = TextTheme.of(context);
 
     return Column(
@@ -29,7 +31,7 @@ class ServantLeaderboardFilters extends StatelessWidget {
       spacing: 6,
       children: [
         if (studyYears.isNotEmpty) ...[
-          Text('السنة', style: textTheme.labelLarge),
+          Text(texts.leaderboard.studyYear, style: textTheme.labelLarge),
           Wrap(
             spacing: 8,
             children: [
@@ -43,7 +45,7 @@ class ServantLeaderboardFilters extends StatelessWidget {
             ],
           ),
         ],
-        Text('الفترة', style: textTheme.labelLarge),
+        Text(texts.leaderboard.period, style: textTheme.labelLarge),
         Wrap(
           spacing: 8,
           children: [
@@ -51,7 +53,7 @@ class ServantLeaderboardFilters extends StatelessWidget {
               ChoiceChip(
                 key: ServantLeaderboardFiltersKeys.periodFor(option),
                 selected: period == option,
-                label: Text(option.label),
+                label: Text(texts.leaderboard.periodChoice(period: option)),
                 onSelected: (_) => onPeriodSelected(option),
               ),
           ],
