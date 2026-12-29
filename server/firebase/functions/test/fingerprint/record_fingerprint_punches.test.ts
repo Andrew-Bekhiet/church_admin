@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { createServer } from "node:net";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import type { Request } from "firebase-functions/v2/https";
 import type { Response } from "express";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { recordFingerprintPunches } from "../../src/fingerprint/record_fingerprint_punches";
 import { instant } from "../support/instant";
+import { whileHasuraIsUnreachable } from "../support/faulty_hasura";
 import {
   attendanceOf,
   lastSyncedAt,
@@ -56,16 +56,6 @@ async function post(
   });
 }
 
-async function unusedLocalhostUrl(): Promise<string> {
-  const server = createServer();
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as { port: number };
-  await new Promise((resolve) => server.close(resolve));
-
-  return `http://127.0.0.1:${port}/v1/graphql`;
-}
-
 const emptyReport = {
   matchedAWindow: 0,
   matchedNoWindow: 0,
@@ -82,34 +72,26 @@ const emptyBatch = {
 
 describe("recordFingerprintPunches endpoint", () => {
   let previousSecret: string | undefined;
-  let previousHasuraServer: string | undefined;
 
   beforeEach(() => {
     previousSecret = process.env.FINGERPRINT_SYNC_SECRET;
-    previousHasuraServer = process.env.HASURA_SERVER;
     process.env.FINGERPRINT_SYNC_SECRET = CONFIGURED_SECRET;
   });
 
   afterEach(() => {
-    mock.timers.reset();
+    vi.useRealTimers();
 
     if (previousSecret === undefined) {
       delete process.env.FINGERPRINT_SYNC_SECRET;
     } else {
       process.env.FINGERPRINT_SYNC_SECRET = previousSecret;
     }
-
-    if (previousHasuraServer === undefined) {
-      delete process.env.HASURA_SERVER;
-    } else {
-      process.env.HASURA_SERVER = previousHasuraServer;
-    }
   });
 
   it("answers 200 with what it did with the punch and records it", async () => {
     const fridayHalfPastNineInCairo = instant("2026-11-13T07:30:00Z");
-    mock.timers.enable({
-      apis: ["Date"],
+    vi.useFakeTimers({
+      toFake: ["Date"],
       now: fridayHalfPastNineInCairo.toMillis(),
     });
     const { meetingId, serviceId } = await seedScheduledMeeting({
@@ -214,13 +196,12 @@ describe("recordFingerprintPunches endpoint", () => {
   });
 
   it("answers 500 when Hasura cannot be reached", async () => {
-    process.env.HASURA_SERVER = await unusedLocalhostUrl();
-    mock.timers.enable({
-      apis: ["Date"],
+    vi.useFakeTimers({
+      toFake: ["Date"],
       now: instant("2026-11-13T07:30:00Z").toMillis(),
     });
 
-    const reply = await post(
+    const reply = await whileHasuraIsUnreachable(() => post(
       {
         ...emptyBatch,
         punches: [
@@ -232,7 +213,7 @@ describe("recordFingerprintPunches endpoint", () => {
         ],
       },
       CONFIGURED_SECRET,
-    );
+    ));
 
     assert.equal(reply.status, 500);
   });

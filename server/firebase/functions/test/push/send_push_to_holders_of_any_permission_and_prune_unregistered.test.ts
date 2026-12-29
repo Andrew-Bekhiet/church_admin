@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import {
   sendPushToHoldersOfAnyPermissionAndPruneUnregistered,
 } from "../../src/push/send_push_to_holders_of_any_permission_and_prune_unregistered";

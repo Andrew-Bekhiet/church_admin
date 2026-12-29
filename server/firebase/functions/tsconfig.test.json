@@ -1,9 +1,8 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
-    "outDir": "lib_test",
-    "rootDir": ".",
-    "sourceMap": false
+    "noEmit": true,
+    "rootDir": "."
   },
-  "include": ["src", "test"]
+  "include": ["src", "test", "vitest.config.mts"]
 }

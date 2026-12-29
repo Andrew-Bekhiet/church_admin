@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { screenCapturePushPayloadOf } from "../../src/screen_capture/domain/screen_capture_push";
 import { ScreenCaptureKind } from "../../src/screen_capture/domain/screen_capture_attempt";
 

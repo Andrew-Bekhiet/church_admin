@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { ensureStudyYearsAndPersonTypesExist } from "../support/local_hasura";
 import { seedPersonInFamily } from "../support/khen_etfi_seeds";
 import {
@@ -15,14 +15,14 @@ import {
 describe("coreEvents", () => {
   let restoreSecret: () => void;
 
-  before(async () => {
+  beforeAll(async () => {
     restoreSecret = configureCoreEventsSecret();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => restoreSecret());
+  afterAll(() => restoreSecret());
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   async function confessionEventOfNewPerson(date = "2026-11-20") {
     const personId = await seedPersonInFamily();
@@ -36,7 +36,7 @@ describe("coreEvents", () => {
   }
 
   it("answers 401 and records nothing for a message signed with another secret", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { personId, event } = await confessionEventOfNewPerson();
 
     const status = await postToCoreEvents(signedRequestOf(event, { secret: "another-secret" }));
@@ -47,7 +47,7 @@ describe("coreEvents", () => {
   });
 
   it("answers 401 and records nothing for a message whose body changed after signing", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const signedDate = "2026-11-20";
     const { personId, event } = await confessionEventOfNewPerson(signedDate);
     const request = signedRequestOf(event);
@@ -58,7 +58,7 @@ describe("coreEvents", () => {
   });
 
   it("answers 401 and records nothing for a message sent more than 5 minutes ago", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { personId, event } = await confessionEventOfNewPerson();
     const sentAtSeconds = Math.floor(Date.now() / 1000) - 301;
 
@@ -68,9 +68,9 @@ describe("coreEvents", () => {
     assert.deepEqual(await sacramentDaysOf("history.confession_history", personId), []);
   });
 
-  it("answers 401 to every message while the secret is not configured", async (t) => {
-    mock.method(console, "error", () => undefined);
-    t.after(configureCoreEventsSecret(""));
+  it("answers 401 to every message while the secret is not configured", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    onTestFinished(configureCoreEventsSecret(""));
 
     assert.equal(await postSignedCoreEvent(coreEventOf("ping")), 401);
   });
@@ -89,7 +89,7 @@ describe("coreEvents", () => {
   }
 
   it("answers 400 to a signed body that is not a message envelope", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const malformed = { ...coreEventOf("ping"), occurred_at: "yesterday" };
 
     assert.equal(await postSignedCoreEvent(malformed), 400);

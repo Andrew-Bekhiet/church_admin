@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   hardDeleteRow,
@@ -40,16 +40,16 @@ function churchWidePath(uid: string, cohortRef: string): string {
 describe("syncToKhenEtfi for church-wide grants", () => {
   let environment: KhenEtfiTestEnvironment;
 
-  before(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+  beforeAll(async () => {
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   function post(fixture: HasuraEventFixture): Promise<number> {
@@ -199,7 +199,7 @@ describe("syncToKhenEtfi for church-wide grants", () => {
   });
 
   it("resends a lost priest deletion with the same updated_at when Hasura retries", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { uid, personId } = await seedApprovedUserHolding(ALL_CHURCH_WIDE_GRANTS);
     await postGranted(uid, "manageAllUsers");
     await revokePermission(uid, "readAllData");

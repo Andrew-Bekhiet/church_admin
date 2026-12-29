@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
-import { describe, it, mock } from "node:test";
-import axios from "axios";
 import { DateTime } from "luxon";
+import { describe, it, vi } from "vitest";
 import { recordFingerprintPunchesAndMarkSynced } from "../../../src/fingerprint/application/record_fingerprint_punches_and_mark_synced";
 import { cairoWallClockAt } from "../../../src/cairo_time";
+import { HasuraRequestBody, hasuraRequestsDuring } from "../../support/faulty_hasura";
 import { instant } from "../../support/instant";
 import {
   attendanceOf,
@@ -790,7 +790,7 @@ describe("recordFingerprintPunches warnings", () => {
     punches: unknown[],
     biotimeServerLocalTime: string,
   ): Promise<number> {
-    const warn = mock.method(console, "warn", () => undefined);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => undefined);
 
     try {
       await recordFingerprintPunchesAndMarkSynced(
@@ -798,9 +798,9 @@ describe("recordFingerprintPunches warnings", () => {
         fridayNoonUtc,
       );
 
-      return warn.mock.callCount();
+      return warn.mock.calls.length;
     } finally {
-      warn.mock.restore();
+      warn.mockRestore();
     }
   }
 
@@ -963,25 +963,8 @@ describe("recordFingerprintPunches sync status", () => {
 });
 
 describe("recordFingerprintPunches Hasura requests", () => {
-  interface HasuraRequest {
-    operationName: string;
-    variables: Record<string, unknown>;
-  }
-
-  async function hasuraRequestsWhileSyncing(
-    punches: unknown[],
-  ): Promise<HasuraRequest[]> {
-    const post = mock.method(axios, "post");
-
-    try {
-      await syncPunches(punches, fridayNoonUtc);
-
-      return post.mock.calls.map(
-        (call) => JSON.parse(call.arguments[1] as string),
-      );
-    } finally {
-      post.mock.restore();
-    }
+  function hasuraRequestsWhileSyncing(punches: unknown[]): Promise<HasuraRequestBody[]> {
+    return hasuraRequestsDuring(() => syncPunches(punches, fridayNoonUtc));
   }
 
   async function hasuraOperationsWhileSyncing(

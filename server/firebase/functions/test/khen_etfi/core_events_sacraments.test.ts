@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { ensureStudyYearsAndPersonTypesExist, runSql, softDeletePerson } from "../support/local_hasura";
 import {
   khenEtfiBot,
@@ -20,15 +20,15 @@ describe("coreEvents for sacrament.recorded", () => {
   let restoreSecret: () => void;
   let botUid: string;
 
-  before(async () => {
+  beforeAll(async () => {
     restoreSecret = configureCoreEventsSecret();
     await ensureStudyYearsAndPersonTypesExist();
     botUid = (await khenEtfiBot()).uid;
   });
 
-  after(() => restoreSecret());
+  afterAll(() => restoreSecret());
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   function sacramentEventOf(personRef: string, kind: string, date: string) {
     return coreEventOf("sacrament.recorded", { person_ref: personRef, kind, date });
@@ -96,7 +96,7 @@ describe("coreEvents for sacrament.recorded", () => {
   });
 
   it("answers 400 and records nothing for a kind other than confession or communion", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const personId = await seedPersonInFamily();
     const event = sacramentEventOf(personId, "baptism", "2026-11-20");
 

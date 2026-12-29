@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { Message } from "firebase-admin/messaging";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { khenEtfiPushDeliveryWebhook } from "../../src/khen_etfi/khen_etfi_push_delivery_webhook";
 import {
   ensureStudyYearsAndPersonTypesExist,
@@ -44,19 +44,19 @@ describe("coreEvents for push.send", () => {
   let environment: KhenEtfiTestEnvironment;
   let botUid: string;
 
-  before(async () => {
+  beforeAll(async () => {
     restoreSecret = configureCoreEventsSecret();
-    environment = await startKhenEtfiTestEnvironment();
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
     botUid = (await khenEtfiBot()).uid;
   });
 
-  after(async () => {
+  afterAll(async () => {
     restoreSecret();
-    await environment.restore();
+    environment.restore();
   });
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   function pushEventOf(recipients: Record<string, unknown>): CoreEventEnvelope {
     return coreEventOf("push.send", {
@@ -228,7 +228,7 @@ describe("coreEvents for push.send", () => {
   }
 
   it("sends nothing for a recipients.permission that names a Church Admin permission", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const priest = await seedServantWithTargets({
       churchWideGrants: ["readAllData", "writeAllData", "manageAllUsers"],
     });
@@ -242,7 +242,7 @@ describe("coreEvents for push.send", () => {
   });
 
   it("sends nothing to a user named by Firebase uid who is not approved", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const unapproved = await seedRecipientWithTargets({ approved: false });
     const fake = fakeSend();
 
@@ -294,7 +294,7 @@ describe("coreEvents for push.send", () => {
   });
 
   it("answers 503 when sending fails, then sends the push when Hasura retries", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const recipient = await seedRecipientWithTargets();
     const event = pushEventOf({ uids: [recipient.authId] });
     await postSignedCoreEvent(event);
@@ -352,7 +352,7 @@ describe("coreEvents for push.send", () => {
   });
 
   it("answers 401 and sends nothing for a wrong webhook secret", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const recipient = await seedRecipientWithTargets();
     const event = pushEventOf({ uids: [recipient.authId] });
     await postSignedCoreEvent(event);

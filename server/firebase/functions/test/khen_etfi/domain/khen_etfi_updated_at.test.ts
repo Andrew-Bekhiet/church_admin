@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { updatedAtToRecord } from "../../../src/khen_etfi/domain/khen_etfi_updated_at";
 import { instant } from "../../support/instant";
 

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { DateTime } from "luxon";
 import { driftFromCairoWallClockOrInvalidIfUnreadable } from "../../../src/fingerprint/domain/biotime_clock_drift";
 import { instant } from "../../support/instant";

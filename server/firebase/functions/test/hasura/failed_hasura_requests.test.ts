@@ -1,25 +1,18 @@
 import { storageBucket } from "firebase-functions/params";
 import assert from "node:assert/strict";
-import { createServer, Server } from "node:http";
-import { AddressInfo } from "node:net";
-import { afterEach, beforeEach, describe, it, mock } from "node:test";
 import { inspect } from "node:util";
+import { http } from "msw/http";
+import { passthrough } from "msw/utils/passthrough";
+import { afterEach, beforeEach, describe, it, vi } from "vitest";
 import { getUidOfAuthId } from "../../src/auth/data/accounts";
 import { nullIfHasuraFails } from "../../src/hasura/null_if_hasura_fails";
 import { onPhotoUploaded } from "../../src/storage_triggers";
-import { closedLocalhostUrl } from "../support/fake_khen_etfi_core";
+import { whileHasuraFails } from "../support/faulty_hasura";
+import { network } from "../support/network";
 
 const ADMIN_SECRET = "admin-secret-of-the-failed-requests-test";
 const PHOTO_OWNER_ID = "00000000-0000-4000-8000-000000000001";
-
-async function startServerAnswering(status: number): Promise<Server> {
-  const server = createServer((_, response) => {
-    response.writeHead(status).end();
-  });
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-
-  return server;
-}
+const ADDRESS_NOBODY_LISTENS_ON = "http://127.0.0.1:9/v1/graphql";
 
 function everythingIn(value: unknown): string {
   return inspect(value, { depth: Infinity, showHidden: true, maxStringLength: Infinity });
@@ -28,35 +21,34 @@ function everythingIn(value: unknown): string {
 describe("a failed Hasura request", () => {
   const originalServer = process.env.HASURA_SERVER;
   const originalSecret = process.env.HASURA_ADMIN_SECRET;
-  let failingServer: Server;
   let logged: unknown[][];
 
-  beforeEach(async () => {
-    failingServer = await startServerAnswering(500);
-    const { port } = failingServer.address() as AddressInfo;
-    process.env.HASURA_SERVER = `http://127.0.0.1:${port}/v1/graphql`;
+  beforeEach(() => {
     process.env.HASURA_ADMIN_SECRET = ADMIN_SECRET;
     logged = [];
-    mock.method(console, "error", (...values: unknown[]) => logged.push(values));
+    vi.spyOn(console, "error").mockImplementation((...values: unknown[]) => logged.push(values));
   });
 
-  afterEach(async () => {
-    mock.restoreAll();
+  afterEach(() => {
+    vi.restoreAllMocks();
     restoreEnvironmentVariable("HASURA_SERVER", originalServer);
     restoreEnvironmentVariable("HASURA_ADMIN_SECRET", originalSecret);
-    await new Promise((resolve) => failingServer.close(resolve));
   });
 
   it("logs the operation and the status without the admin secret when it falls back", async () => {
-    assert.equal(await nullIfHasuraFails(getUidOfAuthId("some-auth-id")), null);
+    const uid = await whileHasuraFails(
+      { getUidOfAuthId: "answered 500" },
+      () => nullIfHasuraFails(getUidOfAuthId("some-auth-id")),
+    );
 
+    assert.equal(uid, null);
     const log = everythingIn(logged);
     assert.match(log, /getUidOfAuthId.*500/);
     assert.equal(log.includes(ADMIN_SECRET), false);
   });
 
   it("logs and throws without the admin secret when it rethrows", async () => {
-    const thrown = await uploadPhotoOf(PHOTO_OWNER_ID)
+    const thrown = await whileHasuraFails({ updatePhotoTime: "answered 500" }, () => uploadPhotoOf(PHOTO_OWNER_ID))
       .then(() => assert.fail("expected a failure"), (e: unknown) => e);
 
     assert.match(everythingIn(logged), /updatePhotoTime.*500/);
@@ -64,7 +56,8 @@ describe("a failed Hasura request", () => {
   });
 
   it("throws the connection failure without the admin secret when Hasura cannot be reached", async () => {
-    process.env.HASURA_SERVER = `${await closedLocalhostUrl()}/v1/graphql`;
+    network.use(http.post(ADDRESS_NOBODY_LISTENS_ON, () => passthrough()));
+    process.env.HASURA_SERVER = ADDRESS_NOBODY_LISTENS_ON;
 
     const thrown = await getUidOfAuthId("some-auth-id")
       .then(() => assert.fail("expected a failure"), (e: unknown) => e);

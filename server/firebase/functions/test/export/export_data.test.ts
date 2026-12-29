@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { exportData } from "../../src/export/export";
 import { seedCallerHolding } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";

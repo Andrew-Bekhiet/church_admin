@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import * as XLSX from "xlsx";
 import { buildWorkbookBuffer, type ExportPayload } from "../../src/export/to_excel";
 import { graphqlAs, runSql } from "../support/local_hasura";

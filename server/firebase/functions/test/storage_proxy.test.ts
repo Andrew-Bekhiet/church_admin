@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { beforeEach, describe, it } from "node:test";
+import { beforeEach, describe, it } from "vitest";
 import { deletePhoto, getDownloadUrl, getUploadUrl } from "../src/storage_proxy";
 import { seedCallerHolding } from "./support/account_seeds";
 import { answerToApp, Caller, errorAnswer } from "./support/callables";

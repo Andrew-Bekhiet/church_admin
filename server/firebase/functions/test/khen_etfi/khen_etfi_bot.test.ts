@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { graphqlAs, runSql } from "../support/local_hasura";
 import { grantPermission, khenEtfiBot, seedUserAccount } from "../support/khen_etfi_seeds";
 

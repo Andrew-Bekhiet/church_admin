@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it } from "node:test";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   runSql,
@@ -24,12 +24,12 @@ import { KhenEtfiTestEnvironment, startKhenEtfiTestEnvironment } from "../suppor
 describe("syncToKhenEtfi for the memberships of a class", () => {
   let environment: KhenEtfiTestEnvironment;
 
-  before(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+  beforeAll(async () => {
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;

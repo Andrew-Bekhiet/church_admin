@@ -9,7 +9,9 @@
     "start": "npm run shell",
     "deploy": "npm run build && firebase deploy --only functions",
     "logs": "firebase functions:log",
-    "test": "rm -rf lib_test && npx tsc -p tsconfig.test.json && cp src/export/*.graphql lib_test/src/export/ && node --test --test-concurrency=1 \"lib_test/test/**/*.test.js\""
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:types": "tsc -p tsconfig.test.json"
   },
   "engines": {
     "node": "24"
@@ -39,7 +41,9 @@
     "eslint-plugin-import": "^2.32.0",
     "firebase-tools": "^16.0.1",
     "globals": "^17.15.0",
-    "typescript": "^6.0.3"
+    "msw": "^3.0.13",
+    "typescript": "^6.0.3",
+    "vitest": "^5.1.2"
   },
   "license": "Apache-2.0",
   "private": true

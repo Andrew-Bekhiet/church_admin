@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
-import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   planKhenEtfiFirstSync,
   runKhenEtfiFirstSync,
@@ -69,7 +69,7 @@ async function startCoreWithAFirstSyncedChurch(): Promise<{
   await ensureStudyYearsAndPersonTypesExist();
   await clearKhenEtfiSyncState();
   await revokeChurchWideGrantsOfEveryUser();
-  const core = await startFakeKhenEtfiCore();
+  const core = startFakeKhenEtfiCore();
   const client = new KhenEtfiCoreClient({ baseUrl: core.baseUrl, integrationKey: "the-integration-key" });
   const church = await seedSmallChurch();
   await runKhenEtfiFirstSync({ eventTime: FIRST_SYNC_AT, core: client });
@@ -83,11 +83,11 @@ describe("runNightlyKhenEtfiReconciliation on a quiet night after a first sync",
   let client: KhenEtfiCoreClient;
   let church: SeededChurch;
 
-  before(async () => {
+  beforeAll(async () => {
     ({ core, client, church } = await startCoreWithAFirstSyncedChurch());
   });
 
-  after(() => core.close());
+  afterAll(() => core.close());
 
   beforeEach(() => {
     core.received.length = 0;
@@ -139,17 +139,17 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
   let church: SeededChurch;
   const tonight = (eventTime: typeof NIGHT_AT) => ({ eventTime, core: client, timeoutSeconds: TIMEOUT_SECONDS });
 
-  before(async () => {
+  beforeAll(async () => {
     ({ core, client, church } = await startCoreWithAFirstSyncedChurch());
   });
 
-  after(() => core.close());
+  afterAll(() => core.close());
 
   beforeEach(() => {
     core.received.length = 0;
   });
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   it("resends a record the Core never received, with the updated_at it was recorded with", async () => {
     const personId = await seedPersonInFamily({ studyYear: 4 });
@@ -191,9 +191,9 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     assert.deepEqual(person.secondCheck, NO_DIFFERENCES);
   });
 
-  it("does not fail a kind's nights over a record the Core refuses each time, and warns with its ref", async (t) => {
-    mock.method(console, "error", () => undefined);
-    const warnings = mock.method(console, "warn", () => undefined);
+  it("does not fail a kind's nights over a record the Core refuses each time, and warns with its ref", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const warnings = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const personId = await seedPersonInFamily({ studyYear: 4 });
     core.answerPathWith(personPath(personId), {
       status: 422,
@@ -201,36 +201,36 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
         fields: [{ field: "name", problems: ["name is not allowed"] }],
       }),
     });
-    t.after(async () => {
+    onTestFinished(async () => {
       core.answerPathWith(personPath(personId), null);
       await syncPersonToKhenEtfi({ personId, eventTime: TRIGGER_AT, core: client });
     });
     await syncPersonToKhenEtfi({ personId, eventTime: TRIGGER_AT, core: client });
     await runNightlyKhenEtfiReconciliationOf("person", tonight(NIGHT_AT));
-    warnings.mock.resetCalls();
+    warnings.mockClear();
 
     const person = await runNightlyKhenEtfiReconciliationOf("person", tonight(NEXT_NIGHT_AT));
 
     assert.deepEqual(person.secondCheck.missing, [personId]);
     assert.match(
-      JSON.stringify(warnings.mock.calls.map((call) => call.arguments)),
+      JSON.stringify(warnings.mock.calls),
       new RegExp(`refused.*"kind":"person","refused":\\{"count":1,"firstRefs":\\["${personId}"\\]\\}`),
     );
   });
 
-  it("fails a kind's night at error level while the Core keeps refs never sent, logging 50 of them", async (t) => {
+  it("fails a kind's night at error level while the Core keeps refs never sent, logging 50 of them", async ({ onTestFinished }) => {
     const strayRefs = Array.from({ length: 51 }, (_, index) => `stray-${index}-${church.memberId}`);
     for (const ref of strayRefs) {
       await client.putRecord("people", ref, { name: "x", updated_at: "2026-11-01T00:00:00.000Z" });
     }
-    t.after(() => core.forgetRecords("people", strayRefs));
+    onTestFinished(() => core.forgetRecords("people", strayRefs));
     core.received.length = 0;
-    const warnings = mock.method(console, "warn", () => undefined);
-    const errors = mock.method(console, "error", () => undefined);
+    const warnings = vi.spyOn(console, "warn").mockImplementation(() => undefined);
+    const errors = vi.spyOn(console, "error").mockImplementation(() => undefined);
 
     await assert.rejects(runNightlyKhenEtfiReconciliationOf("person", tonight(NIGHT_AT)), /person/);
 
-    const loggedText = (logged: typeof warnings) => JSON.stringify(logged.mock.calls.map((call) => call.arguments));
+    const loggedText = (logged: typeof warnings) => JSON.stringify(logged.mock.calls);
     for (const logText of [loggedText(warnings), loggedText(errors)]) {
       assert.equal(strayRefs.filter((ref) => logText.includes(`"${ref}"`)).length, 50);
       assert.match(logText, /\b51\b/);
@@ -349,10 +349,10 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     });
   });
 
-  it("goes on with the other kinds when one fails, then fails the night naming it", async (t) => {
-    mock.method(console, "error", () => undefined);
+  it("goes on with the other kinds when one fails, then fails the night naming it", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     core.answerReconcilePagesOfKindWith("user", { status: 503 });
-    t.after(() => core.answerReconcilePagesOfKindWith("user", null));
+    onTestFinished(() => core.answerReconcilePagesOfKindWith("user", null));
 
     await assert.rejects(
       runNightlyKhenEtfiReconciliation({ eventTime: NIGHT_AT, core: client }),
@@ -373,7 +373,7 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
   });
 
   it("fails a kind's night once it is reconciled when a record could not be refreshed", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const groupId = await seedGroup(church.serviceId);
     const groupPath = `/v1/integration/cohorts/grp:${groupId}`;
     await runNightlyKhenEtfiReconciliationOf("cohort", tonight(NIGHT_AT));
@@ -416,8 +416,8 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     assert.equal(sacramentDates.applied, 1);
   });
 
-  it("forgets Khen Etfi messages received over 30 days before the night, and still knows later ones", async (t) => {
-    t.after(configureCoreEventsSecret());
+  it("forgets Khen Etfi messages received over 30 days before the night, and still knows later ones", async ({ onTestFinished }) => {
+    onTestFinished(configureCoreEventsSecret());
     const personId = await seedPersonInFamily();
     const laterEvent = coreEventOf("sacrament.recorded", { person_ref: personId, kind: "confession", date: "2026-11-20" });
     assert.equal(await postSignedCoreEvent(laterEvent), 200);
@@ -460,15 +460,15 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     );
   });
 
-  it("fails the housekeeping once done when a person's sacrament dates could not be resent", async (t) => {
-    mock.method(console, "error", () => undefined);
+  it("fails the housekeeping once done when a person's sacrament dates could not be resent", async ({ onTestFinished }) => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const failingPersonId = await seedPersonInFamily();
     const otherPersonId = await seedPersonInFamily();
     const recordedLastWeek = { kind: "confession", date: "2026-11-25" } as const;
     await recordSacramentDate(failingPersonId, recordedLastWeek, church.servant.uid);
     await recordSacramentDate(otherPersonId, recordedLastWeek, church.servant.uid);
     core.answerPathWith(`${personPath(failingPersonId)}/sacraments`, { status: 503 });
-    t.after(() => core.answerPathWith(`${personPath(failingPersonId)}/sacraments`, null));
+    onTestFinished(() => core.answerPathWith(`${personPath(failingPersonId)}/sacraments`, null));
 
     await assert.rejects(
       runNightlyKhenEtfiHousekeeping({ eventTime: NIGHT_AT, core: client, timeoutSeconds: TIMEOUT_SECONDS }),
@@ -481,7 +481,7 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
   });
 
   it("warns when a kind's night takes over 70% of its timeout, and not before", async () => {
-    const warnings = mock.method(console, "warn", () => undefined);
+    const warnings = vi.spyOn(console, "warn").mockImplementation(() => undefined);
     const nightTakingSeconds = (seconds: number) => {
       const clockReadingsMs = [0, seconds * 1000];
 
@@ -489,18 +489,18 @@ describe("the nightly Khen Etfi reconciliation after changes", () => {
     };
 
     await runNightlyKhenEtfiReconciliationOf("cohort", nightTakingSeconds(1259));
-    const warningsUnder70Percent = warnings.mock.callCount();
+    const warningsUnder70Percent = warnings.mock.calls.length;
     await runNightlyKhenEtfiReconciliationOf("cohort", nightTakingSeconds(1261));
 
     assert.equal(warningsUnder70Percent, 0);
     assert.match(
-      JSON.stringify(warnings.mock.calls.map((call) => call.arguments)),
+      JSON.stringify(warnings.mock.calls),
       /"step":"cohort".*"seconds":1261.*"timeoutSeconds":1800/,
     );
   });
 
   it("starts a kind over once when the Core refuses a run, and gives up the second time", async () => {
-    mock.method(console, "warn", () => undefined);
+    vi.spyOn(console, "warn").mockImplementation(() => undefined);
     core.answerNextRequestsWith({ status: 409, body: coreErrorOf("conflict", "The run is finished or of another kind") });
 
     const reconciliation = await reconcileKhenEtfiKind("cohort", { core: client });

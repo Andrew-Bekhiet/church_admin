@@ -1,6 +1,7 @@
 import { randomUUID } from "node:crypto";
-import { IncomingHttpHeaders, createServer } from "node:http";
-import { AddressInfo } from "node:net";
+import type { JsonBodyType } from "msw";
+import { HttpResponse, http } from "msw/http";
+import { delay } from "msw/utils/delay";
 import { z } from "zod";
 import {
   CORE_RECORD_RULES_BY_COLLECTION,
@@ -8,11 +9,12 @@ import {
   CoreRecordRule,
   coreSacramentDates,
 } from "./khen_etfi_core_record_rules";
+import { network } from "./network";
 
 export interface RequestReceivedByCore {
   method: string;
   path: string;
-  headers: IncomingHttpHeaders;
+  headers: Record<string, string>;
   body: unknown;
   answer: CoreAnswer;
 }
@@ -48,7 +50,7 @@ export interface FakeKhenEtfiCore {
   putPaths(): string[];
   reconcilePages(): ReconcilePageReceived[];
   forgetRecords(collection: string, refs: string[]): void;
-  close(): Promise<void>;
+  close(): void;
 }
 
 interface HeldRecord {
@@ -216,7 +218,7 @@ function validationFailedOf(issues: z.core.$ZodIssue[]): CoreAnswer {
   };
 }
 
-export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
+export function startFakeKhenEtfiCore(): FakeKhenEtfiCore {
   const received: RequestReceivedByCore[] = [];
   const model = new KhenEtfiCoreModel();
   let scriptedAnswer: CoreAnswer | null = null;
@@ -228,14 +230,16 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
       ? reconcileAnswersByKind.get((body as ReconcilePageBody).kind)
       : undefined;
 
-  const server = createServer((request, response) => {
-    const chunks: Buffer[] = [];
+  const baseUrl = `https://${randomUUID()}.khen-etfi-core.test`;
+  let isClosed = false;
 
-    request.on("data", (chunk: Buffer) => chunks.push(chunk));
-    request.on("end", () => {
-      const rawBody = Buffer.concat(chunks).toString("utf8");
-      const method = request.method ?? "";
-      const path = request.url ?? "";
+  network.use(
+    http.all(`${baseUrl}/*`, async ({ request }) => {
+      if (isClosed) return HttpResponse.error();
+
+      const { pathname: path } = new URL(request.url);
+      const { method } = request;
+      const rawBody = await request.text();
       const body = rawBody ? JSON.parse(rawBody) : undefined;
       const answer = nextAnswers.shift() ??
         scriptedAnswersByPath.get(path) ??
@@ -243,23 +247,19 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
         scriptedAnswer ??
         model.answer(method, path, body);
 
-      received.push({ method, path, headers: request.headers, body, answer });
+      received.push({ method, path, headers: Object.fromEntries(request.headers), body, answer });
 
-      setTimeout(() => {
-        response.writeHead(answer.status, {
-          "content-type": "application/json",
-          ...answer.headers,
-        });
-        response.end(JSON.stringify(answer.body ?? {}));
-      }, answer.delayMs ?? 0);
-    });
-  });
+      if (answer.delayMs) await delay(answer.delayMs);
 
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
+      return HttpResponse.json((answer.body ?? {}) as JsonBodyType, {
+        status: answer.status,
+        headers: answer.headers,
+      });
+    }),
+  );
 
   return {
-    baseUrl: `http://127.0.0.1:${port}`,
+    baseUrl,
     received,
     answerWith(nextAnswer) {
       scriptedAnswer = nextAnswer;
@@ -304,23 +304,11 @@ export async function startFakeKhenEtfiCore(): Promise<FakeKhenEtfiCore> {
       model.forgetRecords(collection, refs);
     },
     close() {
-      server.closeAllConnections();
-
-      return new Promise((resolve) => server.close(() => resolve()));
+      isClosed = true;
     },
   };
 }
 
 export function personPath(personId: string): string {
   return `/v1/integration/people/${personId}`;
-}
-
-export async function closedLocalhostUrl(): Promise<string> {
-  const server = createServer();
-
-  await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-  const { port } = server.address() as AddressInfo;
-  await new Promise((resolve) => server.close(resolve));
-
-  return `http://127.0.0.1:${port}`;
 }

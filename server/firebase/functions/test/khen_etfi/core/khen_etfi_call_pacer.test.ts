@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, describe, it, vi } from "vitest";
 import { KhenEtfiCallPacer } from "../../../src/khen_etfi/core/khen_etfi_call_pacer";
 import { KhenEtfiCoreClient } from "../../../src/khen_etfi/core/khen_etfi_core_client";
 import { FakeClock } from "../../support/fake_clock";
@@ -56,15 +56,15 @@ describe("KhenEtfiCoreClient with a pacer", () => {
   let clock: FakeClock;
   let client: KhenEtfiCoreClient;
 
-  before(async () => {
-    core = await startFakeKhenEtfiCore();
+  beforeAll(() => {
+    core = startFakeKhenEtfiCore();
   });
 
-  after(() => core.close());
+  afterAll(() => core.close());
 
   afterEach(() => {
     core.received.length = 0;
-    mock.restoreAll();
+    vi.restoreAllMocks();
   });
 
   function newPacedClient(): KhenEtfiCoreClient {
@@ -125,10 +125,11 @@ describe("KhenEtfiCoreClient with a pacer", () => {
     const record = { name: "service", updated_at: "2026-11-21T09:00:00.000Z" };
     const sendTimesByUrl = new Map<string, number[]>();
     const realFetch = globalThis.fetch;
-    mock.method(globalThis, "fetch", (url: string, init?: RequestInit) => {
+    vi.spyOn(globalThis, "fetch").mockImplementation((input, init) => {
+      const url = String(input);
       sendTimesByUrl.set(url, [...(sendTimesByUrl.get(url) ?? []), clock.now()]);
 
-      return realFetch(url, init);
+      return realFetch(input, init);
     });
 
     const throttledCall = client.putRecord("cohorts", "svc:paced-4", record);

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, beforeEach, describe, it } from "node:test";
+import { afterAll, beforeAll, beforeEach, describe, it } from "vitest";
 import { ensureStudyYearsAndPersonTypesExist, runSql } from "../support/local_hasura";
 import {
   khenEtfiBot,
@@ -28,13 +28,13 @@ describe("syncToKhenEtfi for confession and communion dates", () => {
   let environment: KhenEtfiTestEnvironment;
   let recordedBy: string;
 
-  before(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+  beforeAll(async () => {
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
     recordedBy = (await seedUserAccount({ approved: true })).uid;
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;

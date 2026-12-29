@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, afterEach, before, beforeEach, describe, it, mock } from "node:test";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, it, vi } from "vitest";
 import {
   ensureStudyYearsAndPersonTypesExist,
   runSql,
@@ -33,18 +33,18 @@ import {
 describe("syncToKhenEtfi for service, group and a person's class memberships", () => {
   let environment: KhenEtfiTestEnvironment;
 
-  before(async () => {
-    environment = await startKhenEtfiTestEnvironment();
+  beforeAll(async () => {
+    environment = startKhenEtfiTestEnvironment();
     await ensureStudyYearsAndPersonTypesExist();
   });
 
-  after(() => environment.restore());
+  afterAll(() => environment.restore());
 
   beforeEach(() => {
     environment.core.received.length = 0;
   });
 
-  afterEach(() => mock.restoreAll());
+  afterEach(() => vi.restoreAllMocks());
 
   it("sends a person added to a service with the class of his year in it", async () => {
     const { serviceId, fourthYearClassId, fifthYearClassId } = await seedServiceWithYearClasses();
@@ -237,7 +237,7 @@ describe("syncToKhenEtfi for service, group and a person's class memberships", (
   });
 
   it("resends a lost class membership's deletion with the same updated_at when Hasura retries", async () => {
-    mock.method(console, "error", () => undefined);
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
     const { serviceId, fourthYearClassId } = await seedServiceWithYearClasses();
     const personId = await seedPersonInFamily({ studyYear: 4 });
     await addPersonToService(personId, serviceId);

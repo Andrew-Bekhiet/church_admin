@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { describe, it } from "node:test";
+import { describe, it } from "vitest";
 import { hasuraTableEvent } from "../../../src/khen_etfi/domain/hasura_table_event";
 
 const capturedHasuraEvent = {
