@@ -48,8 +48,6 @@ class ServantRingCounter extends StatelessWidget {
         ? (isComplete ? 1 : 0)
         : (count / target).clamp(0, 1).toDouble();
     final ringColor = isComplete ? notebookColors.success : colorScheme.primary;
-    final countArabic = count.inArabicDigits;
-    final targetArabic = target.inArabicDigits;
 
     return Card.outlined(
       color: colorScheme.surfaceContainerLowest,
@@ -66,13 +64,13 @@ class ServantRingCounter extends StatelessWidget {
               label: isComplete
                   ? texts.notebookDay.ringCounter.completeSemantics(
                       label: label,
-                      count: countArabic,
-                      target: targetArabic,
+                      count: count,
+                      target: target,
                     )
                   : texts.notebookDay.ringCounter.semantics(
                       label: label,
-                      count: countArabic,
-                      target: targetArabic,
+                      count: count,
+                      target: target,
                     ),
               child: SizedBox.square(
                 dimension: _ringDimension,
@@ -93,7 +91,7 @@ class ServantRingCounter extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Text(
-                          countArabic,
+                          count.inArabicDigits,
                           key: ServantRingCounterKeys.count,
                           style: textTheme.titleLarge?.copyWith(
                             fontWeight: FontWeight.w700,
@@ -138,8 +136,8 @@ class ServantRingCounter extends StatelessWidget {
               ),
             Text(
               texts.notebook.valueOfGoal(
-                value: countArabic,
-                goal: targetArabic,
+                value: count,
+                goal: target,
               ),
               key: ServantRingCounterKeys.progressText,
               style: textTheme.bodySmall?.copyWith(

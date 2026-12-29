@@ -23,7 +23,7 @@ class ServantRequestsBell extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
     final hasRequests = count > 0;
     final semanticLabel = hasRequests
-        ? texts.bell.newRequests(count: count.inArabicDigits)
+        ? texts.bell.newRequests(count: count)
         : texts.title;
 
     // The backdrop and colours of HomeModeChip beside it, so the bell reads

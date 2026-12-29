@@ -12,24 +12,24 @@ notice:
     communion: تم تسجيل التناول
     confession: تم تسجيل الاعتراف
   markRefused: "علامة كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
-  marksRefused: "${count: String} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
-  streakMilestone: "مبروك! وصلت لسلسلة ${days: String} يوم متواصل"
+  marksRefused: "${count: wholeNumber} علامات كانت محفوظة من غير نت متسجلتش: النوتة رفضتها."
+  streakMilestone: "مبروك! وصلت لسلسلة ${days: wholeNumber} يوم متواصل"
 offlineBanner:
-  queuedMarks: "فيه ${count: String} علامة محفوظة وهتتبعت أول ما النت يرجع"
+  queuedMarks: "فيه ${count: wholeNumber} علامة محفوظة وهتتبعت أول ما النت يرجع"
 header:
   openProgressHint: اضغط لعرض تفاصيل شجرتك ومستواك
   watered: "شجرتك شربت ${dayName: String}"
-  waterLeft: "فاضل ${count: String} من مية ${dayName: String}"
-  level: "${levelName: String}، ج${part: String}"
+  waterLeft: "فاضل ${count: wholeNumber} من مية ${dayName: String}"
+  level: "${levelName: String}، ج${part: wholeNumber}"
   treeSemantics: "شجرتك ${shape: String}، ${thirst: String}"
-  treeStage: "${shape: String} · المرحلة ${stage: String}"
+  treeStage: "${shape: String} · المرحلة ${stage: wholeNumber}"
 weekStrip:
   selectHint: اضغط لاختيار اليوم
   complete: مكتمل
   partlyMarked: معلّم جزئياً
   notMarked: غير معلّم
   semantics: "يوم ${day: String}: ${status: String}"
-  daySemantics: "يوم ${weekday: String} ${day: String}: ${status: String}"
+  daySemantics: "يوم ${weekday: String} ${day: wholeNumber}: ${status: String}"
 water:
   title: "مية ${dayName: String}"
   titleToday: مية النهارده
@@ -43,21 +43,21 @@ checks:
 ringCounter:
   decrease: "إنقاص ${label: String}"
   increase: "زيادة ${label: String}"
-  semantics: "${label: String}: ${count: String} من ${target: String}"
-  completeSemantics: "${label: String}: ${count: String} من ${target: String}، مكتمل"
+  semantics: "${label: String}: ${count: wholeNumber} من ${target: wholeNumber}"
+  completeSemantics: "${label: String}: ${count: wholeNumber} من ${target: wholeNumber}، مكتمل"
 sacraments:
   communion: التناول
   confession: الاعتراف
 tree:
   waterBefore: "اسقيها قبل يوم ${date: String} عشان متدبلش"
-  statusSemantics: "${shape: String}، الحالة: ${thirst: String}، المرحلة ${stage: String}"
-  status: "الحالة: ${thirst: String} · المرحلة ${stage: String}"
+  statusSemantics: "${shape: String}، الحالة: ${thirst: String}، المرحلة ${stage: wholeNumber}"
+  status: "الحالة: ${thirst: String} · المرحلة ${stage: wholeNumber}"
 progressSheet:
   title: شجرتي ومستوايا
   streak: سلسلة الأيام
   longestStreak: أطول سلسلة
   countedItems: "بيتحسب في السلسلة: ${items: String}"
-  levelAndPart: "${levelName: String}، الجزء ${part: String}"
-  completeDays: "${done: String} من ${needed: String} يوم مكتمل"
-  levelProgressSemantics: "تقدم المستوى: ${done: String} من ${needed: String} يوم مكتمل"
-  nextMilestone: "الهدف الجاي: سلسلة ${days: String} يوم"
+  levelAndPart: "${levelName: String}، الجزء ${part: wholeNumber}"
+  completeDays: "${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل"
+  levelProgressSemantics: "تقدم المستوى: ${done: wholeNumber} من ${needed: wholeNumber} يوم مكتمل"
+  nextMilestone: "الهدف الجاي: سلسلة ${days: wholeNumber} يوم"

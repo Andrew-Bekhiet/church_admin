@@ -17,10 +17,10 @@ deleteDialog:
   explanation: هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.
   confirm: امسح
 book:
-  opened: "فتحوه ${count: String}"
-  finished: "خلّصوه ${count: String}"
+  opened: "فتحوه ${count: wholeNumber}"
+  finished: "خلّصوه ${count: wholeNumber}"
   delete: مسح الكتاب
-  pages: "${count: String} صفحة"
+  pages: "${count: wholeNumber} صفحة"
 form:
   title: ضيف كتاب للمكتبة
   driveUrl: لينك الكتاب من جوجل درايف

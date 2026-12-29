@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -50,7 +49,7 @@ class ServantTreeStatusCard extends StatelessWidget {
       label: texts.notebookDay.tree.statusSemantics(
         shape: shapeLabel,
         thirst: texts.notebook.treeThirst(thirst: thirstState),
-        stage: (tree?.stage ?? 0).inArabicDigits,
+        stage: tree?.stage ?? 0,
       ),
       child: Card.filled(
         color: notebookColors.thirstContainerColor(thirstState),
@@ -87,7 +86,7 @@ class ServantTreeStatusCard extends StatelessWidget {
                     Text(
                       texts.notebookDay.tree.status(
                         thirst: texts.notebook.treeThirst(thirst: thirstState),
-                        stage: (tree?.stage ?? 0).inArabicDigits,
+                        stage: tree?.stage ?? 0,
                       ),
                       style: textTheme.bodySmall?.copyWith(color: onContainer),
                     ),

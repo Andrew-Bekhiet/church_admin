@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 
 extension CoreApiExceptionUserMessage on CoreApiException {
@@ -15,7 +14,7 @@ extension CoreApiExceptionUserMessage on CoreApiException {
     CoreConflictException() => t.notebook.error.conflict,
     CoreValidationException() => t.notebook.error.invalid,
     CoreRateLimitedException(:final retryAfterSeconds) =>
-      t.notebook.error.rateLimited(seconds: retryAfterSeconds.inArabicDigits),
+      t.notebook.error.rateLimited(seconds: retryAfterSeconds),
     CoreServerException(requestId: final requestId?) =>
       t.notebook.error.serverRequest(requestId: requestId),
     CoreServerException() => t.notebook.error.server,

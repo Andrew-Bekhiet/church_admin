@@ -67,7 +67,7 @@ amount:
     few: "${count: wholeNumber} مستويات"
     other: "${count: wholeNumber} مستوى"
 earnedBy:
-  treeStage: "شجرتك توصل للمرحلة ${stage: String}."
+  treeStage: "شجرتك توصل للمرحلة ${stage: wholeNumber}."
   firstFruit: شجرتك تطرح أول ثمرها.
   levelOrdinals:
   - الأول
@@ -81,12 +81,12 @@ earnedBy:
   - التاسع
   - العاشر
   level: "توصل للمستوى ${ordinal: String}."
-  laterLevel: "توصل للمستوى ${level: String}."
+  laterLevel: "توصل للمستوى ${level: wholeNumber}."
   longestStreak: "تكمّل نوتتك @:notebookMedals.amount.days ورا بعض."
   completeDays: "تكمّل @:notebookMedals.amount.days في نوتتك."
   fruits: "شجرتك تطرح @:notebookMedals.amount.fruits."
 collection:
-  count: "${value: String} من ${goal: String} وسام"
+  count: "${value: wholeNumber} من ${goal: wholeNumber} وسام"
   next: "الجاي: ${medal: String}"
   lastEarned: "آخر وسام: ${medal: String}"
   noneEarned: لسه مفيش أوسمة، وأول وسام قريب

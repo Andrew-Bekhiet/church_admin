@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/tree_watering.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
@@ -90,7 +89,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
       ),
       _ => (
         texts.notebookDay.header.waterLeft(
-          count: waterLeft.inArabicDigits,
+          count: waterLeft,
           dayName: widget.dayName,
         ),
         thirst.needsAttention
@@ -167,7 +166,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                             tree.stage > 0
                                 ? texts.notebookDay.header.treeStage(
                                     shape: shapeLabel,
-                                    stage: tree.stage.inArabicDigits,
+                                    stage: tree.stage,
                                   )
                                 : shapeLabel,
                             key: ServantNotebookHeaderKeys.stage,
@@ -249,7 +248,7 @@ class _ServantNotebookHeaderState extends State<ServantNotebookHeader> {
                             Text(
                               texts.notebookDay.header.level(
                                 levelName: widget.levelName,
-                                part: progress.part.inArabicDigits,
+                                part: progress.part,
                               ),
                               key: ServantNotebookHeaderKeys.level,
                               style: textTheme.labelLarge?.copyWith(

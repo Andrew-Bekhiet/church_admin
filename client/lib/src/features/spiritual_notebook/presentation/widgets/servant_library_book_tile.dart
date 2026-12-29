@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_book.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
@@ -42,12 +41,12 @@ class ServantLibraryBookTile extends StatelessWidget {
         [
           ?book.category,
           if (book.pages case final pages?)
-            texts.notebookLibrary.book.pages(count: pages.inArabicDigits),
+            texts.notebookLibrary.book.pages(count: pages),
           texts.notebookLibrary.book.opened(
-            count: book.openedCount.inArabicDigits,
+            count: book.openedCount,
           ),
           texts.notebookLibrary.book.finished(
-            count: book.finishedCount.inArabicDigits,
+            count: book.finishedCount,
           ),
         ].join(texts.notebook.listSeparator),
       ),

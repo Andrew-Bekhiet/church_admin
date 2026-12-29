@@ -11,7 +11,7 @@ tabs:
   people: المخدومين
   followUp: المتابعة
   requests: الطلبات
-  requestsCount: "الطلبات (${count: String})"
+  requestsCount: "الطلبات (${count: wholeNumber})"
 people:
   addedLater: أول ما يتضافوا هيظهروا هنا.
   followedServants: الخدام اللي بتتابعهم في «المتابعة».
@@ -31,7 +31,7 @@ followUp:
   needsFollowUpHint: اضغط لعرض المحتاجين متابعة
   thirsty: شجرتهم عطشانة
   thirstyHint: اضغط لعرض اللي شجرتهم عطشانة
-  encourageAll: "شجّع المحتاجين (${count: String})"
+  encourageAll: "شجّع المحتاجين (${count: wholeNumber})"
   leaderboard: ترتيب الفصل
   leaderboardHint: شوف نقط وترتيب السنة الدراسية
   filter(context=ServantCohortFilter, param=filter):
@@ -43,7 +43,7 @@ followUp:
 encouragement:
   forAllTitle: تشجيع لكل اللي محتاجين تشجيع
   forMemberTitle: "تشجيع لـ ${name: String}"
-  sentToAll: "اتبعت تشجيع لـ ${count: String}"
+  sentToAll: "اتبعت تشجيع لـ ${count: wholeNumber}"
   dailyLimit: وصلت للحد اليومي للتشجيع (٥ مرات يومياً)
   notLinked: لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش
   notSent: تعذر إرسال التشجيع
@@ -79,12 +79,12 @@ memberDay:
   title: "علامات يوم ${date: String}"
 lastSevenDays:
   title: آخر ٧ أيام
-  complete: "${count: String} من ٧ كاملين"
+  complete: "${count: wholeNumber} من ٧ كاملين"
   dayHint: اضغط لعرض علامات اليوم
-  semantics: "كمّل ${count: String} من ${days: String} أيام"
+  semantics: "كمّل ${count: wholeNumber} من ${days: wholeNumber} أيام"
 memberStats:
   streak: سلسلة الأيام
-  levelAndPart: "المستوى (ج${part: String})"
+  levelAndPart: "المستوى (ج${part: wholeNumber})"
   medals: وسام
   medalsHint: اضغط لعرض الأوسمة
 contact:
@@ -96,9 +96,9 @@ contact:
   call: اتصال
 memberTile:
   notLinked: لسه مفعّلش الأبلكيشن
-  lastDay: "النهارده آخر يوم لشجرته، سلسلة ${streak: String}"
-  needsEncouragement: "محتاج تشجيع، ${days: String} من ٧ أيام"
-  status: "${days: String} من ٧ أيام، المستوى ${level: String}، سلسلة ${streak: String}"
+  lastDay: "النهارده آخر يوم لشجرته، سلسلة ${streak: wholeNumber}"
+  needsEncouragement: "محتاج تشجيع، ${days: wholeNumber} من ٧ أيام"
+  status: "${days: wholeNumber} من ٧ أيام، المستوى ${level: wholeNumber}، سلسلة ${streak: wholeNumber}"
   semantics: "${name: String}، ${status: String}"
   openHint: اضغط لفتح صفحة المخدوم
 memberTree:
@@ -121,9 +121,9 @@ leaderboard:
   completeItem: كل بند مكتمل
   completeDay: اليوم الكامل
   finishedBook: كتاب مكتمل
-  items: "البنود (${count: String})"
-  completeDays: "الأيام الكاملة (${count: String})"
-  books: "الكتب (${count: String})"
+  items: "البنود (${count: wholeNumber})"
+  completeDays: "الأيام الكاملة (${count: wholeNumber})"
+  books: "الكتب (${count: wholeNumber})"
   openMember: صفحة المخدوم
   everyone: مشوار الكل
   rowHint: اضغط لعرض تفاصيل النقط
@@ -132,6 +132,6 @@ leaderboard:
   periodChoice(context=LeaderboardPeriod, param=period):
     year: السنة (من النيروز)
     month: الشهر ده
-  points: "${points: String} نقطة"
-  entrySemantics: "المركز ${rank: String}، ${name: String}، ${points: String} نقطة"
-memberCount: "${count: String} مخدوم"
+  points: "${points: wholeNumber} نقطة"
+  entrySemantics: "المركز ${rank: wholeNumber}، ${name: String}، ${points: wholeNumber} نقطة"
+memberCount: "${count: wholeNumber} مخدوم"

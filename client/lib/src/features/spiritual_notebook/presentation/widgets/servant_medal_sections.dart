@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
@@ -54,11 +53,8 @@ class ServantMedalSections extends StatelessWidget {
                       ),
                       Text(
                         texts.notebook.valueOfGoal(
-                          value: medals
-                              .whereType<EarnedMedal>()
-                              .length
-                              .inArabicDigits,
-                          goal: medals.length.inArabicDigits,
+                          value: medals.whereType<EarnedMedal>().length,
+                          goal: medals.length,
                         ),
                         key: ServantMedalSectionsKeys.countFor(category),
                         style: textTheme.bodySmall?.copyWith(

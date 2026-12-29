@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
@@ -30,8 +29,8 @@ class MedalCollection with _$MedalCollection {
 
   /// «٢ من ١٤ وسام».
   String get countInWords => t.notebookMedals.collection.count(
-    value: earned.length.inArabicDigits,
-    goal: totalCount.inArabicDigits,
+    value: earned.length,
+    goal: totalCount,
   );
 
   /// The medal earned last; of two earned the same day, the later in the

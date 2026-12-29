@@ -98,7 +98,7 @@ class ServantProgressSheet extends StatelessWidget {
           if (nextMilestone != null)
             Text(
               texts.notebookDay.progressSheet.nextMilestone(
-                days: nextMilestone.inArabicDigits,
+                days: nextMilestone,
               ),
               key: ServantProgressSheetKeys.nextMilestone,
               style: textTheme.bodyMedium,
@@ -128,9 +128,9 @@ class ServantProgressSheet extends StatelessWidget {
                       levelName:
                           levelName ??
                           texts.notebook.level(
-                            level: progress.level.inArabicDigits,
+                            level: progress.level,
                           ),
-                      part: progress.part.inArabicDigits,
+                      part: progress.part,
                     ),
                     key: ServantProgressSheetKeys.levelTitle,
                     style: textTheme.titleMedium?.copyWith(
@@ -139,8 +139,8 @@ class ServantProgressSheet extends StatelessWidget {
                   ),
                   Text(
                     texts.notebookDay.progressSheet.completeDays(
-                      done: progress.completeDays.inArabicDigits,
-                      needed: progress.daysNeeded.inArabicDigits,
+                      done: progress.completeDays,
+                      needed: progress.daysNeeded,
                     ),
                     style: textTheme.bodySmall?.copyWith(
                       color: colorScheme.onSurfaceVariant,
@@ -149,8 +149,8 @@ class ServantProgressSheet extends StatelessWidget {
                   Semantics(
                     label: texts.notebookDay.progressSheet
                         .levelProgressSemantics(
-                          done: progress.completeDays.inArabicDigits,
-                          needed: progress.daysNeeded.inArabicDigits,
+                          done: progress.completeDays,
+                          needed: progress.daysNeeded,
                         ),
                     child: ServantCardProgressBar(
                       key: ServantProgressSheetKeys.levelProgressBar,

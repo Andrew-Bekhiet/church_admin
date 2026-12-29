@@ -66,9 +66,9 @@ class ServantLeaderboardBoard extends StatelessWidget {
                   container: true,
                   button: true,
                   label: texts.leaderboard.entrySemantics(
-                    rank: entry.rank.inArabicDigits,
+                    rank: entry.rank,
                     name: entry.name,
-                    points: entry.points.inArabicDigits,
+                    points: entry.points,
                   ),
                   hint: texts.leaderboard.rowHint,
                   child: ListTile(

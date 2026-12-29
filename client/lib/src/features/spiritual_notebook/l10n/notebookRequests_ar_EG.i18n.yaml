@@ -4,10 +4,10 @@ noClassesTitle: مفيش طلبات هنا
 noClassesHint: الطلبات بتوصل لخادم الفصل، ولسه مفيش فصل متسجل ليك.
 allClasses: كل فصولك في مكان واحد
 sections:
-  join: "انضمام (${count: String})"
-  edit: "تعديل بيانات (${count: String})"
+  join: "انضمام (${count: wholeNumber})"
+  edit: "تعديل بيانات (${count: wholeNumber})"
 bell:
-  newRequests: "الطلبات، ${count: String} جديدة"
+  newRequests: "الطلبات، ${count: wholeNumber} جديدة"
 outcome:
   linkApproved: "تم قبول طلب ${name: String}"
   linkRejected: "تم رفض طلب ${name: String}"
@@ -20,8 +20,8 @@ outcome:
   noLinksApproved: مفيش طلبات اتأكدت
   oneLinkApproved: تم تأكيد طلب واحد
   twoLinksApproved: تم تأكيد طلبين
-  fewLinksApproved: "تم تأكيد ${count: String} طلبات"
-  linksApproved: "تم تأكيد ${count: String} طلب"
+  fewLinksApproved: "تم تأكيد ${count: wholeNumber} طلبات"
+  linksApproved: "تم تأكيد ${count: wholeNumber} طلب"
 link:
   tier(context=LinkRequestTier, param=tier):
     high: تطابق قوي
@@ -99,7 +99,7 @@ studyYear:
     firstSecondary: أولى ثانوي
     secondSecondary: تانية ثانوي
     thirdSecondary: تالتة ثانوي
-  university: "جامعة (سنة ${year: String})"
+  university: "جامعة (سنة ${year: wholeNumber})"
 invite:
   title: لينك الدعوة
   create: "اعمل لينك دعوة لـ${className: String}"

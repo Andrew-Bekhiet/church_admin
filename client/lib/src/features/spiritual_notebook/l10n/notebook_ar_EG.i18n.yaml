@@ -1,5 +1,5 @@
 listSeparator: "، "
-valueOfGoal: "${value: String} من ${goal: String}"
+valueOfGoal: "${value: wholeNumber} من ${goal: wholeNumber}"
 actions:
   retry: إعادة المحاولة
   tryAgain: جرّب تاني
@@ -26,7 +26,7 @@ error:
   personNotSynced: لسه بيتجهز، جرّب بعدين.
   conflict: العملية اتنفذت قبل كده أو فيها تعارض.
   invalid: البيانات المدخلة غير صحيحة، راجعها وجرّب تاني.
-  rateLimited: "وصلت للحد المسموح، جرّب تاني بعد ${seconds: String} ثانية."
+  rateLimited: "وصلت للحد المسموح، جرّب تاني بعد ${seconds: wholeNumber} ثانية."
   server: حصلت مشكلة، جرّب تاني بعد شوية.
   serverRequest: "حصلت مشكلة، جرّب تاني بعد شوية. رقم الطلب: ${requestId: String}"
 messageError(context=ServantMessageError, param=error):
@@ -92,11 +92,11 @@ treeThirst(context=TreeThirstState, param=thirst):
   wilting: بتذبل
   lastDay: النهارده آخر يوم لشجرته
   dead: ماتت
-level: "المستوى ${level: String}"
+level: "المستوى ${level: wholeNumber}"
 streak:
   first: أول يوم
   two: يومين ورا بعض
-  few: "${days: String} أيام ورا بعض"
-  many: "${days: String} يوم ورا بعض"
+  few: "${days: wholeNumber} أيام ورا بعض"
+  many: "${days: wholeNumber} يوم ورا بعض"
 unknownItem: بند في قانونك
 unknownTreeShape: شجرة جديدة

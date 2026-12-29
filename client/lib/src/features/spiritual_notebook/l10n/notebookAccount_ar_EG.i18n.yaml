@@ -25,7 +25,7 @@ followers:
   lastViewed: "آخر مرة بص: ${date: String}"
   neverViewed: لسه مبصّش على نوتتك
 inbox:
-  title: "الإشعارات (${count: String} غير مقروء)"
+  title: "الإشعارات (${count: wholeNumber} غير مقروء)"
   empty: مفيش إشعارات دلوقتي.
   loadMore: عرض المزيد
 notifications:

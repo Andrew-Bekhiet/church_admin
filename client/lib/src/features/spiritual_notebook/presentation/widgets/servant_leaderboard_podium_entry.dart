@@ -28,9 +28,9 @@ class ServantLeaderboardPodiumEntry extends StatelessWidget {
       button: true,
       excludeSemantics: true,
       label: texts.leaderboard.entrySemantics(
-        rank: entry.rank.inArabicDigits,
+        rank: entry.rank,
         name: entry.name,
-        points: entry.points.inArabicDigits,
+        points: entry.points,
       ),
       hint: texts.leaderboard.rowHint,
       child: InkWell(
@@ -65,7 +65,7 @@ class ServantLeaderboardPodiumEntry extends StatelessWidget {
                   overflow: TextOverflow.ellipsis,
                 ),
                 Text(
-                  texts.leaderboard.points(points: entry.points.inArabicDigits),
+                  texts.leaderboard.points(points: entry.points),
                   style: textTheme.labelMedium,
                 ),
               ],

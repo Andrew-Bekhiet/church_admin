@@ -12,7 +12,7 @@ ruleName:
 origin:
   from: "من ${from: String}"
   setBy: "حطّه ${name: String}"
-  raised: "زوّده ${rule: String} لـ ${target: String}"
+  raised: "زوّده ${rule: String} لـ ${target: wholeNumber}"
 setBy:
   program: من البرنامج
   personal: شخصي
@@ -30,12 +30,12 @@ item:
     two: إصحاحين في اليوم
     few: "${count: wholeNumber} إصحاحات في اليوم"
     other: "${count: wholeNumber} إصحاح في اليوم"
-  chapterRange: "من إصحاح ${from: String} لحد ${to: String}"
+  chapterRange: "من إصحاح ${from: wholeNumber} لحد ${to: wholeNumber}"
   free: بند حر
   check: علامة
-  target: "الهدف: ${target: String}"
+  target: "الهدف: ${target: wholeNumber}"
   detail: "${chapters: String}، ${perDay: String}"
-  dayChapters: "${from: String} لحد ${to: String}"
+  dayChapters: "${from: wholeNumber} لحد ${to: wholeNumber}"
 targetStepper:
   dailyTarget: الهدف اليومي
   chaptersPerDay: إصحاحات في اليوم
@@ -64,7 +64,7 @@ levelDialog:
   title: تعديل المستوى
   level: المستوى
   part: الجزء
-  partOption: "الجزء ${part: String}"
+  partOption: "الجزء ${part: wholeNumber}"
   startsTomorrow: الجزء الجديد بيبدأ من بكرة، والأيام الكاملة بتبدأ من الأول.
 addItem:
   title: ضيف بند
@@ -88,7 +88,7 @@ readingItem:
 bookPicker:
   hint: دوّر على السفر
   noMatch: مفيش سفر بالاسم ده
-  chapterCount: "عدد الإصحاحات: ${count: String}"
+  chapterCount: "عدد الإصحاحات: ${count: wholeNumber}"
 groupRules:
   title: "قانون ${cohortName: String}"
   fallbackTitle: القوانين

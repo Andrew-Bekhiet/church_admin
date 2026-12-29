@@ -38,8 +38,8 @@ class ReadingSpec with _$ReadingSpec {
 
   /// Its chapters in words («من إصحاح ١ لحد ٢٨»).
   String get chaptersInWords => t.notebookRules.item.chapterRange(
-    from: fromChapter.inArabicDigits,
-    to: toChapter.inArabicDigits,
+    from: fromChapter,
+    to: toChapter,
   );
 
   /// A day's reading: its book and chapters («أعمال الرسل ٣», «أعمال الرسل ٣
@@ -48,8 +48,8 @@ class ReadingSpec with _$ReadingSpec {
     final chapters = fromChapter == toChapter
         ? fromChapter.inArabicDigits
         : t.notebookRules.item.dayChapters(
-            from: fromChapter.inArabicDigits,
-            to: toChapter.inArabicDigits,
+            from: fromChapter,
+            to: toChapter,
           );
 
     return '${bookName ?? book} $chapters';

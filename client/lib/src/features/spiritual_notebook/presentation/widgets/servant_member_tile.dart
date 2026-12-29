@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
@@ -154,19 +153,19 @@ class ServantMemberTile extends StatelessWidget {
     if (!member.linked) return t.notebookClass.memberTile.notLinked;
     if (member.treeThirstState == TreeThirstState.lastDay) {
       return t.notebookClass.memberTile.lastDay(
-        streak: member.streak.inArabicDigits,
+        streak: member.streak,
       );
     }
     if (member.needsEncouragement) {
       return t.notebookClass.memberTile.needsEncouragement(
-        days: member.completeDaysLast7.inArabicDigits,
+        days: member.completeDaysLast7,
       );
     }
 
     return t.notebookClass.memberTile.status(
-      days: member.completeDaysLast7.inArabicDigits,
-      level: member.level.inArabicDigits,
-      streak: member.streak.inArabicDigits,
+      days: member.completeDaysLast7,
+      level: member.level,
+      streak: member.streak,
     );
   }
 }
