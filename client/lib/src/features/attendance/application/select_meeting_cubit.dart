@@ -1,15 +1,23 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/attendance/application/select_meeting_state.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class SelectMeetingCubit extends Cubit<SelectMeetingState> {
   final PaginatableStreamBase<Meeting> _meetings;
+  final LoggingService _loggingService;
   late final StreamSubscription<List<Meeting>> _meetingsSubscription;
 
-  SelectMeetingCubit({MeetingsDAO? dao})
-    : _meetings = (dao ?? DatabaseService.I.meetings).streamAllInListingOrder(),
-      super(const SelectMeetingLoading()) {
+  SelectMeetingCubit({
+    required MeetingsDAO meetingsDao,
+    required this._loggingService,
+  }) : _meetings = meetingsDao.streamAllInListingOrder(),
+       super(const SelectMeetingLoading()) {
     _meetingsSubscription = _meetings.listen(
       _showUnarchivedMeetings,
       onError: _reportAndShowLoadError,
@@ -25,7 +33,7 @@ class SelectMeetingCubit extends Cubit<SelectMeetingState> {
 
   void _reportAndShowLoadError(Object error, StackTrace stackTrace) {
     unawaited(
-      LoggingService.I.exception(
+      _loggingService.exception(
         LogRecord(
           moduleName: '$SelectMeetingCubit',
           error: error,

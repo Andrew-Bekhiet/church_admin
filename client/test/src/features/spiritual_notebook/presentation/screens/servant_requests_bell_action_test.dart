@@ -1,9 +1,24 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_session_manager.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_session_tokens.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_requests_bell_action.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_requests_bell.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../support/servant_requests_fixtures.dart';
 
@@ -103,7 +118,13 @@ void main() {
         },
       );
       addTearDown(router.dispose);
-      await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+      await tester.pumpWidget(
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        ),
+      );
       await tester.pumpAndSettle();
     }
 

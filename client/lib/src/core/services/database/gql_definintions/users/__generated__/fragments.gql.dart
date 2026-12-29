@@ -10,7 +10,8 @@ import '../../persons/__generated__/fragments.gql.dart';
 import '../../services/__generated__/fragments.gql.dart';
 import '../../users_preferences/__generated__/fragments.gql.dart';
 
-import 'package:church_admin/src/core/graphql/scalars.dart';
+import 'package:church_admin/src/core/graphql/scalars/timestamptz.dart';
+import 'package:church_admin/src/core/graphql/scalars/uuid.dart';
 import 'package:gql/ast.dart';
 
 class Fragment_User implements Fragment_UserNoPhoto {

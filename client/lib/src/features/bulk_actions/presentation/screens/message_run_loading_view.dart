@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/message_run_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 typedef _SkeletonBlockSize = ({double height, double widthFactor});
@@ -22,6 +23,7 @@ class MessageRunLoadingView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final blockDecoration = ShapeDecoration(
@@ -53,11 +55,11 @@ class MessageRunLoadingView extends StatelessWidget {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'نجمع أرقام الهواتف…',
+                      texts.loading.title,
                       style: textTheme.titleMedium,
                     ),
                     Text(
-                      'أرقام المخدومين وأسرهم، لنعرف إلى من نرسل',
+                      texts.loading.subtitle,
                       style: textTheme.bodyMedium?.copyWith(
                         color: colorScheme.onSurfaceVariant,
                       ),

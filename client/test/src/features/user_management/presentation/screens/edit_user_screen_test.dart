@@ -1,7 +1,20 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/presentation/screens/edit_user_screen.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_form.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';

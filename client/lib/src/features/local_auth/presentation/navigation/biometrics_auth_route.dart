@@ -17,9 +17,9 @@ class BiometricsAuthRoute extends AppRoute {
   Widget build(BuildContext context) => BiometricsAuthScreen(next: next);
 
   @override
-  AppRoute? redirect() {
-    final AuthBloc authBloc = AuthBloc.I;
-    final LocalAuthService localAuthService = LocalAuthService.I;
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    final authBloc = inputs.authBloc;
+    final localAuthService = inputs.localAuthService;
     final nextStillLocked = switch (next) {
       final next? => localAuthService.shouldAuthenticateForRoute(next),
       null => false,

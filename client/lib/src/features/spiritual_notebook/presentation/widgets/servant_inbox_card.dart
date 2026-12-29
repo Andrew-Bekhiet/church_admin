@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,6 +34,7 @@ class ServantInboxCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
     final colorScheme = ColorScheme.of(context);
     if (items.isEmpty) {
       return Card.outlined(
@@ -38,7 +43,7 @@ class ServantInboxCard extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsetsDirectional.all(14),
           child: Text(
-            'مفيش إشعارات دلوقتي.',
+            texts.inbox.empty,
             style: TextTheme.of(
               context,
             ).bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
@@ -82,7 +87,7 @@ class ServantInboxCard extends StatelessWidget {
               key: ServantInboxCardKeys.loadMoreButton,
               onPressed: isLoadingMore ? null : onLoadMore,
               child: ServantProgressButtonLabel.keepingSize(
-                label: 'عرض المزيد',
+                label: texts.inbox.loadMore,
                 isInProgress: isLoadingMore,
                 progressKey: ServantInboxCardKeys.loadMoreProgress,
               ),

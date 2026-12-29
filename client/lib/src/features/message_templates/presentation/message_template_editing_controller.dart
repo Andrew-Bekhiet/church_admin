@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/message_templates/domain/models/message_template.dart';
+import 'package:church_admin/src/features/message_templates/presentation/text_replacement.dart';
+import 'package:church_admin/src/features/message_templates/presentation/widgets/placeholder_chip.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 

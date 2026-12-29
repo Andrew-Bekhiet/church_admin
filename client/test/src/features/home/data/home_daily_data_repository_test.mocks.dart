@@ -5,9 +5,17 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i3;
+import 'dart:async' as _i6;
 
-import 'package:church_admin/church_admin.dart' as _i2;
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
+    as _i2;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i4;
+import 'package:church_admin/src/core/repos/sync_kv_store.dart' as _i7;
+import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart'
+    as _i3;
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart'
+    as _i5;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -36,29 +44,29 @@ class _FakePaginatableStreamBase_0<T> extends _i1.SmartFake
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockAdvancedQueryParser extends _i1.Mock
-    implements _i2.AdvancedQueryParser {
+    implements _i3.AdvancedQueryParser {
   @override
-  _i2.PaginatableStreamBase<_i2.ViewableWithID> createPaginatableStream(
-    _i2.AdvancedQuery? query, [
-    _i3.Stream<String?>? searchStream,
+  _i2.PaginatableStreamBase<_i4.ViewableWithID> createPaginatableStream(
+    _i5.AdvancedQuery? query, [
+    _i6.Stream<String?>? searchStream,
   ]) => (super.noSuchMethod(
     Invocation.method(#createPaginatableStream, [query, searchStream]),
-    returnValue: _FakePaginatableStreamBase_0<_i2.ViewableWithID>(
+    returnValue: _FakePaginatableStreamBase_0<_i4.ViewableWithID>(
       this,
       Invocation.method(#createPaginatableStream, [query, searchStream]),
     ),
-    returnValueForMissingStub: _FakePaginatableStreamBase_0<_i2.ViewableWithID>(
+    returnValueForMissingStub: _FakePaginatableStreamBase_0<_i4.ViewableWithID>(
       this,
       Invocation.method(#createPaginatableStream, [query, searchStream]),
     ),
-  ) as _i2.PaginatableStreamBase<_i2.ViewableWithID>);
+  ) as _i2.PaginatableStreamBase<_i4.ViewableWithID>);
 }
 
 /// A class which mocks [SyncKVStore].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockSyncKVStore extends _i1.Mock
-    implements _i2.SyncKVStore<Map<dynamic, dynamic>> {
+    implements _i7.SyncKVStore<Map<dynamic, dynamic>> {
   @override
   Map<dynamic, dynamic>? get(String? key) => (super.noSuchMethod(
     Invocation.method(#get, [key]),
@@ -85,25 +93,25 @@ class MockSyncKVStore extends _i1.Mock
   );
 
   @override
-  _i3.Future<void> flush() => (super.noSuchMethod(
+  _i6.Future<void> flush() => (super.noSuchMethod(
     Invocation.method(#flush, []),
-    returnValue: _i3.Future<void>.value(),
-    returnValueForMissingStub: _i3.Future<void>.value(),
-  ) as _i3.Future<void>);
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
-  _i3.Future<void> clear() => (super.noSuchMethod(
+  _i6.Future<void> clear() => (super.noSuchMethod(
     Invocation.method(#clear, []),
-    returnValue: _i3.Future<void>.value(),
-    returnValueForMissingStub: _i3.Future<void>.value(),
-  ) as _i3.Future<void>);
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
-  _i3.Future<void> close() => (super.noSuchMethod(
+  _i6.Future<void> close() => (super.noSuchMethod(
     Invocation.method(#close, []),
-    returnValue: _i3.Future<void>.value(),
-    returnValueForMissingStub: _i3.Future<void>.value(),
-  ) as _i3.Future<void>);
+    returnValue: _i6.Future<void>.value(),
+    returnValueForMissingStub: _i6.Future<void>.value(),
+  ) as _i6.Future<void>);
 
   @override
   bool containsKey(String? key) => (super.noSuchMethod(

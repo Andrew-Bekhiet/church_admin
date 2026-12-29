@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:io' show HttpStatus;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_error_mapper.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_config.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:dio/dio.dart';
 
 class CoreHttpClient {

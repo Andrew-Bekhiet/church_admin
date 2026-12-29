@@ -1,8 +1,16 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_indicator.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_admin_scope_widget.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_provider_scope.dart';
 import '../../../../fakes/fake_object_icons.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../utils.dart';
@@ -66,7 +74,13 @@ void main() {
 
       testWidgets('on a $container are $names', (tester) async {
         await tester.pumpWidget(
-          MaterialApp(home: AdminOnDataIndicator(adminOnData: scope)),
+          TestProviderScope(
+            child: TranslationProvider(
+              child: MaterialApp(
+                home: AdminOnDataIndicator(adminOnData: scope),
+              ),
+            ),
+          ),
         );
 
         expect(
@@ -93,15 +107,21 @@ void main() {
     addTearDown(tester.view.reset);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Directionality(
-            textDirection: TextDirection.rtl,
-            child: EditUserAdminScopeWidget(
-              userAdminScope: AdminScopeFixture.withEveryPermission(service),
-              canGiveAttendanceExport: true,
-              onChanged: (_) {},
-              onDelete: () {},
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: Directionality(
+                textDirection: TextDirection.rtl,
+                child: EditUserAdminScopeWidget(
+                  userAdminScope: AdminScopeFixture.withEveryPermission(
+                    service,
+                  ),
+                  canGiveAttendanceExport: true,
+                  onChanged: (_) {},
+                  onDelete: () {},
+                ),
+              ),
             ),
           ),
         ),

@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
+import 'package:church_admin/src/features/home/data/home_daily_data_repository.dart';
+import 'package:church_admin/src/features/home/data/sneksar.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';

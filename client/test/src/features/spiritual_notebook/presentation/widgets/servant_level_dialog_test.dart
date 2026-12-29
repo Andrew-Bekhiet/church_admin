@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_levels_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

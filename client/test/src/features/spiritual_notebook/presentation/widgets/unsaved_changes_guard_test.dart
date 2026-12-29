@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -21,23 +27,26 @@ void main() {
     LeavingWords? words,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        home: Builder(
-          builder: (context) => TextButton(
-            key: open,
-            onPressed: () => results.add(
-              Navigator.of(context).push<Object?>(
-                MaterialPageRoute<Object?>(
-                  builder: (context) => UnsavedChangesGuard(
-                    hasUnsavedChanges: hasUnsavedChanges,
-                    isSaving: isSaving,
-                    words: words ?? LeavingWords.ruleEditor(isSaving: isSaving),
-                    child: const Scaffold(key: editor),
+      TranslationProvider(
+        child: MaterialApp(
+          home: Builder(
+            builder: (context) => TextButton(
+              key: open,
+              onPressed: () => results.add(
+                Navigator.of(context).push<Object?>(
+                  MaterialPageRoute<Object?>(
+                    builder: (context) => UnsavedChangesGuard(
+                      hasUnsavedChanges: hasUnsavedChanges,
+                      isSaving: isSaving,
+                      words:
+                          words ?? LeavingWords.ruleEditor(isSaving: isSaving),
+                      child: const Scaffold(key: editor),
+                    ),
                   ),
                 ),
               ),
+              child: const SizedBox.shrink(),
             ),
-            child: const SizedBox.shrink(),
           ),
         ),
       ),
@@ -159,14 +168,16 @@ void main() {
       final isSaving = ValueNotifier(true);
       addTearDown(isSaving.dispose);
       await tester.pumpWidget(
-        MaterialApp(
-          home: ValueListenableBuilder<bool>(
-            valueListenable: isSaving,
-            builder: (context, saving, _) => UnsavedChangesGuard(
-              hasUnsavedChanges: true,
-              isSaving: saving,
-              words: LeavingWords.ruleEditor(isSaving: saving),
-              child: const Scaffold(key: editor),
+        TranslationProvider(
+          child: MaterialApp(
+            home: ValueListenableBuilder<bool>(
+              valueListenable: isSaving,
+              builder: (context, saving, _) => UnsavedChangesGuard(
+                hasUnsavedChanges: true,
+                isSaving: saving,
+                words: LeavingWords.ruleEditor(isSaving: saving),
+                child: const Scaffold(key: editor),
+              ),
             ),
           ),
         ),

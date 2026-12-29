@@ -1,7 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../test_provider_scope.dart';
 
 abstract final class SpiritualNotebookTestApp {
   /// Pumps [child] in an RTL app in the app's locale, whose localizations
@@ -14,14 +18,18 @@ abstract final class SpiritualNotebookTestApp {
     bool disableAnimations = false,
     ThemeData? theme,
   }) => tester.pumpWidget(
-    MaterialApp(
-      localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      supportedLocales: const [Locale('ar', 'EG')],
-      locale: const Locale('ar', 'EG'),
-      theme: theme ?? _themeOf(brightness),
-      builder: (context, appChild) =>
-          _inRtl(context, appChild, disableAnimations: disableAnimations),
-      home: Scaffold(body: child),
+    TestProviderScope(
+      child: TranslationProvider(
+        child: MaterialApp(
+          localizationsDelegates: GlobalMaterialLocalizations.delegates,
+          supportedLocales: const [Locale('ar', 'EG')],
+          locale: const Locale('ar', 'EG'),
+          theme: theme ?? _themeOf(brightness),
+          builder: (context, appChild) =>
+              _inRtl(context, appChild, disableAnimations: disableAnimations),
+          home: Scaffold(body: child),
+        ),
+      ),
     ),
   );
 
@@ -36,14 +44,18 @@ abstract final class SpiritualNotebookTestApp {
       builder: (context, route) => route.build(context),
     );
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: config,
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        supportedLocales: const [Locale('ar', 'EG')],
-        locale: const Locale('ar', 'EG'),
-        theme: _themeOf(Brightness.light),
-        builder: (context, appChild) =>
-            _inRtl(context, appChild, disableAnimations: disableAnimations),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: config,
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            supportedLocales: const [Locale('ar', 'EG')],
+            locale: const Locale('ar', 'EG'),
+            theme: _themeOf(Brightness.light),
+            builder: (context, appChild) =>
+                _inRtl(context, appChild, disableAnimations: disableAnimations),
+          ),
+        ),
       ),
     );
 

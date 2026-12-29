@@ -1,0 +1,27 @@
+employeeCodeError(context=FingerprintEmployeeCodeError, param=error):
+  blank: اكتب رقم البصمة أولًا
+  alreadyLinked: هذا الرقم مسجَّل من قبل لهذا المخدوم أو لمخدوم آخر
+  changeNotSaved: تعذر حفظ التغيير، تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى
+lastSync:
+  loadingDetails: جارٍ معرفة وقت آخر مزامنة للبصمة
+  neverText: لا مزامنة بعد
+  neverDetails: لم تتم مزامنة البصمة حتى الآن
+  knownDetails: "آخر مزامنة للبصمة: ${time: String}"
+  unavailableDetails: تعذر معرفة وقت آخر مزامنة للبصمة
+idTile:
+  addedBy: "بواسطة ${name: String} • ${addedOn: String}"
+  removeTooltip: حذف الرقم
+idsButton:
+  tooltip: بصمة الحضور
+idsSheet:
+  title: بصمة الحضور
+  subtitle: "أرقام ${personName: String} على جهاز البصمة"
+  loadErrorTitle: تعذر تحميل أرقام البصمة
+  loadErrorDetail: تأكد من الاتصال بالإنترنت ثم افتح الصفحة مرة أخرى
+  emptyTitle: لا يوجد رقم بصمة بعد
+  emptyDetail: أضف رقم هذا المخدوم على جهاز البصمة ليُسجَّل حضوره تلقائيًا كلما وضع إصبعه على الجهاز
+  newCodeLabel: رقم البصمة الجديد
+  addButton: إضافة الرقم
+  removeTitle: "حذف رقم البصمة ${employeeCode: String}؟"
+  removeExplanation: "لن يُسجَّل حضور ${personName: String} تلقائيًا بهذا الرقم بعد حذفه"
+  removeConfirm: حذف

@@ -1,3 +1,4 @@
+import 'package:church_admin_generator/src/emitting/label_expression.dart';
 import 'package:church_admin_generator/src/model/registry_entry.dart';
 import 'package:code_builder/code_builder.dart';
 
@@ -59,7 +60,7 @@ final class RegistryClassBuilder {
     final queryableType = _queryableType(entry.typeName);
     final nameAndLabel = {
       'name': literalString(entry.typeName),
-      'label': literalString(entry.label),
+      'label': entry.label.expression,
     };
 
     return Field(

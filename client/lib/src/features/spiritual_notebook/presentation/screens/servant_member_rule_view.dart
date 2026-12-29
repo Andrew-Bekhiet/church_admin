@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_editor.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_locked_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_read_only_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A member's rule: read, or edited by a servant who may change it.

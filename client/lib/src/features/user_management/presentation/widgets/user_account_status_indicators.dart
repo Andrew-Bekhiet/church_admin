@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/user_account_status.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UserAccountStatusIndicators extends StatelessWidget {

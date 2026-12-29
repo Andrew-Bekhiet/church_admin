@@ -18,7 +18,7 @@ class NotFoundRoute extends HomeChildRoute {
     return Scaffold(
       appBar: AppBar(
         title: Text(
-          'حدث خطأ',
+          Translations.of(context).core.error.title,
           style: TextStyle(color: colorScheme.onErrorContainer),
         ),
         backgroundColor: colorScheme.errorContainer,

@@ -1,0 +1,38 @@
+keys:
+  data/models/user_permission.dart:
+    يجب تفعيل الحساب للسماح للمستخدم بالدخول: userManagement.editUserForm.approvalHint
+  presentation/screens/edit_user_screen.dart:
+    إضافة خادم: userManagement.editUser.createTitle
+  presentation/screens/manage_users_screen.dart:
+    إضافة خادم: userManagement.manageUsers.addUser
+  presentation/screens/view_user.dart:
+    يجب تفعيل الحساب للسماح للمستخدم بالدخول: userManagement.viewUser.notApprovedHint
+  presentation/widgets/admin_on_data_indicator.dart:
+    تسجيل الحضور لجميع المخدومين: userManagement.adminOnDataIndicator.recordAttendance
+    تسجيل الحضور لجميع الخدام: userManagement.adminOnDataIndicator.recordServantsAttendance
+    رؤية وتعديل عائلات المخدومين: userManagement.adminOnDataIndicator.writeRelatedFamilies
+    تعديل البيانات: userManagement.adminOnDataIndicator.edit
+    تصدير البيانات: userManagement.adminOnDataIndicator.export
+  presentation/widgets/admin_scope_permission_checkboxes.dart:
+    تسجيل الحضور لجميع المخدومين: userManagement.adminScopePermissions.recordAttendanceTitle
+    تسجيل الحضور لجميع الخدام: userManagement.adminScopePermissions.recordServantsAttendanceTitle
+    رؤية وتعديل عائلات المخدومين: userManagement.adminScopePermissions.writeRelatedFamiliesTitle
+    تعديل البيانات: userManagement.adminScopePermissions.writeDataTitle
+    تصدير البيانات: userManagement.adminScopePermissions.exportTitle
+  presentation/widgets/edit_admin_on_data_widget.dart:
+    إضافة أمانة جديدة: userManagement.editAdminOnData.add
+  presentation/widgets/edit_user_form.dart:
+    يجب تفعيل الحساب للسماح للمستخدم بالدخول: userManagement.editUserForm.approvalHint
+    المخدوم: userManagement.editUserForm.person
+    الحساب: userManagement.editUserForm.account
+  presentation/widgets/service_admin_scope_fields.dart:
+    السنة الدراسية: userManagement.serviceScopeFields.studyYear
+  presentation/widgets/user_account_card.dart:
+    الحساب: userManagement.accountCard.title
+  presentation/widgets/user_identity_fields.dart:
+    الاسم: userManagement.userFields.name
+    البريد الإلكتروني: userManagement.userFields.email
+  presentation/widgets/user_person_link_field.dart:
+    المخدوم: userManagement.personLinkField.person
+rewritten:
+  "السماح ب{}": nothing read it
