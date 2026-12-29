@@ -8,6 +8,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import globals from "globals";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { structure } from "./eslint.structure.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -16,9 +17,6 @@ const compat = new FlatCompat({
   recommendedConfig: js.configs.recommended,
   allConfig: js.configs.all,
 });
-
-const onlyThroughTheTransport =
-  "Reach Hasura through hasuraDataOrThrow: it throws on every failure, and its errors are safe to log.";
 
 export default defineConfig([
   globalIgnores(["lib/**/*"]),
@@ -56,14 +54,5 @@ export default defineConfig([
       "@typescript-eslint/no-non-null-assertion": "off",
     },
   },
-  {
-    files: ["src/**/*.ts"],
-    ignores: ["src/platform/hasura/hasura_data_or_throw.ts"],
-    rules: {
-      "no-restricted-imports": ["error", {
-        paths: [{ name: "axios", message: onlyThroughTheTransport }],
-        patterns: [{ group: ["**/secrets"], importNames: ["hasuraServer"], message: onlyThroughTheTransport }],
-      }],
-    },
-  },
+  structure,
 ]);
