@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 
 class LoggingSettings {
   static const LoggingSettings defaults = LoggingSettings();

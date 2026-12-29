@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_segment.dart';
 import 'package:material_ui/material_ui.dart';
 
 const double kAttendanceSummaryHeight = 48;
@@ -40,7 +43,8 @@ class AttendanceSummaryBar extends StatelessWidget {
                   key: AttendanceSummaryBarKeys.segmentFor(
                     AttendancePresenceFilter.present,
                   ),
-                  label: AttendancePresenceFilter.present.label,
+                  label: Translations.of(context).attendance
+                      .presence(filter: .present),
                   count: presentCount,
                   selected: filter == AttendancePresenceFilter.present,
                   onTap: () => onFilterTapped(AttendancePresenceFilter.present),
@@ -57,7 +61,8 @@ class AttendanceSummaryBar extends StatelessWidget {
                   key: AttendanceSummaryBarKeys.segmentFor(
                     AttendancePresenceFilter.absent,
                   ),
-                  label: AttendancePresenceFilter.absent.label,
+                  label: Translations.of(context).attendance
+                      .presence(filter: .absent),
                   count: absentCount,
                   selected: filter == AttendancePresenceFilter.absent,
                   onTap: () => onFilterTapped(AttendancePresenceFilter.absent),
@@ -74,7 +79,8 @@ class AttendanceSummaryBar extends StatelessWidget {
                   key: AttendanceSummaryBarKeys.segmentFor(
                     AttendancePresenceFilter.all,
                   ),
-                  label: AttendancePresenceFilter.all.label,
+                  label: Translations.of(context).attendance
+                      .presence(filter: .all),
                   count: totalCount,
                   selected: filter == AttendancePresenceFilter.all,
                   onTap: () => onFilterTapped(AttendancePresenceFilter.all),

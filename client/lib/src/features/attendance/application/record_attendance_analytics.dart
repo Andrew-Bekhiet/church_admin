@@ -1,6 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_save_tracking.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/application/undo_tracking_attendance_presenter.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 
 class RecordAttendanceAnalytics {
   static Iterable<AttendanceAnalyticsEvent> _rosterChangesBetween(
@@ -51,8 +63,7 @@ class RecordAttendanceAnalytics {
   (String meetingId, DateTime day)? _currentRoster;
   AttendanceRecordingMode? _trackedViewOnlyReason;
 
-  RecordAttendanceAnalytics(AnalyticsService? analyticsService)
-    : _analyticsService = analyticsService ?? AnalyticsService.I;
+  RecordAttendanceAnalytics(this._analyticsService);
 
   void track(AttendanceAnalyticsEvent event) => _analyticsService.track(event);
 
@@ -83,6 +94,12 @@ class RecordAttendanceAnalytics {
     _trackedViewOnlyReason = mode;
     track(AttendanceViewOnlyShow(meeting, reason: mode, day: selectedDate));
   }
+
+  void trackOldDayEditing(
+    Meeting meeting, {
+    required bool isOn,
+    required DateTime day,
+  }) => track(AttendanceOldDayEditingToggle(meeting, isOn: isOn, day: day));
 
   void maybeTrackDateChange(RecordAttendanceState roster, DateTime day) {
     if (roster is! RecordAttendanceLoaded) return;

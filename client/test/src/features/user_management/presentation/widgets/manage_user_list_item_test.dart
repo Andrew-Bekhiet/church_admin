@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
+import 'package:church_admin/src/features/user_management/domain/user_account_status.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_user_list_item.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_account_status_indicators.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -59,7 +65,7 @@ void main() {
     );
     expect(
       description.data,
-      UserType.fingerprintBot.automatedAccountDescription,
+      'يسجّل الحضور تلقائيًا من جهاز البصمة',
     );
   });
 

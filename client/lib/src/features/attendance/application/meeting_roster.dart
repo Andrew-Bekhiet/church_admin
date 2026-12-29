@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 
 /// The people a meeting expects, from the latest request only.
 class MeetingRoster {

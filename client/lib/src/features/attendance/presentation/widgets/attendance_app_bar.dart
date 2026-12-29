@@ -1,6 +1,26 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_audience_toggle.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_date_chip.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_overflow_menu.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/centered_unless_crowded_title_row.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_selector_button.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/select_meeting_bottom_sheet.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_cubit.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +55,7 @@ class AttendanceAppBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final cubit = context.read<RecordAttendanceCubit>();
 
     return SliverAppBar(
@@ -59,17 +80,14 @@ class AttendanceAppBar extends StatelessWidget {
               children: [
                 ?switch (mode) {
                   AttendanceRecordingMode.withoutRight =>
-                    const AttendanceViewOnlyChip(
+                    AttendanceViewOnlyChip(
                       icon: Symbols.lock,
-                      explanation: 'للعرض فقط، ليست لديك صلاحية تسجيل الحضور',
+                      explanation: texts.viewOnlyChip.withoutRight,
                     ),
                   AttendanceRecordingMode.viewingOldDay =>
-                    const AttendanceViewOnlyChip(
+                    AttendanceViewOnlyChip(
                       icon: Symbols.visibility,
-                      explanation:
-                          'للعرض فقط. للتعديل، اختر '
-                          '«${AttendanceOverflowMenu.startOldDayEditingLabel}» '
-                          'من القائمة',
+                      explanation: texts.viewOnlyChip.oldDay,
                     ),
                   AttendanceRecordingMode.recording ||
                   AttendanceRecordingMode.editingOldDay
@@ -149,7 +167,8 @@ class AttendanceAppBar extends StatelessWidget {
     );
     unawaited(
       MeetingsAnalysisRoute(
-        title: 'احصائيات ${meeting.name}',
+        title: Translations.of(context).attendance.appBar
+            .analysisTitle(meetingName: meeting.name),
         initialRangePreset: rangePreset,
         subject: MeetingAnalysisSubject(meeting),
       ).push(context),

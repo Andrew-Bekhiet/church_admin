@@ -1,4 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -209,7 +223,7 @@ void main() {
 
     test('are tagged as added by himself', () {
       expect(
-        ItemSource.fromJson(const {'kind': 'own'}).tagInWords(),
+        ItemSource.fromJson(const {'kind': 'own'}).tagIn(t),
         'ضافه لنفسه',
       );
     });

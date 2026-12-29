@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_candidate.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_tier.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_written.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/phone_match.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 

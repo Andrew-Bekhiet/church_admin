@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
+import 'package:church_admin/src/core/widgets/tooltip_chip.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_state.dart';
 import 'package:clock/clock.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -40,26 +44,29 @@ class _FingerprintLastSyncIndicatorState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).fingerprintAttendance;
     final (textKey, text, details) = switch (widget.state) {
       FingerprintLastSyncLoading() => (
         FingerprintLastSyncIndicatorKeys.loading,
         '…',
-        'جارٍ معرفة وقت آخر مزامنة للبصمة',
+        texts.lastSync.loadingDetails,
       ),
       FingerprintLastSyncNever() => (
         FingerprintLastSyncIndicatorKeys.neverSynced,
-        'لا مزامنة بعد',
-        'لم تتم مزامنة البصمة حتى الآن',
+        texts.lastSync.neverText,
+        texts.lastSync.neverDetails,
       ),
       FingerprintLastSyncKnown(:final time) => (
         FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
         time.toArabicElapsedTimeOrNowIfUnderAMinute(now: _now),
-        'آخر مزامنة للبصمة: ${time.toLocalArabicWeekdayDateAndTime()}',
+        texts.lastSync.knownDetails(
+          time: time.toLocalArabicWeekdayDateAndTime(),
+        ),
       ),
       FingerprintLastSyncUnavailable() => (
         FingerprintLastSyncIndicatorKeys.unavailable,
         '—',
-        'تعذر معرفة وقت آخر مزامنة للبصمة',
+        texts.lastSync.unavailableDetails,
       ),
     };
 

@@ -1,14 +1,16 @@
 import 'dart:async';
 
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
 
-import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_auth_bloc.dart';
 import '../support/push_registration_fixture.dart';
 
@@ -51,13 +53,6 @@ void main() {
     setUpAll(() => registerFallbackValue(<Permission>[]));
 
     setUp(() {
-      initGlobalProviderContainer([
-        loggingServiceProvider.overrideWithValue(FakeLoggingService()),
-        currentPlatformServiceProvider.overrideWithValue(
-          const CurrentPlatformService(PlatformValue.android),
-        ),
-      ]);
-      addTearDown(resetGlobalProviderContainer);
       fixture = PushRegistrationFixture();
       addTearDown(fixture.dispose);
       authBloc = MockAuthBloc();

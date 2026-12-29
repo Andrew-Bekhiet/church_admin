@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_ids_write.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class PersonFingerprintIdsState with Equatable {

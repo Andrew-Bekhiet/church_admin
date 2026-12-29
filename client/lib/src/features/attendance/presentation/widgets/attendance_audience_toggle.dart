@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceAudienceToggle extends StatelessWidget {
@@ -16,14 +17,18 @@ class AttendanceAudienceToggle extends StatelessWidget {
     final colorScheme = Theme.of(context).colorScheme;
 
     return SegmentedButton<AttendanceRosterAudienceView>(
-      segments: const [
+      segments: [
         ButtonSegment(
           value: AttendanceRosterAudienceView.persons,
-          label: Text('المخدومين'),
+          label: Text(
+            Translations.of(context).attendance.audience(audience: .persons),
+          ),
         ),
         ButtonSegment(
           value: AttendanceRosterAudienceView.servants,
-          label: Text('الخدام'),
+          label: Text(
+            Translations.of(context).attendance.audience(audience: .servants),
+          ),
         ),
       ],
       selected: {view},

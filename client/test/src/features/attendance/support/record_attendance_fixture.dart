@@ -1,7 +1,27 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart' show pumpEventQueue;
@@ -140,6 +160,7 @@ final class RecordAttendanceFixture {
           authBloc: authBloc,
           presenter: presenter,
           analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+          loggingService: FakeLoggingService(),
         ),
       );
 

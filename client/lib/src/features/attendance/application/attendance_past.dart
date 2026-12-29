@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, DateUtils;
 
 /// What was recorded for a meeting on the days before the one on the screen.
@@ -12,10 +15,11 @@ class AttendancePast {
 
   Set<DateTime> get recordedDays => _recordedDays;
 
-  AttendancePast(this._dao);
+  /// By the id of the person.
+  Map<String, PersonMeetingAttendanceAnalysis> get trackRecords =>
+      _trackRecords;
 
-  PersonMeetingAttendanceAnalysis? trackRecordOf(String personId) =>
-      _trackRecords[personId];
+  AttendancePast(this._dao);
 
   void clear() {
     _recordedDays = const {};

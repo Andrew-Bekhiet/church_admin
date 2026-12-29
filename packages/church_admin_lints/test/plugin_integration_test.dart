@@ -20,6 +20,8 @@ void main() {
       expect(
         _findingsIn(analysis),
         unorderedEquals([
+          'locked_box.dart:1 known_source_folders',
+          'locked_box.dart:1 layer_imports',
           'locked_box.dart:1 max_file_lines',
           'locked_box.dart:3 avoid_nested_cascade',
         ]),

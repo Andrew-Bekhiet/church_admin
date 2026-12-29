@@ -1,25 +1,40 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_account_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/servant_notice_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_account_content.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's account once his profile is known: one state of
 /// [ServantAccountScreen].
-class ServantAccountView extends StatefulWidget {
+class ServantAccountView extends ConsumerStatefulWidget {
   final CoreProfile profile;
 
   const ServantAccountView({required this.profile, super.key});
 
   @override
-  State<ServantAccountView> createState() => _ServantAccountViewState();
+  ConsumerState<ServantAccountView> createState() => _ServantAccountViewState();
 }
 
-class _ServantAccountViewState extends State<ServantAccountView> {
+class _ServantAccountViewState extends ConsumerState<ServantAccountView> {
   final _pending = PendingActionsCubit();
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAccount;
     final profile = widget.profile;
     final cubit = context.read<ServantAccountCubit>();
 
@@ -39,7 +54,7 @@ class _ServantAccountViewState extends State<ServantAccountView> {
         ),
         ServantAccountLoadFailed(:final error) => CoreStatusView.retryableError(
           key: ServantAccountScreenKeys.loadFailed,
-          title: 'تعذر تحميل حسابك',
+          title: texts.loadFailed,
           message: error.userMessage,
           onRetry: () => unawaited(cubit.load()),
         ),
@@ -48,7 +63,9 @@ class _ServantAccountViewState extends State<ServantAccountView> {
             bloc: _pending,
             builder: (_, pending) => ServantAccountContent(
               profile: profile,
-              showsWhoReadsAnswers: profile.hasRuleQuestions,
+              showsWhoReadsAnswers: profile.hasRuleQuestionsWith(
+                ref.read(featureFlagsRepoProvider),
+              ),
               state: loaded,
               readingInboxIds: {
                 for (final action in pending)

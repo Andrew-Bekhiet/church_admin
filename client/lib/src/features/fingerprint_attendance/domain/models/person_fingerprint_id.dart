@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:equatable/equatable.dart';
 
 class PersonFingerprintId extends Equatable {

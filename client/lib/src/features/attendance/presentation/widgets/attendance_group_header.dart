@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceGroupHeader extends StatelessWidget {
@@ -21,6 +22,7 @@ class AttendanceGroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance.groupHeader;
     final theme = Theme.of(context);
 
     return Material(
@@ -41,9 +43,15 @@ class AttendanceGroupHeader extends StatelessWidget {
                 child: Text(groupName, style: theme.textTheme.titleSmall),
               ),
               Text(
+                switch ((presentCount, absentCount)) {
+                  (final present?, final absent?) => texts.counts(
+                    present: present,
+                    absent: absent,
+                    total: totalCount,
+                  ),
+                  _ => texts.countsBeforeRecordsArrive(total: totalCount),
+                },
                 key: AttendanceGroupHeaderKeys.counts,
-                '${presentCount ?? '–'} حاضر | ${absentCount ?? '–'} غائب '
-                '| $totalCount الكل',
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),

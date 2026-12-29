@@ -1,5 +1,8 @@
-import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shared/recipient_status_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryHeader extends StatelessWidget {
@@ -14,13 +17,17 @@ class MessageSummaryHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final total = state.recipients.length;
     final unreachedCount = total - state.sent.length;
     final withPhoneCount = state.withPhone.length;
     final countSpan = TextSpan(
-      text: '${unreachedCount.inArabicDigits} من ${total.inArabicDigits}',
+      text: texts.summaryHeader.unreachedOfTotal(
+        unreached: unreachedCount,
+        total: total,
+      ),
       style: textTheme.titleMedium,
     );
 
@@ -36,7 +43,9 @@ class MessageSummaryHeader extends StatelessWidget {
         spacing: 6,
         children: [
           Text(
-            state.hasRemaining ? 'توقّف الإرسال' : 'انتهى الإرسال',
+            state.hasRemaining
+                ? texts.summaryHeader.stopped
+                : texts.summaryHeader.finished,
             style: textTheme.headlineMedium,
           ),
           Text.rich(
@@ -47,37 +56,27 @@ class MessageSummaryHeader extends StatelessWidget {
                 unreachedCount,
               )) {
                 (true, _) => [
-                  const TextSpan(text: 'بقي '),
+                  TextSpan(text: texts.summaryHeader.remainingPrefix),
                   countSpan,
                   TextSpan(
-                    text: Intl.plural(
-                      unreachedCount,
-                      one: ' لم تُرسل له بعد — راجعه بالأسفل.',
-                      two: ' لم تُرسل لهما بعد — راجعهما بالأسفل.',
-                      other: ' لم تُرسل لهم بعد — راجعهم بالأسفل.',
-                      locale: BulkActionsPhrases.locale,
+                    text: texts.summaryHeader.notSentYetTail(
+                      count: unreachedCount,
                     ),
                   ),
                 ],
 
                 (false, 0) => [
-                  const TextSpan(
-                    text:
-                        'فُتحت المحادثات مع الجميع ولم تصحّح '
-                        'أيًّا منها.',
+                  TextSpan(
+                    text: texts.summaryHeader.allOpenedNoneCorrected,
                   ),
                 ],
 
                 (false, _) => [
-                  const TextSpan(text: 'مررتَ على الجميع. بقي '),
+                  TextSpan(text: texts.summaryHeader.passedEveryonePrefix),
                   countSpan,
                   TextSpan(
-                    text: Intl.plural(
-                      unreachedCount,
-                      one: ' لم تُرسل له — تابعه بالأسفل.',
-                      two: ' لم تُرسل لهما — تابعهما بالأسفل.',
-                      other: ' لم تُرسل لهم — تابعهم بالأسفل.',
-                      locale: BulkActionsPhrases.locale,
+                    text: texts.summaryHeader.notSentTail(
+                      count: unreachedCount,
                     ),
                   ),
                 ],
@@ -91,9 +90,10 @@ class MessageSummaryHeader extends StatelessWidget {
           ),
           Text(
             key: MessageSummaryHeaderKeys.phoneCounts,
-            '${withPhoneCount.inArabicDigits} '
-            '${BulkActionsPhrases.haveAPhoneAgreeingWith(withPhoneCount)} · '
-            '${state.withoutPhone.length.inArabicDigits} بدون رقم',
+            texts.summaryHeader.phoneCounts(
+              count: withPhoneCount,
+              withoutPhone: state.withoutPhone.length,
+            ),
             style: textTheme.bodySmall?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),

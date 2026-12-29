@@ -1,0 +1,148 @@
+kind(context=AnswerKind, param=kind):
+  text: كتابة
+  verseText: آية وكتابة
+visibility(context=AnswerVisibility, param=visibility):
+  private: خاصة
+  shared: بتوصل لخدامك
+visibilityToFollower:
+  shared: توصل للخدام
+visibilityChoice(context=AnswerVisibility, param=visibility):
+  private: لأ، خاصة
+  shared: أيوه
+readers:
+  servant: خادم
+  anotherServant: خادم كمان
+  twoServants: خادمين
+  servants: "${count: wholeNumber} خدام"
+  oneWillRead: "${who: String} هيقراها"
+  manyWillRead: "${who: String} هيقروها"
+  nobodyElse: "${visibility: String}، محدش بيقراها غيرك"
+  loading: "${visibility: String}، بنجيب أساميهم"
+  loadFailed: "${visibility: String}، ومعرفناش نجيب أساميهم دلوقتي"
+  nobodyFollows: ومفيش حد بيشوف نوتتك دلوقتي
+question:
+  title: السؤال
+  noText: اكتب السؤال
+  textTooLong: "السؤال أطول من ${max: wholeNumber} حرف"
+  answer: الإجابة
+  answerAs: "الإجابة: ${kind: String}"
+  reachesServants: الإجابة توصل للخدام؟
+  countsInPoints: يحسب في النقط
+  newTitle: سؤال تأمل
+  editTitle: تعديل السؤال
+  add: ضيف السؤال
+  remove: شيل السؤال
+  previewOwn: هيظهر لك كده
+  previewMember: هيظهر للمخدوم كده
+  standingTitle: الأسئلة الثابتة
+  loadFailed: تعذر تحميل الأسئلة
+  noneReady: مفيش أسئلة جاهزة دلوقتي.
+  readyHint: أسئلة جاهزة. شغّل السؤال مرة واحدة، وهيفضل في القانون لحد ما تقفله.
+  writeYourOwn: + اكتب سؤال من عندك
+  ofDay: "سؤال ${day: String}"
+  sharedStaysShared: "الإجابات اللي اتكتبت وهي «بتوصل» هتفضل توصلك. ومن ${since: String} الإجابات الجديدة هتبقى خاصة."
+  privateStaysPrivate: "الإجابات اللي اتكتبت وهي «خاصة» هتفضل خاصة. ومن ${since: String} الإجابات الجديدة هتوصلك."
+  oldAnswersStay: الإجابات اللي اتكتبت هتفضل على السؤال القديم.
+  offTitle: الأسئلة مش مفعّلة
+  offHint: ميزة الأسئلة مش مفعّلة حالياً.
+answer:
+  title: إجابتك
+  empty: اكتب إجابتك الأول
+  tooLong: الإجابة أطول من اللازم، اختصرها
+  pickVerse: اختار آية
+  removeVerse: شيل الآية
+  newerSaved: "فيه إجابة محفوظة أحدث من اللي بدأت عليه، ولو حفظت كلامك هيحل محلها:"
+  write: اكتب
+  openWritten: افتح اللي كتبته
+  unsavedWords: كتبت كلام لسه ما اتحفظش
+  withheld: اتجاوب، وكلام الإجابة مش ظاهر هنا
+  saved: إجابتك اتحفظت
+  dayClosed: اليوم ده اتقفل
+  dayClosedAnswerSaved: اليوم ده اتقفل، وإجابتك محفوظة
+  questionGone: السؤال ده اتشال من يومك
+  editableWhileOpen: تقدر تعدّلها طول ما اليوم مفتوح
+notSaved:
+  because: "الإجابة ما اتحفظتش: ${reason: String}"
+  saveAgain: الإجابة ما اتحفظتش، احفظ تاني
+  withReason: "الإجابة ما اتحفظتش. ${reason: String}"
+  savedDifferently: الإجابة ما اتحفظتش زي ما كتبتها، احفظ تاني
+  questionChanged: السؤال أو اللي بيقرا إجابتك اتغيّر، بص عليه فوق واحفظ تاني
+  dayClosed: اليوم ده اتقفل وكلامك ما اتحفظش. انسخه لو محتاجه
+  questionGone: السؤال ده اتشال من يومك وكلامك ما اتحفظش. انسخه لو محتاجه
+  tooLong: "الإجابة ما اتحفظتش، اكتب إجابتك في حدود ${max: wholeNumber} حرف"
+leaving:
+  savingTitle: الإجابة بتتحفظ
+  savingExplanation: لو خرجت دلوقتي مش هتعرف اتحفظت ولا لأ.
+  title: تسيب الإجابة؟
+  lost: ما اتحفظتش، ولو خرجت مش هتلاقيها تاني. انسخ كلامك لو محتاجه.
+  keptOnPhone: لسه ما اتحفظتش. اللي كتبته هيفضل على الموبايل، وتقدر تحفظه طول ما اليوم مفتوح.
+  goOn: كمّل
+own:
+  title: إجاباتي
+  loadFailed: تعذر تحميل إجاباتك
+  refreshFailed: ما قدرناش نحدّث إجاباتك
+  moreToCome: لسه في إجابات ما وصلتش
+  search: دوّر في إجاباتك
+  withoutDate: من غير تاريخ
+  questionLeftRule: السؤال ده مبقاش في قانون اليوم ده
+  filter(context=OwnAnswersFilter, param=filter):
+    all: الكل
+    verses: آياتي
+    messages: رسايل ربنا ليّا
+  versesCollected(plural, param=count):
+    one: آية واحدة جمعتها
+    two: آيتين جمعتهم
+    few: "${count: wholeNumber} آيات جمعتهم"
+    other: "${count: wholeNumber} آية جمعتهم"
+  nothingWrittenTitle: لسه مكتبتش إجابات
+  nothingWrittenHint: أول ما تجاوب سؤال هتلاقيه هنا.
+  nothingUnderChipTitle: لسه مفيش حاجة هنا
+  nothingUnderChipHint: مفيش إجابات تحت الاختيار ده لسه.
+  nothingFoundTitle: مفيش إجابة بالشكل ده
+  nothingFoundHint: جرّب كلمة تانية أو اختار «الكل».
+  searchedReceivedOnly: دوّرنا في اللي وصل بس.
+person:
+  title: إجاباته
+  titleOf: "إجابات ${name: String}"
+  all: كل إجاباته
+  loading: بنجيب إجاباته
+  loadFailed: تعذر تحميل إجاباته.
+  outOfReach: إجابات اليوم ده أقدم من اللي بيتجاب هنا، تلاقيها في «كل إجاباته».
+  emptyTitle: لسه مفيش إجابات
+  emptyHint: أول ما يجاوب سؤال هتلاقيه هنا.
+  noAnswers: لسه مجاوبش على أسئلة.
+  noWordsShown: مفيش كلام إجابات ظاهر ليك هنا.
+  questionThen: "السؤال وقتها: ${question: String}"
+  answered: جاوب
+  wordsWithheld: كلام الإجابة مش ظاهر ليك
+  answeredWordsWithheld: جاوب، وكلام الإجابة مش ظاهر ليك
+  notYet: لسه
+cohort:
+  title: الإجابات
+  loadFailed: تعذر تحميل الإجابات
+  questionLeftRule: السؤال ده مبقاش في قانون شغال، فإجاباته مش بتظهر.
+  nameUnavailable: اسمه مش متاح
+  dayBefore: يوم قبل
+  dayAfter: يوم بعد
+  forbiddenTitle: مش متاح ليك
+  forbiddenHint: ليست لديك صلاحية تشوف أسئلة الفصل ده.
+  noQuestionsTitle: مفيش أسئلة دلوقتي
+  noQuestionsHint: أول ما القانون يبقى فيه سؤال هيظهر هنا.
+  answersShown: الإجابات بتوصل للخدام
+  onlyWhoAnswered: بيظهر مين جاوب بس
+  answered(plural, param=count):
+    zero: محدش جاوب
+    one: جاوب واحد
+    two: جاوب اتنين
+    other: "جاوبوا ${count: wholeNumber}"
+  shownToYou(plural, param=count):
+    zero: مفيش إجابة ظاهرة ليك
+    one: إجابة واحدة ظاهرة ليك
+    two: إجابتين ظاهرين ليك
+    few: "${count: wholeNumber} إجابات ظاهرة ليك"
+    other: "${count: wholeNumber} إجابة ظاهرة ليك"
+  notYet(plural, param=count):
+    zero: محدش فاضل
+    one: لسه واحد
+    two: لسه اتنين
+    other: "لسه ${count: wholeNumber}"

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/app_typography.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 

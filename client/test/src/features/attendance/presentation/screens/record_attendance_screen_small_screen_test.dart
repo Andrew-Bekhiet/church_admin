@@ -1,4 +1,23 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/app_typography.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_sync_status_dao.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/record_attendance_screen.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -15,6 +34,7 @@ import '../../../../fakes/mock_history_dao.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 class _MockFingerprintSyncStatusDAO extends Mock
@@ -39,22 +59,26 @@ void main() {
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
-        ),
-        onGenerateRoute: (_) => null,
-        onGenerateInitialRoutes: (_) => [
-          MaterialPageRoute<void>(builder: (_) => const SizedBox()),
-          MaterialPageRoute<void>(
-            builder: (_) => RecordAttendanceScreen(meeting: meeting),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            locale: const Locale('ar', 'EG'),
+            supportedLocales: const [Locale('ar', 'EG')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: ThemingService.getDefault(
+              isDark: false,
+              greatFeastTheme: false,
+            ),
+            onGenerateRoute: (_) => null,
+            onGenerateInitialRoutes: (_) => [
+              MaterialPageRoute<void>(builder: (_) => const SizedBox()),
+              MaterialPageRoute<void>(
+                builder: (_) => RecordAttendanceScreen(meeting: meeting),
+              ),
+            ],
           ),
-        ],
+        ),
       ),
     );
     await tester.pumpAndSettle(RecordAttendanceCubit.searchDebounce);

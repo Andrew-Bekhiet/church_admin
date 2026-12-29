@@ -1,5 +1,9 @@
-import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/utils/days_ago_in_cairo.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:equatable/equatable.dart';
 
 final class AttendanceRosterAccess with Equatable {

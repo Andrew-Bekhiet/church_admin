@@ -1,18 +1,29 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/features/download_app/domain/models/download_platform.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DownloadAppScreen extends StatelessWidget {
+class DownloadAppScreen extends ConsumerWidget {
   const DownloadAppScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).downloadApp;
+
     return SessionReplayUnmask(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('تنزيل التطبيق'),
+          title: Text(texts.downloadAppScreen.title),
         ),
         body: Center(
           child: Flex(
@@ -24,15 +35,16 @@ class DownloadAppScreen extends StatelessWidget {
               FilledButton.tonalIcon(
                 style: Theme.of(context).filledTonalButtonStyleWorkaround,
                 onPressed: () =>
-                    _downloadApp(context, DownloadPlatform.android),
+                    _downloadApp(context, ref, DownloadPlatform.android),
                 icon: const Icon(Symbols.android),
-                label: const Text('تنزيل التطبيق لنظام Android'),
+                label: Text(texts.downloadAppScreen.downloadAndroid),
               ),
               FilledButton.tonalIcon(
                 style: Theme.of(context).filledTonalButtonStyleWorkaround,
-                onPressed: () => _downloadApp(context, DownloadPlatform.ios),
+                onPressed: () =>
+                    _downloadApp(context, ref, DownloadPlatform.ios),
                 icon: const Icon(Symbols.ios),
-                label: const Text('تنزيل التطبيق لنظام iOS (.ipa)'),
+                label: Text(texts.downloadAppScreen.downloadIos),
               ),
             ],
           ),
@@ -43,22 +55,30 @@ class DownloadAppScreen extends StatelessWidget {
 
   Future<void> _downloadApp(
     BuildContext context,
+    WidgetRef ref,
     DownloadPlatform platform,
   ) async {
+    final launcherService = ref.read(launcherServiceProvider);
+
     AnalyticsService.I.track(AppDownloadTap(platform));
 
     final String url = await _showLoadingLinkDialog(
       context,
-      _getAndTrackDownloadLink(platform),
+      _getAndTrackDownloadLink(ref, platform),
     );
 
-    unawaited(LauncherService.I.launchUrl(Uri.parse(url)));
+    unawaited(launcherService.launchUrl(Uri.parse(url)));
   }
 
-  Future<String> _getAndTrackDownloadLink(DownloadPlatform platform) async {
+  Future<String> _getAndTrackDownloadLink(
+    WidgetRef ref,
+    DownloadPlatform platform,
+  ) async {
     final String url;
     try {
-      url = await FunctionsService.I.getAppDownloadLink(platform.name);
+      url = await ref
+          .read(functionsServiceProvider)
+          .getAppDownloadLink(platform.name);
     } catch (_) {
       AnalyticsService.I.track(
         AppDownloadLinkFetchFinish(platform, isSuccess: false),
@@ -74,6 +94,7 @@ class DownloadAppScreen extends StatelessWidget {
   }
 
   Future<T> _showLoadingLinkDialog<T>(BuildContext context, Future<T> future) {
+    final texts = Translations.of(context).downloadApp;
     final completer = Completer<T>();
 
     showDialog<void>(
@@ -96,9 +117,8 @@ class DownloadAppScreen extends StatelessWidget {
 
               completer.completeError(error);
 
-              return const Text(
-                'لا يمكن تحميل الرابط في الوقت الحالي\n'
-                'يرجى المحاولة لاحقا',
+              return Text(
+                texts.downloadAppScreen.linkFailed,
               );
             }
 
@@ -109,14 +129,14 @@ class DownloadAppScreen extends StatelessWidget {
 
               completer.complete(snapshot.data);
 
-              return const Text('جار التنزيل');
+              return Text(texts.downloadAppScreen.downloading);
             }
 
-            return const Row(
+            return Row(
               children: [
-                CircularProgressIndicator(),
-                SizedBox(width: 10),
-                Expanded(child: Text('جاري تحميل الرابط')),
+                const CircularProgressIndicator(),
+                const SizedBox(width: 10),
+                Expanded(child: Text(texts.downloadAppScreen.loadingLink)),
               ],
             );
           },
