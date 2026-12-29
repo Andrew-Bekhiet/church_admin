@@ -173,7 +173,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
             LogRecord(
               error: error,
               stackTrace: stackTrace,
-              data: {'objectType': '$T', 'newObject': _reportable(object)},
+              data: object.identifyForReport(),
             ),
           ),
         );
@@ -193,11 +193,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'objectType': '$T',
-              'initialObject': _reportable(_form.savedObject),
-              'newObject': _reportable(attemptedObject),
-            },
+            data: attemptedObject.describeChangeForReport(
+              from: _form.savedObject,
+            ),
           ),
         );
 
@@ -276,11 +274,6 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
       result: result,
     );
   }
-
-  Object? _reportable(T? object) => switch (object) {
-    final ToJson serializable => serializable.toJson(),
-    _ => object?.id,
-  };
 
   @override
   void dispose() {

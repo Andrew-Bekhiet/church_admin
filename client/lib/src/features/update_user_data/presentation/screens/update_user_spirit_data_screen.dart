@@ -122,7 +122,7 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
             eventName: 'updateUserSpiritData',
             error: error,
             stackTrace: stackTrace,
-            data: _userData.toJson(),
+            data: _userData.identifyForReport(),
           ),
         );
       }

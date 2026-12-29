@@ -56,13 +56,7 @@ class ObjectDeleteButton<T extends ViewableWithIDAndImage>
         LogRecord(
           error: error,
           stackTrace: stackTrace,
-          data: {
-            'objectType': '$T',
-            'initialObject': switch (savedObject) {
-              final ToJson serializable => serializable.toJson(),
-              _ => savedObject.id,
-            },
-          },
+          data: savedObject.identifyForReport(),
         ),
       );
 

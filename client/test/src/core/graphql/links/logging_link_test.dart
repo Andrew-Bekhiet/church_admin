@@ -12,7 +12,7 @@ import 'logging_link_test.mocks.dart';
 )
 void main() {
   test(
-    'Logging Link',
+    'a request is logged with the names of its variables, not their values',
     () async {
       final loggingService = MockLoggingService();
 
@@ -69,8 +69,11 @@ void main() {
             )
             .having(
               (r) => r.data,
-              'data.variables',
-              containsPair('variables', mockRequest.variables),
+              'data without the values of the variables',
+              allOf(
+                containsPair('variableNames', ['a']),
+                isNot(contains('variables')),
+              ),
             ),
       );
     },

@@ -11,10 +11,13 @@ import '../../../../../utils.dart';
 void main() {
   const newName = 'اسم جديد';
 
+  late FakeLoggingService logging;
+
   setUp(() {
+    logging = FakeLoggingService();
     initGlobalProviderContainer([
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-      loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      loggingServiceProvider.overrideWithValue(logging),
     ]);
   });
 
@@ -70,9 +73,8 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('a failed creation of a custom object shows the error', (
-    tester,
-  ) async {
+  testWidgets('a failed creation of a custom object shows the error and is '
+      'reported without the typed name', (tester) async {
     await openDialogAndTypeNewName(
       tester,
       (_) => Future.error(Exception('offline')),
@@ -82,5 +84,6 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
+    expect(logging.reportedErrors.single.data, {'objectType': 'Person'});
   });
 }

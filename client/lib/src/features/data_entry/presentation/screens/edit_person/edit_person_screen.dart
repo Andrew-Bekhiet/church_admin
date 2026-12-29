@@ -157,7 +157,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
             LogRecord(
               error: error,
               stackTrace: stackTrace,
-              data: {'objectType': 'Person', 'newObject': person.toJson()},
+              data: person.identifyForReport(),
             ),
           ),
         );
@@ -177,11 +177,9 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'objectType': 'Person',
-              'initialObject': _form.savedPerson?.toJson(),
-              'newObject': attemptedPerson.toJson(),
-            },
+            data: attemptedPerson.describeChangeForReport(
+              from: _form.savedPerson,
+            ),
           ),
         );
 
@@ -302,10 +300,7 @@ class _EditPersonScreenState extends State<EditPersonScreen> {
         LogRecord(
           error: error,
           stackTrace: stackTrace,
-          data: {
-            'objectType': 'Person',
-            'initialObject': _form.savedPerson?.toJson(),
-          },
+          data: _form.savedPerson?.identifyForReport(),
         ),
       );
 

@@ -181,7 +181,6 @@ class _LoginScreenState extends State<LoginScreen> {
           LogRecord(
             error: e,
             stackTrace: stackTrace,
-            data: {'email': _emailController.text},
           ),
         );
       }

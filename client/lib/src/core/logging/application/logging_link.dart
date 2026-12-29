@@ -20,7 +20,7 @@ class LoggingLink extends Link {
           data: {
             'type': request.type.name,
             'operationName': request.operation.operationName,
-            'variables': request.variables,
+            'variableNames': [...request.variables.keys],
           },
         ),
       ),

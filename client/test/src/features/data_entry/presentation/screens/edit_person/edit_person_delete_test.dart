@@ -57,9 +57,8 @@ void main() {
     expect(find.text('تم الحذف بنجاح'), findsNothing);
   });
 
-  testWidgets('a failed deletion shows the error and keeps the screen', (
-    tester,
-  ) async {
+  testWidgets('a failed deletion shows the error, keeps the screen and is '
+      'reported without any details', (tester) async {
     harness.persons.deleteError = Exception('connection lost');
     await harness.open(tester, UpdatePerson(person: person));
 
@@ -70,6 +69,10 @@ void main() {
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
+    expect(harness.logging.reportedErrors.single.data, {
+      'objectType': 'Person',
+      'objectId': person.id,
+    });
   });
 
   testWidgets('declining the deletion keeps the person', (tester) async {
