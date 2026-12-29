@@ -7,6 +7,7 @@ import 'package:church_admin_lints/src/rules/avoid_nested_cascade/avoid_nested_c
 import 'package:church_admin_lints/src/rules/avoid_part_directives/avoid_part_directives_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_private_widget_classes/avoid_private_widget_classes_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_returning_closures/avoid_returning_closures_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_service_locator/avoid_service_locator_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_verify_only_tests/avoid_verify_only_tests_rule.dart';
 import 'package:church_admin_lints/src/rules/copy_every_form_field/copy_every_form_field_rule.dart';
 import 'package:church_admin_lints/src/rules/dispose_last/dispose_last_rule.dart';
@@ -43,5 +44,6 @@ abstract final class HouseRules {
     AvoidFindersByContentRule(optionsLoader: optionsLoader),
     LayerImportsRule(optionsLoader: optionsLoader),
     KnownSourceFoldersRule(optionsLoader: optionsLoader),
+    AvoidServiceLocatorRule(optionsLoader: optionsLoader),
   ];
 }
