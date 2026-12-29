@@ -26,8 +26,6 @@ import 'fake_core_server.dart';
 import 'mock_spiritual_notebook_bootstrap_cubit.dart';
 import 'pump_spiritual_notebook.dart';
 
-export 'mock_spiritual_notebook_bootstrap_cubit.dart';
-
 /// A member's rule screen over a [FakeCoreServer].
 class MemberRuleScreenHarness {
   final ResolvedPersonInfo person;

@@ -8,7 +8,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:flutter_riverpod/misc.dart';
 import 'package:mocktail/mocktail.dart';
 
-import 'member_rule_screen_harness.dart';
+import 'mock_spiritual_notebook_bootstrap_cubit.dart';
 
 /// A loaded notebook whose servant has the Core's [features].
 Override questionsBootstrapOverride(

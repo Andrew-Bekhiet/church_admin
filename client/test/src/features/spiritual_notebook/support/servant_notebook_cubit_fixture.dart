@@ -23,8 +23,6 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../../fakes/fake_feature_flags_repo.dart';
 import 'mock_spiritual_notebook_bootstrap_cubit.dart';
 
-export 'mock_spiritual_notebook_bootstrap_cubit.dart';
-
 /// The servant's notebook on 1 December 2026 in Cairo, with one item to
 /// mark: «صلاة باكر», a drop of the day's water.
 class ServantNotebookCubitFixture {

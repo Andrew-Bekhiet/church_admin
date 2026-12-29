@@ -19,6 +19,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../utils.dart';
 import '../../support/class_screen_fixtures.dart';
 import '../../support/fake_core_server.dart';
+import '../../support/mock_spiritual_notebook_bootstrap_cubit.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 

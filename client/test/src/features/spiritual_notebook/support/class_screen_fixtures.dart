@@ -26,8 +26,6 @@ import '../../../fakes/mock_image_url_cache_service.dart';
 import '../../../fakes/mock_viewable_object_service.dart';
 import 'fake_core_server.dart';
 
-export 'mock_spiritual_notebook_bootstrap_cubit.dart';
-
 class MockPersonDirectoryResolver extends Mock
     implements PersonDirectoryResolver {}
 

@@ -28,8 +28,6 @@ import 'fake_core_server.dart';
 import 'mock_spiritual_notebook_bootstrap_cubit.dart';
 import 'pump_spiritual_notebook.dart';
 
-export 'mock_spiritual_notebook_bootstrap_cubit.dart';
-
 /// A member's page over a [FakeCoreServer].
 class MemberScreenHarness {
   static const classCohort = CoreCohort(

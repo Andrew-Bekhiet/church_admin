@@ -24,6 +24,7 @@ import 'package:rxdart/rxdart.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../support/mock_spiritual_notebook_bootstrap_cubit.dart';
 import '../../support/pump_spiritual_notebook.dart';
 import '../../support/servant_notebook_cubit_fixture.dart';
 
