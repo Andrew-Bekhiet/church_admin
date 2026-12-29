@@ -20,18 +20,18 @@ class DisposeLastTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       DisposeLastRule(optionsLoader: optionsLoader);
 
-  Future<void> test_disposeBeforeAnotherMember() => assertLintAt(
+  Future<void> test_disposeBeforeAnotherMember() => assertDiagnosticsInRanges(
     '''
 class Controller {
-  void dispose() {}
+  void [!dispose!]() {}
   void other() {}
 }
 ''',
-    'dispose',
+    messageContainsAll: ['last member of the class'],
   );
 
-  Future<void> test_disposeOfAWidgetStateBeforeAnotherMember() => assertLintAt(
-    '''
+  Future<void> test_disposeOfAWidgetStateBeforeAnotherMember() =>
+      assertDiagnosticsInRanges('''
 import 'package:flutter/widgets.dart';
 
 class Page extends StatefulWidget {
@@ -44,12 +44,18 @@ class PageState extends State<Page> {
   @override
   Widget build(BuildContext context) => const Text('');
   @override
-  void dispose() => super.dispose();
+  void [!dispose!]() => super.dispose();
   void other() {}
 }
-''',
-    'dispose',
-  );
+''');
+
+  Future<void> test_asyncDisposeBeforeAnotherMember() =>
+      assertDiagnosticsInRanges('''
+class Controller {
+  Future<void> [!dispose!]() async {}
+  void other() {}
+}
+''');
 
   Future<void> test_disposeLast() => assertNoDiagnostics('''
 class Controller {

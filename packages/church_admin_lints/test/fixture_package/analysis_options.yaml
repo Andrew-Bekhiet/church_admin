@@ -1,0 +1,6 @@
+plugins:
+  church_admin_lints:
+    path: ../..
+
+church_admin_lints:
+  avoid_nested_cascade: true
