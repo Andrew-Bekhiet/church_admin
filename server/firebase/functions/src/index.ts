@@ -25,5 +25,7 @@ export * from "./khen_etfi/sync_to_khen_etfi";
 export * from "./screen_capture/notify_screen_capture_attempt";
 export * from "./study_year_roll/notify_study_year_roll_failure";
 export * from "./push/register_firebase_installation";
-export * from "./photos/storage_proxy";
+export * from "./photos/delete_photo";
+export * from "./photos/get_download_url";
+export * from "./photos/get_upload_url";
 export * from "./photos/on_photo_uploaded";

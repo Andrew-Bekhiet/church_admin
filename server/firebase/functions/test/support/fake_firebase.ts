@@ -16,6 +16,11 @@ process.env.FIREBASE_CONFIG = JSON.stringify({
 
 if (getApps().length === 0) initializeApp();
 
+interface FilesQuery {
+  prefix: string;
+  pageToken?: string;
+}
+
 export interface FirebaseAccountFixture {
   uid?: string;
   email?: string;
@@ -72,11 +77,15 @@ export class FakeFirebaseAuth {
 
 export class FakeStorage {
   readonly deletedPaths: string[] = [];
+  readonly signedUrlRequests: Record<string, unknown>[] = [];
   private readonly contents = new Map<string, Buffer>();
 
   constructor() {
     vi.spyOn(getStorage(), "bucket").mockReturnValue(
-      { file: (path: string) => this.file(path) } as unknown as FakedBucket,
+      {
+        file: (path: string) => this.file(path),
+        getFiles: async (query: FilesQuery) => this.pageOfFiles(query),
+      } as unknown as FakedBucket,
     );
   }
 
@@ -91,8 +100,24 @@ export class FakeStorage {
       },
       download: async () => [this.contents.get(path)],
       save: async (content: Buffer) => this.put(path, content),
-      getSignedUrl: async ({ action }: { action: string }) => [`signed-${action}:${path}`],
+      getSignedUrl: async (request: { action: string }) => {
+        this.signedUrlRequests.push({ path, ...request });
+
+        return [`signed-${request.action}:${path}`];
+      },
     };
+  }
+
+  /** One file a page, so that a reader who stops at the first page misses the rest. */
+  private pageOfFiles({ prefix, pageToken = "0" }: FilesQuery) {
+    const paths = [...this.contents.keys()].filter((path) => path.startsWith(prefix));
+    const index = Number(pageToken);
+    const files = paths.slice(index, index + 1).map((name) => ({
+      name,
+      metadata: { size: this.contents.get(name)!.length, contentType: `type of ${name}` },
+    }));
+
+    return [files, index + 1 < paths.length ? { pageToken: String(index + 1) } : null];
   }
 }
 
