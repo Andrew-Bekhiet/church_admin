@@ -38,7 +38,7 @@ class _ExportEntitiesSelectionScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(message)),
           ),
-        DataExportException(:final error) => showDialog(
+        DataExportException(:final error) => showDialog<void>(
           context: context,
           builder: (context) => CAErrorDialog(exception: error),
         ),

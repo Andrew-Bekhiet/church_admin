@@ -24,7 +24,7 @@ class FieldMetadata<T extends Object> with Equatable {
   final String label;
   final bool isOrderable;
   final bool isCodeOnly;
-  final Set<Operator> operators;
+  final Set<Operator<Object?>> operators;
   final Object? Function(Object) getValue;
 
   Type get type => _type ?? T;

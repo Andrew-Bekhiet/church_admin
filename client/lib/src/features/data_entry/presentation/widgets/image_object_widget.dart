@@ -29,7 +29,7 @@ class ImageObjectWidget extends StatelessWidget {
   }) {
     AnalyticsService.I.track(PhotoFullscreenOpen(imageObject));
     Navigator.of(context).push(
-      PageRouteBuilder(
+      PageRouteBuilder<void>(
         opaque: false,
         barrierDismissible: true,
         barrierColor: Colors.black45,

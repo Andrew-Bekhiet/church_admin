@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class ValueInputWidget extends StatelessWidget {
   final QueryableType? queryableType;
   final FieldMetadata field;
-  final Operator operator;
+  final Operator<Object?> operator;
   final Object? value;
   final void Function(Object?) onChanged;
 

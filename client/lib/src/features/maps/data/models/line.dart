@@ -10,7 +10,10 @@ class Line extends Spatial {
 
   Line.fromJson(Json json)
     : this(
-        (json['coordinates'] as List).map((p) => Point(p[1], p[0])).toList(),
+        (json['coordinates'] as List)
+            .cast<List<dynamic>>()
+            .map((p) => Point(p[1] as double, p.first as double))
+            .toList(),
       );
 
   Json? asPostGISLineString() {
@@ -30,4 +33,5 @@ class Line extends Spatial {
 }
 
 Json? lineToJson(Line? data) => data?.asPostGISLineString();
-Line? lineFromJson(dynamic data) => data == null ? null : Line.fromJson(data);
+Line? lineFromJson(dynamic data) =>
+    data == null ? null : Line.fromJson(data as Json);

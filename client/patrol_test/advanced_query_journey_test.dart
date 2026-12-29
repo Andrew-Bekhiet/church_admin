@@ -21,10 +21,11 @@ void main() {
       void step(String description) => debugPrint('E2E STEP: $description');
 
       final servicesCount =
-          ((await E2eBackend.hasuraQuery(
-                    '{ servicesAggregate { aggregate { count } } }',
-                  ))['servicesAggregate']
-                  as Map)['aggregate']['count']
+          (((await E2eBackend.hasuraQuery(
+                        '{ servicesAggregate { aggregate { count } } }',
+                      ))['servicesAggregate']
+                      as Map)['aggregate']
+                  as Map)['count']
               as int;
 
       step('admin signs in');

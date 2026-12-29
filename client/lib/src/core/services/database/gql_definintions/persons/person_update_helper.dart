@@ -177,6 +177,8 @@ class PersonUpdateHelper {
   }
 
   DateTime? _getLast(String name) => _personDelta['last$name'] != null
-      ? LastRecordedByInfo.fromJson(_personDelta['last$name']).time
+      ? LastRecordedByInfo.fromJson(
+          _personDelta['last$name'] as Map<String, Object?>,
+        ).time
       : null;
 }

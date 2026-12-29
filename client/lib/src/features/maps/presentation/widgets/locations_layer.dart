@@ -95,7 +95,7 @@ class _LocationsLayerState<T extends Viewable> extends State<LocationsLayer<T>>
 
           widget.afterTap?.call(object, location);
 
-          await Future.delayed(_tapRecencyDuration);
+          await Future<void>.delayed(_tapRecencyDuration);
 
           if (!mounted) return;
 

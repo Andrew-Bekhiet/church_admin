@@ -103,7 +103,7 @@ class HomeDrawer extends StatelessWidget {
               ),
               analyticsDestination: null,
               onTap: () => Navigator.of(context).push(
-                MaterialPageRoute(
+                MaterialPageRoute<void>(
                   builder: (context) {
                     final gqlClient = globalProviderContainer.read(
                       graphQLClientProvider,

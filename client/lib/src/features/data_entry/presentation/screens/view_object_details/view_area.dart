@@ -173,7 +173,7 @@ class _ViewAreaState extends State<ViewArea> {
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(area));
                   Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (context) => ViewGeodataMap(
                         initialGeomapOptions: GeomapOptions(
                           selectedAreas: {area},

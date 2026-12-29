@@ -101,7 +101,7 @@ class _ViewStoreState extends State<ViewStore> {
                   onPressed: () {
                     AnalyticsService.I.track(EntityMapShow(store));
                     Navigator.of(context).push(
-                      MaterialPageRoute(
+                      MaterialPageRoute<void>(
                         builder: (context) => ViewGeodataMap(
                           initialGeomapOptions: GeomapOptions(
                             selectedStores: {store},

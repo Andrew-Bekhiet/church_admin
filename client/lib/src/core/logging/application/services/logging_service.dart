@@ -198,7 +198,7 @@ class LoggingService {
     BuildContext context,
     LogRecord record,
   ) async {
-    showDialog(
+    showDialog<void>(
       context: context,
       builder: (context) => CAErrorDialog(exception: record.error!),
     );

@@ -14,8 +14,9 @@ class Polygon extends Spatial {
   const Polygon(this.coordinates);
 
   factory Polygon.fromJson(Json json) {
-    final ring = (json['coordinates'][0] as List)
-        .map((p) => Point(p[1], p[0]))
+    final ring = ((json['coordinates'] as List).first as List)
+        .cast<List<dynamic>>()
+        .map((p) => Point(p[1] as double, p.first as double))
         .toList();
     while (ring.length > 1 && ring.last == ring.first) {
       ring.removeLast();
@@ -46,4 +47,6 @@ class Polygon extends Spatial {
 Json? polygonToJson(Polygon? data) => data?.asPostGISPolygon();
 Polygon? polygonFromJson(dynamic data) => data == null
     ? null
-    : Polygon.fromJson(data is Json ? data : data.cast<String, dynamic>());
+    : Polygon.fromJson(
+        data is Json ? data : (data as Map).cast<String, dynamic>(),
+      );

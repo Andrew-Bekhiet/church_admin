@@ -42,16 +42,8 @@ solid_lints:
     no_magic_number: false
 
 analyzer:
-  language:
-    strict-casts: false
-    strict-inference: false
-    strict-raw-types: false
   exclude:
     - test/test_bundle.dart
     - android/**
     - ios/**
     - web/**
-
-linter:
-  rules:
-    avoid_dynamic_calls: false

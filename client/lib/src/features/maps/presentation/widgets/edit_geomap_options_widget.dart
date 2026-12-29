@@ -276,7 +276,7 @@ class EditGeomapOptionsWidgetState extends State<EditGeomapOptionsWidget> {
     final selection = ListSelectionCubit.alwaysActive(selected);
 
     final rslt = await Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<bool>(
         builder: (context) => Scaffold(
           appBar: AppBar(
             title: TitleSearchField(

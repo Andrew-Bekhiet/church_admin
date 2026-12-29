@@ -61,7 +61,7 @@ class DBGraphQLClient extends GraphQLClient {
           )
         : super.mutate(options);
 
-    return future.then(_exceptionsMiddleware);
+    return future.then(_exceptionsMiddleware<TParsed, QueryResult<TParsed>>);
   }
 
   Future<T?> mutateAndReturnParsedNullable<T>(
@@ -99,7 +99,7 @@ class DBGraphQLClient extends GraphQLClient {
           )
         : super.subscribe(options);
 
-    return stream.map(_exceptionsMiddleware);
+    return stream.map(_exceptionsMiddleware<TParsed, QueryResult<TParsed>>);
   }
 
   Stream<T?> subscribeAndReturnParsedNullable<T>(
@@ -122,16 +122,20 @@ class DBGraphQLClient extends GraphQLClient {
     WatchQueryOptions<T?> options,
   ) {
     return watchQuery(
-      options,
-    ).stream.map(_exceptionsMiddleware).map((r) => r.parsedData);
+          options,
+        ).stream
+        .map(_exceptionsMiddleware<T?, QueryResult<T?>>)
+        .map((r) => r.parsedData);
   }
 
   Stream<T> watchQueryAndReturnParsed<T>(
     WatchQueryOptions<T> options,
   ) {
     return watchQuery(
-      options,
-    ).stream.map(_exceptionsMiddleware).map((r) => r.parsedData!);
+          options,
+        ).stream
+        .map(_exceptionsMiddleware<T, QueryResult<T>>)
+        .map((r) => r.parsedData!);
   }
 
   @override
@@ -154,7 +158,7 @@ class DBGraphQLClient extends GraphQLClient {
           )
         : super.query(options);
 
-    return future.then(_exceptionsMiddleware);
+    return future.then(_exceptionsMiddleware<TParsed, QueryResult<TParsed>>);
   }
 
   Future<T?> queryAndReturnParsedNullable<T>(

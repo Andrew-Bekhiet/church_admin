@@ -17,7 +17,8 @@ class ExportedWorkbook {
       queryParameters: {'prefix': 'exports/$uid/'},
     );
     final names = [
-      for (final item in (jsonDecode(listed.body)['items'] as List?) ?? [])
+      for (final item
+          in ((jsonDecode(listed.body) as Map)['items'] as List?) ?? [])
         (item as Map)['name'] as String,
     ]..sort();
 

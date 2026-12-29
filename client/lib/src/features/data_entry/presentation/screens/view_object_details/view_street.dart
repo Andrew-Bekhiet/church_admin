@@ -151,7 +151,7 @@ class _ViewStreetState extends State<ViewStreet> {
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(street));
                   Navigator.of(context).push(
-                    MaterialPageRoute(
+                    MaterialPageRoute<void>(
                       builder: (context) => ViewGeodataMap(
                         initialGeomapOptions: GeomapOptions(
                           selectedStreets: {street},

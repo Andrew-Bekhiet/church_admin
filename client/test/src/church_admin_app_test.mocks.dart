@@ -2473,8 +2473,8 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i9.Future<void> onTransition(
-    _i11.Bloc<dynamic, dynamic>? bloc,
-    _i11.Transition<dynamic, dynamic>? transition,
+    _i11.Bloc<Object?, Object?>? bloc,
+    _i11.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValue: _i9.Future<void>.value(),

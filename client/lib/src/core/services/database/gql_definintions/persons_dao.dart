@@ -260,7 +260,11 @@ class PersonsDAO extends FullCRUDDAO<Person>
           lastConfession: lastConfession,
         ).toJson(),
         parserFn: (data) {
-          final value = data.values.whereType<Map?>().lastOrNull?['person'];
+          final value =
+              data.values
+                      .whereType<Map<Object?, Object?>?>()
+                      .lastOrNull?['person']
+                  as Map<Object?, Object?>?;
           if (value == null) return null;
 
           return Person.fromJson(value.cast<String, Object?>());

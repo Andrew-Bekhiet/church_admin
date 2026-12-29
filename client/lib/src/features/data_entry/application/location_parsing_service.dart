@@ -170,7 +170,7 @@ class LocationParsingService {
           try {
             final redirectResponse = await globalProviderContainer
                 .read(dioProvider)
-                .getUri(
+                .getUri<void>(
                   uri,
                   options: Options(followRedirects: true, maxRedirects: 1),
                 );

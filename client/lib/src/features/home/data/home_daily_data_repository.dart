@@ -26,7 +26,7 @@ class HomeDailyDataRepository {
       globalProviderContainer.read(homeDailyDataRepositoryProvider);
 
   final Clock _clock;
-  final SyncKVStore<Map> _currentIndexes;
+  final SyncKVStore<Map<dynamic, dynamic>> _currentIndexes;
 
   final List<List<String>> _sneksarData;
   final List<String> _versesData;
@@ -124,11 +124,13 @@ class HomeDailyDataRepository {
     return _maybeGenerateIndexes(forceRefresh ? type : null)[type.name] as int;
   }
 
-  Map _maybeGenerateIndexes([HomeDailyDataType? forceRefreshType]) {
+  Map<dynamic, dynamic> _maybeGenerateIndexes([
+    HomeDailyDataType? forceRefreshType,
+  ]) {
     final now = _clock.now();
     final isoDate = now.toIso8601String().split('T').first;
 
-    Map? data = _currentIndexes.get(isoDate);
+    Map<dynamic, dynamic>? data = _currentIndexes.get(isoDate);
 
     if (data != null && forceRefreshType == null) {
       return data;

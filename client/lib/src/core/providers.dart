@@ -307,7 +307,9 @@ final currentPlatformServiceProvider = Provider<CurrentPlatformService>(
 final homeDailyDataRepositoryProvider = Provider<HomeDailyDataRepository>(
   (ref) => HomeDailyDataRepository(
     advancedQueryParser: ref.watch(databaseServiceProvider).advancedQueryParser,
-    currentIndexes: SyncKVStore.fromLoaded<Map>('HomeDailyDataIndexes'),
+    currentIndexes: SyncKVStore.fromLoaded<Map<dynamic, dynamic>>(
+      'HomeDailyDataIndexes',
+    ),
     versesData: kVersesData,
     // Chunks the sneksar data into a list of list of 30 strings or less
     // each corresponding to a day in the coptic calendar month

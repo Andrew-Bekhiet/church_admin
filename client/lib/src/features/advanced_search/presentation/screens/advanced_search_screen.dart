@@ -185,7 +185,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     );
 
     await Navigator.of(context).push(
-      MaterialPageRoute(
+      MaterialPageRoute<void>(
         builder: (context) {
           return ListSelectionHost(
             child: Scaffold(
