@@ -27,7 +27,7 @@ class AttendanceExportScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(title: const Text('تصدير الحضور')),
         body: BlocBuilder<AttendanceExportCubit, AttendanceExportState>(
-          builder: (context, state) => switch (state) {
+          builder: (_, state) => switch (state) {
             AttendanceExportChoosing() => AttendanceExportOptionsView(
               state: state,
             ),
