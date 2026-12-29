@@ -1,8 +1,11 @@
-import 'package:church_admin/church_admin.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BirthdayFilter extends StatelessWidget {
+  static final DateFormat _monthFormat = DateFormat('MM', 'en_US');
+  static final DateFormat _dayFormat = DateFormat('dd', 'en_US');
+  static const String _anyValue = '%';
+
   final String? value;
   final void Function(String? value) onChanged;
   const BirthdayFilter({
@@ -60,9 +63,15 @@ class BirthdayFilter extends StatelessWidget {
   }
 
   void _onDateChanged(int? newMonth, int? newDay) {
-    onChanged(
-      '${newMonth?.toString().padLeft(MonthDayKey.fieldWidth, '0') ?? '%'}-'
-      '${newDay?.toString().padLeft(MonthDayKey.fieldWidth, '0') ?? '%'}',
-    );
+    final month = switch (newMonth) {
+      final month? => _monthFormat.format(DateTime(0, month)),
+      null => _anyValue,
+    };
+    final day = switch (newDay) {
+      final day? => _dayFormat.format(DateTime(0, DateTime.january, day)),
+      null => _anyValue,
+    };
+
+    onChanged('$month-$day');
   }
 }

@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -13,12 +14,13 @@ class CoreSessionManager {
   static const Duration _proactiveRefreshWindow = Duration(seconds: 60);
   static const Duration _signOutTimeout = Duration(seconds: 10);
   static const String _firebaseNetworkFailure = 'network-request-failed';
-  static const int _firstClientErrorStatus = 400;
-  static const int _firstServerErrorStatus = 500;
 
   // The 4xx answers that mean "not now" rather than "never": a timeout and
   // a rate limit.
-  static const Set<int> _retryableClientErrorStatuses = {408, 429};
+  static const Set<int> _retryableClientErrorStatuses = {
+    HttpStatus.requestTimeout,
+    HttpStatus.tooManyRequests,
+  };
 
   final Dio _dio;
   final CoreApiConfig _config;
@@ -199,8 +201,8 @@ class CoreSessionManager {
   // with any other 4xx never works again, whatever code came with it.
   bool _mayRefreshLater(CoreApiException exception) => switch (exception) {
     CoreServerException(:final statusCode?)
-        when statusCode >= _firstClientErrorStatus &&
-            statusCode < _firstServerErrorStatus =>
+        when statusCode >= HttpStatus.badRequest &&
+            statusCode < HttpStatus.internalServerError =>
       _retryableClientErrorStatuses.contains(statusCode),
     _ => exception.isTransient,
   };

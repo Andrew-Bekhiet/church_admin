@@ -283,7 +283,7 @@ class NotificationsServiceCallbacks {
         Filter(
           PersonFields().birthday,
           BirthdayOperator.equals,
-          now.monthDayKey,
+          BirthdayOperator.valueFormat.format(now),
         ),
       ],
       orderBy: [

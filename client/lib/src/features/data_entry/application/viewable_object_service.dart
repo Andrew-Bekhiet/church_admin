@@ -141,8 +141,8 @@ class ViewableObjectService {
       case Viewable(:final name):
         return name;
 
-      case Color(:final argbValue):
-        return '#${argbValue.toRadixString(_hexadecimalRadix)}';
+      case final Color color:
+        return '#${color.toARGB32().toRadixString(_hexadecimalRadix)}';
 
       case final DateTime dateTime:
         return '${dateTime.toDurationString(appendSince: false)}'

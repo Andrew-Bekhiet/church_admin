@@ -7,9 +7,12 @@ import 'package:equatable/equatable.dart';
 class ResolvedPersonInfo extends Equatable {
   static const String coreOnlyFallbackName = 'انضم من الأبلكيشن';
   static const String corePersonPrefix = 'core:';
-  static const int _classCohortRank = 0;
-  static const int _groupCohortRank = 1;
-  static const int _serviceCohortRank = 2;
+  static const List<CoreCohortKind> _kindsFromNarrowest = [
+    CoreCohortKind.classCohort,
+    CoreCohortKind.group,
+    CoreCohortKind.service,
+    CoreCohortKind.servants,
+  ];
 
   final String personRef;
   final String displayName;
@@ -102,14 +105,7 @@ class ResolvedPersonInfo extends Equatable {
   /// class before its service); null when he is in none of them.
   CoreCohort? cohortIn(List<CoreCohort> cohorts) => cohorts
       .where((c) => !c.isServantsCohort && cohortRefs.contains(c.ref))
-      .sortedBy<num>(
-        (c) => switch (c.kind) {
-          CoreCohortKind.classCohort => _classCohortRank,
-          CoreCohortKind.group => _groupCohortRank,
-          CoreCohortKind.service ||
-          CoreCohortKind.servants => _serviceCohortRank,
-        },
-      )
+      .sortedBy<num>((c) => _kindsFromNarrowest.indexOf(c.kind))
       .firstOrNull;
 
   /// Whether [role] gives `view` on one of his cohorts, worked out without the

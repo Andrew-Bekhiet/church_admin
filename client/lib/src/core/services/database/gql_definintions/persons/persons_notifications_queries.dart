@@ -141,7 +141,7 @@ class PersonsNotificationsQueries {
       where: [
         Input_PersonsBoolExp(
           birthday: Input_StringComparisonExp(
-            $_eq: date.monthDayKey,
+            $_eq: BirthdayOperator.valueFormat.format(date),
           ),
         ),
       ],
