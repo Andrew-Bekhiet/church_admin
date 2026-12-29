@@ -68,7 +68,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 ## Texts
 
-- **Every text a user reads lives in its feature's `l10n/<feature>_ar_EG.i18n.yaml`**, and those of `core/` and `app/` in `core/l10n/`. `avoid_arabic_literals` in `analysis_options.yaml` lists the features that have moved. `fvm dart run slang` generates `Translations` from the files; CI fails when its output is stale or nothing uses a text.
+- **Every text a user reads lives in its feature's `l10n/<feature>_ar_EG.i18n.yaml`**, and those of `core/` and `app/` in `core/l10n/`. `avoid_arabic_literals` refuses Arabic in a string anywhere else in `lib/`; `allowed:` in `analysis_options.yaml` holds the letters and names that code compares with and the quotations of the home page. `fvm dart run slang` generates `Translations` from the files; CI fails when its output is stale or nothing uses a text.
 - **A widget reads `Translations.of(context)`**, once at the top of `build` when it needs more than one text: `final texts = Translations.of(context).localAuth;`. Code without a context (a service, a cubit, an enum, a callback that runs in its own isolate) reads the global `t`.
 - **Give a parameter its type**, `${name: String}`. A number is passed as a number and the caller never formats it: `${count: wholeNumber}` writes it in Arabic digits, `${count: int}` in Western ones. `wholeNumber` rounds; a value with decimals gets a type of its own in `@@types` of `core_ar_EG.i18n.yaml`. A date or a time is passed formatted, as a `String`.
 - **The search reads the name of a `@QueryableField` from `<feature>.<class>Fields.<field>`**, and the one of a `@Queryable` from `….title`. Without the text the generated code does not compile. `label:` is for a field only code uses.
