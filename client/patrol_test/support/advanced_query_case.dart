@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:graphql/client.dart';
 
 class AdvancedQueryCase {

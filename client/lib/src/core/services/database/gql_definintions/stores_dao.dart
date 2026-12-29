@@ -11,7 +11,7 @@ import 'package:church_admin/src/core/services/database/methods_templates/update
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_update_not_saved_exception.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
 import 'package:uuid/enums.dart';
 import 'package:uuid/uuid.dart' show UuidValue;
 

@@ -4,7 +4,7 @@ import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/verse_form_controller.dart';

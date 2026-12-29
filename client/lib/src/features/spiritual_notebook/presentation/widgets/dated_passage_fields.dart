@@ -1,6 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/dated_passage_form_controller.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';

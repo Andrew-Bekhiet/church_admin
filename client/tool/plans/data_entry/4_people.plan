@@ -4,6 +4,7 @@ empties test/src/features/data_entry
 lib/src/features/data_entry/application/contacts_service.dart -> lib/src/features/contacts/application/contacts_service.dart
 lib/src/features/data_entry/application/person_edit/person_church_and_spiritual_form_controller.dart -> lib/src/features/people/application/person_edit/person_church_and_spiritual_form_controller.dart
 lib/src/features/data_entry/application/person_edit/person_form_controller.dart -> lib/src/features/people/application/person_edit/person_form_controller.dart
+lib/src/features/data_entry/application/person_edit/person_form_rules.dart -> lib/src/features/people/application/person_edit/person_form_rules.dart
 lib/src/features/data_entry/application/person_edit/person_form_section.dart -> lib/src/features/people/application/person_edit/person_form_section.dart
 lib/src/features/data_entry/application/person_edit/person_hobbies_tags_and_notes_form_controller.dart -> lib/src/features/people/application/person_edit/person_hobbies_tags_and_notes_form_controller.dart
 lib/src/features/data_entry/application/person_edit/person_household_form_controller.dart -> lib/src/features/people/application/person_edit/person_household_form_controller.dart
@@ -23,6 +24,11 @@ lib/src/features/data_entry/domain/models/father.dart -> lib/src/features/people
 lib/src/features/data_entry/domain/models/hobby.dart -> lib/src/features/people/domain/models/hobby.dart
 lib/src/features/data_entry/domain/models/job.dart -> lib/src/features/people/domain/models/job.dart
 lib/src/features/data_entry/domain/models/person.dart -> lib/src/features/people/domain/models/person.dart
+lib/src/features/data_entry/domain/models/person_account_and_phone_fields.dart -> lib/src/features/people/domain/models/person_account_and_phone_fields.dart
+lib/src/features/data_entry/domain/models/person_derived_data.dart -> lib/src/features/people/domain/models/person_derived_data.dart
+lib/src/features/data_entry/domain/models/person_field_order.dart -> lib/src/features/people/domain/models/person_field_order.dart
+lib/src/features/data_entry/domain/models/person_links_json.dart -> lib/src/features/people/domain/models/person_links_json.dart
+lib/src/features/data_entry/domain/models/person_requests.dart -> lib/src/features/people/domain/models/person_requests.dart
 lib/src/features/data_entry/domain/models/person_state.dart -> lib/src/features/people/domain/models/person_state.dart
 lib/src/features/data_entry/domain/models/picker_object_type.dart -> lib/src/features/people/domain/models/picker_object_type.dart
 lib/src/features/data_entry/domain/models/qualification.dart -> lib/src/features/people/domain/models/qualification.dart
@@ -63,12 +69,14 @@ lib/src/features/data_entry/presentation/widgets/person_service_selection_page.d
 lib/src/features/data_entry/presentation/widgets/person_tags_section.dart -> lib/src/features/people/presentation/widgets/person_tags_section.dart
 lib/src/features/data_entry/presentation/widgets/person_work_and_study_section.dart -> lib/src/features/people/presentation/widgets/person_work_and_study_section.dart
 lib/src/features/data_entry/presentation/widgets/phone_field_name_dialog.dart -> lib/src/features/contacts/presentation/widgets/phone_field_name_dialog.dart
+lib/src/features/data_entry/presentation/widgets/phone_number_menu_action.dart -> lib/src/features/contacts/presentation/widgets/phone_number_menu_action.dart
 lib/src/features/data_entry/presentation/widgets/phone_number_property_widget.dart -> lib/src/features/contacts/presentation/widgets/phone_number_property_widget.dart
 test/src/features/data_entry/application/person_edit -> test/src/features/people/application/person_edit
 test/src/features/data_entry/domain/analytics/contact_analytics_contract_test.dart -> test/src/features/contacts/domain/analytics/contact_analytics_contract_test.dart
 test/src/features/data_entry/domain/models/person_test.dart -> test/src/features/people/domain/models/person_test.dart
 test/src/features/data_entry/domain/out_of_sight_after_save_test.dart -> test/src/features/user_management/domain/out_of_sight_after_save_test.dart
 test/src/features/data_entry/domain/person_edit -> test/src/features/people/domain/person_edit
+test/src/features/data_entry/domain/places_out_of_sight_after_save_test.dart -> test/src/features/user_management/domain/places_out_of_sight_after_save_test.dart
 test/src/features/data_entry/presentation/navigation/edit_person_route_test.dart -> test/src/features/people/presentation/navigation/edit_person_route_test.dart
 test/src/features/data_entry/presentation/screens/edit_person -> test/src/features/people/presentation/screens/edit_person
 test/src/features/data_entry/presentation/screens/view_person_fingerprint_ids_button_test.dart -> test/src/features/people/presentation/screens/view_person_fingerprint_ids_button_test.dart

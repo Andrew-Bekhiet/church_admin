@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart'
     show Point;
 import 'package:church_admin/src/features/maps/presentation/map_coordinates_calculator.dart';

@@ -114,8 +114,10 @@ test/src/features/data_entry/presentation/screens/view_object_details_test.dart 
 test/src/features/data_entry/presentation/screens/view_object_details_test.mocks.dart -> test/src/features/entity_kit/presentation/screens/view_object_details_test.mocks.dart
 test/src/features/data_entry/presentation/viewable_object_list_controller_test.dart -> test/src/features/entity_kit/presentation/viewable_object_list_controller_test.dart
 test/src/features/data_entry/presentation/widgets/form_fields -> test/src/features/entity_kit/presentation/widgets/form_fields
+test/src/features/data_entry/presentation/widgets/image_object_widget_changed_photo_test.dart -> test/src/features/entity_kit/presentation/widgets/image_object_widget_changed_photo_test.dart
 test/src/features/data_entry/presentation/widgets/image_object_widget_test.dart -> test/src/features/entity_kit/presentation/widgets/image_object_widget_test.dart
 test/src/features/data_entry/presentation/widgets/unmask_unless_parish_data_test.dart -> test/src/features/entity_kit/presentation/widgets/unmask_unless_parish_data_test.dart
 test/src/features/data_entry/presentation/widgets/viewable_object_list_selection_test.dart -> test/src/features/entity_kit/presentation/widgets/viewable_object_list_selection_test.dart
 test/src/features/data_entry/presentation/widgets/viewable_object_list_test.dart -> test/src/features/entity_kit/presentation/widgets/viewable_object_list_test.dart
 test/src/features/data_entry/presentation/widgets/viewable_object_widget_test.dart -> test/src/features/entity_kit/presentation/widgets/viewable_object_widget_test.dart
+test/src/features/data_entry/support/image_object_widget_fixture.dart -> test/src/features/entity_kit/support/image_object_widget_fixture.dart

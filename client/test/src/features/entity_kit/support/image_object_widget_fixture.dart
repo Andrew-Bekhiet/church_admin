@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart';
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/i_image.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
 import 'package:file/file.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_riverpod/misc.dart';

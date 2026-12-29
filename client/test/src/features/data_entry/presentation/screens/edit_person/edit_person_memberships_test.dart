@@ -6,7 +6,7 @@ import 'package:church_admin/src/features/data_entry/presentation/screens/edit_p
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/memberships_summary.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_memberships_section.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/person_service_selection_page.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

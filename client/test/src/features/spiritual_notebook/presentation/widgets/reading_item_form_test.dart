@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_testament.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
