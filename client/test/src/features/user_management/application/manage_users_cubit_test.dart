@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
@@ -154,7 +156,11 @@ void main() {
         user('مينا', adminOn: [area, service]),
         user('مريم', adminOn: [service]),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       wait: Duration.zero,
       verify: (cubit) {
         expect(cubit.state.view, ManageUsersView.grouped);
@@ -179,7 +185,11 @@ void main() {
         ),
         user('يوسف', permissions: {UserPermission.manageAllUsers}),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
         superAdmins(['مريم', 'يوسف']),
@@ -204,7 +214,11 @@ void main() {
           studyYear: StudyYear(order: 1, name: 'أولى'),
         ),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
         serviceGroup(service, [
@@ -230,7 +244,11 @@ void main() {
           studyYear: StudyYear(order: -5, name: 'حضانة 1'),
         ),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
         serviceGroup(service, [
@@ -247,7 +265,11 @@ void main() {
         user('مينا', adminOn: [group]),
         user('مريم', adminOn: [service, group]),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       wait: Duration.zero,
       verify: (cubit) => expect(cubit.state.groups, [
         serviceGroup(service, [
@@ -266,7 +288,11 @@ void main() {
         user('بيتر', adminOn: [area]),
         user('ماري'),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       wait: Duration.zero,
       verify: (cubit) {
         expect(cubit.state.isLoading, isFalse);
@@ -289,7 +315,11 @@ void main() {
         user('بيتر'),
         user('ماري'),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       act: (cubit) => cubit.showFlat(),
       wait: Duration.zero,
       verify: (cubit) {
@@ -311,7 +341,11 @@ void main() {
         user('مريم', adminOn: [service]),
         user('يوسف', adminOn: [service]),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       act: (cubit) async {
         cubit.showFlat();
         await Future<void>.delayed(Duration.zero);
@@ -343,7 +377,11 @@ void main() {
           ),
         );
       },
-      build: () => ManageUsersCubit(usersDao: dao, loggingService: logging),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        loggingService: logging,
+        analyticsService: AnalyticsService.I,
+      ),
       wait: Duration.zero,
       verify: (_) => expect(
         logging.reportedExceptions.single,

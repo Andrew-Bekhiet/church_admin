@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_state.dart';
@@ -30,6 +32,8 @@ class _CohortAnswersScreenState extends State<CohortAnswersScreen> {
   late final CohortAnswersCubit _cubit = CohortAnswersCubit(
     cohortId: widget.cohort.id,
     question: widget.question,
+    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+    resolver: globalProviderContainer.read(personDirectoryResolverProvider),
   );
 
   @override

@@ -291,6 +291,7 @@ Future<void> _pumpWidget(
               icon: Symbols.person,
             ),
           ],
+          viewableObjectService: ViewableObjectService.I,
         ),
         tabsContentBuilders: {
           Person: (context) =>

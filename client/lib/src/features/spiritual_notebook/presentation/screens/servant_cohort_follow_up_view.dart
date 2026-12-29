@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_cohort_cubit.dart';
@@ -39,7 +42,13 @@ class ServantCohortFollowUpView extends StatefulWidget {
 
 class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView>
     with OpensOnePageAtATime {
-  late final ServantCohortCubit _cubit = ServantCohortCubit();
+  late final ServantCohortCubit _cubit = ServantCohortCubit(
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    personResolver: globalProviderContainer.read(
+      personDirectoryResolverProvider,
+    ),
+    featureFlags: FeatureFlagsRepository.I,
+  );
 
   // Cohorts whose points board answered 403 `feature_disabled`: their board
   // card is hidden.

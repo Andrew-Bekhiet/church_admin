@@ -1,12 +1,17 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
 import 'package:church_admin/src/core/widgets/title_search_field.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_export/application/data_export_cubit.dart';
 import 'package:church_admin/src/features/data_export/application/data_export_state.dart';
+import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:church_admin/src/features/data_export/domain/models/export_file_open_source.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_completed_body.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_in_progress_body.dart';
@@ -31,7 +36,13 @@ class ExportEntitiesSelectionScreen extends StatefulWidget {
 
 class _ExportEntitiesSelectionScreenState
     extends State<ExportEntitiesSelectionScreen> {
-  final DataExportCubit _cubit = DataExportCubit();
+  final DataExportCubit _cubit = DataExportCubit(
+    functionsService: FunctionsService.I,
+    authBloc: AuthBloc.I,
+    exportOperationsStorage: ExportOperationsStorage.I,
+    databaseService: DatabaseService.I,
+    analyticsService: AnalyticsService.I,
+  );
   final ListSelectionCubit _areasSelection = ListSelectionCubit.alwaysActive();
   final ListSelectionCubit _servicesSelection =
       ListSelectionCubit.alwaysActive();

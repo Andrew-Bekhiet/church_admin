@@ -1,7 +1,5 @@
 import 'dart:convert';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_state.dart';
@@ -33,13 +31,10 @@ class GroupRuleEditorCubit extends Cubit<GroupRuleEditorState>
   GroupRuleEditorCubit({
     required this._cohort,
     required List<RuleItem> offered,
+    required this._groupRulesApi,
     this.uuid = const Uuid(),
     GroupRule? rule,
-    CoreGroupRulesApi? groupRulesApi,
-  }) : _groupRulesApi =
-           groupRulesApi ??
-           globalProviderContainer.read(coreGroupRulesApiProvider),
-       super(
+  }) : super(
          GroupRuleEditorEditing.opening(
            switch (rule) {
              null => NewGroupRuleDraft.forCohort(

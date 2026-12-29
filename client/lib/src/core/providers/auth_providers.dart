@@ -44,6 +44,8 @@ final localAuthServiceProvider = Provider<LocalAuthService>((ref) {
     authRepository: ref.watch(authRepositoryProvider),
     notificationService: ref.watch(notificationsServiceProvider),
     userDataWiper: ref.watch(userDataWiperProvider),
+    loggingService: ref.watch(loggingServiceProvider),
+    currentPlatformService: ref.watch(currentPlatformServiceProvider),
   );
 
   ref.onDispose(localAuthBloc.dispose);

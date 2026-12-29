@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_rule_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
@@ -9,10 +7,8 @@ class ServantOwnRuleCubit extends Cubit<ServantOwnRuleState> {
   final CoreNotebookApi _notebookApi;
   int _loadSeq = 0;
 
-  ServantOwnRuleCubit({CoreNotebookApi? notebookApi})
-    : _notebookApi =
-          notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-      super(const ServantOwnRuleLoading());
+  ServantOwnRuleCubit({required this._notebookApi})
+    : super(const ServantOwnRuleLoading());
 
   /// Loads the rule; a reload keeps the shown rule until the new one comes,
   /// and keeps it when the reload fails.

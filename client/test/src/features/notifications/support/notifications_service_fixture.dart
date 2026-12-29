@@ -11,6 +11,8 @@ import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/initialization/application/initialization_service.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
@@ -67,6 +69,8 @@ abstract final class NotificationsServiceFixture {
       ),
       onForegroundMessageStream: const Stream.empty(),
       onMessageOpenedAppStream: const Stream.empty(),
+      storage: NotificationsStorage.I,
+      settings: NotificationsSettingsStorage.I,
     );
   }
 

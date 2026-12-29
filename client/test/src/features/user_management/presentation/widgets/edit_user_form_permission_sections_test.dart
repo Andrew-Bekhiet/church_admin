@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
@@ -79,6 +80,7 @@ void main() {
       invitationsDao: _MockInvitationsDAO(),
       authBloc: authBloc,
       analyticsService: analytics,
+      loggingService: LoggingService.I,
     );
     addTearDown(cubit.close);
 

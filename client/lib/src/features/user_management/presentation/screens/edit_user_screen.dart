@@ -1,7 +1,12 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
@@ -28,8 +33,19 @@ class _EditUserScreenState extends State<EditUserScreen> {
   late final UserFormCubit _cubit = switch (widget.intent) {
     CreateUser() => CreateUserCubit(
       initial: UserDraft.forNewUser(DateTime.now()),
+      functions: FunctionsService.I,
+      analyticsService: AnalyticsService.I,
+      loggingService: LoggingService.I,
     ),
-    UpdateUser(:final user) => EditUserCubit(user: user),
+    UpdateUser(:final user) => EditUserCubit(
+      user: user,
+      usersDao: DatabaseService.I.users,
+      permissionsDao: DatabaseService.I.userPermissions,
+      invitationsDao: DatabaseService.I.invitations,
+      authBloc: AuthBloc.I,
+      analyticsService: AnalyticsService.I,
+      loggingService: LoggingService.I,
+    ),
   };
 
   @override

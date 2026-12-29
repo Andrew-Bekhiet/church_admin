@@ -124,6 +124,7 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
     connectivityPlugin: ref.watch(connectivityPluginProvider),
     dio: ref.watch(dioProvider),
     secretsService: ref.watch(secretsServiceProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   );
 
   ref.onDispose(service.dispose);

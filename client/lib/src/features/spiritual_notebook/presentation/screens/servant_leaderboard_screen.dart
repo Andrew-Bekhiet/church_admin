@@ -1,5 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -41,6 +44,11 @@ class ServantLeaderboardScreen extends StatefulWidget {
 class _ServantLeaderboardScreenState extends State<ServantLeaderboardScreen> {
   late final ServantLeaderboardCubit _cubit = ServantLeaderboardCubit(
     studyYear: widget.cohort.studyYear,
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    personResolver: globalProviderContainer.read(
+      personDirectoryResolverProvider,
+    ),
+    featureFlags: FeatureFlagsRepository.I,
   );
 
   @override

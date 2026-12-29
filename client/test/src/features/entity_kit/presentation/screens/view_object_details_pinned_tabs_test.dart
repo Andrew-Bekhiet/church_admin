@@ -4,6 +4,7 @@ import 'package:church_admin/src/core/application/paginatable_stream/paginatable
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -148,6 +149,7 @@ Future<void> _pumpViewObjectDetails(
             const SliverToBoxAdapter(child: SizedBox(height: 70)),
         sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
           tabs: [(label: 'المخدومين', icon: Symbols.person)],
+          viewableObjectService: ViewableObjectService.I,
         ),
         tabsContentBuilders: {Person: tabContentBuilder},
       ),

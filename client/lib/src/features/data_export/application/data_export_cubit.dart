@@ -56,18 +56,12 @@ class DataExportCubit extends Cubit<DataExportState> {
       _authBloc.currentUserData?.permissions.exportAllData ?? false;
 
   DataExportCubit({
-    FunctionsService? functionsService,
-    AuthBloc? authBloc,
-    ExportOperationsStorage? exportOperationsStorage,
-    DatabaseService? databaseService,
-    AnalyticsService? analyticsService,
-  }) : _functionsService = functionsService ?? FunctionsService.I,
-       _authBloc = authBloc ?? AuthBloc.I,
-       _exportOperationsStorage =
-           exportOperationsStorage ?? ExportOperationsStorage.I,
-       _databaseService = databaseService ?? DatabaseService.I,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       super(const DataExportLoading()) {
+    required this._functionsService,
+    required this._authBloc,
+    required this._exportOperationsStorage,
+    required this._databaseService,
+    required this._analyticsService,
+  }) : super(const DataExportLoading()) {
     _selectionSearchSubscription = searchController
         .debounceTime(searchTrackingDebounce)
         .whereNotNull()

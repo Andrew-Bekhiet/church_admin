@@ -95,6 +95,7 @@ class _ViewStoreState extends State<ViewStore> {
             icon: viewableObjectService.getDefaultIconFor<Person>(),
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       notFoundBuilder: (context) => Center(
         child: Text(

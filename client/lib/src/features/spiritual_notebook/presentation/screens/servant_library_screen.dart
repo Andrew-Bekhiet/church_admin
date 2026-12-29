@@ -1,13 +1,17 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_library_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_book.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/add_book_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_library_loaded_view.dart';
@@ -32,7 +36,10 @@ class ServantLibraryScreen extends StatefulWidget {
 }
 
 class _ServantLibraryScreenState extends State<ServantLibraryScreen> {
-  late final ServantLibraryCubit _cubit = ServantLibraryCubit();
+  late final ServantLibraryCubit _cubit = ServantLibraryCubit(
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    role: CoreUserRole.of(AuthBloc.I.currentUserData),
+  );
   final _pending = PendingActionsCubit();
 
   @override

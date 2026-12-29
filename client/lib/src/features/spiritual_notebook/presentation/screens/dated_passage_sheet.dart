@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
@@ -66,7 +68,9 @@ class DatedPassageSheet extends StatefulWidget {
 }
 
 class _DatedPassageSheetState extends State<DatedPassageSheet> {
-  final _counts = VerseCountsCubit();
+  final _counts = VerseCountsCubit(
+    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  );
   final PassageSections _sections = (
     date: GlobalKey(),
     book: GlobalKey(),

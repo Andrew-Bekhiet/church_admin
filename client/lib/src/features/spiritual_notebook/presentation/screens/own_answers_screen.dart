@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/open_answer_cubit.dart';
@@ -37,9 +39,11 @@ class OwnAnswersScreen extends StatefulWidget {
 class _OwnAnswersScreenState extends State<OwnAnswersScreen> {
   late final OwnAnswersCubit _cubit = OwnAnswersCubit(
     profileId: widget.profileId,
+    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
   );
   late final OpenAnswerCubit _opening = OpenAnswerCubit(
     profileId: widget.profileId,
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
   );
 
   @override

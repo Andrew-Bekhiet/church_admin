@@ -1,7 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_class_figures_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
@@ -19,13 +17,9 @@ class ServantClassFiguresCubit extends Cubit<ServantClassFiguresState> {
   StreamSubscription<CoreCohort>? _classesSubscription;
 
   ServantClassFiguresCubit({
-    CoreSupervisionApi? supervisionApi,
-    FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const ServantClassFiguresLoading());
+    required this._supervisionApi,
+    required this._featureFlags,
+  }) : super(const ServantClassFiguresLoading());
 
   /// Loads each class [classes] gives, until closed.
   void followClasses(Stream<CoreCohort> classes) {

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -39,7 +41,9 @@ class VersePickerSheet extends StatefulWidget {
 }
 
 class _VersePickerSheetState extends State<VersePickerSheet> {
-  final _books = BibleBooksCubit();
+  final _books = BibleBooksCubit(
+    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  );
   final _form = VerseFormController();
   final _error = GlobalKey();
 

@@ -65,16 +65,13 @@ class LocalAuthService with WidgetsBindingObserver {
     required this._localAuthPlugin,
     required UserDataWiper userDataWiper,
     required this.authRepository,
+    required this._currentPlatformService,
+    required NotificationsService notificationService,
+    required this._loggingService,
     this.timeToReauth = const Duration(seconds: 30),
-    CurrentPlatformService? currentPlatformService,
-    NotificationsService? notificationService,
-    LoggingService? loggingService,
     Clock? clock,
-  }) : _notificationsService = notificationService ?? NotificationsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       _clock = clock ?? const Clock(),
-       _currentPlatformService =
-           currentPlatformService ?? CurrentPlatformService.I {
+  }) : _notificationsService = notificationService,
+       _clock = clock ?? const Clock() {
     userDataWiper.register(revokeAuthForAllRoutes);
     scheduleReauth();
     didChangeAppLifecycleState(
@@ -87,16 +84,13 @@ class LocalAuthService with WidgetsBindingObserver {
     required this._localAuthPlugin,
     required UserDataWiper userDataWiper,
     required this.authRepository,
+    required this._currentPlatformService,
+    required NotificationsService notificationService,
+    required this._loggingService,
     this.timeToReauth = const Duration(seconds: 30),
-    CurrentPlatformService? currentPlatformService,
-    NotificationsService? notificationService,
-    LoggingService? loggingService,
     Clock? clock,
-  }) : _notificationsService = notificationService ?? NotificationsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       _clock = clock ?? const Clock(),
-       _currentPlatformService =
-           currentPlatformService ?? CurrentPlatformService.I {
+  }) : _notificationsService = notificationService,
+       _clock = clock ?? const Clock() {
     userDataWiper.register(revokeAuthForAllRoutes);
     didChangeAppLifecycleState(
       WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed,

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -66,6 +68,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
     cohort: widget.cohort,
     rule: widget.rule,
     offered: widget.offered,
+    groupRulesApi: globalProviderContainer.read(coreGroupRulesApiProvider),
   );
 
   final GlobalKey _problemKey = GlobalKey();
@@ -86,7 +89,9 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   void initState() {
     super.initState();
     if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
-      final questions = _questions = RuleQuestionsCubit();
+      final questions = _questions = RuleQuestionsCubit(
+        questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+      );
       unawaited(questions.load());
     }
   }

@@ -1,10 +1,12 @@
 import 'dart:async';
 
 import 'package:church_admin/src/app/church_admin_app.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/router/app_router.dart';
@@ -223,12 +225,16 @@ class AppRoutingHarness {
                 userDataWiper: _MockUserDataWiper(),
                 authRepository: authRepository,
                 notificationService: notificationsService,
+                loggingService: LoggingService.I,
+                currentPlatformService: CurrentPlatformService.I,
               )
             : LocalAuthService.noInitialAuth(
                 localAuthPlugin: _localAuthPlugin,
                 userDataWiper: _MockUserDataWiper(),
                 authRepository: authRepository,
                 notificationService: notificationsService,
+                loggingService: LoggingService.I,
+                currentPlatformService: CurrentPlatformService.I,
               ),
       ),
       notificationsServiceProvider.overrideWithValue(notificationsService),

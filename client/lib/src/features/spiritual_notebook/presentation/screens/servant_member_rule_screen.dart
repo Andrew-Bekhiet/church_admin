@@ -1,15 +1,19 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_questions_changes.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_rule_view.dart';
@@ -49,6 +53,10 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
   late final ServantMemberRuleCubit _cubit = ServantMemberRuleCubit(
     personRef: widget.person.personRef,
     cohort: widget.cohort,
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    groupRulesApi: globalProviderContainer.read(coreGroupRulesApiProvider),
+    role: CoreUserRole.of(AuthBloc.I.currentUserData),
+    featureFlags: FeatureFlagsRepository.I,
   );
 
   // None while questions are off, so nothing is asked of the Core.
@@ -67,7 +75,9 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
     super.initState();
     unawaited(_cubit.loadRule());
     if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
-      final questions = _questions = RuleQuestionsCubit();
+      final questions = _questions = RuleQuestionsCubit(
+        questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+      );
       unawaited(questions.load());
     }
   }

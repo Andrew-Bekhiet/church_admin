@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
@@ -49,6 +50,9 @@ class _MeetingsAnalysisScreenState extends State<MeetingsAnalysisScreen> {
       create: (_) => MeetingsAnalysisCubit(
         subject: widget.subject,
         initialRangePreset: _rangePreset,
+        dao: DatabaseService.I.meetings,
+        classesDao: DatabaseService.I.classes,
+        analyticsService: AnalyticsService.I,
       ),
       child: Scaffold(
         appBar: AppBar(title: Text(widget.title)),

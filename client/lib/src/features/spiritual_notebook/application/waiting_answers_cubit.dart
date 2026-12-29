@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
@@ -14,10 +12,7 @@ class WaitingAnswersCubit extends Cubit<Set<String>> {
   bool _hasDroppedOld = false;
   int _loadSeq = 0;
 
-  WaitingAnswersCubit({AnswerDraftStore? drafts})
-    : _drafts =
-          drafts ?? globalProviderContainer.read(answerDraftStoreProvider),
-      super(const {});
+  WaitingAnswersCubit({required this._drafts}) : super(const {});
 
   /// Drops the drafts [day] shows as saved and those of days long past.
   Future<void> dropSavedDraftsThenLoad(String profileId, DayView day) async {

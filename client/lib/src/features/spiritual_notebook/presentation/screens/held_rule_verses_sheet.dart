@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
@@ -30,7 +32,9 @@ class HeldRuleVersesSheet extends StatefulWidget {
 }
 
 class _HeldRuleVersesSheetState extends State<HeldRuleVersesSheet> {
-  final _books = BibleBooksCubit();
+  final _books = BibleBooksCubit(
+    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  );
 
   @override
   void initState() {

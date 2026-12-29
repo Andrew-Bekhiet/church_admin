@@ -1,5 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_answers_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
@@ -25,11 +23,8 @@ class OwnAnswersCubit extends Cubit<OwnAnswersState> {
     _ => null,
   };
 
-  OwnAnswersCubit({required this._profileId, CoreQuestionsApi? questionsApi})
-    : _questionsApi =
-          questionsApi ??
-          globalProviderContainer.read(coreQuestionsApiProvider),
-      super(const OwnAnswersLoading());
+  OwnAnswersCubit({required this._profileId, required this._questionsApi})
+    : super(const OwnAnswersLoading());
 
   Future<void> load() => _running ??= _readAll().whenComplete(_forgetRunning);
 

@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
@@ -52,6 +54,10 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
   late final ServantRequestsCubit _requests = ServantRequestsCubit(
     onDecided: _bootstrap.lowerOrRecountPendingRequests,
     onDecidedCountUnknown: () => unawaited(_bootstrap.recountPendingRequests()),
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    personResolver: globalProviderContainer.read(
+      personDirectoryResolverProvider,
+    ),
   );
   bool _isFollowingRequests = false;
 

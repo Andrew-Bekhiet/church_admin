@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
@@ -23,7 +25,10 @@ class ServantAccountScreen extends StatefulWidget {
 }
 
 class _ServantAccountScreenState extends State<ServantAccountScreen> {
-  late final ServantAccountCubit _cubit = ServantAccountCubit();
+  late final ServantAccountCubit _cubit = ServantAccountCubit(
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+    bootstrap: SpiritualNotebookBootstrapCubit.I,
+  );
 
   @override
   Widget build(BuildContext context) {

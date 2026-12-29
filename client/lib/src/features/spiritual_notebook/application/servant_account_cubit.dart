@@ -1,8 +1,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_notice.dart';
@@ -47,13 +45,10 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
   };
 
   ServantAccountCubit({
+    required this._notebookApi,
+    required this._bootstrap,
     this.uuid = const Uuid(),
-    CoreNotebookApi? notebookApi,
-    SpiritualNotebookBootstrapCubit? bootstrap,
-  }) : _notebookApi =
-           notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-       _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
-       super(const ServantAccountLoading()) {
+  }) : super(const ServantAccountLoading()) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)

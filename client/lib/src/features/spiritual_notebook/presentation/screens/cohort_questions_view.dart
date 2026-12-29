@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_questions_cubit.dart';
@@ -27,7 +29,9 @@ class CohortQuestionsView extends StatefulWidget {
 }
 
 class _CohortQuestionsViewState extends State<CohortQuestionsView> {
-  late final CohortQuestionsCubit _cubit = CohortQuestionsCubit();
+  late final CohortQuestionsCubit _cubit = CohortQuestionsCubit(
+    questionsApi: globalProviderContainer.read(coreQuestionsApiProvider),
+  );
   bool _isAnswersOpen = false;
 
   @override

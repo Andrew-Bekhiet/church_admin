@@ -1,9 +1,11 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
@@ -134,7 +136,11 @@ void main() {
         user('مريم', adminOn: [service]),
         user('مارك'),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       act: (cubit) => cubit.search('مار'),
       wait: Duration.zero,
       verify: (cubit) {
@@ -148,7 +154,11 @@ void main() {
       setUp: () => stubUsers([
         user('مينا', adminOn: [service]),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       act: (cubit) => cubit
         ..search('مي')
         ..search(''),
@@ -161,7 +171,11 @@ void main() {
       setUp: () => stubUsers([
         user('مينا', adminOn: [service]),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       act: (cubit) => cubit
         ..showFlat()
         ..search('مي')
@@ -180,7 +194,11 @@ void main() {
         user('بيتر', adminOn: [service]),
         user('ماري', adminOn: [service]),
       ]),
-      build: () => ManageUsersCubit(usersDao: dao),
+      build: () => ManageUsersCubit(
+        usersDao: dao,
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       act: (cubit) async {
         cubit.search('مي');
         await Future<void>.delayed(Duration.zero);

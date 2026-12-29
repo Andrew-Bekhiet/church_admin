@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
@@ -118,8 +120,12 @@ class _RuleVersesSheetState extends State<RuleVersesSheet> {
     held: _heldSplit,
     saved: widget.saved,
   );
-  final _books = BibleBooksCubit();
-  final _split = VerseSplitCubit();
+  final _books = BibleBooksCubit(
+    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  );
+  final _split = VerseSplitCubit(
+    api: globalProviderContainer.read(coreGroupRulesApiProvider),
+  );
   late final _dated = DatedVersesFormController(
     held: switch (widget.entry?.item.verses) {
       final DatedVerses dated => dated,

@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
 import 'package:church_admin/src/features/home/application/home_search_state.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_search_results_view.dart';
@@ -19,7 +21,10 @@ class _HomeSearchBarState extends State<HomeSearchBar> {
   Widget build(BuildContext context) {
     return BlocProvider(
       create: (_) {
-        final cubit = HomeSearchCubit();
+        final cubit = HomeSearchCubit(
+          homeDao: DatabaseService.I.home,
+          analyticsService: AnalyticsService.I,
+        );
         _searchController.addListener(
           () => cubit.search(_searchController.text),
         );

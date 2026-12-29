@@ -99,6 +99,7 @@ class _ViewGroupState extends State<ViewGroup> {
             label: 'المخدومين',
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       tabsContentBuilders: {
         Group: (_) => OrderedViewableObjectList(

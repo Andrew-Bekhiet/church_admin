@@ -4,6 +4,7 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -140,6 +141,7 @@ void main() {
                 ),
                 onMessageOpenedAppStream: onMessageOpenedAppStream.stream,
                 onForegroundMessageStream: onForegroundMessageStream.stream,
+                storage: NotificationsStorage.I,
               );
               addTearDown(unit.dispose);
               addTearDown(onMessageOpenedAppStream.close);

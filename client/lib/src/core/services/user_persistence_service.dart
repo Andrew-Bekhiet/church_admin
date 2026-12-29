@@ -29,10 +29,9 @@ class UserPersistenceService {
 
   UserPersistenceService({
     required this._firebaseDatabase,
-    ConnectivityService? connectivityService,
-    AuthBloc? auth,
-  }) : _connectivity = connectivityService ?? ConnectivityService.I,
-       _auth = auth ?? AuthBloc.I {
+    required ConnectivityService connectivityService,
+    required this._auth,
+  }) : _connectivity = connectivityService {
     _connectivitySubscription = _connectivity.connectivityStream.listen(
       _onConnectivityChanged,
     );

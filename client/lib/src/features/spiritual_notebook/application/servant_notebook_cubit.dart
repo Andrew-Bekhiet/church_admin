@@ -1,9 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/mark_send_order.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/optimistic_day.dart';
@@ -61,20 +58,13 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   bool get isBeta => _featureFlags.isSpiritualNotebookBeta;
 
   ServantNotebookCubit({
+    required this._notebookApi,
+    required this._offlineQueue,
+    required this._bootstrap,
+    required this._featureFlags,
+    required Stream<bool> connectivity,
     this.uuid = const Uuid(),
-    CoreNotebookApi? notebookApi,
-    OfflineMarkQueue? offlineQueue,
-    SpiritualNotebookBootstrapCubit? bootstrap,
-    FeatureFlagsRepository? featureFlags,
-    Stream<bool>? connectivity,
-  }) : _notebookApi =
-           notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-       _offlineQueue =
-           offlineQueue ??
-           globalProviderContainer.read(offlineMarkQueueProvider),
-       _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(ServantNotebookLoading(selectedDay: CairoDay.today().wire)) {
+  }) : super(ServantNotebookLoading(selectedDay: CairoDay.today().wire)) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)
@@ -85,12 +75,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
           _profileId = profile.id;
           unawaited(sendQueuedMarksThenLoadDay(state.selectedDay));
         });
-    _reconnectSubscription =
-        (connectivity ?? ConnectivityService.I.connectivityStream)
-            .distinct()
-            .skip(1)
-            .where((isConnected) => isConnected)
-            .listen((_) => unawaited(_catchUpAfterReconnect()));
+    _reconnectSubscription = connectivity
+        .distinct()
+        .skip(1)
+        .where((isConnected) => isConnected)
+        .listen((_) => unawaited(_catchUpAfterReconnect()));
   }
 
   Future<void> refresh() => sendQueuedMarksThenLoadDay(state.selectedDay);

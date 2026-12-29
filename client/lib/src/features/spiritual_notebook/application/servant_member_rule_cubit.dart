@@ -1,9 +1,6 @@
 import 'dart:convert';
 
-import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
@@ -41,20 +38,12 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   ServantMemberRuleCubit({
     required this._personRef,
     required this._cohort,
+    required this._supervisionApi,
+    required this._groupRulesApi,
+    required this._role,
+    required this._featureFlags,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
-    CoreGroupRulesApi? groupRulesApi,
-    CoreUserRole? role,
-    FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _groupRulesApi =
-           groupRulesApi ??
-           globalProviderContainer.read(coreGroupRulesApiProvider),
-       _role = role ?? CoreUserRole.of(AuthBloc.I.currentUserData),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const ServantMemberRuleLoading());
+  }) : super(const ServantMemberRuleLoading());
 
   Future<void> loadRule() async {
     if (!_featureFlags.enableSpiritualNotebookSupervision) {

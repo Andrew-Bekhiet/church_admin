@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/application/bulk_action_invocation_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/bulk_action_invocation_state.dart';
@@ -35,7 +37,10 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
     final selection = context.read<ListSelectionCubit>();
 
     return BlocProvider(
-      create: (_) => BulkActionInvocationCubit(),
+      create: (_) => BulkActionInvocationCubit(
+        analyticsService: AnalyticsService.I,
+        loggingService: LoggingService.I,
+      ),
       child: BlocBuilder<ListSelectionCubit, ListSelectionState>(
         builder: (_, state) => switch (state) {
           ListSelectionInactive() => const SizedBox.shrink(),

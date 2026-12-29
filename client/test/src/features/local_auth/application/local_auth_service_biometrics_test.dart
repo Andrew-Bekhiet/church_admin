@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 import 'package:mockito/mockito.dart';
@@ -30,6 +33,9 @@ void main() {
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: NotificationsService.I,
+            loggingService: LoggingService.I,
+            currentPlatformService: CurrentPlatformService.I,
           );
 
           addTearDown(unit.dispose);
@@ -97,6 +103,9 @@ void main() {
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: NotificationsService.I,
+            loggingService: LoggingService.I,
+            currentPlatformService: CurrentPlatformService.I,
           );
 
           addTearDown(unit.dispose);
@@ -137,6 +146,9 @@ void main() {
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: NotificationsService.I,
+            loggingService: LoggingService.I,
+            currentPlatformService: CurrentPlatformService.I,
           );
 
           LocalAuthPlatform.instance = MockLocalAuthPlatform();
@@ -175,6 +187,9 @@ void main() {
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: NotificationsService.I,
+            loggingService: LoggingService.I,
+            currentPlatformService: CurrentPlatformService.I,
           );
 
           addTearDown(unit.dispose);
@@ -212,6 +227,9 @@ void main() {
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: NotificationsService.I,
+            loggingService: LoggingService.I,
+            currentPlatformService: CurrentPlatformService.I,
           );
 
           addTearDown(unit.dispose);

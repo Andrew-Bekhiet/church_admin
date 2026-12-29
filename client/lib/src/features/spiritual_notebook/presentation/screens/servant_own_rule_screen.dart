@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_items_cubit.dart';
@@ -36,7 +38,9 @@ class ServantOwnRuleScreen extends StatefulWidget {
 }
 
 class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
-  late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit();
+  late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit(
+    notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+  );
 
   // None while items of his own are off, so nothing is asked of the Core.
   OwnItemsCubit? _ownItems;
@@ -48,7 +52,10 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
     super.initState();
     unawaited(_cubit.load(widget.profileId));
     if (SpiritualNotebookBootstrapCubit.I.state.hasOwnItems) {
-      final ownItems = _ownItems = OwnItemsCubit(profileId: widget.profileId);
+      final ownItems = _ownItems = OwnItemsCubit(
+        profileId: widget.profileId,
+        notebookApi: globalProviderContainer.read(coreNotebookApiProvider),
+      );
       unawaited(ownItems.load());
     }
   }

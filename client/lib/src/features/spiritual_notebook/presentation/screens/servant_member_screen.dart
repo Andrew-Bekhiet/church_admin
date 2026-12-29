@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/launcher_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -52,6 +54,8 @@ class _ServantMemberScreenState extends State<ServantMemberScreen>
     with OpensOnePageAtATime {
   late final ServantMemberCubit _cubit = ServantMemberCubit(
     cohort: widget.cohort,
+    supervisionApi: globalProviderContainer.read(coreSupervisionApiProvider),
+    featureFlags: FeatureFlagsRepository.I,
   );
 
   late final PersonAnswersCubit _answers = PersonAnswersCubit(

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -90,7 +91,9 @@ void main() {
     'turning off data checks removes existing conditions before publishing the new query',
     () async {
       when(() => flags.enableDataChecks).thenReturn(true);
-      final controller = AdvancedSearchController();
+      final controller = AdvancedSearchController(
+        analyticsService: AnalyticsService.I,
+      );
       addTearDown(controller.dispose);
       final check = PersonFields().dataCheck.redirectTo(
         DataCheckFields().isComplete,
@@ -119,7 +122,9 @@ void main() {
   test(
     'config changes publish enabled choices even when selected conditions remain unchanged',
     () async {
-      final controller = AdvancedSearchController();
+      final controller = AdvancedSearchController(
+        analyticsService: AnalyticsService.I,
+      );
       addTearDown(controller.dispose);
       final nextQuery = controller.queryStream.skip(1).first;
 

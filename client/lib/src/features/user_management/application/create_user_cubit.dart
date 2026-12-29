@@ -11,11 +11,10 @@ class CreateUserCubit extends UserFormCubit {
 
   CreateUserCubit({
     required UserDraft initial,
-    FunctionsService? functions,
-    super.analyticsService,
-    super.loggingService,
-  }) : _functions = functions ?? FunctionsService.I,
-       super(initial);
+    required this._functions,
+    required super.analyticsService,
+    required super.loggingService,
+  }) : super(initial);
 
   @override
   @protected

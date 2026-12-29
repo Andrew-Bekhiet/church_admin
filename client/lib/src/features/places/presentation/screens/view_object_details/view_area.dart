@@ -192,6 +192,7 @@ class _ViewAreaState extends State<ViewArea> {
             label: 'المتاجر',
           ),
         ],
+        viewableObjectService: ViewableObjectService.I,
       ),
       detailsBuilder: (context, area) => SliverList(
         delegate: SliverChildListDelegate([

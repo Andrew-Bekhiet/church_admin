@@ -10,10 +10,10 @@ class BulkActionInvocationCubit extends Cubit<BulkActionInvocationState> {
   final LoggingService _logging;
 
   BulkActionInvocationCubit({
-    AnalyticsService? analyticsService,
-    LoggingService? loggingService,
-  }) : _analytics = analyticsService ?? AnalyticsService.I,
-       _logging = loggingService ?? LoggingService.I,
+    required AnalyticsService analyticsService,
+    required LoggingService loggingService,
+  }) : _analytics = analyticsService,
+       _logging = loggingService,
        super(const BulkActionIdle());
 
   Future<void> invoke({
