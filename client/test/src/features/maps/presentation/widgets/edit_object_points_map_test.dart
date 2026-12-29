@@ -22,8 +22,8 @@ void main() {
   );
   const geolocator = MethodChannel('flutter.baseflow.com/geolocator');
 
-  const first = Point(30.100, 31.200);
-  const second = Point(30.100, 31.206);
+  const first = Point(30.1, 31.2);
+  const second = Point(30.1, 31.206);
   const third = Point(30.106, 31.206);
 
   late PathProviderPlatform originalPathProvider;

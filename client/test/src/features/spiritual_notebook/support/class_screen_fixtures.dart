@@ -67,12 +67,13 @@ abstract final class ClassScreenFixtures {
         ),
       ),
     );
+    final coreServer = Dio()..httpClientAdapter = server ?? FakeCoreServer();
     initGlobalProviderContainer([
       coreSupervisionApiProvider.overrideWithValue(
         supervisionApi ??
             CoreSupervisionApi(
               http: CoreHttpClient(
-                dio: Dio()..httpClientAdapter = server ?? FakeCoreServer(),
+                dio: coreServer,
                 config: CoreApiConfig(
                   baseUri: Uri.parse('https://core.example.test'),
                 ),

@@ -241,6 +241,7 @@ MockPaginatableStreamBase _createPaginatableStreamMock() {
   when(
     mock.onLoadingChanged,
   ).thenAnswer((_) => Stream.value(false).shareValue());
+
   return mock;
 }
 

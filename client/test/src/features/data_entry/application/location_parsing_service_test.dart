@@ -256,7 +256,7 @@ void main() {
           const LocationParsingService().maybeParseLocationUri(
             appleMapsShortLink,
           ),
-          completion(const Point(30.044400, 31.235700)),
+          completion(const Point(30.0444, 31.2357)),
         );
       },
     );

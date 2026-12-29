@@ -175,10 +175,9 @@ class EncryptionService {
         usePotentialyVolatitleInfo: true,
       );
 
-      key = base64Url.encode(
-        (FortunaRandom()..seed(KeyParameter(deviceInfo.sublist(0, 32))))
-            .nextBytes(32),
-      );
+      final random = FortunaRandom()
+        ..seed(KeyParameter(deviceInfo.sublist(0, 32)));
+      key = base64Url.encode(random.nextBytes(32));
 
       await secureStorage.write(key: keyName, value: key);
     }

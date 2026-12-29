@@ -345,6 +345,7 @@ void main() {
                 code: LocalAuthExceptionCode.userCanceled,
               );
             }
+
             return true;
           });
 

@@ -673,6 +673,7 @@ void main() {
               MethodCall? capturedCall;
               _setUpAlarmManagerPlatformChannel((call) async {
                 capturedCall = call;
+
                 return true;
               });
 
@@ -711,6 +712,7 @@ void main() {
               MethodCall? capturedCall;
               _setUpAlarmManagerPlatformChannel((call) async {
                 capturedCall = call;
+
                 return true;
               });
 
@@ -749,6 +751,7 @@ void main() {
               MethodCall? capturedCall;
               _setUpAlarmManagerPlatformChannel((call) async {
                 capturedCall = call;
+
                 return true;
               });
 
@@ -786,6 +789,7 @@ void main() {
               MethodCall? capturedCall;
               _setUpAlarmManagerPlatformChannel((call) async {
                 capturedCall = call;
+
                 return true;
               });
 

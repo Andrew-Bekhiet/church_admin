@@ -124,10 +124,10 @@ void main() {
         final answers = <Future<List<BibleBook>> Function()>[
           () async => throw const CoreNetworkException(message: 'offline'),
           () async => [acts],
-        ].iterator;
+        ];
         when(
           groupRulesApi.getBibleBooks,
-        ).thenAnswer((_) => (answers..moveNext()).current());
+        ).thenAnswer((_) => answers.removeAt(0)());
 
         return buildCubit();
       },

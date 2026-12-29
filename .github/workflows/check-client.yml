@@ -36,6 +36,7 @@ jobs:
           - client
           - packages/church_admin_annotations
           - packages/church_admin_generator
+          - packages/church_admin_lints
 
     defaults:
       run:

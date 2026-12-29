@@ -242,6 +242,7 @@ Future<BuildContext> _captureBuildContext(WidgetTester tester) async {
       ),
     ),
   );
+
   return capturedContext;
 }
 
