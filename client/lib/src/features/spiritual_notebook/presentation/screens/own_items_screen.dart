@@ -118,7 +118,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     );
   }
 
-  void _onState(BuildContext context, OwnRuleState state) {
+  void _onState(BuildContext _, OwnRuleState state) {
     switch (state) {
       case OwnRuleSaved(:final leftOut):
         _say(switch (leftOut) {

@@ -2,22 +2,23 @@ import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/church_admin.dart';
 
 class AnswerFormController extends AdvancedFormController {
-  late final AdvancedTextFieldController<AnswerTextError> text;
-  late final AdvancedFieldController<AnswerVerse?, AnswerTextError> verse;
+  final AnswerDraft _initial;
+  late final text = AdvancedTextFieldController<AnswerTextError>(
+    initialValue: _initial.text,
+    validator: _errorOf,
+  );
+  late final verse = AdvancedFieldController<AnswerVerse?, AnswerTextError>(
+    initialValue: _initial.verse,
+  );
 
   AnswerDraft get draft =>
       AnswerDraft(text: text.fieldValue, verse: verse.fieldValue);
 
-  AnswerFormController(AnswerDraft initial)
+  AnswerFormController(this._initial)
     : super(
         debugName: 'answer',
         validationMode: ValidationMode.onUserInteraction,
       ) {
-    text = AdvancedTextFieldController(
-      initialValue: initial.text,
-      validator: _errorOf,
-    );
-    verse = AdvancedFieldController(initialValue: initial.verse);
     registerFields([text, verse]);
   }
 

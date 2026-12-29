@@ -37,7 +37,11 @@ void main() {
   late MockCoreSupervisionApi supervisionApi;
   late SpiritualNotebookBootstrapCubit bootstrap;
 
-  setUpAll(() => registerFallbackValue(<String>[]));
+  setUpAll(
+    () => registerFallbackValue(
+      const AddBookSheetResult(title: '', driveUrl: '', notify: false),
+    ),
+  );
 
   setUp(() {
     supervisionApi = MockCoreSupervisionApi();
@@ -143,15 +147,7 @@ void main() {
       final answer = Completer<LibraryBook>();
       Future<LibraryBook> send() => supervisionApi.addLibraryBook(
         opId: any(named: 'opId'),
-        title: any(named: 'title'),
-        driveUrl: any(named: 'driveUrl'),
-        stages: any(named: 'stages'),
-        notify: any(named: 'notify'),
-        author: any(named: 'author'),
-        category: any(named: 'category'),
-        pages: any(named: 'pages'),
-        note: any(named: 'note'),
-        notifyText: any(named: 'notifyText'),
+        book: any(named: 'book'),
       );
       when(send).thenAnswer((_) => answer.future);
       // Tall enough for the whole sheet.
