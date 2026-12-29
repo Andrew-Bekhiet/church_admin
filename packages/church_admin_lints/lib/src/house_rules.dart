@@ -3,6 +3,7 @@ import 'package:church_admin_lints/src/rule_base/house_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_assignment_in_argument/avoid_assignment_in_argument_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_date_time_now_in_tests/avoid_date_time_now_in_tests_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_nested_cascade/avoid_nested_cascade_rule.dart';
+import 'package:church_admin_lints/src/rules/avoid_part_directives/avoid_part_directives_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_private_widget_classes/avoid_private_widget_classes_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_returning_closures/avoid_returning_closures_rule.dart';
 import 'package:church_admin_lints/src/rules/avoid_verify_only_tests/avoid_verify_only_tests_rule.dart';
@@ -31,5 +32,6 @@ abstract final class HouseRules {
     PreferBlocTestRule(optionsLoader: optionsLoader),
     AvoidVerifyOnlyTestsRule(optionsLoader: optionsLoader),
     DocCommentOnPrivateMemberRule(optionsLoader: optionsLoader),
+    AvoidPartDirectivesRule(optionsLoader: optionsLoader),
   ];
 }

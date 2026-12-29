@@ -17,6 +17,7 @@ church_admin_lints:
   avoid_assignment_in_argument: true
   prefer_stadium_border: true
   prefer_bloc_test: true
+  avoid_part_directives: true
 
 solid_lints:
   diagnostics:

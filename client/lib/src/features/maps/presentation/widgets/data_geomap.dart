@@ -4,6 +4,7 @@ import 'package:async/async.dart';
 import 'package:church_admin/church_admin.dart' hide Polygon;
 import 'package:church_admin/src/features/maps/presentation/widgets/areas_layer.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/locations_layer.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/map_stream_response.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/streets_layer.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
@@ -12,8 +13,6 @@ import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
-
-part 'map_stream_response.dart';
 
 class DataGeomap extends StatefulWidget {
   final Person? initialPerson;
@@ -51,10 +50,10 @@ class DataGeomapState extends State<DataGeomap> {
 
   final _locationMemoizer = AsyncMemoizer<Position?>();
 
-  late final Stream<_MapStreamResponse> _stream = Rx.combineLatest2(
+  late final Stream<MapStreamResponse> _stream = Rx.combineLatest2(
     _getUserLocationStream(),
     _getObjectsLocationsStream(),
-    _MapStreamResponse.new,
+    MapStreamResponse.new,
   );
 
   late final _userLocationStream = const LocationMarkerDataStreamFactory()
@@ -73,8 +72,8 @@ class DataGeomapState extends State<DataGeomap> {
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<_MapStreamResponse>(
-      initialData: _MapStreamResponse(
+    return StreamBuilder<MapStreamResponse>(
+      initialData: MapStreamResponse(
         null,
         switch (widget.initialPerson) {
           final initialPerson? => PersonsGeolocationsResponse(
