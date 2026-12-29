@@ -26,7 +26,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **UI is mobile-first and responsive**; keep components modular and reusable rather than page-specific.
 - **Never return widgets from methods** (`Widget _buildFoo()`). Extract a widget class, or if the subtree is small (under ~100 lines) inline it at the call site. Non-widget helpers returning `String`/data are fine.
 - **No top-level variables or functions.** Use `static` members on the class that owns them. Inside a class that has instances, a private helper is an instance method, not a `static` one, placed below the first member that calls it.
-- **Files under 350 lines; 420 is a hard maximum.** Split before you reach it.
+- **Files under 350 lines.** Split before you reach the 420 that `max_file_lines` allows, by responsibility.
 
 ## Idioms
 

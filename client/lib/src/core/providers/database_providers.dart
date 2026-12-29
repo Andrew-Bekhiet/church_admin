@@ -1,0 +1,71 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:graphql_flutter/graphql_flutter.dart';
+import 'package:riverpod/riverpod.dart';
+import 'package:rxdart/rxdart.dart';
+
+final encryptionServiceProvider = Provider<EncryptionService>(
+  (ref) => EncryptionService(),
+);
+
+final Provider<DatabaseService> databaseServiceProvider =
+    Provider<DatabaseService>(
+      (ref) => DatabaseService(ref.watch(graphQLClientProvider)),
+    );
+
+final graphQLClientProvider = Provider<DBGraphQLClient>(
+  (ref) {
+    final loggingService = ref.read(loggingServiceProvider);
+
+    return DBGraphQLClient(
+      defaultPolicies: DefaultPolicies(
+        query: Policies(fetch: FetchPolicy.cacheAndNetwork),
+        watchQuery: Policies(fetch: FetchPolicy.cacheAndNetwork),
+        subscribe: Policies(fetch: FetchPolicy.cacheAndNetwork),
+      ),
+      link: Link.concat(
+        loggingService.loggingLink,
+        ref.watch(addAuthLinkProvider),
+      ),
+      cache: GraphQLCache(
+        store: ref.watch(graphQLCacheStore),
+        typePolicies: GqlTypePolicies.policies,
+      ),
+      connectivityStream: ref
+          .watch(connectivityServiceProvider)
+          .connectivityStream,
+    );
+  },
+);
+
+final addAuthLinkProvider = Provider<AddAuthLink>(
+  (ref) => AddAuthLink(
+    credentialsStream: ref
+        .watch(authStorageProvider)
+        .getAuthDataFromCache()
+        .asStream()
+        .concatWith([ref.watch(authRepositoryProvider).userChanges])
+        .map(
+          (user) => switch (user) {
+            AuthUser(:final uid, :final hasuraUserId, :final idToken) =>
+              AuthLinkCredentials(
+                uid: uid,
+                hasuraUserId: hasuraUserId,
+                idToken: idToken,
+              ),
+            null => null,
+          },
+        ),
+    url: ref.watch(secretsServiceProvider).hasuraServer,
+  ),
+);
+
+final graphQLCacheStore = Provider<GqlKvStore>((ref) {
+  final store = GqlKvStore(
+    SyncKVStore.fromLoaded<Json>(GqlKvStore.storeName),
+  );
+  ref.read(userDataWiperProvider).register(store.reset);
+
+  ref.onDispose(store.close);
+
+  return store;
+});
