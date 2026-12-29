@@ -22,12 +22,14 @@ class ServantNotebookDaySection extends StatelessWidget {
 
   /// Without it no question shows.
   final ValueChanged<DayItem>? onOpenQuestion;
+  final Set<String> waitingQuestions;
 
   const ServantNotebookDaySection({
     required this.dayView,
     required this.dayName,
     required this.onMarkItem,
     required this.onRecordCommunion,
+    this.waitingQuestions = const {},
     this.onRecordConfession,
     this.onOpenQuestion,
     super.key,
@@ -94,7 +96,9 @@ class ServantNotebookDaySection extends StatelessWidget {
           ServantDayQuestions(
             questions: questions,
             dayName: dayName,
-            onOpen: editable ? open : null,
+            onOpen: open,
+            canWrite: editable,
+            waiting: waitingQuestions,
           ),
         if (checks.isNotEmpty)
           ServantPrayerButtons(

@@ -61,10 +61,13 @@ class _ServantMemberRuleScreenState extends State<ServantMemberRuleScreen> {
       ],
       child: BlocConsumer<ServantMemberRuleCubit, ServantMemberRuleState>(
         listener: _reportOutcome,
-        builder: (context, state) => UnsavedRuleChangesGuard(
+        builder: (context, state) => UnsavedChangesGuard(
           hasUnsavedChanges:
               state is ServantMemberRuleLoaded && state.hasUnsavedChanges,
           isSaving: state is ServantMemberRuleSaving,
+          words: LeavingWords.ruleEditor(
+            isSaving: state is ServantMemberRuleSaving,
+          ),
           child: Scaffold(
             appBar: AppBar(
               title: Text('قانون ${widget.person.firstName}'),

@@ -50,9 +50,10 @@ class _StandingQuestionsScreenState extends State<StandingQuestionsScreen> {
   Widget build(BuildContext context) =>
       BlocBuilder<StandingQuestionsCubit, StandingQuestionsState>(
         bloc: _cubit,
-        builder: (context, state) => UnsavedRuleChangesGuard(
+        builder: (context, state) => UnsavedChangesGuard(
           hasUnsavedChanges: state.hasUnsavedChanges,
           isSaving: false,
+          words: LeavingWords.ruleEditor(isSaving: false),
           child: Scaffold(
             appBar: AppBar(title: const Text('الأسئلة الثابتة')),
             bottomNavigationBar: Material(

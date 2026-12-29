@@ -7,13 +7,20 @@ class ServantDayQuestions extends StatelessWidget {
   /// What the notebook calls the day: «النهارده», «امبارح» …
   final String dayName;
 
-  /// None on a closed day.
   final ValueChanged<DayItem>? onOpen;
+
+  /// Not on a closed day, where only a question with words waiting opens.
+  final bool canWrite;
+
+  /// The keys of the questions whose words wait on the phone.
+  final Set<String> waiting;
 
   const ServantDayQuestions({
     required this.questions,
     required this.dayName,
     required this.onOpen,
+    this.canWrite = true,
+    this.waiting = const {},
     super.key,
   });
 
@@ -33,9 +40,11 @@ class ServantDayQuestions extends StatelessWidget {
           visibility: item.seenVisibility,
           answerState: item.answerState,
           askedBy: item.cohortSourceBrief,
+          isWaiting: waiting.contains(item.key),
           onOpen: switch (onOpen) {
-            final open? => () => open(item),
-            null => null,
+            final open? when canWrite || waiting.contains(item.key) =>
+              () => open(item),
+            _ => null,
           },
         ),
     ],

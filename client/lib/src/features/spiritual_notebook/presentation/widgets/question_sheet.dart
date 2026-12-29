@@ -69,9 +69,10 @@ class _QuestionSheetState extends State<QuestionSheet> {
   @override
   Widget build(BuildContext context) => ValueListenableBuilder(
     valueListenable: _form,
-    builder: (context, form, child) => UnsavedRuleChangesGuard(
+    builder: (context, form, child) => UnsavedChangesGuard(
       hasUnsavedChanges: form.wasModified,
       isSaving: false,
+      words: LeavingWords.ruleEditor(isSaving: false),
       child: child ?? const SizedBox.shrink(),
     ),
     child: Padding(

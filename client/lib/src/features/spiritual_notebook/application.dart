@@ -1,6 +1,7 @@
 export 'application/add_book_form_controller.dart';
 export 'application/answer_followers_cubit.dart';
 export 'application/answer_followers_state.dart';
+export 'application/answer_form_controller.dart';
 export 'application/answer_question_cubit.dart';
 export 'application/answer_question_page.dart';
 export 'application/answer_question_state.dart';

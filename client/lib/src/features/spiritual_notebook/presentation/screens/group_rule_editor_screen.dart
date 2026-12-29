@@ -62,9 +62,10 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
             widget.onSaved(saved);
           }
         },
-        builder: (_, state) => UnsavedRuleChangesGuard(
+        builder: (_, state) => UnsavedChangesGuard(
           hasUnsavedChanges: state.hasUnsavedChanges,
           isSaving: state.isSaving,
+          words: LeavingWords.ruleEditor(isSaving: state.isSaving),
           child: Scaffold(
             appBar: AppBar(
               title: Text(switch (state.draft) {

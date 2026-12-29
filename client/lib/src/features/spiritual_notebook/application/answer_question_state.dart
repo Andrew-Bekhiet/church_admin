@@ -7,6 +7,9 @@ sealed class AnswerQuestionState extends Equatable {
   /// Whether the words can still be changed and sent.
   bool get isOpen => true;
 
+  /// Whether the words can never be sent from here any more.
+  bool get isLost => false;
+
   @override
   bool get stringify => false;
 
@@ -78,12 +81,18 @@ final class AnswerQuestionDayClosed extends AnswerQuestionState {
   @override
   bool get isOpen => false;
 
+  @override
+  bool get isLost => true;
+
   const AnswerQuestionDayClosed(super.page);
 }
 
 final class AnswerQuestionGone extends AnswerQuestionState {
   @override
   bool get isOpen => false;
+
+  @override
+  bool get isLost => true;
 
   const AnswerQuestionGone(super.page);
 }

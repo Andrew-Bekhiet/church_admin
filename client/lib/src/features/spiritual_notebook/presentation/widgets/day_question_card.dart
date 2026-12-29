@@ -9,13 +9,18 @@ class DayQuestionCard extends StatelessWidget {
   final String? askedBy;
   final DayAnswerState answerState;
 
-  /// None where nothing can be written: a preview, a closed day.
+  /// Whether words written for it wait on the phone, not saved.
+  final bool isWaiting;
+
+  /// None where nothing can be opened: a preview, a closed day with nothing
+  /// waiting.
   final VoidCallback? onOpen;
 
   const DayQuestionCard({
     required this.question,
     required this.visibility,
     this.answerState = const Unanswered(),
+    this.isWaiting = false,
     this.askedBy,
     this.onOpen,
     super.key,
@@ -97,19 +102,25 @@ class DayQuestionCard extends StatelessWidget {
                     style: quietStyle,
                   ),
                 ],
-                Unanswered() => [
-                  if (onOpen case final open?)
-                    FilledButton(
-                      key: DayQuestionCardKeys.open,
-                      style: FilledButton.styleFrom(
-                        backgroundColor: colors.warning,
-                        foregroundColor: colors.onWarning,
-                      ),
-                      onPressed: open,
-                      child: const Text('اكتب'),
-                    ),
-                ],
+                Unanswered() => const <Widget>[],
               },
+              if (isWaiting && !isWithheld)
+                Text(
+                  'كتبت كلام لسه ما اتحفظش',
+                  key: DayQuestionCardKeys.waiting,
+                  style: quietStyle,
+                ),
+              if (onOpen case final open?
+                  when !isWithheld && (isWaiting || answerState is Unanswered))
+                FilledButton(
+                  key: DayQuestionCardKeys.open,
+                  style: FilledButton.styleFrom(
+                    backgroundColor: colors.warning,
+                    foregroundColor: colors.onWarning,
+                  ),
+                  onPressed: open,
+                  child: Text(isWaiting ? 'افتح اللي كتبته' : 'اكتب'),
+                ),
             ],
           ),
         ),
@@ -125,4 +136,5 @@ abstract final class DayQuestionCardKeys extends WidgetKeys {
   static const Key verse = ValueKey((DayQuestionCardKeys, #verse));
   static const Key withheld = ValueKey((DayQuestionCardKeys, #withheld));
   static const Key open = ValueKey((DayQuestionCardKeys, #open));
+  static const Key waiting = ValueKey((DayQuestionCardKeys, #waiting));
 }
