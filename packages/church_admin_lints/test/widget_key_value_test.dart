@@ -25,8 +25,7 @@ abstract class WidgetKeys {}
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       WidgetKeyValueRule(optionsLoader: optionsLoader);
 
-  Future<void> test_recordKeysPass() async {
-    await assertNoDiagnostics('''
+  Future<void> test_recordKeysPass() => assertNoDiagnostics('''
 $_header
 abstract final class TileKeys extends WidgetKeys {
   static const Key self = ValueKey((TileKeys, #self));
@@ -34,38 +33,25 @@ abstract final class TileKeys extends WidgetKeys {
   static Key rowFor(int id) => ValueKey((TileKeys, #rowFor, id));
 }
 ''');
-  }
 
-  Future<void> test_stringValueKey() => assertLintAt(
-    """
-$_header
-abstract final class TileKeys extends WidgetKeys {
-  static const Key title = ValueKey('Title Key');
-}
-""",
-    "ValueKey('Title Key')",
-    messageContainsAll: ['string key'],
-  );
-
-  Future<void> test_plainStringKey() => assertLintAt(
-    """
-$_header
-abstract final class TileKeys extends WidgetKeys {
-  static const Key title = Key('title');
-}
-""",
-    "Key('title')",
-    messageContainsAll: ['string key'],
-  );
-
-  Future<void> test_stringKeyWrittenInline() => assertLintAt(
+  Future<void> test_stringKeyInAKeysClass() => assertDiagnosticsInRanges(
     r"""
 import 'package:flutter/foundation.dart';
-Key keyOf(int id) => ValueKey('row_$id');
+abstract class WidgetKeys {}
+abstract final class TileKeys extends WidgetKeys {
+  static const Key title = /*[0*/ValueKey('Title Key')/*0]*/;
+  static const Key subtitle = /*[1*/Key('subtitle')/*1]*/;
+  static Key cellFor(int id) => /*[2*/ValueKey('cell $id')/*2]*/;
+}
 """,
-    r"ValueKey('row_$id')",
     messageContainsAll: ['string key'],
   );
+
+  Future<void> test_stringKeyWrittenInline() => assertDiagnosticsInRanges(r"""
+import 'package:flutter/widgets.dart';
+Key keyOf(int id) => /*[0*/ValueKey('row_$id')/*0]*/;
+const Widget empty = SizedBox(key: /*[1*/ValueKey('empty')/*1]*/);
+""");
 
   Future<void> test_keyOfDataWrittenInline() => assertNoDiagnostics('''
 import 'package:flutter/foundation.dart';
@@ -73,42 +59,51 @@ Key keyOf(String id) => ValueKey(id);
 const Key opener = ValueKey(#opener);
 ''');
 
-  Future<void> test_recordNamingAnotherMember() => assertLintAt(
-    """
+  Future<void> test_valueThatIsNotTheRecordOfItsMember() =>
+      assertDiagnosticsInRanges(
+        """
+$_header
+class Tile {}
+abstract final class TileKeys extends WidgetKeys {
+  static const Key icon = /*[0*/ValueKey((TileKeys, #badge))/*0]*/;
+  static const Key badge = /*[1*/ValueKey((Tile, #badge))/*1]*/;
+  static const Key trailing = /*[2*/ValueKey(#trailing)/*2]*/;
+}
+""",
+        messageContainsAll: ['must be'],
+      );
+
+  Future<void> test_oneOfTheReturnsNamesAnotherMember() =>
+      assertDiagnosticsInRanges('''
 $_header
 abstract final class TileKeys extends WidgetKeys {
-  static const Key icon = ValueKey((TileKeys, #badge));
+  static Key headerFor(int id) {
+    if (id < 0) {
+      return ValueKey((TileKeys, #headerFor, 0));
+    }
+    return [!ValueKey((TileKeys, #rowFor, id))!];
+  }
 }
-""",
-    'ValueKey((TileKeys, #badge))',
-    messageContainsAll: ['must be'],
-  );
+''');
 
-  Future<void> test_staticKeyOnAWidgetClass() => assertLintAt(
-    """
+  Future<void> test_staticKeyOnAWidgetClass() => assertDiagnosticsInRanges(
+    '''
 $_header
 class Tile {
-  static const Key rootKey = ValueKey((Tile, #rootKey));
+  static const Key [!rootKey = ValueKey((Tile, #rootKey))!];
 }
-""",
-    'rootKey = ValueKey((Tile, #rootKey))',
+''',
     messageContainsAll: ['outside'],
   );
 
-  Future<void> test_keysClassNotExtendingWidgetKeys() async {
-    const content =
-        """
+  Future<void> test_keysClassNotExtendingWidgetKeys() =>
+      assertDiagnosticsInRanges(
+        '''
 $_header
-abstract final class TileKeys {
+abstract final class [!TileKeys!] {
   static const Key self = ValueKey((TileKeys, #self));
 }
-""";
-    await assertDiagnostics(content, [
-      lint(
-        content.indexOf('TileKeys {'),
-        'TileKeys'.length,
+''',
         messageContainsAll: ['must extend WidgetKeys'],
-      ),
-    ]);
-  }
+      );
 }
