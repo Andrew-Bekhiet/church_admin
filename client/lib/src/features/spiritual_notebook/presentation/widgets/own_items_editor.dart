@@ -8,6 +8,8 @@ class OwnItemsEditor extends StatelessWidget {
   /// Whether questions can be written.
   final bool asksQuestions;
 
+  final bool locksVerses;
+
   final ValueChanged<RuleEntry> onEditItem;
   final VoidCallback onAddItem;
 
@@ -17,6 +19,7 @@ class OwnItemsEditor extends StatelessWidget {
     required this.asksQuestions,
     required this.onEditItem,
     required this.onAddItem,
+    this.locksVerses = false,
     super.key,
   });
 
@@ -46,6 +49,7 @@ class OwnItemsEditor extends StatelessWidget {
           RuleSectionsView(
             entries: entries,
             locksQuestions: !asksQuestions,
+            locksVerses: locksVerses,
             removedQuestionLabel: 'هيتشال لما تحفظ',
             onTap: isSaving ? null : onEditItem,
           ),

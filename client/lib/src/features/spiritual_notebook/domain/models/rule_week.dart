@@ -68,6 +68,45 @@ class RuleWeek extends Equatable {
   RuleItemByDay? itemWith(String key) =>
       items.firstWhereOrNull((grouped) => grouped.key == key);
 
+  /// The first date chosen by day that a rule from [startsOn] to [endsOn]
+  /// would never show. A date [saved] holds may be before the first day, or
+  /// after [savedEndsOn], the last day the rule already had.
+  VersesOutsideDates? firstVersesOutside({
+    required RuleWeek saved,
+    required CairoDay startsOn,
+    CairoDay? endsOn,
+    CairoDay? savedEndsOn,
+  }) => [
+    for (final grouped in items)
+      if (grouped.whole case final item)
+        if (item.verses case DatedVerses(:final days))
+          for (final passage in days)
+            if (CairoDay.tryParseWire(passage.date) case final date?)
+              if (endsOn != null &&
+                  date.daysSince(endsOn) > 0 &&
+                  !(savedEndsOn != null &&
+                      date.daysSince(savedEndsOn) > 0 &&
+                      saved._holdsDate(item.key, passage.date)))
+                VersesOutsideDates(
+                  itemName: item.nameInRule,
+                  date: date,
+                  isAfterEnd: true,
+                )
+              else if (date.daysSince(startsOn) < 0 &&
+                  !saved._holdsDate(item.key, passage.date))
+                VersesOutsideDates(
+                  itemName: item.nameInRule,
+                  date: date,
+                  isAfterEnd: false,
+                ),
+  ].firstOrNull;
+
+  bool _holdsDate(String key, String date) =>
+      switch (itemWith(key)?.whole.verses) {
+        DatedVerses(:final days) => days.any((passage) => passage.date == date),
+        _ => false,
+      };
+
   /// What [day] has; the whole week when no day is picked.
   List<HeldRuleEntry> entriesOn(CoreWeekday? day) => day == null
       ? entries

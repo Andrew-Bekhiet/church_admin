@@ -17,12 +17,18 @@ class ServantMemberRuleView extends StatelessWidget {
 
   final VoidCallback? onStandingQuestions;
 
+  final bool locksVerses;
+
+  final Key? problemKey;
+
   const ServantMemberRuleView({
     required this.state,
     required this.displayName,
     this.knownCohorts = const [],
     this.canAddItems = false,
+    this.locksVerses = false,
     this.onStandingQuestions,
+    this.problemKey,
     super.key,
   });
 
@@ -50,6 +56,8 @@ class ServantMemberRuleView extends StatelessWidget {
           knownCohorts: knownCohorts,
           canAddItems: canAddItems,
           onStandingQuestions: onStandingQuestions,
+          locksVerses: locksVerses,
+          problemKey: problemKey,
         )
       else
         ServantRuleReadOnlyView(

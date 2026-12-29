@@ -33,6 +33,18 @@ sealed class RuleEntry extends Equatable {
   });
 
   List<String> raisesInWords({Iterable<CoreCohort> known = const []});
+
+  /// Without a last day the Core counted for other dates of the rule; one
+  /// after [endsOn] still says that the rule ends first.
+  RuleEntry withoutOldLastDay(CairoDay? endsOn) => switch (this) {
+    HeldRuleEntry(:final held) => HeldRuleEntry(
+      held.withoutLastDayUpTo(endsOn),
+    ),
+    RemovedRuleEntry(:final lastHeld) => RemovedRuleEntry(
+      lastHeld.withoutLastDayUpTo(endsOn),
+    ),
+    OfferedRuleEntry() => this,
+  };
 }
 
 /// An item the rule has.

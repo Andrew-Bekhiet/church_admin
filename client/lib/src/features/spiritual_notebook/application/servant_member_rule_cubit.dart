@@ -131,8 +131,17 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
 
   Future<void> saveRule() async {
     final current = state;
-    if (current is! ServantMemberRuleLoaded) return;
+    if (current is! ServantMemberRuleLoaded ||
+        current is ServantMemberRuleWriting) {
+      return;
+    }
     final today = CairoDay.today();
+    final seen = current.withToday(today);
+    if (seen.versesOutsideDates != null) {
+      emit(ServantMemberRuleSaveBlocked.from(seen.withoutSaveError()));
+
+      return;
+    }
     final effectiveDate = current.changes.firstDayFrom(today);
     final sent = current
         .withToday(today)

@@ -13,13 +13,19 @@ class ServantMemberRuleEditor extends StatelessWidget {
 
   final VoidCallback? onStandingQuestions;
 
+  final bool locksVerses;
+
+  final Key? problemKey;
+
   bool get asksQuestions => onStandingQuestions != null;
 
   const ServantMemberRuleEditor({
     required this.state,
     required this.knownCohorts,
     required this.canAddItems,
+    this.locksVerses = false,
     this.onStandingQuestions,
+    this.problemKey,
     super.key,
   });
 
@@ -58,12 +64,19 @@ class ServantMemberRuleEditor extends StatelessWidget {
               style: mutedStyle,
             ),
           ),
+        if (state case ServantMemberRuleSaveBlocked(:final versesOutsideDates?))
+          AnnouncedErrorText(
+            versesOutsideDates.inWordsFrom(state.today, isNewRule: false),
+            key: problemKey,
+            textKey: ServantMemberRuleScreenKeys.versesOutsideDates,
+          ),
         Text('دوسة تضيف أو تعدّل الأيام', style: mutedStyle),
         RuleSectionsView(
           entries: state.entries,
           today: state.today,
           knownCohorts: knownCohorts,
           locksQuestions: !asksQuestions,
+          locksVerses: locksVerses,
           onStandingQuestions: onStandingQuestions,
           onTap: isSaving
               ? null
@@ -92,18 +105,25 @@ class ServantMemberRuleEditor extends StatelessWidget {
   Future<void> _editItem(BuildContext context, RuleEntry entry) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final edit = entry.item.question == null
-        ? await RuleItemSheet.show(context, entry: entry)
-        : await QuestionSheet.show(
-            context,
-            entry: entry,
-            oldAnswers: OldAnswersNotes(
-              weekBeforeChange: state.weekBeforeChange,
-              from: state.firstDay,
-              today: state.today,
-            ).of(entry.item.key),
-            suggestions: _suggestions(context),
-          );
+    final edit = await switch (entry.item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        oldAnswers: OldAnswersNotes(
+          weekBeforeChange: state.weekBeforeChange,
+          from: state.firstDay,
+          today: state.today,
+        ).of(entry.item.key),
+        suggestions: _suggestions(context),
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: state.savedWeek.itemWith(entry.item.key),
+        startsOn: state.firstDay,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
     if (edit != null) cubit.editItem(edit);
   }
 
@@ -129,7 +149,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             booksFailed: loaded?.bibleBooks is BibleBooksFailed,
             onLoadBooks: () => unawaited(cubit.loadBooks()),
             offersQuestions: asksQuestions,
-            offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+            offersVerses: !locksVerses,
           );
         },
       ),

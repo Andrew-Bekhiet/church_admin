@@ -112,7 +112,7 @@ void main() {
           textOf(tester, RuleEntryTileKeys.nameFor(split.key)),
           textOf(tester, RuleEntryTileKeys.versesFor(split.key)),
         ),
-        ('إنجيل متى ٥', '٤ آيات في اليوم، لحد ١٢ يناير'),
+        ('إنجيل متى ٥', '٤ آيات في اليوم، لحد ١٢ يناير ٢٠٢٧'),
       );
     });
 
@@ -163,7 +163,7 @@ void main() {
 
       expect(
         textOf(tester, RuleEntryTileKeys.versesFor(split.key)),
-        '٤ آيات في اليوم، لحد ١٢ يناير',
+        '٤ آيات في اليوم، لحد ١٢ يناير ٢٠٢٧',
       );
     });
   });
@@ -207,7 +207,7 @@ void main() {
         tagOf(tester, RuleLockedItemsKeys.nameFor(split.key)),
         tagOf(tester, RuleLockedItemsKeys.versesFor(split.key)),
       ),
-      ('إنجيل متى ٥', '٤ آيات في اليوم، لحد ١٢ يناير'),
+      ('إنجيل متى ٥', '٤ آيات في اليوم، لحد ١٢ يناير ٢٠٢٧'),
     );
   });
 

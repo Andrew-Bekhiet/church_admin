@@ -78,13 +78,14 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
               isSaving: state.isSaving,
               note: state.draft.reachInWords(widget.cohort),
               error: switch (state.saveError) {
-                CoreFeatureDisabledException() =>
+                CoreFeatureDisabledException(isAboutVerses: false) =>
                   CohortRulesScreen.featureOffMessage,
                 final error => error?.inRuleSaveWords(
                   addsQuestion: state.draft.week.addsQuestionTo(
                     state.draft.savedWeek,
                   ),
                   where: 'في ${widget.cohort.name}',
+                  week: state.draft.week,
                 ),
               },
               onSave: () => unawaited(_save()),
@@ -97,6 +98,8 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
               onEditItem: (entry) => unawaited(_editItem(entry)),
               onOpenSettings: () => unawaited(_openSettings()),
               onAddItem: () => unawaited(_addItem()),
+              locksVerses:
+                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
               onStandingQuestions: _questions == null
                   ? null
                   : () => unawaited(_openStandingQuestions()),
@@ -131,14 +134,22 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   Future<void> _editItem(RuleEntry entry) async {
     if (!context.isCurrentRoute) return;
     final draft = _cubit.state.draft;
-    final edit = entry.item.question == null
-        ? await RuleItemSheet.show(context, entry: entry)
-        : await QuestionSheet.show(
-            context,
-            entry: entry,
-            oldAnswers: _oldAnswersOf(draft).of(entry.item.key),
-            suggestions: _suggestions(),
-          );
+    final edit = await switch (entry.item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        oldAnswers: _oldAnswersOf(draft).of(entry.item.key),
+        suggestions: _suggestions(),
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: draft.savedWeek.itemWith(entry.item.key),
+        startsOn: draft.startsOn,
+        endsOn: draft.endsOn,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
     if (edit != null) _cubit.editItem(edit);
   }
 

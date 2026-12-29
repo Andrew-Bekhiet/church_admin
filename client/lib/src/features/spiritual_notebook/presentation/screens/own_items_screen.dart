@@ -99,6 +99,8 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
               entries: own.entries,
               isSaving: own is OwnRuleSaving,
               asksQuestions: _questions != null,
+              locksVerses:
+                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
               onEditItem: (entry) => unawaited(_editItem(entry)),
               onAddItem: () => unawaited(_addItem()),
             ),
@@ -139,17 +141,33 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
   }
 
   Future<void> _editItem(RuleEntry entry) async {
-    if (!_isOpenToTaps) return;
-    final isQuestion = entry.item.question != null;
-    if (isQuestion && _questions == null) return;
-    final edit = isQuestion
-        ? await QuestionSheet.show(
-            context,
-            entry: entry,
-            suggestions: _suggestions(),
-            isOwn: true,
-          )
-        : await RuleItemSheet.show(context, entry: entry);
+    final state = _cubit.state;
+    if (!_isOpenToTaps || state is! OwnRuleEditing) return;
+    final item = entry.item;
+    final isLocked = switch (item) {
+      RuleItem(question: _?) => _questions == null,
+      RuleItem(verses: UnknownVerses()) => true,
+      RuleItem(verses: _?) =>
+        !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+      _ => false,
+    };
+    if (isLocked) return;
+    final edit = await switch (item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        suggestions: _suggestions(),
+        isOwn: true,
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: state.savedWeek.itemWith(item.key),
+        startsOn: CairoDay.today(),
+        isOwn: true,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
     if (edit != null) _cubit.editItem(edit);
   }
 

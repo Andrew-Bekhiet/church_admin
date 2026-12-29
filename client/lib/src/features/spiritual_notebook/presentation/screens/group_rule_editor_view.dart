@@ -13,6 +13,8 @@ class GroupRuleEditorView extends StatelessWidget {
 
   final VoidCallback? onStandingQuestions;
 
+  final bool locksVerses;
+
   bool get asksQuestions => onStandingQuestions != null;
 
   const GroupRuleEditorView({
@@ -21,6 +23,7 @@ class GroupRuleEditorView extends StatelessWidget {
     required this.onEditItem,
     required this.onOpenSettings,
     required this.onAddItem,
+    this.locksVerses = false,
     this.onStandingQuestions,
     this.problemKey,
     super.key,
@@ -47,7 +50,7 @@ class GroupRuleEditorView extends StatelessWidget {
           ),
           if (state.itemsProblem case final problem?)
             AnnouncedErrorText(
-              problem.message,
+              state.draft.problemInWords(problem),
               key: problemKey,
               textKey: GroupRuleEditorViewKeys.itemsProblem,
             ),
@@ -68,8 +71,10 @@ class GroupRuleEditorView extends StatelessWidget {
           RuleSectionsView(
             entries: state.draft.entries,
             today: state.draft.today,
+            endsOn: state.draft.endsOn,
             onTap: isSaving ? null : onEditItem,
             locksQuestions: !asksQuestions,
+            locksVerses: locksVerses,
             onStandingQuestions: onStandingQuestions,
           ),
           RuleAddItemButton(

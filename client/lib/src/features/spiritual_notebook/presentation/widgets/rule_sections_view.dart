@@ -20,6 +20,8 @@ class RuleSectionsView extends StatelessWidget {
   /// Questions are shown and take no tap.
   final bool locksQuestions;
 
+  final bool locksVerses;
+
   /// With it the questions show even when there are none. Closed while
   /// [onTap] is none.
   final VoidCallback? onStandingQuestions;
@@ -29,14 +31,18 @@ class RuleSectionsView extends StatelessWidget {
 
   final CairoDay? today;
 
+  final CairoDay? endsOn;
+
   const RuleSectionsView({
     required this.entries,
     required this.onTap,
     this.knownCohorts = const [],
     this.locksQuestions = false,
+    this.locksVerses = false,
     this.onStandingQuestions,
     this.removedQuestionLabel,
     this.today,
+    this.endsOn,
     super.key,
   }) : isReadOnly = false,
        isReadersOwn = false;
@@ -50,8 +56,10 @@ class RuleSectionsView extends StatelessWidget {
   }) : isReadOnly = true,
        onTap = null,
        locksQuestions = false,
+       locksVerses = false,
        onStandingQuestions = null,
-       removedQuestionLabel = null;
+       removedQuestionLabel = null,
+       endsOn = null;
 
   @override
   Widget build(BuildContext context) {
@@ -93,7 +101,9 @@ class RuleSectionsView extends StatelessWidget {
                   isReadersOwn: isReadersOwn,
                   knownCohorts: knownCohorts,
                   onTap: onTap,
+                  locksVerses: locksVerses,
                   today: today,
+                  endsOn: endsOn,
                 ),
               ],
             ),

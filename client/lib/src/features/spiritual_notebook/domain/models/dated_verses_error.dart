@@ -20,7 +20,8 @@ enum DatedVersesError {
   }) => switch (this) {
     noDates => 'ضيف يوم واحد على الأقل',
     noDate => 'اختار التاريخ',
-    beforeFirstDay => 'اختار من ${window.first.dayAndMonth} أو بعده',
+    beforeFirstDay =>
+      'اختار من ${window.first.dayInWordsFrom(CairoDay.today())} أو بعده',
     afterLastDay => 'آخر يوم ينفع ${window.last.dayNameMonthAndYear}',
     dateTaken => 'التاريخ ده متضاف قبل كده',
     noBook => 'اختار السفر',

@@ -59,11 +59,6 @@ class DatedPassageFormController extends AdvancedFormController {
     null => null,
   };
 
-  String? get _writtenMessage => switch (message.fieldValue.asCoreKeeps) {
-    final written when written.isNotEmpty && !isOwn => written,
-    _ => null,
-  };
-
   DatedPassageFormController({
     required this.window,
     required this._readCounts,
@@ -99,7 +94,7 @@ class DatedPassageFormController extends AdvancedFormController {
           chapter: number,
           fromVerse: from,
           toVerse: to,
-          message: _writtenMessage,
+          message: VersesMessage(message.fieldValue, isOwn: isOwn).written,
         ),
       _ => null,
     };
@@ -107,6 +102,8 @@ class DatedPassageFormController extends AdvancedFormController {
 
   DatedVersesError? _validateDate(CairoDay? day) => switch (day) {
     null => DatedVersesError.noDate,
+    // A date already held may be past, as the Core takes it.
+    _ when day.wire == editing?.date => null,
     _ when day.daysSince(window.first) < 0 => DatedVersesError.beforeFirstDay,
     _ when day.daysSince(window.last) > 0 => DatedVersesError.afterLastDay,
     _ when takenDates.contains(day.wire) => DatedVersesError.dateTaken,
@@ -122,22 +119,16 @@ class DatedPassageFormController extends AdvancedFormController {
     _ => null,
   };
 
-  DatedVersesError? _validateMessage(String typed) => switch (typed) {
-    _ when isOwn => null,
-    _ when typed.coreLength > SplitVersesError.maxMessageLength =>
-      DatedVersesError.messageTooLong,
-    _ when !typed.isPlainText => DatedVersesError.messageUnreadable,
-    _ => null,
-  };
-
-  int? _chapterIn(String typed) =>
-      _wholeWithin(typed, book.fieldValue?.chapters ?? 0);
-
-  int? _verseIn(String typed) => _wholeWithin(typed, lastVerse ?? _anyVerse);
-
-  int? _wholeWithin(String typed, int last) =>
-      switch (typed.asTypedWholeNumber) {
-        final number? when number >= 1 && number <= last => number,
+  DatedVersesError? _validateMessage(String typed) =>
+      switch (VersesMessage(typed, isOwn: isOwn)) {
+        VersesMessage(isTooLong: true) => DatedVersesError.messageTooLong,
+        VersesMessage(isUnreadable: true) => DatedVersesError.messageUnreadable,
         _ => null,
       };
+
+  int? _chapterIn(String typed) =>
+      typed.asTypedWholeNumberUpTo(book.fieldValue?.chapters ?? 0);
+
+  int? _verseIn(String typed) =>
+      typed.asTypedWholeNumberUpTo(lastVerse ?? _anyVerse);
 }

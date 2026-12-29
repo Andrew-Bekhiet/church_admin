@@ -54,6 +54,14 @@ sealed class RuleVerses {
     final other => other,
   };
 
+  RuleVerses withoutLastDayUpTo(CairoDay? end) => switch (this) {
+    SplitVerses(:final lastDay)
+        when end != null &&
+            (CairoDay.tryParseWire(lastDay)?.daysSince(end) ?? 0) > 0 =>
+      this,
+    _ => withoutLastDay(),
+  };
+
   RuleVerses withoutMessage() => switch (this) {
     final SplitVerses split => split.copyWith(message: null),
     final DatedVerses dated => dated.copyWith(
@@ -69,7 +77,7 @@ sealed class RuleVerses {
     other.toWriteJson(),
   );
 
-  String? detailFrom(CairoDay today);
+  String? detailFrom(CairoDay today, {CairoDay? endsOn});
 
   Json toWriteJson();
 }
@@ -134,7 +142,7 @@ class SplitVerses extends RuleVerses with _$SplitVerses {
   factory SplitVerses.fromJson(Json json) => _$SplitVersesFromJson(json);
 
   @override
-  String detailFrom(CairoDay today) {
+  String detailFrom(CairoDay today, {CairoDay? endsOn}) {
     final pace = Intl.plural(
       perDay,
       one: 'آية في اليوم',
@@ -145,7 +153,9 @@ class SplitVerses extends RuleVerses with _$SplitVerses {
     );
 
     return switch (CairoDay.tryParseWire(lastDay)) {
-      final last? => '$pace، لحد ${last.dayAndMonth}',
+      final last? when endsOn != null && last.daysSince(endsOn) > 0 =>
+        '$pace، ${endsOn.ruleEndBeforeChapterFrom(today)}',
+      final last? => '$pace، لحد ${last.dayInWordsFrom(today)}',
       null => pace,
     };
   }
@@ -201,7 +211,7 @@ class DatedVerses extends RuleVerses with _$DatedVerses {
   factory DatedVerses.fromJson(Json json) => _$DatedVersesFromJson(json);
 
   @override
-  String? detailFrom(CairoDay today) {
+  String? detailFrom(CairoDay today, {CairoDay? endsOn}) {
     if (days.isEmpty) return null;
     final count = Intl.plural(
       days.length,
@@ -220,7 +230,7 @@ class DatedVerses extends RuleVerses with _$DatedVerses {
 
     return next == null
         ? '$count، مفيش أيام جاية'
-        : '$count، الجاي ${next.dayAndMonth}';
+        : '$count، الجاي ${next.dayInWordsFrom(today)}';
   }
 
   @override
@@ -263,7 +273,7 @@ final class UnknownVerses extends RuleVerses with Equatable {
   const UnknownVerses(this.json);
 
   @override
-  String? detailFrom(CairoDay today) => null;
+  String? detailFrom(CairoDay today, {CairoDay? endsOn}) => null;
 
   @override
   Set<CoreWeekday> weekdaysAmong(

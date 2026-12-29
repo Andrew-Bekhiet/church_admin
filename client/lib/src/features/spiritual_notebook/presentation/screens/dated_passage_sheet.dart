@@ -146,22 +146,11 @@ class _DatedPassageSheetState extends State<DatedPassageSheet> {
                         dimension: 24,
                       ),
                     ),
-                    VerseCountsFailed(:final error) => Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        AnnouncedErrorText(
-                          error.userMessage,
-                          textKey: DatedPassageSheetKeys.countsError,
-                        ),
-                        TextButton(
-                          key: DatedPassageSheetKeys.countsRetry,
-                          style: TextButton.styleFrom(
-                            foregroundColor: ColorScheme.of(context).onSurface,
-                          ),
-                          onPressed: () => unawaited(_counts.load()),
-                          child: const Text('جرّب تاني'),
-                        ),
-                      ],
+                    VerseCountsFailed(:final error) => RetryableErrorText(
+                      message: error.userMessage,
+                      textKey: DatedPassageSheetKeys.countsError,
+                      retryKey: DatedPassageSheetKeys.countsRetry,
+                      onRetry: () => unawaited(_counts.load()),
                     ),
                     VerseCountsLoaded() => const SizedBox.shrink(),
                   },
@@ -186,8 +175,8 @@ class _DatedPassageSheetState extends State<DatedPassageSheet> {
   );
 
   Future<void> _pickDate() async {
-    if (!context.isCurrentRoute) return;
     final window = widget.window;
+    if (!context.isCurrentRoute || window.isEmpty) return;
     final day = await CairoDayPicker.show(
       context,
       first: window.first,

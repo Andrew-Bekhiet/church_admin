@@ -7,10 +7,17 @@ extension RuleSaveErrorInWords on CoreApiException {
   String inRuleSaveWords({
     required bool addsQuestion,
     required String where,
+    required RuleWeek week,
   }) => switch (this) {
-    CoreValidationException() when addsQuestion =>
-      'القانون ما اتحفظش. ممكن الأسئلة تكون مقفولة $where. '
-          'شيل السؤال الجديد وتقدر تحفظ الباقي.',
+    CoreValidationException(:final fields) =>
+      VersesRefusal.firstIn(fields)?.inWords(week, where: where) ??
+          (addsQuestion
+              ? 'القانون ما اتحفظش. ممكن الأسئلة تكون مقفولة $where. '
+                    'شيل السؤال الجديد وتقدر تحفظ الباقي.'
+              : userMessage),
+    CoreFeatureDisabledException(isAboutVerses: true) =>
+      'القانون ما اتحفظش. ممكن الآيات تكون مقفولة $where. '
+          'شيل بند الآيات وتقدر تحفظ الباقي.',
     _ => userMessage,
   };
 }

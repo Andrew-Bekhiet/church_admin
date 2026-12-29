@@ -3,19 +3,20 @@ import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 
 class DatedVersesFormController extends AdvancedFormController {
-  final AdvancedFieldController<List<DatedPassage>, DatedVersesError> passages =
-      AdvancedFieldController(
-        initialValue: const [],
-        validator: (passages) =>
-            passages.isEmpty ? DatedVersesError.noDates : null,
-      );
+  final DatedVerses? _held;
 
-  final AdvancedFieldController<String?, DatedVersesError> remindAt =
-      AdvancedFieldController(initialValue: null);
+  late final AdvancedFieldController<List<DatedPassage>, DatedVersesError>
+  passages = AdvancedFieldController(
+    initialValue: _held?.days.sortedBy((passage) => passage.date) ?? const [],
+    validator: (passages) => passages.isEmpty ? DatedVersesError.noDates : null,
+  );
+
+  late final AdvancedFieldController<String?, DatedVersesError> remindAt =
+      AdvancedFieldController(initialValue: _held?.remindAt);
 
   bool get isFull => passages.fieldValue.length >= DatedVersesWindow.maxDates;
 
-  DatedVersesFormController()
+  DatedVersesFormController({this._held})
     : super(
         debugName: 'dated verses',
         validationMode: ValidationMode.onUserInteraction,

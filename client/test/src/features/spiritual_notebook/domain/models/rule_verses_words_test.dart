@@ -1,4 +1,5 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 
@@ -41,7 +42,35 @@ void main() {
     test('it says the last day the Core gives', () {
       expect(
         split(4, lastDay: '2027-01-12').detailFrom(today),
-        '٤ آيات في اليوم، لحد ١٢ يناير',
+        '٤ آيات في اليوم، لحد ١٢ يناير ٢٠٢٧',
+      );
+    });
+
+    test('a last day in this year is said without its year', () {
+      expect(
+        split(4, lastDay: '2026-12-30').detailFrom(today),
+        '٤ آيات في اليوم، لحد ٣٠ ديسمبر',
+      );
+    });
+
+    test('a rule that ends first is said to end before the chapter does', () {
+      expect(
+        split(4, lastDay: '2027-01-12').detailFrom(
+          today,
+          endsOn: const CairoDay(year: 2027, month: 1, day: 10),
+        ),
+        '٤ آيات في اليوم، القانون هيخلص يوم ١٠ يناير ٢٠٢٧، '
+        'قبل ما الإصحاح يخلص',
+      );
+    });
+
+    test('a rule that ends on the last day still says that day', () {
+      expect(
+        split(4, lastDay: '2027-01-12').detailFrom(
+          today,
+          endsOn: const CairoDay(year: 2027, month: 1, day: 12),
+        ),
+        '٤ آيات في اليوم، لحد ١٢ يناير ٢٠٢٧',
       );
     });
   });
@@ -81,12 +110,27 @@ void main() {
         ],
       );
 
-      expect(verses.detailFrom(today), '١١ يوم، الجاي ١ يناير');
+      expect(verses.detailFrom(today), '١١ يوم، الجاي ١ يناير ٢٠٢٧');
     });
 
     test('with no date it says nothing', () {
       expect(const DatedVerses(days: []).detailFrom(today), isNull);
     });
+  });
+
+  test('a first day next year is asked for with its year', () {
+    const window = DatedVersesWindow(
+      first: CairoDay(year: 2027, month: 1, day: 3),
+      last: CairoDay(year: 2099, month: 12, day: 31),
+    );
+
+    expect(
+      withClock(
+        Clock.fixed(DateTime.utc(2026, 12, 27, 10)),
+        () => DatedVersesError.beforeFirstDay.messageFor(window: window),
+      ),
+      'اختار من ٣ يناير ٢٠٢٧ أو بعده',
+    );
   });
 
   test('a mode this version does not know says nothing under its title', () {

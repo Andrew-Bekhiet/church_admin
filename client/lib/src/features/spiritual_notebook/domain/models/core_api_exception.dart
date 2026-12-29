@@ -63,6 +63,9 @@ final class CoreForbiddenException extends CoreApiException {
 }
 
 final class CoreFeatureDisabledException extends CoreApiException {
+  /// One code stands for every feature; only the Core's words say which.
+  bool get isAboutVerses => message.startsWith('Verses are');
+
   const CoreFeatureDisabledException({
     required super.message,
     super.requestId,
