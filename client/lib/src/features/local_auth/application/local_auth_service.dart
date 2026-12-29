@@ -1,6 +1,13 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -8,9 +15,6 @@ import 'package:local_auth/local_auth.dart';
 import 'package:material_ui/material_ui.dart';
 
 class LocalAuthService with WidgetsBindingObserver {
-  static LocalAuthService get I =>
-      globalProviderContainer.read(localAuthServiceProvider);
-
   static const Set<LocalAuthExceptionCode> _userOutcomeCodes = {
     LocalAuthExceptionCode.userCanceled,
     LocalAuthExceptionCode.systemCanceled,
@@ -57,16 +61,13 @@ class LocalAuthService with WidgetsBindingObserver {
     required this._localAuthPlugin,
     required UserDataWiper userDataWiper,
     required this.authRepository,
+    required this._currentPlatformService,
+    required NotificationsService notificationService,
+    required this._loggingService,
     this.timeToReauth = const Duration(seconds: 30),
-    CurrentPlatformService? currentPlatformService,
-    NotificationsService? notificationService,
-    LoggingService? loggingService,
     Clock? clock,
-  }) : _notificationsService = notificationService ?? NotificationsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       _clock = clock ?? const Clock(),
-       _currentPlatformService =
-           currentPlatformService ?? CurrentPlatformService.I {
+  }) : _notificationsService = notificationService,
+       _clock = clock ?? const Clock() {
     userDataWiper.register(revokeAuthForAllRoutes);
     scheduleReauth();
     didChangeAppLifecycleState(
@@ -79,16 +80,13 @@ class LocalAuthService with WidgetsBindingObserver {
     required this._localAuthPlugin,
     required UserDataWiper userDataWiper,
     required this.authRepository,
+    required this._currentPlatformService,
+    required NotificationsService notificationService,
+    required this._loggingService,
     this.timeToReauth = const Duration(seconds: 30),
-    CurrentPlatformService? currentPlatformService,
-    NotificationsService? notificationService,
-    LoggingService? loggingService,
     Clock? clock,
-  }) : _notificationsService = notificationService ?? NotificationsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       _clock = clock ?? const Clock(),
-       _currentPlatformService =
-           currentPlatformService ?? CurrentPlatformService.I {
+  }) : _notificationsService = notificationService,
+       _clock = clock ?? const Clock() {
     userDataWiper.register(revokeAuthForAllRoutes);
     didChangeAppLifecycleState(
       WidgetsBinding.instance.lifecycleState ?? AppLifecycleState.resumed,
@@ -159,7 +157,7 @@ class LocalAuthService with WidgetsBindingObserver {
 
     return localAuthPlugin
         .authenticate(
-          localizedReason: 'برجاء التحقق للمتابعة',
+          localizedReason: t.localAuth.biometricPrompt.reason,
           biometricOnly: !_currentPlatformService.isWindows,
           persistAcrossBackgrounding: true,
         )

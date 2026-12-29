@@ -1,0 +1,67 @@
+screen:
+  title: البحث المتقدم
+  searchIn: "بحث في "
+  addOrderBy: إضافة ترتيب
+  sortedBy: ترتيب حسب
+  search: ابحث
+results:
+  title: النتائج
+  count: "${totalCount: wholeNumber} من ${typeLabel: String}"
+limit:
+  label: الحد الأقصى
+  add: إضافة حد أقصى
+birthday:
+  anyDay: أي يوم
+filter:
+  condition: بشرط
+polygon:
+  areaOnMap: مساحة على الخريطة
+value:
+  label: القيمة
+  period: الفترة
+  chooseValues: اختيار القيم المطلوبة
+operator:
+  equals: يساوي
+  notEquals: لا يساوي
+  equalsExactly: يساوي بالضبط
+  notEqualsExactly: لا يساوي بالضبط
+  contains: يحتوي على
+  doesNotContain: لا يحتوي على
+  startsWith: يبدأ بـ
+  endsWith: ينتهي بـ
+  isEmpty: فارغ
+  isNotEmpty: ليس فارغاً
+  sameDay: في نفس اليوم
+  after: بعد
+  sameDayOrAfter: في نفس اليوم أو بعد
+  before: قبل
+  sameDayOrBefore: في نفس اليوم أو قبل
+  betweenDates: بين تاريخين
+  intersects: يتقاطع مع
+  and: و
+  anyOf: أي من
+  noneOf: ليس أي من
+  or: أو
+  not: ليس
+  withinDistance: "على بعد ${meters: decimalNumber} متر من"
+filters:
+  add: "إضافة شرط ل${typeLabel: String}"
+arrangementSheet:
+  title: "ترتيب وعرض ${typeLabel: String}"
+  cancel: إلغاء
+  save: حفظ
+arrangementSort:
+  title: الترتيب
+  caption: ترتيب العناصر في القائمة
+  firstSort: حسب
+  nextSort: ثم حسب
+  add: إضافة ترتيب
+arrangementSecondLine:
+  title: السطر الثاني
+  caption: ما يظهر تحت اسم كل عنصر في القائمة
+  followSort: حقل الترتيب
+  chooseAnother: حقل آخر
+  none: لا يوجد سطر ثانٍ
+sortDirection:
+  ascending: تصاعدي
+  descending: تنازلي

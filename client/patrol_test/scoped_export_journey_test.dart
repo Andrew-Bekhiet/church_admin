@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/data_export/presentation/screens/export_entities_selection_screen.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,6 +14,7 @@ import 'support/e2e_journey.dart';
 import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/exported_workbook.dart';
+import 'support/running_app.dart';
 
 void main() {
   E2eJourney.test(
@@ -89,15 +93,17 @@ void main() {
 
       step('the export function refuses the scopes without export');
       await expectLater(
-        FunctionsService.I.exportData(areasIds: [otherAreaId]),
+        RunningApp.read(functionsServiceProvider)
+            .exportData(areasIds: [otherAreaId]),
         throwsA(permissionDenied),
       );
       await expectLater(
-        FunctionsService.I.exportData(servicesIds: [otherServiceId]),
+        RunningApp.read(functionsServiceProvider)
+            .exportData(servicesIds: [otherServiceId]),
         throwsA(permissionDenied),
       );
       await expectLater(
-        FunctionsService.I.exportData(
+        RunningApp.read(functionsServiceProvider).exportData(
           areasIds: [exportableAreaId, otherAreaId],
         ),
         throwsA(permissionDenied),

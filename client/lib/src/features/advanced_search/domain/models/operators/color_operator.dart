@@ -1,12 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 import 'package:flutter/widgets.dart';
 
 enum ColorOperator implements Operator<Color?> {
-  eq('_eq', 'يساوي'),
-  neq('_neq', 'لا يساوي');
+  eq('_eq'),
+  neq('_neq');
 
-  @override
-  final String label;
   final String _value;
 
   @override
@@ -15,7 +16,7 @@ enum ColorOperator implements Operator<Color?> {
   @override
   bool get acceptsValue => true;
 
-  const ColorOperator(this._value, this.label);
+  const ColorOperator(this._value);
 
   @override
   Json queryToJson(FieldMetadata field, Color? filterValue) {

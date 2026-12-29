@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_daily_sneksar_body.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_daily_text_rows.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_daily_text_sheet.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

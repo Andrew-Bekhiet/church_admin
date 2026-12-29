@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 
 class RecordingSubscriptionLink extends Link {

@@ -1,9 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:material_ui/material_ui.dart';
 
 class NotebookSkeleton extends StatefulWidget {
-  static const String semanticLabel = 'جاري التحميل';
-
   final NotebookSkeletonShape shape;
   final bool isPage;
 
@@ -49,7 +49,7 @@ class _NotebookSkeletonState extends State<NotebookSkeleton>
     );
     final blocks = Semantics(
       container: true,
-      label: NotebookSkeleton.semanticLabel,
+      label: Translations.of(context).notebook.loading,
       child: FadeTransition(
         key: NotebookSkeletonKeys.pulse,
         opacity: _pulse,

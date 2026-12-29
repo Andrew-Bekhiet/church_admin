@@ -12,12 +12,12 @@ class ManageUsersRoute extends HomeChildRoute implements ExitAwareRoute {
   Widget build(BuildContext context) => const ManageUsersScreen();
 
   @override
-  AppRoute? redirect() {
-    if (!(AuthBloc.I.currentUserData?.canManageSomeUsers ?? false)) {
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    if (!(inputs.authBloc.currentUserData?.canManageSomeUsers ?? false)) {
       return AppRoute.home;
     }
 
-    if (LocalAuthService.I.shouldAuthenticateForRoute(this)) {
+    if (inputs.localAuthService.shouldAuthenticateForRoute(this)) {
       return BiometricsAuthRoute(next: this);
     }
 
@@ -25,5 +25,6 @@ class ManageUsersRoute extends HomeChildRoute implements ExitAwareRoute {
   }
 
   @override
-  void onExit() => LocalAuthService.I.revokeAuthForRoute(this);
+  void onExit(RouteGuardInputs inputs) =>
+      inputs.localAuthService.revokeAuthForRoute(this);
 }

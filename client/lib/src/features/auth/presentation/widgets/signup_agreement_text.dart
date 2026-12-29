@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,6 +14,7 @@ class SignupAgreementText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final bodySmall = TextTheme.of(context).bodySmall;
     final linkStyle = bodySmall?.copyWith(
       color: ColorScheme.of(context).primary,
@@ -23,18 +25,18 @@ class SignupAgreementText extends StatelessWidget {
       text: TextSpan(
         style: bodySmall,
         children: [
-          const TextSpan(
-            text: 'بإنشائك حساب فإنك توافق على ',
+          TextSpan(
+            text: texts.agreement.prefix,
           ),
           TextSpan(
             style: linkStyle,
-            text: 'شروط الاستخدام',
+            text: texts.agreement.terms,
             recognizer: termsOfServiceRecognizer,
           ),
-          const TextSpan(text: ' و'),
+          TextSpan(text: texts.agreement.and),
           TextSpan(
             style: linkStyle,
-            text: 'سياسة الخصوصية',
+            text: texts.agreement.privacy,
             recognizer: privacyPolicyRecognizer,
           ),
         ],

@@ -1,19 +1,30 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/utils/save_error_dialog.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/update_user_data/presentation/widgets/spirit_data_date_field.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UpdateUserSpiritDataScreen extends StatefulWidget {
+class UpdateUserSpiritDataScreen extends ConsumerStatefulWidget {
   final Person userData;
   const UpdateUserSpiritDataScreen({required this.userData, super.key});
 
   @override
-  State<UpdateUserSpiritDataScreen> createState() =>
+  ConsumerState<UpdateUserSpiritDataScreen> createState() =>
       _UpdateUserSpiritDataState();
 }
 
-class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
+class _UpdateUserSpiritDataState
+    extends ConsumerState<UpdateUserSpiritDataScreen> {
   final _formKey = GlobalKey<FormState>();
   late DateTime? _lastCommunion = widget.userData.lastKodas?.time;
   late DateTime? _lastConfession = widget.userData.lastConfession?.time;
@@ -21,9 +32,11 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).updateUserData;
+
     return Scaffold(
       appBar: AppBar(
-        title: const Text('تحديث البيانات الروحية'),
+        title: Text(texts.spiritData.title),
       ),
       body: Form(
         key: _formKey,
@@ -32,23 +45,20 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
           child: Column(
             children: [
               Text(
-                'الخادم مثال حى للنفس التائبة - يمارس التوبة فى حياته الخاصة'
-                ' وفى أصوامه وصلواته ، وحب المسيح المصلوب\n'
-                'أبونا بيشوي كامل\n'
-                'يرجي مراجعة حياتك الروحية والاهتمام بها',
+                texts.spiritData.reminder,
                 style: Theme.of(context).textTheme.bodyLarge,
               ),
               const SizedBox(height: 40),
               SpiritDataDateField(
                 key: UpdateUserSpiritDataScreenKeys.lastCommunionField,
-                label: 'تاريخ أخر تناول',
+                label: texts.spiritData.lastCommunion,
                 initialValue: _lastCommunion,
                 onSaved: (v) => _lastCommunion = v,
               ),
               const SizedBox(height: 20),
               SpiritDataDateField(
                 key: UpdateUserSpiritDataScreenKeys.lastConfessionField,
-                label: 'تاريخ أخر اعتراف',
+                label: texts.spiritData.lastConfession,
                 initialValue: _lastConfession,
                 onSaved: (v) => _lastConfession = v,
               ),
@@ -60,13 +70,15 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
       floatingActionButton: FloatingActionButton(
         key: UpdateUserSpiritDataScreenKeys.saveButton,
         onPressed: _save,
-        tooltip: 'حفظ',
+        tooltip: texts.spiritData.save,
         child: const Icon(Symbols.done),
       ),
     );
   }
 
   Future<void> _save() async {
+    final texts = Translations.of(context).updateUserData;
+
     if (_isSaving) return;
 
     final form = _formKey.currentState;
@@ -81,23 +93,26 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
       _isSaving = true;
 
       scaffoldMessenger?.showSnackBar(
-        const SnackBar(
-          content: Text('جار الحفظ'),
+        SnackBar(
+          content: Text(texts.spiritData.saving),
         ),
       );
 
-      await DatabaseService.I.persons.updatePersonSpiritData(
-        personId: widget.userData.id,
-        lastConfession: lastConfession,
-        lastKodas: lastCommunion,
-      );
+      await ref
+          .read(databaseServiceProvider)
+          .persons
+          .updatePersonSpiritData(
+            personId: widget.userData.id,
+            lastConfession: lastConfession,
+            lastKodas: lastCommunion,
+          );
 
       if (mounted) {
         scaffoldMessenger
           ?..hideCurrentSnackBar()
           ..showSnackBar(
-            const SnackBar(
-              content: Text('تم بنجاح'),
+            SnackBar(
+              content: Text(texts.spiritData.saved),
             ),
           );
       }
@@ -105,7 +120,7 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
       scaffoldMessenger?.hideCurrentSnackBar();
 
       if (mounted) {
-        await LoggingService.I.showErrorDialogAndReport(
+        await LoggingService.I.showSaveErrorDialogAndReport(
           context,
           LogRecord(
             moduleName: '$UpdateUserSpiritDataScreen',

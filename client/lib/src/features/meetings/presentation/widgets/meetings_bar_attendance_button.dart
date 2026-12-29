@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,6 +20,7 @@ class MeetingsBarAttendanceButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.meetingsBar;
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final foreground = colorScheme.onPrimaryContainer;
@@ -42,7 +45,9 @@ class MeetingsBarAttendanceButton extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          canRecord ? 'تسجيل الحضور' : 'عرض الحضور',
+                          canRecord
+                              ? texts.recordAttendance
+                              : texts.viewAttendance,
                           key: MeetingsBarAttendanceButtonKeys.label,
                           style: textTheme.titleMedium?.copyWith(
                             color: foreground,

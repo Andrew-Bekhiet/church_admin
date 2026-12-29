@@ -1,12 +1,28 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
 import 'package:church_admin/src/core/services/database/data_check_free_documents.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families/family_insert_helper.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families/family_update_helper.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:graphql/client.dart';
 import 'package:rxdart/rxdart.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 class FamiliesDAO extends FullCRUDDAO<Family>
     with DataCheckFreeDocuments<Family> {
@@ -117,8 +133,8 @@ class FamiliesDAO extends FullCRUDDAO<Family>
         orderBy ?? Stream.value(null),
         (search, where, orderBy) => StreamableDAOParameters<Family>(
           search: search,
-          where: where?.whereEnabled(),
-          orderBy: orderBy?.whereEnabled(),
+          where: db.queryableFields.allowedFiltersOrNull(where),
+          orderBy: db.queryableFields.allowedOrderBysOrNull(orderBy),
         ),
       ),
       factory: (request) => _streamAllFactory(streamAllConfig, request),

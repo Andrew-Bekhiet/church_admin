@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 
 /// What a servant may do on a cohort in the Core, as the backend sync grants
 /// it from his Church Admin permissions.

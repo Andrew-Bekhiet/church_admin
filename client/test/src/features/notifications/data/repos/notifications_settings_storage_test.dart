@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/fake_box.dart';

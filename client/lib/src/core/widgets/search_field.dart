@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';
@@ -34,7 +35,7 @@ class SearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       style: defaultTextStyle,
       decoration: InputDecoration(
-        hintText: 'بحث ...',
+        hintText: Translations.of(context).core.searchField.hint,
         hintStyle: defaultTextStyle.copyWith(color: theme.hintColor),
         contentPadding: const EdgeInsets.all(10),
         border: const OutlineInputBorder(

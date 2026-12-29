@@ -1,14 +1,35 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_requests_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/cohort_questions_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_cohort_follow_up_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_cohort_people_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_requests_outcome_listener.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_requests_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_class_tabs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/request_cohorts_while_shown.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One cohort of the class page: its header over its tabs. It owns the list of
 /// the cohort's requests, which their tab shows and counts. While follow-up is
 /// off that list is read only once the tab is opened.
-class ServantClassCohortView extends StatefulWidget {
+class ServantClassCohortView extends ConsumerStatefulWidget {
   final CoreCohort cohort;
 
   /// The cohorts he may switch between.
@@ -21,19 +42,25 @@ class ServantClassCohortView extends StatefulWidget {
   });
 
   @override
-  State<ServantClassCohortView> createState() => _ServantClassCohortViewState();
+  ConsumerState<ServantClassCohortView> createState() =>
+      _ServantClassCohortViewState();
 }
 
-class _ServantClassCohortViewState extends State<ServantClassCohortView> {
-  final bool _isFollowUpOn =
-      FeatureFlagsRepository.I.enableSpiritualNotebookSupervision;
-  final bool _areGroupRulesOn =
-      FeatureFlagsRepository.I.enableSpiritualNotebookGroupRules;
+class _ServantClassCohortViewState
+    extends ConsumerState<ServantClassCohortView> {
+  late final bool _isFollowUpOn = ref
+      .read(featureFlagsRepoProvider)
+      .enableSpiritualNotebookSupervision;
+  late final bool _areGroupRulesOn = ref
+      .read(featureFlagsRepoProvider)
+      .enableSpiritualNotebookGroupRules;
   late final SpiritualNotebookBootstrapCubit _bootstrap = context
       .read<SpiritualNotebookBootstrapCubit>();
   late final ServantRequestsCubit _requests = ServantRequestsCubit(
     onDecided: _bootstrap.lowerOrRecountPendingRequests,
     onDecidedCountUnknown: () => unawaited(_bootstrap.recountPendingRequests()),
+    supervisionApi: ref.read(coreSupervisionApiProvider),
+    personResolver: ref.read(personDirectoryResolverProvider),
   );
   bool _isFollowingRequests = false;
 
@@ -51,10 +78,11 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
   @override
   Widget build(BuildContext context) {
     final cohort = widget.cohort;
+    final featureFlags = ref.read(featureFlagsRepoProvider);
     final showsAnswers =
         _isFollowUpOn &&
         context.select<SpiritualNotebookBootstrapCubit, bool>(
-          (bootstrap) => bootstrap.state.hasRuleQuestions,
+          (bootstrap) => bootstrap.state.hasRuleQuestionsWith(featureFlags),
         );
     final followUp = ServantCohortFollowUpView(
       cohort: cohort,
@@ -166,7 +194,10 @@ class _ServantClassCohortViewState extends State<ServantClassCohortView> {
                     : Symbols.groups,
               ),
               title: Text(cohort.name),
-              subtitle: Text(cohort.kind.label),
+              subtitle: Text(
+                Translations.of(context).notebookClass
+                    .cohortKind(kind: cohort.kind),
+              ),
               trailing: cohort.id == widget.cohort.id
                   ? const Icon(Symbols.check)
                   : null,

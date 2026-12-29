@@ -1,7 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AdminScopePermissionCheckboxes extends StatelessWidget {
+class AdminScopePermissionCheckboxes extends ConsumerWidget {
   final UserAdminScope userAdminScope;
   final String objectLabel;
   final void Function(UserAdminScope) onChanged;
@@ -14,7 +22,9 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -23,9 +33,11 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           dense: true,
           enabled: userAdminScope.canWriteData,
           secondary: Icon(UserPermission.manageAllUsers.icon),
-          title: const Text('ادارة المستخدمين'),
+          title: Text(texts.adminScopePermissions.manageUsersTitle),
           subtitle: Text(
-            'السماح بإضافة وتعديل وحذف المستخدمين في نفس ال$objectLabel',
+            texts.adminScopePermissions.manageUsersSubtitle(
+              objectLabel: objectLabel,
+            ),
           ),
           value: userAdminScope.canManageUsers,
           onChanged: (value) =>
@@ -35,8 +47,12 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           key: AdminScopePermissionCheckboxesKeys.writeDataCheckbox,
           dense: true,
           secondary: Icon(UserPermission.writeAllData.icon),
-          title: const Text('تعديل البيانات'),
-          subtitle: Text('السماح بتعديل جميع البيانات داخل ال$objectLabel'),
+          title: Text(texts.adminScopePermissions.writeDataTitle),
+          subtitle: Text(
+            texts.adminScopePermissions.writeDataSubtitle(
+              objectLabel: objectLabel,
+            ),
+          ),
           value: userAdminScope.canWriteData,
           onChanged: (value) =>
               onChanged(userAdminScope.copyWith(canWriteData: value)),
@@ -45,9 +61,11 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           CheckboxListTile(
             dense: true,
             secondary: Icon(UserPermission.recordAllAttendance.icon),
-            title: const Text('تسجيل الحضور لجميع المخدومين'),
+            title: Text(texts.adminScopePermissions.recordAttendanceTitle),
             subtitle: Text(
-              'السماح بتسجيل الحضور لجميع المخدومين في ال$objectLabel',
+              texts.adminScopePermissions.recordAttendanceSubtitle(
+                objectLabel: objectLabel,
+              ),
             ),
             value: userAdminScope.canRecordAttendance,
             onChanged: (value) =>
@@ -57,9 +75,13 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           CheckboxListTile(
             dense: true,
             secondary: Icon(UserPermission.recordAllServantsAttendance.icon),
-            title: const Text('تسجيل الحضور لجميع الخدام'),
+            title: Text(
+              texts.adminScopePermissions.recordServantsAttendanceTitle,
+            ),
             subtitle: Text(
-              'السماح بتسجيل الحضور لجميع الخدام في ال$objectLabel',
+              texts.adminScopePermissions.recordServantsAttendanceSubtitle(
+                objectLabel: objectLabel,
+              ),
             ),
             value: userAdminScope.canRecordServantsAttendance,
             onChanged: (value) => onChanged(
@@ -69,8 +91,12 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
         CheckboxListTile(
           dense: true,
           secondary: Icon(UserPermission.exportAllData.icon),
-          title: const Text('تصدير البيانات'),
-          subtitle: Text('السماح بتصدير جميع البيانات داخل ال$objectLabel'),
+          title: Text(texts.adminScopePermissions.exportTitle),
+          subtitle: Text(
+            texts.adminScopePermissions.exportSubtitle(
+              objectLabel: objectLabel,
+            ),
+          ),
           value: userAdminScope.canExportData,
           onChanged: (value) =>
               onChanged(userAdminScope.copyWith(canExportData: value)),
@@ -79,11 +105,15 @@ class AdminScopePermissionCheckboxes extends StatelessWidget {
           CheckboxListTile(
             dense: true,
             secondary: Icon(
-              ViewableObjectService.I.getDefaultIconFor<Family>(),
+              ref
+                  .read(viewableObjectServiceProvider)
+                  .getDefaultIconFor<Family>(),
             ),
-            title: const Text('رؤية وتعديل عائلات المخدومين'),
+            title: Text(texts.adminScopePermissions.writeRelatedFamiliesTitle),
             subtitle: Text(
-              'السماح برؤية وتعديل جميع أفراد عائلات المخدومين في ال$objectLabel',
+              texts.adminScopePermissions.writeRelatedFamiliesSubtitle(
+                objectLabel: objectLabel,
+              ),
             ),
             value: userAdminScope.canWriteRelatedFamilies,
             onChanged: (value) => onChanged(

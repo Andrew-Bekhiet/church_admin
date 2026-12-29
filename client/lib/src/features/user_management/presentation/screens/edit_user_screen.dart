@@ -1,37 +1,67 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/save_refusal.dart';
+import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/domain/person_already_linked_exception.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/domain/user_form_validation_error.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_form.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditUserScreen extends StatefulWidget {
+class EditUserScreen extends ConsumerStatefulWidget {
   final UserEditIntent intent;
 
   const EditUserScreen({required this.intent, super.key});
 
   @override
-  State<EditUserScreen> createState() => _EditUserScreenState();
+  ConsumerState<EditUserScreen> createState() => _EditUserScreenState();
 }
 
-class _EditUserScreenState extends State<EditUserScreen> {
+class _EditUserScreenState extends ConsumerState<EditUserScreen> {
   late final UserFormCubit _cubit = switch (widget.intent) {
     CreateUser() => CreateUserCubit(
       initial: UserDraft.forNewUser(DateTime.now()),
+      functions: ref.read(functionsServiceProvider),
+      analyticsService: AnalyticsService.I,
+      loggingService: LoggingService.I,
     ),
-    UpdateUser(:final user) => EditUserCubit(user: user),
+    UpdateUser(:final user) => EditUserCubit(
+      user: user,
+      usersDao: ref.read(databaseServiceProvider).users,
+      permissionsDao: ref.read(databaseServiceProvider).userPermissions,
+      invitationsDao: ref.read(databaseServiceProvider).invitations,
+      authBloc: ref.read(authBlocProvider),
+      analyticsService: AnalyticsService.I,
+      loggingService: LoggingService.I,
+    ),
   };
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
         appBar: AppBar(
           title: Text(switch (widget.intent) {
-            CreateUser() => 'إضافة خادم',
-            UpdateUser() => 'تعديل بيانات الخادم',
+            CreateUser() => texts.editUser.createTitle,
+            UpdateUser() => texts.editUser.updateTitle,
           }),
         ),
         body: BlocConsumer<UserFormCubit, UserFormState>(
@@ -43,7 +73,7 @@ class _EditUserScreenState extends State<EditUserScreen> {
         floatingActionButton: BlocBuilder<UserFormCubit, UserFormState>(
           builder: (context, state) => FloatingActionButton.extended(
             key: EditUserScreenKeys.saveButton,
-            label: const Text('حفظ'),
+            label: Text(texts.editUserForm.save),
             icon: state is UserFormSaving
                 ? SizedBox.square(
                     dimension: 18,
@@ -79,21 +109,32 @@ class _EditUserScreenState extends State<EditUserScreen> {
     }
   }
 
-  String _messageFor(Object error) => switch (error) {
-    UserFormValidationError() => 'برجاء إكمال البيانات المطلوبة',
-    PersonAlreadyLinkedException() => 'هذا المخدوم مرتبط بحساب آخر بالفعل',
-    FirebaseFunctionsException(message: 'user/person-already-linked') =>
-      'هذا المخدوم مرتبط بحساب آخر بالفعل',
-    FirebaseFunctionsException(message: 'user/email-taken') =>
-      'البريد الإلكتروني مستخدم بحساب آخر',
-    FirebaseFunctionsException(message: 'user/name-taken') =>
-      'الاسم مستخدم بحساب آخر',
-    FirebaseFunctionsException(message: 'invitation/scope-required') =>
-      'يجب تعيين المستخدم الجديد أميناً على منطقة أو خدمة أو مجموعة',
-    FirebaseFunctionsException(message: 'invitation/scope-not-manageable') =>
-      'لا يمكنك إضافة مستخدم خارج نطاق صلاحياتك',
-    _ => error.toString(),
-  };
+  String _messageFor(Object error) {
+    if (SaveRefusal.maybeOf(error) case final refusal?) {
+      return Translations.of(
+        context,
+      ).core.error.changeRefused(code: refusal.code);
+    }
+
+    final texts = Translations.of(context).userManagement;
+
+    return switch (error) {
+      UserFormValidationError() => texts.editUser.failure.validation,
+      PersonAlreadyLinkedException() =>
+        texts.editUser.failure.personAlreadyLinked,
+      FirebaseFunctionsException(message: 'user/person-already-linked') =>
+        texts.editUser.failure.personAlreadyLinked,
+      FirebaseFunctionsException(message: 'user/email-taken') =>
+        texts.editUser.failure.emailTaken,
+      FirebaseFunctionsException(message: 'user/name-taken') =>
+        texts.editUser.failure.nameTaken,
+      FirebaseFunctionsException(message: 'invitation/scope-required') =>
+        texts.editUser.failure.scopeRequired,
+      FirebaseFunctionsException(message: 'invitation/scope-not-manageable') =>
+        texts.editUser.failure.scopeNotManageable,
+      _ => error.toString(),
+    };
+  }
 
   @override
   void dispose() {

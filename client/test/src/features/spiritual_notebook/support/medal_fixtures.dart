@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_grade.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_progress.dart';
 
 /// Medals as the Core sends them, in medal_def's order: two earned, three
 /// locked, over three categories.

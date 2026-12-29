@@ -1,0 +1,109 @@
+classFields:
+  title: الفصول
+  name: الاسم
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  service: الخدمة
+  studyYear: السنة الدراسية
+  studyYearTo: "السنة الدراسية: إلى"
+  serviceGender: نوع المخدومين المسؤول عنهم
+  lastEdit: أخر تحديث البيانات
+groupFields:
+  title: المجموعات
+  name: الاسم
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  service: الخدمة
+  defaultMeeting: الاجتماع الافتراضي
+  lastEdit: أخر تحديث البيانات
+meetingFields:
+  title: اجتماع
+  name: الاسم
+  color: اللون
+  service: الخدمة
+  studyYear: السنة الدراسية
+  serviceGender: نوع المخدومين المسؤول عنهم
+  group: المجموعة
+serviceFields:
+  title: الخدمات
+  name: الاسم
+  studyYearFrom: "السنة الدراسية: من"
+  studyYearTo: "السنة الدراسية: إلى"
+  nextService: الخدمة التالية
+  defaultMeeting: الاجتماع الافتراضي
+  color: اللون
+  photoUpdatedAt: أخر تحديث للصورة
+  classes: الفصول
+  groups: المجموعات
+  lastEdit: أخر تحديث البيانات
+studyYearFields:
+  title: السنوات الدراسية
+  order: الترتيب
+  name: الاسم
+editClass:
+  nameHint: اسم الفصل
+  male: بنيــن
+  female: بنات
+  any: بنيــن و بنات
+  currentService: الخدمة الحالية
+  studyYears: السنوات الدراسية
+  studyYearsOutsideService: "السنة الدراسية يجب ان تكون بين ${from: String} و${to: String}"
+editGroup:
+  validity: الصلاحية
+editService:
+  nameHint: اسم الخدمة
+  studyYears: السنوات الدراسية
+meetingDetails:
+  editTooltip: تعديل
+  lastDataUpdate: أخر تحديث للبيانات
+  statisticsTitle: "احصائيات ${name: String}"
+  personsCount: "${count: wholeNumber} مخدوم"
+meetingTabs:
+  classes: الفصول
+  groups: المجموعات
+  persons: المخدومين
+meetingUnits:
+  schoolClass: فصل
+  group: مجموعة
+  person: مخدوم
+viewClass:
+  notFound: لم يتم العثور على الفصل
+  statistics: الاحصائيات
+viewGroup:
+  validity: الصلاحية
+  validityRange: "من ${start: String} إلى ${end: String}"
+  adminUsers: الخدام المسؤولين
+  noAdminUsers: لا يوجد خدام محددين للفصل
+  notFound: لم يتم العثور على المجموعة
+  none: لا يوجد
+viewService:
+  notFound: لم يتم العثور على الخدمة
+defaultMeeting:
+  createTitle: إنشاء اجتماع افتراضي
+  nameLabel: اسم الاجتماع
+  serviceWord: خدمة
+  meetingWord: اجتماع
+studyYearRange:
+  clearTooltip: حذف القيمة
+  from: من
+  to: إلى
+  pickFrom: السنة الدراسية من
+  pickTo: السنة الدراسية إلى
+meetingAvatar:
+  unknownInitial: ؟
+audience(context=MeetingAudience, param=audience):
+  onlyPersons: المخدومين فقط
+  onlyServants: الخدام فقط
+  personsAndServants: المخدومين والخدام
+punchWindow:
+  label: "من ${start: String} إلى ${end: String}"
+defaultMeetingBadge: الافتراضي
+summaryTile:
+  punchTimes: "${weekday: String}، ${window: String}"
+meetingsBar:
+  recordAttendance: تسجيل الحضور
+  viewAttendance: عرض الحضور
+  statistics: الاحصائيات
+  meetings: الاجتماعات
+  meetingsCount: "الاجتماعات (${count: wholeNumber})"
+  archivedCount: "اجتماعات مؤرشفة (${count: wholeNumber})"

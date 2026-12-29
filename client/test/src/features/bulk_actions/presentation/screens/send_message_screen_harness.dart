@@ -1,6 +1,21 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/message_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/send_sms_message_bulk_action.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/send_whatsapp_message_bulk_action.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +30,7 @@ import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_launcher_service.dart';
 import '../../../../fakes/mock_sms_composer_api.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 class SendMessageScreenHarness {
@@ -41,6 +57,7 @@ class SendMessageScreenHarness {
       box: FakeSyncKVStore(),
       databaseService: database,
       authBloc: MockAuthBloc(),
+      loggingService: FakeLoggingService(),
     );
 
     initGlobalProviderContainer([
@@ -64,11 +81,30 @@ class SendMessageScreenHarness {
     addTearDown(defaultTearDown);
   }
 
+  SendWhatsappMessageBulkAction whatsappActionOn(
+    CurrentPlatformService platform,
+  ) => SendWhatsappMessageBulkAction(
+    launcherService: launcher,
+    phoneNumberService: const PhoneNumberService(),
+    smsComposerApi: smsComposer,
+    platform: platform,
+  );
+
+  SendSmsMessageBulkAction smsActionOn(CurrentPlatformService platform) =>
+      SendSmsMessageBulkAction(
+        launcherService: launcher,
+        phoneNumberService: const PhoneNumberService(),
+        smsComposerApi: smsComposer,
+        platform: platform,
+      );
+
   Future<void> open(
     WidgetTester tester, {
     required Set<Person> persons,
-    SendMessageBulkAction action = const SendWhatsappMessageBulkAction(),
+    SendMessageBulkAction? action,
   }) async {
+    final openedAction =
+        action ?? whatsappActionOn(const CurrentPlatformService());
     tester.view
       ..physicalSize = _phoneSize
       ..devicePixelRatio = _phonePixelRatio;
@@ -81,7 +117,7 @@ class SendMessageScreenHarness {
           body: FilledButton(
             key: SendMessageScreenHarnessKeys.runAction,
             onPressed: () => unawaited(
-              action.run(context, persons),
+              openedAction.run(context, persons),
             ),
             child: const Text('run'),
           ),
@@ -95,14 +131,18 @@ class SendMessageScreenHarness {
     addTearDown(routerConfig.dispose);
 
     await tester.pumpWidget(
-      MaterialApp.router(
-        routerConfig: routerConfig,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp.router(
+            routerConfig: routerConfig,
+            locale: const Locale('ar', 'EG'),
+            supportedLocales: const [Locale('ar', 'EG')],
+            localizationsDelegates: GlobalMaterialLocalizations.delegates,
+            theme: ThemingService.getDefault(
+              isDark: false,
+              greatFeastTheme: false,
+            ),
+          ),
         ),
       ),
     );

@@ -7,10 +7,19 @@
 
 import 'dart:async' as _i3;
 
-import 'package:bloc/bloc.dart' as _i5;
-import 'package:church_admin/church_admin.dart' as _i2;
+import 'package:bloc/bloc.dart' as _i9;
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
+    as _i2;
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
+    as _i8;
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
+    as _i6;
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
+    as _i4;
+import 'package:church_admin/src/features/user_management/data/models/user.dart'
+    as _i5;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i4;
+import 'package:mockito/src/dummies.dart' as _i7;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -47,18 +56,18 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i3.Stream<_i2.AuthUser?> get userStream => (super.noSuchMethod(
+  _i3.Stream<_i4.AuthUser?> get userStream => (super.noSuchMethod(
     Invocation.getter(#userStream),
-    returnValue: _i3.Stream<_i2.AuthUser?>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.AuthUser?>.empty(),
-  ) as _i3.Stream<_i2.AuthUser?>);
+    returnValue: _i3.Stream<_i4.AuthUser?>.empty(),
+    returnValueForMissingStub: _i3.Stream<_i4.AuthUser?>.empty(),
+  ) as _i3.Stream<_i4.AuthUser?>);
 
   @override
-  _i3.Stream<_i2.User?> get userDataStream => (super.noSuchMethod(
+  _i3.Stream<_i5.User?> get userDataStream => (super.noSuchMethod(
     Invocation.getter(#userDataStream),
-    returnValue: _i3.Stream<_i2.User?>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.User?>.empty(),
-  ) as _i3.Stream<_i2.User?>);
+    returnValue: _i3.Stream<_i5.User?>.empty(),
+    returnValueForMissingStub: _i3.Stream<_i5.User?>.empty(),
+  ) as _i3.Stream<_i5.User?>);
 
   @override
   _i3.Stream<String?> get idTokenStream => (super.noSuchMethod(
@@ -89,21 +98,21 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i2.AuthState get state => (super.noSuchMethod(
+  _i6.AuthState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i4.dummyValue<_i2.AuthState>(this, Invocation.getter(#state)),
-    returnValueForMissingStub: _i4.dummyValue<_i2.AuthState>(
+    returnValue: _i7.dummyValue<_i6.AuthState>(this, Invocation.getter(#state)),
+    returnValueForMissingStub: _i7.dummyValue<_i6.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-  ) as _i2.AuthState);
+  ) as _i6.AuthState);
 
   @override
-  _i3.Stream<_i2.AuthState> get stream => (super.noSuchMethod(
+  _i3.Stream<_i6.AuthState> get stream => (super.noSuchMethod(
     Invocation.getter(#stream),
-    returnValue: _i3.Stream<_i2.AuthState>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.AuthState>.empty(),
-  ) as _i3.Stream<_i2.AuthState>);
+    returnValue: _i3.Stream<_i6.AuthState>.empty(),
+    returnValueForMissingStub: _i3.Stream<_i6.AuthState>.empty(),
+  ) as _i3.Stream<_i6.AuthState>);
 
   @override
   _i3.Future<void> close() => (super.noSuchMethod(
@@ -113,48 +122,48 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as _i3.Future<void>);
 
   @override
-  void add(_i2.AuthEvent? event) => super.noSuchMethod(
+  void add(_i8.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i2.AuthEvent? event) => super.noSuchMethod(
+  void onEvent(_i8.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void emit(_i2.AuthState? state) => super.noSuchMethod(
+  void emit(_i6.AuthState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void on<E extends _i2.AuthEvent>(
-    _i5.EventHandler<E, _i2.AuthState>? handler, {
-    _i5.EventTransformer<E>? transformer,
+  void on<E extends _i8.AuthEvent>(
+    _i9.EventHandler<E, _i6.AuthState>? handler, {
+    _i9.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onTransition(_i5.Transition<_i2.AuthEvent, _i2.AuthState>? transition) =>
+  void onTransition(_i9.Transition<_i8.AuthEvent, _i6.AuthState>? transition) =>
       super.noSuchMethod(
         Invocation.method(#onTransition, [transition]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onDone(_i2.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
+  void onDone(_i8.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
       super.noSuchMethod(
         Invocation.method(#onDone, [event, error, stackTrace]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i5.Change<_i2.AuthState>? change) => super.noSuchMethod(
+  void onChange(_i9.Change<_i6.AuthState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );

@@ -1,7 +1,23 @@
 import 'dart:async';
 
 import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
+import 'package:church_admin/src/features/notifications/application/this_device_push_registration.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
+import 'package:file/file.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -10,16 +26,13 @@ import 'package:permission_handler/permission_handler.dart';
 import 'package:rxdart/rxdart.dart';
 
 class NotificationsService extends BlocObserver {
-  static NotificationsService get I =>
-      globalProviderContainer.read(notificationsServiceProvider);
-
   static const String localNotificationSenderUID =
       'LOCAL_NOTIFICATION_SENDER_UID';
 
-  static const AndroidNotificationDetails _defaultAndroidNotificationDetails =
+  static final AndroidNotificationDetails _defaultAndroidNotificationDetails =
       AndroidNotificationDetails(
         'Others',
-        'أخرى',
+        t.notifications.remoteChannel.name,
         importance: Importance.max,
         priority: Priority.high,
       );
@@ -33,19 +46,18 @@ class NotificationsService extends BlocObserver {
         interruptionLevel: InterruptionLevel.active,
       );
 
-  static const NotificationDetails defaultRemoteNotificationsDetails =
+  static final NotificationDetails defaultRemoteNotificationsDetails =
       NotificationDetails(
         android: _defaultAndroidNotificationDetails,
         iOS: _defaultIOSNotificationDetails,
       );
 
   static Future<NotificationDetails> notificationsDetailsFor(
-    Notification notification,
-  ) async {
+    Notification notification, {
+    required Future<File> Function(String url) getPhotoFile,
+  }) async {
     if (notification.imageURL case final imageURL?) {
-      final photo = await globalProviderContainer
-          .read(baseCacheManagerProvider)
-          .getSingleFile(imageURL);
+      final photo = await getPhotoFile(imageURL);
 
       return NotificationDetails(
         android: AndroidNotificationDetails(
@@ -74,6 +86,8 @@ class NotificationsService extends BlocObserver {
   }
 
   final NotificationsSettingsStorage _settings;
+  final CurrentPlatformService _currentPlatformService;
+  final Future<File> Function(String url) _getPhotoFile;
   final NotificationsStorage _storage;
   final FirebaseMessaging _firebaseMessaging;
   final FlutterLocalNotificationsPlugin _localNotificationsPlugin;
@@ -124,18 +138,19 @@ class NotificationsService extends BlocObserver {
     required this._authRepository,
     required this._analyticsService,
     required this._thisDevicePushRegistration,
-    NotificationsStorage? storage,
-    NotificationsSettingsStorage? settings,
-  }) : _storage = storage ?? NotificationsStorage.I,
-       _settings = settings ?? NotificationsSettingsStorage.I {
+    required this._storage,
+    required this._settings,
+    required this._currentPlatformService,
+    required this._getPhotoFile,
+  }) {
     //
     _onForegroundMessageSubscription = onForegroundMessageStream
-        .map(Notification.fromRemoteMessage)
+        .map(_notificationFrom)
         .doOnData(_storage.writeNotification)
         .listen(_onForegroundMessage);
 
     _onMessageOpenedAppSubscription = onMessageOpenedAppStream
-        .map(Notification.fromRemoteMessage)
+        .map(_notificationFrom)
         .doOnData(
           (notification) => _analyticsService.track(
             NotificationOpen(
@@ -147,10 +162,19 @@ class NotificationsService extends BlocObserver {
         .listen(addForegroundNotificationTap);
   }
 
+  Notification _notificationFrom(RemoteMessage message) =>
+      Notification.fromRemoteMessage(
+        message,
+        platform: _currentPlatformService.effectiveValue,
+      );
+
   Future<void> _onForegroundMessage(Notification notification) async {
     await notify(
       notification,
-      notificationDetails: await notificationsDetailsFor(notification),
+      notificationDetails: await notificationsDetailsFor(
+        notification,
+        getPhotoFile: _getPhotoFile,
+      ),
     );
   }
 
@@ -170,7 +194,7 @@ class NotificationsService extends BlocObserver {
     final remoteMessage = await _firebaseMessaging.getInitialMessage();
 
     if (remoteMessage != null) {
-      return Notification.fromRemoteMessage(remoteMessage);
+      return _notificationFrom(remoteMessage);
     }
 
     final notificationResponse =
@@ -241,7 +265,7 @@ class NotificationsService extends BlocObserver {
     required Future<void> Function(NotificationSetting) settingsCallback,
     required NotificationSetting notificationSetting,
   }) async {
-    if (!CurrentPlatformService.I.isAndroid) return;
+    if (!_currentPlatformService.isAndroid) return;
 
     final permissionStatus = await Permission.scheduleExactAlarm.request();
     final exactAlarmPermission = permissionStatus.isGranted;
