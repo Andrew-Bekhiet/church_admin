@@ -58,9 +58,12 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<ClassAttendanceRate> classAttendanceRates =
       _computeClassAttendanceRates();
 
-  late final List<ClassAttendanceRate> _ratedClasses = classAttendanceRates
-      .where((c) => c.rate != null)
-      .toList();
+  late final List<({ClassAttendanceRate attendance, double rate})>
+  _ratedClasses = [
+    for (final attendance in classAttendanceRates)
+      if (attendance.rate case final rate?)
+        (attendance: attendance, rate: rate),
+  ];
 
   double? get overallAttendanceRate =>
       rosterSize == 0 ? null : attendedPersonsCount / rosterSize;
@@ -73,18 +76,13 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   bool get hasClassRanking => _ratedClasses.length >= _fewestClassesToRank;
 
-  ClassAttendanceRate? get topClass => maxBy(
-    _ratedClasses,
-    (c) => c.rate ?? (throw StateError('A rated class has a rate')),
-  );
+  ClassAttendanceRate? get topClass =>
+      maxBy(_ratedClasses, (c) => c.rate)?.attendance;
 
   ClassAttendanceRate? get lowestClass =>
       _ratedClasses.length < _fewestClassesToRank
       ? null
-      : minBy(
-          _ratedClasses,
-          (c) => c.rate ?? (throw StateError('A rated class has a rate')),
-        );
+      : minBy(_ratedClasses, (c) => c.rate)?.attendance;
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
