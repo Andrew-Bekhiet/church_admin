@@ -28,7 +28,7 @@ void main() {
     );
   });
 
-  Future<Object?> logFailedDownload({
+  Future<Object?> getLoggedErrorForFailedRequest({
     required Object? Function(Uri) createCause,
   }) async {
     final logging = FakeLoggingService();
@@ -59,7 +59,7 @@ void main() {
 
   test('a request that breaks off is logged without the query that can grant '
       'access to its file', () async {
-    final loggedError = await logFailedDownload(
+    final loggedError = await getLoggedErrorForFailedRequest(
       createCause: (uri) => HttpException('Connection closed', uri: uri),
     );
 
@@ -72,7 +72,9 @@ void main() {
 
   test('a request that fails without a cause is logged without the query that '
       'can grant access to its file', () async {
-    final loggedError = await logFailedDownload(createCause: (_) => null);
+    final loggedError = await getLoggedErrorForFailedRequest(
+      createCause: (_) => null,
+    );
 
     expect(
       loggedError,
