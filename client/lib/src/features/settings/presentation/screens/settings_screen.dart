@@ -177,11 +177,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 }
 
-abstract final class SettingsScreenKeys {
-  static const Key appearanceTile = ValueKey(
-    'Settings Screen Appearance Tile Key',
-  );
+abstract final class SettingsScreenKeys extends WidgetKeys {
+  static const Key appearanceTile = ValueKey((
+    SettingsScreenKeys,
+    #appearanceTile,
+  ));
 
   static Key themeChipFor(ThemeChoice themeChoice) =>
-      ValueKey('Settings Screen Theme Chip ${themeChoice.name} Key');
+      ValueKey((SettingsScreenKeys, #themeChipFor, themeChoice.name));
 }

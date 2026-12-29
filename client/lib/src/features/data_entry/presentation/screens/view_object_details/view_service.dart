@@ -334,8 +334,9 @@ class _ViewServiceState extends State<ViewService> {
   }
 }
 
-abstract final class ViewServiceKeys {
-  static const Key recordAttendanceButton = ValueKey(
-    'View Service Record Attendance Button Key',
-  );
+abstract final class ViewServiceKeys extends WidgetKeys {
+  static const Key recordAttendanceButton = ValueKey((
+    ViewServiceKeys,
+    #recordAttendanceButton,
+  ));
 }

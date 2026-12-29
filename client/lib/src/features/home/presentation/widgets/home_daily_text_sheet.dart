@@ -101,7 +101,13 @@ class HomeDailyTextSheet extends StatelessWidget {
   }
 }
 
-abstract final class HomeDailyTextSheetKeys {
-  static const Key shareButtonKey = Key('share_button');
-  static const Key newItemButtonKey = Key('new_item_button');
+abstract final class HomeDailyTextSheetKeys extends WidgetKeys {
+  static const Key shareButtonKey = ValueKey((
+    HomeDailyTextSheetKeys,
+    #shareButtonKey,
+  ));
+  static const Key newItemButtonKey = ValueKey((
+    HomeDailyTextSheetKeys,
+    #newItemButtonKey,
+  ));
 }

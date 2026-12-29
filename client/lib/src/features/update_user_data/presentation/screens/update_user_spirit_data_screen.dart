@@ -13,12 +13,6 @@ class UpdateUserSpiritDataScreen extends StatefulWidget {
       _UpdateUserSpiritDataState();
 }
 
-abstract final class UpdateUserSpiritDataScreenKeys {
-  static const Key lastCommunionField = ValueKey('Last Communion Field Key');
-  static const Key lastConfessionField = ValueKey('Last Confession Field Key');
-  static const Key saveButton = ValueKey('Save Spirit Data Button Key');
-}
-
 class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
   late Person _userData =
       widget.userData ?? AuthBloc.I.currentUserData!.person!;
@@ -130,4 +124,19 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
       _isSaving = false;
     }
   }
+}
+
+abstract final class UpdateUserSpiritDataScreenKeys extends WidgetKeys {
+  static const Key lastCommunionField = ValueKey((
+    UpdateUserSpiritDataScreenKeys,
+    #lastCommunionField,
+  ));
+  static const Key lastConfessionField = ValueKey((
+    UpdateUserSpiritDataScreenKeys,
+    #lastConfessionField,
+  ));
+  static const Key saveButton = ValueKey((
+    UpdateUserSpiritDataScreenKeys,
+    #saveButton,
+  ));
 }

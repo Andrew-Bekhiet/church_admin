@@ -144,11 +144,12 @@ class _PersonServiceSelectionPageState extends State<PersonServiceSelectionPage>
   }
 }
 
-abstract final class PersonServiceSelectionPageKeys {
-  static const Key confirmButton = ValueKey(
-    'Person Service Selection Confirm Button Key',
-  );
+abstract final class PersonServiceSelectionPageKeys extends WidgetKeys {
+  static const Key confirmButton = ValueKey((
+    PersonServiceSelectionPageKeys,
+    #confirmButton,
+  ));
 
   static Key checkboxFor(String serviceId) =>
-      ValueKey('Person Service Selection Checkbox $serviceId');
+      ValueKey((PersonServiceSelectionPageKeys, #checkboxFor, serviceId));
 }

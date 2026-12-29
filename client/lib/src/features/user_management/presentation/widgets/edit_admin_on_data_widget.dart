@@ -273,10 +273,17 @@ class EditAdminOnDataWidget extends StatelessWidget {
   }
 }
 
-abstract final class EditAdminOnDataWidgetKeys {
-  static const Key addScopeButton = ValueKey('Add Admin Scope Button Key');
-  static const Key servicesTab = ValueKey('Admin Scope Services Tab Key');
-  static const Key confirmScopesButton = ValueKey(
-    'Confirm Admin Scopes Button Key',
-  );
+abstract final class EditAdminOnDataWidgetKeys extends WidgetKeys {
+  static const Key addScopeButton = ValueKey((
+    EditAdminOnDataWidgetKeys,
+    #addScopeButton,
+  ));
+  static const Key servicesTab = ValueKey((
+    EditAdminOnDataWidgetKeys,
+    #servicesTab,
+  ));
+  static const Key confirmScopesButton = ValueKey((
+    EditAdminOnDataWidgetKeys,
+    #confirmScopesButton,
+  ));
 }

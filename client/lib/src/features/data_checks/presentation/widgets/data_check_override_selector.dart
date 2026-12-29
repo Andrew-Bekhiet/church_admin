@@ -79,6 +79,9 @@ class DataCheckOverrideSelector extends StatelessWidget {
   }
 }
 
-abstract final class DataCheckOverrideSelectorKeys {
-  static final overrideButton = UniqueKey();
+abstract final class DataCheckOverrideSelectorKeys extends WidgetKeys {
+  static const Key overrideButton = ValueKey((
+    DataCheckOverrideSelectorKeys,
+    #overrideButton,
+  ));
 }

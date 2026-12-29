@@ -103,7 +103,10 @@ class PhoneContactsEditor extends StatelessWidget {
   }
 }
 
-abstract final class PhoneContactsEditorKeys {
-  static const Key addButton = Key('phone_contacts_editor_add');
-  static const Key importButton = Key('phone_contacts_editor_import');
+abstract final class PhoneContactsEditorKeys extends WidgetKeys {
+  static const Key addButton = ValueKey((PhoneContactsEditorKeys, #addButton));
+  static const Key importButton = ValueKey((
+    PhoneContactsEditorKeys,
+    #importButton,
+  ));
 }

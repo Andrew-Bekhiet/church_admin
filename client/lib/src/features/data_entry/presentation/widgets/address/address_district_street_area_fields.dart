@@ -126,8 +126,17 @@ class AddressDistrictStreetAreaFields extends StatelessWidget {
   }
 }
 
-abstract final class AddressDistrictStreetAreaFieldsKeys {
-  static const Key district = ValueKey('Address District Field Key');
-  static const Key street = ValueKey('Address Street Field Key');
-  static const Key area = ValueKey('Address Area Field Key');
+abstract final class AddressDistrictStreetAreaFieldsKeys extends WidgetKeys {
+  static const Key district = ValueKey((
+    AddressDistrictStreetAreaFieldsKeys,
+    #district,
+  ));
+  static const Key street = ValueKey((
+    AddressDistrictStreetAreaFieldsKeys,
+    #street,
+  ));
+  static const Key area = ValueKey((
+    AddressDistrictStreetAreaFieldsKeys,
+    #area,
+  ));
 }

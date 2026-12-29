@@ -9,7 +9,7 @@ import '../../support/tap_key.dart';
 
 void main() {
   const booksPath = '/v1/bible/books';
-  const openSheet = ValueKey('open the sheet');
+  const openSheet = ValueKey(#openSheet);
   const books = FakeCoreReply(200, {
     'items': [
       {'code': 'JHN', 'name': 'يوحنا', 'chapters': 21},

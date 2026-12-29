@@ -79,6 +79,9 @@ class OrderByWidget extends StatelessWidget {
   }
 }
 
-abstract final class OrderByWidgetKeys {
-  static const directionToggle = Key('OrderByWidget.directionToggle');
+abstract final class OrderByWidgetKeys extends WidgetKeys {
+  static const directionToggle = ValueKey((
+    OrderByWidgetKeys,
+    #directionToggle,
+  ));
 }

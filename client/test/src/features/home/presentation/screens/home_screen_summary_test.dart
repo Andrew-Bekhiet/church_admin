@@ -27,7 +27,7 @@ void main() {
     await harness.pump(tester);
 
     final tops = [
-      HomeModeCardsKeys.sundaySchoolButtonKey,
+      HomeModeCardsKeys.modeKeyFor(HomeMode.sundaySchool),
       HomeNotebookTodayCardKeys.self,
       HomeBirthdaysSectionKeys.birthdaysButtonKey,
       HomeMyClassCardKeys.self,

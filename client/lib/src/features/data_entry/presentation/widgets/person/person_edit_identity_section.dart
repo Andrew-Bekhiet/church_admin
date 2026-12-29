@@ -59,6 +59,9 @@ class PersonEditIdentitySection extends StatelessWidget {
   }
 }
 
-abstract final class PersonEditIdentitySectionKeys {
-  static const Key nameField = ValueKey('Person Edit Name Field Key');
+abstract final class PersonEditIdentitySectionKeys extends WidgetKeys {
+  static const Key nameField = ValueKey((
+    PersonEditIdentitySectionKeys,
+    #nameField,
+  ));
 }

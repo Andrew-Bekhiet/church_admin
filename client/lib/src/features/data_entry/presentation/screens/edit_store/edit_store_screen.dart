@@ -94,6 +94,6 @@ class _EditStoreScreenState extends State<EditStoreScreen> {
   }
 }
 
-abstract final class EditStoreScreenKeys {
-  static const Key familyField = ValueKey('Edit Store Family Field Key');
+abstract final class EditStoreScreenKeys extends WidgetKeys {
+  static const Key familyField = ValueKey((EditStoreScreenKeys, #familyField));
 }

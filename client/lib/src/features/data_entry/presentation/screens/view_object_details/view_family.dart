@@ -310,8 +310,9 @@ abstract final class _ChildrenFamily {}
 
 abstract final class _ParentFamily {}
 
-abstract final class ViewFamilyKeys {
-  static const Key addToCurrentTabButton = ValueKey(
-    'View Family Add To Current Tab Button Key',
-  );
+abstract final class ViewFamilyKeys extends WidgetKeys {
+  static const Key addToCurrentTabButton = ValueKey((
+    ViewFamilyKeys,
+    #addToCurrentTabButton,
+  ));
 }

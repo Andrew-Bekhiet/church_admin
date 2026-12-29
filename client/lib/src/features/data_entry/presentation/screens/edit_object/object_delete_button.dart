@@ -86,6 +86,9 @@ class ObjectDeleteButton<T extends ViewableWithIDAndImage>
   }
 }
 
-abstract final class ObjectDeleteButtonKeys {
-  static const Key deleteButton = ValueKey('Object Delete Button Key');
+abstract final class ObjectDeleteButtonKeys extends WidgetKeys {
+  static const Key deleteButton = ValueKey((
+    ObjectDeleteButtonKeys,
+    #deleteButton,
+  ));
 }

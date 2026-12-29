@@ -108,16 +108,18 @@ class ListSelectionBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-abstract final class ListSelectionBarKeys {
-  static const Key bar = ValueKey('List Selection Bar Key');
-  static const Key closeButton = ValueKey('List Selection Bar Close Key');
-  static const Key selectAllButton = ValueKey(
-    'List Selection Bar Select All Key',
-  );
-  static const Key selectedCount = ValueKey(
-    'List Selection Bar Selected Count Key',
-  );
+abstract final class ListSelectionBarKeys extends WidgetKeys {
+  static const Key bar = ValueKey((ListSelectionBarKeys, #bar));
+  static const Key closeButton = ValueKey((ListSelectionBarKeys, #closeButton));
+  static const Key selectAllButton = ValueKey((
+    ListSelectionBarKeys,
+    #selectAllButton,
+  ));
+  static const Key selectedCount = ValueKey((
+    ListSelectionBarKeys,
+    #selectedCount,
+  ));
 
   static Key actionButtonFor(BulkAction action) =>
-      ValueKey('List Selection Bar Action Key ${action.key}');
+      ValueKey((ListSelectionBarKeys, #actionButtonFor, action.key));
 }

@@ -111,7 +111,7 @@ class _SelectMeetingBottomSheetState extends State<SelectMeetingBottomSheet> {
   }
 }
 
-abstract final class SelectMeetingBottomSheetKeys {
+abstract final class SelectMeetingBottomSheetKeys extends WidgetKeys {
   static Key meeting(String meetingId) =>
-      ValueKey('Select Meeting Bottom Sheet $meetingId Key');
+      ValueKey((SelectMeetingBottomSheetKeys, #meeting, meetingId));
 }

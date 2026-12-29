@@ -98,6 +98,6 @@ class _EditClassScreenState extends State<EditClassScreen> {
   }
 }
 
-abstract final class EditClassScreenKeys {
-  static const Key studyYears = ValueKey('Edit Class Study Years Key');
+abstract final class EditClassScreenKeys extends WidgetKeys {
+  static const Key studyYears = ValueKey((EditClassScreenKeys, #studyYears));
 }

@@ -123,8 +123,8 @@ class _ViewPersonState extends State<ViewPerson> {
   }
 }
 
-abstract final class ViewPersonKeys {
-  static const Key editButton = ValueKey('View Person Edit Button Key');
+abstract final class ViewPersonKeys extends WidgetKeys {
+  static const Key editButton = ValueKey((ViewPersonKeys, #editButton));
   static const Key spiritualNotebookButton = ValueKey(
     (ViewPersonKeys, #spiritualNotebookButton),
   );

@@ -85,9 +85,12 @@ class AddressFormPlaceFields extends StatelessWidget {
   }
 }
 
-abstract final class AddressFormPlaceFieldsKeys {
-  static const Key district = ValueKey('Address Form District Field Key');
-  static const Key street = ValueKey('Address Form Street Field Key');
-  static const Key area = ValueKey('Address Form Area Field Key');
-  static const Key houseCode = ValueKey('Address Form House Code Key');
+abstract final class AddressFormPlaceFieldsKeys extends WidgetKeys {
+  static const Key district = ValueKey((AddressFormPlaceFieldsKeys, #district));
+  static const Key street = ValueKey((AddressFormPlaceFieldsKeys, #street));
+  static const Key area = ValueKey((AddressFormPlaceFieldsKeys, #area));
+  static const Key houseCode = ValueKey((
+    AddressFormPlaceFieldsKeys,
+    #houseCode,
+  ));
 }

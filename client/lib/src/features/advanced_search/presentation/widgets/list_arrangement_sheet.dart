@@ -128,7 +128,7 @@ class _ListArrangementSheetState extends State<ListArrangementSheet> {
   }
 }
 
-abstract final class ListArrangementSheetKeys {
-  static const save = Key('ListArrangementSheet.save');
-  static const cancel = Key('ListArrangementSheet.cancel');
+abstract final class ListArrangementSheetKeys extends WidgetKeys {
+  static const save = ValueKey((ListArrangementSheetKeys, #save));
+  static const cancel = ValueKey((ListArrangementSheetKeys, #cancel));
 }

@@ -7,9 +7,11 @@ import 'package:material_ui/material_ui.dart';
 void main() {
   const center = LatLng(30.6, 32.27);
 
+  Key pinKey(String id) => ValueKey((#pin, id));
+
   Marker pin(String id, LatLng point) => Marker(
     point: point,
-    child: SizedBox.expand(key: ValueKey(id)),
+    child: SizedBox.expand(key: pinKey(id)),
   );
 
   LatLng nearCenter(int offset) =>
@@ -66,7 +68,7 @@ void main() {
       ),
       findsOneWidget,
     );
-    expect(find.byKey(const ValueKey('p0')), findsNothing);
+    expect(find.byKey(pinKey('p0')), findsNothing);
   });
 
   testWidgets('distant pins stay individual', (tester) async {
@@ -79,8 +81,8 @@ void main() {
     );
 
     expect(find.byType(MarkerClusterBadge), findsNothing);
-    expect(find.byKey(const ValueKey('west')), findsOneWidget);
-    expect(find.byKey(const ValueKey('east')), findsOneWidget);
+    expect(find.byKey(pinKey('west')), findsOneWidget);
+    expect(find.byKey(pinKey('east')), findsOneWidget);
   });
 
   testWidgets('the focused pin stays visible among clustered neighbours', (
@@ -92,7 +94,7 @@ void main() {
       focusedMarker: pin('focused', nearCenter(1)),
     );
 
-    expect(find.byKey(const ValueKey('focused')), findsOneWidget);
+    expect(find.byKey(pinKey('focused')), findsOneWidget);
   });
 
   group('pins a few metres apart', () {
@@ -126,11 +128,11 @@ void main() {
 
       final camera = mapController.camera;
       expect(
-        tester.getCenter(find.byKey(const ValueKey('west'))),
+        tester.getCenter(find.byKey(pinKey('west'))),
         offsetMoreOrLessEquals(camera.latLngToScreenOffset(westPoint)),
       );
       expect(
-        tester.getCenter(find.byKey(const ValueKey('east'))),
+        tester.getCenter(find.byKey(pinKey('east'))),
         offsetMoreOrLessEquals(camera.latLngToScreenOffset(eastPoint)),
       );
     });

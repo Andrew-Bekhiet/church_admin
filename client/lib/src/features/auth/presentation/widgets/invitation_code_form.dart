@@ -9,11 +9,6 @@ class InvitationCodeForm extends StatefulWidget {
   State<InvitationCodeForm> createState() => _InvitationCodeFormState();
 }
 
-abstract final class InvitationCodeFormKeys {
-  static const Key codeField = ValueKey('Invitation Code Field Key');
-  static const Key applyButton = ValueKey('Apply Invitation Code Button Key');
-}
-
 class _InvitationCodeFormState extends State<InvitationCodeForm> {
   final _formKey = GlobalKey<FormState>();
   final _codeController = TextEditingController();
@@ -70,4 +65,12 @@ class _InvitationCodeFormState extends State<InvitationCodeForm> {
     _codeController.dispose();
     super.dispose();
   }
+}
+
+abstract final class InvitationCodeFormKeys extends WidgetKeys {
+  static const Key codeField = ValueKey((InvitationCodeFormKeys, #codeField));
+  static const Key applyButton = ValueKey((
+    InvitationCodeFormKeys,
+    #applyButton,
+  ));
 }

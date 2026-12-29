@@ -82,10 +82,16 @@ class PhoneContactLabelPicker extends StatelessWidget {
   }
 }
 
-abstract final class PhoneContactLabelPickerKeys {
-  static const Key plainItem = Key('phone_contact_label_picker_plain');
-  static const Key customItem = Key('phone_contact_label_picker_custom');
+abstract final class PhoneContactLabelPickerKeys extends WidgetKeys {
+  static const Key plainItem = ValueKey((
+    PhoneContactLabelPickerKeys,
+    #plainItem,
+  ));
+  static const Key customItem = ValueKey((
+    PhoneContactLabelPickerKeys,
+    #customItem,
+  ));
 
   static Key roleItem(String roleId) =>
-      Key('phone_contact_label_picker_role_$roleId');
+      ValueKey((PhoneContactLabelPickerKeys, #roleItem, roleId));
 }

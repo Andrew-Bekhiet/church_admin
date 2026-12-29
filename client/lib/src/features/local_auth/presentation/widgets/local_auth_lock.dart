@@ -23,10 +23,6 @@ class LocalAuthLock extends StatefulWidget {
   State<LocalAuthLock> createState() => _LocalAuthLockState();
 }
 
-abstract final class LocalAuthLockKeys {
-  static const Key lock = ValueKey('Local Auth Lock Key');
-}
-
 class _LocalAuthLockState extends State<LocalAuthLock>
     with WidgetsBindingObserver {
   final _lockNavigatorKey = GlobalKey<NavigatorState>();
@@ -118,4 +114,8 @@ class _LocalAuthLockState extends State<LocalAuthLock>
     unawaited(_authChangesListener.cancel());
     super.dispose();
   }
+}
+
+abstract final class LocalAuthLockKeys extends WidgetKeys {
+  static const Key lock = ValueKey((LocalAuthLockKeys, #lock));
 }

@@ -11,7 +11,7 @@ void main() {
   const tomorrow = CairoDay(year: 2026, month: 12, day: 11);
   final beforeMidnight = DateTime.utc(2026, 12, 10, 21, 59);
   final afterMidnight = DateTime.utc(2026, 12, 10, 22, 1);
-  const open = Key('open');
+  const open = ValueKey(#open);
   GroupRule ruleEnding(String? endsOn, {String startsOn = '2026-12-01'}) =>
       GroupRule(
         id: 'rule-1',

@@ -108,6 +108,6 @@ class AddressFormSection extends StatelessWidget {
   }
 }
 
-abstract final class AddressFormSectionKeys {
-  static const Key location = ValueKey('Address Form Location Field Key');
+abstract final class AddressFormSectionKeys extends WidgetKeys {
+  static const Key location = ValueKey((AddressFormSectionKeys, #location));
 }
