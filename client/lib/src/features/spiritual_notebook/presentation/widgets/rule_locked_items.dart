@@ -4,6 +4,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_verses_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_section_title.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
 import 'package:material_ui/material_ui.dart';

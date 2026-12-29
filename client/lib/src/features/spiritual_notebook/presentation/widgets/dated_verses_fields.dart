@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_window.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/dated_verses_error_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/push_hour_field.dart';
 import 'package:material_symbols_icons/symbols.dart';

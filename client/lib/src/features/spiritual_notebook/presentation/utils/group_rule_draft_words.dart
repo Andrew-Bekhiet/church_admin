@@ -6,6 +6,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/group
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_audiences_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/people_counted_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/verses_outside_dates_in_words.dart';
 
 extension GroupRuleDraftWords on GroupRuleDraft {
   String get kindAndAudiencesInWords =>
