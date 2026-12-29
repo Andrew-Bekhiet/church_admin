@@ -1,6 +1,22 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_actions_cubit.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_view.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/archive_meeting_dialog.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -11,6 +27,7 @@ import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/fake_meetings_dao.dart';
 import '../../../../fakes/fake_services_dao.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -81,16 +98,20 @@ void main() {
       loggingServiceProvider.overrideWithValue(logging),
     ]);
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        home: BlocProvider(
-          create: (_) => MeetingActionsCubit(
-            meetings: meetings,
-            services: services,
-            groups: FakeGroupsDAO(),
-            analyticsService: AnalyticsService(const [], logging),
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            home: BlocProvider(
+              create: (_) => MeetingActionsCubit(
+                meetings: meetings,
+                services: services,
+                groups: FakeGroupsDAO(),
+                analyticsService: AnalyticsService(const [], logging),
+              ),
+              child: Scaffold(body: ViewMeetingView(meeting: meeting)),
+            ),
           ),
-          child: Scaffold(body: ViewMeetingView(meeting: meeting)),
         ),
       ),
     );

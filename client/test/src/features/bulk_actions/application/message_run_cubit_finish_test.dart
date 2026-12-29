@@ -1,7 +1,11 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'message_run_cubit_fixture.dart';

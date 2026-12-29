@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -25,12 +28,13 @@ class ServantSacramentButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookDay;
     final textTheme = TextTheme.of(context);
     final entries = [
       (
         buttonKey: ServantSacramentButtonsKeys.communionButton,
         icon: Symbols.church,
-        label: 'التناول',
+        label: texts.sacraments.communion,
         onTap: onCommunionTap,
         kind: SacramentKind.communion,
         progressKey: ServantSacramentButtonsKeys.communionProgress,
@@ -39,7 +43,7 @@ class ServantSacramentButtons extends StatelessWidget {
         (
           buttonKey: ServantSacramentButtonsKeys.confessionButton,
           icon: Symbols.favorite,
-          label: 'الاعتراف',
+          label: texts.sacraments.confession,
           onTap: onTap,
           kind: SacramentKind.confession,
           progressKey: ServantSacramentButtonsKeys.confessionProgress,

@@ -1,11 +1,16 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CAErrorDialog extends StatelessWidget {
   // ignore: no-object-declaration
   final Object exception;
 
-  const CAErrorDialog({required this.exception, super.key});
+  /// Shown instead of [exception].
+  final String? message;
+
+  const CAErrorDialog({required this.exception, this.message, super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -19,7 +24,7 @@ class CAErrorDialog extends StatelessWidget {
               key: CAErrorDialogKeys.dismissButton,
               onPressed: Navigator.of(context).pop,
               child: Text(
-                'حسنًا',
+                t.core.error.dismiss,
                 style: TextStyle(
                   color: theme.colorScheme.onErrorContainer,
                 ),
@@ -29,18 +34,23 @@ class CAErrorDialog extends StatelessWidget {
           scrollable: true,
           backgroundColor: theme.colorScheme.errorContainer,
           title: Text(
-            'حدث خطأ',
+            t.core.error.title,
             style: TextStyle(
               color: theme.colorScheme.onErrorContainer,
             ),
           ),
           content: Directionality(
-            textDirection: TextDirection.ltr,
+            textDirection: message == null
+                ? TextDirection.ltr
+                : Directionality.of(context),
             child: Text(
-              switch (exception) {
-                final FlutterErrorDetails e => '${e.exceptionAsString()}\n$e',
-                _ => exception.toString(),
-              },
+              message ??
+                  switch (exception) {
+                    final FlutterErrorDetails e =>
+                      '${e.exceptionAsString()}\n$e',
+                    _ => exception.toString(),
+                  },
+              key: CAErrorDialogKeys.message,
               style: TextStyle(
                 color: theme.colorScheme.onErrorContainer,
               ),
@@ -57,6 +67,7 @@ class CAErrorDialog extends StatelessWidget {
 }
 
 abstract final class CAErrorDialogKeys extends WidgetKeys {
+  static const Key message = ValueKey((CAErrorDialogKeys, #message));
   static const Key dismissButton = ValueKey((
     CAErrorDialogKeys,
     #dismissButton,

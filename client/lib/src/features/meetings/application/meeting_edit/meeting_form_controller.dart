@@ -1,6 +1,21 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years_dao.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/auto_attendance_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/painting.dart' show Color;
 
@@ -125,9 +140,8 @@ class MeetingFormController extends AdvancedFormController {
   MeetingFormController({
     required MeetingEditIntent intent,
     required this._rights,
-    StudyYearsDAO? studyYearsDAO,
-  }) : _studyYearsDAO = studyYearsDAO ?? DatabaseService.I.metadata.studyYears,
-       savedMeeting = switch (intent) {
+    required this._studyYearsDAO,
+  }) : savedMeeting = switch (intent) {
          UpdateMeeting(:final meeting) => meeting,
          CreateMeeting() => null,
        },

@@ -1,4 +1,27 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/models/time_of_day_converter.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/color_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/gender_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -8,7 +31,7 @@ part 'meeting.g.dart';
 
 @freezed
 @JsonSerializable()
-@Queryable(label: 'اجتماع')
+@Queryable()
 class Meeting extends ViewableWithID
     with _$Meeting
     implements SerializableExtra {
@@ -19,7 +42,7 @@ class Meeting extends ViewableWithID
 
   @override
   @JsonKey(defaultValue: '')
-  @QueryableField(label: 'الاسم')
+  @QueryableField()
   final String name;
 
   @JsonKey(defaultValue: MeetingAudience.personsAndServants)
@@ -36,27 +59,27 @@ class Meeting extends ViewableWithID
 
   @override
   @JsonKey(fromJson: colorFromInt, toJson: colorToInt)
-  @QueryableField(label: 'اللون')
+  @QueryableField()
   final Color? color;
 
   final String? serviceId;
 
-  @QueryableField(label: 'الخدمة')
+  @QueryableField()
   final Service? service;
 
   @QueryableField(label: 'serviceStudyYear')
   final int? serviceStudyYear;
 
-  @QueryableField(label: 'السنة الدراسية')
+  @QueryableField()
   final StudyYear? studyYear;
 
   @GenderIsMaleConverter()
-  @QueryableField(label: 'نوع المخدومين المسؤول عنهم')
+  @QueryableField()
   final Gender serviceGender;
 
   final String? groupId;
 
-  @QueryableField(label: 'المجموعة')
+  @QueryableField()
   final Group? group;
 
   final int? autoAttendanceWeekday;
@@ -114,7 +137,8 @@ class Meeting extends ViewableWithID
   String get whoAttends => [
     audience.label,
     ?studyYear?.name,
-    if (serviceGender != Gender.any) serviceGender.groupLabel,
+    if (serviceGender != Gender.any)
+      t.entityKit.genderGroup(gender: serviceGender),
   ].join(' • ');
 
   @override

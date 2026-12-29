@@ -1,7 +1,20 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_account_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_notice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/inbox_page.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_reminder.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/notification_pref.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/future_quadruple_wait.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
@@ -32,13 +45,10 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
   };
 
   ServantAccountCubit({
+    required this._notebookApi,
+    required this._bootstrap,
     this.uuid = const Uuid(),
-    CoreNotebookApi? notebookApi,
-    SpiritualNotebookBootstrapCubit? bootstrap,
-  }) : _notebookApi =
-           notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-       _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
-       super(const ServantAccountLoading()) {
+  }) : super(const ServantAccountLoading()) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)
@@ -115,7 +125,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
         loaded.copyWith(
           itemReminders: [
             for (final reminder in loaded.itemReminders)
-              reminder.named(week.itemWith(reminder.key)?.whole.nameInRule),
+              reminder.named(week.itemWith(reminder.key)?.whole.ownNameInRule),
           ],
         ),
       );

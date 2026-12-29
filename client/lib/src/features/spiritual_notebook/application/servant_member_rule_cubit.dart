@@ -1,6 +1,20 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_questions_changes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/uuid_rule_item_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -24,20 +38,12 @@ class ServantMemberRuleCubit extends Cubit<ServantMemberRuleState>
   ServantMemberRuleCubit({
     required this._personRef,
     required this._cohort,
+    required this._supervisionApi,
+    required this._groupRulesApi,
+    required this._role,
+    required this._featureFlags,
     this.uuid = const Uuid(),
-    CoreSupervisionApi? supervisionApi,
-    CoreGroupRulesApi? groupRulesApi,
-    CoreUserRole? role,
-    FeatureFlagsRepository? featureFlags,
-  }) : _supervisionApi =
-           supervisionApi ??
-           globalProviderContainer.read(coreSupervisionApiProvider),
-       _groupRulesApi =
-           groupRulesApi ??
-           globalProviderContainer.read(coreGroupRulesApiProvider),
-       _role = role ?? CoreUserRole.of(AuthBloc.I.currentUserData),
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(const ServantMemberRuleLoading());
+  }) : super(const ServantMemberRuleLoading());
 
   Future<void> loadRule() async {
     if (!_featureFlags.enableSpiritualNotebookSupervision) {

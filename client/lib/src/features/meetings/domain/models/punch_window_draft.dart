@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 

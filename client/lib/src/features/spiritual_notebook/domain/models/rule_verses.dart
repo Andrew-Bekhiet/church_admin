@@ -1,8 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:intl/intl.dart';
 
 part 'rule_verses.freezed.dart';
 part 'rule_verses.g.dart';
@@ -77,8 +81,6 @@ sealed class RuleVerses {
     other.toWriteJson(),
   );
 
-  String? detailFrom(CairoDay today, {CairoDay? endsOn});
-
   Json toWriteJson();
 }
 
@@ -87,8 +89,6 @@ sealed class RuleVerses {
 @coreFromAndToJson
 class SplitVerses extends RuleVerses with _$SplitVerses {
   static const String wireMode = 'split';
-
-  static const String _locale = 'ar_EG';
 
   static bool reads(Json json) =>
       json['mode'] == wireMode &&
@@ -141,25 +141,6 @@ class SplitVerses extends RuleVerses with _$SplitVerses {
 
   factory SplitVerses.fromJson(Json json) => _$SplitVersesFromJson(json);
 
-  @override
-  String detailFrom(CairoDay today, {CairoDay? endsOn}) {
-    final pace = Intl.plural(
-      perDay,
-      one: 'آية في اليوم',
-      two: 'آيتين في اليوم',
-      few: '${perDay.inArabicDigits} آيات في اليوم',
-      other: '${perDay.inArabicDigits} آية في اليوم',
-      locale: _locale,
-    );
-
-    return switch (CairoDay.tryParseWire(lastDay)) {
-      final last? when endsOn != null && last.daysSince(endsOn) > 0 =>
-        '$pace، ${endsOn.ruleEndBeforeChapterFrom(today)}',
-      final last? => '$pace، لحد ${last.dayInWordsFrom(today)}',
-      null => pace,
-    };
-  }
-
   /// A split of the same chapter without a first day takes that of [held], or
   /// the Core starts it again.
   @override
@@ -182,8 +163,6 @@ class SplitVerses extends RuleVerses with _$SplitVerses {
 @coreFromAndToJson
 class DatedVerses extends RuleVerses with _$DatedVerses {
   static const String wireMode = 'by_day';
-
-  static const String _locale = 'ar_EG';
 
   static bool reads(Json json) =>
       json['mode'] == wireMode &&
@@ -209,29 +188,6 @@ class DatedVerses extends RuleVerses with _$DatedVerses {
   const DatedVerses({required this.days, this.remindAt, this.lastDay});
 
   factory DatedVerses.fromJson(Json json) => _$DatedVersesFromJson(json);
-
-  @override
-  String? detailFrom(CairoDay today, {CairoDay? endsOn}) {
-    if (days.isEmpty) return null;
-    final count = Intl.plural(
-      days.length,
-      one: 'يوم واحد',
-      two: 'يومين',
-      few: '${days.length.inArabicDigits} أيام',
-      other: '${days.length.inArabicDigits} يوم',
-      locale: _locale,
-    );
-    final next = days
-        .map((passage) => CairoDay.tryParseWire(passage.date))
-        .nonNulls
-        .where((day) => day.daysSince(today) >= 0)
-        .sortedBy<num>((day) => day.daysSince(today))
-        .firstOrNull;
-
-    return next == null
-        ? '$count، مفيش أيام جاية'
-        : '$count، الجاي ${next.dayInWordsFrom(today)}';
-  }
 
   @override
   Set<CoreWeekday> weekdaysAmong(
@@ -271,9 +227,6 @@ final class UnknownVerses extends RuleVerses with Equatable {
   List<Object?> get props => [json];
 
   const UnknownVerses(this.json);
-
-  @override
-  String? detailFrom(CairoDay today, {CairoDay? endsOn}) => null;
 
   @override
   Set<CoreWeekday> weekdaysAmong(

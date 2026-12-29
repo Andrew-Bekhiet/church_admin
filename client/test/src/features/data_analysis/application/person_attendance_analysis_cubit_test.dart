@@ -1,6 +1,13 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_cubit.dart';
+import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_state.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:mocktail/mocktail.dart';
 
 class _MockMeetingsDAO extends Mock implements MeetingsDAO {}

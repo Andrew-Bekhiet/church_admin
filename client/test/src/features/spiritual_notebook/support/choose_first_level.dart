@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_dialog.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 extension ChooseFirstLevel on WidgetTester {

@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/select_meeting_bottom_sheet.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_list_tile.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -7,6 +17,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../contrast_ratio.dart';
 import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
+import '../../../../material_ui_test_app.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -39,14 +50,12 @@ void main() {
     );
 
     await tester.pumpWidget(
-      MaterialApp(
+      MaterialUiTestApp(
         theme: ThemingService.getDefault(
-          isDarkOverride: isDark,
-          greatFeastThemeOverride: false,
+          isDark: isDark,
+          greatFeastTheme: false,
         ),
-        home: Scaffold(
-          body: SelectMeetingBottomSheet(currentMeeting: currentMeeting),
-        ),
+        child: SelectMeetingBottomSheet(currentMeeting: currentMeeting),
       ),
     );
     await tester.pumpAndSettle();

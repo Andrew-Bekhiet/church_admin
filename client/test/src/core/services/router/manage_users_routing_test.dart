@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
+import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/presentation/screens/manage_users_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'support/app_routing_harness.dart';

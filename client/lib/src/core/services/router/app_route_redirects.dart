@@ -1,17 +1,29 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/redirect_loop_exception.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
 import 'package:collection/collection.dart';
 
-abstract final class AppRouteRedirects {
+class AppRouteRedirects {
   static const int _maxRedirects = 5;
 
-  static List<AppRoute> guard(
+  final RouteGuardInputs _inputs;
+  final LoggingService _loggingService;
+
+  const AppRouteRedirects({
+    required this._inputs,
+    required this._loggingService,
+  });
+
+  List<AppRoute> guard(
     List<AppRoute> _,
     List<AppRoute> proposed,
   ) => resolve(proposed);
 
-  static List<AppRoute> resolve(List<AppRoute> stack) {
+  List<AppRoute> resolve(List<AppRoute> stack) {
     List<AppRoute> resolved = stack;
     for (int hop = 0; hop < _maxRedirects; hop++) {
       final redirected = _maybeRedirectOnce(resolved);
@@ -23,7 +35,7 @@ abstract final class AppRouteRedirects {
     final redirectsStillPending = _maybeRedirectOnce(resolved) != null;
     if (redirectsStillPending) {
       unawaited(
-        LoggingService.I.error(
+        _loggingService.error(
           LogRecord(error: RedirectLoopException(resolved)),
         ),
       );
@@ -32,11 +44,11 @@ abstract final class AppRouteRedirects {
     return resolved;
   }
 
-  static List<AppRoute>? _maybeRedirectOnce(List<AppRoute> stack) =>
+  List<AppRoute>? _maybeRedirectOnce(List<AppRoute> stack) =>
       _maybeRedirectByFeatureFlags(stack) ??
       stack
           .mapIndexed(
-            (index, route) => switch (route.redirect()) {
+            (index, route) => switch (route.redirect(_inputs)) {
               final target? => _redirectRouteAt(stack, index, target),
               null => null,
             },
@@ -44,8 +56,8 @@ abstract final class AppRouteRedirects {
           .nonNulls
           .firstOrNull;
 
-  static List<AppRoute>? _maybeRedirectByFeatureFlags(List<AppRoute> stack) {
-    final featureFlags = FeatureFlagsRepository.I;
+  List<AppRoute>? _maybeRedirectByFeatureFlags(List<AppRoute> stack) {
+    final featureFlags = _inputs.featureFlags;
 
     if (featureFlags.mustForceUpdate) {
       return _goUnlessAlreadyThere(stack, const ForceUpdateRoute());
@@ -65,7 +77,7 @@ abstract final class AppRouteRedirects {
     return null;
   }
 
-  static List<AppRoute>? _goUnlessAlreadyThere(
+  List<AppRoute>? _goUnlessAlreadyThere(
     List<AppRoute> stack,
     AppRoute target,
   ) {
@@ -74,7 +86,7 @@ abstract final class AppRouteRedirects {
     return isAlreadyThere ? null : target.breadcrumbs;
   }
 
-  static List<AppRoute> _redirectRouteAt(
+  List<AppRoute> _redirectRouteAt(
     List<AppRoute> stack,
     int index,
     AppRoute target,

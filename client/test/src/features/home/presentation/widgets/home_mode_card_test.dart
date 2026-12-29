@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_mode_card.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,10 +16,7 @@ void main() {
       HomeModeCard(mode: mode, isSelected: false, onTap: () {}),
     );
 
-    expect(
-      tester.textIn(find.byKey(HomeModeCardKeys.label)),
-      mode.label,
-    );
+    expect(tester.textIn(find.byKey(HomeModeCardKeys.label)), 'الافتقاد');
   });
 
   testWidgets('shows the mode icon', (tester) async {

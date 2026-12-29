@@ -1,15 +1,6 @@
-import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 
 extension VersesCollectedInWords on int {
-  static const String _locale = 'ar_EG';
-
-  String get versesCollectedInWords => Intl.plural(
-    this,
-    one: 'آية واحدة جمعتها',
-    two: 'آيتين جمعتهم',
-    few: '$inArabicDigits آيات جمعتهم',
-    other: '$inArabicDigits آية جمعتهم',
-    locale: _locale,
-  );
+  String get versesCollectedInWords =>
+      t.notebookAnswers.own.versesCollected(count: this);
 }

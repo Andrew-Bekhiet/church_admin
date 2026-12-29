@@ -1,8 +1,9 @@
+import 'package:church_admin_generator/src/model/label.dart';
 import 'package:church_admin_generator/src/model/operator_family.dart';
 
 final class FieldMetadataSpec {
   final String typeName;
-  final String label;
+  final Label label;
   final bool isCodeOnly;
   final bool isOrderable;
   final OperatorFamily? operatorFamily;

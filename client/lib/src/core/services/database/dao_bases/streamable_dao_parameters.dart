@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:equatable/equatable.dart';
 
 class StreamableDAOParameters<T> with Equatable {

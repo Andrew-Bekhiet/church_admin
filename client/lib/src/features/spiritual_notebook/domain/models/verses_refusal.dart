@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_field_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 

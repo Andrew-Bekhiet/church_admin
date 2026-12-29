@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window_draft.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PunchWindowPicker extends StatefulWidget {
@@ -23,11 +26,10 @@ class PunchWindowPicker extends StatefulWidget {
 
 class _PunchWindowPickerState extends State<PunchWindowPicker> {
   static const TimeOfDay _suggestedStart = TimeOfDay(hour: 10, minute: 0);
-  static const String _startLabel = 'من';
-  static const String _endLabel = 'إلى';
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.punchWindow;
     final PunchWindowPicker(
       window: PunchWindowDraft(:start, :end),
       :errorText,
@@ -63,7 +65,7 @@ class _PunchWindowPickerState extends State<PunchWindowPicker> {
                   value: start,
                   isEmpty: start == null,
                   focusNode: widget.focusNode,
-                  decoration: boxDecoration.copyWith(labelText: _startLabel),
+                  decoration: boxDecoration.copyWith(labelText: texts.start),
                   onTap: onChanged == null ? null : _pickStart,
                   child: Text(start?.format(context) ?? ''),
                 ),
@@ -73,7 +75,7 @@ class _PunchWindowPickerState extends State<PunchWindowPicker> {
                   key: PunchWindowPickerKeys.end,
                   value: end,
                   isEmpty: end == null,
-                  decoration: boxDecoration.copyWith(labelText: _endLabel),
+                  decoration: boxDecoration.copyWith(labelText: texts.end),
                   onTap: onChanged == null ? null : _pickEnd,
                   child: Text(end?.format(context) ?? ''),
                 ),
@@ -88,7 +90,8 @@ class _PunchWindowPickerState extends State<PunchWindowPicker> {
   Future<void> _pickStart() async {
     final picked = await showTimePicker(
       context: context,
-      helpText: '${widget.label}: $_startLabel',
+      helpText:
+          '${widget.label}: ${Translations.of(context).meetings.punchWindow.start}',
       initialTime: widget.window.start ?? _suggestedStart,
     );
     if (picked == null || !mounted) return;
@@ -102,7 +105,8 @@ class _PunchWindowPickerState extends State<PunchWindowPicker> {
     final PunchWindowDraft(:start, :end) = widget.window;
     final picked = await showTimePicker(
       context: context,
-      helpText: '${widget.label}: $_endLabel',
+      helpText:
+          '${widget.label}: ${Translations.of(context).meetings.punchWindow.end}',
       initialTime: end ?? start ?? _suggestedStart,
     );
     if (picked == null || !mounted) return;

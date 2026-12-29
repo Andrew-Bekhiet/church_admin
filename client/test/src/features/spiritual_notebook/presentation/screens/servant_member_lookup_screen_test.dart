@@ -1,12 +1,21 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_session_tokens.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/resolved_person_info.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_lookup_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../support/mock_spiritual_notebook_bootstrap_cubit.dart';
 import '../../support/pump_spiritual_notebook.dart';
-import '../../support/servant_notebook_cubit_fixture.dart';
 
 class MockCoreSessionCubit extends MockCubit<CoreSessionState>
     implements CoreSessionCubit {}

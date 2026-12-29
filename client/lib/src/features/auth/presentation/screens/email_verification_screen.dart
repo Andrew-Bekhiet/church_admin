@@ -1,13 +1,24 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/snackbar_icons.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/invitation_code_form.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EmailVerificationScreen extends StatelessWidget {
+class EmailVerificationScreen extends ConsumerWidget {
   const EmailVerificationScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final authBloc = AuthBloc.I;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).auth;
+    final authBloc = ref.read(authBlocProvider);
     final themeData = Theme.of(context);
 
     return BlocBuilder<AuthBloc, AuthState>(
@@ -17,12 +28,12 @@ class EmailVerificationScreen extends StatelessWidget {
 
         final email = switch (state.unwrapped) {
           AuthAuthenticated(:final authUser) => authUser.email,
-          _ => 'بريدك الإلكتروني',
+          _ => texts.emailVerification.yourEmail,
         };
 
         return Scaffold(
           appBar: AppBar(
-            title: const Text('التحقق من البريد الإلكتروني'),
+            title: Text(texts.emailVerification.title),
             actions: const [SignOutButton()],
           ),
           body: Padding(
@@ -36,13 +47,12 @@ class EmailVerificationScreen extends StatelessWidget {
                     'assets/images/email-verification.png',
                   ),
                   Text(
-                    'تم إرسال رسالة إلى $email \n'
-                    'افتحها واضغط على الرابط، ثم ارجع للتطبيق واضغط على تأكيد البريد الإلكتروني',
+                    texts.emailVerification.sent(email: email),
                     style: themeData.textTheme.titleLarge,
                     textAlign: TextAlign.center,
                   ),
                   Text(
-                    'لا تنس التحقق من الرسائل غير المرغوب فيها (Spam/Junk)',
+                    texts.emailVerification.checkSpam,
                     style: themeData.textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),
@@ -53,7 +63,7 @@ class EmailVerificationScreen extends StatelessWidget {
                   FilledButton(
                     key: EmailVerificationScreenKeys.confirmEmailButtonKey,
                     onPressed: () => authBloc.add(const ReloadUser()),
-                    child: const Text('تمام! ضغطت على الرابط'),
+                    child: Text(texts.emailVerification.confirm),
                   ),
                   FilledButton.tonal(
                     key: EmailVerificationScreenKeys.resendEmailButtonKey,
@@ -76,14 +86,14 @@ class EmailVerificationScreen extends StatelessWidget {
                               );
                             } else {
                               scaffoldMessenger.showInfoSnackBar(
-                                'تم إعادة إرسال رسالة التحقق',
+                                texts.emailVerification.resent,
                               );
                             }
                           },
-                    child: const Text('إعادة إرسال رسالة التحقق'),
+                    child: Text(texts.emailVerification.resend),
                   ),
                   Text(
-                    'إذا كان لديك كود دعوة، يمكنك تفعيل الحساب الآن',
+                    texts.emailVerification.haveInvitation,
                     style: themeData.textTheme.titleMedium,
                     textAlign: TextAlign.center,
                   ),

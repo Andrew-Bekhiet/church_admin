@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'follower_view.freezed.dart';
@@ -38,27 +42,8 @@ class FollowerView with _$FollowerView {
   @JsonKey(fromJson: CoreJson.time)
   final DateTime? lastViewedAt;
 
-  String get roleLabel => role.label;
-
   bool get readsSharedAnswers =>
       permissions.contains(CoreServantPermission.view);
-
-  /// What he may do with the notebook, in words.
-  String get permissionsLabel => [
-    for (final permission in permissions)
-      switch (permission) {
-        CoreServantPermission.view => 'بيشوف نوتتك',
-        CoreServantPermission.setRule => 'بيحدد قانونك',
-        CoreServantPermission.followServants => 'بيتابع الخدام',
-      },
-  ].join(' · ');
-
-  /// When he last looked, as a Cairo day.
-  String get lastViewedLabel => switch (lastViewedAt) {
-    final viewedAt? =>
-      'آخر مرة بص: ${CairoDay.of(viewedAt).wire.leftToRightDate}',
-    null => 'لسه مبصّش على نوتتك',
-  };
 
   const FollowerView({
     required this.name,

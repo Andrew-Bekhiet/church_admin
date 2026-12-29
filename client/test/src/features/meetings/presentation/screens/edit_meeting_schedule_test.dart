@@ -1,11 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/auto_attendance_fields.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/auto_attendance_schedule_fields.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/edit_meeting_fields.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/punch_window_picker.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/weekday_picker.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../utils.dart';
-import '../../../data_entry/presentation/screens/edit_object/edit_object_screen_harness.dart';
+import '../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   const primary = Service(id: 'primary', name: 'خدمة ابتدائي');
