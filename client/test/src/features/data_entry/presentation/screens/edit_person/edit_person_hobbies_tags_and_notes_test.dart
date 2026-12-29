@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -18,12 +19,17 @@ void main() {
   late EditPersonScreenHarness harness;
 
   Future<void> chooseDrawing(WidgetTester tester) async {
-    await harness.scrollTo(tester, find.text('الهوايات'));
-    await tester.tap(find.text('الهوايات'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(PersonEditHobbiesTagsAndNotesSectionKeys.hobbies),
+    );
+    await tester.tap(
+      find.byKey(PersonEditHobbiesTagsAndNotesSectionKeys.hobbies),
+    );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(drawing.name));
+    await tester.tap(find.byKey(ViewableObjectWidgetKeys.titleFor(drawing.id)));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تم'));
+    await tester.tap(find.byKey(MultiObjectSelectionDialogKeys.doneButton));
     await tester.pumpAndSettle();
   }
 
@@ -38,7 +44,15 @@ void main() {
   testWidgets('a person without hobbies says so', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    expect(find.text('لا يوجد هوايات'), findsOneWidget);
+    expect(
+      tester.textIn(
+        find.descendant(
+          of: find.byKey(PersonEditHobbiesTagsAndNotesSectionKeys.hobbyChips),
+          matching: find.byKey(ColoredObjectChipsKeys.empty),
+        ),
+      ),
+      'لا يوجد هوايات',
+    );
   });
 
   testWidgets('chosen hobbies are shown as chips', (tester) async {
@@ -46,7 +60,12 @@ void main() {
 
     await chooseDrawing(tester);
 
-    expect(find.widgetWithText(Chip, drawing.name), findsOneWidget);
+    final name = find.byKey(ColoredObjectChipsKeys.nameFor(drawing.id));
+    expect(tester.textIn(name), drawing.name);
+    expect(
+      find.ancestor(of: name, matching: find.byType(Chip)),
+      findsOneWidget,
+    );
   });
 
   testWidgets('chosen hobbies are saved', (tester) async {
@@ -61,7 +80,7 @@ void main() {
   testWidgets('the notes are saved', (tester) async {
     await harness.open(tester, UpdatePerson(person: person));
 
-    final notes = find.widgetWithText(TextField, 'ملاحظات');
+    final notes = find.byKey(PersonEditHobbiesTagsAndNotesSectionKeys.notes);
     await harness.scrollTo(tester, notes);
     await tester.enterText(notes, 'يحب الرسم');
     await harness.tapSave(tester);
@@ -77,8 +96,11 @@ void main() {
       UpdatePerson(person: person.copyWith(color: Colors.teal)),
     );
 
-    await harness.scrollTo(tester, find.byTooltip('حذف اللون'));
-    await tester.tap(find.byTooltip('حذف اللون'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(AdvancedColorFieldKeys.clearButton),
+    );
+    await tester.tap(find.byKey(AdvancedColorFieldKeys.clearButton));
     await tester.pumpAndSettle();
     await harness.tapSave(tester);
 

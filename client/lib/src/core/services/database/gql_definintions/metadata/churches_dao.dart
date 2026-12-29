@@ -16,7 +16,7 @@ class ChurchesDAO extends DAOBase<Church>
   CreateObjectConfig<Church> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateChurch,
     varsConstructor: _createChurchVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson),
+    parserFn: (data) => db.parser.parseSingle(data, fromJson),
   );
 
   ChurchesDAO({

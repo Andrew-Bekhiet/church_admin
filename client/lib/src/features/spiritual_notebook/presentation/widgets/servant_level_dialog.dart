@@ -1,20 +1,23 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// Picks a person's level and part, starting from his current ones, among
-/// what the program has.
+/// Picks a person's level and part among what the program has, starting from
+/// his current ones; with those unknown nothing is chosen to begin with.
 class ServantLevelDialog extends StatefulWidget {
-  static Future<LevelChoice?> show(
+  static Future<LevelAndPart?> show(
     BuildContext context, {
-    required ProgramLevelsDef levels,
-    required LevelChoice current,
-  }) => showDialog<LevelChoice>(
+    required LevelAndPart? current,
+    ProgramLevelsDef? levels,
+  }) => showDialog<LevelAndPart>(
     context: context,
-    builder: (context) => ServantLevelDialog(levels: levels, current: current),
+    builder: (_) => ServantLevelDialog(
+      levels: levels ?? ProgramLevelsDef.fromJson(const {}),
+      current: current,
+    ),
   );
 
   final ProgramLevelsDef levels;
-  final LevelChoice current;
+  final LevelAndPart? current;
 
   const ServantLevelDialog({
     required this.levels,
@@ -27,8 +30,8 @@ class ServantLevelDialog extends StatefulWidget {
 }
 
 class _ServantLevelDialogState extends State<ServantLevelDialog> {
-  late int _level = widget.current.level.clamp(1, widget.levels.count);
-  late int _part = widget.current.part.clamp(1, widget.levels.partsPerLevel);
+  late int? _level = widget.current?.level.clamp(1, widget.levels.count);
+  late int? _part = widget.current?.part.clamp(1, widget.levels.partsPerLevel);
 
   @override
   Widget build(BuildContext context) {
@@ -85,19 +88,24 @@ class _ServantLevelDialogState extends State<ServantLevelDialog> {
       actions: [
         TextButton(
           key: ServantLevelDialogKeys.cancelButton,
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: _close,
           child: const Text('إلغاء'),
         ),
         FilledButton(
           key: ServantLevelDialogKeys.saveButton,
-          onPressed: () => Navigator.of(
-            context,
-          ).pop(LevelChoice(level: _level, part: _part)),
+          onPressed: switch ((_level, _part)) {
+            (final level?, final part?) => () => _close(
+              LevelAndPart(level: level, part: part),
+            ),
+            _ => null,
+          },
           child: const Text('حفظ'),
         ),
       ],
     );
   }
+
+  void _close([LevelAndPart? choice]) => context.popIfCurrent(choice);
 }
 
 abstract final class ServantLevelDialogKeys extends WidgetKeys {

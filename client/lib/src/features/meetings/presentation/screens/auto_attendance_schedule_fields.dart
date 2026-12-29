@@ -34,7 +34,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         ),
         AdvancedFieldBuilder<int?, MeetingEditError>(
           field: autoAttendance.weekday,
-          builder: (context, state, _) => WeekdayPicker(
+          builder: (_, state, _) => WeekdayPicker(
             weekday: state.value,
             label: 'يوم الاجتماع',
             errorText: _messageOf(state.error),
@@ -46,7 +46,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         ),
         AdvancedFieldBuilder<PunchWindowDraft, MeetingEditError>(
           field: autoAttendance.attendanceWindow,
-          builder: (context, state, _) => PunchWindowPicker(
+          builder: (_, state, _) => PunchWindowPicker(
             key: AutoAttendanceScheduleFieldsKeys.attendanceWindow,
             window: state.value,
             label: 'وقت بصمة الحضور',
@@ -77,7 +77,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         if (autoAttendance.recordsCommunion.fieldValue)
           AdvancedFieldBuilder<PunchWindowDraft, MeetingEditError>(
             field: autoAttendance.communionWindow,
-            builder: (context, state, _) => PunchWindowPicker(
+            builder: (_, state, _) => PunchWindowPicker(
               key: AutoAttendanceScheduleFieldsKeys.communionWindow,
               window: state.value,
               label: 'وقت بصمة التناول',
@@ -92,7 +92,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
           _divider,
           AdvancedFieldBuilder<bool, MeetingEditError>(
             field: autoAttendance.recordsServants,
-            builder: (context, state, _) => SwitchListTile(
+            builder: (_, state, _) => SwitchListTile(
               key: AutoAttendanceScheduleFieldsKeys.recordsServants,
               contentPadding: EdgeInsets.zero,
               title: const Text('تسجيل حضور الخدام بالبصمة أيضًا'),

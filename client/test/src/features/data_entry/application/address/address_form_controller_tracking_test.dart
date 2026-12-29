@@ -6,7 +6,7 @@ import 'address_form_controller_fixture.dart';
 
 void main() {
   const houseLocation = Point(30.0444, 31.2357);
-  const savedLocation = Point(30.0500, 31.2400);
+  const savedLocation = Point(30.05, 31.24);
   const mainStreet = Street(id: 'main-street-id', name: 'شارع الجمهورية');
   const stMarkArea = Area(id: 'st-mark-id', name: 'منطقة مارمرقس');
   const stMinaArea = Area(id: 'st-mina-id', name: 'منطقة مارمينا');

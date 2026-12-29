@@ -2,12 +2,11 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
 void main() {
-  const membershipsLabel = 'الخدمات والمجموعات المشارك بها';
-  const familyLabel = 'العائلة';
   const family = Family(id: 'family-id', name: 'أسرة');
   const primary = Service(id: 'primary', name: 'ابتدائي');
   const kindergarten = Service(id: 'kg', name: 'حضانة');
@@ -28,17 +27,28 @@ void main() {
     ) async {
       harness.install();
       await harness.open(tester, const CreateBlankPerson());
-      await tester.enterText(find.widgetWithText(TextField, 'الاسم'), 'جرجس');
+      await tester.enterText(
+        find.byKey(PersonEditIdentitySectionKeys.nameField),
+        'جرجس',
+      );
 
       await harness.tapSave(tester);
       await tester.pumpAndSettle();
 
-      final message = find.text(const NothingPlacesThePerson().message);
+      const violation = NothingPlacesThePerson();
+      final message = find.byKey(
+        PersonRuleViolationMessagesKeys.messageFor(violation),
+      );
       await harness.scrollTo(tester, message);
       expect(message, findsOneWidget);
+      expect(tester.textIn(message), violation.message);
       expect(
         tester.getTopLeft(message).dy,
-        greaterThan(tester.getBottomLeft(find.text(membershipsLabel)).dy),
+        greaterThan(
+          tester
+              .getBottomLeft(find.byKey(PersonEditMembershipsSectionKeys.field))
+              .dy,
+        ),
       );
     },
   );
@@ -66,12 +76,20 @@ void main() {
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
-    final message = find.text(const ServicesOutsideStudyYear().message);
+    const violation = ServicesOutsideStudyYear();
+    final message = find.byKey(
+      PersonRuleViolationMessagesKeys.messageFor(violation),
+    );
     await harness.scrollTo(tester, message);
     expect(message, findsOneWidget);
+    expect(tester.textIn(message), violation.message);
     expect(
       tester.getTopLeft(message).dy,
-      greaterThan(tester.getBottomLeft(find.text(membershipsLabel)).dy),
+      greaterThan(
+        tester
+            .getBottomLeft(find.byKey(PersonEditMembershipsSectionKeys.field))
+            .dy,
+      ),
     );
   });
 
@@ -105,19 +123,36 @@ void main() {
     );
     await harness.scrollTo(tester, houseCode);
     await tester.enterText(houseCode, '34');
-    await harness.scrollTo(tester, find.text('أنثى'));
-    await tester.tap(find.text('أنثى'));
+    await harness.scrollTo(
+      tester,
+      find.byKey(
+        PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(Gender.female),
+      ),
+    );
+    await tester.tap(
+      find.byKey(
+        PersonEditMaritalStatusAndTypeSectionKeys.genderLabelFor(Gender.female),
+      ),
+    );
     await tester.pumpAndSettle();
 
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
-    final message = find.text(const AddressChangeBlockedByMove().message);
+    const violation = AddressChangeBlockedByMove();
+    final message = find.byKey(
+      PersonRuleViolationMessagesKeys.messageFor(violation),
+    );
     await harness.scrollTo(tester, message);
     expect(message, findsOneWidget);
+    expect(tester.textIn(message), violation.message);
     expect(
       tester.getTopLeft(message).dy,
-      lessThan(tester.getTopLeft(find.text(familyLabel)).dy),
+      lessThan(
+        tester
+            .getTopLeft(find.byKey(PersonEditHouseholdSectionKeys.familyField))
+            .dy,
+      ),
     );
   });
 }

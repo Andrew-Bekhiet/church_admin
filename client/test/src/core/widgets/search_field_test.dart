@@ -1,10 +1,10 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart_ext/single.dart';
 
 import '../../material_ui_test_app.dart';
+import '../../shown_texts.dart';
 
 void main() {
   group(
@@ -28,13 +28,16 @@ void main() {
           );
 
           expect(find.byType(TextField), findsOneWidget);
-          expect(find.byIcon(Symbols.clear), findsOneWidget);
+          expect(find.byKey(SearchFieldKeys.clearButton), findsOneWidget);
 
           await tester.enterText(find.byType(TextField), 'test');
-          expect(find.text('test'), findsOneWidget);
+          expect(
+            tester.inputIn(find.byType(SearchField)),
+            'test',
+          );
           expect(sink.value, 'test');
 
-          await tester.tap(find.byIcon(Symbols.clear));
+          await tester.tap(find.byKey(SearchFieldKeys.clearButton));
           expect(sink.value, isNull);
         },
       );
@@ -60,10 +63,13 @@ void main() {
           );
 
           expect(find.byType(TextField), findsOneWidget);
-          expect(find.byIcon(Symbols.clear), findsNothing);
+          expect(find.byKey(SearchFieldKeys.clearButton), findsNothing);
 
           await tester.enterText(find.byType(TextField), 'test');
-          expect(find.text('test'), findsOneWidget);
+          expect(
+            tester.inputIn(find.byType(SearchField)),
+            'test',
+          );
           expect(sink.value, 'test');
         },
       );

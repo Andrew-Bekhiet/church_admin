@@ -24,8 +24,8 @@ class CoreNotificationRouter {
     return true;
   }
 
-  /// Whether a push of [code] opens something here. A follow-up push opens
-  /// «فصلي» only while follow-up is on; while it is off, the dialog shows it.
+  // Whether a push of [code] opens something here. A follow-up push opens
+  // «فصلي» only while follow-up is on; while it is off, the dialog shows it.
   static bool _opensSomething(
     CorePushCode? code, {
     required FeatureFlagsRepository featureFlags,
@@ -74,8 +74,8 @@ class CoreNotificationRouter {
     }
   }
 
-  /// A follow-up push opens «فصلي» on the class it names; while follow-up is
-  /// off (`spiritual_notebook_supervision`) it is ignored.
+  // A follow-up push opens «فصلي» on the class it names; while follow-up is
+  // off (`spiritual_notebook_supervision`) it is ignored.
   Future<void> _openFollowUpPush(CorePush push) async {
     if (!_featureFlags.enableSpiritualNotebookSupervision) return;
 
@@ -89,8 +89,8 @@ class CoreNotificationRouter {
     }
   }
 
-  /// A push about the servant's own notebook: only for the signed-in
-  /// servant's profile, so one left over from a previous account is ignored.
+  // A push about the servant's own notebook: only for the signed-in
+  // servant's profile, so one left over from a previous account is ignored.
   Future<void> _openOwnNotebookPush(CorePush push, String profileId) async {
     await _bootstrapCubit.load();
     final profile = _bootstrapCubit.state.profile;

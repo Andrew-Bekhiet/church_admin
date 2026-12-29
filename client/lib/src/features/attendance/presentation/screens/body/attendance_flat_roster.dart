@@ -22,7 +22,7 @@ class AttendanceFlatRoster extends StatelessWidget {
     return SliverFixedExtentList.builder(
       itemExtent: AttendancePersonCard.kCardExtent,
       itemCount: entries.length,
-      itemBuilder: (context, index) {
+      itemBuilder: (_, index) {
         final entry = entries[index];
 
         return AttendancePersonCard(

@@ -4,6 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -18,7 +19,7 @@ void main() {
 
   late EditPersonScreenHarness harness;
 
-  Finder nameField() => find.widgetWithText(TextField, 'الاسم');
+  Finder nameField() => find.byKey(PersonEditIdentitySectionKeys.nameField);
 
   Future<void> createNamedPersonInFamily(WidgetTester tester) async {
     await harness.open(tester, const CreatePersonInFamily(family: family));
@@ -45,8 +46,8 @@ void main() {
     await createNamedPersonInFamily(tester);
 
     expect(
-      find.text('viewing ${harness.persons.createdPeople.single.id}'),
-      findsOneWidget,
+      tester.textIn(find.byKey(EditPersonScreenHarnessKeys.viewedPerson)),
+      'viewing ${harness.persons.createdPeople.single.id}',
     );
   });
 
@@ -60,7 +61,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(harness.persons.updatedPeople.single.name, 'مينا جرجس');
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 
   testWidgets('a successful save announces it', (tester) async {
@@ -69,7 +70,10 @@ void main() {
     await tester.enterText(nameField(), 'مينا جرجس');
     await harness.tapSave(tester);
 
-    expect(find.text('تم بنجاح'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(EditPersonScreenKeys.savedMessage)),
+      'تم بنجاح',
+    );
   });
 
   testWidgets('while saving the message says so and the button is disabled', (
@@ -80,7 +84,10 @@ void main() {
 
     await harness.tapSave(tester);
 
-    expect(find.text('جار الحفظ ...'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(EditPersonSaveProgressMessageKeys.message)),
+      'جار الحفظ ...',
+    );
     expect(
       tester
           .widget<FloatingActionButton>(
@@ -101,21 +108,37 @@ void main() {
       await harness.open(tester, UpdatePerson(person: person));
       ScaffoldMessenger.of(
         tester.element(find.byType(EditPersonScreen)),
-      ).showSnackBar(const SnackBar(content: Text('رسالة سابقة')));
+      ).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'رسالة سابقة',
+            key: EditPersonScreenHarnessKeys.earlierMessage,
+          ),
+        ),
+      );
       await tester.pump();
       await tester.pump(const Duration(seconds: 1));
 
       await tester.tap(find.byKey(EditPersonSaveButtonKeys.saveButton));
       await tester.pump(const Duration(milliseconds: 50));
 
-      expect(find.text('جار الحفظ ...'), findsOneWidget);
-      expect(find.text('رسالة سابقة'), findsNothing);
+      expect(
+        tester.textIn(find.byKey(EditPersonSaveProgressMessageKeys.message)),
+        'جار الحفظ ...',
+      );
+      expect(
+        find.byKey(EditPersonScreenHarnessKeys.earlierMessage),
+        findsNothing,
+      );
 
       gate.complete();
       await tester.pump(const Duration(milliseconds: 50));
       await tester.pumpAndSettle();
 
-      expect(find.text('جار الحفظ ...'), findsNothing);
+      expect(
+        find.byKey(EditPersonSaveProgressMessageKeys.message),
+        findsNothing,
+      );
     },
   );
 

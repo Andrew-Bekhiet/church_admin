@@ -25,7 +25,11 @@ class InvitationsDAO {
       ),
     );
 
-    return Invitation.fromJson(result.insertAuthInvitationsOne!.toJson());
+    final insertedInvitation =
+        result.insertAuthInvitationsOne ??
+        (throw StateError('The invitation insert returned no row'));
+
+    return Invitation.fromJson(insertedInvitation.toJson());
   }
 
   Future<void> updateInvitationExpiry({

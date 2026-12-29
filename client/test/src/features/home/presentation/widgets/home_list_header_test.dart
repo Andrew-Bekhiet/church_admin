@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../support/home_widget_pump.dart';
 
 void main() {
@@ -12,7 +13,10 @@ void main() {
   testWidgets('shows the total and the label', (tester) async {
     await HomeListHeaderPump.pump(tester);
 
-    expect(find.text('$total $label'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(HomeListHeaderKeys.title)),
+      '$total $label',
+    );
   });
 
   testWidgets('without a total shows no count', (tester) async {
@@ -22,7 +26,7 @@ void main() {
       listType: ViewableObjectListType.list,
     );
 
-    expect(find.textContaining(label), findsNothing);
+    expect(find.byKey(HomeListHeaderKeys.title), findsNothing);
   });
 
   testWidgets('without a total still shows the toggle', (tester) async {
@@ -52,10 +56,23 @@ void main() {
       listType: ViewableObjectListType.list,
     );
 
-    expect(find.byIcon(Symbols.view_list), findsOneWidget);
-    expect(find.byIcon(Symbols.grid_view), findsOneWidget);
-    expect(find.byTooltip('قائمة'), findsOneWidget);
-    expect(find.byTooltip('شبكة'), findsOneWidget);
+    final toggle = find.byType(SegmentedButton<ViewableObjectListType>);
+    expect(
+      tester.widget<Icon>(find.byKey(HomeListHeaderKeys.listIcon)).icon,
+      Symbols.view_list,
+    );
+    expect(
+      tester.widget<Icon>(find.byKey(HomeListHeaderKeys.gridIcon)).icon,
+      Symbols.grid_view,
+    );
+    expect(
+      tester
+          .widgetList<Tooltip>(
+            find.descendant(of: toggle, matching: find.byType(Tooltip)),
+          )
+          .map((tooltip) => tooltip.message),
+      ['قائمة', 'شبكة'],
+    );
   });
 
   testWidgets('selects the segment of the current list type', (tester) async {
@@ -94,7 +111,7 @@ void main() {
     );
 
     expect(
-      tester.getSemantics(find.byIcon(Symbols.grid_view)),
+      tester.getSemantics(find.byKey(HomeListHeaderKeys.gridIcon)),
       isSemantics(hasEnabledState: true, isEnabled: false),
     );
     handle.dispose();

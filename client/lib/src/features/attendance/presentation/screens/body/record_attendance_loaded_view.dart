@@ -63,7 +63,7 @@ class _RecordAttendanceLoadedViewState
 
     return NestedScrollView(
       floatHeaderSlivers: true,
-      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+      headerSliverBuilder: (_, _) => [
         AttendanceAppBar(
           meeting: state.meeting,
           selectedDate: state.selectedDate,

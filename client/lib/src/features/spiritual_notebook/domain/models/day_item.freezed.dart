@@ -38,6 +38,12 @@ mixin _$DayItem {
                 other.title == _this.title) &&
             (identical(other.reading, _this.reading) ||
                 other.reading == _this.reading) &&
+            (identical(other.question, _this.question) ||
+                other.question == _this.question) &&
+            (identical(other.verses, _this.verses) ||
+                other.verses == _this.verses) &&
+            (identical(other.answer, _this.answer) ||
+                other.answer == _this.answer) &&
             (identical(other.source, _this.source) ||
                 other.source == _this.source) &&
             (identical(other.ownTarget, _this.ownTarget) ||
@@ -59,6 +65,9 @@ mixin _$DayItem {
       _this.core,
       _this.title,
       _this.reading,
+      _this.question,
+      _this.verses,
+      _this.answer,
       _this.source,
       _this.ownTarget,
       _this.raisedBy,
@@ -68,7 +77,7 @@ mixin _$DayItem {
   @override
   String toString() {
     final _this = this as DayItem;
-    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
+    return 'DayItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, value: ${_this.value}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, question: ${_this.question}, verses: ${_this.verses}, answer: ${_this.answer}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
   }
 }
 
@@ -88,9 +97,13 @@ abstract mixin class $DayItemCopyWith<$Res> {
     ItemSource? source,
     int? ownTarget,
     ItemSource? raisedBy,
+    RuleQuestion? question,
+    DayAnswer? answer,
+    DayVerses? verses,
   });
 
   $ReadingSpecCopyWith<$Res>? get reading;
+  $RuleQuestionCopyWith<$Res>? get question;
 }
 
 /// @nodoc
@@ -115,6 +128,9 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
     Object? source = freezed,
     Object? ownTarget = freezed,
     Object? raisedBy = freezed,
+    Object? question = freezed,
+    Object? answer = freezed,
+    Object? verses = freezed,
   }) {
     return _then(
       DayItem(
@@ -158,6 +174,18 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
             ? _self.raisedBy
             : raisedBy // ignore: cast_nullable_to_non_nullable
                   as ItemSource?,
+        question: freezed == question
+            ? _self.question
+            : question // ignore: cast_nullable_to_non_nullable
+                  as RuleQuestion?,
+        answer: freezed == answer
+            ? _self.answer
+            : answer // ignore: cast_nullable_to_non_nullable
+                  as DayAnswer?,
+        verses: freezed == verses
+            ? _self.verses
+            : verses // ignore: cast_nullable_to_non_nullable
+                  as DayVerses?,
       ),
     );
   }
@@ -173,6 +201,20 @@ class _$DayItemCopyWithImpl<$Res> implements $DayItemCopyWith<$Res> {
 
     return $ReadingSpecCopyWith<$Res>(_self.reading!, (value) {
       return _then(_self.copyWith(reading: value));
+    });
+  }
+
+  /// Create a copy of DayItem
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $RuleQuestionCopyWith<$Res>? get question {
+    if (_self.question == null) {
+      return null;
+    }
+
+    return $RuleQuestionCopyWith<$Res>(_self.question!, (value) {
+      return _then(_self.copyWith(question: value));
     });
   }
 }

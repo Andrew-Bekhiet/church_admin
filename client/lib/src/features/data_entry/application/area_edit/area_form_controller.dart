@@ -32,7 +32,7 @@ class AreaFormController extends ObjectFormController<Area> {
 
   @override
   Area toObject() => initialDraft.copyWith(
-    name: editedName,
+    name: PersonFormValues.text(initialDraft.name, name.fieldValue),
     bounds: bounds.fieldValue,
     lastVisit: recordedByMeIfDateChanged(lastVisit, initialDraft.lastVisit),
     color: color.fieldValue,

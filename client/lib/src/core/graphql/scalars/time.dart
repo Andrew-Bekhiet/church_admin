@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 export 'package:material_ui/material_ui.dart' show TimeOfDay;
@@ -8,6 +9,6 @@ TimeOfDay timeFromString(dynamic data) {
   return TimeOfDay(hour: int.parse(hour), minute: int.parse(minute));
 }
 
-String timeToString(TimeOfDay time) =>
-    '${time.hour.toString().padLeft(2, '0')}:'
-    '${time.minute.toString().padLeft(2, '0')}:00';
+String timeToString(TimeOfDay time) => DateFormat.Hms(
+  'en_US',
+).format(DateTime.utc(2024, 1, 1, time.hour, time.minute));

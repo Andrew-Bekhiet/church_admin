@@ -31,6 +31,7 @@ class AdvancedColorField<E extends Object> extends StatelessWidget {
             errorText: error == null ? null : translateError(error),
             suffixIcon: color != null && !state.readOnly
                 ? IconButton(
+                    key: AdvancedColorFieldKeys.clearButton,
                     tooltip: 'حذف اللون',
                     onPressed: () => field.setValue(null),
                     icon: const Icon(Symbols.delete),
@@ -59,4 +60,11 @@ class AdvancedColorField<E extends Object> extends StatelessWidget {
       field.setValue(picked);
     }
   }
+}
+
+abstract final class AdvancedColorFieldKeys extends WidgetKeys {
+  static const Key clearButton = ValueKey((
+    AdvancedColorFieldKeys,
+    #clearButton,
+  ));
 }

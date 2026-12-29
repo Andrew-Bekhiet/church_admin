@@ -44,7 +44,7 @@ class _HomeAppBarState extends State<HomeAppBar> {
             },
             flexibleSpace: ListenableBuilder(
               listenable: widget._pageController,
-              builder: (context, _) => ColoredBox(
+              builder: (_, _) => ColoredBox(
                 color:
                     (theme.appBarTheme.backgroundColor ??
                             theme.colorScheme.surface)
@@ -57,7 +57,7 @@ class _HomeAppBarState extends State<HomeAppBar> {
             actions: [
               ListenableBuilder(
                 listenable: widget._pageController,
-                builder: (context, child) => ClipRect(
+                builder: (_, child) => ClipRect(
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
                     widthFactor: _firstPageScrollProgress,

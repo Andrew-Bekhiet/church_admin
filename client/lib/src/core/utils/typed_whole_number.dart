@@ -22,4 +22,10 @@ extension TypedWholeNumber on String {
 
     return null;
   }
+
+  /// The number typed when it is from 1 to [last].
+  int? asTypedWholeNumberUpTo(int last) => switch (asTypedWholeNumber) {
+    final number? when number >= 1 && number <= last => number,
+    _ => null,
+  };
 }

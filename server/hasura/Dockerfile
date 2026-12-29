@@ -1,4 +1,4 @@
-FROM hasura/graphql-engine:v2.51.5.cli-migrations-v3
+FROM hasura/graphql-engine:v2.51.11.cli-migrations-v3
 
 ENV DEBIAN_FRONTEND=noninteractive
 
