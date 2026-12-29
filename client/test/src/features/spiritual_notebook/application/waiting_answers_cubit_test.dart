@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/waiting_answers_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
@@ -49,7 +50,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    drafts = AnswerDraftStore();
+    drafts = AnswerDraftStore(loggingService: LoggingService.I);
     for (final key in ['q_waits', 'q_saved']) {
       await drafts.write(idOf(key), stored);
     }

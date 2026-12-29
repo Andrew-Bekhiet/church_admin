@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
 import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
@@ -80,6 +81,7 @@ final class RecordKodasFixture {
     meetingsDao: meetingsDao,
     presenter: presenter,
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    loggingService: LoggingService.I,
   );
 
   Future<void> settle() => pumpEventQueue();

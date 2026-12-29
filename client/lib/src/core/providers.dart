@@ -144,8 +144,13 @@ final loggingServiceProvider = Provider<LoggingService>(
   (ref) {
     final loggingService = LoggingService(
       [
-        SentryLoggingProvider(),
-        PostHogLoggingProvider(ref.watch(postHogClientProvider)),
+        SentryLoggingProvider(
+          secretsService: ref.watch(secretsServiceProvider),
+        ),
+        PostHogLoggingProvider(
+          ref.watch(postHogClientProvider),
+          secretsService: ref.watch(secretsServiceProvider),
+        ),
       ],
       ref.watch(loggingSettingsStoreProvider),
     );
@@ -162,7 +167,12 @@ final postHogClientProvider = Provider<PostHogClient>(
 
 final analyticsServiceProvider = Provider<AnalyticsService>(
   (ref) => AnalyticsService(
-    [PostHogAnalyticsProvider(ref.watch(postHogClientProvider))],
+    [
+      PostHogAnalyticsProvider(
+        ref.watch(postHogClientProvider),
+        secretsService: ref.watch(secretsServiceProvider),
+      ),
+    ],
     ref.watch(loggingServiceProvider),
     isAnalyticsEnabled: () =>
         !kDebugMode && ref.read(featureFlagsRepoProvider).enableAnalytics,
@@ -182,6 +192,7 @@ final userPreferencesServiceProvider = Provider<UserPreferencesService>(
     box: SyncKVStore.fromLoaded(UserPreferencesService.storeName),
     databaseService: ref.watch(databaseServiceProvider),
     authBloc: ref.watch(authBlocProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   ),
 );
 
@@ -215,7 +226,11 @@ final dioProvider = Provider(
 );
 
 final functionsServiceProvider = Provider<FunctionsService>(
-  (ref) => FunctionsService(dio: ref.watch(dioProvider)),
+  (ref) => FunctionsService(
+    dio: ref.watch(dioProvider),
+    secretsService: ref.watch(secretsServiceProvider),
+    firebaseFunctions: ref.watch(firebaseFunctionsProvider),
+  ),
 );
 
 final geocoderProvider = Provider<Geocoder>(
@@ -289,7 +304,10 @@ final bulkActionsRegistryProvider = Provider<BulkActionsRegistry>(
 );
 
 final locationParsingServiceProvider = Provider<LocationParsingService>(
-  (_) => const LocationParsingService(),
+  (ref) => LocationParsingService(
+    dio: ref.watch(dioProvider),
+    geocoder: ref.watch(geocoderProvider),
+  ),
 );
 
 final packageInfoPluginProvider = FutureProvider<PackageInfo>(

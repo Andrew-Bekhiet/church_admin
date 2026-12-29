@@ -21,8 +21,8 @@ class MaterialUiTestApp extends StatelessWidget {
     : localizations = GlobalMaterialLocalizations.delegates,
       supportedLocales = const [Locale('ar', 'EG')],
       theme = ThemingService.getDefault(
-        isDarkOverride: false,
-        greatFeastThemeOverride: false,
+        isDark: false,
+        greatFeastTheme: false,
       );
 
   @override

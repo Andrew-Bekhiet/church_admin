@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
@@ -45,6 +46,7 @@ class UserPreferencesServiceFixture {
       box: box ?? FakeSyncKVStore(),
       databaseService: databaseService,
       authBloc: authBloc,
+      loggingService: LoggingService.I,
     );
   }
 }

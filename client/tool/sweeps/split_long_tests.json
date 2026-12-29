@@ -341,5 +341,11 @@
     "source": "features/spiritual_notebook/presentation/screens/servant_class_requests_tab_test.dart",
     "target": "features/spiritual_notebook/presentation/screens/servant_class_requests_tab_decisions_test.dart",
     "titles": ["a decision"]
+  },
+  {
+    "step": "split",
+    "source": "features/places/application/location_parsing_service_test.dart",
+    "target": "features/places/application/location_parsing_service_plus_codes_test.dart",
+    "titles": ["plus codes"]
   }
 ]

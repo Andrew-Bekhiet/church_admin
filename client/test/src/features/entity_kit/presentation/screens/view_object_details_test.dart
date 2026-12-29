@@ -174,7 +174,10 @@ void main() {
                 Theme.of(
                   tester.element(find.byKey(ViewObjectDetailsTestKeys.details)),
                 ).colorScheme.primary,
-                ThemingService.getDefault().colorScheme.primary,
+                ThemingService.getDefault(
+                  isDark: false,
+                  greatFeastTheme: false,
+                ).colorScheme.primary,
               );
             },
           );

@@ -3,6 +3,7 @@ import 'dart:io';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/plus_code.dart';
+import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
 import 'package:dio/dio.dart';
 
 class LocationParsingService {
@@ -25,7 +26,10 @@ class LocationParsingService {
     'q',
   ];
 
-  const LocationParsingService();
+  final Dio _dio;
+  final Geocoder _geocoder;
+
+  LocationParsingService({required this._dio, required this._geocoder});
 
   bool isSupportedLocationUri(Uri uri) => switch (uri) {
     Uri(scheme: 'geo') ||
@@ -170,12 +174,10 @@ class LocationParsingService {
           Uri? redirectLocation;
 
           try {
-            final redirectResponse = await globalProviderContainer
-                .read(dioProvider)
-                .getUri<void>(
-                  uri,
-                  options: Options(followRedirects: true, maxRedirects: 1),
-                );
+            final redirectResponse = await _dio.getUri<void>(
+              uri,
+              options: Options(followRedirects: true, maxRedirects: 1),
+            );
 
             redirectLocation =
                 redirectResponse.redirects.singleOrNull?.location;
@@ -221,9 +223,7 @@ class LocationParsingService {
             reference ??
             (locality.isEmpty
                 ? null
-                : await globalProviderContainer
-                      .read(geocoderProvider)
-                      .locationOfPlace(locality));
+                : await _geocoder.locationOfPlace(locality));
 
         return nearby == null ? null : code.locationNearest(nearby);
 

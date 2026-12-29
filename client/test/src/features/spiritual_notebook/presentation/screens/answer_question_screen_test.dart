@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -248,7 +249,7 @@ void main() {
   });
 
   testWidgets('brings back words left on the phone', (tester) async {
-    await AnswerDraftStore().write(
+    await AnswerDraftStore(loggingService: LoggingService.I).write(
       id,
       const StoredAnswerDraft(
         seen: seen,
@@ -269,7 +270,9 @@ void main() {
     expect(typed(tester), 'نص من امبارح');
     final kept = await withClock(
       noon,
-      () async => (await AnswerDraftStore().read(id))?.draft,
+      () async =>
+          (await AnswerDraftStore(loggingService: LoggingService.I).read(id))
+              ?.draft,
     );
     expect(kept?.text, 'نص من امبارح');
     expect(kept?.verse?.verse, 16);
@@ -347,7 +350,7 @@ void main() {
     testWidgets('is readable in the ${dark ? 'dark' : 'light'} theme', (
       tester,
     ) async {
-      await AnswerDraftStore().write(
+      await AnswerDraftStore(loggingService: LoggingService.I).write(
         id,
         const StoredAnswerDraft(
           seen: seen,

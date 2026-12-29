@@ -8,11 +8,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class PasswordResetCubit extends Cubit<PasswordResetState> {
   final AuthRepository _authRepository;
+  final LoggingService _loggingService;
   final AnalyticsService _analyticsService;
 
   PasswordResetCubit({
     required this._authRepository,
     required this._analyticsService,
+    required this._loggingService,
   }) : super(const PasswordResetIdle());
 
   Future<void> sendPasswordResetEmail(
@@ -28,7 +30,7 @@ class PasswordResetCubit extends Cubit<PasswordResetState> {
       emit(PasswordResetSent(email: email));
     } catch (error, stackTrace) {
       _analyticsService.track(UserPasswordResetSend(userId, isSuccess: false));
-      await LoggingService.I.exception(
+      await _loggingService.exception(
         LogRecord(error: error, stackTrace: stackTrace),
       );
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -165,7 +166,12 @@ void main() {
     reply.complete(held);
     await tester.pumpAndSettle();
 
-    expect((await AnswerDraftStore().read(id))?.draft.text, 'في القداس');
+    expect(
+      (await AnswerDraftStore(loggingService: LoggingService.I).read(id))
+          ?.draft
+          .text,
+      'في القداس',
+    );
   });
 
   for (final (name, typedAfter) in [

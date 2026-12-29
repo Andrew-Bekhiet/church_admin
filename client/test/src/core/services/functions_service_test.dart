@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +26,13 @@ void main() {
     initGlobalProviderContainer([
       firebaseFunctionsProvider.overrideWithValue(functions),
     ]);
-    unit = FunctionsService(dio: Dio());
+    unit = FunctionsService(
+      dio: Dio(),
+      secretsService: SecretsService.I,
+      firebaseFunctions: globalProviderContainer.read(
+        firebaseFunctionsProvider,
+      ),
+    );
   });
 
   tearDown(defaultTearDown);

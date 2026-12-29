@@ -21,6 +21,7 @@ import 'package:material_ui/material_ui.dart' show DateUtils;
 
 class RecordKodasCubit extends Cubit<RecordKodasState> {
   final HistoryDAO _historyDao;
+  final LoggingService _loggingService;
   final MeetingsDAO _meetingsDao;
   final AttendanceUndoPresenter _presenter;
   final AnalyticsService _analyticsService;
@@ -46,6 +47,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
     required this._historyDao,
     required this._meetingsDao,
     required this._analyticsService,
+    required this._loggingService,
     AttendanceUndoPresenter? presenter,
   }) : _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        super(const RecordKodasHidden());
@@ -209,7 +211,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
   }
 
   void _logError(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(
+    _loggingService.exception(
       LogRecord(
         moduleName: '$RecordKodasCubit',
         error: error,

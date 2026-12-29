@@ -52,8 +52,8 @@ void main() {
           await tester.pumpWidget(
             MaterialUiTestApp(
               theme: ThemingService.getDefault(
-                isDarkOverride: false,
-                greatFeastThemeOverride: false,
+                isDark: false,
+                greatFeastTheme: false,
               ),
               child: Scaffold(
                 body: SearchField(

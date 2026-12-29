@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -52,6 +53,7 @@ class SendMessageScreenHarness {
       box: FakeSyncKVStore(),
       databaseService: database,
       authBloc: MockAuthBloc(),
+      loggingService: LoggingService.I,
     );
 
     initGlobalProviderContainer([
@@ -113,8 +115,8 @@ class SendMessageScreenHarness {
           supportedLocales: const [Locale('ar', 'EG')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
+            isDark: false,
+            greatFeastTheme: false,
           ),
         ),
       ),

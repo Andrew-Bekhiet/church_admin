@@ -47,6 +47,7 @@ class DataExportCubit extends Cubit<DataExportState> {
   late final StreamSubscription<String> _selectionSearchSubscription;
 
   final FunctionsService _functionsService;
+  final LoggingService _loggingService;
   final AuthBloc _authBloc;
   final ExportOperationsStorage _exportOperationsStorage;
   final DatabaseService _databaseService;
@@ -61,6 +62,7 @@ class DataExportCubit extends Cubit<DataExportState> {
     required this._exportOperationsStorage,
     required this._databaseService,
     required this._analyticsService,
+    required this._loggingService,
   }) : super(const DataExportLoading()) {
     _selectionSearchSubscription = searchController
         .debounceTime(searchTrackingDebounce)
@@ -279,7 +281,7 @@ class DataExportCubit extends Cubit<DataExportState> {
       emit(DataExportCompleted(file: file));
     } catch (e, s) {
       _trackExportFinish(startedAt, isSuccess: false);
-      unawaited(LoggingService.I.exception(LogRecord(error: e, stackTrace: s)));
+      unawaited(_loggingService.exception(LogRecord(error: e, stackTrace: s)));
       _emitListenerState(DataExportException(e));
       _showSelection();
     }

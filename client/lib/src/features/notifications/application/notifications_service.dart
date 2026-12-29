@@ -18,6 +18,7 @@ import 'package:church_admin/src/features/notifications/data/repos/notifications
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
+import 'package:file/file.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -56,12 +57,11 @@ class NotificationsService extends BlocObserver {
       );
 
   static Future<NotificationDetails> notificationsDetailsFor(
-    Notification notification,
-  ) async {
+    Notification notification, {
+    required Future<File> Function(String url) getPhotoFile,
+  }) async {
     if (notification.imageURL case final imageURL?) {
-      final photo = await globalProviderContainer
-          .read(baseCacheManagerProvider)
-          .getSingleFile(imageURL);
+      final photo = await getPhotoFile(imageURL);
 
       return NotificationDetails(
         android: AndroidNotificationDetails(
@@ -90,6 +90,8 @@ class NotificationsService extends BlocObserver {
   }
 
   final NotificationsSettingsStorage _settings;
+  final CurrentPlatformService _currentPlatformService;
+  final Future<File> Function(String url) _getPhotoFile;
   final NotificationsStorage _storage;
   final FirebaseMessaging _firebaseMessaging;
   final FlutterLocalNotificationsPlugin _localNotificationsPlugin;
@@ -142,6 +144,8 @@ class NotificationsService extends BlocObserver {
     required this._thisDevicePushRegistration,
     required this._storage,
     required this._settings,
+    required this._currentPlatformService,
+    required this._getPhotoFile,
   }) {
     //
     _onForegroundMessageSubscription = onForegroundMessageStream
@@ -165,7 +169,10 @@ class NotificationsService extends BlocObserver {
   Future<void> _onForegroundMessage(Notification notification) async {
     await notify(
       notification,
-      notificationDetails: await notificationsDetailsFor(notification),
+      notificationDetails: await notificationsDetailsFor(
+        notification,
+        getPhotoFile: _getPhotoFile,
+      ),
     );
   }
 
@@ -256,7 +263,7 @@ class NotificationsService extends BlocObserver {
     required Future<void> Function(NotificationSetting) settingsCallback,
     required NotificationSetting notificationSetting,
   }) async {
-    if (!CurrentPlatformService.I.isAndroid) return;
+    if (!_currentPlatformService.isAndroid) return;
 
     final permissionStatus = await Permission.scheduleExactAlarm.request();
     final exactAlarmPermission = permissionStatus.isGranted;

@@ -38,6 +38,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   final MeetingsDAO _dao;
   final AttendanceMarkWriter _markWriter;
   final AttendancePast _past;
+  final LoggingService _loggingService;
   final AuthBloc _authBloc;
   final AttendanceUndoPresenter _presenter;
   final RecordAttendanceAnalytics _analytics;
@@ -79,6 +80,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     required this._dao,
     required this._authBloc,
     required AnalyticsService analyticsService,
+    required this._loggingService,
     DateTime? initialDate,
     AttendanceUndoPresenter? presenter,
   }) : _markWriter = AttendanceMarkWriter(_dao),
@@ -394,7 +396,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   }
 
   void _logError(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(
+    _loggingService.exception(
       LogRecord(
         moduleName: '$RecordAttendanceCubit',
         error: error,

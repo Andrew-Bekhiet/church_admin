@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
@@ -146,6 +147,7 @@ final class RecordAttendanceFixture {
     authBloc: authBloc,
     presenter: presenter,
     analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    loggingService: LoggingService.I,
   );
 
   void typeSearchUntilSettled(

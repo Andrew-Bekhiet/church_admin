@@ -11,18 +11,22 @@ class FunctionsService {
       globalProviderContainer.read(functionsServiceProvider);
 
   final Dio _dio;
+  final SecretsService _secretsService;
+  final FirebaseFunctions _firebaseFunctions;
 
   final _pendingDownloadUrls = <int, Future<String>>{};
 
-  FunctionsService({required this._dio});
+  FunctionsService({
+    required this._dio,
+    required this._firebaseFunctions,
+    required this._secretsService,
+  });
 
   HttpsCallable httpsCallable(
     String functionName, {
     HttpsCallableOptions? options,
   }) {
-    return globalProviderContainer
-        .read(firebaseFunctionsProvider)
-        .httpsCallable(functionName, options: options);
+    return _firebaseFunctions.httpsCallable(functionName, options: options);
   }
 
   Future<String> getDownloadUrl(
@@ -110,7 +114,7 @@ class FunctionsService {
     final res = await _dio
         .getUri<Object?>(
           Uri.parse(
-            SecretsService.I.hasuraServer,
+            _secretsService.hasuraServer,
           ).replace(pathSegments: ['healthz']),
         )
         .timeout(const Duration(seconds: 15));

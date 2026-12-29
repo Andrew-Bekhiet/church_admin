@@ -221,7 +221,7 @@ void main() {
       "changing a member's level says «قريبا» and sends nothing",
       build: () => ServantMemberCubit(
         cohort: classCohort,
-        role: ruleSetter,
+        readRole: () => ruleSetter,
         supervisionApi: supervisionApi,
         featureFlags: followUpOff,
       ),

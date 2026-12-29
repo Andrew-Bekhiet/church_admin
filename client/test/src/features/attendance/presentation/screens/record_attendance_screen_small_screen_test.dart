@@ -65,8 +65,8 @@ void main() {
           supportedLocales: const [Locale('ar', 'EG')],
           localizationsDelegates: GlobalMaterialLocalizations.delegates,
           theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
+            isDark: false,
+            greatFeastTheme: false,
           ),
           onGenerateRoute: (_) => null,
           onGenerateInitialRoutes: (_) => [

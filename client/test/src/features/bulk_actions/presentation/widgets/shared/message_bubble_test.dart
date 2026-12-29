@@ -19,8 +19,8 @@ void main() {
         await tester.pumpWidget(
           MaterialUiTestApp(
             theme: ThemingService.getDefault(
-              isDarkOverride: isDark,
-              greatFeastThemeOverride: false,
+              isDark: isDark,
+              greatFeastTheme: false,
             ),
             child: MessageBubble(
               key: bubbleKey,

@@ -9,8 +9,8 @@ void main() {
     test('a primary-container button label stays readable '
         '${isDark ? 'in the dark theme' : 'in the light theme'}', () {
       final style = ThemingService.getDefault(
-        isDarkOverride: isDark,
-        greatFeastThemeOverride: false,
+        isDark: isDark,
+        greatFeastTheme: false,
       ).primaryContainerFilledButtonStyle;
       final label = style.foregroundColor?.resolve({}) ?? Colors.transparent;
       final background =

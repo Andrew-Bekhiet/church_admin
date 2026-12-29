@@ -18,12 +18,16 @@ interface class AuthStorage {
   static const String passwordHashKey = 'passwordHash';
 
   final FlutterSecureStorage _secureStorage;
+  final EncryptionService _encryptionService;
+  final LoggingService _loggingService;
 
   Future<void> _pendingSessionWrite = Future.value();
 
   AuthStorage({
     required this._secureStorage,
     required UserDataWiper userDataWiper,
+    required this._loggingService,
+    required this._encryptionService,
   }) {
     userDataWiper.register(clearAll);
   }
@@ -50,7 +54,7 @@ interface class AuthStorage {
     });
 
     _pendingSessionWrite = write.catchError(
-      (Object error, StackTrace stackTrace) => LoggingService.I.exception(
+      (Object error, StackTrace stackTrace) => _loggingService.exception(
         LogRecord(error: error, stackTrace: stackTrace),
       ),
     );
@@ -80,12 +84,12 @@ interface class AuthStorage {
   Future<void> saveUserPasswordHash(String email, String password) async {
     if (await _secureStorage.containsKey(key: passwordHashKey)) return;
 
-    final derivedKey = await EncryptionService.I.deriveKey(
+    final derivedKey = await _encryptionService.deriveKey(
       password: password,
       salt: email.toLowerCase(),
     );
 
-    final hashedPassword = await EncryptionService.I.hashPassword(
+    final hashedPassword = await _encryptionService.hashPassword(
       password: password,
       keyBytes: derivedKey,
     );

@@ -71,6 +71,10 @@ abstract final class NotificationsServiceFixture {
       onMessageOpenedAppStream: const Stream.empty(),
       storage: NotificationsStorage.I,
       settings: NotificationsSettingsStorage.I,
+      currentPlatformService: CurrentPlatformService.I,
+      getPhotoFile: globalProviderContainer
+          .read(baseCacheManagerProvider)
+          .getSingleFile,
     );
   }
 

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -40,6 +41,7 @@ void main() {
           box: FakeSyncKVStore(),
           databaseService: _MockDatabaseService(),
           authBloc: authBloc,
+          loggingService: LoggingService.I,
         ),
       );
       addTearDown(themingService.dispose);

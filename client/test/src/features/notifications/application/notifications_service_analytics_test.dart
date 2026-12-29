@@ -1,5 +1,7 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
@@ -99,9 +101,12 @@ void main() {
         thisDevicePushRegistration: ThisDevicePushRegistration(
           firebaseMessaging: firebaseMessaging,
           functionsService: MockFunctionsService(),
+          loggingService: LoggingService.I,
         ),
         storage: _MockNotificationsStorage(),
         settings: _MockNotificationsSettingsStorage(),
+        currentPlatformService: CurrentPlatformService.I,
+        getPhotoFile: (_) => throw UnimplementedError(),
       );
       addTearDown(unit.dispose);
     });

@@ -24,8 +24,8 @@ void main() {
           routerConfig: router,
           locale: const Locale('ar', 'EG'),
           theme: ThemingService.getDefault(
-            isDarkOverride: false,
-            greatFeastThemeOverride: false,
+            isDark: false,
+            greatFeastTheme: false,
           ),
         ),
       ),

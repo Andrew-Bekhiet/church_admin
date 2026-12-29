@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_preferences/__generated__/fragments.gql.dart';
@@ -50,6 +51,7 @@ void main() {
     box: FakeSyncKVStore(),
     databaseService: databaseService,
     authBloc: authBloc,
+    loggingService: LoggingService.I,
   );
 
   void signInWith({String? lastWhatsappMessageText}) =>

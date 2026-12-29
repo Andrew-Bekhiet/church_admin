@@ -14,6 +14,7 @@ import 'package:church_admin/src/features/local_auth/application/biometrics_auth
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/domain/models/unlock_outcome.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -36,6 +37,9 @@ class _LocalAuthService extends Mock implements LocalAuthService {
 }
 
 class _PasswordEncryptionService extends EncryptionService {
+  _PasswordEncryptionService()
+    : super(secureStorage: const FlutterSecureStorage());
+
   @override
   Future<Uint8List> deriveKey({
     required String password,

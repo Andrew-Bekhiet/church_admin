@@ -37,7 +37,10 @@ void main() {
       Theme.of(
         tester.element(find.byType(Scaffold).first),
       ).colorScheme.primary,
-      ThemingService.getDefault().colorScheme.primary,
+      ThemingService.getDefault(
+        isDark: false,
+        greatFeastTheme: false,
+      ).colorScheme.primary,
     );
   });
 }

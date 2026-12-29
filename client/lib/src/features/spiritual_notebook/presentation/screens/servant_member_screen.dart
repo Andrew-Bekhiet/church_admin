@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
@@ -13,10 +15,11 @@ import 'package:church_admin/src/features/spiritual_notebook/application/servant
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_outcome.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/encouragement_skip_reason.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/level_and_part.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
@@ -25,8 +28,8 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/member_day_answers_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_without_page_view.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/level_saved_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/opens_one_page_at_a_time.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/servant_member_outcome_in_words.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_level_dialog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_member_content.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
@@ -53,13 +56,12 @@ class ServantMemberScreen extends ConsumerStatefulWidget {
 
 class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     with OpensOnePageAtATime {
-  late final ServantMemberCubit _cubit = ServantMemberCubit(
-    cohort: widget.cohort,
-    supervisionApi: ref.read(coreSupervisionApiProvider),
-    featureFlags: ref.read(featureFlagsRepoProvider),
+  late final ServantMemberCubit _cubit = _memberCubitForUserOf(
+    ref.read(authBlocProvider),
   );
 
   late final PersonAnswersCubit _answers = _answersAskedWhileOnWith(
+    questionsApi: ref.read(coreQuestionsApiProvider),
     featureFlags: ref.read(featureFlagsRepoProvider),
     bootstrap: ref.read(spiritualNotebookBootstrapCubitProvider),
   );
@@ -239,18 +241,7 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
         ref.read(spiritualNotebookBootstrapCubitProvider).load(force: true),
       );
     }
-    final message = switch (outcome) {
-      RefreshFailed() => 'تعذر تحميل بيانات المخدوم',
-      EncouragementSkipped(reason: EncouragementSkipReason.notLinked) =>
-        'لسه مفعّلش الأبلكيشن، التشجيع ما اتبعتش',
-      EncouragementSkipped() => 'تعذر إرسال التشجيع',
-      EncouragementFailed(error: CoreRateLimitedException()) =>
-        'وصلت للحد اليومي للتشجيع (٥ مرات يومياً)',
-      EncouragementFailed(:final error) => error.userMessage,
-      LevelSaved(:final levelSince) => levelSince.levelSavedFromDayInWords,
-      LevelSaveFailed(:final error) => error.ruleOrLevelSaveErrorInWords,
-      EncouragementSent() || null => null,
-    };
+    final message = outcome?.messageInWords;
     if (message == null) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text(message, key: ServantMemberScreenKeys.outcome)),
@@ -366,13 +357,23 @@ class _ServantMemberScreenState extends ConsumerState<ServantMemberScreen>
     }
   }
 
+  ServantMemberCubit _memberCubitForUserOf(AuthBloc authBloc) =>
+      ServantMemberCubit(
+        cohort: widget.cohort,
+        readRole: () => CoreUserRole.of(authBloc.currentUserData),
+        supervisionApi: ref.read(coreSupervisionApiProvider),
+        featureFlags: ref.read(featureFlagsRepoProvider),
+      );
+
   // An answers page may outlive this one and still ask, so nothing here reads
   // the ref later.
   PersonAnswersCubit _answersAskedWhileOnWith({
+    required CoreQuestionsApi questionsApi,
     required FeatureFlagsRepository featureFlags,
     required SpiritualNotebookBootstrapCubit bootstrap,
   }) => PersonAnswersCubit(
     personRef: widget.person.personRef,
+    questionsApi: questionsApi,
     areAnswersAsked: () =>
         featureFlags.enableSpiritualNotebookSupervision &&
         bootstrap.state.hasRuleQuestions,

@@ -4,7 +4,6 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/app_switcher_privacy_cover.dart';
 import 'package:church_admin/src/features/local_auth/presentation/widgets/local_auth_lock.dart';
@@ -97,7 +96,7 @@ class _ChurchAdminAppState extends ConsumerState<ChurchAdminApp>
   void reassemble() {
     super.reassemble();
 
-    ref.read(themingServiceProvider).theme = ThemingService.getDefault();
+    ref.read(themingServiceProvider).applyPreferences();
   }
 
   void _onConnectivityChanged(bool connected) {

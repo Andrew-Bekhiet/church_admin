@@ -23,6 +23,7 @@ final thisDevicePushRegistrationProvider = Provider<ThisDevicePushRegistration>(
   (ref) => ThisDevicePushRegistration(
     firebaseMessaging: ref.watch(firebaseMessagingProvider),
     functionsService: ref.watch(functionsServiceProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   ),
 );
 
@@ -37,6 +38,9 @@ final notificationsServiceProvider = Provider<NotificationsService>((ref) {
     onForegroundMessageStream: FirebaseMessaging.onMessage,
     onMessageOpenedAppStream: FirebaseMessaging.onMessageOpenedApp,
     settings: ref.watch(notificationsSettingsProvider),
+    currentPlatformService: ref.watch(currentPlatformServiceProvider),
+    getPhotoFile: (url) =>
+        ref.read(baseCacheManagerProvider).getSingleFile(url),
   );
 
   ref.onDispose(notificationsService.dispose);

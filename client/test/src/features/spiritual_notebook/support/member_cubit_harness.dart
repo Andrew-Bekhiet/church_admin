@@ -78,7 +78,7 @@ class MemberCubitHarness {
 
   ServantMemberCubit build() => ServantMemberCubit(
     cohort: cohort,
-    role: ruleSetter,
+    readRole: () => ruleSetter,
     supervisionApi: supervisionApi,
     featureFlags: flags,
   );

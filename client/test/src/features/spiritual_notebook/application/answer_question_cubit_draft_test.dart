@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
@@ -42,7 +43,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     server = FakeCoreServer();
-    drafts = AnswerDraftStore();
+    drafts = AnswerDraftStore(loggingService: LoggingService.I);
   });
 
   AnswerQuestionCubit build({
@@ -80,7 +81,10 @@ void main() {
         cubit.edit(words);
         await pumpEventQueue();
       },
-      verify: (_) async => expect(await AnswerDraftStore().read(id), isNotNull),
+      verify: (_) async => expect(
+        await AnswerDraftStore(loggingService: LoggingService.I).read(id),
+        isNotNull,
+      ),
     );
 
     blocTest<AnswerQuestionCubit, AnswerQuestionState>(
@@ -289,6 +293,7 @@ void main() {
 
             return SharedPreferences.getInstance();
           },
+          loggingService: LoggingService.I,
         ),
       );
     }

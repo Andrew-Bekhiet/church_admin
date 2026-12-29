@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
@@ -109,7 +110,7 @@ void main() {
         questionsServer: server ?? FakeCoreServer(),
       );
       if (waiting != null) {
-        await AnswerDraftStore().write(
+        await AnswerDraftStore(loggingService: LoggingService.I).write(
           AnswerDraftId(
             profileId: 'profile-1',
             day: today,

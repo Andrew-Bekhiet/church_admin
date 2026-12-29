@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
-import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_outcome.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/servant_member_state.dart';
@@ -30,16 +29,13 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
   @override
   final Uuid uuid;
   final CoreCohort? _cohort;
-  final CoreUserRole? _role;
+  final CoreUserRole Function()? _readRole;
   int _loadSeq = 0;
   int _answeredWrites = 0;
 
-  bool get _maySetLevel => switch (_cohort) {
-    final cohort? =>
-      (_role ?? CoreUserRole.of(AuthBloc.I.currentUserData)).canSetRuleOf(
-        cohort,
-      ),
-    null => false,
+  bool get _maySetLevel => switch ((_cohort, _readRole)) {
+    (final cohort?, final readRole?) => readRole().canSetRuleOf(cohort),
+    _ => false,
   };
 
   /// Whether the way to his rule shows on a page with or without progress.
@@ -54,14 +50,14 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
       !_featureFlags.enableSpiritualNotebookGroupRules,
   };
 
-  /// `cohort` is the one the servant follows him through; without it no level
-  /// is offered.
+  /// `cohort` is the one the servant follows him through; without it or
+  /// `readRole` no level is offered.
   ServantMemberCubit({
     required this._supervisionApi,
     required this._featureFlags,
     this.uuid = const Uuid(),
     this._cohort,
-    this._role,
+    this._readRole,
   }) : super(const ServantMemberLoading());
 
   /// Reads his page; one already shown stays while it is read again.

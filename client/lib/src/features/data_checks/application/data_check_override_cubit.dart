@@ -14,12 +14,14 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 
 class DataCheckOverrideCubit extends Cubit<DataCheckOverrideState> {
   final DataChecksDAO _dao;
+  final LoggingService _loggingService;
   final AnalyticsService _analyticsService;
 
   DataCheckOverrideCubit({
     required DataCheck dataCheck,
     required this._dao,
     required this._analyticsService,
+    required this._loggingService,
   }) : super(DataCheckOverrideState(dataCheck: dataCheck));
 
   Future<void> choose(DataCheckOverride override) async {
@@ -75,7 +77,7 @@ class DataCheckOverrideCubit extends Cubit<DataCheckOverrideState> {
       return cleared ? null : DataCheckOverrideError.notPermitted;
     } catch (error, stackTrace) {
       unawaited(
-        LoggingService.I.exception(
+        _loggingService.exception(
           LogRecord(
             moduleName: '$DataCheckOverrideCubit',
             error: error,
