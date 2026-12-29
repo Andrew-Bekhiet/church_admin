@@ -110,9 +110,11 @@ class ServantMemberRuleEditor extends StatelessWidget {
   Future<void> _addItem(BuildContext context) async {
     if (!context.isCurrentRoute) return;
     final cubit = context.read<ServantMemberRuleCubit>();
-    final item = await AddRuleItemSheet.pickItemOrQuestion(
+    final item = await AddRuleItemSheet.pickNewItem(
       context,
       suggestions: () => _suggestions(context),
+      writeVerses: () =>
+          RuleVersesSheet.showNew(context, startsOn: state.firstDay),
       sheet: (_) => BlocBuilder<ServantMemberRuleCubit, ServantMemberRuleState>(
         bloc: cubit,
         builder: (context, state) {
@@ -127,6 +129,7 @@ class ServantMemberRuleEditor extends StatelessWidget {
             booksFailed: loaded?.bibleBooks is BibleBooksFailed,
             onLoadBooks: () => unawaited(cubit.loadBooks()),
             offersQuestions: asksQuestions,
+            offersVerses: SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
           );
         },
       ),

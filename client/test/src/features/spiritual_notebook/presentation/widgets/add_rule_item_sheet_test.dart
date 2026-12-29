@@ -82,7 +82,8 @@ void main() {
     expect(
       [
         for (final choice in AddRuleItemChoice.values)
-          if (choice != AddRuleItemChoice.question)
+          if (choice != AddRuleItemChoice.question &&
+              choice != AddRuleItemChoice.verses)
             find.byKey(AddRuleItemSheetKeys.choiceFor(choice)),
       ],
       everyElement(findsOneWidget),
@@ -91,6 +92,12 @@ void main() {
     expect(
       find.byKey(
         AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.question),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.verses),
       ),
       findsNothing,
     );

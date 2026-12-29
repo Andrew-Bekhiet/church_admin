@@ -21,3 +21,7 @@ final class AddNewItem extends AddRuleItemResult {
 final class WriteQuestion extends AddRuleItemResult {
   const WriteQuestion();
 }
+
+final class WriteVerses extends AddRuleItemResult {
+  const WriteVerses();
+}

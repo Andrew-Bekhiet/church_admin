@@ -3,13 +3,13 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AddRuleItemSheet extends StatefulWidget {
-  /// The item or the question to add, a question being written on its own
-  /// sheet; none when he goes back.
-  static Future<NewRuleItem?> pickItemOrQuestion(
+  /// The item to add; none when he goes back.
+  static Future<NewRuleItem?> pickNewItem(
     BuildContext context, {
     required WidgetBuilder sheet,
     required Widget Function(ValueChanged<String> onChosen)? Function()
     suggestions,
+    required Future<NewRuleItem?> Function() writeVerses,
     bool isOwn = false,
   }) async {
     final result = await showModalBottomSheet<AddRuleItemResult>(
@@ -26,7 +26,8 @@ class AddRuleItemSheet extends StatefulWidget {
         isOwn: isOwn,
         suggestions: suggestions(),
       ),
-      WriteQuestion() || null => null,
+      WriteVerses() when context.mounted => writeVerses(),
+      WriteQuestion() || WriteVerses() || null => null,
     };
   }
 
@@ -41,12 +42,15 @@ class AddRuleItemSheet extends StatefulWidget {
 
   final bool offersQuestions;
 
+  final bool offersVerses;
+
   const AddRuleItemSheet({
     required this.programItems,
     required this.books,
     required this.booksFailed,
     required this.onLoadBooks,
     this.offersQuestions = false,
+    this.offersVerses = false,
     super.key,
   });
 
@@ -114,6 +118,7 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
                   if (switch (offered) {
                     AddRuleItemChoice.program => widget.programItems.isNotEmpty,
                     AddRuleItemChoice.question => widget.offersQuestions,
+                    AddRuleItemChoice.verses => widget.offersVerses,
                     AddRuleItemChoice.custom ||
                     AddRuleItemChoice.reading => true,
                   })
@@ -124,6 +129,7 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
                         AddRuleItemChoice.custom => Symbols.edit_note,
                         AddRuleItemChoice.reading => Symbols.menu_book,
                         AddRuleItemChoice.question => Symbols.psychology_alt,
+                        AddRuleItemChoice.verses => Symbols.auto_stories,
                       }),
                       title: Text(offered.label),
                       onTap: () => _choose(offered),
@@ -137,8 +143,10 @@ class _AddRuleItemSheetState extends State<AddRuleItemSheet> {
   }
 
   void _choose(AddRuleItemChoice choice) {
-    if (choice == AddRuleItemChoice.question) {
-      context.popIfCurrent<AddRuleItemResult?>(const WriteQuestion());
+    if (choice case .question || .verses) {
+      context.popIfCurrent<AddRuleItemResult?>(
+        choice == .question ? const WriteQuestion() : const WriteVerses(),
+      );
 
       return;
     }
