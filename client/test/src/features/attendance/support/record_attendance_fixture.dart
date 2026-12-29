@@ -138,12 +138,6 @@ final class RecordAttendanceFixture {
     'service_id': meeting.serviceId,
   };
 
-  Future<void> dispose() => Future.wait([
-    attendanceController.close(),
-    presentCountController.close(),
-    eligibleCountController.close(),
-  ]);
-
   static Meeting makeMeeting({
     String id = meetingId,
     MeetingAudience audience = MeetingAudience.onlyPersons,
@@ -206,6 +200,12 @@ final class RecordAttendanceFixture {
     photoUpdatedAt: DateTime(2026),
     lastEdit: LastRecordedByInfo(time: DateTime(2026), recordedBy: 'system'),
   );
+
+  Future<void> dispose() => Future.wait([
+    attendanceController.close(),
+    presentCountController.close(),
+    eligibleCountController.close(),
+  ]);
 }
 
 final class MockMeetingsDAO extends Mock implements MeetingsDAO {}

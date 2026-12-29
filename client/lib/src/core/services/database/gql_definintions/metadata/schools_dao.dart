@@ -16,7 +16,7 @@ class SchoolsDAO extends DAOBase<School>
   CreateObjectConfig<School> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateSchool,
     varsConstructor: _createSchoolVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson),
+    parserFn: (data) => db.parser.parseSingle(data, fromJson),
   );
 
   SchoolsDAO({

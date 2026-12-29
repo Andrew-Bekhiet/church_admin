@@ -19,7 +19,7 @@ class EncouragementSheet extends StatefulWidget {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (context) => EncouragementSheet(title: title),
+    builder: (_) => EncouragementSheet(title: title),
   );
 
   /// Names whom it goes to: «تشجيع لـ مينا», «تشجيع لكل اللي محتاجين تشجيع».

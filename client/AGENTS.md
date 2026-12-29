@@ -2,17 +2,16 @@
 
 Loaded when working under `client/`. `packages/AGENTS.md` points here, so the same rules bind the Dart packages.
 
-`client/analysis_options.yaml` is the authority. It loads solid_lints 2 as an analyzer plugin and switches several of its diagnostics off; what it enables (`member_ordering`, `avoid_multiple_declarations_per_file`, `document_ignores`, `newline_before_return`, `prefer_match_file_name`, …) is enforced by the analyzer and not restated here.
+The analyzer settings are the authority. `analysis_options.shared.yaml` at the repo root holds what every Dart package shares, `analysis_options.shared_test.yaml` what their tests change, and `client/analysis_options.yaml` what the client changes. They load two analyzer plugins: solid_lints 2 and `packages/church_admin_lints`, which holds this repository's own rules. What they enable (`member_ordering`, `avoid_multiple_declarations_per_file`, `document_ignores`, `avoid_nested_cascade`, …) is enforced by the analyzer and not restated here; the message of each finding says how to fix it. A new rule of ours is tested with snippets that mark the expected finding in place (`packages/AGENTS.md`).
 
 Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.dart`, `**.gql.dart`, `**.graphql.dart` and `**/__generated__/**`, and `client/build.yaml` stamps every `source_gen` output with a `// ignore_for_file: type=lint` preamble. When generated output breaks a rule that matters, fix the generator rather than the output.
 
 ## Structure
 
-- **No private `_Foo` widget classes, test files included, and no `part`/`part of` beyond the two exceptions below.** A sealed class and its subclasses share one file while it stays under 420 lines; `avoid_multiple_declarations_per_file` allows that family, companions of 15 lines or fewer, and any `<Widget>Keys` companion (it extends `WidgetKeys`, which `analysis_options.yaml` exempts).
+- **No `part`/`part of`** (`avoid_part_directives`) beyond the two exceptions below and generated code. A sealed class and its subclasses share one file while it stays under 420 lines; `avoid_multiple_declarations_per_file` allows that family, companions of 15 lines or fewer, and any `<Widget>Keys` companion (it extends `WidgetKeys`, which `analysis_options.yaml` exempts).
 - **One `part` exception is the sealed `AppRoute` family**, which is too large for one file. `core/services/router/app_route.dart` is the library: it holds every import and a `part` per route, and each route stays in its feature's `presentation/navigation/` folder as a `part of` file. A part cannot import or have parts of its own, so a new route adds its imports to `app_route.dart`. A route's fields mirror its screen's constructor parameters, so callers build a route with the screen's own arguments: no wrapper extra objects. Tests cannot subclass `AppRoute`: use real routes and stub what the test router's `builder` renders.
 - **The sealed `AnalyticsEvent` family is the other `part` exception.** `core/analytics/domain/models/analytics_event.dart` is the library: it holds every import and a `part` per feature event file, and each feature's events stay in its `domain/analytics/` folder as a `part of` file. Enums or types that non-analytics code uses go in the feature's `domain/models/`, not in the part file. An event serialises itself and its properties; callers hand it domain values, never a ready-made property map, and feature domain models carry no analytics keys. Keep properties coarse enough to answer a product question: no counts of individual edits, durations in days rather than milliseconds.
-- **Widget keys live in a `<Widget>Keys` companion** (`abstract final class <Widget>Keys extends WidgetKeys`) right after the widget, in its file, however many keys it holds. A widget class never holds a static key itself.
-- **A key's value is a record of its Keys class and a symbol of the member's name**, so no two keys can be equal, whatever they are named:
+- **Widget keys live in a `<Widget>Keys` companion** at the end of the widget's file, and each value is a record of the class and the member's name, so no two keys can be equal. The analyzer enforces both (`widget_key_value`, `widget_keys_last`):
 
   ```dart
   abstract final class HomeDrawerKeys extends WidgetKeys {
@@ -22,12 +21,11 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
   }
   ```
 
-  A per-item key is a `<member>For(...)` method that appends the item's id or value to the record. A key that applies to the whole widget, on its root or passed to `super`, is named `self` (`selfFor(...)` per item); other members name the part they key. Never give a Keys member a string value, `Key('...')` included: that is a `ValueKey<String>`, and the login and forgot-password email fields share `'Email Field Key'`. Most existing companions still hold string keys or lack `extends WidgetKeys`; ENG-332 tracks their migration, so do not copy them into new code. Inline identity keys that only steer reconciliation, such as `ValueKey(item.id)` on a list item, are not test keys and stay as they are; tests never rebuild them.
+  A per-item key is a `<member>For(...)` method that appends the item's id or value to the record. A key that applies to the whole widget, on its root or passed to `super`, is named `self` (`selfFor(...)` per item); other members name the part they key. Inline identity keys that only steer reconciliation, such as `ValueKey(item.id)` on a list item, are not test keys and stay as they are; tests never rebuild them.
 - **UI is mobile-first and responsive**; keep components modular and reusable rather than page-specific.
 - **Never return widgets from methods** (`Widget _buildFoo()`). Extract a widget class, or if the subtree is small (under ~100 lines) inline it at the call site. Non-widget helpers returning `String`/data are fine.
 - **No top-level variables or functions.** Use `static` members on the class that owns them. Inside a class that has instances, a private helper is an instance method, not a `static` one, placed below the first member that calls it.
-- **Files under 350 lines; 420 is a hard maximum.** Split before you reach it.
-- **`dispose()` is the last member** of any class that has one (controllers, notifiers, form controllers, not only widget `State`).
+- **Files under 350 lines.** Split before you reach the 420 that `max_file_lines` allows, by responsibility.
 
 ## Idioms
 
@@ -36,39 +34,33 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 - **Build URLs with `Uri(...)` and `queryParameters`**, never by concatenating strings and encoding by hand.
 - **Let the type answer for itself.** When each member of a sealed family can answer a question on its own, make it a member of the family, not a `switch` over its subtypes somewhere else. A `switch` belongs at a consumer that decides something the types cannot know, such as which widget renders them. Values that belong to an enum value, such as a legal document's URL, live on the enum. Never add an enum that mirrors an existing sealed family; switch on the family.
 - **Decode stored and server values tolerantly.** `values.firstWhereOrNull((v) => v.name == raw)`, not `byName`, so a value a newer app version or the server writes cannot crash this one.
+- **A closed set of strings is an enum that owns its behaviour** (`prefer_enum_over_string_literals`). The stored or sent spelling is a field of the enum value (`wireName`), and `maybeFromWire` returns null for a name this app does not know. Code in a `data/` folder may still compare the raw string.
 - **Declare a mutable local's type instead of `var`** — `List<AppRoute> resolved = stack;`.
 - **Initialise fields from constructor parameters** — `required this._form`, `required super.currentUserId` — rather than through an initializer list. The SDK floor (3.14) passes a private named parameter as `form:`.
 - **Domain models are classes, not record typedefs.** Behaviour (display names, formatting) belongs on the class. A record that only groups a few values inside one file is fine; give a long record type a private typedef rather than repeating it inline.
 - **No provider for a plain Dart type** such as `Provider<List<AnalyticsBackend>>`. Build the list where it is consumed.
 - **A helper with one caller is inlined at that caller as an expression.** When it needs a name, make it a private method on the class. Never declare a nested (local) function.
 - **`Row.spacing` / `Column.spacing`** instead of `SizedBox` gaps; `MainAxisAlignment.space*` instead of `Expanded` where it fits; `Padding` instead of `SizedBox` in linear layouts.
-- **Shape APIs over numeric approximations.** `ShapeDecoration(shape: StadiumBorder())`, not `BorderRadius.circular(999)`; `EdgeInsetsDirectional.only(start:, end:)`, not `fromSTEB`; a bare `const Divider()` over one with hand-set colour and height — the theme owns those.
+- **Shape APIs over numeric approximations.** `EdgeInsetsDirectional.only(start:, end:)`, not `fromSTEB`; a bare `const Divider()` over one with hand-set colour and height — the theme owns those.
 - **Bind an indexed element to a local** (`final user = users[index];`) before using it more than once.
 - **Blank line between `switch` cases that each have their own body.** Stacked case labels that fall through to one shared body stay together with no blank line between them.
+- **A null that should not happen gets a safe fallback first.** Rule it out with a type or a pattern when that is small; otherwise skip the element, return early, or show the plain default: `AuthBloc.I.currentUserData?.canEditObject(area) ?? false`. Throw only where a default would be worse than an error, because it would save or show wrong data, weaken sign-in or encryption, or hide a failed server operation: `await storage.read(key: name) ?? (throw StateError('Secure storage lost the $name entry'))`. A save or delete that cannot happen throws an `Exception`, not an `Error`, because the edit screens catch only `Exception` and show it.
 - **Return early** rather than nesting in `else`; in loops, `continue` early instead of wrapping the rest of the body in a condition.
-- **`dispose()` returns `void`.** `Future<void> dispose() async` compiles and the analyzer accepts it, because any type is assignable to `void` in an override. It is still wrong: awaiting before `super.dispose()` defers the super call past the frame in which the framework treats the state as disposed. Close sinks with `unawaited(x.close())` and keep `dispose` synchronous.
 - **`close_sinks` does not catch a missing `dispose()`,** only an incomplete one. A `BehaviorSubject` field on a `State` with no `dispose` at all is invisible to it, so check by hand.
 - **Handle errors thoroughly** with typed Dart exceptions, and carry user-facing messages as error codes so they can be localised later.
 - **Presentation talks only to blocs/cubits and `application/` advanced_forms form controllers, never to repositories or data sources.** `AnalyticsService` and `LoggingService` are the exceptions: presentation may call them directly.
 - **Read the advanced_forms skill before writing or reviewing a form controller.** It ships inside the package, so read the installed version's copy at `package-root:advanced_forms/skills/advanced-forms-build-forms/SKILL.md` (dart MCP `read_package_uris`) rather than vendoring it here; the web copy is [advanced-forms.leancode.co/docs/agent-skill](https://advanced-forms.leancode.co/docs/agent-skill). It covers server-side checks with `AsyncValidation` instead of a hand-written `validate()` override, and keeping `setError` for errors pushed in from outside.
+- **A form copies every field it registers** (`copy_every_form_field`). The method that returns what the form edits names each field and section itself, so a forgotten one is reported. Its name is in `copying_methods` in `analysis_options.yaml`; add the name of a new one there.
 - **Only classes under a feature's `presentation/screens/` read a bloc or cubit** (`context.read`/`watch`, `BlocBuilder`, …). A view that renders one state of a screen lives in `screens/` and reads the screen's cubit directly. Everything under `presentation/widgets/` takes values and callbacks, never streams, controllers or cubits: the screen computes what a widget shows (for example whether every shown item is selected) and passes it down with the callbacks. This holds for buttons with actions too.
 - **A dialog returns the domain value its caller acts on** (the enum the caller switches on), not a `bool` or a string the caller has to map back.
 - **Keep the upstream message** when mapping a Firebase error to a typed exception. The code drives the UI's wording; the original message is what explains the real cause.
 - **A data class carries the resolved value, not a mode flag plus its inputs.** `UserAdminSubgroup(title:)`, with the caller computing the title once, not `UserAdminSubgroup(splitByStudyYear:, studyYear:)` with a derived `title` getter.
 - **Name a callback for what it does** (`_loadNextPage`), not for the event that fires it (`_onUsersPageArrived`). Pass a tear-off (`onModeSelected: cubit.openFirstTabOf`) instead of a lambda that only forwards its argument.
-- **No assignment inside an argument or another expression**, such as `dao: groups = FakeGroupsDAO()`. Assign in its own statement first; in tests, a shared fake is a `late` variable assigned in `setUp`.
+- **No assignment inside another expression**, such as a list element. The analyzer reports only arguments.
 - **A queryable field's `FieldMetadata.name` is stored data.** Users' saved sort and second-line preferences and notification queries hold it as JSON, so renaming a field's Dart name silently drops what they saved. Give the backend's name through `@QueryableField(graphqlName:)` and leave `name` alone, or migrate the stored JSON in the same change.
 - **rxdart `share()` and `shareValue()` never reconnect after their last listener leaves.** `refCount` cancels the source and closes the subject at zero listeners, so a later listener gets the replayed value and then done. `switchMap` cancels the old inner stream before it listens to the new one, so a shared stream inside a `switchMap` mapper hits zero on every switch. `publishValue()` with an explicit `connect()` stays alive but replays the latest error to each new listener. Before sharing a stream across `switchMap` inners, write one test that pushes a later value after a switch and one that pushes an error; a request-count test alone passes on a frozen stream. `SharedCountSubscription` is the working example.
+- **Doc comments hold only what a name cannot say** (root `AGENTS.md`, Comments). `doc_comment_on_private_member` refuses one on a private member: improve the name, or keep the reason as a plain `//` comment.
 - **Import Material and Cupertino from `package:material_ui`**, never `package:flutter/material.dart`.
-
-### Unenforced house style
-
-`client/analysis_options.yaml` switches these four off, so nothing fails when you break them. Follow them anyway; a reviewer may still ask.
-
-- **No `!`** (`avoid_non_null_assertion`). Use `?.`, pattern matching, or restructure.
-- **No magic numbers** outside widget parameters (`no_magic_number`).
-- **Max 7 parameters**, `copyWith` exempt (`number_of_parameters`).
-- **Cyclomatic complexity ≤ 10** (`cyclomatic_complexity`).
 
 ## Where helpers go
 
@@ -81,17 +73,16 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 Unit tests are a **design tool**, not a bug-finding tool. Integration and manual testing catch regressions.
 
-- **Assert observable behaviour, never interactions.** Check the state the unit ends in, not which collaborators it called. The one exception is an outgoing command at the system edge, such as launching a URL or a write the server receives: that command *is* the behaviour, so verify it with a mocktail `Mock` and `verify(...)` rather than a hand-written fake that records calls. Assert what the command means (the parsed `Uri` and its `queryParameters`), not its byte-level encoding. The exception covers the command, not the steps around it: a retry or state-machine test asserts the state it ends in. It also does not license counting: leave out `.called(n)` unless how many times is itself the behaviour (a second tap must not open a second chat), and never verify every call an SDK wrapper makes.
+- **Assert observable behaviour, never interactions.** Check the state the unit ends in, not which collaborators it called. The one exception is an outgoing command at the system edge, such as launching a URL or a write the server receives: that command *is* the behaviour, so verify it with a mocktail `Mock` and `verify(...)` rather than a hand-written fake that records calls. Assert what the command means (the parsed `Uri` and its `queryParameters`), not its byte-level encoding. The exception covers the command, not the steps around it: a retry or state-machine test asserts the state it ends in. It also does not license counting: leave out `.called(n)` unless how many times is itself the behaviour (a second tap must not open a second chat), and never verify every call an SDK wrapper makes. `avoid_verify_only_tests` reports a test that only verifies calls; the classes at the edge are listed in `analysis_options.yaml`.
 - **If there is no observable difference, there is no test.** Delete it rather than asserting an interaction.
 - **One behaviour per test.** Don't bundle unrelated assertions.
 - **Name tests as behaviour sentences** — `'selecting an existing person makes the user take that person's name'`, not `existingPerson_selectPerson_nameFollowsThePerson`. Say what is observed, never which method ran.
 - **Expect the injected value, not a repeated literal** — `expect(user.name, fixture.name)`. A value the test does not own comes from the product code that owns it: a default template rendered with `renderFor`, a placeholder token from `MessageTemplate.tokenOf(field)`. Write an expected value out by hand only for the logic under test, and in one test that deliberately pins a persisted format. Seeding follows the same rule: key a fake's data on the test's own objects (`nile.id`), never a repeated id string such as `'nile'`.
-- **Find widgets by key, never by text, tooltip or icon.** Use the widget's own `<Widget>Keys` members, including its `<member>For(...)` methods; a widget a test needs to find gets a Keys companion in its file.
+- **Find widgets by key, never by text, tooltip or icon** (`avoid_finders_by_content`). Use the widget's own `<Widget>Keys` members, including its `<member>For(...)` methods; a widget a test needs to find gets a Keys companion in its file. What the user reads is still asserted, on the widget the key found: `expect(tester.textIn(find.byKey(SettingsScreenKeys.savedMessage)), 'تم حفظ التغييرات')`. `ShownTexts` in `test/src/shown_texts.dart` also reads the label, the error and the input of a field.
 - **Mock all external services** (DB, network, filesystem). Tests must not depend on ordering or live infra.
-- **Tests do not depend on the clock or the host timezone.** Use fixed dates instead of `DateTime.now()`, and UTC for wire-format fixtures. Cairo's DST changes have broken local-time tests twice.
+- **Tests do not depend on the clock or the host timezone.** Use fixed dates, UTC for wire-format fixtures, and `withClock(Clock.fixed(…))` around code that asks for the time; such code reads `clock.now()`. Cairo's DST changes have broken local-time tests twice. An E2E journey that needs the backend's real date asks `E2eClock`.
 - **Render the real widgets.** A harness that swaps screens for placeholder text makes the test pin the harness; assert on the real screen, or on the router's route stack.
 - **No test-only switches in production code.** If a test needs a flag to pass, change the test or the design.
-- **Test cubits and blocs with `blocTest`**, never a plain `test` that builds the cubit and closes it by hand. `blocTest` owns the lifecycle; drive the scenario in `act` and assert the resulting state in `expect` or `verify`.
 - **New mocks use `mocktail`.** Tests still on `mockito` migrate when touched: stub every member the mockito nice mock answered by default, and `registerFallbackValue` for custom argument types.
 - **Drive the path production takes.** Simulate app lifecycle through `WidgetsBindingObserver` under `fakeAsync` instead of calling internals such as `LocalAuthService.scheduleReauth()`.
 - **After changing a shared widget or model** (`ViewableObjectList`, `ViewableObjectWidget`, form fields, anything under `core/`), run the full test bundle, not only the tests you touched: every screen that uses it changed too.
@@ -110,7 +101,7 @@ cd client
 fvm dart analyze --fatal-infos
 ```
 
-No path argument: a directory argument such as `lib` silently drops every solid_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `check-client.yml`.
+No path argument: a directory argument such as `lib` silently drops every solid_lints and church_admin_lints diagnostic while core diagnostics still show, so the run looks clean; a single file path keeps them. `--plugins` is a no-op. Keep `--fatal-infos`: most solid_lints diagnostics are `info`, so a plain run exits 0 with findings outstanding. CI runs the same command in `check-client.yml`.
 
 In a fresh checkout or worktree, run `fvm flutter pub get` before the first `dart format`. Without resolved packages the formatter cannot read `analysis_options.yaml`, prints an easily missed "Failed to resolve package URI" warning, drops the repo's formatter settings and rewrites about 330 files. Stage explicit paths, never `git add -A`.
 

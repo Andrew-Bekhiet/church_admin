@@ -1335,7 +1335,7 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
   ) as _i11.Future<bool>);
 
   @override
-  _i11.Future<_i6.Response<dynamic>> uploadPhoto({
+  _i11.Future<_i6.Response<void>> uploadPhoto({
     required String? url,
     required _i11.Stream<List<int>>? fileStream,
     String? contentType,
@@ -1349,8 +1349,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
       #fileLength: fileLength,
       #onSendProgress: onSendProgress,
     }),
-    returnValue: _i11.Future<_i6.Response<dynamic>>.value(
-      _FakeResponse_27<dynamic>(
+    returnValue: _i11.Future<_i6.Response<void>>.value(
+      _FakeResponse_27<void>(
         this,
         Invocation.method(#uploadPhoto, [], {
           #url: url,
@@ -1361,8 +1361,8 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         }),
       ),
     ),
-    returnValueForMissingStub: _i11.Future<_i6.Response<dynamic>>.value(
-      _FakeResponse_27<dynamic>(
+    returnValueForMissingStub: _i11.Future<_i6.Response<void>>.value(
+      _FakeResponse_27<void>(
         this,
         Invocation.method(#uploadPhoto, [], {
           #url: url,
@@ -1373,7 +1373,7 @@ class MockFunctionsService extends _i1.Mock implements _i4.FunctionsService {
         }),
       ),
     ),
-  ) as _i11.Future<_i6.Response<dynamic>>);
+  ) as _i11.Future<_i6.Response<void>>);
 
   @override
   _i11.Future<bool> checkHasuraHealth() => (super.noSuchMethod(
@@ -1745,8 +1745,8 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i11.Future<void> onTransition(
-    _i16.Bloc<dynamic, dynamic>? bloc,
-    _i16.Transition<dynamic, dynamic>? transition,
+    _i16.Bloc<Object?, Object?>? bloc,
+    _i16.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValue: _i11.Future<void>.value(),

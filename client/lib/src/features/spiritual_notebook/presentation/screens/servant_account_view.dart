@@ -6,13 +6,21 @@ import 'package:material_ui/material_ui.dart';
 
 /// The servant's account once his profile is known: one state of
 /// [ServantAccountScreen].
-class ServantAccountView extends StatelessWidget {
+class ServantAccountView extends StatefulWidget {
   final CoreProfile profile;
 
   const ServantAccountView({required this.profile, super.key});
 
   @override
+  State<ServantAccountView> createState() => _ServantAccountViewState();
+}
+
+class _ServantAccountViewState extends State<ServantAccountView> {
+  final _pending = PendingActionsCubit();
+
+  @override
   Widget build(BuildContext context) {
+    final profile = widget.profile;
     final cubit = context.read<ServantAccountCubit>();
 
     return BlocConsumer<ServantAccountCubit, ServantAccountState>(
@@ -24,10 +32,10 @@ class ServantAccountView extends StatelessWidget {
           ).showSnackBar(SnackBar(content: Text(notice.message)));
         }
       },
-      builder: (context, state) => switch (state) {
-        ServantAccountLoading() => const Center(
+      builder: (_, state) => switch (state) {
+        ServantAccountLoading() => const NotebookSkeleton.page(
           key: ServantAccountScreenKeys.loading,
-          child: CircularProgressIndicator(),
+          shape: NotebookSkeletonShape.cards,
         ),
         ServantAccountLoadFailed(:final error) => CoreStatusView.retryableError(
           key: ServantAccountScreenKeys.loadFailed,
@@ -35,19 +43,59 @@ class ServantAccountView extends StatelessWidget {
           message: error.userMessage,
           onRetry: () => unawaited(cubit.load()),
         ),
-        final ServantAccountLoaded loaded => ServantAccountContent(
-          profile: profile,
-          state: loaded,
-          onRefresh: cubit.load,
-          onGenerateClaimCode: () => unawaited(cubit.generateClaimCode()),
-          onInboxItemTap: (item) => unawaited(cubit.markInboxRead(item)),
-          onLoadMoreInbox: () => unawaited(cubit.loadMoreInbox()),
-          onSetPrefEnabled: (pref, enabled) =>
-              unawaited(cubit.setPrefEnabled(pref, enabled)),
-          onSetItemReminderEnabled: (reminder, enabled) =>
-              unawaited(cubit.setItemReminderEnabled(reminder, enabled)),
-        ),
+        final ServantAccountLoaded loaded =>
+          BlocBuilder<PendingActionsCubit, Set<Object>>(
+            bloc: _pending,
+            builder: (_, pending) => ServantAccountContent(
+              profile: profile,
+              showsWhoReadsAnswers: profile.hasRuleQuestions,
+              state: loaded,
+              readingInboxIds: {
+                for (final action in pending)
+                  if (action case (#inbox, final String id)) id,
+              },
+              savingPrefKinds: {
+                for (final action in pending)
+                  if (action case (#pref, final String kind)) kind,
+              },
+              savingReminderKeys: {
+                for (final action in pending)
+                  if (action case (#reminder, final String key)) key,
+              },
+              onRefresh: cubit.load,
+              onGenerateClaimCode: () => unawaited(cubit.generateClaimCode()),
+              onInboxItemTap: (item) {
+                if (item.isRead) return;
+                unawaited(
+                  _pending.run((
+                    #inbox,
+                    item.id,
+                  ), () => cubit.markInboxRead(item)),
+                );
+              },
+              onLoadMoreInbox: () => unawaited(cubit.loadMoreInbox()),
+              onSetPrefEnabled: (pref, enabled) => unawaited(
+                _pending.run((
+                  #pref,
+                  pref.kind,
+                ), () => cubit.setPrefEnabled(pref, enabled)),
+              ),
+              onSetItemReminderEnabled: (reminder, enabled) => unawaited(
+                _pending.run((
+                  #reminder,
+                  reminder.key,
+                ), () => cubit.setItemReminderEnabled(reminder, enabled)),
+              ),
+            ),
+          ),
       },
     );
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pending.close());
+
+    super.dispose();
   }
 }

@@ -2,48 +2,121 @@ import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class ServantMemberState extends Equatable {
-  @override
-  List<Object?> get props => [];
+  /// Said once.
+  final ServantMemberOutcome? outcome;
 
-  const ServantMemberState();
+  /// The next write waits for it.
+  ServantMemberWrite? get writeOnItsWay => null;
+
+  @override
+  List<Object?> get props => [outcome];
+
+  const ServantMemberState({this.outcome});
+
+  /// This state saying [outcome], as when a write is answered after its page
+  /// was replaced.
+  ServantMemberState withOutcome(ServantMemberOutcome? outcome) =>
+      switch (this) {
+        ServantMemberLoading() => ServantMemberLoading(outcome: outcome),
+        ServantMemberComingSoon() => ServantMemberComingSoon(outcome: outcome),
+        ServantMemberNotSynced() => ServantMemberNotSynced(outcome: outcome),
+        ServantMemberFeatureDisabled() => ServantMemberFeatureDisabled(
+          outcome: outcome,
+        ),
+        ServantMemberLoadFailed(:final error) => ServantMemberLoadFailed(
+          error,
+          outcome: outcome,
+        ),
+        final ServantMemberUnlinked page => ServantMemberUnlinked.from(
+          page,
+          writeOnItsWay: page.writeOnItsWay,
+          outcome: outcome,
+        ),
+        final ServantMemberLoaded page => ServantMemberLoaded.from(
+          page,
+          writeOnItsWay: page.writeOnItsWay,
+          outcome: outcome,
+        ),
+      };
 }
 
-final class ServantMemberLoading extends ServantMemberState {
-  const ServantMemberLoading();
+/// A state with no progress of his to show.
+sealed class ServantMemberWithoutPage extends ServantMemberState {
+  const ServantMemberWithoutPage({super.outcome});
+}
+
+final class ServantMemberLoading extends ServantMemberWithoutPage {
+  const ServantMemberLoading({super.outcome});
 }
 
 /// Follow-up is off (`spiritual_notebook_supervision`): «قريبا», and nothing
 /// was asked of the Core.
-final class ServantMemberComingSoon extends ServantMemberState {
-  const ServantMemberComingSoon();
+final class ServantMemberComingSoon extends ServantMemberWithoutPage {
+  const ServantMemberComingSoon({super.outcome});
 }
 
 /// 404 `person_not_synced`: he has not reached the Core yet.
-final class ServantMemberNotSynced extends ServantMemberState {
-  const ServantMemberNotSynced();
+final class ServantMemberNotSynced extends ServantMemberWithoutPage {
+  const ServantMemberNotSynced({super.outcome});
 }
 
 /// 403 `feature_disabled`: his notebook is off.
-final class ServantMemberFeatureDisabled extends ServantMemberState {
-  const ServantMemberFeatureDisabled();
+final class ServantMemberFeatureDisabled extends ServantMemberWithoutPage {
+  const ServantMemberFeatureDisabled({super.outcome});
 }
 
-final class ServantMemberLoadFailed extends ServantMemberState {
+final class ServantMemberLoadFailed extends ServantMemberWithoutPage {
   final CoreApiException error;
 
   @override
-  List<Object?> get props => [error];
+  List<Object?> get props => [...super.props, error];
 
-  const ServantMemberLoadFailed(this.error);
+  const ServantMemberLoadFailed(this.error, {super.outcome});
 }
 
 /// `linked: false`: he has not activated the app, so there is no progress.
-final class ServantMemberUnlinked extends ServantMemberState {
-  const ServantMemberUnlinked();
+/// His level can still be set.
+final class ServantMemberUnlinked extends ServantMemberWithoutPage {
+  /// The one saved on this page; reading him gives none.
+  final LevelAndPart? levelAndPart;
+
+  /// The servant has `set_rule` and the Core has not refused him the level.
+  final bool canSetLevel;
+
+  @override
+  final ServantMemberWrite? writeOnItsWay;
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    levelAndPart,
+    canSetLevel,
+    writeOnItsWay,
+  ];
+
+  const ServantMemberUnlinked({
+    this.canSetLevel = false,
+    this.levelAndPart,
+    this.writeOnItsWay,
+    super.outcome,
+  });
+
+  ServantMemberUnlinked.from(
+    ServantMemberUnlinked page, {
+    LevelAndPart? levelAndPart,
+    bool? canSetLevel,
+    ServantMemberWrite? writeOnItsWay,
+    ServantMemberOutcome? outcome,
+  }) : this(
+         levelAndPart: levelAndPart ?? page.levelAndPart,
+         canSetLevel: canSetLevel ?? page.canSetLevel,
+         writeOnItsWay: writeOnItsWay,
+         outcome: outcome,
+       );
 }
 
 /// His progress.
-class ServantMemberLoaded extends ServantMemberState {
+final class ServantMemberLoaded extends ServantMemberState {
   final PersonSummary summary;
 
   /// The last seven Cairo days, oldest first.
@@ -53,76 +126,81 @@ class ServantMemberLoaded extends ServantMemberState {
   /// His rule, for «قانونه الروحي»; none when it could not be read.
   final RuleView? rule;
 
+  final bool encouragementSent;
+
+  /// The servant has `set_rule` and the Core has not refused him the level.
+  final bool canSetLevel;
+
   @override
-  List<Object?> get props => [summary, lastSevenDays, medals, rule];
+  final ServantMemberWrite? writeOnItsWay;
+
+  @override
+  List<Object?> get props => [
+    ...super.props,
+    summary,
+    lastSevenDays,
+    medals,
+    rule,
+    encouragementSent,
+    canSetLevel,
+    writeOnItsWay,
+  ];
 
   const ServantMemberLoaded({
     required this.summary,
     required this.lastSevenDays,
     required this.medals,
+    this.encouragementSent = false,
+    this.canSetLevel = false,
     this.rule,
+    this.writeOnItsWay,
+    super.outcome,
   });
 
-  ServantMemberLoaded.from(ServantMemberLoaded loaded)
-    : this(
-        summary: loaded.summary,
-        lastSevenDays: loaded.lastSevenDays,
-        medals: loaded.medals,
-        rule: loaded.rule,
+  /// [loaded] with no write on its way and nothing to say, unless given.
+  ServantMemberLoaded.from(
+    ServantMemberLoaded loaded, {
+    PersonSummary? summary,
+    RuleView? rule,
+    bool? encouragementSent,
+    bool? canSetLevel,
+    ServantMemberWrite? writeOnItsWay,
+    ServantMemberOutcome? outcome,
+  }) : this(
+         summary: summary ?? loaded.summary,
+         lastSevenDays: loaded.lastSevenDays,
+         medals: loaded.medals,
+         rule: rule ?? loaded.rule,
+         encouragementSent: encouragementSent ?? loaded.encouragementSent,
+         canSetLevel: canSetLevel ?? loaded.canSetLevel,
+         writeOnItsWay: writeOnItsWay,
+         outcome: outcome,
+       );
+
+  /// His page with [rule] read again, in the same state.
+  ServantMemberLoaded withRule(RuleView rule) => ServantMemberLoaded.from(
+    this,
+    rule: rule,
+    writeOnItsWay: writeOnItsWay,
+    outcome: outcome,
+  );
+
+  /// [read], keeping a level the Core has refused him, a sent encouragement,
+  /// a write on its way and a rule that [read] could not get.
+  ServantMemberLoaded mergedWith(ServantMemberLoaded read) =>
+      ServantMemberLoaded.from(
+        read,
+        rule: read.rule ?? rule,
+        encouragementSent: encouragementSent,
+        canSetLevel: canSetLevel && read.canSetLevel,
+        writeOnItsWay: writeOnItsWay,
       );
 
-  /// His page with [rule] read again, in the same state: an encouragement
-  /// shown as sent stays so.
-  ServantMemberLoaded withRule(RuleView rule) => ServantMemberLoaded(
-    summary: summary,
-    lastSevenDays: lastSevenDays,
-    medals: medals,
-    rule: rule,
-  );
+  /// A write on its way stays: its own answer speaks.
+  ServantMemberLoaded withRefreshError(CoreApiException error) =>
+      writeOnItsWay != null
+      ? this
+      : ServantMemberLoaded.from(this, outcome: RefreshFailed(error));
 }
 
-/// An encouragement is on its way.
-final class ServantMemberEncouraging extends ServantMemberLoaded {
-  ServantMemberEncouraging.from(super.loaded) : super.from();
-
-  @override
-  ServantMemberEncouraging withRule(RuleView rule) =>
-      ServantMemberEncouraging.from(super.withRule(rule));
-}
-
-final class ServantMemberEncouraged extends ServantMemberLoaded {
-  ServantMemberEncouraged.from(super.loaded) : super.from();
-
-  @override
-  ServantMemberEncouraged withRule(RuleView rule) =>
-      ServantMemberEncouraged.from(super.withRule(rule));
-}
-
-/// The Core took the encouragement but did not send it: `skipped.reason` is
-/// `not_linked` or `outside_assignment`.
-final class ServantMemberEncouragementSkipped extends ServantMemberLoaded {
-  final String reason;
-
-  @override
-  List<Object?> get props => [...super.props, reason];
-
-  ServantMemberEncouragementSkipped.from(super.loaded, this.reason)
-    : super.from();
-
-  @override
-  ServantMemberEncouragementSkipped withRule(RuleView rule) =>
-      ServantMemberEncouragementSkipped.from(super.withRule(rule), reason);
-}
-
-final class ServantMemberEncourageFailed extends ServantMemberLoaded {
-  final CoreApiException error;
-
-  @override
-  List<Object?> get props => [...super.props, error];
-
-  ServantMemberEncourageFailed.from(super.loaded, this.error) : super.from();
-
-  @override
-  ServantMemberEncourageFailed withRule(RuleView rule) =>
-      ServantMemberEncourageFailed.from(super.withRule(rule), error);
-}
+enum ServantMemberWrite { encouragement, level }

@@ -160,7 +160,7 @@ class AdvancedSearchController {
   }
 
   void removeFilterAt(int index) {
-    changeFilters(filters.whereIndexed((i, e) => i != index).toList());
+    changeFilters(filters.whereIndexed((i, _) => i != index).toList());
   }
 
   void changeLimit(int? limit) {
@@ -195,7 +195,7 @@ class AdvancedSearchController {
 
   void removeOrderByAt(int index) {
     _trackQueryEdit();
-    changeOrderBy(orderBy.whereIndexed((i, e) => i != index).toList());
+    changeOrderBy(orderBy.whereIndexed((i, _) => i != index).toList());
   }
 
   void _trackQueryEdit() {

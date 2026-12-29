@@ -6,6 +6,7 @@ import 'support/e2e_admin_scope.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/person_editor_robot.dart';
 
@@ -26,12 +27,12 @@ void main() {
       final serviceId = await E2eBackend.serviceIdByName('خدمة ثانوي');
       final classId = await E2eBackend.classIdByName('أولى ثانوي بنين');
       final fatherRoleId = await E2eBackend.personTypeIdByName('أب');
-      final areaId = await E2eBackend.insertArea('منطقة الفصل');
-      final streetId = await E2eBackend.insertStreet(
+      final areaId = await E2eSeed.insertArea('منطقة الفصل');
+      final streetId = await E2eSeed.insertStreet(
         streetName,
         areaId: areaId,
       );
-      final existingFamilyId = await E2eBackend.insertFamilyWithMember(
+      final existingFamilyId = await E2eSeed.insertFamilyWithMember(
         existingFamilyName,
         memberName: 'مخدوم في العائلة الموجودة',
         serviceId: serviceId,

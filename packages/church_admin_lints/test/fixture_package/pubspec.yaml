@@ -1,0 +1,6 @@
+name: church_admin_lints_fixture
+description: Code that plugin_integration_test.dart runs the real analyzer on.
+publish_to: none
+
+environment:
+  sdk: ^3.14.0

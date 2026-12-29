@@ -15,11 +15,18 @@ class CohortRulesView extends StatelessWidget {
   final ValueChanged<GroupRule>? onEdit;
   final ValueChanged<GroupRule> onEnd;
 
+  final ValueChanged<GroupRule>? onOpen;
+
+  /// The rules being ended, by id.
+  final Set<String> endingRuleIds;
+
   const CohortRulesView({
     required this.cohort,
     required this.state,
     required this.onEnd,
+    this.endingRuleIds = const {},
     this.onEdit,
+    this.onOpen,
     super.key,
   });
 
@@ -69,7 +76,7 @@ class CohortRulesView extends StatelessWidget {
               for (final rule in rules)
                 GroupRuleCard(
                   rule: rule,
-                  inheritedFrom: _inheritedFrom(rule),
+                  inheritedInWords: rule.inheritedInWords(cohort),
                   onEdit: switch (onEdit) {
                     final edit? when _mayChange(rule) => () => edit(rule),
                     _ => null,
@@ -77,12 +84,24 @@ class CohortRulesView extends StatelessWidget {
                   onEnd: _mayChange(rule) && !state.isEnding
                       ? () => onEnd(rule)
                       : null,
+                  onOpen: switch (onOpen) {
+                    final open? when onEdit == null || !_mayChange(rule) =>
+                      () => open(rule),
+                    _ => null,
+                  },
+                  isEnding: endingRuleIds.contains(rule.id),
                 ),
             ],
           ExpansionTile(
             key: CohortRulesViewKeys.endedFold,
             tilePadding: EdgeInsetsDirectional.zero,
-            title: Text(GroupRuleStatus.ended.label),
+            title: Text(
+              [
+                GroupRuleStatus.ended.label,
+                if (state.hasEnded) '(${ended.length.inArabicDigits})',
+              ].join(' '),
+              key: CohortRulesViewKeys.endedTitle,
+            ),
             onExpansionChanged: (isOpen) {
               if (isOpen) unawaited(cubit.loadEnded());
             },
@@ -113,7 +132,11 @@ class CohortRulesView extends StatelessWidget {
                 for (final rule in ended)
                   GroupRuleCard(
                     rule: rule,
-                    inheritedFrom: _inheritedFrom(rule),
+                    inheritedInWords: rule.inheritedInWords(cohort),
+                    onOpen: switch (onOpen) {
+                      final open? => () => open(rule),
+                      null => null,
+                    },
                   ),
             ],
           ),
@@ -122,19 +145,13 @@ class CohortRulesView extends StatelessWidget {
     );
   }
 
-  /// The service a rule comes from when it is not the cohort's own. A
-  /// servants cohort's rules are its service's own.
-  String? _inheritedFrom(GroupRule rule) =>
-      !cohort.isServantsCohort && rule.cohortId != cohort.id
-      ? rule.cohortName
-      : null;
-
   bool _mayChange(GroupRule rule) =>
-      rule.canEdit && _inheritedFrom(rule) == null;
+      rule.canEdit && rule.inheritedInWords(cohort) == null;
 }
 
 abstract final class CohortRulesViewKeys extends WidgetKeys {
   static const Key empty = ValueKey((CohortRulesViewKeys, #empty));
+  static const Key endedTitle = ValueKey((CohortRulesViewKeys, #endedTitle));
   static const Key endedFold = ValueKey((CohortRulesViewKeys, #endedFold));
   static const Key endedLoading = ValueKey(
     (CohortRulesViewKeys, #endedLoading),

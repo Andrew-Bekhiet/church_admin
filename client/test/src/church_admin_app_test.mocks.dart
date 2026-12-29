@@ -323,13 +323,6 @@ class MockLoggingService extends _i1.Mock implements _i4.LoggingService {
   ) as _i9.Future<void>);
 
   @override
-  _i9.Future<void> dispose() => (super.noSuchMethod(
-    Invocation.method(#dispose, []),
-    returnValue: _i9.Future<void>.value(),
-    returnValueForMissingStub: _i9.Future<void>.value(),
-  ) as _i9.Future<void>);
-
-  @override
   _i9.Future<void> startSyncingWithFeatureFlags() => (super.noSuchMethod(
     Invocation.method(#startSyncingWithFeatureFlags, []),
     returnValue: _i9.Future<void>.value(),
@@ -414,6 +407,13 @@ class MockLoggingService extends _i1.Mock implements _i4.LoggingService {
     _i4.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
+    returnValue: _i9.Future<void>.value(),
+    returnValueForMissingStub: _i9.Future<void>.value(),
+  ) as _i9.Future<void>);
+
+  @override
+  _i9.Future<void> dispose() => (super.noSuchMethod(
+    Invocation.method(#dispose, []),
     returnValue: _i9.Future<void>.value(),
     returnValueForMissingStub: _i9.Future<void>.value(),
   ) as _i9.Future<void>);
@@ -1244,33 +1244,11 @@ class MockPersonsDAO extends _i1.Mock implements _i4.PersonsDAO {
 
   @override
   _i9.Future<_i4.PersonsGeolocationsResponse?> personsGeolocations({
-    List<_i4.UuidValue>? areasIds = const [],
-    List<_i4.UuidValue>? streetsIds = const [],
-    List<_i4.UuidValue>? familiesIds = const [],
-    List<_i4.UuidValue>? storesIds = const [],
-    List<_i4.UuidValue>? servicesIds = const [],
-    List<_i4.UuidValue>? classesIds = const [],
-    List<_i4.UuidValue>? groupsIds = const [],
-    bool? getAreas = false,
-    bool? getStreets = false,
-    bool? getFamilies = false,
-    bool? getStores = false,
-    bool? getPersons = false,
+    required _i4.GeomapOptions? options,
     String? personId,
   }) => (super.noSuchMethod(
     Invocation.method(#personsGeolocations, [], {
-      #areasIds: areasIds,
-      #streetsIds: streetsIds,
-      #familiesIds: familiesIds,
-      #storesIds: storesIds,
-      #servicesIds: servicesIds,
-      #classesIds: classesIds,
-      #groupsIds: groupsIds,
-      #getAreas: getAreas,
-      #getStreets: getStreets,
-      #getFamilies: getFamilies,
-      #getStores: getStores,
-      #getPersons: getPersons,
+      #options: options,
       #personId: personId,
     }),
     returnValue: _i9.Future<_i4.PersonsGeolocationsResponse?>.value(),
@@ -2473,8 +2451,8 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i9.Future<void> onTransition(
-    _i11.Bloc<dynamic, dynamic>? bloc,
-    _i11.Transition<dynamic, dynamic>? transition,
+    _i11.Bloc<Object?, Object?>? bloc,
+    _i11.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValue: _i9.Future<void>.value(),

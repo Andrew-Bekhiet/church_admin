@@ -1,0 +1,162 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// [ReadingItemForm] once a book is picked.
+class ReadingChaptersForm extends StatelessWidget {
+  final ReadingFormController form;
+  final BibleBook book;
+  final ValueChanged<NewReadingItem> onSubmit;
+
+  const ReadingChaptersForm({
+    required this.form,
+    required this.book,
+    required this.onSubmit,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([
+      form.fromChapter,
+      form.toChapter,
+      form.perDay,
+    ]),
+    builder: (context, _) {
+      final textTheme = TextTheme.of(context);
+      final (:from, :to) = form.sliderRange;
+      final perDay = form.perDay.fieldValue;
+      final reading = form.reading;
+
+      return Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 12,
+        children: [
+          ListTile(
+            contentPadding: EdgeInsetsDirectional.zero,
+            leading: const Icon(Symbols.menu_book),
+            title: Text(book.name, key: ReadingChaptersFormKeys.bookName),
+            trailing: TextButton(
+              key: ReadingChaptersFormKeys.changeBook,
+              onPressed: () => form.book.setValue(null),
+              child: const Text('تغيير'),
+            ),
+          ),
+          if (form.validRange case final typed?)
+            Text(
+              ReadingSpec(
+                book: book.code,
+                fromChapter: typed.from,
+                toChapter: typed.to,
+              ).chaptersInWords,
+              key: ReadingChaptersFormKeys.chapters,
+              style: textTheme.bodyLarge,
+            ),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            spacing: 12,
+            children: [
+              Expanded(
+                child: AdvancedTextInput<ReadingRangeError>(
+                  key: ReadingChaptersFormKeys.fromChapter,
+                  field: form.fromChapter,
+                  translateError: (_) => '',
+                  labelText: 'من إصحاح',
+                  keyboardType: TextInputType.number,
+                ),
+              ),
+              Expanded(
+                child: AdvancedTextInput<ReadingRangeError>(
+                  key: ReadingChaptersFormKeys.toChapter,
+                  field: form.toChapter,
+                  translateError: (_) => '',
+                  labelText: 'لحد إصحاح',
+                  keyboardType: TextInputType.number,
+                  textInputAction: TextInputAction.done,
+                ),
+              ),
+            ],
+          ),
+          if (form.rangeError case final error?)
+            AnnouncedErrorText(
+              error.messageFor(book),
+              textKey: ReadingChaptersFormKeys.chaptersError,
+            ),
+          if (book.chapters > 1)
+            RangeSlider(
+              key: ReadingChaptersFormKeys.chapterRange,
+              values: RangeValues(from.toDouble(), to.toDouble()),
+              min: 1,
+              max: book.chapters.toDouble(),
+              divisions: book.chapters - 1,
+              labels: RangeLabels(from.inArabicDigits, to.inArabicDigits),
+              onChanged: (range) => form.setChapters(
+                from: range.start.round(),
+                to: range.end.round(),
+              ),
+            ),
+          Row(
+            spacing: 8,
+            children: [
+              Expanded(
+                child: Text('إصحاحات في اليوم', style: textTheme.bodyMedium),
+              ),
+              NotebookStepper(
+                decrementKey: ReadingChaptersFormKeys.decrementPerDay,
+                incrementKey: ReadingChaptersFormKeys.incrementPerDay,
+                decrementTooltip: 'أقل',
+                incrementTooltip: 'أكتر',
+                onDecrement: form.canStepPerDay(-1)
+                    ? () => form.stepPerDay(-1)
+                    : null,
+                onIncrement: form.canStepPerDay(1)
+                    ? () => form.stepPerDay(1)
+                    : null,
+                child: Text(
+                  perDay.inArabicDigits,
+                  key: ReadingChaptersFormKeys.perDay,
+                  style: textTheme.titleMedium,
+                ),
+              ),
+            ],
+          ),
+          FilledButton(
+            key: ReadingChaptersFormKeys.submit,
+            style: SpiritualNotebookColors.of(context).submitButtonStyle,
+            onPressed: reading == null ? null : () => onSubmit(reading),
+            child: const Text('ضيف القراية'),
+          ),
+        ],
+      );
+    },
+  );
+}
+
+abstract final class ReadingChaptersFormKeys extends WidgetKeys {
+  static const Key bookName = ValueKey((ReadingChaptersFormKeys, #bookName));
+  static const Key changeBook = ValueKey((
+    ReadingChaptersFormKeys,
+    #changeBook,
+  ));
+  static const Key chapters = ValueKey((ReadingChaptersFormKeys, #chapters));
+  static const Key chapterRange = ValueKey(
+    (ReadingChaptersFormKeys, #chapterRange),
+  );
+  static const Key fromChapter = ValueKey((
+    ReadingChaptersFormKeys,
+    #fromChapter,
+  ));
+  static const Key toChapter = ValueKey((ReadingChaptersFormKeys, #toChapter));
+  static const Key chaptersError = ValueKey(
+    (ReadingChaptersFormKeys, #chaptersError),
+  );
+  static const Key perDay = ValueKey((ReadingChaptersFormKeys, #perDay));
+  static const Key decrementPerDay = ValueKey(
+    (ReadingChaptersFormKeys, #decrementPerDay),
+  );
+  static const Key incrementPerDay = ValueKey(
+    (ReadingChaptersFormKeys, #incrementPerDay),
+  );
+  static const Key submit = ValueKey((ReadingChaptersFormKeys, #submit));
+}

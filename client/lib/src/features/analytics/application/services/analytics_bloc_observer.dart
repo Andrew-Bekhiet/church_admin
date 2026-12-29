@@ -9,13 +9,18 @@ class AnalyticsBlocObserver extends BlocObserver {
   AnalyticsBlocObserver(this.analyticsService);
 
   @override
-  void onTransition(Bloc bloc, Transition transition) {
+  void onTransition(
+    Bloc<Object?, Object?> bloc,
+    Transition<Object?, Object?> transition,
+  ) {
     super.onTransition(bloc, transition);
 
     unawaited(_maybeIdentifyUser(transition));
   }
 
-  Future<void> _maybeIdentifyUser(Transition transition) async {
+  Future<void> _maybeIdentifyUser(
+    Transition<Object?, Object?> transition,
+  ) async {
     if (transition is! Transition<AuthEvent, AuthState>) {
       return;
     }

@@ -4,11 +4,18 @@ import 'package:material_ui/material_ui.dart';
 
 /// The books, and adding and removing them for the priest.
 class ServantLibraryLoadedView extends StatelessWidget {
+  // The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final ServantLibraryLoaded state;
   final Future<void> Function() onRefresh;
   final VoidCallback onAddBook;
   final ValueChanged<LibraryBook> onDeleteBook;
   final ValueChanged<LibraryBook> onOpenBook;
+
+  /// A book is being added, or those in [deletingBookIds] removed.
+  final bool isAdding;
+  final Set<String> deletingBookIds;
 
   const ServantLibraryLoadedView({
     required this.state,
@@ -16,6 +23,8 @@ class ServantLibraryLoadedView extends StatelessWidget {
     required this.onAddBook,
     required this.onDeleteBook,
     required this.onOpenBook,
+    this.isAdding = false,
+    this.deletingBookIds = const {},
     super.key,
   });
 
@@ -63,7 +72,12 @@ class ServantLibraryLoadedView extends StatelessWidget {
             FilledButton.icon(
               key: ServantLibraryScreenKeys.addBookButton,
               onPressed: isSubmitting ? null : onAddBook,
-              icon: const Icon(Symbols.add),
+              icon: isAdding
+                  ? const ServantInlineProgress(
+                      progressKey: ServantLibraryScreenKeys.addBookProgress,
+                      dimension: _iconSize,
+                    )
+                  : const Icon(Symbols.add),
               label: const Text('ضيف كتاب'),
             ),
           ],
@@ -86,6 +100,7 @@ class ServantLibraryLoadedView extends StatelessWidget {
                       key: ServantLibraryScreenKeys.bookTileFor(book.id),
                       book: book,
                       isSubmitting: isSubmitting,
+                      isDeleting: deletingBookIds.contains(book.id),
                       onOpen: () => onOpenBook(book),
                       onDelete: state.canManageBooks
                           ? () => onDeleteBook(book)

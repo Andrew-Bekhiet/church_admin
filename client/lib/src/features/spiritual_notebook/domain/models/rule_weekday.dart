@@ -7,7 +7,6 @@ part 'rule_weekday.g.dart';
 @coreModel
 @coreFromAndToJson
 class RuleWeekday with _$RuleWeekday {
-  /// [items] as the Core takes them in a written rule.
   static List<Json> _itemsToWrite(List<RuleItem> items) => [
     for (final item in items) item.toWriteJson(),
   ];

@@ -13,7 +13,7 @@ final class ScaffoldAttendanceUndoPresenter implements AttendanceUndoPresenter {
     required VoidCallback onUndo,
   }) {
     scaffoldMessenger
-      ..clearSnackBars()
+      ?..clearSnackBars()
       ..showSnackBar(
         SnackBar(
           content: Text(change.messageFor(personName)),
@@ -25,7 +25,7 @@ final class ScaffoldAttendanceUndoPresenter implements AttendanceUndoPresenter {
   @override
   void showError(String message) {
     scaffoldMessenger
-      ..clearSnackBars()
+      ?..clearSnackBars()
       ..showSnackBar(SnackBar(content: Text(message)));
   }
 }

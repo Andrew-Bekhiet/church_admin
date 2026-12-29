@@ -3,12 +3,13 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../material_ui_test_app.dart';
+import '../../shown_texts.dart';
 
 void main() {
   final third = StudyYear(order: 3, name: 'ثالثة');
   final fourth = StudyYear(order: 4, name: 'رابعة');
 
-  Class class$(String name, {required StudyYear from, StudyYear? to}) => Class(
+  Class class$(String name, {StudyYear? from, StudyYear? to}) => Class(
     id: name,
     name: name,
     studyYear: from,
@@ -31,7 +32,7 @@ void main() {
                 required $class,
                 required service,
                 required studyYear,
-              }) => Text($class.name),
+              }) => Text($class.name, key: ValueKey($class.id)),
             ),
           ),
         ),
@@ -47,8 +48,42 @@ void main() {
         class$('ثالثة ب', from: third),
       ]);
 
-      expect(find.text('ثالثة - رابعة'), findsOneWidget);
-      expect(find.text('ثالثة'), findsOneWidget);
+      expect(
+        tester.textIn(
+          find.byKey(
+            ServiceHierarchyClassesKeys.studyYearTitleFor(
+              third,
+              fourth.order,
+            ),
+          ),
+        ),
+        'ثالثة - رابعة',
+      );
+      expect(
+        tester.textIn(
+          find.byKey(
+            ServiceHierarchyClassesKeys.studyYearTitleFor(
+              third,
+              third.order,
+            ),
+          ),
+        ),
+        third.name,
+      );
     },
   );
+
+  testWidgets('classes without a study year are listed beside the others', (
+    tester,
+  ) async {
+    final choir = class$('كورال');
+    final scouts = class$('كشافة');
+    final graded = class$('ثالثة أ', from: third);
+
+    await showClassesOf(tester, [choir, graded, scouts]);
+
+    for (final shown in [choir, graded, scouts]) {
+      expect(find.byKey(ValueKey(shown.id)), findsOneWidget);
+    }
+  });
 }

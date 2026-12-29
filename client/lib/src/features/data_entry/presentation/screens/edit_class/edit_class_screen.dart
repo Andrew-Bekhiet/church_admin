@@ -36,7 +36,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
     return EditObjectScaffold<Class>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (class$) => ViewClassRoute(id: class$.id, $class: class$),
       nameHint: 'اسم الفصل',
       fields: Column(
@@ -50,6 +50,7 @@ class _EditClassScreenState extends State<EditClassScreen> {
             anyLabel: 'بنيــن و بنات',
           ),
           AdvancedSingleObjectSelectionField<Service, ObjectEditError>(
+            key: EditClassScreenKeys.serviceField,
             field: _form.service,
             label: 'الخدمة الحالية',
             translateError: ObjectEditError.messageOf,
@@ -59,15 +60,14 @@ class _EditClassScreenState extends State<EditClassScreen> {
           ),
           AdvancedFieldBuilder<Service?, ObjectEditError>(
             field: _form.service,
-            builder: (context, _, _) =>
-                AdvancedStudyYearRangeField<ObjectEditError>(
-                  key: EditClassScreenKeys.studyYears,
-                  field: _form.studyYears,
-                  label: 'السنوات الدراسية',
-                  translateError: _describe,
-                  studyYears: _metadata.studyYears,
-                  clearable: false,
-                ),
+            builder: (_, _, _) => AdvancedStudyYearRangeField<ObjectEditError>(
+              key: EditClassScreenKeys.studyYears,
+              field: _form.studyYears,
+              label: 'السنوات الدراسية',
+              translateError: _describe,
+              studyYears: _metadata.studyYears,
+              clearable: false,
+            ),
           ),
           AdvancedColorField<ObjectEditError>(
             field: _form.color,
@@ -98,6 +98,10 @@ class _EditClassScreenState extends State<EditClassScreen> {
   }
 }
 
-abstract final class EditClassScreenKeys {
-  static const Key studyYears = ValueKey('Edit Class Study Years Key');
+abstract final class EditClassScreenKeys extends WidgetKeys {
+  static const Key serviceField = ValueKey((
+    EditClassScreenKeys,
+    #serviceField,
+  ));
+  static const Key studyYears = ValueKey((EditClassScreenKeys, #studyYears));
 }

@@ -10,7 +10,6 @@ void main() {
   const savedInput = '01001111111';
   const otherValidInput = '01002222222';
   const incompleteInput = '0100';
-  const discardDialogTitle = EditPersonScreenHarness.discardDialogTitle;
 
   final person = Person(
     id: 'person-id',
@@ -46,7 +45,7 @@ void main() {
     await tester.enterText(phoneField(savedNumber.id), otherValidInput);
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsOneWidget);
+    harness.expectDiscardDialogShown(tester);
   });
 
   testWidgets('leaving after typing an incomplete number asks to discard', (
@@ -58,7 +57,7 @@ void main() {
     await tester.enterText(phoneField(savedNumber.id), incompleteInput);
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsOneWidget);
+    harness.expectDiscardDialogShown(tester);
   });
 
   testWidgets('leaving after adding an empty phone contact asks to discard', (
@@ -74,7 +73,7 @@ void main() {
     await tester.pumpAndSettle();
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsOneWidget);
+    harness.expectDiscardDialogShown(tester);
   });
 
   testWidgets(
@@ -96,7 +95,7 @@ void main() {
       await tester.enterText(newField, incompleteInput);
       await harness.pressBack(tester);
 
-      expect(find.text(discardDialogTitle), findsOneWidget);
+      harness.expectDiscardDialogShown(tester);
     },
   );
 
@@ -113,7 +112,7 @@ void main() {
     await tester.pumpAndSettle();
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsOneWidget);
+    harness.expectDiscardDialogShown(tester);
   });
 
   testWidgets('leaving after changing a number before the person has '
@@ -131,7 +130,7 @@ void main() {
     await tester.pumpAndSettle();
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsOneWidget);
+    harness.expectDiscardDialogShown(tester);
   });
 
   testWidgets('leaving after typing the saved number back in does not ask', (
@@ -144,8 +143,8 @@ void main() {
     await tester.enterText(phoneField(savedNumber.id), savedInput);
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(ConfirmationDialogKeys.title), findsNothing);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 
   testWidgets('leaving without changing anything does not ask', (tester) async {
@@ -154,7 +153,7 @@ void main() {
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
     await harness.pressBack(tester);
 
-    expect(find.text(discardDialogTitle), findsNothing);
-    expect(find.text('open'), findsOneWidget);
+    expect(find.byKey(ConfirmationDialogKeys.title), findsNothing);
+    expect(find.byKey(EditPersonScreenHarnessKeys.openButton), findsOneWidget);
   });
 }

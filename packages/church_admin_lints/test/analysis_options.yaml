@@ -1,0 +1,5 @@
+include: ../../../analysis_options.shared_test.yaml
+
+solid_lints:
+  diagnostics:
+    no_magic_number: false

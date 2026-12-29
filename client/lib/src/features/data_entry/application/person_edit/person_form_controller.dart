@@ -9,6 +9,9 @@ import 'package:uuid/uuid.dart' show Uuid;
 class PersonFormController extends AdvancedFormController {
   final PersonEditIntent intent;
   final PersonsDAO _persons;
+  final FamiliesDAO _families;
+  final AddressFormServices _addressServices;
+  final LoggingService _loggingService;
   final PhotoUploader _photoUploader;
   final User? _currentUser;
   final OutOfSightAfterSave _outOfSight;
@@ -41,8 +44,20 @@ class PersonFormController extends AdvancedFormController {
     canHaveFamilyNumbers: () => household.canHaveFamilyNumbers,
     analyticsService: _analyticsService,
   );
-  late final PersonHouseholdFormController household;
-  late final PersonMembershipsFormController memberships;
+  late final household = PersonHouseholdFormController(
+    startingPerson: _startingPerson,
+    isCreate: isCreate,
+    families: _families,
+    addressServices: _addressServices,
+  );
+  late final memberships = PersonMembershipsFormController(
+    startingPerson: _startingPerson,
+    isCreate: isCreate,
+    persons: _persons,
+    currentUser: _currentUser,
+    analyticsService: _analyticsService,
+    loggingService: _loggingService,
+  );
   late final work = PersonWorkFormController(person: _startingPerson);
   late final maritalStatusAndType = PersonMaritalStatusAndTypeFormController(
     person: _startingPerson,
@@ -57,6 +72,17 @@ class PersonFormController extends AdvancedFormController {
     person: _startingPerson,
     recordedByUserId: _currentUser?.uid,
   );
+
+  List<PersonFormSection> get _sections => [
+    identity,
+    household,
+    memberships,
+    work,
+    maritalStatusAndType,
+    churchAndSpiritual,
+    hobbiesTagsAndNotes,
+    pastoralDates,
+  ];
 
   bool get isCreate => intent is CreatePerson;
 
@@ -125,12 +151,12 @@ class PersonFormController extends AdvancedFormController {
   PersonFormController({
     required this.intent,
     required this._persons,
-    required FamiliesDAO families,
-    required AddressFormServices addressServices,
+    required this._families,
+    required this._addressServices,
     required this._photoUploader,
     required this._currentUser,
     required this._analyticsService,
-    required LoggingService loggingService,
+    required this._loggingService,
   }) : _outOfSight = OutOfSightAfterSave(_currentUser),
        _startingPerson = switch (intent) {
          UpdatePerson(:final personWithRelationIds) => personWithRelationIds,
@@ -140,21 +166,6 @@ class PersonFormController extends AdvancedFormController {
          debugName: 'person',
          validationMode: ValidationMode.onUserInteraction,
        ) {
-    household = PersonHouseholdFormController(
-      startingPerson: _startingPerson,
-      isCreate: isCreate,
-      families: families,
-      addressServices: addressServices,
-    );
-    memberships = PersonMembershipsFormController(
-      startingPerson: _startingPerson,
-      isCreate: isCreate,
-      persons: _persons,
-      currentUser: _currentUser,
-      analyticsService: _analyticsService,
-      loggingService: loggingService,
-    );
-
     registerFields([photo, color]);
     addSubform(identity);
     addSubform(phones);
@@ -186,8 +197,7 @@ class PersonFormController extends AdvancedFormController {
     if (!isCreate) unawaited(memberships.loadSavedMemberships());
   }
 
-  Person toPerson() => value.subforms
-      .whereType<PersonFormSection>()
+  Person toPerson() => _sections
       .fold(
         _startingPerson.copyWith(color: color.fieldValue),
         (person, section) => section.editedVersionOf(person),

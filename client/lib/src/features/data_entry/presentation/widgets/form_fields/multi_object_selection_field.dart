@@ -54,13 +54,14 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
         final selection = ListSelectionCubit.alwaysActive(
           state.value ?? const {},
         );
-        final rslt = await showDialog(
+        final rslt = await showDialog<Set<T>?>(
           context: state.context,
           builder: (context) {
             return AlertDialog(
               title: Text('اختيار $labelText'),
               actions: [
                 OutlinedButton(
+                  key: MultiObjectSelectionFieldKeys.doneButton,
                   onPressed: () => Navigator.of(
                     context,
                   ).pop(selection.state.selectedOfType<T>()),
@@ -84,15 +85,17 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
                           controller.filteredObjectsStream,
                           (query, objects) => objects.isEmpty ? query : null,
                         ),
-                        builder: (context, snapshot) {
+                        builder: (_, snapshot) {
                           if (snapshot.data case final newName?) {
                             return Padding(
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: OutlinedButton.icon(
+                                key: MultiObjectSelectionFieldKeys
+                                    .addCustomButton,
                                 icon: const Icon(Symbols.add),
                                 onPressed: () async {
                                   final customObject = await onCreateCustom
-                                      ?.call(search.value!);
+                                      ?.call(newName);
                                   if (search.isClosed) return;
                                   if (customObject != null) {
                                     selection.select(customObject);
@@ -134,7 +137,7 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
           if (nullable) focusScope.nextFocus();
         }
       },
-      decoration: (context, state) {
+      decoration: (_, state) {
         final inputDecoration = InputDecoration(
           labelText: labelText,
           errorText: state.errorText,
@@ -160,4 +163,15 @@ class MultiObjectSelectionField<T extends Viewable> extends StatelessWidget {
       builder: builder,
     );
   }
+}
+
+abstract final class MultiObjectSelectionFieldKeys extends WidgetKeys {
+  static const Key doneButton = ValueKey((
+    MultiObjectSelectionFieldKeys,
+    #doneButton,
+  ));
+  static const Key addCustomButton = ValueKey((
+    MultiObjectSelectionFieldKeys,
+    #addCustomButton,
+  ));
 }

@@ -36,6 +36,10 @@ mixin _$RuleItem {
                 other.title == _this.title) &&
             (identical(other.reading, _this.reading) ||
                 other.reading == _this.reading) &&
+            (identical(other.question, _this.question) ||
+                other.question == _this.question) &&
+            (identical(other.verses, _this.verses) ||
+                other.verses == _this.verses) &&
             (identical(other.source, _this.source) ||
                 other.source == _this.source) &&
             (identical(other.ownTarget, _this.ownTarget) ||
@@ -56,6 +60,8 @@ mixin _$RuleItem {
       _this.core,
       _this.title,
       _this.reading,
+      _this.question,
+      _this.verses,
       _this.source,
       _this.ownTarget,
       _this.raisedBy,
@@ -65,7 +71,7 @@ mixin _$RuleItem {
   @override
   String toString() {
     final _this = this as RuleItem;
-    return 'RuleItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
+    return 'RuleItem(key: ${_this.key}, type: ${_this.type}, target: ${_this.target}, core: ${_this.core}, title: ${_this.title}, reading: ${_this.reading}, question: ${_this.question}, verses: ${_this.verses}, source: ${_this.source}, ownTarget: ${_this.ownTarget}, raisedBy: ${_this.raisedBy})';
   }
 }
 
@@ -84,9 +90,12 @@ abstract mixin class $RuleItemCopyWith<$Res> {
     ItemSource? source,
     int? ownTarget,
     ItemSource? raisedBy,
+    RuleQuestion? question,
+    RuleVerses? verses,
   });
 
   $ReadingSpecCopyWith<$Res>? get reading;
+  $RuleQuestionCopyWith<$Res>? get question;
 }
 
 /// @nodoc
@@ -110,6 +119,8 @@ class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
     Object? source = freezed,
     Object? ownTarget = freezed,
     Object? raisedBy = freezed,
+    Object? question = freezed,
+    Object? verses = freezed,
   }) {
     return _then(
       RuleItem(
@@ -149,6 +160,14 @@ class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
             ? _self.raisedBy
             : raisedBy // ignore: cast_nullable_to_non_nullable
                   as ItemSource?,
+        question: freezed == question
+            ? _self.question
+            : question // ignore: cast_nullable_to_non_nullable
+                  as RuleQuestion?,
+        verses: freezed == verses
+            ? _self.verses
+            : verses // ignore: cast_nullable_to_non_nullable
+                  as RuleVerses?,
       ),
     );
   }
@@ -164,6 +183,20 @@ class _$RuleItemCopyWithImpl<$Res> implements $RuleItemCopyWith<$Res> {
 
     return $ReadingSpecCopyWith<$Res>(_self.reading!, (value) {
       return _then(_self.copyWith(reading: value));
+    });
+  }
+
+  /// Create a copy of RuleItem
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $RuleQuestionCopyWith<$Res>? get question {
+    if (_self.question == null) {
+      return null;
+    }
+
+    return $RuleQuestionCopyWith<$Res>(_self.question!, (value) {
+      return _then(_self.copyWith(question: value));
     });
   }
 }

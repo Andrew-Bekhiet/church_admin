@@ -6,9 +6,13 @@ class ServantPrefsCard extends StatelessWidget {
   final List<NotificationPref> prefs;
   final void Function(NotificationPref pref, bool enabled) onSetPrefEnabled;
 
+  /// The kinds being switched.
+  final Set<String> savingKinds;
+
   const ServantPrefsCard({
     required this.prefs,
     required this.onSetPrefEnabled,
+    this.savingKinds = const {},
     super.key,
   });
 
@@ -33,8 +37,10 @@ class ServantPrefsCard extends StatelessWidget {
             children: [
               for (final (i, pref) in prefs.indexed) ...[
                 if (i > 0) const Divider(height: 1),
-                SwitchListTile(
-                  key: ServantPrefsCardKeys.prefFor(pref.kind),
+                ServantSettingTile(
+                  tileKey: ServantPrefsCardKeys.prefFor(pref.kind),
+                  progressKey: ServantPrefsCardKeys.progressFor(pref.kind),
+                  isSaving: savingKinds.contains(pref.kind),
                   title: Text(
                     pref.label,
                     key: ServantPrefsCardKeys.titleFor(pref.kind),
@@ -57,6 +63,9 @@ class ServantPrefsCard extends StatelessWidget {
 
 abstract final class ServantPrefsCardKeys extends WidgetKeys {
   static const Key self = ValueKey((ServantPrefsCardKeys, #self));
+
+  static Key progressFor(String kind) =>
+      ValueKey((ServantPrefsCardKeys, #progressFor, kind));
 
   static Key prefFor(String kind) =>
       ValueKey((ServantPrefsCardKeys, #prefFor, kind));

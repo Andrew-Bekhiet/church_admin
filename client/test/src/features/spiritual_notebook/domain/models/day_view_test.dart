@@ -105,6 +105,23 @@ void main() {
     });
   });
 
+  group('DayView with a question of a type this version does not know', () {
+    test('keeps it a question only, not a ring or a drop of water', () {
+      for (final core in [false, true]) {
+        final day = DayView.fromJson({
+          'day': '2026-12-22',
+          'items': [
+            {'key': 'q_0a1b2c3d', 'type': 'count', 'target': 1, 'core': core},
+          ],
+        });
+
+        expect(day.questionItems, hasLength(1));
+        expect(day.counterItems, isEmpty);
+        expect(day.waterItems, isEmpty);
+      }
+    });
+  });
+
   group('DayRangeItem', () {
     test('reads a day of the week strip', () {
       expect(

@@ -7,10 +7,9 @@ part 'edit_request.g.dart';
 @coreModel
 @coreFromJson
 class EditRequest with _$EditRequest {
-  /// `applied_in` of a Church Admin person's request.
+  // `applied_in` of a Church Admin person's request.
   static const String _appliedInChurchAdmin = 'church_admin';
 
-  /// The fields at [key] that this version knows.
   static Object? _knownFields(Map<dynamic, dynamic> json, String key) => {
     for (final MapEntry(:key, :value)
         in (CoreJson.objectOrNull(json, key) ?? const {}).entries)

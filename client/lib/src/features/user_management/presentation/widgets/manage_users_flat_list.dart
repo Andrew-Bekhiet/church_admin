@@ -17,7 +17,7 @@ class ManageUsersFlatList extends StatelessWidget {
       padding: const EdgeInsets.all(2),
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
       itemCount: users.length + 1,
-      itemBuilder: (context, index) {
+      itemBuilder: (_, index) {
         if (index == users.length) {
           return ManageUsersListFooter(isLoading: isLoading);
         }

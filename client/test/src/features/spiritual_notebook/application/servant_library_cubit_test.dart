@@ -42,6 +42,14 @@ void main() {
       notify: true,
     );
 
+    final limitedBook = AddBookSheetResult(
+      title: filledIn.title,
+      driveUrl: filledIn.driveUrl,
+      notify: true,
+      stages: const {LibraryStage.prep, LibraryStage.servant},
+      notifyText: 'كتاب جميل للصوم',
+    );
+
     setUp(() {
       supervisionApi = MockCoreSupervisionApi();
     });
@@ -133,9 +141,7 @@ void main() {
         when(
           () => supervisionApi.addLibraryBook(
             opId: any(named: 'opId'),
-            title: filledIn.title,
-            driveUrl: filledIn.driveUrl,
-            notify: true,
+            book: filledIn,
           ),
         ).thenAnswer((_) async => newBook);
 
@@ -164,11 +170,7 @@ void main() {
         when(
           () => supervisionApi.addLibraryBook(
             opId: any(named: 'opId'),
-            title: any(named: 'title'),
-            driveUrl: any(named: 'driveUrl'),
-            notify: any(named: 'notify'),
-            stages: any(named: 'stages'),
-            notifyText: any(named: 'notifyText'),
+            book: limitedBook,
           ),
         ).thenAnswer((_) async => newBook);
 
@@ -178,23 +180,11 @@ void main() {
         );
       },
       seed: () => const ServantLibraryLoaded(books: [], canManageBooks: true),
-      act: (cubit) => cubit.addBook(
-        AddBookSheetResult(
-          title: filledIn.title,
-          driveUrl: filledIn.driveUrl,
-          notify: true,
-          stages: const {LibraryStage.prep, LibraryStage.servant},
-          notifyText: 'كتاب جميل للصوم',
-        ),
-      ),
+      act: (cubit) => cubit.addBook(limitedBook),
       verify: (_) => verify(
         () => supervisionApi.addLibraryBook(
           opId: any(named: 'opId'),
-          title: filledIn.title,
-          driveUrl: filledIn.driveUrl,
-          notify: true,
-          stages: ['prep', 'servant'],
-          notifyText: 'كتاب جميل للصوم',
+          book: limitedBook,
         ),
       ),
     );
@@ -205,9 +195,7 @@ void main() {
         when(
           () => supervisionApi.addLibraryBook(
             opId: any(named: 'opId'),
-            title: filledIn.title,
-            driveUrl: filledIn.driveUrl,
-            notify: true,
+            book: filledIn,
           ),
         ).thenAnswer((_) async => newBook);
 
@@ -225,9 +213,7 @@ void main() {
       verify: (_) => verifyNever(
         () => supervisionApi.addLibraryBook(
           opId: any(named: 'opId'),
-          title: any(named: 'title'),
-          driveUrl: any(named: 'driveUrl'),
-          notify: any(named: 'notify'),
+          book: filledIn,
         ),
       ),
     );

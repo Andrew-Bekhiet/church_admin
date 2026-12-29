@@ -73,7 +73,7 @@ class UserPersonLinkField extends StatelessWidget {
 
               cubit.selectPerson(LinkExistingPerson(selected));
             },
-            builder: (context, state) => switch (state.value) {
+            builder: (_, state) => switch (state.value) {
               final person? => ObjectSelectionPreview(person),
               null => null,
             },
@@ -92,12 +92,17 @@ class UserPersonLinkField extends StatelessWidget {
   }
 }
 
-abstract final class UserPersonLinkFieldKeys {
-  static const Key linkExistingPersonSegment = ValueKey(
-    'Link Existing Person Segment Key',
-  );
-  static const Key createNewPersonSegment = ValueKey(
-    'Create New Person Segment Key',
-  );
-  static const Key personField = ValueKey('User Person Field Key');
+abstract final class UserPersonLinkFieldKeys extends WidgetKeys {
+  static const Key linkExistingPersonSegment = ValueKey((
+    UserPersonLinkFieldKeys,
+    #linkExistingPersonSegment,
+  ));
+  static const Key createNewPersonSegment = ValueKey((
+    UserPersonLinkFieldKeys,
+    #createNewPersonSegment,
+  ));
+  static const Key personField = ValueKey((
+    UserPersonLinkFieldKeys,
+    #personField,
+  ));
 }
