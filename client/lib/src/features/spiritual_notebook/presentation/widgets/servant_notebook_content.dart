@@ -22,6 +22,7 @@ class ServantNotebookContent extends StatelessWidget {
   /// Records a sacrament on the shown day.
   final ValueChanged<SacramentKind> onRecordSacrament;
   final ValueChanged<ProgressSnapshot>? onOpenProgress;
+  final ValueChanged<DayItem>? onOpenQuestion;
 
   const ServantNotebookContent({
     required this.state,
@@ -31,6 +32,7 @@ class ServantNotebookContent extends StatelessWidget {
     required this.onMarkItem,
     required this.onRecordSacrament,
     this.onOpenProgress,
+    this.onOpenQuestion,
     super.key,
   });
 
@@ -98,6 +100,7 @@ class ServantNotebookContent extends StatelessWidget {
                 onRecordConfession: shownDay == state.today
                     ? () => onRecordSacrament(SacramentKind.confession)
                     : null,
+                onOpenQuestion: onOpenQuestion,
               ),
             ),
           ),

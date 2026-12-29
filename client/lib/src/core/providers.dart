@@ -536,6 +536,9 @@ final Provider<UserDataWiper> userDataWiperProvider = Provider<UserDataWiper>(
           )
           ..register(
             () => unawaited(ref.read(offlineMarkQueueProvider).clear()),
+          )
+          ..register(
+            () => unawaited(ref.read(answerDraftStoreProvider).clear()),
           );
 
     ref.onDispose(wiper.dispose);
@@ -669,6 +672,10 @@ final coreGroupRulesApiProvider = Provider<CoreGroupRulesApi>(
 
 final coreQuestionsApiProvider = Provider<CoreQuestionsApi>(
   (ref) => CoreQuestionsApi(http: ref.watch(coreHttpClientProvider)),
+);
+
+final answerDraftStoreProvider = Provider<AnswerDraftStore>(
+  (ref) => AnswerDraftStore(),
 );
 
 final offlineMarkQueueProvider = Provider<OfflineMarkQueue>(
