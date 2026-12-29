@@ -33,9 +33,13 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   final bool canToggleAudience;
   final Set<DateTime> recordedDays;
 
-  int? get absentCount => (presentCount != null && eligibleCount != null)
-      ? (eligibleCount! - presentCount!).clamp(0, eligibleCount!)
-      : null;
+  int? get absentCount => switch ((presentCount, eligibleCount)) {
+    (final present?, final eligible?) => (eligible - present).clamp(
+      0,
+      eligible,
+    ),
+    _ => null,
+  };
 
   bool get isSearching => searchQuery?.isNotEmpty ?? false;
 

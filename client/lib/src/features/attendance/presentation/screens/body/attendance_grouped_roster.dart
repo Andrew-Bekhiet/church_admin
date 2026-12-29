@@ -22,13 +22,6 @@ class AttendanceGroupedRoster extends StatefulWidget {
       _AttendanceGroupedRosterState();
 }
 
-abstract final class AttendanceGroupedRosterKeys extends WidgetKeys {
-  static Key sectionFor(AttendanceRosterSectionKey section) =>
-      ValueKey((AttendanceGroupedRosterKeys, #sectionFor, section));
-  static Key headerFor(AttendanceRosterSectionKey section) =>
-      ValueKey((AttendanceGroupedRosterKeys, #headerFor, section));
-}
-
 class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
   final Set<AttendanceRosterSectionKey> _collapsedKeys = {};
 
@@ -65,10 +58,10 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
               SliverFixedExtentList.builder(
                 itemExtent: AttendancePersonCard.kCardExtent,
                 itemCount: _isShownCollapsed(key) ? 0 : entries.length,
-                itemBuilder: (context, index) {
+                itemBuilder: (_, index) {
                   final entry = entries[index];
                   final isListedOnce =
-                      widget.isSearching || entry.servedStudyYears.length < 2;
+                      widget.isSearching || !entry.servesSeveralStudyYears;
 
                   return HeroMode(
                     enabled: isListedOnce,
@@ -112,4 +105,11 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
       _collapsedKeys.add(key);
     });
   }
+}
+
+abstract final class AttendanceGroupedRosterKeys extends WidgetKeys {
+  static Key sectionFor(AttendanceRosterSectionKey section) =>
+      ValueKey((AttendanceGroupedRosterKeys, #sectionFor, section));
+  static Key headerFor(AttendanceRosterSectionKey section) =>
+      ValueKey((AttendanceGroupedRosterKeys, #headerFor, section));
 }

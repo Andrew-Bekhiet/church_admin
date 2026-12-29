@@ -66,7 +66,7 @@ class _EditFamilyScreenState extends State<EditFamilyScreen> {
       child: EditObjectScaffold<Family>(
         form: _form,
         saveCubit: _saveCubit,
-        canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+        canDelete: (_) => _currentUser?.canDeleteData() ?? false,
         detailsRouteOf: (family) =>
             ViewFamilyRoute(id: family.id, family: family),
         movedOutOfSightMessage: EditFamilyScreen.movedOutOfSightMessage,

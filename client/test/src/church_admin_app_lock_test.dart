@@ -116,6 +116,7 @@ void main() {
 }
 
 AuthBloc _signedInAuthBloc() {
+  final recordedBeyondAnySpiritDataAgeLimit = DateTime.utc(2100);
   const user = AuthUser(
     uid: 'uid',
     email: 'email',
@@ -130,9 +131,12 @@ AuthBloc _signedInAuthBloc() {
     person: Person(
       id: 'id',
       name: 'name',
-      lastKodas: LastRecordedByInfo(time: DateTime.now(), recordedBy: 'uid'),
+      lastKodas: LastRecordedByInfo(
+        time: recordedBeyondAnySpiritDataAgeLimit,
+        recordedBy: 'uid',
+      ),
       lastConfession: LastRecordedByInfo(
-        time: DateTime.now(),
+        time: recordedBeyondAnySpiritDataAgeLimit,
         recordedBy: 'uid',
       ),
     ),

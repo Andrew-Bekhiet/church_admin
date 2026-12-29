@@ -8,11 +8,6 @@ import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../utils.dart';
 
-abstract final class ViewableObjectListSelectionTestKeys extends WidgetKeys {
-  static Key itemFor(String id) =>
-      ValueKey((ViewableObjectListSelectionTestKeys, #itemFor, id));
-}
-
 void main() {
   final persons = [
     Person(id: 'p1', name: 'مينا'),
@@ -193,4 +188,9 @@ void main() {
     expect(selection.state.selected, {persons[0]});
     expect(isShownSelected(tester, persons[0].id), isTrue);
   });
+}
+
+abstract final class ViewableObjectListSelectionTestKeys extends WidgetKeys {
+  static Key itemFor(String id) =>
+      ValueKey((ViewableObjectListSelectionTestKeys, #itemFor, id));
 }

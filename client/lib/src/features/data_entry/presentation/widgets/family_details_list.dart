@@ -41,8 +41,8 @@ class FamilyDetailsList extends StatelessWidget {
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(family));
                   Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ViewGeodataMap(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ViewGeodataMap(
                         initialGeomapOptions: GeomapOptions(
                           selectedFamilies: {family},
                         ),
@@ -82,15 +82,17 @@ class FamilyDetailsList extends StatelessWidget {
         ),
         ListTile(
           title: const Text('المنطقة'),
-          subtitle: family.address?.area != null
-              ? ViewableObjectCard(family.address!.area!)
-              : null,
+          subtitle: switch (family.address?.area) {
+            final area? => ViewableObjectCard(area),
+            null => null,
+          },
         ),
         ListTile(
           title: const Text('الشارع'),
-          subtitle: family.address?.street != null
-              ? ViewableObjectCard(family.address!.street!)
-              : null,
+          subtitle: switch (family.address?.street) {
+            final street? => ViewableObjectCard(street),
+            null => null,
+          },
         ),
         HistoryProperty(
           name: 'أخر افتقاد',

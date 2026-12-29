@@ -27,7 +27,8 @@ class HistoryDAO {
         ),
         operationName: operationName,
         variables: variables(request),
-        parserFn: db.parser.singleListParser(
+        parserFn: (data) => db.parser.parsePage(
+          data,
           LastRecordedByInfo.fromJson,
           pageSize: request.pageSize,
         ),
@@ -52,9 +53,9 @@ class HistoryDAO {
         Input_HistoryEditHistoryBoolExp(
           recordId: Input_UuidComparisonExp($_eq: id.toUuid()),
         ),
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryEditHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -81,9 +82,9 @@ class HistoryDAO {
         Input_HistoryVisitHistoryBoolExp(
           isFatherVisit: Input_BooleanComparisonExp($_eq: fatherVisit),
         ),
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryVisitHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -98,9 +99,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryCallHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -115,9 +116,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryConfessionHistoryBoolExp(
-            dayId: Input_DateComparisonExp($_lt: request.cursor!.time),
+            dayId: Input_DateComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -132,9 +133,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryKodasHistoryBoolExp(
-            dayId: Input_DateComparisonExp($_lt: request.cursor!.time),
+            dayId: Input_DateComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -149,9 +150,9 @@ class HistoryDAO {
       personId: personId.toUuid(),
       limit: request.pageSize,
       where: [
-        if (request.cursor != null)
+        if (request.cursor case final cursor?)
           Input_HistoryVisitHistoryBoolExp(
-            time: Input_TimestamptzComparisonExp($_lt: request.cursor!.time),
+            time: Input_TimestamptzComparisonExp($_lt: cursor.time),
           ),
       ],
     ).toJson(),
@@ -181,8 +182,9 @@ class HistoryDAO {
           personId: personId.toUuid(),
           lastCall: lastCall,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(Person.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
         ),
       ),
     );
@@ -202,8 +204,9 @@ class HistoryDAO {
           personId: personId.toUuid(),
           lastConfession: lastConfession,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(Person.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) => db.parser.parseSingleOrNull(data, Person.fromJson),
         ),
       ),
     );
@@ -282,8 +285,10 @@ class HistoryDAO {
           personId: personId.toUuid(),
           lastVisit: lastVisit,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(LastRecordedByInfo.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) =>
+              db.parser.parseSingleOrNull(data, LastRecordedByInfo.fromJson),
         ),
       ),
     );
@@ -305,8 +310,10 @@ class HistoryDAO {
           lastVisit: lastVisit,
           isFatherVisit: isFatherVisit,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(LastRecordedByInfo.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) =>
+              db.parser.parseSingleOrNull(data, LastRecordedByInfo.fromJson),
         ),
       ),
     );
@@ -326,8 +333,10 @@ class HistoryDAO {
           streetId: streetId.toUuid(),
           lastVisit: lastVisit,
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(
-          db.parser.singleOrNullParser(LastRecordedByInfo.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(
+          data,
+          (data) =>
+              db.parser.parseSingleOrNull(data, LastRecordedByInfo.fromJson),
         ),
       ),
     );

@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
+import '../../../shown_texts.dart';
 import '../../../utils.dart';
 
 void main() {
@@ -157,8 +158,16 @@ void main() {
       await pumpView(tester, analysis);
 
       expect(find.byType(SingleDayKpisSummaryGrid), findsOne);
-      expect(find.text('من أصل 2'), findsOne);
-      expect(find.text('لا يوجد سجل حضور خلال هذه الفترة'), findsNothing);
+      expect(
+        tester.textIn(
+          find.descendant(
+            of: find.byKey(SingleDayKpisSummaryGridKeys.attendedTile),
+            matching: find.byKey(AttendanceKpiTileKeys.caption),
+          ),
+        ),
+        'من أصل 2',
+      );
+      expect(find.byKey(EmptyAttendanceMessageKeys.message), findsNothing);
     },
   );
 
@@ -174,7 +183,10 @@ void main() {
 
       await pumpView(tester, analysis);
 
-      expect(find.text('لا يوجد سجل حضور خلال هذه الفترة'), findsOne);
+      expect(
+        tester.textIn(find.byKey(EmptyAttendanceMessageKeys.message)),
+        'لا يوجد سجل حضور خلال هذه الفترة',
+      );
       expect(find.byType(SingleDayKpisSummaryGrid), findsNothing);
     },
   );
@@ -214,9 +226,6 @@ void main() {
       matching: find.byKey(AttendanceBreakdownCardKeys.rowFor(index)),
     );
 
-    Finder textIn(Finder parent, String text) =>
-        find.descendant(of: parent, matching: find.text(text));
-
     Finder inServantsCard(Key key) =>
         find.descendant(of: servantsCard, matching: find.byKey(key));
 
@@ -234,10 +243,10 @@ void main() {
       await tester.tap(inServantsCard(AttendanceBreakdownCardKeys.header));
       await tester.pumpAndSettle();
 
-      expect(textIn(rowAt(0), first.name), findsOne);
-      expect(textIn(rowAt(0), '1 من 1'), findsOne);
-      expect(textIn(rowAt(1), second.name), findsOne);
-      expect(textIn(rowAt(1), '1 من 2'), findsOne);
+      expect(tester.textsIn(rowAt(0)), contains(first.name));
+      expect(tester.textsIn(rowAt(0)), contains('1 من 1'));
+      expect(tester.textsIn(rowAt(1)), contains(second.name));
+      expect(tester.textsIn(rowAt(1)), contains('1 من 2'));
     });
 
     testWidgets('have their total, each counted once, under the pie while the '
@@ -256,17 +265,17 @@ void main() {
       final lastLine = inServantsCard(AttendanceBreakdownCardKeys.totalLine);
       final header = inServantsCard(AttendanceBreakdownCardKeys.header);
 
-      expect(textIn(underPie, '1 من 2'), findsOne);
+      expect(tester.textsIn(underPie), contains('1 من 2'));
       expect(lastLine, findsNothing);
 
       await tester.tap(header);
       await tester.pumpAndSettle();
       expect(underPie, findsNothing);
-      expect(textIn(lastLine, '1 من 2'), findsOne);
+      expect(tester.textsIn(lastLine), contains('1 من 2'));
 
       await tester.tap(header);
       await tester.pumpAndSettle();
-      expect(textIn(underPie, '1 من 2'), findsOne);
+      expect(tester.textsIn(underPie), contains('1 من 2'));
       expect(lastLine, findsNothing);
     });
 
@@ -339,7 +348,7 @@ void main() {
       await tester.pumpAndSettle();
 
       for (final (index, studyYear) in studyYears.indexed) {
-        expect(textIn(rowAt(index), studyYear.name), findsOne);
+        expect(tester.textsIn(rowAt(index)), contains(studyYear.name));
       }
     });
 
@@ -354,11 +363,10 @@ void main() {
       );
 
       expect(
-        textIn(
+        tester.textsIn(
           inServantsCard(AttendanceBreakdownCardKeys.totalUnderPie),
-          '0 من 2',
         ),
-        findsOne,
+        contains('0 من 2'),
       );
       expect(
         tester

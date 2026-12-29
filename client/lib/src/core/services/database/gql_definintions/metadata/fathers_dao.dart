@@ -17,7 +17,7 @@ class FathersDAO extends DAOBase<Father>
   CreateObjectConfig<Father> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateFather,
     varsConstructor: _createFatherVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson),
+    parserFn: (data) => db.parser.parseSingle(data, fromJson),
   );
 
   FathersDAO({

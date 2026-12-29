@@ -14,6 +14,7 @@ import 'package:spot/spot.dart';
 
 import '../../../../fakes/fake_device_info.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import 'biometrics_auth_screen_test.mocks.dart';
 
@@ -84,7 +85,10 @@ void main() {
     await tester.pumpAndSettle();
 
     spot<AlertDialog>().spotText('كلمة سر خاطئة!').existsOnce();
-    expect(find.text('كلمة سر خاطئة!'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(BiometricsAuthScreenKeys.wrongPasswordTitle)),
+      'كلمة سر خاطئة!',
+    );
   });
 
   testWidgets(
@@ -113,7 +117,10 @@ void main() {
         'another attempt',
       );
 
-      expect(find.text('تعذر التحقق، حاول مرة أخرى'), findsNothing);
+      expect(
+        tester.errorIn(find.byKey(BiometricsAuthScreenKeys.passwordFieldKey)),
+        isNull,
+      );
     },
   );
 
@@ -164,9 +171,11 @@ void main() {
     await act.tap(spotKey(BiometricsAuthScreenKeys.submitButtonKey));
     await tester.pumpAndSettle();
 
-    expect(find.text('كلمة سر خاطئة!').hitTestable(), findsOneWidget);
+    final title = find.byKey(BiometricsAuthScreenKeys.wrongPasswordTitle);
+    expect(title.hitTestable(), findsOneWidget);
+    expect(tester.textIn(title), 'كلمة سر خاطئة!');
     expect(
-      Directionality.of(tester.element(find.text('كلمة سر خاطئة!'))),
+      Directionality.of(tester.element(title)),
       TextDirection.rtl,
     );
   });

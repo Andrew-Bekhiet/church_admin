@@ -12,7 +12,6 @@ enum MedalConditionType {
 
   static const String _locale = 'ar_EG';
 
-  /// «توصل للمستوى التاني»: the levels the medals name in words.
   static const List<String> _levelInWords = [
     'الأول',
     'التاني',
@@ -76,8 +75,8 @@ enum MedalConditionType {
     ),
   };
 
-  /// [one] and [two] stand alone; [few] (3 to 10) and [many] follow the
-  /// number.
+  // [one] and [two] stand alone; [few] (3 to 10) and [many] follow the
+  // number.
   String _counted(
     int count, {
     required String one,

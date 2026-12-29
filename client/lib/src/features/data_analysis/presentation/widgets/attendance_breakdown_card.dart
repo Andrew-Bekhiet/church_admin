@@ -6,6 +6,8 @@ import 'package:tinycolor2/tinycolor2.dart';
 /// Shows the total under the pie while closed, and as the last line of the list
 /// while open.
 class AttendanceBreakdownCard extends StatefulWidget {
+  static const int _hueCircleDegrees = 360;
+
   final AttendanceBreakdown breakdown;
 
   const AttendanceBreakdownCard({required this.breakdown, super.key});
@@ -13,20 +15,6 @@ class AttendanceBreakdownCard extends StatefulWidget {
   @override
   State<AttendanceBreakdownCard> createState() =>
       _AttendanceBreakdownCardState();
-}
-
-abstract final class AttendanceBreakdownCardKeys extends WidgetKeys {
-  static const Key header = ValueKey((AttendanceBreakdownCardKeys, #header));
-  static const Key totalUnderPie = ValueKey((
-    AttendanceBreakdownCardKeys,
-    #totalUnderPie,
-  ));
-  static const Key totalLine = ValueKey((
-    AttendanceBreakdownCardKeys,
-    #totalLine,
-  ));
-  static Key rowFor(int index) =>
-      ValueKey((AttendanceBreakdownCardKeys, #rowFor, index));
 }
 
 class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
@@ -44,7 +32,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
       clipBehavior: Clip.antiAlias,
       child: Expansible(
         controller: _expansion,
-        headerBuilder: (context, animation) => MergeSemantics(
+        headerBuilder: (_, animation) => MergeSemantics(
           child: Semantics(
             button: true,
             expanded: _expansion.isExpanded,
@@ -118,7 +106,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
             ),
           ),
         ),
-        bodyBuilder: (context, animation) => FadeTransition(
+        bodyBuilder: (_, animation) => FadeTransition(
           opacity: animation,
           child: Padding(
             padding: const EdgeInsets.only(bottom: 12),
@@ -168,7 +156,7 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
     return switch (audience) {
       AttendanceRosterAudienceView.persons => switch (rows[index].color) {
         null || Colors.transparent => colorScheme.primary.spin(
-          index * 360 / rows.length,
+          index * AttendanceBreakdownCard._hueCircleDegrees / rows.length,
         ),
         final color => color,
       },
@@ -193,4 +181,18 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
     _expansion.dispose();
     super.dispose();
   }
+}
+
+abstract final class AttendanceBreakdownCardKeys extends WidgetKeys {
+  static const Key header = ValueKey((AttendanceBreakdownCardKeys, #header));
+  static const Key totalUnderPie = ValueKey((
+    AttendanceBreakdownCardKeys,
+    #totalUnderPie,
+  ));
+  static const Key totalLine = ValueKey((
+    AttendanceBreakdownCardKeys,
+    #totalLine,
+  ));
+  static Key rowFor(int index) =>
+      ValueKey((AttendanceBreakdownCardKeys, #rowFor, index));
 }

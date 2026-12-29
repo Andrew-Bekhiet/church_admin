@@ -4,6 +4,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -52,7 +53,10 @@ void main() {
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
-    expect(find.text(ObjectEditError.nameRequired.message), findsOneWidget);
+    expect(
+      tester.errorIn(harness.nameField),
+      ObjectEditError.nameRequired.message,
+    );
     expect(harness.areasDAO.createdObjects, isEmpty);
   });
 
@@ -161,7 +165,10 @@ void main() {
     await tester.pump();
     await tester.pump(const Duration(seconds: 1));
 
-    expect(find.text(const DeletingObject().message), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(ObjectSaveProgressMessageKeys.message)),
+      const DeletingObject().message,
+    );
     deleteGate.complete();
     await tester.pumpAndSettle();
   });

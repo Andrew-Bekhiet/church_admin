@@ -68,7 +68,7 @@ void main() {
     });
 
     test('keeps the location the address already had', () async {
-      const savedLocation = Point(30.0500, 31.2400);
+      const savedLocation = Point(30.05, 31.24);
       final controller = fixture.controllerFor(
         const Address(houseCode: '12', geolocation: savedLocation),
       )..chooseStreet(mainStreet);

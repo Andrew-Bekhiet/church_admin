@@ -27,7 +27,7 @@ void main() {
     testament: BibleTestament.oldTestament,
   );
 
-  late List<NewRuleItem?> closedWith;
+  late List<AddRuleItemResult?> closedWith;
   late int bookLoads;
 
   Future<void> openWith(
@@ -42,7 +42,7 @@ void main() {
         builder: (context) => TextButton(
           key: openSheet,
           onPressed: () async => closedWith.add(
-            await showModalBottomSheet<NewRuleItem>(
+            await showModalBottomSheet<AddRuleItemResult>(
               context: context,
               isScrollControlled: true,
               builder: (_) => AddRuleItemSheet(
@@ -82,9 +82,24 @@ void main() {
     expect(
       [
         for (final choice in AddRuleItemChoice.values)
-          find.byKey(AddRuleItemSheetKeys.choiceFor(choice)),
+          if (choice != AddRuleItemChoice.question &&
+              choice != AddRuleItemChoice.verses)
+            find.byKey(AddRuleItemSheetKeys.choiceFor(choice)),
       ],
       everyElement(findsOneWidget),
+    );
+    // Offered only where questions are written.
+    expect(
+      find.byKey(
+        AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.question),
+      ),
+      findsNothing,
+    );
+    expect(
+      find.byKey(
+        AddRuleItemSheetKeys.choiceFor(AddRuleItemChoice.verses),
+      ),
+      findsNothing,
     );
   });
 
@@ -105,7 +120,7 @@ void main() {
     await choose(tester, AddRuleItemChoice.program);
     await tapKey(tester, AddRuleItemSheetKeys.programItemFor(metanoia.key));
 
-    expect(closedWith, [const NewProgramItem(metanoia)]);
+    expect(closedWith, [const AddNewItem(NewProgramItem(metanoia))]);
   });
 
   testWidgets('«بند حر» with no title says so and stays open', (
@@ -137,7 +152,9 @@ void main() {
     await tapKey(tester, CustomItemFormKeys.submit);
 
     expect(closedWith, [
-      const NewCustomItem(title: 'زيارة', type: CoreItemType.count, target: 3),
+      const AddNewItem(
+        NewCustomItem(title: 'زيارة', type: CoreItemType.count, target: 3),
+      ),
     ]);
   });
 
@@ -179,14 +196,16 @@ void main() {
     await openWith(tester);
     await choose(tester, AddRuleItemChoice.reading);
     await tapKey(tester, BibleBookPickerKeys.bookFor(acts.code));
-    await tapKey(tester, ReadingItemFormKeys.submit);
+    await tapKey(tester, ReadingChaptersFormKeys.submit);
 
     expect(closedWith, [
-      const NewReadingItem(
-        book: acts,
-        fromChapter: 1,
-        toChapter: 28,
-        chaptersPerDay: 1,
+      const AddNewItem(
+        NewReadingItem(
+          book: acts,
+          fromChapter: 1,
+          toChapter: 28,
+          chaptersPerDay: 1,
+        ),
       ),
     ]);
   });
@@ -198,7 +217,7 @@ void main() {
 
     expect(
       tester
-          .widget<RangeSlider>(find.byKey(ReadingItemFormKeys.chapterRange))
+          .widget<RangeSlider>(find.byKey(ReadingChaptersFormKeys.chapterRange))
           .max,
       acts.chapters,
     );
@@ -209,11 +228,11 @@ void main() {
     await choose(tester, AddRuleItemChoice.reading);
     await tapKey(tester, BibleBookPickerKeys.bookFor(acts.code));
     for (int tap = 0; tap < 12; tap++) {
-      await tapKey(tester, ReadingItemFormKeys.incrementPerDay);
+      await tapKey(tester, ReadingChaptersFormKeys.incrementPerDay);
     }
 
     expect(
-      tester.widget<Text>(find.byKey(ReadingItemFormKeys.perDay)).data,
+      tester.widget<Text>(find.byKey(ReadingChaptersFormKeys.perDay)).data,
       ReadingSpec.maxChaptersPerDay.inArabicDigits,
     );
   });

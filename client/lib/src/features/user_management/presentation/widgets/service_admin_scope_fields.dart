@@ -48,7 +48,7 @@ class ServiceAdminScopeFields extends StatelessWidget {
                     ]),
                   ),
             ),
-            builder: (context, state) => Text(
+            builder: (_, state) => Text(
               state.value?.name ?? 'جميع السنوات الدراسية في الخدمة',
               key: ServiceAdminScopeFieldsKeys.studyYearLabel,
             ),

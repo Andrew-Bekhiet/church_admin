@@ -71,6 +71,7 @@ class OrderByWidget extends StatelessWidget {
         ),
         if (onRemoved != null)
           IconButton(
+            key: OrderByWidgetKeys.removeButton,
             onPressed: onRemoved,
             icon: const Icon(Symbols.clear),
           ),
@@ -79,6 +80,10 @@ class OrderByWidget extends StatelessWidget {
   }
 }
 
-abstract final class OrderByWidgetKeys {
-  static const directionToggle = Key('OrderByWidget.directionToggle');
+abstract final class OrderByWidgetKeys extends WidgetKeys {
+  static const directionToggle = ValueKey((
+    OrderByWidgetKeys,
+    #directionToggle,
+  ));
+  static const Key removeButton = ValueKey((OrderByWidgetKeys, #removeButton));
 }

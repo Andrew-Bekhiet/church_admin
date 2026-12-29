@@ -71,7 +71,7 @@ class _SendMessageScreenState extends State<SendMessageScreen> {
     return BlocProvider.value(
       value: _cubit,
       child: BlocBuilder<MessageRunCubit, MessageRunState>(
-        builder: (context, state) => switch (state) {
+        builder: (_, state) => switch (state) {
           final MessageRunSending sending => MessageQueueView(
             title: widget.action.label,
             labels: _labels,

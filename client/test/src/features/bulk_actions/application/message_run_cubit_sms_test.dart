@@ -123,7 +123,12 @@ void main() {
       openAndSettle(cubit, async);
       async.elapse(MessageRunCubit.nextChatDelay);
     }),
-    verify: (_) => verify(() => composingTo(mina, minaPhone)),
+    verify: (cubit) => expect(
+      MessageRunCubitFixture.sendingStateOf(
+        cubit,
+      ).recipients.map((recipient) => recipient.status),
+      [RecipientStatus.sent, RecipientStatus.sent, RecipientStatus.pending],
+    ),
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
@@ -142,7 +147,11 @@ void main() {
       openAndSettle(cubit, async);
       async.elapse(MessageRunCubit.nextChatDelay - oneSecond);
     }),
-    verify: (_) => verifyNever(() => composingTo(mina, minaPhone)),
+    verify: (cubit) {
+      final state = MessageRunCubitFixture.sendingStateOf(cubit);
+      expect(state.recipients.last.status, RecipientStatus.pending);
+      expect(state.secondsBeforeNextChat, 1);
+    },
   );
 
   blocTest<MessageRunCubit, MessageRunState>(
@@ -211,6 +220,10 @@ void main() {
       cubit.skipCurrent();
       async.elapse(MessageRunCubit.nextChatDelay);
     }),
-    verify: (_) => verifyNever(() => composingTo(peter, peterPhone)),
+    verify: (cubit) {
+      final state = MessageRunCubitFixture.sendingStateOf(cubit);
+      expect(state.current.person.id, peter.id);
+      expect(state.chatState, CurrentChatState.unopened);
+    },
   );
 }

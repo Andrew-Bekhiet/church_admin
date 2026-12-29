@@ -119,21 +119,20 @@ class _ViewAreaState extends State<ViewArea> {
       objectId: widget.areaId,
       object: widget.area,
       objectStream: stream,
-      childrenTypes: const [Street, Family, Person, Store],
       tabsContentBuilders: {
-        Street: (context) => OrderedViewableObjectList(
+        Street: (_) => OrderedViewableObjectList(
           arrangementController: _streetsArrangement,
           objectsController: _streetsController,
         ),
-        Family: (context) => OrderedViewableObjectList(
+        Family: (_) => OrderedViewableObjectList(
           arrangementController: _familiesArrangement,
           objectsController: _familiesController,
         ),
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
-        Store: (context) => OrderedViewableObjectList(
+        Store: (_) => OrderedViewableObjectList(
           arrangementController: _storesArrangement,
           objectsController: _storesController,
         ),
@@ -173,8 +172,8 @@ class _ViewAreaState extends State<ViewArea> {
                 onPressed: () {
                   AnalyticsService.I.track(EntityMapShow(area));
                   Navigator.of(context).push(
-                    MaterialPageRoute(
-                      builder: (context) => ViewGeodataMap(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ViewGeodataMap(
                         initialGeomapOptions: GeomapOptions(
                           selectedAreas: {area},
                         ),
@@ -208,9 +207,12 @@ class _ViewAreaState extends State<ViewArea> {
           ),
           ListTile(
             title: const Text('الخدام المسؤولين'),
-            subtitle: area.adminUsers?.isNotEmpty ?? false
-                ? AdminUsers(users: area.adminUsers!)
-                : const Text('لا يوجد خدام محددين للمنطقة'),
+            subtitle: switch (area.adminUsers) {
+              final adminUsers? when adminUsers.isNotEmpty => AdminUsers(
+                users: adminUsers,
+              ),
+              _ => const Text('لا يوجد خدام محددين للمنطقة'),
+            },
           ),
         ]),
       ),
@@ -226,7 +228,7 @@ class _ViewAreaState extends State<ViewArea> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
       ),
-      bottomNavBarBuilder: (context, tabController) => TabbedTotalCountLabel(
+      bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
           _streetsController: 'شارع',
@@ -298,13 +300,12 @@ class _ViewAreaState extends State<ViewArea> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _streetsArrangement,
-      1 => _familiesArrangement,
-      2 => _personsArrangement,
-      3 => _storesArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _streetsArrangement,
+      _familiesArrangement,
+      _personsArrangement,
+      _storesArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }
