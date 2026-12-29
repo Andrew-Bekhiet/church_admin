@@ -1,7 +1,7 @@
 import { https } from "firebase-functions/v2";
 import { DateTime } from "luxon";
-import { errorMessageOf } from "../error_message_of";
-import { hasuraAdminSecret, khenEtfiCoreEventsSecret } from "../secrets";
+import { errorMessageOf } from "../platform/pure/error_message_of";
+import { hasuraAdminSecret, khenEtfiCoreEventsSecret } from "../platform/secrets";
 import { applyCoreEventOnce } from "./application/apply_core_event_once";
 import { CoreEventOutcome, coreEvent } from "./domain/core_event";
 import { isSignedByCoreWithinTolerance } from "./domain/core_event_signature";

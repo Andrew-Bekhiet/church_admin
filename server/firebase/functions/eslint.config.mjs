@@ -58,7 +58,7 @@ export default defineConfig([
   },
   {
     files: ["src/**/*.ts"],
-    ignores: ["src/hasura/hasura_data_or_throw.ts"],
+    ignores: ["src/platform/hasura/hasura_data_or_throw.ts"],
     rules: {
       "no-restricted-imports": ["error", {
         paths: [{ name: "axios", message: onlyThroughTheTransport }],

@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { churchWideAssignmentsOf } from "../domain/khen_etfi_church_wide_assignment";
 import { KhenEtfiCohortId } from "../domain/khen_etfi_membership";
 import { KhenEtfiSacramentDate } from "../domain/khen_etfi_sacrament";

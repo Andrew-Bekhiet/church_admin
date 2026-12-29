@@ -14,7 +14,7 @@ import {
   runNightlyKhenEtfiReconciliationOf,
 } from "../../src/khen_etfi/application/run_nightly_khen_etfi_reconciliation";
 import { syncPersonToKhenEtfi } from "../../src/khen_etfi/application/sync_person_to_khen_etfi";
-import { KhenEtfiCoreClient } from "../../src/khen_etfi/core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../../src/khen_etfi/data/khen_etfi_core_client";
 import {
   FakeKhenEtfiCore,
   coreErrorOf,

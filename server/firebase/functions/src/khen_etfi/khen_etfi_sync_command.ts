@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { errorMessageOf } from "../error_message_of";
+import { errorMessageOf } from "../platform/pure/error_message_of";
 import { differencesLeftAfterResendIn, reconcileRunDifferencesOf } from "./application/reconcile_khen_etfi_kind";
 import { KhenEtfiOutcomeTally } from "./application/refresh_khen_etfi_records";
 import {
@@ -9,8 +9,8 @@ import {
 } from "./application/khen_etfi_counts_side_by_side";
 import { planKhenEtfiFirstSync, runKhenEtfiFirstSync } from "./application/run_khen_etfi_first_sync";
 import { runNightlyKhenEtfiReconciliation } from "./application/run_nightly_khen_etfi_reconciliation";
-import { KhenEtfiCallPacer } from "./core/khen_etfi_call_pacer";
-import { KhenEtfiCoreClient } from "./core/khen_etfi_core_client";
+import { KhenEtfiCallPacer } from "./data/khen_etfi_call_pacer";
+import { KhenEtfiCoreClient } from "./data/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS } from "./domain/khen_etfi_record";
 
 const REQUIRED_ENVIRONMENT = [

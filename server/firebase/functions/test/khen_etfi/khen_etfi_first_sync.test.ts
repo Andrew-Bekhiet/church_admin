@@ -9,7 +9,7 @@ import {
 import {
   KHEN_ETFI_CORE_COLLECTION_OF_KIND,
   KhenEtfiCoreClient,
-} from "../../src/khen_etfi/core/khen_etfi_core_client";
+} from "../../src/khen_etfi/data/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS } from "../../src/khen_etfi/domain/khen_etfi_record";
 import { KhenEtfiSacramentDate } from "../../src/khen_etfi/domain/khen_etfi_sacrament";
 import { FakeKhenEtfiCore, personPath, startFakeKhenEtfiCore } from "../support/fake_khen_etfi_core";

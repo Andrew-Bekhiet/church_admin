@@ -1,5 +1,5 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { canonicalEmail } from "./canonical_email";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { canonicalEmail } from "../domain/canonical_email";
 
 export interface ClaimableUser {
   uid: string;
@@ -20,22 +20,6 @@ export async function getUidOfAuthId(authId: string): Promise<string | null> {
   });
 
   return data["authUsersData"][0]?.["uid"] ?? null;
-}
-
-export async function getUserName(uid: string): Promise<string | null> {
-  const data = await hasuraDataOrThrow({
-    query: `
-      query getUserName($uid: uuid!) {
-        authUsersDataByPk(uid: $uid) {
-          name
-        }
-      }
-    `,
-    variables: { uid },
-    operationName: "getUserName",
-  });
-
-  return data["authUsersDataByPk"]?.["name"] ?? null;
 }
 
 export async function tryClaimInvitation({

@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { KhenEtfiUserRecord } from "../domain/khen_etfi_user";
 import { APPROVED_PERMISSION } from "../domain/khen_etfi_user_source_rows";
 

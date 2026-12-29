@@ -1,6 +1,6 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { AdminOnEntry } from "../caller_manages_scopes";
-import { canonicalEmail } from "./canonical_email";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { AdminOnEntry } from "../domain/caller_manages_scopes";
+import { canonicalEmail } from "../domain/canonical_email";
 
 export async function getAllAvailablePermissions(): Promise<string[]> {
   const data = await hasuraDataOrThrow({

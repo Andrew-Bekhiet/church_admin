@@ -3,7 +3,7 @@ import {
   KHEN_ETFI_CORE_COLLECTION_OF_KIND,
   KhenEtfiCoreClient,
   KhenEtfiReconcileRunConflict,
-} from "../core/khen_etfi_core_client";
+} from "../data/khen_etfi_core_client";
 import { storedKhenEtfiSyncStateOf } from "../data/khen_etfi_sync_state";
 import {
   KHEN_ETFI_SYNC_STATE_PAGE_SIZE,

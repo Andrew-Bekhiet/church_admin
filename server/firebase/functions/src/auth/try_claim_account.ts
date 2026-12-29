@@ -1,9 +1,10 @@
 import { getAuth } from "firebase-admin/auth";
 import { getRemoteConfig } from "firebase-admin/remote-config";
 import { https } from "firebase-functions/v2";
-import { assertUserEmailVerified, defaultHasuraClaims } from "../common";
-import { nullIfHasuraFails } from "../hasura/null_if_hasura_fails";
+import { assertUserEmailVerified } from "../platform/callables/assert_caller";
+import { nullIfHasuraFails } from "../platform/hasura/null_if_hasura_fails";
 import { findUserByEmail, getUidOfAuthId, tryLinkAuthAccount } from "./data/accounts";
+import { defaultHasuraClaims } from "./domain/default_hasura_claims";
 
 const enableAccountClaimingByEmailKey = "enableAccountClaimingByEmail";
 

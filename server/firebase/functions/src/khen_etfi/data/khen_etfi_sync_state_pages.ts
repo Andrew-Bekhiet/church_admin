@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { KHEN_ETFI_SYNC_KINDS, KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 
 export const KHEN_ETFI_SYNC_STATE_PAGE_SIZE = 1000;

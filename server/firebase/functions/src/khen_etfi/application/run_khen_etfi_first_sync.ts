@@ -1,5 +1,5 @@
 import { DateTime } from "luxon";
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../data/khen_etfi_core_client";
 import { KHEN_ETFI_SYNC_KINDS } from "../domain/khen_etfi_record";
 import { KhenEtfiCountsSideBySide, countsSideBySide } from "./khen_etfi_counts_side_by_side";
 import {

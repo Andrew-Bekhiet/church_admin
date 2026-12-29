@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { DateTime } from "luxon";
 import { describe, it, vi } from "vitest";
 import { recordFingerprintPunchesAndMarkSynced } from "../../../src/fingerprint/application/record_fingerprint_punches_and_mark_synced";
-import { cairoWallClockAt } from "../../../src/cairo_time";
+import { cairoWallClockAt } from "../../../src/platform/pure/cairo_time";
 import { HasuraRequestBody, hasuraRequestsDuring } from "../../support/faulty_hasura";
 import { instant } from "../../support/instant";
 import {

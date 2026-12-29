@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { FATHER_PERSON_TYPE_NAME, MOTHER_PERSON_TYPE_NAME } from "../domain/khen_etfi_person";
 import { OwnedContact, Parent, PersonToUpdate } from "../domain/khen_etfi_person_update";
 

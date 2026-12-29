@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 
 export async function isStudyYearDefined(order: number): Promise<boolean> {
   const data = await hasuraDataOrThrow({

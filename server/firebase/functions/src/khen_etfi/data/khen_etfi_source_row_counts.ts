@@ -1,4 +1,4 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
 import { KhenEtfiSyncKind } from "../domain/khen_etfi_record";
 import { HUMAN_USER_TYPE } from "../domain/khen_etfi_user";
 import {

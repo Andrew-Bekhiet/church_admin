@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { beforeEach, describe, it } from "vitest";
-import { exportData } from "../../src/export/export";
+import { exportData } from "../../src/export/export_data";
 import { seedCallerHolding } from "../support/account_seeds";
 import { answerToApp, errorAnswer } from "../support/callables";
 import { FakeFirebaseAuth, FakeStorage } from "../support/fake_firebase";

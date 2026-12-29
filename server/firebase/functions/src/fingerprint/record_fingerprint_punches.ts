@@ -1,8 +1,8 @@
 import { defineSecret } from "firebase-functions/params";
 import { https } from "firebase-functions/v2";
 import { DateTime } from "luxon";
-import { isSameSecret } from "../is_same_secret";
-import { hasuraAdminSecret } from "../secrets";
+import { isSameSecret } from "../platform/pure/is_same_secret";
+import { hasuraAdminSecret } from "../platform/secrets";
 import {
   FingerprintPunchesReport,
   recordFingerprintPunchesAndMarkSynced,

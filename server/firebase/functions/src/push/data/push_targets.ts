@@ -1,5 +1,5 @@
-import { HasuraRefusal, hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { PushTarget, distinctPushTargetsOf } from "../push_target";
+import { HasuraRefusal, hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { PushTarget, distinctPushTargetsOf } from "../domain/push_target";
 
 const ONE_OWNER_PER_INSTALLATION_ID_INDEX = "users_fcm_tokens_one_owner_per_installation_id_idx";
 

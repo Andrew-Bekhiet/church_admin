@@ -1,12 +1,12 @@
 import { onSchedule } from "firebase-functions/v2/scheduler";
 import { DateTime } from "luxon";
-import { hasuraAdminSecret, khenEtfiCoreUrl, khenEtfiIntegrationKey } from "../secrets";
+import { hasuraAdminSecret, khenEtfiCoreUrl, khenEtfiIntegrationKey } from "../platform/secrets";
 import {
   runNightlyKhenEtfiHousekeeping,
   runNightlyKhenEtfiReconciliationOf,
 } from "./application/run_nightly_khen_etfi_reconciliation";
-import { KhenEtfiCallPacer } from "./core/khen_etfi_call_pacer";
-import { KhenEtfiCoreClient } from "./core/khen_etfi_core_client";
+import { KhenEtfiCallPacer } from "./data/khen_etfi_call_pacer";
+import { KhenEtfiCoreClient } from "./data/khen_etfi_core_client";
 import { KhenEtfiSyncKind } from "./domain/khen_etfi_record";
 
 const LONGEST_TIMEOUT_OF_A_SCHEDULED_FUNCTION_SECONDS = 1800;

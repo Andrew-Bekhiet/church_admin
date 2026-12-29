@@ -1,5 +1,5 @@
-import { hasuraDataOrThrow } from "../../hasura/hasura_data_or_throw";
-import { PushTarget, distinctPushTargetsOf } from "../../push/push_target";
+import { hasuraDataOrThrow } from "../../platform/hasura/hasura_data_or_throw";
+import { PushTarget, distinctPushTargetsOf } from "../../push/domain/push_target";
 import { KhenEtfiPermissionHolder, holdsKhenEtfiPermission } from "../domain/khen_etfi_permission_holder";
 import { KhenEtfiPush } from "../domain/khen_etfi_push";
 import {

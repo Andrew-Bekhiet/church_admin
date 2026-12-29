@@ -1,4 +1,4 @@
-import { KhenEtfiCoreClient } from "../core/khen_etfi_core_client";
+import { KhenEtfiCoreClient } from "../data/khen_etfi_core_client";
 import { HasuraTableEvent, oldAndNewRowsOf } from "../domain/hasura_table_event";
 import {
   CLASS_COLUMNS_DECIDING_CLASS_MEMBERSHIP,
