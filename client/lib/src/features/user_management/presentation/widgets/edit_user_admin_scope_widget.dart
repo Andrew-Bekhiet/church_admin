@@ -2,7 +2,7 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_indicator.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_scope_action_buttons.dart';

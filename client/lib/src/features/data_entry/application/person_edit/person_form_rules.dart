@@ -1,9 +1,9 @@
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_household_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_memberships_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_work_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:church_admin/src/features/data_entry/domain/out_of_sight_after_save.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';

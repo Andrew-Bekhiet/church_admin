@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
@@ -10,7 +11,6 @@ import 'package:church_admin/src/features/advanced_search/presentation/widgets/a
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/field_path_picker.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';

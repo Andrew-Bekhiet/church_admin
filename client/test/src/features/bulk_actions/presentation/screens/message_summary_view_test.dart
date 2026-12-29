@@ -1,6 +1,7 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
@@ -12,7 +13,6 @@ import 'package:church_admin/src/features/bulk_actions/presentation/widgets/shar
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/summary/message_summary_group.dart';
 import 'package:church_admin/src/features/bulk_actions/utils/recipient_status_color.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

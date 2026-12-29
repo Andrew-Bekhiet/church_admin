@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';

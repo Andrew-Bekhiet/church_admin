@@ -1,5 +1,6 @@
 import 'dart:ui';
 
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -9,7 +10,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 

@@ -1,9 +1,9 @@
-import 'package:church_admin/src/features/data_entry/application/image_picker_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/photo_picker_app_bar.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_app_bar_photo.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/photo_picker_app_bar.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_app_bar_photo.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../shown_texts.dart';

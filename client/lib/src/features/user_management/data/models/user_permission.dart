@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/domain/models/labeled_enum.dart';
+import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:collection/collection.dart';

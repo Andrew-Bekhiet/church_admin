@@ -9,13 +9,13 @@ import 'dart:async' as _i6;
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
     as _i2;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i4;
 import 'package:church_admin/src/core/repos/sync_kv_store.dart' as _i7;
 import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart'
     as _i3;
 import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart'
     as _i5;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
-    as _i4;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint

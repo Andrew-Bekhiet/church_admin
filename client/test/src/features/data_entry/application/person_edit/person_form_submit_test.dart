@@ -7,7 +7,7 @@ import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_save_outcome.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_save_progress.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/photo_change.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 

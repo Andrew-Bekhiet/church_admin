@@ -10,6 +10,8 @@ import 'dart:async' as _i27;
 import 'package:bloc/bloc.dart' as _i38;
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
     as _i26;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i44;
 import 'package:church_admin/src/core/services/database/dao_base.dart' as _i43;
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart'
     as _i2;
@@ -69,8 +71,6 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
     as _i35;
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i33;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
-    as _i44;
 import 'package:church_admin/src/features/initialization/application/initialization_service.dart'
     as _i30;
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart'

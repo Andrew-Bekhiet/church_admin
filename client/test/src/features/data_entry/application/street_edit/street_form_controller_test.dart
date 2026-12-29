@@ -1,8 +1,8 @@
 import 'package:church_admin/src/features/data_entry/application/street_edit/street_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/domain/street_edit/street_edit_intent.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:flutter_test/flutter_test.dart';
 

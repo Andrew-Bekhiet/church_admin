@@ -8,7 +8,6 @@ import 'package:church_admin/src/core/services/database/gql_definintions/familie
 import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
 import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
-import 'package:church_admin/src/features/data_entry/application/object_edit/photo_uploader.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_church_and_spiritual_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_rules.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
@@ -19,7 +18,6 @@ import 'package:church_admin/src/features/data_entry/application/person_edit/per
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_memberships_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_pastoral_dates_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_work_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/data_entry/domain/out_of_sight_after_save.dart';
@@ -29,7 +27,9 @@ import 'package:church_admin/src/features/data_entry/domain/person_edit/person_e
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_save_outcome.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_save_progress.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/photo_change.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/photo_uploader.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Color;

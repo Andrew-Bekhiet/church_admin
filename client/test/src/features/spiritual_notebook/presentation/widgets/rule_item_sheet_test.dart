@@ -1,6 +1,6 @@
 import 'dart:ui';
 
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';

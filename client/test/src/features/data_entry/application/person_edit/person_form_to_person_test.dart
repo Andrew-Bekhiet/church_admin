@@ -6,7 +6,6 @@ import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
@@ -16,7 +15,8 @@ import 'package:church_admin/src/features/data_entry/domain/models/study_year.da
 import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/photo_change.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/photo_change.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:flutter/painting.dart';
 import 'package:flutter_test/flutter_test.dart';

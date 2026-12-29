@@ -1,6 +1,6 @@
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/tappable_form_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';

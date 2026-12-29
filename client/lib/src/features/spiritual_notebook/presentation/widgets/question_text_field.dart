@@ -1,6 +1,6 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/utils/arabic_digits.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';

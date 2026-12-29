@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_list_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/symbols.dart';

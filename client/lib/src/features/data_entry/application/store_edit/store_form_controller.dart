@@ -2,14 +2,14 @@ import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families_dao.dart';
 import 'package:church_admin/src/features/data_entry/application/address/address_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
-import 'package:church_admin/src/features/data_entry/application/object_edit/object_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_values.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/domain/store_edit/store_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/data_entry/utils/searchable_dao_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/object_form_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/utils/searchable_dao_list_controller.dart';
 import 'package:uuid/uuid.dart' show Uuid;
 
 class StoreFormController extends ObjectFormController<Store> {

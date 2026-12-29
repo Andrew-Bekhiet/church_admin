@@ -4,14 +4,14 @@ import 'package:church_admin/src/features/data_entry/application/person_edit/per
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person_state.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditChurchAndSpiritualSection extends StatelessWidget {

@@ -14,8 +14,10 @@ import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/services/geocoding/geocoder.dart';
 import 'package:church_admin/src/core/services/geocoding/nominatim_geocoder.dart';
 import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
 import 'package:church_admin/src/core/services/post_hog_client.dart';
 import 'package:church_admin/src/core/services/router/app_router.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
 import 'package:church_admin/src/core/services/screen_capture_attempts_api.g.dart'
     show screenCaptureAttempts;
 import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
@@ -27,11 +29,9 @@ import 'package:church_admin/src/features/analytics/application/services/analyti
 import 'package:church_admin/src/features/analytics/data/repos/post_hog_analytics_provider.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/bulk_actions_registry.dart';
 import 'package:church_admin/src/features/data_entry/application/contacts_service.dart';
-import 'package:church_admin/src/features/data_entry/application/image_picker_service.dart';
-import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/data_entry/application/location_parsing_service.dart';
-import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/home/application/home_cubit.dart';
 import 'package:church_admin/src/features/home/data/home_daily_data_repository.dart';
 import 'package:church_admin/src/features/home/data/sayings.dart';

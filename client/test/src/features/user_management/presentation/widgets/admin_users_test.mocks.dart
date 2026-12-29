@@ -10,18 +10,17 @@ import 'dart:io' as _i6;
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
     as _i7;
+import 'package:church_admin/src/core/domain/entity/viewable.dart' as _i12;
 import 'package:church_admin/src/core/repos/sync_kv_store.dart' as _i4;
 import 'package:church_admin/src/core/services/router/app_route.dart' as _i11;
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart'
+    as _i10;
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart'
     as _i13;
-import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart'
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart'
     as _i15;
-import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart'
-    as _i10;
-import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart'
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart'
     as _i16;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart'
-    as _i12;
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart'
     as _i8;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart' as _i5;

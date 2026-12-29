@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/shared_count_subscription.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
@@ -15,7 +16,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/filter.d
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
 import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:meta/meta.dart';
 import 'package:rxdart/rxdart.dart';

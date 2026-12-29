@@ -10,7 +10,7 @@ import 'package:church_admin/src/features/data_analysis/presentation/widgets/emp
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_attendance_trend_chart.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_attendance_view.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

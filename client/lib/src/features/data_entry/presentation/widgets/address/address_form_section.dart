@@ -10,7 +10,7 @@ import 'package:church_admin/src/features/data_entry/presentation/widgets/addres
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_preview.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/location_update_reminder_card.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/address/suggested_address_card.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/tappable_input_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';

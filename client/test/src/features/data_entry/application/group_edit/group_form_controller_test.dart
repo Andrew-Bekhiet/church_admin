@@ -2,7 +2,7 @@ import 'package:church_admin/src/features/data_entry/application/group_edit/grou
 import 'package:church_admin/src/features/data_entry/domain/group_edit/group_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/fake_services_dao.dart';

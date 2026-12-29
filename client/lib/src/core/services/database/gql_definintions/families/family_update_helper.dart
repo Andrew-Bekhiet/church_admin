@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/domain/entity/id.dart';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/services/database/diff.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/families/__generated__/mutations.gql.dart';
@@ -6,8 +7,7 @@ import 'package:church_admin/src/core/services/database/iterable_difference_resu
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_changes.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/id.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_update_not_saved_exception.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
 import 'package:collection/collection.dart';
 import 'package:uuid/enums.dart';
 import 'package:uuid/uuid.dart' show UuidValue;

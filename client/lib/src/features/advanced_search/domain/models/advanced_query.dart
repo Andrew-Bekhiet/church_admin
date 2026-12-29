@@ -10,7 +10,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/order_by
 import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
 import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
 import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/to_json.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'advanced_query.freezed.dart';

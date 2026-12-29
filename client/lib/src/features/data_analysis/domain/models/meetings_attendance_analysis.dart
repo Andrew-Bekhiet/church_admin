@@ -6,7 +6,7 @@ import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_
 import 'package:church_admin/src/features/data_analysis/domain/models/demographic_breakdown_entry.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/utils/meeting_day_aggregation.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 
 class MeetingsAttendanceAnalysis {
   static int compareStudyYearGenderKeys((int?, Gender) a, (int?, Gender) b) {

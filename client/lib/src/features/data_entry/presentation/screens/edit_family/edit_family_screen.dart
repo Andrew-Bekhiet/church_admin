@@ -11,14 +11,14 @@ import 'package:church_admin/src/features/contacts/application/family_roles_cubi
 import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
 import 'package:church_admin/src/features/data_entry/application/family_edit/family_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/family_edit/family_relatives_cubit.dart';
-import 'package:church_admin/src/features/data_entry/application/object_edit/functions_photo_uploader.dart';
-import 'package:church_admin/src/features/data_entry/application/object_edit/object_save_cubit.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
 import 'package:church_admin/src/features/data_entry/domain/out_of_sight_after_save.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/edit_object_scaffold.dart';
 import 'package:church_admin/src/features/data_entry/presentation/widgets/family/family_edit_fields.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/edit_object_scaffold.dart';
 import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/edit_family_location_map.dart';

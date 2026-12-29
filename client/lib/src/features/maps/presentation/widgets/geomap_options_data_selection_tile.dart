@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GeomapOptionsDataSelectionTile extends StatelessWidget {

@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/rule_item_form_controller.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_error.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_stepper.dart';

@@ -7,9 +7,9 @@ import 'package:church_admin/src/features/data_entry/application/service_edit/se
 import 'package:church_admin/src/features/data_entry/domain/group_edit/group_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_save_outcome.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_save_progress.dart';
 import 'package:church_admin/src/features/data_entry/domain/service_edit/service_edit_intent.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/fake_groups_dao.dart';

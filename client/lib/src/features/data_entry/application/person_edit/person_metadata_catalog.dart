@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata_dao.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
@@ -14,9 +15,8 @@ import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/data_entry/utils/searchable_dao_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/utils/searchable_dao_list_controller.dart';
 import 'package:uuid/uuid.dart';
 
 typedef MetadataListController<T extends ViewableWithID> =

@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class PersonLink with Equatable {

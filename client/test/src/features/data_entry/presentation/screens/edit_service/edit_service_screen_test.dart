@@ -4,7 +4,7 @@ import 'package:church_admin/src/features/data_entry/domain/service_edit/service
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../utils.dart';
-import '../edit_object/edit_object_screen_harness.dart';
+import '../../../../entity_kit/presentation/screens/edit_object/edit_object_screen_harness.dart';
 
 void main() {
   late EditObjectScreenHarness harness;

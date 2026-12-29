@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_indicator.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_service_widget.dart';

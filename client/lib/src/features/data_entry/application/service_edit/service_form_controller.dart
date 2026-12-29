@@ -3,15 +3,15 @@ import 'package:church_admin/src/core/services/database/gql_definintions/service
 import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 import 'package:church_admin/src/features/data_entry/application/object_edit/default_meeting_form_controller.dart';
 import 'package:church_admin/src/features/data_entry/application/object_edit/default_meeting_owner.dart';
-import 'package:church_admin/src/features/data_entry/application/object_edit/object_form_controller.dart';
-import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_values.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year_range.dart';
-import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/data_entry/domain/service_edit/service_edit_intent.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/data_entry/utils/searchable_dao_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/object_form_controller.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/utils/searchable_dao_list_controller.dart';
 import 'package:uuid/uuid.dart' show Uuid;
 
 class ServiceFormController extends ObjectFormController<Service>

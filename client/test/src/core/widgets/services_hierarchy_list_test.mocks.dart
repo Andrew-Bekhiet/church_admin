@@ -16,12 +16,12 @@ import 'package:church_admin/src/features/advanced_search/domain/models/field_me
     as _i17;
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart'
     as _i15;
-import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart'
-    as _i9;
-import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart'
-    as _i10;
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart'
     as _i7;
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart'
+    as _i9;
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart'
+    as _i10;
 import 'package:church_admin/src/features/home/domain/models/home_mode.dart'
     as _i14;
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart'

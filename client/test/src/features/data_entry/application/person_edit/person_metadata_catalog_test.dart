@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/churches_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/colleges_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/fathers_dao.dart';
@@ -20,7 +21,6 @@ import 'package:church_admin/src/features/data_entry/domain/models/picker_object
 import 'package:church_admin/src/features/data_entry/domain/models/qualification.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

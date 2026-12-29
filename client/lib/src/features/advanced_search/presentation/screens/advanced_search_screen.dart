@@ -15,10 +15,10 @@ import 'package:church_admin/src/features/advanced_search/presentation/widgets/a
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/filters_builder.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_object_widget_config.dart';
-import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/list_selection_host.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:collection/collection.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

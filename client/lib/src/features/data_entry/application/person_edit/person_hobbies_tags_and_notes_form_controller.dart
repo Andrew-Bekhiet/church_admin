@@ -1,10 +1,10 @@
 import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
-import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_values.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
 import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
+import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
 
 class PersonHobbiesTagsAndNotesFormController extends AdvancedFormController
     implements PersonFormSection {

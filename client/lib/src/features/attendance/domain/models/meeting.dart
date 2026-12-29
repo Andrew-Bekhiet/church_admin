@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
@@ -12,12 +13,11 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/gender_is_male_converter.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';

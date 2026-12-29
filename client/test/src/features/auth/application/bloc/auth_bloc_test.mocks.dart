@@ -10,6 +10,8 @@ import 'dart:ui' as _i45;
 
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
     as _i34;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i42;
 import 'package:church_admin/src/core/services/connectivity_service.dart'
     as _i48;
 import 'package:church_admin/src/core/services/database/dao_base.dart' as _i41;
@@ -85,8 +87,6 @@ import 'package:church_admin/src/features/auth/data/repos/firebase_auth_reposito
     as _i40;
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i39;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
-    as _i42;
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
     as _i43;
 import 'package:church_admin/src/features/user_management/data/models/user.dart'

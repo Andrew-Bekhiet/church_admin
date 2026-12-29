@@ -11,6 +11,8 @@ import 'dart:io' as _i33;
 import 'dart:typed_data' as _i59;
 
 import 'package:bloc/bloc.dart' as _i45;
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
+    as _i48;
 import 'package:church_admin/src/core/services/database/dao_base.dart' as _i47;
 import 'package:church_admin/src/core/services/database/db_graphql_client.dart'
     as _i4;
@@ -69,8 +71,6 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
     as _i42;
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i40;
-import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart'
-    as _i48;
 import 'package:church_admin/src/features/initialization/application/initialization_service.dart'
     as _i51;
 import 'package:church_admin/src/features/initialization/data/repos/initializer.dart'
