@@ -9,7 +9,6 @@ import 'package:church_admin/src/features/advanced_search/application/advanced_q
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/copied_entity_property.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/view_object_details.dart';
@@ -23,6 +22,7 @@ import 'package:church_admin/src/features/history/domain/models/history_tracking
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata_map.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

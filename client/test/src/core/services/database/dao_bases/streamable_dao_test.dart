@@ -6,7 +6,7 @@ import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';

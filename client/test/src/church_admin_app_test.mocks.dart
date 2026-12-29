@@ -109,8 +109,6 @@ import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i52;
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart'
     as _i66;
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart'
-    as _i39;
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
     as _i67;
 import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart'
@@ -125,6 +123,8 @@ import 'package:church_admin/src/features/notifications/domain/models/notificati
     as _i73;
 import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart'
     as _i74;
+import 'package:church_admin/src/features/people/domain/models/person.dart'
+    as _i39;
 import 'package:church_admin/src/features/places/domain/models/area.dart'
     as _i40;
 import 'package:church_admin/src/features/user_management/data/models/user.dart'

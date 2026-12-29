@@ -9,7 +9,7 @@ import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_whatsapp_message_bulk_action.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';

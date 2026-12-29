@@ -15,9 +15,9 @@ import 'package:church_admin/src/features/bulk_actions/presentation/screens/mess
 import 'package:church_admin/src/features/bulk_actions/presentation/screens/message_run_loading_view.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/screens/message_summary_view.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/message_templates/domain/models/message_template.dart';
 import 'package:church_admin/src/features/message_templates/presentation/message_template_editing_controller.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';

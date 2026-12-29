@@ -2,8 +2,8 @@ import 'package:church_admin/src/features/advanced_search/domain/models/filter.d
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';

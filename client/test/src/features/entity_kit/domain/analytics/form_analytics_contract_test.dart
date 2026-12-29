@@ -1,9 +1,9 @@
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/person_memberships.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_memberships.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

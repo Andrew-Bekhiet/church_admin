@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/message_templates/domain/models/message_template.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

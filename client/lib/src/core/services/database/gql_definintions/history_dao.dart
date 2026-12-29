@@ -12,8 +12,8 @@ import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
 import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:gql/ast.dart';
 import 'package:graphql/client.dart';
 

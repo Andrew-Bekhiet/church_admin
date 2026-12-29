@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_ids_sheet.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';

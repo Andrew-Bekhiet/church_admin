@@ -17,7 +17,7 @@ import 'package:church_admin/src/features/advanced_search/presentation/controlle
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';

@@ -13,7 +13,7 @@ import 'package:church_admin/src/features/bulk_actions/presentation/widgets/summ
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/summary/message_summary_header.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/summary/message_summary_row.dart';
 import 'package:church_admin/src/features/bulk_actions/utils/recipient_status_color.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

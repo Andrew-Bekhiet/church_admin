@@ -13,9 +13,6 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/relationships/classes_persons.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';
@@ -29,6 +26,9 @@ import 'package:church_admin/src/features/history/domain/models/history_tracking
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/relationships/classes_persons.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 

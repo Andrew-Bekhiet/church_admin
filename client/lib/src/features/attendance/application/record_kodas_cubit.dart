@@ -15,8 +15,8 @@ import 'package:church_admin/src/features/attendance/application/scaffold_attend
 import 'package:church_admin/src/features/attendance/application/undo_tracking_attendance_presenter.dart';
 import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
 import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils;
 

@@ -7,7 +7,7 @@ import 'package:church_admin/src/core/services/database/methods_templates/create
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
+import 'package:church_admin/src/features/people/domain/models/job.dart';
 
 class JobsDAO extends DAOBase<Job> with StreamableDAO<Job>, CreatableDAO<Job> {
   @override

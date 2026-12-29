@@ -8,7 +8,6 @@ import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/out_of_sight_after_save.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
@@ -26,6 +25,7 @@ import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
 import 'package:church_admin/src/features/places/presentation/widgets/address/address_form_section.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/out_of_sight_after_save.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditStoreScreen extends StatefulWidget {

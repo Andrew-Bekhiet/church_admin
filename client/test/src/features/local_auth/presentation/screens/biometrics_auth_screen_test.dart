@@ -11,7 +11,7 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
 import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
 import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/password_form_field.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
 import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:church_admin/src/features/local_auth/presentation/screens/biometrics_auth_screen.dart';
 import 'package:device_info_plus_platform_interface/device_info_plus_platform_interface.dart';

@@ -5,9 +5,9 @@ import 'package:church_admin/src/core/services/database/gql_definintions/persons
 import 'package:church_admin/src/core/services/database_service.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/screens/person_analysis_screen.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';

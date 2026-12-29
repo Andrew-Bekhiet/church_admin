@@ -9,8 +9,8 @@ import 'package:church_admin/src/features/advanced_search/presentation/widgets/a
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/field_path_picker.dart';
 import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/list_arrangement_controller.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
 import 'package:flutter_test/flutter_test.dart';

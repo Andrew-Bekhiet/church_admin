@@ -3,7 +3,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/person_ana
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_scaffold.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_attendance_analysis_section.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_history_charts_view.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PersonAnalysisScreen extends StatelessWidget {

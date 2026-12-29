@@ -9,8 +9,8 @@ import 'package:church_admin/src/features/advanced_search/domain/models/advanced
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/birthday_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';

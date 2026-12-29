@@ -5,7 +5,7 @@ import 'package:church_admin/src/features/bulk_actions/application/current_chat_
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
 import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/current_recipient_card.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';

@@ -7,7 +7,7 @@ import 'package:church_admin/src/core/services/database/methods_templates/create
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/college.dart';
 
 class CollegesDAO extends DAOBase<College>
     with StreamableDAO<College>, CreatableDAO<College> {

@@ -12,7 +12,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/field_me
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
+import 'package:church_admin/src/features/people/domain/models/father.dart';
 
 class FathersDAO extends DAOBase<Father>
     with StreamableDAO<Father>, CreatableDAO<Father> {

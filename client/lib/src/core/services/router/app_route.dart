@@ -22,13 +22,8 @@ import 'package:church_admin/src/features/data_analysis/presentation/screens/per
 import 'package:church_admin/src/features/data_analysis/presentation/screens/user_analysis_screen.dart';
 import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_derived_data.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/edit_family/edit_family_screen.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/edit_person/edit_person_screen.dart';
 import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_family.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_person.dart';
 import 'package:church_admin/src/features/data_export/presentation/screens/export_entities_selection_screen.dart';
 import 'package:church_admin/src/features/download_app/presentation/views/download_app_screen.dart';
 import 'package:church_admin/src/features/home/presentation/screens/home_screen.dart';
@@ -48,6 +43,11 @@ import 'package:church_admin/src/features/meetings/presentation/screens/edit_ser
 import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_group.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_screen.dart';
+import 'package:church_admin/src/features/people/presentation/screens/view_object_details/view_person.dart';
 import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
@@ -123,9 +123,7 @@ part 'package:church_admin/src/features/data_analysis/presentation/navigation/me
 part 'package:church_admin/src/features/data_analysis/presentation/navigation/person_analysis_route.dart';
 part 'package:church_admin/src/features/data_analysis/presentation/navigation/user_analysis_route.dart';
 part 'package:church_admin/src/features/data_entry/presentation/navigation/edit_family_route.dart';
-part 'package:church_admin/src/features/data_entry/presentation/navigation/edit_person_route.dart';
 part 'package:church_admin/src/features/data_entry/presentation/navigation/view_family_route.dart';
-part 'package:church_admin/src/features/data_entry/presentation/navigation/view_person_route.dart';
 part 'package:church_admin/src/features/data_export/presentation/navigation/export_entities_selection_route.dart';
 part 'package:church_admin/src/features/download_app/presentation/navigation/download_app_route.dart';
 part 'package:church_admin/src/features/home/presentation/navigation/home_screen_route.dart';
@@ -139,6 +137,8 @@ part 'package:church_admin/src/features/meetings/presentation/navigation/edit_se
 part 'package:church_admin/src/features/meetings/presentation/navigation/view_class_route.dart';
 part 'package:church_admin/src/features/meetings/presentation/navigation/view_group_route.dart';
 part 'package:church_admin/src/features/meetings/presentation/navigation/view_service_route.dart';
+part 'package:church_admin/src/features/people/presentation/navigation/edit_person_route.dart';
+part 'package:church_admin/src/features/people/presentation/navigation/view_person_route.dart';
 part 'package:church_admin/src/features/places/presentation/navigation/edit_area_route.dart';
 part 'package:church_admin/src/features/places/presentation/navigation/edit_store_route.dart';
 part 'package:church_admin/src/features/places/presentation/navigation/edit_street_route.dart';

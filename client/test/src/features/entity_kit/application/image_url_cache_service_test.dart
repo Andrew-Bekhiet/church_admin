@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/functions_object_image_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_test/flutter_test.dart';

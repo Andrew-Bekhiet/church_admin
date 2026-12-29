@@ -6,7 +6,7 @@ import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/password_form_field.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/password_form_field.dart';
 import 'package:church_admin/src/features/local_auth/application/biometrics_auth_cubit.dart';
 import 'package:church_admin/src/features/local_auth/application/biometrics_auth_state.dart';
 import 'package:church_admin/src/features/local_auth/presentation/widgets/sign_out_confirmation_dialog.dart';

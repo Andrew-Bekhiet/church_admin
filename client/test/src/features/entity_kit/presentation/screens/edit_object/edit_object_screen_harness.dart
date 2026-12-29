@@ -40,7 +40,7 @@ import '../../../../../fakes/mock_database_service.dart';
 import '../../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../../fakes/mock_user_preferences_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
-import '../../../../data_entry/presentation/screens/edit_person/edit_person_screen_harness.dart'
+import '../../../../people/presentation/screens/edit_person/edit_person_screen_harness.dart'
     show FakeHobbiesDAO, FakeMetadataDAO;
 
 class FakeFunctionsService extends Fake implements FunctionsService {}

@@ -26,6 +26,9 @@ import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dar
 import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
 import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/contacts/domain/models/contact_call_prompt_choice.dart';
+import 'package:church_admin/src/features/contacts/domain/models/device_contact_create_outcome.dart';
+import 'package:church_admin/src/features/contacts/domain/models/device_contacts_import_outcome.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_label.dart';
 import 'package:church_admin/src/features/contacts/utils/phone_number_format.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
@@ -35,13 +38,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meetings_a
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/contact_call_prompt_choice.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/device_contact_create_outcome.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/device_contacts_import_outcome.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/picker_object_type.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/person_memberships.dart';
-import 'package:church_admin/src/features/data_entry/domain/person_edit/person_save_outcome.dart';
 import 'package:church_admin/src/features/data_export/domain/models/export_file_open_source.dart';
 import 'package:church_admin/src/features/download_app/domain/models/download_platform.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
@@ -65,6 +62,9 @@ import 'package:church_admin/src/features/maps/domain/models/location_set_method
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
+import 'package:church_admin/src/features/people/domain/models/picker_object_type.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_memberships.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_save_outcome.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/address_autofill_source.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
@@ -91,11 +91,10 @@ part 'package:church_admin/src/features/attendance/domain/analytics/meeting_anal
 part 'package:church_admin/src/features/auth/domain/analytics/auth_analytics_event.dart';
 part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_action_analytics_event.dart';
 part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_message_analytics_event.dart';
+part 'package:church_admin/src/features/contacts/domain/analytics/contact_analytics_event.dart';
 part 'package:church_admin/src/features/contacts/domain/analytics/phone_contacts_editor_analytics_event.dart';
 part 'package:church_admin/src/features/data_analysis/domain/analytics/data_analysis_analytics_event.dart';
 part 'package:church_admin/src/features/data_checks/domain/analytics/data_check_analytics_event.dart';
-part 'package:church_admin/src/features/data_entry/domain/analytics/contact_analytics_event.dart';
-part 'package:church_admin/src/features/data_entry/domain/analytics/picker_analytics_event.dart';
 part 'package:church_admin/src/features/data_export/domain/analytics/data_export_analytics_event.dart';
 part 'package:church_admin/src/features/download_app/domain/analytics/download_app_analytics_event.dart';
 part 'package:church_admin/src/features/entity_kit/domain/analytics/data_entry_analytics_event.dart';
@@ -109,6 +108,7 @@ part 'package:church_admin/src/features/local_auth/domain/analytics/local_auth_a
 part 'package:church_admin/src/features/maps/domain/analytics/location_analytics_event.dart';
 part 'package:church_admin/src/features/maps/domain/analytics/maps_analytics_event.dart';
 part 'package:church_admin/src/features/notifications/domain/analytics/notification_analytics_event.dart';
+part 'package:church_admin/src/features/people/domain/analytics/picker_analytics_event.dart';
 part 'package:church_admin/src/features/places/domain/analytics/address_analytics_event.dart';
 part 'package:church_admin/src/features/settings/domain/analytics/settings_analytics_event.dart';
 part 'package:church_admin/src/features/spiritual_notebook/domain/analytics/spiritual_notebook_analytics_event.dart';

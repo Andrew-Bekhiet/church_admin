@@ -6,10 +6,10 @@ import 'package:church_admin/src/core/services/database/gql_definintions/persons
 import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/features/contacts/domain/models/phone_contact_changes.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_derived_data.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person_requests.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
+import 'package:church_admin/src/features/people/domain/models/person_requests.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:collection/collection.dart';
 import 'package:uuid/enums.dart';

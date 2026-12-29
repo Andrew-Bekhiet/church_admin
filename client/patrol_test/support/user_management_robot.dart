@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/features/data_entry/presentation/screens/view_object_details/view_person.dart';
-import 'package:church_admin/src/features/data_entry/presentation/widgets/person_church_section.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/home/presentation/widgets/home_drawer.dart';
+import 'package:church_admin/src/features/people/presentation/screens/view_object_details/view_person.dart';
+import 'package:church_admin/src/features/people/presentation/widgets/person_church_section.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/presentation/screens/edit_user_screen.dart';
 import 'package:church_admin/src/features/user_management/presentation/screens/manage_users_screen.dart';

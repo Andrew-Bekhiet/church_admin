@@ -7,7 +7,7 @@ import 'package:church_admin/src/core/services/database/methods_templates/create
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
+import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 
 class HobbiesDAO extends DAOBase<Hobby>
     with StreamableDAO<Hobby>, CreatableDAO<Hobby> {
