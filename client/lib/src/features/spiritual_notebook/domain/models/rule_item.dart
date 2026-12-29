@@ -25,6 +25,8 @@ class RuleItem with _$RuleItem {
   /// Keys below `q_00000100` are the Core's own questions.
   static const String standingQuestionPrefix = 'q_000000';
 
+  static const String messageToMeQuestionKey = 'q_00000002';
+
   static const String _locale = 'ar_EG';
 
   static const int maxDailyTarget = 1000;

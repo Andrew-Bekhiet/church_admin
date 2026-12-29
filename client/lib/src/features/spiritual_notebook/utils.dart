@@ -1,3 +1,4 @@
+export 'utils/arabic_search_text.dart';
 export 'utils/core_answer_items.dart';
 export 'utils/core_cohort_people_filter.dart';
 export 'utils/core_json.dart';
