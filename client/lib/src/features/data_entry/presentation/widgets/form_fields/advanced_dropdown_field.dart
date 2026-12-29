@@ -21,7 +21,7 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
   Widget build(BuildContext context) {
     return AdvancedFieldBuilder<T?, E>(
       field: field,
-      builder: (context, state, _) {
+      builder: (_, state, _) {
         final error = state.error;
 
         return Padding(
@@ -43,7 +43,13 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
                 onChanged: state.readOnly ? null : field.setValue,
                 items: [
                   for (final option in options)
-                    DropdownMenuItem(value: option, child: Text(option.label)),
+                    DropdownMenuItem(
+                      value: option,
+                      child: Text(
+                        option.label,
+                        key: AdvancedDropdownFieldKeys.optionFor(option),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -52,4 +58,9 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
       },
     );
   }
+}
+
+abstract final class AdvancedDropdownFieldKeys extends WidgetKeys {
+  static Key optionFor(LabeledEnum option) =>
+      ValueKey((AdvancedDropdownFieldKeys, #optionFor, option));
 }

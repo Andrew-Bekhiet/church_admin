@@ -55,7 +55,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), newName);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('إضافة $newName'));
+    await tester.tap(find.byKey(ObjectSelectionDialogKeys.addCustomButton));
     await tester.pumpAndSettle();
   }
 

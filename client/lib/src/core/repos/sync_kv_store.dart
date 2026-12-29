@@ -17,7 +17,7 @@ interface class SyncKVStore<T> {
   static const Duration _flushDelay = Duration(milliseconds: 750);
   static const Duration _maxFlushDelay = Duration(seconds: 3);
 
-  static final Map<String, SyncKVStore> _loadedStores = {};
+  static final Map<String, SyncKVStore<Object?>> _loadedStores = {};
 
   static Future<void> flushAll() =>
       Future.wait(_loadedStores.values.map((store) => store.flush()));

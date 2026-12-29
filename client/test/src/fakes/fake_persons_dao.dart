@@ -59,6 +59,12 @@ class FakePersonsDAO extends Fake implements PersonsDAO {
   }
 
   @override
+  Future<PersonsGeolocationsResponse?> personsGeolocations({
+    required GeomapOptions options,
+    String? personId,
+  }) async => const PersonsGeolocationsResponse();
+
+  @override
   Future<Person?> deleteById({required String id}) async {
     await deleteGate?.future;
     if (deleteError case final error?) throw error;

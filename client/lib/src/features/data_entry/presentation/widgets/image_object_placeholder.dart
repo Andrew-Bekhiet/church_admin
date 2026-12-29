@@ -22,7 +22,7 @@ class ImageObjectPlaceholder extends StatelessWidget {
           blurhash,
           scale: 32 / size,
         ),
-        frameBuilder: (context, child, frame, wasSynchronouslyLoaded) {
+        frameBuilder: (_, child, frame, _) {
           if (frame != null) return child;
 
           return Icon(

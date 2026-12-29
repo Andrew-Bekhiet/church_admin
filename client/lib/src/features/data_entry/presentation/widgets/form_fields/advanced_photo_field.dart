@@ -20,7 +20,7 @@ class AdvancedPhotoField<E extends Object> extends StatelessWidget {
   Widget build(BuildContext context) {
     return AdvancedFieldBuilder<PhotoChange, E>(
       field: field,
-      builder: (context, state, _) => PhotoPickerAppBar(
+      builder: (_, state, _) => PhotoPickerAppBar(
         object: object,
         change: state.value,
         canDelete: canDelete,

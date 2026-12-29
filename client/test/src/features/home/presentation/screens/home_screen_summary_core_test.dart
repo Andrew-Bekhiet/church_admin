@@ -329,7 +329,7 @@ void main() {
   group('a Core that fails', () {
     void expectTheRestOfTheHome() {
       for (final key in [
-        HomeModeCardsKeys.sundaySchoolButtonKey,
+        HomeModeCardsKeys.modeKeyFor(HomeMode.sundaySchool),
         HomeBirthdaysSectionKeys.birthdaysButtonKey,
         HomeDailyTextRowsKeys.self,
       ]) {

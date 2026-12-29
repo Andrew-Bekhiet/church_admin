@@ -15,7 +15,7 @@ class JobsDAO extends DAOBase<Job> with StreamableDAO<Job>, CreatableDAO<Job> {
   CreateObjectConfig<Job> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateJob,
     varsConstructor: _createJobVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson),
+    parserFn: (data) => db.parser.parseSingle(data, fromJson),
   );
 
   JobsDAO({

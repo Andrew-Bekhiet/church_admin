@@ -16,7 +16,8 @@ class HobbiesDAO extends DAOBase<Hobby>
   CreateObjectConfig<Hobby> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateHobby,
     varsConstructor: _createHobbyVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson, 'insertHobbiesOne'),
+    parserFn: (data) =>
+        db.parser.parseSingle(data, fromJson, 'insertHobbiesOne'),
   );
 
   HobbiesDAO({

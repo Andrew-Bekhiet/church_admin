@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -253,11 +254,8 @@ void main() {
     );
 
     expect(
-      find.descendant(
-        of: find.byKey(MessageSummaryViewKeys.retryOnFallbackButton),
-        matching: find.text(const SmsChannelLabels().retryLabel(2)),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(MessageSummaryViewKeys.retryOnFallbackButton)),
+      const SmsChannelLabels().retryLabel(2),
     );
   });
 

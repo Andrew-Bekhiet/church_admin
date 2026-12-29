@@ -31,7 +31,9 @@ void main() {
       'creation', (tester) async {
     await fixture.pumpSection(tester);
 
-    await tester.tap(find.byTooltip('اضافة الى جهات الاتصال'));
+    await tester.tap(
+      find.byKey(PhoneNumberPropertyWidgetKeys.addToContactsButton),
+    );
     await tester.pumpAndSettle();
     await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();
@@ -111,7 +113,7 @@ void main() {
     await fixture.pumpSection(tester);
 
     await fixture.tapCall(tester);
-    await tester.tap(find.text('نسخ في لوحة الاتصال فقط'));
+    await tester.tap(find.byKey(PersonContactSectionKeys.dialerOnlyButton));
     await tester.pumpAndSettle();
 
     expect(fixture.analytics.trackedEvents, [
@@ -135,9 +137,9 @@ void main() {
     await fixture.pumpSection(tester);
 
     await fixture.tapCall(tester);
-    await tester.tap(find.text('اجراء مكالمة الأن'));
+    await tester.tap(find.byKey(PersonContactSectionKeys.callNowButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تسجيل'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
     await tester.pumpAndSettle();
 
     expect(fixture.analytics.trackedEvents, [
@@ -160,9 +162,9 @@ void main() {
     await fixture.pumpSection(tester);
 
     await fixture.tapCall(tester);
-    await tester.tap(find.text('اجراء مكالمة الأن'));
+    await tester.tap(find.byKey(PersonContactSectionKeys.callNowButton));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('تخطي'));
+    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
     await tester.pumpAndSettle();
 
     expect(fixture.analytics.trackedEvents, [
@@ -185,7 +187,7 @@ void main() {
     await fixture.pumpSection(tester);
 
     await fixture.tapCall(tester);
-    await tester.tap(find.text('اجراء مكالمة الأن'));
+    await tester.tap(find.byKey(PersonContactSectionKeys.callNowButton));
     await tester.pumpAndSettle();
     await tester.tapAt(Offset.zero);
     await tester.pumpAndSettle();

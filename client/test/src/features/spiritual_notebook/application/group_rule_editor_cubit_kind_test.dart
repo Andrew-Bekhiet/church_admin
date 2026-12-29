@@ -114,7 +114,8 @@ void main() {
         ]),
       ),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(cubit.state.draft.items, [raisedBible, prime]),
+      verify: (cubit) =>
+          expect(cubit.state.draft.listedItems, [raisedBible, prime]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -154,6 +155,27 @@ void main() {
         [freeItem, reading],
       ),
     );
+
+    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
+      'turned into «زوّد بنود» and back, it has the week that was read and '
+      'nothing unsaved',
+      build: () => buildCubit(rule: fullRule),
+      act: (cubit) => cubit
+        ..chooseMode(GroupRuleMode.add)
+        ..chooseMode(GroupRuleMode.replace),
+      verify: (cubit) {
+        final state = cubit.state as GroupRuleEditorEditing;
+
+        expect(
+          state.draft.week,
+          RuleWeek.of(fullRule.latestVersion.weekdays),
+        );
+        expect(
+          state.draft.isChangedFrom(buildCubit(rule: fullRule).state.draft),
+          isFalse,
+        );
+      },
+    );
   });
 
   group('GroupRuleEditorCubit, a new rule that changes its kind', () {
@@ -182,8 +204,26 @@ void main() {
       build: buildCubit,
       act: (cubit) => cubit
         ..chooseMode(GroupRuleMode.replace)
-        ..setItemEnabled(3, bible, enabled: false)
-        ..setItemEnabled(3, prime, enabled: false)
+        ..editItem(
+          const SetRuleItem(bible, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.thursday,
+            CoreWeekday.friday,
+            CoreWeekday.saturday,
+          }),
+        )
+        ..editItem(
+          const SetRuleItem(prime, {
+            CoreWeekday.sunday,
+            CoreWeekday.monday,
+            CoreWeekday.tuesday,
+            CoreWeekday.thursday,
+            CoreWeekday.friday,
+            CoreWeekday.saturday,
+          }),
+        )
         ..addItem(praying),
       verify: (cubit) => expect(
         cubit.state.draft.problem,

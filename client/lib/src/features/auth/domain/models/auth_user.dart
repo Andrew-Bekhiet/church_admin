@@ -20,6 +20,11 @@ class AuthUser with _$AuthUser {
   @JsonKey(includeFromJson: false, includeToJson: false)
   String? get hasuraUserId => claims[hasuraUserIdKey] as String?;
 
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  DateTime get tokenExpiry => DateTime.fromMillisecondsSinceEpoch(
+    Duration(seconds: claims['exp'] as int).inMilliseconds,
+  );
+
   const AuthUser({
     required this.uid,
     required this.email,

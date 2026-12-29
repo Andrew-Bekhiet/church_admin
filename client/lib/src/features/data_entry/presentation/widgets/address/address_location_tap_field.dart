@@ -20,8 +20,8 @@ class AddressLocationTapField extends StatelessWidget {
 
     return TappableFormField<Point?>(
       key: ValueKey(geolocation),
-      validator: (v) => null,
-      decoration: (context, state) => InputDecoration(
+      validator: (_) => null,
+      decoration: (_, state) => InputDecoration(
         labelText: 'الموقع',
         errorText: state.errorText,
         suffixIcon: Icon(
@@ -33,7 +33,7 @@ class AddressLocationTapField extends StatelessWidget {
             : null,
         enabled: enabled,
       ),
-      builder: (context, state) =>
+      builder: (_, _) =>
           geolocation != null ? const Text('تم تحديد الموقع') : null,
       initialValue: geolocation,
       onTap: enabled ? onTap : null,
