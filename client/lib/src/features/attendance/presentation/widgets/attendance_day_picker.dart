@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 
 /// A calendar up to today with a dot on every day attendance was recorded.
 abstract final class AttendanceDayPicker {
+  static const double _calendarControlsHeight = 44;
+  static const double _disabledDayOpacity = 0.38;
+
   static Future<DateTime?> show(
     BuildContext context, {
     required DateTime initialDay,
@@ -21,14 +24,14 @@ abstract final class AttendanceDayPicker {
     final result = await showCalendarDatePicker2Dialog(
       context: context,
       value: [initialDay],
-      dialogSize: Size(MediaQuery.widthOf(context) - 16, 410),
+      dialogSize: context.calendarDialogSize,
       config: CalendarDatePicker2WithActionButtonsConfig(
         calendarType: CalendarDatePicker2Type.single,
         firstDate: now.subtract(const Duration(days: 365 * 10)),
         lastDate: now,
         currentDate: now,
         selectedDayHighlightColor: colorScheme.primary,
-        controlsHeight: 44,
+        controlsHeight: _calendarControlsHeight,
         okButton: CalendarDialogAction(
           key: CalendarDialogActionKeys.confirm,
           label: localizations.okButtonLabel,
@@ -58,7 +61,7 @@ abstract final class AttendanceDayPicker {
           fontWeight: FontWeight.bold,
         ),
         disabledDayTextStyle: textTheme.bodyLarge?.copyWith(
-          color: colorScheme.onSurface.withValues(alpha: 0.38),
+          color: colorScheme.onSurface.withValues(alpha: _disabledDayOpacity),
         ),
         dayBuilder:
             ({

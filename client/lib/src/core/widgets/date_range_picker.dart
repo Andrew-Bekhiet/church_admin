@@ -4,9 +4,6 @@ import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class DateRangePicker {
-  static const double _dialogHeight = 410;
-  static const double _dialogMargin = 16;
-
   /// One chosen day is the range of that day; null when none was chosen.
   static Future<DateTimeRange?> show(
     BuildContext context, {
@@ -17,10 +14,7 @@ abstract final class DateRangePicker {
     final localizations = MaterialLocalizations.of(context);
     final result = await showCalendarDatePicker2Dialog(
       context: context,
-      dialogSize: Size(
-        MediaQuery.widthOf(context) - _dialogMargin,
-        _dialogHeight,
-      ),
+      dialogSize: context.calendarDialogSize,
       config: CalendarDatePicker2WithActionButtonsConfig(
         calendarType: CalendarDatePicker2Type.range,
         firstDate: firstDate,
