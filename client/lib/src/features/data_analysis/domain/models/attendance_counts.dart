@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 
 /// How many of those expected attended, each counted once.
 class AttendanceCounts {
+  static const int percentScale = 100;
+
   final int attended;
   final int expected;
 
@@ -13,7 +15,7 @@ class AttendanceCounts {
 
   String get rateLabel => switch (rate) {
     null => '—',
-    final rate => '${(rate * 100).toStringAsFixed(0)}%',
+    final rate => '${(rate * percentScale).toStringAsFixed(0)}%',
   };
 
   String get label => '$attended من $expected';

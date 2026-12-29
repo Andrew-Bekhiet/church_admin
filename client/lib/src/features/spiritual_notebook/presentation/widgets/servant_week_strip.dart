@@ -10,11 +10,15 @@ class ServantWeekStrip extends StatelessWidget {
   final String? selectedDay;
   final String? daySemanticHint;
 
+  /// The day being read from the Core.
+  final String? busyDay;
+
   const ServantWeekStrip({
     required this.days,
     required this.onDaySelected,
     this.selectedDay,
     this.daySemanticHint,
+    this.busyDay,
     super.key,
   });
 
@@ -28,6 +32,7 @@ class ServantWeekStrip extends StatelessWidget {
               key: ServantWeekStripKeys.dayFor(dayItem.day),
               day: dayItem,
               isSelected: dayItem.day == selectedDay,
+              isBusy: dayItem.day == busyDay,
               semanticHint: daySemanticHint,
               onTap: () => onDaySelected(dayItem.day),
             ),

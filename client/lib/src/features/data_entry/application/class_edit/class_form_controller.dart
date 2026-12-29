@@ -46,7 +46,7 @@ class ClassFormController extends ObjectFormController<Class> {
 
   ViewableObjectListController<Service> servicesMatching(
     Stream<String?> search,
-  ) => SearchableDaoListController.over(_servicesDAO)(search);
+  ) => SearchableDaoListController.over(_servicesDAO, search);
 
   @override
   Class toObject() {
@@ -54,7 +54,7 @@ class ClassFormController extends ObjectFormController<Class> {
     final chosenService = service.fieldValue;
 
     return initialDraft.copyWith(
-      name: editedName,
+      name: PersonFormValues.text(initialDraft.name, name.fieldValue),
       serviceGender: gender.fieldValue,
       service: chosenService,
       serviceId: chosenService?.id,

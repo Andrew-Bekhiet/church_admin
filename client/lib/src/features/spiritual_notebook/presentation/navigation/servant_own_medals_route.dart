@@ -18,6 +18,7 @@ class ServantOwnMedalsRoute extends HomeChildRoute {
   @override
   Widget build(BuildContext context) {
     return CoreSessionGate(
+      loadingShape: NotebookSkeletonShape.grid,
       title: ServantOwnMedalsScreen.title,
       child: ServantOwnMedalsScreen(profileId: profileId),
     );

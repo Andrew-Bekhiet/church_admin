@@ -10,6 +10,9 @@ import 'package:material_ui/material_ui.dart';
 class AttendanceBreakdownPie extends StatelessWidget {
   static const double _holeRadius = 26;
   static const double _ringThickness = 80;
+  static const double _outerRadius = _holeRadius + _ringThickness;
+  static const double _midRingCircumference =
+      math.pi * (_holeRadius + _outerRadius);
   static const double _labelMargin = 10;
   static const double _minLuminanceForDarkLabel = 0.18;
 
@@ -27,7 +30,7 @@ class AttendanceBreakdownPie extends StatelessWidget {
 
     return ExcludeSemantics(
       child: SizedBox.square(
-        dimension: (_holeRadius + _ringThickness) * 2,
+        dimension: _outerRadius * 2,
         child: PieChart(
           PieChartData(
             sectionsSpace: 2,
@@ -85,9 +88,8 @@ class AttendanceBreakdownPie extends StatelessWidget {
           textScaler: textScaler,
         ) +
         _labelMargin;
-    const midRingRadius = _holeRadius + _ringThickness / 2;
 
     return neededWidth <= _ringThickness &&
-        neededWidth <= 2 * math.pi * midRingRadius * shareOfPie;
+        neededWidth <= _midRingCircumference * shareOfPie;
   }
 }

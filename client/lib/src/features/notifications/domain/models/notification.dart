@@ -10,7 +10,7 @@ part 'notification.g.dart';
 @JsonSerializable()
 class Notification with _$Notification {
   static String? _getImageURL(RemoteMessage message) {
-    if (message.data['imageURL'] != null) return message.data['imageURL'];
+    if (message.data['imageURL'] case final String imageUrl) return imageUrl;
 
     switch (CurrentPlatformService.I.effectiveValue) {
       case PlatformValue.android:
@@ -54,15 +54,16 @@ class Notification with _$Notification {
   factory Notification.fromRemoteMessage(RemoteMessage message) => Notification(
     id: message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString(),
     type: NotificationType.values.byName(
-      message.data['type'] ?? NotificationType.remote.name,
+      message.data['type'] as String? ?? NotificationType.remote.name,
     ),
     body:
-        message.notification?.body ??
-        message.data['body'] ??
-        message.data['content'],
-    title: message.notification?.title ?? message.data['title'],
+        (message.notification?.body ??
+                message.data['body'] ??
+                message.data['content'])
+            as String,
+    title: (message.notification?.title ?? message.data['title']) as String,
     sentTime: message.sentTime ?? DateTime.now(),
-    senderUID: message.data['senderUID']!,
+    senderUID: message.data['senderUID'] as String,
     imageURL: _getImageURL(message),
     additionalData: message.data,
   );

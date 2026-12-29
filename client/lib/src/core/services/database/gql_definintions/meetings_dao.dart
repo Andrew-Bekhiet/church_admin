@@ -2,12 +2,16 @@ import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_analysis_filters.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendance_analysis_queries.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:graphql/client.dart';
 
 class MeetingsDAO extends DAOBase<Meeting>
-    with StreamableDAO<Meeting>, CreatableDAO<Meeting>, UpdatableDAO<Meeting> {
+    with
+        StreamableDAO<Meeting>,
+        CreatableDAO<Meeting>,
+        UpdatableDAO<Meeting>,
+        AttendanceAnalysisQueries {
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
       const StreamAllConfig(
@@ -68,7 +72,7 @@ class MeetingsDAO extends DAOBase<Meeting>
           id: meetingId.toUuid(),
           $set: Input_HistoryMeetingsSetInput(isArchived: isArchived),
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(Meeting.fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(data, Meeting.fromJson),
       ),
     );
   }
@@ -98,7 +102,7 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
+    final studyYearsByOrder = result.studyYears.byOrder;
 
     return [
       for (final row in result.historyMeetingRoster)
@@ -108,10 +112,6 @@ class MeetingsDAO extends DAOBase<Meeting>
         ),
     ];
   }
-
-  Map<int, Fragment_StudyYear> _studyYearsByOrder(
-    List<Fragment_StudyYear> studyYears,
-  ) => {for (final studyYear in studyYears) studyYear.order: studyYear};
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({
     required String meetingId,
@@ -127,7 +127,8 @@ class MeetingsDAO extends DAOBase<Meeting>
           fromDate: fromDate,
           toDate: toDate,
         ).toJson(),
-        parserFn: db.parser.listParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseList(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -150,7 +151,8 @@ class MeetingsDAO extends DAOBase<Meeting>
             datetime: datetime,
           ),
         ).toJson(),
-        parserFn: db.parser.singleParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -165,7 +167,8 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Mutation_unmarkAttendance(
           id: attendanceRecordId.toUuid(),
         ).toJson(),
-        parserFn: db.parser.singleParser(AttendanceRecord.fromJson),
+        parserFn: (data) =>
+            db.parser.parseSingle(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -182,159 +185,8 @@ class MeetingsDAO extends DAOBase<Meeting>
           id: attendanceRecordId.toUuid(),
           datetime: datetime,
         ).toJson(),
-        parserFn: db.parser.singleParser(AttendanceRecord.fromJson),
-      ),
-    );
-  }
-
-  Future<List<PersonMeetingAttendanceAnalysis>> getPersonAttendanceAnalysis({
-    required String personId,
-    required DateTimeRange range,
-    required List<Meeting> meetings,
-    bool? asServant,
-  }) async {
-    final meetingsById = {for (final meeting in meetings) meeting.id: meeting};
-
-    final result = await _runAttendanceAnalysis(
-      range: range,
-      where: [
-        Input_HistoryMeetingRosterBoolExp(
-          personId: Input_UuidComparisonExp($_eq: personId.toUuid()),
-        ),
-        if (asServant != null)
-          Input_HistoryMeetingRosterBoolExp(
-            asServant: Input_BooleanComparisonExp($_eq: asServant),
-          ),
-      ],
-      meetingIds: meetings.map((e) => e.id.toUuid()).toList(),
-    );
-
-    final heldDaysByMeetingId = {
-      for (final meeting in result.historyMeetings)
-        meeting.id.uuid: meeting.days.map((d) => d.day).nonNulls.toList(),
-    };
-
-    return [
-      for (final row in result.historyMeetingRoster)
-        if (row.meetingId?.uuid case final meetingId?)
-          PersonMeetingAttendanceAnalysis.fromQueryResult(
-            row,
-            meetingsById[meetingId]!,
-            heldDaysByMeetingId[meetingId] ?? const [],
-          ),
-    ];
-  }
-
-  Future<MeetingsAttendanceAnalysis> getMeetingsAttendanceAnalysis({
-    required MeetingsAnalysisSubject subject,
-    required DateTimeRange range,
-  }) async {
-    final filters = MeetingsAnalysisFilters.of(subject);
-
-    final result = await graphQLClient.queryAndReturnParsed(
-      QueryOptions(
-        document: documentNodeQuerymeetingsAttendanceAnalysis,
-        operationName: 'meetingsAttendanceAnalysis',
-        variables: Variables_Query_meetingsAttendanceAnalysis(
-          dayFrom: range.start,
-          dayTo: range.end,
-          where: filters.meetingsWhere,
-          daysWhere: filters.daysWhere,
-        ).toJson(),
-        parserFn: Query_meetingsAttendanceAnalysis.fromJson,
-      ),
-    );
-
-    return MeetingsAttendanceAnalysis(
-      title: subject.title,
-      color: subject.color,
-      meetings: result.historyMeetings
-          .map(MeetingAttendanceSummary.fromQueryResult)
-          .toList(),
-    );
-  }
-
-  Future<List<SingleDayRosterMember>> getSingleDayRosterDemographics({
-    required MeetingsAnalysisSubject subject,
-    required DateTime day,
-  }) async {
-    final filters = MeetingsAnalysisFilters.of(subject);
-    final result = await graphQLClient.queryAndReturnParsed(
-      QueryOptions(
-        document: documentNodeQuerymeetingsRosterDemographics,
-        operationName: 'meetingsRosterDemographics',
-        variables: Variables_Query_meetingsRosterDemographics(
-          day: day,
-          where: filters.meetingsWhere,
-          rosterWhere: filters.rosterWhere,
-        ).toJson(),
-        parserFn: Query_meetingsRosterDemographics.fromJson,
-      ),
-    );
-
-    final studyYearsByOrder = _studyYearsByOrder(result.studyYears);
-
-    return [
-      for (final row in result.historyMeetingRoster)
-        if (row.personId?.uuid case final personId?)
-          SingleDayRosterMember.fromQueryResult(
-            row,
-            personId: personId,
-            subject: subject,
-            studyYearsByOrder: studyYearsByOrder,
-          ),
-    ];
-  }
-
-  Future<List<PersonMeetingAttendanceAnalysis>> getAttendanceAnalyses({
-    required Meeting meeting,
-    required DateTimeRange range,
-    required bool asServant,
-  }) async {
-    final result = await _runAttendanceAnalysis(
-      range: range,
-      where: [
-        Input_HistoryMeetingRosterBoolExp(
-          asServant: Input_BooleanComparisonExp($_eq: asServant),
-        ),
-      ],
-      meetingIds: [meeting.id.toUuid()],
-    );
-
-    final heldDays =
-        result.historyMeetings.singleOrNull?.days
-            .map((d) => d.day)
-            .nonNulls
-            .toList() ??
-        [];
-
-    return result.historyMeetingRoster
-        .map(
-          (row) => PersonMeetingAttendanceAnalysis.fromQueryResult(
-            row,
-            meeting,
-            heldDays,
-          ),
-        )
-        .toList();
-  }
-
-  Future<Query_attendanceAnalysis> _runAttendanceAnalysis({
-    required DateTimeRange range,
-    required List<Input_HistoryMeetingRosterBoolExp> where,
-    required List<UuidValue> meetingIds,
-  }) async {
-    return graphQLClient.queryAndReturnParsed(
-      QueryOptions(
-        document: documentNodeQueryattendanceAnalysis,
-        operationName: 'attendanceAnalysis',
-        variables: Variables_Query_attendanceAnalysis(
-          dayFrom: range.start,
-          dayTo: range.end,
-          meetingIds: meetingIds,
-          where: where,
-        ).toJson(),
-        parserFn: Query_attendanceAnalysis.fromJson,
+        parserFn: (data) =>
+            db.parser.parseSingle(data, AttendanceRecord.fromJson),
       ),
     );
   }
@@ -379,7 +231,7 @@ class MeetingsDAO extends DAOBase<Meeting>
     int? limit,
   }) {
     return PaginatableStream.simple(
-      pageSize: limit ?? 100,
+      pageSize: limit ?? PaginatableStream.defaultPageSize,
       factory: (request) {
         return graphQLClient.subscribeAndReturnParsed(
           SubscriptionOptions(
@@ -406,7 +258,8 @@ class MeetingsDAO extends DAOBase<Meeting>
               ],
               limit: request.pageSize,
             ).toJson(),
-            parserFn: db.parser.singleListParser(
+            parserFn: (data) => db.parser.parsePage(
+              data,
               LastRecordedByInfo.fromJson,
               pageSize: request.pageSize,
             ),

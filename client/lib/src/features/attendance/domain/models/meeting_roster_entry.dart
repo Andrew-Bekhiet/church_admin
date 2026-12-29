@@ -27,6 +27,7 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
   final PersonMeetingAttendanceAnalysis? personAttendanceAnalysis;
 
   bool get servesWholeScope => asServant && servedStudyYears.isEmpty;
+  bool get servesSeveralStudyYears => servedStudyYears.length > 1;
 
   bool get attended => attendanceRecord != null;
   AttendanceRecord? get attendance => attendanceRecord;
@@ -73,7 +74,7 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
   }
 
   String? severalServedStudyYearsLabel({required StudyYear? listedUnder}) {
-    if (servedStudyYears.length < 2) return null;
+    if (!servesSeveralStudyYears) return null;
 
     final others = servedStudyYears.whereNot((year) => year == listedUnder);
     if (others.length == 1) return 'أيضًا في ${others.single.name}';

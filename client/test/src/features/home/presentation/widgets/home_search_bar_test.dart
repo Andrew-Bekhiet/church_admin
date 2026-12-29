@@ -1,6 +1,8 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show SearchBar;
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/fake_home_dao.dart';
 import '../../support/home_search_bar_harness.dart';
@@ -22,7 +24,7 @@ void main() {
     ) async {
       await harness.pump(tester);
 
-      expect(find.text('بحث ...'), findsOneWidget);
+      expect(tester.textsIn(find.byType(SearchBar)), ['بحث ...']);
     });
 
     testWidgets('an empty query prompts the user to start typing', (
@@ -32,7 +34,10 @@ void main() {
 
       await harness.openView(tester);
 
-      expect(find.text('ابدأ بالكتابة للبحث ...'), findsOneWidget);
+      expect(
+        tester.textIn(find.byKey(HomeSearchResultsViewKeys.idleMessage)),
+        'ابدأ بالكتابة للبحث ...',
+      );
     });
 
     testWidgets('does not search while the user is still typing', (
@@ -74,7 +79,12 @@ void main() {
       await tester.pump(HomeSearchCubit.debounceDuration);
       await tester.pump();
 
-      expect(find.text('لم يتم العثور على أي نتائج'), findsOneWidget);
+      expect(
+        tester.textIn(
+          find.byKey(HomeSearchResultsViewKeys.nothingFoundMessage),
+        ),
+        'لم يتم العثور على أي نتائج',
+      );
     });
 
     testWidgets('a search with matches lists them', (tester) async {
@@ -87,7 +97,12 @@ void main() {
       await tester.pump(HomeSearchCubit.debounceDuration);
       await tester.pump();
 
-      expect(find.text(family.name), findsOneWidget);
+      expect(
+        tester.textIn(
+          find.byKey(ViewableObjectWidgetKeys.titleFor(family.id)),
+        ),
+        family.name,
+      );
     });
   });
 }

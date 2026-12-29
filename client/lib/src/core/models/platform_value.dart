@@ -1,22 +1,18 @@
 enum PlatformValue {
-  android('android'),
-  ios('ios'),
-  web('web'),
-  windows('windows'),
-  macos('macos'),
-  linux('linux');
+  android,
+  ios,
+  web,
+  windows,
+  macos,
+  linux;
 
-  final String _value;
-
-  bool get isAndroid => _value == 'android';
-  bool get isIOS => _value == 'ios';
-  bool get isWeb => _value == 'web';
-  bool get isWindows => _value == 'windows';
-  bool get isMacOS => _value == 'macos';
-  bool get isLinux => _value == 'linux';
+  bool get isAndroid => this == android;
+  bool get isIOS => this == ios;
+  bool get isWeb => this == web;
+  bool get isWindows => this == windows;
+  bool get isMacOS => this == macos;
+  bool get isLinux => this == linux;
 
   bool get isDesktop => isLinux || isMacOS || isWindows;
   bool get isDesktopOrWeb => isDesktop || isWeb;
-
-  const PlatformValue(this._value);
 }

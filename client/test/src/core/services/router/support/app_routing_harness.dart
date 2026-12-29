@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:local_auth/local_auth.dart';
@@ -15,6 +16,7 @@ import 'adjustable_feature_flags_repo.dart';
 import 'screen_dependency_stubs.dart';
 
 class AppRoutingHarness {
+  static final _recordedBeyondAnySpiritDataAgeLimit = DateTime.utc(2100);
   static const String localPassword = 'local-password';
   static const Size _phoneSize = Size(720, 1600);
   static const double _phonePixelRatio = 1;
@@ -30,6 +32,12 @@ class AppRoutingHarness {
   late LocalAuthService localAuth;
   late KaiselRouterConfig<AppRoute> router;
   bool locksOnStart = false;
+
+  /// Laid over the harness's own before it pumps.
+  List<Override> extraOverrides = const [];
+
+  /// Off where [extraOverrides] puts its own Core behind the screens.
+  bool withHomeCore = true;
   bool withUrls = false;
   final List<String> reportedAddresses = [];
   AuthState _authState = const AuthUnauthenticated();
@@ -39,7 +47,7 @@ class AppRoutingHarness {
     bool spiritDataUpToDate = true,
   }) {
     final lastRecorded = LastRecordedByInfo(
-      time: DateTime.now(),
+      time: _recordedBeyondAnySpiritDataAgeLimit,
       recordedBy: 'uid',
     );
 
@@ -220,7 +228,8 @@ class AppRoutingHarness {
         ScreenDependencyStubs.databaseService(),
       ),
       homeCubitProvider.overrideWithValue(ScreenDependencyStubs.homeCubit()),
-      ...HomeCoreFixture().install(),
+      if (withHomeCore) ...HomeCoreFixture().install(),
+      ...extraOverrides,
       viewableObjectServiceProvider.overrideWith(
         (_) => ViewableObjectService(router: router.router),
       ),

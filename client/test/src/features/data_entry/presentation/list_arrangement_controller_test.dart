@@ -17,7 +17,7 @@ void main() {
 
   final person = AdvancedQueriesMetadata().person;
   final fields = PersonFields();
-  const editKey = Key('edit-arrangement');
+  const editKey = ValueKey(#editArrangement);
 
   List<OrderBy> byName() => [OrderBy(field: fields.name)];
 
@@ -96,7 +96,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(field.label).last);
+    await tester.tap(find.byKey(FieldPathPickerKeys.optionFor(field)).last);
     await tester.pumpAndSettle();
   }
 

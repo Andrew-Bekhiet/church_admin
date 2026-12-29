@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
@@ -19,9 +20,11 @@ class SpiritualNotebookBootstrapCubit
   late final StreamSubscription<CoreForbiddenException> _forbiddenSubscription;
   Future<void>? _inFlightLoad;
   int _generation = 0;
+  int _countSeq = 0;
+  bool _isCounting = false;
 
-  /// The cohorts loaded when a 403 last forced a reload: another 403 on the
-  /// same cohorts reloads nothing, so a refusal that lasts cannot loop.
+  // The cohorts loaded when a 403 last forced a reload: another 403 on the
+  // same cohorts reloads nothing, so a refusal that lasts cannot loop.
   Set<String>? _cohortIdsReloadedOnForbidden;
 
   /// The classes whose join and edit requests the servant reviews: every cohort
@@ -70,7 +73,12 @@ class SpiritualNotebookBootstrapCubit
     if (current is! SpiritualNotebookBootstrapLoaded) return;
     if (current.selectedCohort?.id == cohort.id) return;
 
-    emit(current.copyWith(selectedCohort: cohort));
+    emit(
+      current.copyWith(
+        selectedCohort: cohort,
+        lastClassId: cohort.isServantsCohort ? current.myClass?.id : cohort.id,
+      ),
+    );
   }
 
   /// Selects the cohort a push names by its Core id, loading the cohorts
@@ -84,9 +92,27 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
+  /// Counts the waiting requests again, for a screen that has decided one of
+  /// them without listing them all.
+  Future<void> recountPendingRequests() =>
+      _refreshPendingRequestsCount(_generation);
+
+  /// Takes [decided] requests off the bell's number. While a count is on its
+  /// way the number shown may be old, so they are counted again instead.
+  void lowerOrRecountPendingRequests(int decided) {
+    if (_isCounting) {
+      unawaited(recountPendingRequests());
+
+      return;
+    }
+    setPendingRequestsCount(max(0, state.pendingRequestsCount - decided));
+  }
+
   /// What the bell shows, for a screen that has just listed every waiting
-  /// request itself.
+  /// request itself. A count already on its way is then old.
   void setPendingRequestsCount(int count) {
+    _countSeq++;
+    _isCounting = false;
     final current = state;
     if (current is! SpiritualNotebookBootstrapLoaded) return;
     if (current.pendingRequestsCount == count) return;
@@ -113,6 +139,7 @@ class SpiritualNotebookBootstrapCubit
     required String inboxItemId,
   }) => runCoreWrite(
     action: (#markInboxItemOpened, inboxItemId),
+    content: null,
     write: (opId) => _notebookApi.markInboxItemRead(
       profileId: profileId,
       itemId: inboxItemId,
@@ -122,8 +149,8 @@ class SpiritualNotebookBootstrapCubit
     onFailure: (_) => null,
   );
 
-  /// A 403 `forbidden` may mean an assignment was removed: reload the cohorts
-  /// the user may follow, once per set of cohorts.
+  // A 403 `forbidden` may mean an assignment was removed: reload the cohorts
+  // the user may follow, once per set of cohorts.
   void _reloadOnForbidden() {
     if (_inFlightLoad != null) return;
 
@@ -139,7 +166,7 @@ class SpiritualNotebookBootstrapCubit
     unawaited(load(force: true));
   }
 
-  /// Never fails: every failure ends in [_showFailure].
+  // Never fails: every failure ends in [_showFailure].
   Future<void> _load() async {
     final generation = _generation;
     final previous = state;
@@ -165,7 +192,12 @@ class SpiritualNotebookBootstrapCubit
         SpiritualNotebookBootstrapLoaded(
           profile: profile,
           cohorts: cohorts,
-          selectedCohort: _pickCohort(cohorts, latest.selectedCohort?.id),
+          selectedCohort: _pickCohort(
+            cohorts,
+            previousId: latest.selectedCohort?.id,
+            lastClassId: latest.lastClassId,
+          ),
+          lastClassId: latest.lastClassId,
           program: program,
           pendingRequestsCount: latest.pendingRequestsCount,
           isLibraryReportedOff: latest.isLibraryReportedOff,
@@ -186,7 +218,7 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
-  /// A failed first load shows why; a failed reload keeps what it had.
+  // A failed first load shows why; a failed reload keeps what it had.
   void _showFailure(
     CoreApiException error, {
     required SpiritualNotebookBootstrapState previous,
@@ -214,20 +246,27 @@ class SpiritualNotebookBootstrapCubit
     }
   }
 
-  /// The cohort selected before, else the first class or service, else the
-  /// servants cohort. A cohort the Core has deleted is never picked.
-  CoreCohort? _pickCohort(List<CoreCohort> cohorts, String? previousId) {
+  // The cohort selected before, else the class selected last, else the first
+  // class or service, else the servants cohort. A cohort the Core has deleted
+  // is never picked.
+  CoreCohort? _pickCohort(
+    List<CoreCohort> cohorts, {
+    required String? previousId,
+    required String? lastClassId,
+  }) {
     final live = cohorts.whereNot((c) => c.deleted);
 
     return live.firstWhereOrNull((c) => c.id == previousId) ??
+        live.firstWhereOrNull((c) => c.id == lastClassId) ??
         live.firstWhereOrNull((c) => !c.isServantsCohort) ??
         live.firstOrNull;
   }
 
-  /// Counts the join and edit requests waiting in all his classes, for the
-  /// bell. A service lists its classes' requests too, so a class whose service
-  /// he reviews is read through it alone.
+  // Counts the join and edit requests waiting in all his classes, for the
+  // bell. A service lists its classes' requests too, so a class whose service
+  // he reviews is read through it alone.
   Future<void> _refreshPendingRequestsCount(int generation) async {
+    final countId = ++_countSeq;
     final cohorts = requestCohorts;
     if (cohorts.isEmpty) {
       setPendingRequestsCount(0);
@@ -236,16 +275,17 @@ class SpiritualNotebookBootstrapCubit
     }
 
     final refs = {for (final cohort in cohorts) cohort.ref};
+    _isCounting = true;
     try {
       final waiting = await _supervisionApi.getRequestsIn([
         for (final cohort in cohorts)
           if (!refs.contains(cohort.parentRef)) cohort,
       ]);
-      if (_isStale(generation)) return;
+      if (_isStale(generation) || countId != _countSeq) return;
 
       setPendingRequestsCount(waiting.count);
     } on CoreApiException {
-      return;
+      if (countId == _countSeq) _isCounting = false;
     }
   }
 

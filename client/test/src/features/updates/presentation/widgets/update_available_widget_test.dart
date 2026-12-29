@@ -9,10 +9,11 @@ import 'package:pub_semver/pub_semver.dart';
 import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
+import '../../../../shown_texts.dart';
 
 class _NewerVersionFeatureFlagsRepo extends FakeFeatureFlagsRepo {
   @override
-  Version get latestVersion => _latestVersion;
+  final Version latestVersion = _latestVersion;
 }
 
 class _ChangingFeatureFlagsRepo extends FakeFeatureFlagsRepo {
@@ -112,6 +113,9 @@ void main() {
       );
       await tester.pumpAndSettle();
 
+      final whatsNewButton = find.byKey(
+        UpdateAvailableWidgetKeys.whatsNewButton,
+      );
       repo
         ..latest = _latestVersion
         ..releaseNotes = Uri.parse('https://example.com/release-notes');
@@ -123,10 +127,10 @@ void main() {
         isA<UpdateBannerShow>().having(
           (e) => e.hasReleaseNotes,
           'hasReleaseNotes',
-          find.text('ما الجديد؟').evaluate().isNotEmpty,
+          whatsNewButton.evaluate().isNotEmpty,
         ),
       );
-      expect(find.text('ما الجديد؟'), findsOneWidget);
+      expect(tester.textIn(whatsNewButton), 'ما الجديد؟');
     },
   );
 }

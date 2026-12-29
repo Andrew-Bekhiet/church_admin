@@ -18,7 +18,7 @@ class TitleSearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     return StreamBuilder<String?>(
       stream: searchStream.stream,
-      builder: (context, searchData) {
+      builder: (_, searchData) {
         if (searchData.hasData) {
           return SearchField(
             searchSink: searchStream.sink,

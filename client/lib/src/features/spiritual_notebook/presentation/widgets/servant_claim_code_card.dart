@@ -90,7 +90,11 @@ class ServantClaimCodeCard extends StatelessWidget {
                       TextButton(
                         key: ServantClaimCodeCardKeys.newCodeButton,
                         onPressed: isGenerating ? null : onGenerate,
-                        child: const Text('اعرض كود جديد'),
+                        child: ServantProgressButtonLabel.keepingSize(
+                          label: 'اعرض كود جديد',
+                          isInProgress: isGenerating,
+                          progressKey: ServantClaimCodeCardKeys.progress,
+                        ),
                       ),
                     ],
                   ),
@@ -98,7 +102,11 @@ class ServantClaimCodeCard extends StatelessWidget {
                 null => FilledButton.tonal(
                   key: ServantClaimCodeCardKeys.generateButton,
                   onPressed: isGenerating ? null : onGenerate,
-                  child: const Text('اعرض كود الربط'),
+                  child: ServantProgressButtonLabel.keepingSize(
+                    label: 'اعرض كود الربط',
+                    isInProgress: isGenerating,
+                    progressKey: ServantClaimCodeCardKeys.progress,
+                  ),
                 ),
               },
             ),
@@ -118,6 +126,7 @@ abstract final class ServantClaimCodeCardKeys extends WidgetKeys {
   static const Key newCodeButton = ValueKey(
     (ServantClaimCodeCardKeys, #newCodeButton),
   );
+  static const Key progress = ValueKey((ServantClaimCodeCardKeys, #progress));
   static const Key generateButton = ValueKey(
     (ServantClaimCodeCardKeys, #generateButton),
   );

@@ -5,12 +5,17 @@ import 'package:material_ui/material_ui.dart';
 /// The servant's notifications, newest first, and a button for the next
 /// page.
 class ServantInboxCard extends StatelessWidget {
+  static const double _iconSize = 24;
+
   final List<InboxItem> items;
   final bool hasMore;
 
   /// The next page is on its way: the button waits for it.
   final bool isLoadingMore;
   final ValueChanged<InboxItem> onItemTap;
+
+  /// The items being marked read, by id.
+  final Set<String> readingIds;
   final VoidCallback onLoadMore;
 
   const ServantInboxCard({
@@ -19,6 +24,7 @@ class ServantInboxCard extends StatelessWidget {
     required this.isLoadingMore,
     required this.onItemTap,
     required this.onLoadMore,
+    this.readingIds = const {},
     super.key,
   });
 
@@ -50,17 +56,24 @@ class ServantInboxCard extends StatelessWidget {
             if (i > 0) const Divider(height: 1),
             ListTile(
               key: ServantInboxCardKeys.itemFor(item.id),
-              leading: Icon(
-                item.isRead
-                    ? Symbols.notifications
-                    : Symbols.notifications_active,
-                color: item.isRead
-                    ? colorScheme.onSurfaceVariant
-                    : colorScheme.primary,
-              ),
+              leading: readingIds.contains(item.id)
+                  ? ServantInlineProgress(
+                      progressKey: ServantInboxCardKeys.progressFor(item.id),
+                      dimension: _iconSize,
+                    )
+                  : Icon(
+                      item.isRead
+                          ? Symbols.notifications
+                          : Symbols.notifications_active,
+                      color: item.isRead
+                          ? colorScheme.onSurfaceVariant
+                          : colorScheme.primary,
+                    ),
               title: Text(item.title),
               subtitle: Text(item.body),
-              onTap: () => onItemTap(item),
+              onTap: readingIds.contains(item.id)
+                  ? null
+                  : () => onItemTap(item),
             ),
           ],
           if (hasMore) ...[
@@ -68,7 +81,11 @@ class ServantInboxCard extends StatelessWidget {
             TextButton(
               key: ServantInboxCardKeys.loadMoreButton,
               onPressed: isLoadingMore ? null : onLoadMore,
-              child: const Text('عرض المزيد'),
+              child: ServantProgressButtonLabel.keepingSize(
+                label: 'عرض المزيد',
+                isInProgress: isLoadingMore,
+                progressKey: ServantInboxCardKeys.loadMoreProgress,
+              ),
             ),
           ],
         ],
@@ -83,6 +100,12 @@ abstract final class ServantInboxCardKeys extends WidgetKeys {
     (ServantInboxCardKeys, #loadMoreButton),
   );
 
+  static const Key loadMoreProgress = ValueKey(
+    (ServantInboxCardKeys, #loadMoreProgress),
+  );
+
+  static Key progressFor(String id) =>
+      ValueKey((ServantInboxCardKeys, #progressFor, id));
   static Key itemFor(String id) =>
       ValueKey((ServantInboxCardKeys, #itemFor, id));
 }
