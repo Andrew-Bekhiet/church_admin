@@ -1,4 +1,19 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/painters/servant_medal_art_painter.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_member_medals_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_condition_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_category_chips.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_sections.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_tile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medals_summary_card.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -89,7 +104,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalsSummaryCardKeys.lastEarned),
-        'آخر وسام: ${MedalFixtures.complete10.definition.name}، ٣ ديسمبر',
+        'آخر وسام: ${MedalFixtures.complete10.nameIn(t)}، ٣ ديسمبر',
       );
     });
 
@@ -132,7 +147,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalsSummaryCardKeys.next),
-        'الجاي: ${MedalFixtures.complete50.definition.name} · فاضل ٣ أيام',
+        'الجاي: ${MedalFixtures.complete50.nameIn(t)} · فاضل ٣ أيام',
       );
       expect(
         barValueOf(tester, ServantMedalsSummaryCardKeys.nextBar),
@@ -250,11 +265,14 @@ void main() {
 
       await openSheetOf(tester, medal);
 
-      expect(textOf(tester, ServantMedalSheetKeys.name), medal.definition.name);
-      expect(textOf(tester, ServantMedalSheetKeys.grade), medal.grade?.label);
+      expect(
+        textOf(tester, ServantMedalSheetKeys.name),
+        medal.nameIn(t),
+      );
+      expect(textOf(tester, ServantMedalSheetKeys.grade), 'برونز');
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
-        medal.definition.description,
+        medal.earnedByIn(t),
       );
       expect(
         textOf(tester, ServantMedalSheetKeys.awardedOn),
@@ -271,11 +289,14 @@ void main() {
 
       await openSheetOf(tester, medal);
 
-      expect(textOf(tester, ServantMedalSheetKeys.name), medal.definition.name);
-      expect(textOf(tester, ServantMedalSheetKeys.grade), medal.grade?.label);
+      expect(
+        textOf(tester, ServantMedalSheetKeys.name),
+        medal.nameIn(t),
+      );
+      expect(textOf(tester, ServantMedalSheetKeys.grade), 'فضة');
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
-        medal.condition?.description,
+        medal.condition?.earnedByIn(t),
       );
       expect(
         textOf(tester, ServantMedalSheetKeys.progress),
@@ -301,7 +322,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalSheetKeys.earnedBy),
-        medal.condition?.description,
+        medal.condition?.earnedByIn(t),
       );
     });
 
@@ -320,7 +341,7 @@ void main() {
 
       expect(
         textOf(tester, ServantMedalTileKeys.nameFor(unknown.key)),
-        CoreMedal.unknown.name,
+        'وسام',
       );
       expect(
         painterOf(tester, ServantMedalTileKeys.artFor(unknown.key)).colors,

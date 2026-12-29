@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_header.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
@@ -103,7 +112,7 @@ void main() {
 
       expect(
         textOf(tester, ServantNotebookHeaderKeys.status),
-        TreeThirstState.wilting.arabicLabel,
+        'بتذبل',
       );
     });
 
@@ -112,7 +121,7 @@ void main() {
 
       expect(
         textOf(tester, ServantNotebookHeaderKeys.stage),
-        '${NotebookItemCatalog.treeShapeLabel('young_tree')} · المرحلة ٩',
+        '${NotebookItemCatalog.treeShapeLabel(t, 'young_tree')} · المرحلة ٩',
       );
     });
 

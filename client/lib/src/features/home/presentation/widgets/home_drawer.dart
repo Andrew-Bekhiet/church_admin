@@ -1,8 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/home/application/home_cubit.dart';
+import 'package:church_admin/src/features/home/application/home_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/follow_servants_drawer_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_library_drawer_entry.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:graphql_cache_inspector/graphql_cache_inspector.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:kaisel/kaisel.dart';
@@ -15,11 +31,12 @@ typedef _DrawerEntry = ({
   VoidCallback onTap,
 });
 
-class HomeDrawer extends StatelessWidget {
+class HomeDrawer extends ConsumerWidget {
   const HomeDrawer({super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).home;
     final homeCubit = context.read<HomeCubit>();
 
     return BlocBuilder<HomeCubit, HomeState>(
@@ -34,7 +51,11 @@ class HomeDrawer extends StatelessWidget {
               icon: Icon(state.mode.other.icon),
               label: Flexible(
                 child: Text(
-                  'تبديل إلى ${state.mode.other.label}',
+                  texts.switchMode(
+                    mode: Translations.of(
+                      context,
+                    ).userManagement.homeMode(mode: state.mode.other),
+                  ),
                   key: HomeDrawerKeys.switchMode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -48,10 +69,10 @@ class HomeDrawer extends StatelessWidget {
           ),
           if (state.canManageUsers)
             (
-              destination: const NavigationDrawerDestination(
-                icon: Icon(Symbols.manage_accounts),
+              destination: NavigationDrawerDestination(
+                icon: const Icon(Symbols.manage_accounts),
                 label: Text(
-                  'إدارة الخدام',
+                  texts.drawer.manageUsers,
                   key: HomeDrawerKeys.manageUsers,
                 ),
               ),
@@ -59,10 +80,10 @@ class HomeDrawer extends StatelessWidget {
               onTap: () => const ManageUsersRoute().push(context),
             ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.search),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.search),
               label: Text(
-                'البحث المتقدم',
+                texts.drawer.advancedSearch,
                 key: HomeDrawerKeys.advancedSearch,
               ),
             ),
@@ -70,10 +91,10 @@ class HomeDrawer extends StatelessWidget {
             onTap: () => const AdvancedSearchRoute().push(context),
           ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.upload_file),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.upload_file),
               label: Text(
-                'تصدير البيانات',
+                texts.drawer.exportData,
                 key: HomeDrawerKeys.exportData,
               ),
             ),
@@ -81,17 +102,17 @@ class HomeDrawer extends StatelessWidget {
             onTap: () => const ExportEntitiesSelectionRoute().push(context),
           ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.map),
-              label: Text('خريطة الافتقاد'),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.map),
+              label: Text(texts.drawer.visitsMap),
             ),
             analyticsDestination: HomeDrawerDestination.visitsMap,
             onTap: () => const VisitsMapRoute().push(context),
           ),
           (
-            destination: const NavigationDrawerDestination(
-              icon: Icon(Symbols.settings),
-              label: Text('الإعدادات'),
+            destination: NavigationDrawerDestination(
+              icon: const Icon(Symbols.settings),
+              label: Text(texts.drawer.settings),
             ),
             analyticsDestination: HomeDrawerDestination.settings,
             onTap: () => const SettingsRoute().push(context),
@@ -103,22 +124,8 @@ class HomeDrawer extends StatelessWidget {
                 label: Text('gql cache'),
               ),
               analyticsDestination: null,
-              onTap: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) {
-                    final gqlClient = globalProviderContainer.read(
-                      graphQLClientProvider,
-                    );
-
-                    return GraphqlCacheInspector(
-                      title: 'GraphQL Cache',
-                      data: (gqlClient.cache.store as HiveStore).box.toMap(),
-                      getCacheData:
-                          (gqlClient.cache.store as HiveStore).box.toMap,
-                    );
-                  },
-                ),
-              ),
+              onTap: () =>
+                  _inspectCacheOf(ref.read(graphQLClientProvider), context),
             ),
         ];
 
@@ -137,7 +144,9 @@ class HomeDrawer extends StatelessWidget {
                 if (state.account case final account?)
                   ListTile(
                     leading: ImageObjectWidget(account),
-                    title: const SessionReplayUnmask(child: Text('حسابي')),
+                    title: SessionReplayUnmask(
+                      child: Text(texts.drawer.myAccount),
+                    ),
                     onTap: () {
                       Scaffold.of(context).openEndDrawer();
                       AnalyticsService.I.track(
@@ -187,7 +196,7 @@ class HomeDrawer extends StatelessWidget {
                     children: [
                       ListTile(
                         leading: const Icon(Symbols.info),
-                        title: const Text('حول'),
+                        title: Text(texts.drawer.about),
                         onTap: () {
                           Scaffold.of(context).openEndDrawer();
                           AnalyticsService.I.track(
@@ -195,13 +204,17 @@ class HomeDrawer extends StatelessWidget {
                               HomeDrawerDestination.about,
                             ),
                           );
-                          unawaited(AboutAppService.I.showAboutDialog(context));
+                          unawaited(
+                            ref
+                                .read(aboutAppServiceProvider)
+                                .showAboutDialog(context),
+                          );
                         },
                       ),
                       ListTile(
                         key: HomeDrawerKeys.signOut,
                         leading: const Icon(Symbols.logout),
-                        title: const Text('تسجيل الخروج'),
+                        title: Text(texts.drawer.signOut),
                         onTap: () {
                           Scaffold.of(context).openEndDrawer();
 
@@ -218,6 +231,17 @@ class HomeDrawer extends StatelessWidget {
       },
     );
   }
+
+  Future<void> _inspectCacheOf(DBGraphQLClient client, BuildContext context) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GraphqlCacheInspector(
+            title: 'GraphQL Cache',
+            data: (client.cache.store as HiveStore).box.toMap(),
+            getCacheData: (client.cache.store as HiveStore).box.toMap,
+          ),
+        ),
+      );
 
   void _select(BuildContext context, _DrawerEntry destination) {
     Scaffold.of(context).openEndDrawer();
@@ -246,9 +270,9 @@ class HomeDrawer extends StatelessWidget {
     scaffoldMessengerKey.currentState?.showSnackBar(
       SnackBar(
         content: Text(
-          '${lostNotebookMarks.inArabicDigits} علامة في النوتة الروحية '
-          'متبعتتش قبل الخروج '
-          'واتمسحت',
+          t.home.drawer.lostNotebookMarks(
+            count: lostNotebookMarks,
+          ),
           key: HomeDrawerKeys.lostNotebookMarks,
         ),
       ),

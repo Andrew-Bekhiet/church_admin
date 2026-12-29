@@ -1,11 +1,35 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_followers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_followers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_text_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_verse.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_to_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/verse_picker_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/answer_question_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_question_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_text_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_verse_chip.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AnswerQuestionScreen extends StatefulWidget {
+class AnswerQuestionScreen extends ConsumerStatefulWidget {
   final String profileId;
   final QuestionToAnswer question;
   final ValueChanged<DayView> onSaved;
@@ -18,16 +42,21 @@ class AnswerQuestionScreen extends StatefulWidget {
   });
 
   @override
-  State<AnswerQuestionScreen> createState() => _AnswerQuestionScreenState();
+  ConsumerState<AnswerQuestionScreen> createState() =>
+      _AnswerQuestionScreenState();
 }
 
-class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
+class _AnswerQuestionScreenState extends ConsumerState<AnswerQuestionScreen> {
   late final AnswerQuestionCubit _cubit = AnswerQuestionCubit(
     profileId: widget.profileId,
     question: widget.question,
+    questionsApi: ref.read(coreQuestionsApiProvider),
+    notebookApi: ref.read(coreNotebookApiProvider),
+    drafts: ref.read(answerDraftStoreProvider),
   );
   late final AnswerFollowersCubit _followers = AnswerFollowersCubit(
     profileId: widget.profileId,
+    notebookApi: ref.read(coreNotebookApiProvider),
   );
   late final AnswerFormController _form = AnswerFormController(
     _cubit.state.page.draft,
@@ -49,6 +78,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final hasKeyboard = MediaQuery.viewInsetsOf(context).bottom > 0;
 
     return BlocConsumer<AnswerQuestionCubit, AnswerQuestionState>(
@@ -88,7 +118,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
             null => null,
           },
           child: Scaffold(
-            appBar: AppBar(title: const Text('إجابتك')),
+            appBar: AppBar(title: Text(texts.notebookAnswers.answer.title)),
             body: Column(
               children: [
                 Expanded(
@@ -106,7 +136,8 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
                               bloc: _followers,
                               builder: (_, followers) => AnswerQuestionHeader(
                                 question: question.seen.text,
-                                askedBy: question.source?.tagInWords(
+                                askedBy: question.source?.tagIn(
+                                  texts,
                                   toItsWriter: true,
                                 ),
                                 visibility: question.seen.visibility,
@@ -147,7 +178,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
                   ),
                 ),
                 RuleSaveBar(
-                  label: 'احفظ',
+                  label: texts.notebook.actions.saveNow,
                   isSaving: state is AnswerQuestionSaving,
                   // Room for the field while the keyboard is up.
                   note: hasKeyboard ? null : state.noteInWords,

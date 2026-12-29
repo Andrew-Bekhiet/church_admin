@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 
 /// The servants of one served study year on a single day.
 class StudyYearServantsAttendance {

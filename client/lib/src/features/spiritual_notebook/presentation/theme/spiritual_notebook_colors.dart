@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_grade.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/medal_art_colors.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {

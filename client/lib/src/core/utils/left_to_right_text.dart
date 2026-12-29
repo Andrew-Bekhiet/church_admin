@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
 import 'package:intl/intl.dart';
 
 /// A phone or a day in Arabic-Indic digits, shown left to right whatever

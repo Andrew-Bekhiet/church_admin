@@ -1,11 +1,30 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_items_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_items_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_own_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_rule_read_only_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ServantOwnRuleScreen extends StatefulWidget {
+class ServantOwnRuleScreen extends ConsumerStatefulWidget {
   final String profileId;
   final String displayName;
 
@@ -16,11 +35,14 @@ class ServantOwnRuleScreen extends StatefulWidget {
   });
 
   @override
-  State<ServantOwnRuleScreen> createState() => _ServantOwnRuleScreenState();
+  ConsumerState<ServantOwnRuleScreen> createState() =>
+      _ServantOwnRuleScreenState();
 }
 
-class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
-  late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit();
+class _ServantOwnRuleScreenState extends ConsumerState<ServantOwnRuleScreen> {
+  late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit(
+    notebookApi: ref.read(coreNotebookApiProvider),
+  );
 
   // None while items of his own are off, so nothing is asked of the Core.
   OwnItemsCubit? _ownItems;
@@ -31,25 +53,32 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
   void initState() {
     super.initState();
     unawaited(_cubit.load(widget.profileId));
-    if (SpiritualNotebookBootstrapCubit.I.state.hasOwnItems) {
-      final ownItems = _ownItems = OwnItemsCubit(profileId: widget.profileId);
+    if (ref
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .state
+        .hasOwnItemsWith(ref.read(featureFlagsRepoProvider))) {
+      final ownItems = _ownItems = OwnItemsCubit(
+        profileId: widget.profileId,
+        notebookApi: ref.read(coreNotebookApiProvider),
+      );
       unawaited(ownItems.load());
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final switchDuration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : Durations.medium2;
-    final bootstrap = SpiritualNotebookBootstrapCubit.I.state;
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider).state;
     // They say whether the class or service a rule comes from is which.
     final knownCohorts = [?bootstrap.selectedCohort, ...bootstrap.cohorts];
 
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
-        appBar: AppBar(title: const Text('قانوني الروحي')),
+        appBar: AppBar(title: Text(texts.notebookRules.ownRule.title)),
         body: BlocBuilder<ServantOwnRuleCubit, ServantOwnRuleState>(
           builder: (_, state) {
             return AnimatedSwitcher(
@@ -64,9 +93,9 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                 ServantOwnRuleLoadFailed(:final error) => CoreStatusView(
                   key: ServantOwnRuleScreenKeys.loadFailed,
                   icon: Symbols.error_outline,
-                  title: 'تعذر تحميل القانون الروحي',
+                  title: texts.notebookRules.ownRule.loadFailed,
                   subtitle: error.userMessage,
-                  actionLabel: 'إعادة المحاولة',
+                  actionLabel: texts.notebook.actions.retry,
                   onAction: () => unawaited(_cubit.load(widget.profileId)),
                 ),
                 ServantOwnRuleLoaded(:final rule) => RefreshIndicator(
@@ -105,7 +134,9 @@ class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
                               ),
                               OwnItemsSection(
                                 state: own,
-                                asksQuestions: bootstrap.hasRuleQuestions,
+                                asksQuestions: bootstrap.hasRuleQuestionsWith(
+                                  ref.read(featureFlagsRepoProvider),
+                                ),
                                 onAdd: () => unawaited(_openOwnItems()),
                                 onItemTapped: (entry) => unawaited(
                                   _openOwnItems(entry.item.key),

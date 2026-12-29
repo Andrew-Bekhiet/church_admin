@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/class_attendance_pie_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_attendance_trend_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_attendance_view.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -44,10 +57,12 @@ void main() {
     WidgetTester tester,
     SingleDayMeetingsAttendanceAnalysis analysis,
   ) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: SingleDayAttendanceView(analysis: analysis),
+    TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: SingleDayAttendanceView(analysis: analysis),
+          ),
         ),
       ),
     ),
@@ -120,7 +135,7 @@ void main() {
             matching: find.byKey(AttendanceKpiTileKeys.caption),
           ),
         ),
-        'من أصل 2',
+        'من أصل ٢',
       );
       expect(find.byKey(EmptyAttendanceMessageKeys.message), findsNothing);
     },

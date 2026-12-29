@@ -1,6 +1,22 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_item_add_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/future_pair_wait.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/uuid_rule_item_key.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:uuid/uuid.dart';
 
@@ -13,11 +29,9 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
 
   OwnRuleCubit({
     required this._profileId,
+    required this._notebookApi,
     this.uuid = const Uuid(),
-    CoreNotebookApi? notebookApi,
-  }) : _notebookApi =
-           notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-       super(const OwnRuleLoading());
+  }) : super(const OwnRuleLoading());
 
   Future<void> load() async {
     if (state is OwnRuleLoadFailed) emit(const OwnRuleLoading());
@@ -119,7 +133,7 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
       current,
       sent,
       today: today,
-      leftOut: draft.namesLeftOutOf(sent),
+      leftOut: draft.itemsLeftOutOf(sent),
     );
   }
 
@@ -146,7 +160,7 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     OwnRuleEditing before,
     RuleWeek sent, {
     required CairoDay today,
-    required List<String> leftOut,
+    required List<RuleItem> leftOut,
   }) async {
     var isRefused = false;
     await runCoreWrite<OwnItems>(

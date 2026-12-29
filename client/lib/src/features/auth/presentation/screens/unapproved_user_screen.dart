@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/invitation_code_form.dart';
+import 'package:church_admin/src/features/auth/presentation/widgets/sign_out_button.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UnapprovedUserScreen extends StatelessWidget {
@@ -6,12 +9,13 @@ class UnapprovedUserScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final theme = Theme.of(context);
 
     return SessionReplayUnmask(
       child: Scaffold(
         appBar: AppBar(
-          title: const Text('في انتظار الموافقة'),
+          title: Text(texts.unapproved.title),
           actions: const [SignOutButton()],
         ),
         body: SingleChildScrollView(
@@ -23,14 +27,12 @@ class UnapprovedUserScreen extends StatelessWidget {
               children: [
                 Image.asset('assets/images/awaiting-approval.png'),
                 Text(
-                  'يجب ان يتم الموافقة على دخولك للبيانات '
-                  'من قبل أحد '
-                  'المشرفين أو المسؤلين في البرنامج',
+                  texts.unapproved.explanation,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.headlineSmall,
                 ),
                 Text(
-                  'أو قم بإدخال كود الدعوة لتفعيل حسابك',
+                  texts.unapproved.orInvitation,
                   textAlign: TextAlign.center,
                   style: theme.textTheme.titleLarge,
                 ),

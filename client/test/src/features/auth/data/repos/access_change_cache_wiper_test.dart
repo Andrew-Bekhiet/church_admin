@@ -1,13 +1,28 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/gql_kv_store.dart';
+import 'package:church_admin/src/core/graphql/gql_type_policies.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/auth/data/repos/access_change_cache_wiper.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../fakes/fake_box.dart';
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_subscription_link.dart';
 
 void main() {
@@ -67,6 +82,7 @@ void main() {
         personsOperation,
         {'persons': refetchedPersons},
       ),
+      loggingService: FakeLoggingService(),
     );
     addTearDown(wiper.dispose);
     async.flushMicrotasks();
@@ -172,6 +188,7 @@ void main() {
           },
         ],
         refetchOpenSubscriptions: () {},
+        loggingService: FakeLoggingService(),
       );
       addTearDown(wiper.dispose);
       async.flushMicrotasks();

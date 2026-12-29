@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_indicator.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_scope_action_buttons.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_scope_permission_checkboxes.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/service_admin_scope_fields.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditUserAdminScopeWidget extends StatelessWidget {
@@ -17,16 +27,23 @@ class EditUserAdminScopeWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
     final serviceScopeLabel = switch (userAdminScope) {
       UserAdminScope(object: Service(), :final studyYear, :final gender) =>
-        '${studyYear?.name ?? 'جميع السنوات الدراسية'} ${gender.groupLabel} فقط',
+        texts.adminScope.serviceScope(
+          studyYear: studyYear?.name ?? texts.adminScope.allStudyYears,
+          gender: Translations.of(context).entityKit
+              .genderGroup(gender: gender),
+        ),
       _ => null,
     };
 
     final objectLabel = switch (userAdminScope) {
-      UserAdminScope(object: Area()) => 'منطقة',
-      UserAdminScope(object: Service()) => 'خدمة ($serviceScopeLabel)',
-      UserAdminScope(object: Group()) => 'مجموعة',
+      UserAdminScope(object: Area()) => texts.adminScope.area,
+      UserAdminScope(object: Service()) => texts.adminScope.service(
+        scope: '$serviceScopeLabel',
+      ),
+      UserAdminScope(object: Group()) => texts.adminScope.group,
       _ => '',
     };
 

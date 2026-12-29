@@ -1,15 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 
 enum DateTimeOperator implements Operator<DateTime> {
-  isOn('_eq', 'في نفس اليوم'),
-  isAfter('_gt', 'بعد'),
-  isOnOrAfter('_gte', 'في نفس اليوم أو بعد'),
-  isBefore('_lt', 'قبل'),
-  isOnOrBefore('_lte', 'في نفس اليوم أو قبل');
+  isOn('_eq'),
+  isAfter('_gt'),
+  isOnOrAfter('_gte'),
+  isBefore('_lt'),
+  isOnOrBefore('_lte');
 
   final String _operatorValue;
-  @override
-  final String label;
 
   @override
   String get serializationId => 'DateOperator.$name';
@@ -17,7 +17,7 @@ enum DateTimeOperator implements Operator<DateTime> {
   @override
   bool get acceptsValue => true;
 
-  const DateTimeOperator(this._operatorValue, this.label);
+  const DateTimeOperator(this._operatorValue);
 
   @override
   Json queryToJson(FieldMetadata field, DateTime value) {

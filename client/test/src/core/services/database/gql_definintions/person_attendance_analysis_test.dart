@@ -1,9 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_graphql_link.dart';
 
 void main() {
@@ -41,6 +49,8 @@ void main() {
           cache: GraphQLCache(),
           autoChangeFetchPolicy: false,
         ),
+        queryableFields: const QueryableFields.all(),
+        loggingService: FakeLoggingService(),
       ),
     );
 
