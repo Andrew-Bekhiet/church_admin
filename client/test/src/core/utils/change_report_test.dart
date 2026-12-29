@@ -24,13 +24,17 @@ void main() {
     expect(report, containsPair('changedFields', isEmpty));
   });
 
-  test('a new record names the fields that were filled', () {
-    final mina = Person(id: 'person-1', name: 'مينا', notes: 'ملاحظة خاصة');
+  test('a new record names all its filled fields without their values', () {
+    const privateNotes = 'ملاحظة خاصة';
+    final mina = Person(id: 'person-1', name: 'مينا', notes: privateNotes);
 
     final report = mina.describeChangeForReport(from: null);
 
-    expect(report['changedFields'], containsAll(['id', 'name', 'notes']));
-    expect(report.toString(), isNot(contains('مينا')));
-    expect(report.toString(), isNot(contains('ملاحظة خاصة')));
+    expect(report['changedFields'], [
+      for (final MapEntry(key: name, :value) in mina.toJson().entries)
+        if (value != null) name,
+    ]);
+    expect(report.toString(), isNot(contains(mina.name)));
+    expect(report.toString(), isNot(contains(privateNotes)));
   });
 }
