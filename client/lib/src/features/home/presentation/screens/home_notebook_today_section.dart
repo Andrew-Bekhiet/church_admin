@@ -18,7 +18,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/replay_masked_living_tree.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/replay_masked_card_living_tree.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/spiritual_notebook_tag.dart';
 import 'package:church_admin/src/features/spiritual_notebook/utils/notebook_entry_visibility.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -87,7 +87,7 @@ class _HomeNotebookTodaySectionState
               final thirst = tree.thirst.state;
 
               return HomeNotebookTodayCard(
-                tree: ReplayMaskedLivingTree(
+                tree: ReplayMaskedCardLivingTree(
                   input: CoreTreeMapping(
                     stages: bootstrap.program?.treeStages ?? const [],
                   ).inputOf(tree),

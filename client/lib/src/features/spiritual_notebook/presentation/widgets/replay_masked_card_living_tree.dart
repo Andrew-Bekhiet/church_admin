@@ -2,13 +2,13 @@ import 'package:church_admin/src/core/widgets/session_replay_mask.dart';
 import 'package:flutter/widgets.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 
-class ReplayMaskedLivingTree extends StatelessWidget {
+class ReplayMaskedCardLivingTree extends StatelessWidget {
   final TreeInput input;
   final TreeController? controller;
   final bool labels;
   final TextStyle labelStyle;
 
-  const ReplayMaskedLivingTree({
+  const ReplayMaskedCardLivingTree({
     required this.input,
     this.labels = true,
     this.labelStyle = LivingTree.defaultLabelStyle,

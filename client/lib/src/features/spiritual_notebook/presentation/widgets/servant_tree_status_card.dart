@@ -9,7 +9,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_
 import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_tree_mapping.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_item_catalog.dart';
-import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/replay_masked_living_tree.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/replay_masked_card_living_tree.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -63,7 +63,7 @@ class ServantTreeStatusCard extends StatelessWidget {
                 child: ClipOval(
                   child: SizedBox.square(
                     dimension: _treeSize,
-                    child: ReplayMaskedLivingTree(
+                    child: ReplayMaskedCardLivingTree(
                       key: ServantTreeStatusCardKeys.tree,
                       input: drawn,
                       labels: false,

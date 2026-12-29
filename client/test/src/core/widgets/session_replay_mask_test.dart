@@ -15,13 +15,13 @@ void main() {
     matching: find.byType(type),
   );
 
-  testWidgets('the drawing is hidden in PostHog replays', (tester) async {
+  testWidgets('the drawing sits under a PostHog mask', (tester) async {
     await pumpMaskedDrawing(tester);
 
     expect(ancestorOfDrawing(PostHogMaskWidget), findsOneWidget);
   });
 
-  testWidgets('the drawing is hidden in Sentry replays', (tester) async {
+  testWidgets('the drawing sits under a Sentry mask', (tester) async {
     await pumpMaskedDrawing(tester);
 
     expect(ancestorOfDrawing(SentryMask), findsOneWidget);
