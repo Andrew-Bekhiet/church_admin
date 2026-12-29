@@ -1,7 +1,6 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
-import 'package:church_admin/src/features/data_entry/domain/out_of_sight_after_save.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/address.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/store.dart';
@@ -9,6 +8,7 @@ import 'package:church_admin/src/features/user_management/data/models/admin_on_d
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/domain/out_of_sight_after_save.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

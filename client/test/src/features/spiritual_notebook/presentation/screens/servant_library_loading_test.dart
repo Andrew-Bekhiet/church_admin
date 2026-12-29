@@ -4,7 +4,7 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_book_sheet_result.dart';

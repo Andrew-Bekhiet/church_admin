@@ -1,5 +1,5 @@
 import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
-import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 
 extension PersonFieldOrder on PersonFields {
   List<FieldMetadata<Object>> get inMenuOrder => [
