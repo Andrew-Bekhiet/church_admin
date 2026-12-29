@@ -22,8 +22,15 @@ abstract final class UpdateUserSpiritDataScreenKeys {
 class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
   late Person _userData =
       widget.userData ?? AuthBloc.I.currentUserData!.person!;
+  late Person _lastSavedUserData;
   final _formKey = GlobalKey<FormState>();
   bool _isSaving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _lastSavedUserData = _userData;
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -101,6 +108,7 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
         lastConfession: _userData.lastConfession!.time,
         lastKodas: _userData.lastKodas!.time,
       );
+      _lastSavedUserData = _userData;
 
       if (mounted) {
         scaffoldMessenger
@@ -122,7 +130,7 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
             eventName: 'updateUserSpiritData',
             error: error,
             stackTrace: stackTrace,
-            data: _userData.identifyForReport(),
+            data: _userData.describeChangeForReport(from: _lastSavedUserData),
           ),
         );
       }

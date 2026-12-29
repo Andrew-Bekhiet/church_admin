@@ -188,7 +188,7 @@ void main() {
     expect(harness.routeStack, [const HomeScreenRoute()]);
   });
 
-  testWidgets('a failed deletion is reported without any details', (
+  testWidgets('a failed deletion reports only the area type and ID', (
     tester,
   ) async {
     harness.areasDAO.deleteError = Exception('offline');

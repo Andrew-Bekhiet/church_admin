@@ -84,6 +84,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
-    expect(logging.reportedErrors.single.data, {'objectType': 'Person'});
+    final report = logging.reportedErrors.single;
+    expect(report.data, {'objectType': 'Person'});
+    expect('${report.message} ${report.error}', isNot(contains(newName)));
   });
 }

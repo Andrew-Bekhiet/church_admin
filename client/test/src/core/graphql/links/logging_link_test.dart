@@ -54,27 +54,12 @@ void main() {
       expect(
         verificationResult.captured.first,
         isA<LogRecord>()
-            .having(
-              (r) => r.data,
-              'data.type',
-              containsPair('type', 'query'),
-            )
-            .having(
-              (r) => r.data,
-              'data.operationName',
-              containsPair(
-                'operationName',
-                mockRequest.operation.operationName,
-              ),
-            )
-            .having(
-              (r) => r.data,
-              'data without the values of the variables',
-              allOf(
-                containsPair('variableNames', ['a']),
-                isNot(contains('variables')),
-              ),
-            ),
+            .having((r) => r.data, 'data', {
+              'type': 'query',
+              'operationName': mockRequest.operation.operationName,
+              'variableNames': ['a'],
+            })
+            .having((r) => r.message, 'message', isNull),
       );
     },
   );

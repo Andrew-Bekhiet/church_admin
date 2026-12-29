@@ -64,7 +64,9 @@ void main() {
     await createCustomNamed(tester, (_) => Future.error(Exception('offline')));
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
-    expect(logging.reportedErrors.single.data, {'objectType': 'Person'});
+    final report = logging.reportedErrors.single;
+    expect(report.data, {'objectType': 'Person'});
+    expect('${report.message} ${report.error}', isNot(contains(newName)));
   });
 
   testWidgets('a failed creation of a custom object leaves the value '

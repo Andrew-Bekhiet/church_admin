@@ -138,7 +138,7 @@ void main() {
     await harness.open(tester, UpdatePerson(person: person));
 
     await tester.enterText(
-      find.widgetWithText(TextField, person.name),
+      find.byKey(PersonEditIdentitySectionKeys.nameField),
       'اسم جديد',
     );
     await harness.tapSave(tester);
