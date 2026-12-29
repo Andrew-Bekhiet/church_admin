@@ -4,7 +4,6 @@ import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
-import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
 
@@ -53,7 +52,7 @@ void main() {
               ),
         ],
         verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           verify(mockRepo.sendEmailVerification());
@@ -91,17 +90,19 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'reloadUser_whenTokenCarriesNoHasuraUserId_onboardsTheInvitee',
         setUp: () async {
-          final functionsMock = globalProviderContainer.read(
+          final functionsMock = AuthBlocFixture.container.read(
             functionsServiceProvider,
           ) as MockFunctionsService;
           when(functionsMock.tryClaimAccount()).thenAnswer((_) async => true);
 
-          await AuthStorage.I.clearAll();
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.unclaimedAuthUser,
-          );
+          await AuthBlocFixture.container.read(authStorageProvider).clearAll();
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.unclaimedAuthUser,
+              );
 
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
 
@@ -129,7 +130,7 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'applyInvitationCode_whenApplyingFails_restoresThePreloadingState',
         setUp: () {
-          final mockFunctions = globalProviderContainer.read(
+          final mockFunctions = AuthBlocFixture.container.read(
             functionsServiceProvider,
           ) as MockFunctionsService;
           when(
@@ -161,12 +162,14 @@ void main() {
         'an invitee whose account is claimed by email while their code fails '
         'stays approved',
         setUp: () async {
-          await AuthStorage.I.clearAll();
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.unclaimedAuthUser,
-          );
+          await AuthBlocFixture.container.read(authStorageProvider).clearAll();
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.unclaimedAuthUser,
+              );
 
-          final mockFunctions = globalProviderContainer.read(
+          final mockFunctions = AuthBlocFixture.container.read(
             functionsServiceProvider,
           ) as MockFunctionsService;
           when(mockFunctions.applyInvitationCode('INVITE-CODE')).thenAnswer((

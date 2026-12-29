@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -20,6 +19,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/screen
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/verse_picker_sheet.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_question_header.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -30,6 +30,7 @@ import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
 void main() {
+  late ProviderContainer container;
   const seen = SeenQuestion(
     text: 'موقف حسّيت فيه بربنا؟',
     visibility: AnswerVisibility.shared,
@@ -81,15 +82,16 @@ void main() {
   AnswerDraftStore? store;
   // Built inside the test: a store built in setUp would queue on a future of
   // the real zone, which the test's fake clock never runs.
-  AnswerDraftStore drafts() =>
-      store ??= AnswerDraftStore(loggingService: LoggingService.I);
+  AnswerDraftStore drafts() => store ??= AnswerDraftStore(
+    loggingService: container.read(loggingServiceProvider),
+  );
 
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     store = null;
     server = FakeCoreServer()
       ..reply(followersPath, [const FakeCoreReply(200, {})]);
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       coreQuestionsApiProvider.overrideWithValue(
         CoreQuestionsApi(http: server.httpClient),
       ),

@@ -12,13 +12,11 @@ void main() {
 
   setUp(() => logging = FakeLoggingService());
 
-  tearDown(resetGlobalProviderContainer);
-
   test(
     'a local database that fails to open is reported with the stack',
     () async {
       final corrupted = Exception('corrupted database file');
-      globalProviderContainer = ProviderContainer(
+      final container = ProviderContainer.test(
         overrides: [
           loggingServiceProvider.overrideWithValue(logging),
           sembastProvider.overrideWith((ref, database) => throw corrupted),
@@ -26,7 +24,7 @@ void main() {
         retry: (_, _) => null,
       );
 
-      await globalProviderContainer.read(
+      await container.read(
         Provider((ref) => const SembastInit().initialize(ref)),
       );
 

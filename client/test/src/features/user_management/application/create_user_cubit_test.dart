@@ -2,7 +2,6 @@ import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -49,7 +48,7 @@ void main() {
       initial: initial ?? validDraft,
       functions: functions,
       analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
 
     setUpAll(() {

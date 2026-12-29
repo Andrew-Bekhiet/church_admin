@@ -6,7 +6,6 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/areas_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart';
@@ -31,6 +30,7 @@ import 'package:church_admin/src/features/user_management/data/models/permission
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
@@ -38,6 +38,8 @@ import 'package:rxdart/rxdart.dart';
 import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 import '../../../utils.dart';
+
+late ProviderContainer container;
 
 void main() {
   group('DataExportCubit', () {
@@ -53,7 +55,7 @@ void main() {
 
     setUp(() {
       fixture = _DataExportCubitFixture();
-      initGlobalProviderContainer([
+      container = initGlobalProviderContainer([
         loggingServiceProvider.overrideWithValue(FakeLoggingService()),
       ]);
     });
@@ -326,7 +328,7 @@ final class _DataExportCubitFixture {
       exportOperationsStorage: exportOperationsStorage,
       databaseService: databaseService,
       analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-      loggingService: LoggingService.I,
+      loggingService: container.read(loggingServiceProvider),
     );
   }
 }

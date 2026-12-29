@@ -27,6 +27,7 @@ import 'package:church_admin/src/features/notifications/application/notification
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/settings/domain/theme_preferences.dart';
 import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
@@ -41,6 +42,8 @@ import '../fakes/fake_feature_flags_repo.dart';
 import '../features/home/support/home_core_fixture.dart';
 import '../test_provider_scope.dart';
 import 'church_admin_app_test.mocks.dart';
+
+late ProviderContainer container;
 
 @GenerateNiceMocks([
   MockSpec<LoggingService>(),
@@ -72,15 +75,15 @@ void main() {
 
     expect(
       tester.firstWidget<MaterialApp>(find.byType(MaterialApp)).theme,
-      ThemingService.I.theme,
+      container.read(themingServiceProvider).theme,
     );
 
-    ThemingService.I.theme = ThemeData.dark();
+    container.read(themingServiceProvider).theme = ThemeData.dark();
     await tester.pumpAndSettle();
 
     expect(
       tester.firstWidget<MaterialApp>(find.byType(MaterialApp)).theme,
-      ThemingService.I.theme,
+      container.read(themingServiceProvider).theme,
     );
   });
 
@@ -89,7 +92,7 @@ void main() {
     addTearDown(connectivityController.close);
 
     when(
-      ConnectivityService.I.connectivityStream,
+      container.read(connectivityServiceProvider).connectivityStream,
     ).thenAnswer((_) => connectivityController);
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -144,7 +147,7 @@ List<Override> _setUp() {
     ...HomeCoreFixture().install(),
   ];
 
-  initGlobalProviderContainer(overrides);
+  container = initGlobalProviderContainer(overrides);
 
   return overrides;
 }

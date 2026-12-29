@@ -11,6 +11,7 @@ import 'package:church_admin/src/features/data_checks/application/data_check_ove
 import 'package:church_admin/src/features/data_checks/application/data_check_override_state.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,6 +20,8 @@ import '../../../fakes/recording_analytics_provider.dart';
 import '../../../utils.dart';
 
 void main() {
+  late ProviderContainer container;
+
   group('DataCheckOverrideCubit', () {
     final incomplete = DataCheck(familyId: 'family', familyCheck: true);
     final markedComplete = incomplete.withUserOverride(
@@ -41,7 +44,7 @@ void main() {
       analytics = RecordingAnalyticsProvider();
       final logging = _MockLoggingService();
       when(() => logging.exception(any())).thenAnswer((_) async {});
-      initGlobalProviderContainer([
+      container = initGlobalProviderContainer([
         loggingServiceProvider.overrideWithValue(logging),
       ]);
     });
@@ -52,7 +55,7 @@ void main() {
           dataCheck: dataCheck,
           dao: dao,
           analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-          loggingService: LoggingService.I,
+          loggingService: container.read(loggingServiceProvider),
         );
 
     blocTest<DataCheckOverrideCubit, DataCheckOverrideState>(

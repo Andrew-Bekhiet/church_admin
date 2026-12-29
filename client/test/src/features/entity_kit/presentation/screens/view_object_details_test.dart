@@ -31,6 +31,8 @@ import '../../../../material_ui_test_app.dart';
 import '../../../../shown_texts.dart';
 import 'view_object_details_test.mocks.dart';
 
+late ProviderContainer container;
+
 @GenerateNiceMocks(
   [
     MockSpec<UserPreferencesService>(),
@@ -146,7 +148,8 @@ void main() {
             'an object still on screen after its user signed out cannot be '
             'edited',
             (tester) async {
-              when(AuthBloc.I.currentUserData).thenReturn(null);
+              when(container.read(authBlocProvider).currentUserData)
+                  .thenReturn(null);
 
               await _pumpWidget(tester, area);
 
@@ -294,7 +297,7 @@ Future<void> _pumpWidget(
               icon: Symbols.person,
             ),
           ],
-          viewableObjectService: ViewableObjectService.I,
+          viewableObjectService: container.read(viewableObjectServiceProvider),
         ),
         tabsContentBuilders: {
           Person: (context) =>
@@ -313,7 +316,7 @@ Future<void> _pumpWidget(
 }
 
 void _setUp() {
-  initGlobalProviderContainer([
+  container = initGlobalProviderContainer([
     _mockUserPreferencesService(),
     _mockImageUrlCacheService(),
     _mockViewableObjectService(),

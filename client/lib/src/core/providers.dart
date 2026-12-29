@@ -71,19 +71,14 @@ ProviderContainer get globalProviderContainer =>
     _globalProviderContainer ??= ProviderContainer();
 
 @visibleForTesting
-set globalProviderContainer(ProviderContainer? value) =>
-    _globalProviderContainer = value;
-
-@visibleForTesting
 void resetGlobalProviderContainer() {
   _globalProviderContainer?.dispose();
   _globalProviderContainer = null;
 }
 
 @visibleForTesting
-void initGlobalProviderContainer(List<Override> overrides) {
-  globalProviderContainer = ProviderContainer(overrides: overrides);
-}
+ProviderContainer initGlobalProviderContainer(List<Override> overrides) =>
+    _globalProviderContainer = ProviderContainer(overrides: overrides);
 
 final deviceInfoServiceProvider = FutureProvider<DeviceInfoService>(
   (ref) async {

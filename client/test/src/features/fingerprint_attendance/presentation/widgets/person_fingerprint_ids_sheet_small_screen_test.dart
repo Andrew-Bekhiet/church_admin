@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
@@ -10,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../material_ui_test_app.dart';
 
 class _MockFingerprintIdsDAO extends Mock implements FingerprintIdsDAO {}
@@ -35,7 +35,7 @@ void main() {
     final cubit = PersonFingerprintIdsCubit(
       personId: person.id,
       fingerprintIdsDao: dao,
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
     addTearDown(cubit.close);
     tester.view

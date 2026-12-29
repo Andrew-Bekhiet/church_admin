@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -16,6 +15,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/quest
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/seen_question.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/answer_question_screen.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -29,6 +29,7 @@ import '../../support/fake_core_server.dart';
 class _MockCoreNotebookApi extends Mock implements CoreNotebookApi {}
 
 void main() {
+  late ProviderContainer container;
   const day = '2026-12-22';
   const id = AnswerDraftId(
     profileId: 'profile-1',
@@ -70,7 +71,7 @@ void main() {
     when(
       () => notebookApi.getFollowers(any()),
     ).thenAnswer((_) async => const []);
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       coreNotebookApiProvider.overrideWithValue(notebookApi),
       coreQuestionsApiProvider.overrideWithValue(
         CoreQuestionsApi(http: server.httpClient),
@@ -167,9 +168,9 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      (await AnswerDraftStore(loggingService: LoggingService.I).read(id))
-          ?.draft
-          .text,
+      (await AnswerDraftStore(
+        loggingService: container.read(loggingServiceProvider),
+      ).read(id))?.draft.text,
       'في القداس',
     );
   });

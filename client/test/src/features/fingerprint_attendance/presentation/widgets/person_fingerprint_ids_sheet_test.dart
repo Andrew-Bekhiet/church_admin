@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/fingerprint_ids_dao.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';
@@ -15,6 +14,7 @@ import 'package:intl/intl.dart' show DateFormat;
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/in_memory_fingerprint_ids_dao.dart';
 import '../../../../material_ui_test_app.dart';
 
@@ -49,7 +49,7 @@ void main() {
     final cubit = PersonFingerprintIdsCubit(
       personId: person.id,
       fingerprintIdsDao: fingerprintIdsDao,
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
     addTearDown(cubit.close);
 

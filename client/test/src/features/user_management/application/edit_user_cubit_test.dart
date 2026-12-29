@@ -1,6 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
@@ -23,6 +22,8 @@ import 'package:church_admin/src/features/user_management/domain/person_link.dar
 import 'package:church_admin/src/features/user_management/domain/user_update.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_logging_service.dart';
 
 class _MockUserPermissionsDAO extends Mock implements UserPermissionsDAO {}
 
@@ -157,8 +158,8 @@ void main() {
       permissionsDao: permissionsDao,
       invitationsDao: invitationsDao,
       authBloc: authBloc,
-      analyticsService: AnalyticsService.I,
-      loggingService: LoggingService.I,
+      analyticsService: AnalyticsService(const [], FakeLoggingService()),
+      loggingService: FakeLoggingService(),
     );
 
     blocTest<EditUserCubit, UserFormState>(
@@ -252,8 +253,8 @@ void main() {
         ),
         invitationsDao: invitationsDao,
         authBloc: authBloc,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       act: (cubit) async {
         cubit

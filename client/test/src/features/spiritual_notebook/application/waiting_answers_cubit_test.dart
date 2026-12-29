@@ -1,5 +1,4 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/waiting_answers_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
@@ -11,6 +10,8 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/store
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+
+import '../../../fakes/fake_logging_service.dart';
 
 void main() {
   const day = '2026-12-10';
@@ -50,7 +51,7 @@ void main() {
 
   setUp(() async {
     SharedPreferences.setMockInitialValues({});
-    drafts = AnswerDraftStore(loggingService: LoggingService.I);
+    drafts = AnswerDraftStore(loggingService: FakeLoggingService());
     for (final key in ['q_waits', 'q_saved']) {
       await drafts.write(idOf(key), stored);
     }

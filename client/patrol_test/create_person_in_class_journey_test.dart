@@ -106,7 +106,10 @@ void main() {
       );
       expect(numberedFamilyContacts, [
         allOf(
-          containsPair('phone', PhoneNumberService.I.toE164(newFamilyPhone)),
+          containsPair(
+            'phone',
+            const PhoneNumberService().toE164(newFamilyPhone),
+          ),
           containsPair('personTypeId', fatherRoleId),
         ),
       ]);
@@ -139,7 +142,7 @@ void main() {
         allOf(
           containsPair(
             'phone',
-            PhoneNumberService.I.toE164(existingFamilyPhone),
+            const PhoneNumberService().toE164(existingFamilyPhone),
           ),
           containsPair('personTypeId', fatherRoleId),
         ),

@@ -74,7 +74,7 @@ void main() {
 
   void verifyChatNeverOpenedWith(PhoneContact contact) => verifyNever(
     () => harness.launcher.launchWhatsappChat(
-      PhoneNumberService.I.formatInternational(contact.phone),
+      const PhoneNumberService().formatInternational(contact.phone),
       text: any(named: 'text'),
     ),
   );
@@ -240,7 +240,7 @@ void main() {
 
     verify(
       () => harness.launcher.launchWhatsappChat(
-        PhoneNumberService.I.formatInternational(minaPhone.phone),
+        const PhoneNumberService().formatInternational(minaPhone.phone),
         text: customizedMessage,
       ),
     );
@@ -312,7 +312,7 @@ void main() {
 
     verify(
       () => harness.launcher.launchWhatsappChat(
-        PhoneNumberService.I.formatInternational(minaOtherPhone.phone),
+        const PhoneNumberService().formatInternational(minaOtherPhone.phone),
         text: any(named: 'text'),
       ),
     );

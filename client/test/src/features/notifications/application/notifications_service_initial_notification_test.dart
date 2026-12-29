@@ -5,7 +5,6 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
-import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
@@ -51,7 +50,7 @@ void main() {
               );
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(firebaseMessagingProvider)
                     .getInitialMessage(),
               ).thenAnswer((_) async => initialRemoteMessage);
@@ -89,7 +88,7 @@ void main() {
               );
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(localNotificationsPluginProvider)
                     .getNotificationAppLaunchDetails(),
               ).thenAnswer(
@@ -104,7 +103,7 @@ void main() {
               );
 
               when(
-                globalProviderContainer
+                NotificationsServiceFixture.container
                     .read(notificationsStorageProvider)
                     .readNotification(notificationId),
               ).thenAnswer((_) async => expectedNotification);
@@ -130,21 +129,26 @@ void main() {
                   [RecordingAnalyticsProvider()],
                   FakeLoggingService(),
                 ),
-                thisDevicePushRegistration: globalProviderContainer.read(
-                  thisDevicePushRegistrationProvider,
-                ),
+                thisDevicePushRegistration: NotificationsServiceFixture
+                    .container
+                    .read(
+                      thisDevicePushRegistrationProvider,
+                    ),
                 settings: MockNotificationsSettingsStorage(),
-                localNotificationsPlugin: globalProviderContainer.read(
-                  localNotificationsPluginProvider,
-                ),
-                firebaseMessaging: globalProviderContainer.read(
+                localNotificationsPlugin: NotificationsServiceFixture.container
+                    .read(
+                      localNotificationsPluginProvider,
+                    ),
+                firebaseMessaging: NotificationsServiceFixture.container.read(
                   firebaseMessagingProvider,
                 ),
                 onMessageOpenedAppStream: onMessageOpenedAppStream.stream,
                 onForegroundMessageStream: onForegroundMessageStream.stream,
-                storage: NotificationsStorage.I,
-                currentPlatformService: CurrentPlatformService.I,
-                getPhotoFile: globalProviderContainer
+                storage: NotificationsServiceFixture.container.read(
+                  notificationsStorageProvider,
+                ),
+                currentPlatformService: const CurrentPlatformService(),
+                getPhotoFile: NotificationsServiceFixture.container
                     .read(baseCacheManagerProvider)
                     .getSingleFile,
               );
@@ -248,9 +252,11 @@ void main() {
 
               await Future.delayed(Duration.zero);
 
-              final localNotificationsPlugin = globalProviderContainer.read(
-                localNotificationsPluginProvider,
-              );
+              final localNotificationsPlugin = NotificationsServiceFixture
+                  .container
+                  .read(
+                    localNotificationsPluginProvider,
+                  );
 
               verifyInOrder(
                 [
@@ -262,7 +268,7 @@ void main() {
                     notificationDetails:
                         await NotificationsService.notificationsDetailsFor(
                           expectedNotifications[0],
-                          getPhotoFile: globalProviderContainer
+                          getPhotoFile: NotificationsServiceFixture.container
                               .read(baseCacheManagerProvider)
                               .getSingleFile,
                         ),
@@ -275,7 +281,7 @@ void main() {
                     notificationDetails:
                         await NotificationsService.notificationsDetailsFor(
                           expectedNotifications[2],
-                          getPhotoFile: globalProviderContainer
+                          getPhotoFile: NotificationsServiceFixture.container
                               .read(baseCacheManagerProvider)
                               .getSingleFile,
                         ),

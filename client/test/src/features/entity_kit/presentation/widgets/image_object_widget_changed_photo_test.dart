@@ -36,7 +36,7 @@ void main() {
       );
 
       final urlCompleters = <String, Completer<String>>{};
-      final imageUrlCacheService = globalProviderContainer.read(
+      final imageUrlCacheService = ImageObjectWidgetFixture.container.read(
         imageUrlCacheServiceProvider,
       ) as MockImageUrlCacheService;
       when(
@@ -62,7 +62,7 @@ void main() {
       );
       await tester.pump();
 
-      final cacheManager = globalProviderContainer.read(
+      final cacheManager = ImageObjectWidgetFixture.container.read(
         baseCacheManagerProvider,
       ) as MockBaseCacheManager;
       verifyNever(
@@ -99,7 +99,7 @@ void main() {
         'newPhotoUrl': ImageObjectWidgetFixture.twoPixelWideTransparentImage,
       };
 
-      final imageUrlCacheService = globalProviderContainer.read(
+      final imageUrlCacheService = ImageObjectWidgetFixture.container.read(
         imageUrlCacheServiceProvider,
       ) as MockImageUrlCacheService;
       when(() => imageUrlCacheService.getCachedImageUrl(any())).thenAnswer(
@@ -112,7 +112,7 @@ void main() {
             photoUrls[(i.positionalArguments.first as ObjectImageInfo)
                 .lastUpdatedTime]!,
       );
-      final cacheManager = globalProviderContainer.read(
+      final cacheManager = ImageObjectWidgetFixture.container.read(
         baseCacheManagerProvider,
       ) as MockBaseCacheManager;
       when(

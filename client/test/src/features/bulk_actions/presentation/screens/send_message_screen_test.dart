@@ -134,7 +134,7 @@ void main() {
 
     verify(
       () => harness.launcher.launchWhatsappChat(
-        PhoneNumberService.I.formatInternational(minaPhone.phone),
+        const PhoneNumberService().formatInternational(minaPhone.phone),
         text: MessageTemplate(
           text: customizedText,
           fields: SendMessageScreen.defaultTemplate.fields,

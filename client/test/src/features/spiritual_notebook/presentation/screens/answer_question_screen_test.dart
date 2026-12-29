@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
@@ -22,6 +21,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_book_picker.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -34,6 +34,7 @@ import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
 void main() {
+  late ProviderContainer container;
   const seen = SeenQuestion(
     text: 'موقف حسّيت فيه بربنا؟',
     visibility: AnswerVisibility.shared,
@@ -89,7 +90,7 @@ void main() {
           ],
         }),
       ]);
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       coreQuestionsApiProvider.overrideWithValue(
         CoreQuestionsApi(http: server.httpClient),
       ),
@@ -249,7 +250,9 @@ void main() {
   });
 
   testWidgets('brings back words left on the phone', (tester) async {
-    await AnswerDraftStore(loggingService: LoggingService.I).write(
+    await AnswerDraftStore(
+      loggingService: container.read(loggingServiceProvider),
+    ).write(
       id,
       const StoredAnswerDraft(
         seen: seen,
@@ -270,9 +273,9 @@ void main() {
     expect(typed(tester), 'نص من امبارح');
     final kept = await withClock(
       noon,
-      () async =>
-          (await AnswerDraftStore(loggingService: LoggingService.I).read(id))
-              ?.draft,
+      () async => (await AnswerDraftStore(
+        loggingService: container.read(loggingServiceProvider),
+      ).read(id))?.draft,
     );
     expect(kept?.text, 'نص من امبارح');
     expect(kept?.verse?.verse, 16);
@@ -350,7 +353,9 @@ void main() {
     testWidgets('is readable in the ${dark ? 'dark' : 'light'} theme', (
       tester,
     ) async {
-      await AnswerDraftStore(loggingService: LoggingService.I).write(
+      await AnswerDraftStore(
+        loggingService: container.read(loggingServiceProvider),
+      ).write(
         id,
         const StoredAnswerDraft(
           seen: seen,

@@ -19,6 +19,7 @@ import 'package:church_admin/src/features/history/data/models/last_recorded_by_i
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/places/domain/models/street.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gql/ast.dart';
 import 'package:graphql/client.dart';
@@ -29,6 +30,7 @@ import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/recording_graphql_link.dart';
 
 void main() {
+  late ProviderContainer container;
   late BehaviorSubject<bool> connectivity;
   late RecordingGraphQLLink link;
 
@@ -37,7 +39,7 @@ void main() {
     Json expectedVarsJson,
   ) async {
     final unit = AdvancedQueryParser(
-      db: globalProviderContainer.read(databaseServiceProvider),
+      db: container.read(databaseServiceProvider),
     );
     final stream = unit.createPaginatableStream(query);
     addTearDown(stream.dispose);
@@ -106,7 +108,7 @@ void main() {
             'aggregate': {'count': 0},
           },
         });
-        initGlobalProviderContainer([
+        container = initGlobalProviderContainer([
           featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
           databaseServiceProvider.overrideWithValue(
             DatabaseService(

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_preferences/__generated__/fragments.gql.dart';
@@ -10,6 +9,7 @@ import 'package:church_admin/src/features/message_templates/domain/models/messag
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_preferences.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,6 +19,8 @@ import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_user_preferences_dao.dart';
 
 void main() {
+  late ProviderContainer container;
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   const uid = 'uid';
@@ -40,7 +42,7 @@ void main() {
     when(() => databaseService.userPreferences).thenReturn(userPreferencesDAO);
     authBloc = MockAuthBloc();
 
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
     ]);
   });
@@ -51,7 +53,7 @@ void main() {
     box: FakeSyncKVStore(),
     databaseService: databaseService,
     authBloc: authBloc,
-    loggingService: LoggingService.I,
+    loggingService: container.read(loggingServiceProvider),
   );
 
   void signInWith({String? lastWhatsappMessageText}) =>

@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
 import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
@@ -15,6 +14,7 @@ import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
 import 'support/e2e_users.dart';
+import 'support/running_app.dart';
 
 void main() {
   E2eJourney.test(
@@ -54,8 +54,8 @@ void main() {
 
       step('every type, field and operator the screen offers runs');
       final matrix = AdvancedQueryMatrix(
-        globalProviderContainer.read(QueryableFields.provider),
-        globalProviderContainer.read(SearchableTypes.provider),
+        RunningApp.read(QueryableFields.provider),
+        RunningApp.read(SearchableTypes.provider),
       );
       final cases = [...matrix.filterCases, ...matrix.orderByCases];
       final failures = [...matrix.unbuildableCases];

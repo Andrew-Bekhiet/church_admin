@@ -11,6 +11,7 @@ import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 import 'package:church_admin/src/features/auth/presentation/screens/email_verification_screen.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
 import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,6 +35,8 @@ import 'email_verification_screen_test.mocks.dart';
   MockSpec<LoggingService>(),
 ])
 void main() {
+  late ProviderContainer container;
+
   setUpAll(SignInFixture.registerFallbackValues);
   setUp(() => provideDummy<AuthState>(const AuthUnauthenticated()));
 
@@ -96,11 +99,13 @@ void main() {
             _setUpAuthStorage(),
           ];
 
-          initGlobalProviderContainer(overrides);
+          container = initGlobalProviderContainer(overrides);
 
           expect(
             const EmailVerificationRoute().redirect(
-              RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+              RouteGuardInputsFixture.lookingAt(
+                container.read(authBlocProvider),
+              ),
             ),
             const LoginRoute(),
           );
@@ -115,11 +120,13 @@ void main() {
             _setUpAuthStorage(),
           ];
 
-          initGlobalProviderContainer(overrides);
+          container = initGlobalProviderContainer(overrides);
 
           expect(
             const EmailVerificationRoute().redirect(
-              RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+              RouteGuardInputsFixture.lookingAt(
+                container.read(authBlocProvider),
+              ),
             ),
             null,
           );
@@ -134,11 +141,13 @@ void main() {
             _setUpAuthStorage(),
           ];
 
-          initGlobalProviderContainer(overrides);
+          container = initGlobalProviderContainer(overrides);
 
           expect(
             const EmailVerificationRoute().redirect(
-              RouteGuardInputsFixture.lookingAt(AuthBloc.I),
+              RouteGuardInputsFixture.lookingAt(
+                container.read(authBlocProvider),
+              ),
             ),
             isNotNull,
           );

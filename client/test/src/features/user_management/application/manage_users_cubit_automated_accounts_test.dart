@@ -3,7 +3,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -19,6 +18,8 @@ import 'package:church_admin/src/features/user_management/domain/user_admin_grou
 import 'package:church_admin/src/features/user_management/domain/user_admin_group_kind.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../fakes/fake_logging_service.dart';
 
 class _MockUsersDAO extends Mock implements UsersDAO {}
 
@@ -83,8 +84,8 @@ void main() {
       setUp: () => stubUsers([]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (_) async {
@@ -126,8 +127,8 @@ void main() {
       setUp: () => stubUsers([fingerprintBot, serviceAdmin]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       act: (cubit) => cubit.showFlat(),
       wait: Duration.zero,
@@ -141,8 +142,8 @@ void main() {
           stubUsers([fingerprintBot, servantWithoutScope, serviceAdmin]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(kindsAndUsersOf(cubit.state.groups), [
@@ -180,8 +181,8 @@ void main() {
       ]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(
@@ -196,8 +197,8 @@ void main() {
       setUp: () => stubUsers([servantWithoutScope]),
       build: () => ManageUsersCubit(
         usersDao: dao,
-        analyticsService: AnalyticsService.I,
-        loggingService: LoggingService.I,
+        analyticsService: AnalyticsService(const [], FakeLoggingService()),
+        loggingService: FakeLoggingService(),
       ),
       wait: Duration.zero,
       verify: (cubit) => expect(

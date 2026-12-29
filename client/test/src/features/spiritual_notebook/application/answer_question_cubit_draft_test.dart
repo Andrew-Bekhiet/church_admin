@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_cubit.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
@@ -19,6 +18,7 @@ import 'package:church_admin/src/features/spiritual_notebook/domain/models/store
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import '../../../fakes/fake_logging_service.dart';
 import '../support/fake_core_server.dart';
 
 void main() {
@@ -43,7 +43,7 @@ void main() {
   setUp(() {
     SharedPreferences.setMockInitialValues({});
     server = FakeCoreServer();
-    drafts = AnswerDraftStore(loggingService: LoggingService.I);
+    drafts = AnswerDraftStore(loggingService: FakeLoggingService());
   });
 
   AnswerQuestionCubit build({
@@ -82,7 +82,7 @@ void main() {
         await pumpEventQueue();
       },
       verify: (_) async => expect(
-        await AnswerDraftStore(loggingService: LoggingService.I).read(id),
+        await AnswerDraftStore(loggingService: FakeLoggingService()).read(id),
         isNotNull,
       ),
     );
@@ -293,7 +293,7 @@ void main() {
 
             return SharedPreferences.getInstance();
           },
-          loggingService: LoggingService.I,
+          loggingService: FakeLoggingService(),
         ),
       );
     }
