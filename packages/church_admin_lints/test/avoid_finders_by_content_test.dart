@@ -21,8 +21,14 @@ class AvoidFindersByContentTest extends HouseRuleTestBase {
 class CommonFinders {
   const CommonFinders();
   Object text(String text) => text;
+  Object textContaining(String text) => text;
+  Object widgetWithText(Type type, String text) => text;
+  Object byIcon(Object icon) => icon;
+  Object widgetWithIcon(Type type, Object icon) => icon;
+  Object byTooltip(String tooltip) => tooltip;
   Object bySemanticsLabel(String label) => label;
   Object byKey(Object key) => key;
+  Object byType(Type type) => type;
 }
 const CommonFinders find = CommonFinders();
 ''';
@@ -31,14 +37,28 @@ const CommonFinders find = CommonFinders();
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidFindersByContentRule(optionsLoader: optionsLoader);
 
-  Future<void> test_findByText() => assertLintAt('''
+  Future<void> test_findByText() => assertDiagnosticsInRanges(
+    '''
 $finders
-Object finder() => find.text('Save');
-''', "find.text('Save')");
+Object finder() => [!find.text('Save')!];
+''',
+    messageContainsAll: ["'find.text'"],
+  );
 
-  Future<void> test_findByKey() => assertNoDiagnostics('''
+  Future<void> test_otherFindersByContent() => assertDiagnosticsInRanges('''
 $finders
-Object finder() => find.byKey('save');
+List<Object> finders() => [
+  /*[0*/find.textContaining('Sav')/*0]*/,
+  /*[1*/find.widgetWithText(Object, 'Save')/*1]*/,
+  /*[2*/find.byIcon(0xe000)/*2]*/,
+  /*[3*/find.widgetWithIcon(Object, 0xe000)/*3]*/,
+  /*[4*/find.byTooltip('Save')/*4]*/,
+];
+''');
+
+  Future<void> test_findersByIdentity() => assertNoDiagnostics('''
+$finders
+List<Object> finders() => [find.byKey('save'), find.byType(Object)];
 ''');
 }
 
@@ -54,10 +74,10 @@ class AvoidConfiguredFindersTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       AvoidFindersByContentRule(optionsLoader: optionsLoader);
 
-  Future<void> test_configuredFinder() => assertLintAt('''
+  Future<void> test_configuredFinder() => assertDiagnosticsInRanges('''
 ${AvoidFindersByContentTest.finders}
-Object finder() => find.bySemanticsLabel('Save');
-''', "find.bySemanticsLabel('Save')");
+Object finder() => [!find.bySemanticsLabel('Save')!];
+''');
 
   Future<void> test_finderThatIsNotConfigured() => assertNoDiagnostics('''
 ${AvoidFindersByContentTest.finders}
