@@ -25,7 +25,6 @@ void main() {
 
     late MockCoreSupervisionApi supervisionApi;
     late MockPersonDirectoryResolver personResolver;
-    late List<LinkRequest> waiting;
 
     ServantRequestsCubit buildCubit() => ServantRequestsCubit(
       supervisionApi: supervisionApi,

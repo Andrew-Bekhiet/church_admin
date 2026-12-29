@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:clock/clock.dart';
@@ -112,7 +110,6 @@ void main() {
   );
 
   late MockCoreGroupRulesApi groupRulesApi;
-  late Completer<GroupRule> answer;
 
   GroupRuleEditorCubit build() => withClock(
     noon,
@@ -156,7 +153,6 @@ void main() {
 
   setUp(() {
     groupRulesApi = MockCoreGroupRulesApi();
-    answer = Completer<GroupRule>();
   });
 
   group('GroupRuleEditorCubit items', () {
