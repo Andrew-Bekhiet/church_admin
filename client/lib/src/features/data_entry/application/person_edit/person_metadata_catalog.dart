@@ -8,48 +8,54 @@ class PersonMetadataCatalog {
   final MetadataDAO _metadata;
   final AnalyticsService _analyticsService;
 
-  MetadataListController<StudyYear> get studyYears =>
-      SearchableDaoListController.over(_metadata.studyYears);
-
-  MetadataListController<College> get colleges =>
-      SearchableDaoListController.over(_metadata.colleges);
-
-  MetadataListController<School> get schools =>
-      SearchableDaoListController.over(_metadata.schools);
-
-  MetadataListController<Qualification> get qualifications =>
-      SearchableDaoListController.over(_metadata.qualifications);
-
-  MetadataListController<Job> get jobs =>
-      SearchableDaoListController.over(_metadata.jobs);
-
-  MetadataListController<Church> get churches =>
-      SearchableDaoListController.over(_metadata.churches);
-
-  MetadataListController<Father> get fathers =>
-      SearchableDaoListController.over(_metadata.fathers);
-
-  MetadataListController<ShammasLevel> get shammasLevels =>
-      SearchableDaoListController.over(_metadata.shammasLevels);
-
-  MetadataListController<PersonState> get personStates =>
-      SearchableDaoListController.over(_metadata.personStates);
-
-  MetadataListController<Hobby> get hobbies =>
-      SearchableDaoListController.over(_metadata.hobbies);
-
-  MetadataListController<Tag> get tags =>
-      SearchableDaoListController.over(_metadata.tags);
-
-  MetadataListController<PersonType> get personTypes =>
-      SearchableDaoListController.over(_metadata.personTypes);
-
   const PersonMetadataCatalog(this._metadata, this._analyticsService);
 
-  MetadataListController<Discipline> disciplinesMatching(
+  ViewableObjectListController<StudyYear> studyYears(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.studyYears, search);
+
+  ViewableObjectListController<College> colleges(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.colleges, search);
+
+  ViewableObjectListController<School> schools(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.schools, search);
+
+  ViewableObjectListController<Qualification> qualifications(
+    Stream<String?> search,
+  ) => SearchableDaoListController.over(_metadata.qualifications, search);
+
+  ViewableObjectListController<Job> jobs(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.jobs, search);
+
+  ViewableObjectListController<Church> churches(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.churches, search);
+
+  ViewableObjectListController<Father> fathers(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.fathers, search);
+
+  ViewableObjectListController<ShammasLevel> shammasLevels(
+    Stream<String?> search,
+  ) => SearchableDaoListController.over(_metadata.shammasLevels, search);
+
+  ViewableObjectListController<PersonState> personStates(
+    Stream<String?> search,
+  ) => SearchableDaoListController.over(_metadata.personStates, search);
+
+  ViewableObjectListController<Hobby> hobbies(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.hobbies, search);
+
+  ViewableObjectListController<Tag> tags(Stream<String?> search) =>
+      SearchableDaoListController.over(_metadata.tags, search);
+
+  ViewableObjectListController<PersonType> personTypes(
+    Stream<String?> search,
+  ) => SearchableDaoListController.over(_metadata.personTypes, search);
+
+  ViewableObjectListController<Discipline> disciplinesMatching(
     DisciplineLinks links,
+    Stream<String?> search,
   ) => SearchableDaoListController.over(
     _metadata.disciplines,
+    search,
     where: links.filters,
   );
 

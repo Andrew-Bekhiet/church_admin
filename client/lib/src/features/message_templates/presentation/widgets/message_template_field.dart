@@ -61,9 +61,9 @@ class MessageTemplateField extends StatelessWidget {
   }
 }
 
-abstract final class MessageTemplateFieldKeys {
-  static const Key textField = ValueKey('Message Template Text Field Key');
+abstract final class MessageTemplateFieldKeys extends WidgetKeys {
+  static const Key textField = ValueKey((MessageTemplateFieldKeys, #textField));
 
   static Key insertButtonFor(FieldMetadata field) =>
-      ValueKey('Message Template Insert ${field.name} Key');
+      ValueKey((MessageTemplateFieldKeys, #insertButtonFor, field.name));
 }

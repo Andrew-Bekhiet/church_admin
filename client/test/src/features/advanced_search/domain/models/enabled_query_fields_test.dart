@@ -137,6 +137,7 @@ void main() {
     (tester) async {
       when(() => flags.enableDataChecks).thenReturn(true);
       final nameOrder = OrderBy(field: PersonFields().name);
+      const openButton = ValueKey(#openButton);
       final checkField = PersonFields().dataCheck.redirectTo(
         DataCheckFields().isComplete,
       );
@@ -148,6 +149,7 @@ void main() {
             child: Builder(
               builder: (context) => Scaffold(
                 body: TextButton(
+                  key: openButton,
                   onPressed: () async =>
                       saved = await ListArrangementSheet.show(
                         context,
@@ -167,7 +169,7 @@ void main() {
           ),
         ),
       );
-      await tester.tap(find.text('open'));
+      await tester.tap(find.byKey(openButton));
       await tester.pumpAndSettle();
       expect(find.byType(OrderByWidget), findsNWidgets(2));
 

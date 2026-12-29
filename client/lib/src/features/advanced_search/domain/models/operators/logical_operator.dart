@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 
 enum LogicalOperator<
   Field extends FieldMetadata,
-  OperatorT extends Operator,
+  OperatorT extends Operator<Object?>,
   Value extends Object,
   FilterT extends Filter<Value>
 >

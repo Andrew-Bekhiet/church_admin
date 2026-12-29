@@ -59,7 +59,7 @@ class MessageComposeView extends StatelessWidget {
                   MessageBubble(
                     child: ListenableBuilder(
                       listenable: templateController,
-                      builder: (context, _) => Text(
+                      builder: (_, _) => Text(
                         templateController.template.renderFor(
                           previewRecipient.person,
                         ),
@@ -155,7 +155,7 @@ class MessageComposeView extends StatelessWidget {
       bottomNavigationBar: MessageRunBottomBar(
         child: ListenableBuilder(
           listenable: templateController,
-          builder: (context, _) {
+          builder: (_, _) {
             final canStart =
                 anyoneHasAPhone &&
                 templateController.template.text.trim().isNotEmpty;

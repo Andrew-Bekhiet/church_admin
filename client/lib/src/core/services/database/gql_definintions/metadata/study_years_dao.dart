@@ -40,7 +40,7 @@ class StudyYearsDAO extends DAOBase<StudyYear> with StreamableDAO<StudyYear> {
         document: documentNodeQuerygetStudyYearName,
         operationName: 'getStudyYearName',
         variables: Variables_Query_getStudyYearName(order: order).toJson(),
-        parserFn: db.parser.singleParser(StudyYear.fromJson),
+        parserFn: (data) => db.parser.parseSingle(data, StudyYear.fromJson),
       ),
     );
   }

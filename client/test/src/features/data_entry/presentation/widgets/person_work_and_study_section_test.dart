@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
+
 void main() {
   const discipline = Discipline(id: 'civil', name: 'هندسة مدنية');
   final employed = Person(
@@ -17,15 +19,14 @@ void main() {
         ),
       );
 
-  Finder shownDiscipline() => find.descendant(
-    of: find.byKey(PersonWorkAndStudySectionKeys.discipline),
-    matching: find.text(discipline.name),
+  List<String?> shownDisciplineTexts(WidgetTester tester) => tester.textsIn(
+    find.byKey(PersonWorkAndStudySectionKeys.discipline),
   );
 
   testWidgets("a working person's discipline is shown", (tester) async {
     await showWorkAndStudyOf(tester, employed);
 
-    expect(shownDiscipline(), findsOneWidget);
+    expect(shownDisciplineTexts(tester), contains(discipline.name));
   });
 
   testWidgets("a university student's discipline is shown", (tester) async {
@@ -37,7 +38,7 @@ void main() {
       ),
     );
 
-    expect(shownDiscipline(), findsOneWidget);
+    expect(shownDisciplineTexts(tester), contains(discipline.name));
   });
 
   testWidgets('a school student has no discipline to show', (tester) async {

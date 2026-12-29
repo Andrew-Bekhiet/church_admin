@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -19,10 +20,13 @@ void main() {
   late EditPersonScreenHarness harness;
 
   Future<void> chooseWorkStatus(WidgetTester tester, WorkStatus status) async {
-    await harness.scrollTo(tester, find.text(WorkStatus.employed.label));
-    await tester.tap(find.text(WorkStatus.employed.label));
+    final workStatusField = find.byKey(PersonEditWorkSectionKeys.workStatus);
+    await harness.scrollTo(tester, workStatusField);
+    await tester.tap(workStatusField);
     await tester.pumpAndSettle();
-    await tester.tap(find.text(status.label).last);
+    await tester.tap(
+      find.byKey(AdvancedDropdownFieldKeys.optionFor(status)).last,
+    );
     await tester.pumpAndSettle();
   }
 
@@ -37,9 +41,18 @@ void main() {
   ) async {
     await harness.open(tester, UpdatePerson(person: employed));
 
-    expect(find.text('الوظيفة'), findsOneWidget);
-    expect(find.text('تفاصيل الوظيفة'), findsOneWidget);
-    expect(find.text('المؤهل'), findsOneWidget);
+    expect(
+      tester.labelIn(find.byKey(PersonEditWorkSectionKeys.job)),
+      'الوظيفة',
+    );
+    expect(
+      tester.labelIn(find.byKey(PersonEditWorkSectionKeys.jobDescription)),
+      'تفاصيل الوظيفة',
+    );
+    expect(
+      tester.labelIn(find.byKey(PersonEditWorkSectionKeys.qualification)),
+      'المؤهل',
+    );
   });
 
   testWidgets('choosing the student status asks for the study year instead '
@@ -48,9 +61,15 @@ void main() {
 
     await chooseWorkStatus(tester, WorkStatus.student);
 
-    expect(find.text('السنة الدراسية'), findsOneWidget);
-    expect(find.text('المدرسة'), findsOneWidget);
-    expect(find.text('المؤهل'), findsNothing);
+    expect(
+      tester.labelIn(find.byKey(PersonEditWorkSectionKeys.studyYear)),
+      'السنة الدراسية',
+    );
+    expect(
+      tester.labelIn(find.byKey(PersonEditWorkSectionKeys.school)),
+      'المدرسة',
+    );
+    expect(find.byKey(PersonEditWorkSectionKeys.qualification), findsNothing);
   });
 
   testWidgets('choosing the student status stops asking for the job', (
@@ -60,8 +79,8 @@ void main() {
 
     await chooseWorkStatus(tester, WorkStatus.student);
 
-    expect(find.text('الوظيفة'), findsNothing);
-    expect(find.text('تفاصيل الوظيفة'), findsNothing);
+    expect(find.byKey(PersonEditWorkSectionKeys.job), findsNothing);
+    expect(find.byKey(PersonEditWorkSectionKeys.jobDescription), findsNothing);
   });
 
   testWidgets('a student in a university year is asked for the college', (
@@ -73,8 +92,11 @@ void main() {
     );
     await harness.open(tester, UpdatePerson(person: student));
 
-    expect(find.text('الكلية'), findsOneWidget);
-    expect(find.text('المدرسة'), findsNothing);
+    expect(
+      tester.labelIn(find.byKey(PersonEditWorkSectionKeys.college)),
+      'الكلية',
+    );
+    expect(find.byKey(PersonEditWorkSectionKeys.school), findsNothing);
   });
 
   testWidgets('a working person with a qualification is asked for the '

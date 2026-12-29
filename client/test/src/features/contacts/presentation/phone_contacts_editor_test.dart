@@ -8,6 +8,7 @@ import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/fake_person_types_dao.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 import '../../../material_ui_test_app.dart';
+import '../../../shown_texts.dart';
 import '../../../utils.dart';
 
 void main() {
@@ -164,7 +165,12 @@ void main() {
   testWidgets('an untouched saved number shows no error', (tester) async {
     await pumpEditor(tester);
 
-    expect(find.text(PhoneContactError.invalidPhone.message), findsNothing);
+    expect(
+      tester.errorIn(
+        find.byKey(PhoneContactFieldKeys.phoneField(ownWork.id)),
+      ),
+      isNull,
+    );
   });
 
   testWidgets('a number that is not a phone number shows why while typed', (
@@ -178,6 +184,11 @@ void main() {
     );
     await tester.pump();
 
-    expect(find.text(PhoneContactError.invalidPhone.message), findsOneWidget);
+    expect(
+      tester.errorIn(
+        find.byKey(PhoneContactFieldKeys.phoneField(ownWork.id)),
+      ),
+      PhoneContactError.invalidPhone.message,
+    );
   });
 }

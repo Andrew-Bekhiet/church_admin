@@ -49,12 +49,12 @@ class _ServicesHierarchyListState extends State<ServicesHierarchyList>
           listType == ViewableObjectListType.grid ||
               listType == ViewableObjectListType.grid3
           ? (
-              context,
+              _,
               service,
               config,
             ) => ServiceHierarchyCard(service: service, config: config)
           : (
-              context,
+              _,
               service,
               config,
             ) => ServiceHierarchyTile(
@@ -106,5 +106,5 @@ typedef ClassBuilder = Widget Function(
   BuildContext, {
   required Service service,
   required Class $class,
-  required StudyYear studyYear,
+  required StudyYear? studyYear,
 });

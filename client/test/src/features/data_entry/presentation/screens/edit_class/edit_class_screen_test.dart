@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -33,10 +34,8 @@ void main() {
   (int?, int?) studyYearsOf(Class class$) =>
       (class$.studyYearFromOrder, class$.studyYearToOrder);
 
-  Finder studyYearsError(String message) => find.descendant(
-    of: find.byKey(EditClassScreenKeys.studyYears),
-    matching: find.text(message),
-  );
+  String? studyYearsError(WidgetTester tester) =>
+      tester.errorIn(find.byKey(EditClassScreenKeys.studyYears));
 
   Finder studyYearOption(StudyYear studyYear) => find.byWidgetPredicate(
     (widget) => switch (widget) {
@@ -102,8 +101,8 @@ void main() {
     await saveAndSettle(tester);
 
     expect(
-      studyYearsError(ObjectEditError.studyYearsReversed.message),
-      findsOneWidget,
+      studyYearsError(tester),
+      ObjectEditError.studyYearsReversed.message,
     );
     expect(harness.classesDAO.updates, isEmpty);
   });
@@ -116,8 +115,8 @@ void main() {
     await saveAndSettle(tester);
 
     expect(
-      studyYearsError('السنة الدراسية يجب ان تكون بين أولى وسادسة'),
-      findsOneWidget,
+      studyYearsError(tester),
+      'السنة الدراسية يجب ان تكون بين أولى وسادسة',
     );
     expect(harness.classesDAO.updates, isEmpty);
   });
@@ -135,7 +134,7 @@ void main() {
     await openClass(tester, class$(from: sixth, to: seventh));
     await saveAndSettle(tester);
 
-    await tester.tap(find.text(primary.name));
+    await tester.tap(find.byKey(EditClassScreenKeys.serviceField));
     await tester.pumpAndSettle();
     await tester.tap(
       find.byWidgetPredicate(
@@ -149,8 +148,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      studyYearsError('السنة الدراسية يجب ان تكون بين أولى ورابعة'),
-      findsOneWidget,
+      studyYearsError(tester),
+      'السنة الدراسية يجب ان تكون بين أولى ورابعة',
     );
   });
 
@@ -166,8 +165,8 @@ void main() {
     await saveAndSettle(tester);
 
     expect(
-      studyYearsError(ObjectEditError.studyYearsRequired.message),
-      findsOneWidget,
+      studyYearsError(tester),
+      ObjectEditError.studyYearsRequired.message,
     );
     expect(harness.classesDAO.createdObjects, isEmpty);
   });
@@ -175,7 +174,9 @@ void main() {
   testWidgets('choosing who the class serves saves it', (tester) async {
     await openClass(tester, class$(from: third, to: fourth));
 
-    await tester.tap(find.text('بنات'));
+    await tester.tap(
+      find.byKey(AdvancedGenderFieldKeys.optionFor(Gender.female)),
+    );
     await saveAndSettle(tester);
 
     expect(

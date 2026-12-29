@@ -6,6 +6,7 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 
 class _MockUserPreferencesService extends Mock
     implements UserPreferencesService {}
@@ -85,8 +86,8 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(ExpansionTile, 'المظهر'));
-        await tester.tap(find.widgetWithText(ExpansionTile, 'الاشعارات'));
+        await tester.tap(find.byKey(SettingsScreenKeys.appearanceTile));
+        await tester.tap(find.byKey(SettingsScreenKeys.notificationsTile));
         await tester.pumpAndSettle();
 
         await tester.tap(find.byType(BackButton));
@@ -94,7 +95,7 @@ void main() {
 
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.byType(SettingsScreen), findsNothing);
-        expect(find.text('تم حفظ التغييرات'), findsNothing);
+        expect(find.byKey(SettingsScreenKeys.savedMessage), findsNothing);
       });
 
       testWidgets('Changing theme', (tester) async {
@@ -107,7 +108,7 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        await tester.tap(find.widgetWithText(ExpansionTile, 'المظهر'));
+        await tester.tap(find.byKey(SettingsScreenKeys.appearanceTile));
         await tester.pumpAndSettle();
 
         await tester.tap(find.byType(SwitchListTile).first);
@@ -119,7 +120,7 @@ void main() {
 
         expect(find.byType(AlertDialog), findsNothing);
         expect(find.byType(SettingsScreen), findsNothing);
-        expect(find.text('تم حفظ التغييرات'), findsNothing);
+        expect(find.byKey(SettingsScreenKeys.savedMessage), findsNothing);
       });
     });
 
@@ -133,7 +134,7 @@ void main() {
 
       await tester.pumpAndSettle();
 
-      await tester.tap(find.widgetWithText(ExpansionTile, 'المظهر'));
+      await tester.tap(find.byKey(SettingsScreenKeys.appearanceTile));
       await tester.pumpAndSettle();
 
       await tester.tap(
@@ -146,7 +147,10 @@ void main() {
 
       expect(find.byType(AlertDialog), findsNothing);
       expect(find.byType(SettingsScreen), findsOneWidget);
-      expect(find.text('تم حفظ التغييرات'), findsOneWidget);
+      expect(
+        tester.textIn(find.byKey(SettingsScreenKeys.savedMessage)),
+        'تم حفظ التغييرات',
+      );
     });
 
     testWidgets('saving a newly chosen theme stores and tracks that choice', (

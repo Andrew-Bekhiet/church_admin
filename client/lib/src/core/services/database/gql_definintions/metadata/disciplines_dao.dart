@@ -17,7 +17,7 @@ class DisciplinesDAO extends DAOBase<Discipline>
       CreateObjectConfig(
         document: documentNodeMutationcreateDiscipline,
         varsConstructor: _createDisciplineVarsConstructor,
-        parserFn: db.parser.singleParser(fromJson),
+        parserFn: (data) => db.parser.parseSingle(data, fromJson),
       );
 
   DisciplinesDAO({

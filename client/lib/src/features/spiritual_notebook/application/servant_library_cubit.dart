@@ -45,19 +45,9 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
   }
 
   Future<void> addBook(AddBookSheetResult book) => _submit(
-    action: (#addBook, book),
-    write: (opId) => _supervisionApi.addLibraryBook(
-      opId: opId,
-      title: book.title,
-      driveUrl: book.driveUrl,
-      notify: book.notify,
-      stages: [for (final stage in book.stages) stage.wireName],
-      notifyText: book.notifyText,
-      author: book.author,
-      category: book.category,
-      pages: book.pages,
-      note: book.note,
-    ),
+    action: (#addBook, book.driveUrl),
+    content: book,
+    write: (opId) => _supervisionApi.addLibraryBook(opId: opId, book: book),
     apply: (loaded, added) => ServantLibraryBookAdded.from(
       loaded.copyWith(books: [added, ...loaded.books]),
       added,
@@ -66,6 +56,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
 
   Future<void> deleteBook(LibraryBook book) => _submit(
     action: (#deleteBook, book.id),
+    content: null,
     write: (_) => _supervisionApi.deleteLibraryBook(book.id),
     apply: (loaded, _) => ServantLibraryBookDeleted.from(
       loaded.copyWith(
@@ -75,10 +66,11 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
     ),
   );
 
-  /// Sends one change; a second waits until the first is answered. A 403 hides
-  /// adding and removing.
+  // Sends one change; a second waits until the first is answered. A 403 hides
+  // adding and removing.
   Future<void> _submit<T>({
     required Object action,
+    required Object? content,
     required Future<T> Function(String opId) write,
     required ServantLibraryLoaded Function(ServantLibraryLoaded loaded, T added)
     apply,
@@ -93,6 +85,7 @@ class ServantLibraryCubit extends Cubit<ServantLibraryState>
     emit(ServantLibrarySubmitting.from(loaded));
     await runCoreWrite<T>(
       action: action,
+      content: content,
       write: write,
       onSuccess: (result) => apply(loaded, result),
       onFailure: (error) => ServantLibraryActionFailed.from(

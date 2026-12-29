@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io' show HttpStatus;
 
 import 'package:archive/archive.dart';
 import 'package:http/http.dart' as http;
@@ -17,7 +18,8 @@ class ExportedWorkbook {
       queryParameters: {'prefix': 'exports/$uid/'},
     );
     final names = [
-      for (final item in (jsonDecode(listed.body)['items'] as List?) ?? [])
+      for (final item
+          in ((jsonDecode(listed.body) as Map)['items'] as List?) ?? [])
         (item as Map)['name'] as String,
     ]..sort();
 
@@ -50,7 +52,7 @@ class ExportedWorkbook {
       ),
     );
 
-    if (response.statusCode != 200) {
+    if (response.statusCode != HttpStatus.ok) {
       throw StateError(
         'Storage emulator ${pathSegments.join('/')} failed: ${response.body}',
       );

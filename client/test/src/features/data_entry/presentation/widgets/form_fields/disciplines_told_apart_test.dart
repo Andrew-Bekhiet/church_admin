@@ -8,6 +8,7 @@ import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 
 void main() {
@@ -71,14 +72,10 @@ void main() {
       (ofCommerce, commerce.name),
     ]) {
       expect(
-        find.descendant(
-          of: find.byWidgetPredicate(
-            (widget) =>
-                widget is ViewableObjectWidget && widget.object == discipline,
-          ),
-          matching: find.text(linkName),
+        tester.textIn(
+          find.byKey(ViewableObjectWidgetKeys.secondLineFor(discipline.id)),
         ),
-        findsOneWidget,
+        linkName,
       );
     }
 
@@ -95,6 +92,9 @@ void main() {
       ),
     );
 
-    expect(find.text('محاسبة (بكالوريوس), محاسبة (تجارة)'), findsOneWidget);
+    expect(
+      tester.textIn(find.byType(SelectedNamesText<Discipline>)),
+      'محاسبة (بكالوريوس), محاسبة (تجارة)',
+    );
   });
 }

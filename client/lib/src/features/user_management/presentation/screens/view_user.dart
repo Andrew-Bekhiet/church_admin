@@ -18,15 +18,9 @@ class ViewUser extends StatefulWidget {
   State<ViewUser> createState() => _ViewUserState();
 }
 
-abstract final class ViewUserScreenKeys extends WidgetKeys {
-  static const Key editButton = ValueKey((ViewUserScreenKeys, #editButton));
-  static const Key linkedPerson = ValueKey((ViewUserScreenKeys, #linkedPerson));
-  static const Key approveButton = ValueKey(
-    (ViewUserScreenKeys, #approveButton),
-  );
-}
-
 class _ViewUserState extends State<ViewUser> {
+  static const int _finalDeletionConfirmationStep = 2;
+
   final scrollController = ScrollController();
 
   late final stream = DatabaseService.I.users.streamSingleById(
@@ -177,12 +171,6 @@ class _ViewUserState extends State<ViewUser> {
     );
   }
 
-  @override
-  void dispose() {
-    scrollController.dispose();
-    super.dispose();
-  }
-
   Future<void> _attendanceAnalysis(User user) async {
     await UserAnalysisRoute(
       user: user,
@@ -192,7 +180,7 @@ class _ViewUserState extends State<ViewUser> {
   Future<void> _confirmDeleteMyAccount() async {
     bool? dialogResult = await showDialog(
       context: context,
-      builder: (context) => const ConfirmationDialog(
+      builder: (_) => const ConfirmationDialog(
         title: 'هل تريد حقا حذف حسابك وجميع البيانات المتعلقة به؟',
         confirmLabel: 'متابعة',
         isDestructive: true,
@@ -209,7 +197,7 @@ class _ViewUserState extends State<ViewUser> {
 
     dialogResult = await showDialog(
       context: context,
-      builder: (context) => const ConfirmationDialog(
+      builder: (_) => const ConfirmationDialog(
         title: 'تأكيد حذف الحساب',
         explanation: 'سيتم حذف حسابك في التطبيق ولا يمكن استرجاعه ولا البيانات المتعلقة به',
         confirmLabel: 'حذف حسابي نهائيًا',
@@ -219,7 +207,7 @@ class _ViewUserState extends State<ViewUser> {
     );
     AnalyticsService.I.track(
       AccountDeletionAnswer(
-        confirmationStep: 2,
+        confirmationStep: _finalDeletionConfirmationStep,
         isConfirmed: dialogResult ?? false,
       ),
     );
@@ -237,7 +225,7 @@ class _ViewUserState extends State<ViewUser> {
         LogRecord(error: err, stackTrace: stkTrace),
       );
 
-      scaffoldMessenger.showErrorSnackBar(
+      scaffoldMessenger?.showErrorSnackBar(
         'حدث خطأ أثناء حذف الحساب، يرجى المحاولة لاحقا',
       );
 
@@ -245,7 +233,7 @@ class _ViewUserState extends State<ViewUser> {
     }
 
     scaffoldMessenger
-      ..hideCurrentSnackBar()
+      ?..hideCurrentSnackBar()
       ..showSnackBar(
         const SnackBar(
           content: Text('تم حذف الحساب بنجاح'),
@@ -263,7 +251,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showSnackBar(
+      scaffoldMessenger?.showSnackBar(
         const SnackBar(
           content: Text('تم تفعيل الحساب بنجاح'),
           duration: Duration(seconds: 3),
@@ -276,7 +264,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showErrorSnackBar(
+      scaffoldMessenger?.showErrorSnackBar(
         'حدث خطأ أثناء تفعيل الحساب، يرجى المحاولة لاحقا',
       );
     }
@@ -285,7 +273,7 @@ class _ViewUserState extends State<ViewUser> {
   Future<void> _unapproveUser(User user) async {
     final bool? dialogResult = await showDialog(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'هل تريد إلغاء تفعيل هذا الحساب؟',
         explanation:
             'سيتم إلغاء تفعيل حساب ${user.name} ولن يتمكن من الوصول إلى التطبيق',
@@ -304,7 +292,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showSnackBar(
+      scaffoldMessenger?.showSnackBar(
         const SnackBar(
           content: Text('تم إلغاء تفعيل الحساب بنجاح'),
           duration: Duration(seconds: 3),
@@ -317,7 +305,7 @@ class _ViewUserState extends State<ViewUser> {
 
       if (!mounted) return;
 
-      scaffoldMessenger.showErrorSnackBar(
+      scaffoldMessenger?.showErrorSnackBar(
         'حدث خطأ أثناء إلغاء تفعيل الحساب، يرجى المحاولة لاحقا',
       );
     }
@@ -336,4 +324,18 @@ class _ViewUserState extends State<ViewUser> {
 
     AnalyticsService.I.track(eventFor(isSuccess: true));
   }
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+}
+
+abstract final class ViewUserScreenKeys extends WidgetKeys {
+  static const Key editButton = ValueKey((ViewUserScreenKeys, #editButton));
+  static const Key linkedPerson = ValueKey((ViewUserScreenKeys, #linkedPerson));
+  static const Key approveButton = ValueKey(
+    (ViewUserScreenKeys, #approveButton),
+  );
 }

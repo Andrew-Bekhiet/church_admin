@@ -1,25 +1,26 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:equatable/equatable.dart';
 
-/// What «+ بند» adds to a rule, a class's, a service's or a person's own,
-/// before it has a key.
 sealed class NewRuleItem extends Equatable {
+  /// The days it is added on.
+  Set<CoreWeekday> get days => WeekdaySet.everyDay.days;
+
   const NewRuleItem();
 
   /// The item as the rule holds it. A free item or a reading takes its key
   /// once, here: its prefix and [newKeyHex] (8 lowercase hex).
   RuleItem toRuleItem({required String Function() newKeyHex});
 
-  /// The item as a rule that already lists [held] takes it: a free item or
-  /// a reading whose key one of [held] has draws another, so it is never
-  /// dropped.
+  /// The item as a rule that already lists [held] takes it: one whose new
+  /// key one of [held] has, or the Core keeps for its standing questions,
+  /// draws another, so it is never dropped.
   RuleItem toRuleItemAmong(
     Iterable<RuleItem> held, {
     required String Function() newKeyHex,
   }) {
     final heldKeys = {for (final item in held) item.key};
     RuleItem item = toRuleItem(newKeyHex: newKeyHex);
-    while (heldKeys.contains(item.key)) {
+    while (heldKeys.contains(item.key) || item.isStandingQuestion) {
       item = toRuleItem(newKeyHex: newKeyHex);
     }
 
@@ -27,7 +28,6 @@ sealed class NewRuleItem extends Equatable {
   }
 }
 
-/// «بند من القانون»: an item of the stage's program.
 class NewProgramItem extends NewRuleItem {
   final RuleItem item;
 
@@ -47,8 +47,6 @@ class NewProgramItem extends NewRuleItem {
   }) => item;
 }
 
-/// «بند حر»: a title the servant writes, done or counted up to a daily
-/// target.
 class NewCustomItem extends NewRuleItem {
   /// The longest title the Core takes.
   static const int maxTitleLength = 60;
@@ -81,8 +79,6 @@ class NewCustomItem extends NewRuleItem {
   );
 }
 
-/// «قراية من الكتاب»: a book from one chapter to another, some chapters a
-/// day.
 class NewReadingItem extends NewRuleItem {
   final BibleBook book;
   final int fromChapter;
@@ -111,5 +107,51 @@ class NewReadingItem extends NewRuleItem {
       fromChapter: fromChapter,
       toChapter: toChapter,
     ),
+  );
+}
+
+class NewQuestionItem extends NewRuleItem {
+  final RuleQuestion question;
+
+  @override
+  final Set<CoreWeekday> days;
+
+  @override
+  List<Object?> get props => [question, days];
+
+  const NewQuestionItem(this.question, {required this.days});
+
+  @override
+  RuleItem toRuleItem({required String Function() newKeyHex}) => RuleItem(
+    key: '${RuleItem.questionKeyPrefix}${newKeyHex()}',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+    title: question.text,
+    question: question,
+  );
+}
+
+class NewVersesItem extends NewRuleItem {
+  final RuleVerses verses;
+
+  /// Verses by day are on the weekdays of their dates whatever is chosen.
+  final Set<CoreWeekday> chosenDays;
+
+  @override
+  Set<CoreWeekday> get days => verses.weekdaysAmong(chosenDays, held: const {});
+
+  @override
+  List<Object?> get props => [verses, chosenDays];
+
+  const NewVersesItem(this.verses, {this.chosenDays = const {}});
+
+  @override
+  RuleItem toRuleItem({required String Function() newKeyHex}) => RuleItem(
+    key: '${RuleItem.verseKeyPrefix}${newKeyHex()}',
+    type: CoreItemType.check,
+    target: 1,
+    core: false,
+    verses: verses,
   );
 }

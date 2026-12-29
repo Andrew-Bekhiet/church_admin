@@ -73,35 +73,37 @@ class DateTimeRangeField extends StatelessWidget {
           if (nullable) focusScope.nextFocus();
         }
       },
-      decoration: (context, state) => ClearableDateFieldDecoration.build(
+      decoration: (_, state) => ClearableDateFieldDecoration.build(
         label: label,
         nullable: nullable,
         decoration: decoration,
         state: state,
         onChanged: onChanged,
       ),
-      builder: (context, state) {
-        return state.value != null
-            ? Row(
-                children: [
-                  const Text('من'),
-                  Expanded(
-                    child: Text(
-                      dateFormat.format(state.value!.start),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text('إلى'),
-                  Expanded(
-                    child: Text(
-                      dateFormat.format(state.value!.end),
-                      textAlign: TextAlign.center,
-                    ),
-                  ),
-                ],
-              )
-            : null;
+      builder: (_, state) {
+        if (state.value case final range?) {
+          return Row(
+            children: [
+              const Text('من'),
+              Expanded(
+                child: Text(
+                  dateFormat.format(range.start),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text('إلى'),
+              Expanded(
+                child: Text(
+                  dateFormat.format(range.end),
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          );
+        }
+
+        return null;
       },
       validator:
           validator ??
