@@ -15,11 +15,11 @@ void main() {
   ];
 
   // The test font is far shorter than Cairo, which is what overflows the bar.
-  setUpAll(
-    () => (FontLoader(
-      'Cairo',
-    )..addFont(rootBundle.load('assets/fonts/Cairo-VariableFont.ttf'))).load(),
-  );
+  setUpAll(() async {
+    final cairo = FontLoader('Cairo')
+      ..addFont(rootBundle.load('assets/fonts/Cairo-VariableFont.ttf'));
+    await cairo.load();
+  });
 
   group('ServantNotebookAppBar', () {
     testWidgets('the rule, medals and account buttons open their pages', (

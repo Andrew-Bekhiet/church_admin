@@ -289,11 +289,12 @@ void main() {
     blocTest<ServantMemberRuleCubit, ServantMemberRuleState>(
       'the next try takes the failure away while it is on its way',
       build: () {
+        final refusal = Future<RuleView>.error(offline)..ignore();
         final answers = [
-          Future<RuleView>.error(offline)..ignore(),
+          refusal,
           Completer<RuleView>().future,
-        ].iterator;
-        answerRuleSaves(() => (answers..moveNext()).current);
+        ];
+        answerRuleSaves(() => answers.removeAt(0));
 
         return build();
       },
