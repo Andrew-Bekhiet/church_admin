@@ -6,7 +6,15 @@
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
 
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_group.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_rule.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/families/domain/models/martial_status.dart';
@@ -17,6 +25,10 @@ import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/places/domain/address/address_field_error.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
+import 'package:church_admin/src/features/user_management/domain/user_account_status.dart';
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
 import 'package:slang/generated.dart';

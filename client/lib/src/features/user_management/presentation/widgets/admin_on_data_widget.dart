@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_indicator.dart';
@@ -11,6 +12,7 @@ class AdminOnDataWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
     final themeData = Theme.of(context);
     final textStyle = themeData.textTheme.titleSmall;
 
@@ -27,14 +29,14 @@ class AdminOnDataWidget extends StatelessWidget {
       children: [
         ListTile(
           title: Text(
-            'أمين على مناطق',
+            texts.adminOnDataWidget.areasTitle,
             style: themeData.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           subtitle: areas.isEmpty
               ? Text(
-                  'لا يوجد مناطق محددة',
+                  texts.adminOnDataWidget.areasEmpty,
                   style: textStyle,
                 )
               : null,
@@ -65,14 +67,14 @@ class AdminOnDataWidget extends StatelessWidget {
           ),
         ListTile(
           title: Text(
-            'أمين على خدمات',
+            texts.adminOnDataWidget.servicesTitle,
             style: themeData.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           subtitle: groupedServices.isEmpty
               ? Text(
-                  'لا يوجد خدمات محددة',
+                  texts.adminOnDataWidget.servicesEmpty,
                   style: textStyle,
                 )
               : null,
@@ -98,14 +100,14 @@ class AdminOnDataWidget extends StatelessWidget {
           ),
         ListTile(
           title: Text(
-            'أمين على مجموعات',
+            texts.adminOnDataWidget.groupsTitle,
             style: themeData.textTheme.titleMedium?.copyWith(
               fontWeight: FontWeight.bold,
             ),
           ),
           subtitle: groups.isEmpty
               ? Text(
-                  'لا يوجد مجموعات محددة',
+                  texts.adminOnDataWidget.groupsEmpty,
                   style: textStyle,
                 )
               : null,

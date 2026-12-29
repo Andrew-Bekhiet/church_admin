@@ -1,15 +1,11 @@
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
 
 enum PersonAnalysisSection {
-  kodas('حضور القداس'),
-  confession('الاعتراف'),
-  calls('خدمة المكالمات'),
-  visits('الافتقاد'),
-  edits('تحديث البيانات');
-
-  final String label;
-
-  const PersonAnalysisSection(this.label);
+  kodas,
+  confession,
+  calls,
+  visits,
+  edits;
 
   bool isEnabled(PersonAnalysisOptions options) => switch (this) {
     kodas => options.kodasAnalysis,

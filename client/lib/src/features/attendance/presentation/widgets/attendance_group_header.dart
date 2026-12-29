@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceGroupHeader extends StatelessWidget {
@@ -40,7 +41,11 @@ class AttendanceGroupHeader extends StatelessWidget {
                 child: Text(groupName, style: theme.textTheme.titleSmall),
               ),
               Text(
-                '$presentCount حاضر | $absentCount غائب | $totalCount الكل',
+                Translations.of(context).attendance.groupHeader.counts(
+                  present: presentCount,
+                  absent: absentCount,
+                  total: totalCount,
+                ),
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),

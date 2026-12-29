@@ -5,6 +5,7 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
@@ -50,7 +51,11 @@ class HomeDrawer extends ConsumerWidget {
               icon: Icon(state.mode.other.icon),
               label: Flexible(
                 child: Text(
-                  texts.switchMode(mode: state.mode.other.label),
+                  texts.switchMode(
+                    mode: Translations.of(
+                      context,
+                    ).userManagement.homeMode(mode: state.mode.other),
+                  ),
                   key: HomeDrawerKeys.switchMode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -119,20 +124,8 @@ class HomeDrawer extends ConsumerWidget {
                 label: Text('gql cache'),
               ),
               analyticsDestination: null,
-              onTap: () {
-                final gqlClient = ref.read(graphQLClientProvider);
-
-                Navigator.of(context).push(
-                  MaterialPageRoute<void>(
-                    builder: (_) => GraphqlCacheInspector(
-                      title: 'GraphQL Cache',
-                      data: (gqlClient.cache.store as HiveStore).box.toMap(),
-                      getCacheData:
-                          (gqlClient.cache.store as HiveStore).box.toMap,
-                    ),
-                  ),
-                );
-              },
+              onTap: () =>
+                  _inspectCacheOf(ref.read(graphQLClientProvider), context),
             ),
         ];
 
@@ -238,6 +231,17 @@ class HomeDrawer extends ConsumerWidget {
       },
     );
   }
+
+  Future<void> _inspectCacheOf(DBGraphQLClient client, BuildContext context) =>
+      Navigator.of(context).push(
+        MaterialPageRoute<void>(
+          builder: (_) => GraphqlCacheInspector(
+            title: 'GraphQL Cache',
+            data: (client.cache.store as HiveStore).box.toMap(),
+            getCacheData: (client.cache.store as HiveStore).box.toMap,
+          ),
+        ),
+      );
 
   void _select(BuildContext context, _DrawerEntry destination) {
     Scaffold.of(context).openEndDrawer();

@@ -34,8 +34,8 @@ void main() {
       isSemantics(
         isButton: true,
         hasTapAction: true,
-        label: mode.label,
-        tooltip: 'تبديل إلى ${mode.other.label}',
+        label: 'مدارس الأحد',
+        tooltip: 'تبديل إلى الافتقاد',
       ),
     );
     handle.dispose();

@@ -1,6 +1,8 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:church_admin/src/features/user_management/domain/user_admin_group.dart';
+import 'package:church_admin/src/features/user_management/presentation/utils/user_admin_group_title.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_count_badge.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_group_kind_icon.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -60,7 +62,7 @@ class ManageUsersGroupHeader extends StatelessWidget {
               },
               Expanded(
                 child: Text(
-                  group.title,
+                  group.titleIn(Translations.of(context)),
                   style: theme.textTheme.titleSmall,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,

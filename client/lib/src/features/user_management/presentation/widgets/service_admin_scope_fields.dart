@@ -1,8 +1,8 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/gender_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_field.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
@@ -23,6 +23,7 @@ class ServiceAdminScopeFields extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement;
     final databaseService = ref.read(databaseServiceProvider);
 
     final (:studyYearFrom, :studyYearTo) = switch (userAdminScope.object) {
@@ -61,9 +62,9 @@ class ServiceAdminScopeFields extends ConsumerWidget {
             ),
             builder: (_, state) => state.value != null
                 ? Text(state.value?.name ?? '')
-                : const Text('جميع السنوات الدراسية في الخدمة'),
+                : Text(texts.serviceScopeFields.allStudyYearsInService),
             initialValue: userAdminScope.studyYear,
-            dialogFieldLabel: 'السنة الدراسية',
+            dialogFieldLabel: texts.serviceScopeFields.studyYear,
             decoration: const InputDecoration(labelText: ''),
             onChanged: (value) =>
                 onChanged(userAdminScope.copyWith(studyYear: value)),
@@ -74,9 +75,12 @@ class ServiceAdminScopeFields extends ConsumerWidget {
           child: GenderField(
             type: GenderFieldType.dropdown,
             allowsAny: true,
-            anyLabel: Gender.any.groupLabel,
-            maleLabel: Gender.male.groupLabel,
-            femaleLabel: Gender.female.groupLabel,
+            anyLabel: Translations.of(context).entityKit
+                .genderGroup(gender: .any),
+            maleLabel: Translations.of(context).entityKit
+                .genderGroup(gender: .male),
+            femaleLabel: Translations.of(context).entityKit
+                .genderGroup(gender: .female),
             initialValue: userAdminScope.gender,
             onChanged: (value) =>
                 onChanged(userAdminScope.copyWith(gender: value)),

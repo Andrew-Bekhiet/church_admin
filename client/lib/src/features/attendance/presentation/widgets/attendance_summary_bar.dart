@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_segment.dart';
 import 'package:material_ui/material_ui.dart';
@@ -38,7 +39,8 @@ class AttendanceSummaryBar extends StatelessWidget {
             children: [
               Expanded(
                 child: AttendanceSummarySegment(
-                  label: AttendancePresenceFilter.present.label,
+                  label: Translations.of(context).attendance
+                      .presence(filter: .present),
                   count: presentCount,
                   selected: filter == AttendancePresenceFilter.present,
                   onTap: () => onFilterTapped(AttendancePresenceFilter.present),
@@ -52,7 +54,8 @@ class AttendanceSummaryBar extends StatelessWidget {
               ),
               Expanded(
                 child: AttendanceSummarySegment(
-                  label: AttendancePresenceFilter.absent.label,
+                  label: Translations.of(context).attendance
+                      .presence(filter: .absent),
                   count: absentCount,
                   selected: filter == AttendancePresenceFilter.absent,
                   onTap: () => onFilterTapped(AttendancePresenceFilter.absent),
@@ -66,7 +69,8 @@ class AttendanceSummaryBar extends StatelessWidget {
               ),
               Expanded(
                 child: AttendanceSummarySegment(
-                  label: AttendancePresenceFilter.all.label,
+                  label: Translations.of(context).attendance
+                      .presence(filter: .all),
                   count: totalCount,
                   selected: filter == AttendancePresenceFilter.all,
                   onTap: () => onFilterTapped(AttendancePresenceFilter.all),

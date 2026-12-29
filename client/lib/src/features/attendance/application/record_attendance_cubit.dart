@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
@@ -215,7 +216,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     if (newDatetime == record.datetime) return;
 
     if (newDatetime.isAfter(clock.now())) {
-      _presenter.showError('لا يمكن تسجيل الحضور في وقت لم يأت بعد');
+      _presenter.showError(t.attendance.failure.timeInFuture);
       _analytics.trackRejectedTimeEdit(_meeting, record);
 
       return;
@@ -259,7 +260,9 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       _liveAttendance.rollbackOptimistic(key);
       _logError(error, stackTrace);
 
-      if (!isClosed) _presenter.showError('تعذر حفظ الحضور، حاول مرة أخرى');
+      if (!isClosed) {
+        _presenter.showError(t.attendance.failure.attendanceNotSaved);
+      }
     } finally {
       _liveAttendance.endInFlight(key);
       _emitLoaded();

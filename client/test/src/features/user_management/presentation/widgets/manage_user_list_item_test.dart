@@ -65,7 +65,7 @@ void main() {
     );
     expect(
       description.data,
-      UserType.fingerprintBot.automatedAccountDescription,
+      'يسجّل الحضور تلقائيًا من جهاز البصمة',
     );
   });
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -51,13 +52,15 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return BlocProvider.value(
       value: _cubit,
       child: Scaffold(
         appBar: AppBar(
           title: Text(switch (widget.intent) {
-            CreateUser() => 'إضافة خادم',
-            UpdateUser() => 'تعديل بيانات الخادم',
+            CreateUser() => texts.editUser.createTitle,
+            UpdateUser() => texts.editUser.updateTitle,
           }),
         ),
         body: BlocConsumer<UserFormCubit, UserFormState>(
@@ -69,7 +72,7 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
         floatingActionButton: BlocBuilder<UserFormCubit, UserFormState>(
           builder: (context, state) => FloatingActionButton.extended(
             key: EditUserScreenKeys.saveButton,
-            label: const Text('حفظ'),
+            label: Text(texts.editUserForm.save),
             icon: state is UserFormSaving
                 ? SizedBox.square(
                     dimension: 18,
@@ -105,21 +108,26 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
     }
   }
 
-  String _messageFor(Object error) => switch (error) {
-    UserFormValidationError() => 'برجاء إكمال البيانات المطلوبة',
-    PersonAlreadyLinkedException() => 'هذا المخدوم مرتبط بحساب آخر بالفعل',
-    FirebaseFunctionsException(message: 'user/person-already-linked') =>
-      'هذا المخدوم مرتبط بحساب آخر بالفعل',
-    FirebaseFunctionsException(message: 'user/email-taken') =>
-      'البريد الإلكتروني مستخدم بحساب آخر',
-    FirebaseFunctionsException(message: 'user/name-taken') =>
-      'الاسم مستخدم بحساب آخر',
-    FirebaseFunctionsException(message: 'invitation/scope-required') =>
-      'يجب تعيين المستخدم الجديد أميناً على منطقة أو خدمة أو مجموعة',
-    FirebaseFunctionsException(message: 'invitation/scope-not-manageable') =>
-      'لا يمكنك إضافة مستخدم خارج نطاق صلاحياتك',
-    _ => error.toString(),
-  };
+  String _messageFor(Object error) {
+    final texts = Translations.of(context).userManagement;
+
+    return switch (error) {
+      UserFormValidationError() => texts.editUser.failure.validation,
+      PersonAlreadyLinkedException() =>
+        texts.editUser.failure.personAlreadyLinked,
+      FirebaseFunctionsException(message: 'user/person-already-linked') =>
+        texts.editUser.failure.personAlreadyLinked,
+      FirebaseFunctionsException(message: 'user/email-taken') =>
+        texts.editUser.failure.emailTaken,
+      FirebaseFunctionsException(message: 'user/name-taken') =>
+        texts.editUser.failure.nameTaken,
+      FirebaseFunctionsException(message: 'invitation/scope-required') =>
+        texts.editUser.failure.scopeRequired,
+      FirebaseFunctionsException(message: 'invitation/scope-not-manageable') =>
+        texts.editUser.failure.scopeNotManageable,
+      _ => error.toString(),
+    };
+  }
 
   @override
   void dispose() {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
@@ -28,7 +29,7 @@ class PersonMeetingAttendanceCard extends ConsumerWidget {
   final bool showTime;
 
   String get _name => analysis.asServant
-      ? '${analysis.meeting.name} (كخادم)'
+      ? t.dataAnalysis.attendanceCard.asServant(name: analysis.meeting.name)
       : analysis.meeting.name;
 
   String get _percentLabel =>
@@ -59,6 +60,7 @@ class PersonMeetingAttendanceCard extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).dataAnalysis;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final accent = analysis.meeting.color ?? colorScheme.primary;
@@ -83,7 +85,10 @@ class PersonMeetingAttendanceCard extends ConsumerWidget {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 16),
               child: Center(
-                child: Text('لا يوجد سجل', style: textTheme.titleMedium),
+                child: Text(
+                  texts.attendanceCard.noRecords,
+                  style: textTheme.titleMedium,
+                ),
               ),
             )
           else ...[
@@ -92,39 +97,42 @@ class PersonMeetingAttendanceCard extends ConsumerWidget {
               children: [
                 AttendanceKpiTile(
                   icon: const Icon(Symbols.check_circle),
-                  label: 'نسبة الحضور',
+                  label: texts.attendanceCard.rate,
                   value: _percentLabel,
-                  caption:
-                      'حضر ${analysis.attendedCount} '
-                      'من ${analysis.heldCount} يوم',
+                  caption: texts.attendanceCard.attended(
+                    attended: analysis.attendedCount,
+                    held: analysis.heldCount,
+                  ),
                   accentColor: accent,
                   emphasized: true,
                 ),
                 switch ((analysis.attendanceStreak, analysis.absenceStreak)) {
                   (0, > 0) => AttendanceKpiTile(
                     icon: const Icon(Symbols.event_busy),
-                    label: 'غياب متواصل',
+                    label: texts.attendanceCard.absenceStreak,
                     value: analysis.absenceStreak.toString(),
                     caption: _sinceLabel(_absenceSince),
                     accentColor: colorScheme.error,
                   ),
                   _ => AttendanceKpiTile(
                     icon: const Icon(Symbols.local_fire_department),
-                    label: 'المواظبة الحالية',
+                    label: texts.attendanceCard.currentStreak,
                     value: analysis.attendanceStreak.toString(),
                     caption: _rangeLabel(analysis.currentStreakRange),
                   ),
                 },
                 AttendanceKpiTile(
                   icon: const Icon(Symbols.trophy),
-                  label: 'أطول مواظبة',
+                  label: texts.attendanceCard.longestStreak,
                   value: analysis.longestStreak.toString(),
                   caption: _rangeLabel(analysis.longestStreakRange),
                 ),
                 AttendanceKpiTile(
                   icon: const Icon(Symbols.history),
-                  label: 'آخر حضور',
-                  value: analysis.lastAttended?.toDurationString() ?? 'لم يحضر',
+                  label: texts.attendanceCard.lastAttended,
+                  value:
+                      analysis.lastAttended?.toDurationString() ??
+                      texts.attendanceCard.neverAttended,
                   caption: switch (analysis.lastAttended) {
                     null => null,
                     final lastAttended => DateFormat(
@@ -182,12 +190,17 @@ class PersonMeetingAttendanceCard extends ConsumerWidget {
 
     final format = DateFormat('yyyy/M/d', 'ar');
 
-    return 'من ${format.format(range.start)} إلى ${format.format(range.end)}';
+    return t.dataAnalysis.attendanceCard.range(
+      start: format.format(range.start),
+      end: format.format(range.end),
+    );
   }
 
   String? _sinceLabel(DateTime? since) {
     if (since == null) return null;
 
-    return 'منذ ${DateFormat('yyyy/M/d', 'ar').format(since)}';
+    return t.dataAnalysis.attendanceCard.since(
+      date: DateFormat('yyyy/M/d', 'ar').format(since),
+    );
   }
 }

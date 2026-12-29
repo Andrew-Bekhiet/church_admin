@@ -1,7 +1,9 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/presentation/utils/user_type_description.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_account_status_indicators.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -18,7 +20,9 @@ class ManageUserListItem extends StatelessWidget {
     return ViewableObjectWidget(
       user,
       trailing: UserAccountStatusIndicators(user),
-      subtitle: switch (user.userType.automatedAccountDescription) {
+      subtitle: switch (user.userType.automatedAccountDescriptionIn(
+        Translations.of(context),
+      )) {
         final automatedAccountDescription? => Text(
           automatedAccountDescription,
           key: ManageUserListItemKeys.automatedAccountDescription,

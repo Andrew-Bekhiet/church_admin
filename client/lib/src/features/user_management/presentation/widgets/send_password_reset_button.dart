@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
@@ -39,7 +40,9 @@ class SendPasswordResetButton extends ConsumerWidget {
           title: FilledButton.tonalIcon(
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
             icon: const Icon(Symbols.lock_reset),
-            label: const Text('إرسال رابط إعادة تعيين كلمة المرور'),
+            label: Text(
+              Translations.of(context).userManagement.passwordReset.button,
+            ),
             onPressed: () => _confirmAndSend(context),
           ),
         ),
@@ -64,7 +67,7 @@ class SendPasswordResetButton extends ConsumerWidget {
           ..showSnackBar(
             SnackBar(
               content: Text(
-                'تم إرسال رابط إعادة تعيين كلمة المرور إلى $isolatedEmail',
+                t.userManagement.passwordReset.sent(email: isolatedEmail),
               ),
               duration: const Duration(seconds: 3),
             ),
@@ -72,22 +75,24 @@ class SendPasswordResetButton extends ConsumerWidget {
 
       case PasswordResetFailed():
         scaffoldMessenger?.showErrorSnackBar(
-          'حدث خطأ أثناء إرسال رابط إعادة تعيين كلمة المرور، يرجى المحاولة لاحقا',
+          t.userManagement.passwordReset.failed,
         );
     }
   }
 
   Future<void> _confirmAndSend(BuildContext context) async {
+    final texts = Translations.of(context).userManagement;
     final isolatedEmail = '${Unicode.LRI}$email${Unicode.PDI}';
     final cubit = context.read<PasswordResetCubit>();
 
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (_) => ConfirmationDialog(
-        title: 'إرسال رابط إعادة تعيين كلمة المرور؟',
-        explanation:
-            'سيتم إرسال رابط إعادة تعيين كلمة المرور إلى $isolatedEmail',
-        confirmLabel: 'إرسال',
+        title: texts.passwordReset.confirmTitle,
+        explanation: texts.passwordReset.confirmExplanation(
+          email: isolatedEmail,
+        ),
+        confirmLabel: texts.passwordReset.confirm,
       ),
     );
 

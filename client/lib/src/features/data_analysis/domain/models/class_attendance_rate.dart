@@ -26,24 +26,7 @@ class ClassAttendanceRate {
   /// member — the division is undefined rather than 100%).
   double? get rate => rosterCount == 0 ? null : attendedCount / rosterCount;
 
-  String get displayName {
-    if (className case final name? when name.isNotEmpty) return name;
-
-    return _gradeGenderLabel;
-  }
-
   String get ratePercentLabel => formatRate(rate);
-
-  String get _gradeGenderLabel {
-    final genderLabel = switch (gender) {
-      Gender.any => null,
-      Gender.male || Gender.female => gender.groupLabel,
-    };
-
-    final parts = [studyYearName, genderLabel].nonNulls;
-
-    return parts.isEmpty ? 'غير محدد' : parts.join(' - ');
-  }
 
   const ClassAttendanceRate({
     required this.studyYearId,

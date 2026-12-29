@@ -15,12 +15,6 @@ enum AttendanceGranularity {
         _ => AttendanceGranularity.month,
       };
 
-  String get label => switch (this) {
-    AttendanceGranularity.day => 'يوم',
-    AttendanceGranularity.week => 'أسبوع',
-    AttendanceGranularity.month => 'شهر',
-  };
-
   DateTime bucketStart(DateTime day) => switch (this) {
     AttendanceGranularity.day => day.replaceTimeOfDay(
       const TimeOfDay(hour: 0, minute: 0),

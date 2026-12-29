@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
@@ -29,6 +30,7 @@ class UserPersonLinkField extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement;
     final databaseService = ref.read(databaseServiceProvider);
 
     final isCreatingNewPerson = person is CreateNewPerson;
@@ -40,18 +42,18 @@ class UserPersonLinkField extends ConsumerWidget {
           Padding(
             padding: const EdgeInsetsDirectional.only(bottom: 8),
             child: SegmentedButton<bool>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: false,
                   label: Text(
-                    'ربط بمخدوم موجود',
+                    texts.personLinkField.linkExisting,
                     key: UserPersonLinkFieldKeys.linkExistingPersonSegment,
                   ),
                 ),
                 ButtonSegment(
                   value: true,
                   label: Text(
-                    'إنشاء مخدوم جديد',
+                    texts.personLinkField.createNew,
                     key: UserPersonLinkFieldKeys.createNewPersonSegment,
                   ),
                 ),
@@ -75,7 +77,7 @@ class UserPersonLinkField extends ConsumerWidget {
               NoPersonSelected() || CreateNewPerson() => null,
             },
             nullable: false,
-            dialogFieldLabel: 'المخدوم',
+            dialogFieldLabel: texts.personLinkField.person,
             listController: (search) => ViewableObjectListController(
               objectsPaginatableStream: databaseService.persons.streamAll(
                 searchQuery: search,

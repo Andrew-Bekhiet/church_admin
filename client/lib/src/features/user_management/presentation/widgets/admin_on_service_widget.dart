@@ -1,7 +1,9 @@
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/presentation/utils/service_permission_description.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_on_data_indicator.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -49,7 +51,9 @@ class AdminOnServiceWidget extends StatelessWidget {
                   borderRadius: BorderRadius.circular(16),
                 ),
                 child: ListTile(
-                  title: Text(adminOnData.describeServicePermission()),
+                  title: Text(
+                    adminOnData.servicePermissionIn(Translations.of(context)),
+                  ),
                   dense: true,
                   trailing: AdminOnDataIndicator(adminOnData: adminOnData),
                 ),

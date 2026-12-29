@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/class_attendance_pie_chart.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
@@ -42,7 +43,10 @@ class SingleDayAttendanceView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'تفاصيل حسب الاجتماعات',
+              Translations.of(context)
+                  .dataAnalysis
+                  .singleDayView
+                  .breakdownTitle,
               style: textTheme.titleLarge,
             ),
           ),

@@ -183,7 +183,10 @@ void main() {
           matching: find.byKey(UserSectionCardKeys.helper),
         ),
       );
-      expect(helper.data, UserPermissionSection.scopeBound.helper);
+      expect(
+        helper.data,
+        'تُطبَّق فقط على الأشخاص الذين يستطيع المستخدم تعديل بياناتهم',
+      );
     },
   );
 
