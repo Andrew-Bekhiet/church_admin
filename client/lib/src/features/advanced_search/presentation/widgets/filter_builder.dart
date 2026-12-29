@@ -38,6 +38,7 @@ class FilterBuilder extends StatelessWidget {
       parentField = field;
       childField = null;
     }
+    final parentFieldType = parentField.fieldQueryableType;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -64,9 +65,9 @@ class FilterBuilder extends StatelessWidget {
                         ),
                       )
                       .toList(),
-                  onChanged: (f) => onFieldChanged(
-                    f ?? (throw StateError('Every field item has a value')),
-                  ),
+                  onChanged: (f) {
+                    if (f != null) onFieldChanged(f);
+                  },
                 ),
               ),
               const SizedBox(width: 3),
@@ -88,10 +89,9 @@ class FilterBuilder extends StatelessWidget {
                           ),
                         )
                         .toList(),
-                    onChanged: (o) => onOperatorChanged(
-                      o ??
-                          (throw StateError('Every operator item has a value')),
-                    ),
+                    onChanged: (o) {
+                      if (o != null) onOperatorChanged(o);
+                    },
                   ),
                 ),
               IconButton(
@@ -109,7 +109,7 @@ class FilterBuilder extends StatelessWidget {
               value: value,
               onChanged: onValueChanged,
             )
-          else
+          else if (childField != null && parentFieldType != null)
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
@@ -123,39 +123,24 @@ class FilterBuilder extends StatelessWidget {
                 ),
               ),
               child: FilterBuilder(
-                queryableType:
-                    parentField.fieldQueryableType ??
-                    (throw StateError(
-                      'A field without operators references a queryable type',
-                    )),
-                filter: Filter(
-                  childField ??
-                      (throw StateError(
-                        'A field without operators redirects to a child field',
-                      )),
-                  operator,
-                  value,
-                ),
+                queryableType: parentFieldType,
+                filter: Filter(childField, operator, value),
                 onFieldChanged: (newField) {
-                  if (field.operators.isEmpty ||
-                      !(field.fieldQueryableType?.isSelectableAsReference ??
-                          true)) {
+                  final fieldType = field.fieldQueryableType;
+                  if (fieldType != null &&
+                      (field.operators.isEmpty ||
+                          !fieldType.isSelectableAsReference)) {
                     onFieldChanged(
                       parentField.redirectTo(
                         field.redirectTo(
-                          (field.fieldQueryableType ??
-                                  (throw StateError(
-                                    'A field without operators references a queryable type',
-                                  )))
-                              .filterableFields
-                              .firstWhere(
-                                (f) =>
-                                    f.operators.isNotEmpty ||
-                                    (f
-                                            .fieldQueryableType
-                                            ?.isSelectableAsReference ??
-                                        false),
-                              ),
+                          fieldType.filterableFields.firstWhere(
+                            (f) =>
+                                f.operators.isNotEmpty ||
+                                (f
+                                        .fieldQueryableType
+                                        ?.isSelectableAsReference ??
+                                    false),
+                          ),
                         ),
                       ),
                     );

@@ -78,12 +78,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                             ),
                           )
                           .toList(),
-                      onChanged: (v) => _onTypeChanged(
-                        v ??
-                            (throw StateError(
-                              'Every queryable type item has a value',
-                            )),
-                      ),
+                      onChanged: _maybeChangeType,
                     ),
                   ),
                 ],
@@ -157,7 +152,9 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     );
   }
 
-  void _onTypeChanged(QueryableType newType) {
+  void _maybeChangeType(QueryableType? newType) {
+    if (newType == null) return;
+
     controller.changeSelectedQueryableType(newType);
   }
 

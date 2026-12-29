@@ -33,8 +33,10 @@ class FieldPathPicker extends StatelessWidget {
 
     final orderableFields = queryableType.orderableFields.toList();
     final parentField = topLevelFieldOf(queryableType, field);
+    final parentFieldType = parentField.fieldQueryableType;
     final childField = switch (field) {
-      RedirectingFieldMetadata(:final targetField) when parentField != field =>
+      RedirectingFieldMetadata(:final targetField)
+          when parentField != field && parentFieldType != null =>
         targetField,
       _ => null,
     };
@@ -76,7 +78,7 @@ class FieldPathPicker extends StatelessWidget {
               if (childField == null) ...leafTrailing,
             ],
           ),
-          if (childField != null)
+          if (childField != null && parentFieldType != null)
             DecoratedBox(
               decoration: BoxDecoration(
                 border: BorderDirectional(
@@ -95,11 +97,7 @@ class FieldPathPicker extends StatelessWidget {
               child: Padding(
                 padding: const EdgeInsets.all(6),
                 child: FieldPathPicker(
-                  queryableType:
-                      parentField.fieldQueryableType ??
-                      (throw StateError(
-                        'A field with a child field references a queryable type',
-                      )),
+                  queryableType: parentFieldType,
                   field: childField,
                   labelText: labelText,
                   onChanged: (newField) =>
@@ -114,25 +112,19 @@ class FieldPathPicker extends StatelessWidget {
   }
 
   FieldMetadata _redirectedToSelectableSubField(FieldMetadata selected) {
-    final needsSubField =
-        selected.operators.isEmpty ||
-        !(selected.fieldQueryableType?.isSelectableAsReference ?? true);
-
-    if (!needsSubField) {
+    final selectedType = selected.fieldQueryableType;
+    if (selectedType == null ||
+        (selected.operators.isNotEmpty &&
+            selectedType.isSelectableAsReference)) {
       return selected;
     }
 
     return selected.redirectTo(
-      (selected.fieldQueryableType ??
-              (throw StateError(
-                'A field without operators references a queryable type',
-              )))
-          .orderableFields
-          .firstWhere(
-            (f) =>
-                f.operators.isNotEmpty ||
-                (f.fieldQueryableType?.isSelectableAsReference ?? false),
-          ),
+      selectedType.orderableFields.firstWhere(
+        (f) =>
+            f.operators.isNotEmpty ||
+            (f.fieldQueryableType?.isSelectableAsReference ?? false),
+      ),
     );
   }
 }
