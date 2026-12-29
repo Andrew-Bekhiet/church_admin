@@ -5,7 +5,10 @@ import 'package:material_ui/material_ui.dart';
 class DashedTileBorderPainter extends CustomPainter {
   static const double _dashLength = 5;
   static const double _gapLength = 4;
-  static const double _strokeWidth = 1.5;
+  static const BorderSide _outline = BorderSide(
+    width: 1.5,
+    strokeAlign: BorderSide.strokeAlignCenter,
+  );
 
   final Color color;
   final double radius;
@@ -14,14 +17,11 @@ class DashedTileBorderPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final pen = Paint()
-      ..color = color
-      ..strokeWidth = _strokeWidth
-      ..style = PaintingStyle.stroke;
+    final pen = _outline.copyWith(color: color).toPaint();
     final outline = Path()
       ..addRRect(
         RRect.fromRectAndRadius(
-          (Offset.zero & size).deflate(_strokeWidth / 2),
+          (Offset.zero & size).deflate(_outline.strokeInset),
           Radius.circular(radius),
         ),
       );

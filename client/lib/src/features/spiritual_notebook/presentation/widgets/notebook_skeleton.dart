@@ -20,6 +20,7 @@ class _NotebookSkeletonState extends State<NotebookSkeleton>
   static const Duration _pulseDuration = Duration(milliseconds: 900);
   static const double _faintest = 0.55;
   static const double _gap = 12;
+  static const double _cornerRadius = 12;
 
   late final AnimationController _pulse = AnimationController(
     vsync: this,
@@ -42,7 +43,9 @@ class _NotebookSkeletonState extends State<NotebookSkeleton>
   Widget build(BuildContext context) {
     final blockDecoration = ShapeDecoration(
       color: ColorScheme.of(context).surfaceContainerLowest,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(_cornerRadius),
+      ),
     );
     final blocks = Semantics(
       container: true,

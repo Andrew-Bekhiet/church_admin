@@ -35,6 +35,9 @@ class ServantClassTabs extends StatefulWidget {
 
 class _ServantClassTabsState extends State<ServantClassTabs>
     with TickerProviderStateMixin {
+  static const double _sampleFontSize = 10;
+  static const double _largeSampleFontSize = 13;
+
   late List<ServantClassTab> _tabs = widget.views.keys.toList();
   late ServantClassTab _open = widget.initial;
   late TabController _controller = _controllerOn(widget.initial);
@@ -87,7 +90,9 @@ class _ServantClassTabsState extends State<ServantClassTabs>
   @override
   Widget build(BuildContext context) {
     if (widget.views.length == 1) return widget.views.values.single;
-    final hasLargeText = MediaQuery.textScalerOf(context).scale(10) > 13;
+    final hasLargeText =
+        MediaQuery.textScalerOf(context).scale(_sampleFontSize) >
+        _largeSampleFontSize;
 
     return Column(
       children: [

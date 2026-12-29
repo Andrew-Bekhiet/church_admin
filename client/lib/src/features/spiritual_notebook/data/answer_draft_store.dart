@@ -33,8 +33,10 @@ class AnswerDraftStore {
   /// Drops the drafts of the days before [day].
   Future<void> removeOlderThan(CairoDay day) => _queued((preferences) async {
     for (final key in _keysIn(preferences)) {
-      final parts = key.split('.');
-      final drafted = CairoDay.tryParseWire(parts[parts.length - 2]);
+      final drafted = switch (key.split('.')) {
+        [..., final day, _] => CairoDay.tryParseWire(day),
+        _ => null,
+      };
       if (drafted != null && day.daysSince(drafted) > 0) {
         await preferences.remove(key);
       }

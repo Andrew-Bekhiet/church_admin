@@ -4,6 +4,7 @@ import 'package:equatable/equatable.dart';
 
 class VersesRefusal extends Equatable {
   static const String _weekdaysField = 'weekdays';
+  static const String _insteadGroup = 'instead';
 
   static final RegExp _itemKey = RegExp(
     '${RuleItem.verseKeyPrefix}[0-9a-f]{8}',
@@ -12,7 +13,8 @@ class VersesRefusal extends Equatable {
   static final Map<VersesRefusalReason, RegExp> _wordings = {
     VersesRefusalReason.missingVerse: RegExp(r'there is no verse (\d+)'),
     VersesRefusalReason.joinedVerse: RegExp(
-      r'verse (\d+) of .* is printed on one line .* choose (\d+)',
+      r'verse (\d+) of .* is printed on one line .* choose '
+      '(?<$_insteadGroup>\\d+)',
     ),
     VersesRefusalReason.dateBeforeRule: RegExp(
       r'is before the rule, which starts on (\S+)',
@@ -50,7 +52,7 @@ class VersesRefusal extends Equatable {
         _ => null,
       },
       verseInstead: reason == .joinedVerse
-          ? int.tryParse(said?.group(2) ?? '')
+          ? int.tryParse(said?.namedGroup(_insteadGroup) ?? '')
           : null,
       ruleStart: switch (reason) {
         .dateBeforeRule ||

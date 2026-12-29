@@ -4,11 +4,13 @@ import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PushHourField<E extends Object> extends StatelessWidget {
+  static final NumberFormat _twoDigits = NumberFormat('00', 'en_US');
+
   final AdvancedFieldController<String?, E> field;
 
   List<String> get _hours => [
     for (int hour = 0; hour < TimeOfDay.hoursPerDay; hour++)
-      '${hour.toString().padLeft(2, '0')}:00',
+      '${_twoDigits.format(hour)}:00',
   ];
 
   const PushHourField(this.field, {super.key});
