@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:flutter/widgets.dart';
 
 abstract interface class LoggingProvider {

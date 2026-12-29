@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class FollowedAnswerCard extends StatelessWidget {

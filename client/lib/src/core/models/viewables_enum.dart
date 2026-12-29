@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 
 enum ViewablesEnum {
   area,

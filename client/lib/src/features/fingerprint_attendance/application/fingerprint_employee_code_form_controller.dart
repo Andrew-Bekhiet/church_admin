@@ -1,5 +1,7 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_ids_write.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_already_linked_exception.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_error.dart';
 
 class FingerprintEmployeeCodeFormController extends AdvancedFormController {
   final Future<void> Function(String employeeCode) _addEmployeeCode;

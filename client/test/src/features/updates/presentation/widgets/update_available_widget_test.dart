@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/updates/presentation/widgets/update_available_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
@@ -10,6 +14,7 @@ import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../shown_texts.dart';
+import '../../../../test_provider_scope.dart';
 
 class _NewerVersionFeatureFlagsRepo extends FakeFeatureFlagsRepo {
   @override
@@ -65,14 +70,30 @@ void main() {
     'showing the update banner again for the same version is tracked once',
     (tester) async {
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: const MaterialApp(
+              home: Scaffold(body: UpdateAvailableWidget()),
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: SizedBox())),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: const MaterialApp(home: Scaffold(body: SizedBox())),
+          ),
+        ),
       );
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: const MaterialApp(
+              home: Scaffold(body: UpdateAvailableWidget()),
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -109,7 +130,13 @@ void main() {
         ),
       ]);
       await tester.pumpWidget(
-        const MaterialApp(home: Scaffold(body: UpdateAvailableWidget())),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: const MaterialApp(
+              home: Scaffold(body: UpdateAvailableWidget()),
+            ),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 

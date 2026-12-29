@@ -1,13 +1,35 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/title_search_field.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/application/searchable_types.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/controllers/advanced_search_controller.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/advanced_search_limit_field.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/filters_builder.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
 import 'package:collection/collection.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 
-class AdvancedSearchScreen extends StatefulWidget {
+class AdvancedSearchScreen extends ConsumerStatefulWidget {
   final AdvancedQuery? initialQuery;
   final bool autoExecuteInitialQuery;
 
@@ -18,18 +40,23 @@ class AdvancedSearchScreen extends StatefulWidget {
   });
 
   @override
-  State<AdvancedSearchScreen> createState() => _AdvancedSearchScreenState();
+  ConsumerState<AdvancedSearchScreen> createState() =>
+      _AdvancedSearchScreenState();
 }
 
-class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
-  AdvancedSearchController controller = AdvancedSearchController();
+class _AdvancedSearchScreenState extends ConsumerState<AdvancedSearchScreen> {
+  late final controller = AdvancedSearchController(
+    analyticsService: AnalyticsService.I,
+    queryableFields: ref.read(QueryableFields.provider),
+    configChanges: ref.read(featureFlagsRepoProvider).onConfigChanged,
+  );
+  late final _searchableTypes = ref.read(SearchableTypes.provider);
 
   QueryableType get selectedQueryableType => controller.selectedQueryableType;
 
   @override
   void initState() {
     super.initState();
-
     final hasInitialQuery = widget.initialQuery != null;
     controller.trackOpen(
       hasInitialQuery: hasInitialQuery,
@@ -47,8 +74,10 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
+
     return Scaffold(
-      appBar: AppBar(title: const Text('البحث المتقدم')),
+      appBar: AppBar(title: Text(texts.screen.title)),
       body: Padding(
         padding: const EdgeInsets.all(8),
         child: SingleChildScrollView(
@@ -57,7 +86,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
             children: [
               Row(
                 children: [
-                  const Text('بحث في '),
+                  Text(texts.screen.searchIn),
                   const SizedBox(width: 10),
                   Expanded(
                     child: DropdownButtonFormField<QueryableType>(
@@ -66,7 +95,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                       isExpanded: true,
                       initialValue: selectedQueryableType,
                       items: AdvancedQueriesMetadata().allQueryables
-                          .where((t) => t.dao != null)
+                          .where(_searchableTypes.canSearch)
                           .map(
                             (t) => DropdownMenuItem(
                               key: AdvancedSearchScreenKeys.queryableTypeItem(
@@ -96,6 +125,8 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                   return FiltersBuilder(
                     canAddManyFilters: canAddManyConditions,
                     queryableType: selectedQueryableType,
+                    fields: controller.queryableFields,
+                    searchableTypes: _searchableTypes,
                     filters: query.filters.toList(),
                     onChanged: controller.changeFilters,
                   );
@@ -117,6 +148,8 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                         .mapIndexed(
                           (i, orderBy) => OrderByWidget(
                             selectedQueryableType: selectedQueryableType,
+                            fields: controller.queryableFields,
+                            searchableTypes: _searchableTypes,
                             orderBy: orderBy,
                             onChanged: (newValue) =>
                                 controller.replaceOrderBy(i, newValue),
@@ -130,7 +163,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               ElevatedButton.icon(
                 onPressed: _onAddOrderByStatement,
                 icon: const Icon(Symbols.sort),
-                label: const Text('إضافة ترتيب'),
+                label: Text(texts.screen.addOrderBy),
               ),
               const Divider(),
               AdvancedSearchLimitField(
@@ -142,7 +175,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
               FilledButton.icon(
                 key: AdvancedSearchScreenKeys.searchButton,
                 onPressed: _execute,
-                label: const Text('ابحث'),
+                label: Text(texts.screen.search),
                 icon: const Icon(Symbols.search),
               ),
             ],
@@ -158,25 +191,33 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
     controller.changeSelectedQueryableType(newType);
   }
 
-  void _onAddOrderByStatement() => controller.addOrderBy(
-    OrderBy(
-      field: selectedQueryableType.orderableFields.firstWhere(
-        (f) => f != selectedQueryableType.keyField,
-        orElse: () => selectedQueryableType.orderableFields.first,
+  void _onAddOrderByStatement() {
+    final orderableFields = controller.queryableFields.orderableOf(
+      selectedQueryableType,
+    );
+
+    controller.addOrderBy(
+      OrderBy(
+        field: orderableFields.firstWhere(
+          (f) => f != selectedQueryableType.keyField,
+          orElse: () => orderableFields.first,
+        ),
       ),
-    ),
-  );
+    );
+  }
 
   void _onChangeLimit(int? newLimit) => controller.changeLimit(newLimit);
 
   Future<void> _execute({bool isAutoExecuted = false}) async {
+    final databaseService = ref.read(databaseServiceProvider);
+    final shareService = ref.read(shareServiceProvider);
     controller.trackQuerySubmit(isAutoExecuted: isAutoExecuted);
     final searchQuery = BehaviorSubject<String?>.seeded(null);
     final resultsSearchTracking = controller.trackResultsSearchesIn(
       searchQuery,
     );
 
-    final paginatableStream = DatabaseService.I.advancedQueryParser
+    final paginatableStream = databaseService.advancedQueryParser
         .createPaginatableStream(controller.query, searchQuery);
 
     final viewableObjectListController = ViewableObjectListController(
@@ -195,7 +236,7 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                 child: AppBar(
                   title: TitleSearchField(
                     searchStream: searchQuery,
-                    title: const Text('النتائج'),
+                    title: Text(t.advancedSearch.results.title),
                   ),
                   actions: [
                     IconButton(
@@ -203,15 +244,13 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
                       onPressed: () {
                         controller.trackQueryShare();
                         unawaited(
-                          globalProviderContainer
-                              .read(shareServiceProvider)
-                              .shareText(
-                                base64Encode(
-                                  utf8.encode(
-                                    jsonEncode(controller.query.toJson()),
-                                  ),
-                                ),
+                          shareService.shareText(
+                            base64Encode(
+                              utf8.encode(
+                                jsonEncode(controller.query.toJson()),
                               ),
+                            ),
+                          ),
                         );
                       },
                     ),
@@ -236,7 +275,10 @@ class _AdvancedSearchScreenState extends State<AdvancedSearchScreen> {
 
                   return BottomAppBar(
                     child: Text(
-                      '$totalCount من ${controller.query.queryableType.label}',
+                      Translations.of(context).advancedSearch.results.count(
+                        totalCount: totalCount,
+                        typeLabel: controller.query.queryableType.label,
+                      ),
                       key: AdvancedSearchScreenKeys.resultsCount,
                       style: Theme.of(context).textTheme.titleLarge,
                       textAlign: TextAlign.center,

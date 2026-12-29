@@ -1,10 +1,22 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/screens/meetings_analysis_screen.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_range_selector_tile.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 import '../../../attendance_export/support/attendance_export_fixture.dart';
 
@@ -38,13 +50,17 @@ void main() {
     router = KaiselRouter<AppRoute>(initial: const HomeScreenRoute());
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: RouterScope<AppRoute>(
-          router: router,
-          child: MeetingsAnalysisScreen(
-            title: 'تحليل',
-            subject: subject,
-            initialRangePreset: october,
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: RouterScope<AppRoute>(
+              router: router,
+              child: MeetingsAnalysisScreen(
+                title: 'تحليل',
+                subject: subject,
+                initialRangePreset: october,
+              ),
+            ),
           ),
         ),
       ),

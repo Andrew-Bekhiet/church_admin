@@ -1,11 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
 
 enum BooleanOperator implements Operator<bool?> {
-  is$('_eq', 'يساوي'),
-  isNot('_neq', 'لا يساوي');
+  is$('_eq'),
+  isNot('_neq');
 
-  @override
-  final String label;
   final String _operatorValue;
 
   @override
@@ -14,7 +14,7 @@ enum BooleanOperator implements Operator<bool?> {
   @override
   bool get acceptsValue => true;
 
-  const BooleanOperator(this._operatorValue, this.label);
+  const BooleanOperator(this._operatorValue);
 
   @override
   Json queryToJson(FieldMetadata field, bool? filterValue) {

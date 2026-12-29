@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_name_alphabet.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/contacts/utils/phone_number_format.dart';
 import 'package:collection/collection.dart';
 
 /// The entries of a roster that pass the filter and the search, in the order

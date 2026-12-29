@@ -1,8 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_list_saved_files_body.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../../test_provider_scope.dart';
 
 void main() {
   setUpAll(() => initializeDateFormatting('ar'));
@@ -24,12 +27,16 @@ void main() {
       lastModified: DateTime(2026, 10, 25),
     );
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: ExportListSavedFilesBody(
-            files: [attendance, dataExport, sameDataExportAgain],
-            onTap: (_) {},
-            onNewExport: () {},
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: Scaffold(
+              body: ExportListSavedFilesBody(
+                files: [attendance, dataExport, sameDataExportAgain],
+                onTap: (_) {},
+                onNewExport: () {},
+              ),
+            ),
           ),
         ),
       ),

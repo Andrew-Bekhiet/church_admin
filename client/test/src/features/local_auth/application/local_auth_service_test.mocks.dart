@@ -7,15 +7,32 @@
 
 import 'dart:async' as _i3;
 
-import 'package:bloc/bloc.dart' as _i5;
-import 'package:church_admin/church_admin.dart' as _i2;
-import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+import 'package:bloc/bloc.dart' as _i7;
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
+    as _i8;
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
+    as _i13;
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
+    as _i11;
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart'
+    as _i14;
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
+    as _i9;
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
+    as _i2;
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
     as _i4;
+import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart'
+    as _i5;
+import 'package:church_admin/src/features/user_management/data/models/user.dart'
+    as _i10;
+import 'package:flutter_local_notifications/flutter_local_notifications.dart'
+    as _i6;
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart'
-    as _i7;
-import 'package:local_auth_platform_interface/types/types.dart' as _i8;
+    as _i15;
+import 'package:local_auth_platform_interface/types/types.dart' as _i16;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i6;
+import 'package:mockito/src/dummies.dart' as _i12;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -39,12 +56,12 @@ import 'package:mockito/src/dummies.dart' as _i6;
 class MockNotificationsService extends _i1.Mock
     implements _i2.NotificationsService {
   @override
-  _i3.Stream<_i2.Notification> get onNotificationTapStream =>
+  _i3.Stream<_i4.Notification> get onNotificationTapStream =>
       (super.noSuchMethod(
         Invocation.getter(#onNotificationTapStream),
-        returnValue: _i3.Stream<_i2.Notification>.empty(),
-        returnValueForMissingStub: _i3.Stream<_i2.Notification>.empty(),
-      ) as _i3.Stream<_i2.Notification>);
+        returnValue: _i3.Stream<_i4.Notification>.empty(),
+        returnValueForMissingStub: _i3.Stream<_i4.Notification>.empty(),
+      ) as _i3.Stream<_i4.Notification>);
 
   @override
   bool get isPaused => (super.noSuchMethod(
@@ -54,7 +71,7 @@ class MockNotificationsService extends _i1.Mock
   ) as bool);
 
   @override
-  void addForegroundNotificationTap(_i2.Notification? notification) =>
+  void addForegroundNotificationTap(_i4.Notification? notification) =>
       super.noSuchMethod(
         Invocation.method(#addForegroundNotificationTap, [notification]),
         returnValueForMissingStub: null,
@@ -73,15 +90,15 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  _i3.Future<_i2.Notification?> getInitialNotification() => (super.noSuchMethod(
+  _i3.Future<_i4.Notification?> getInitialNotification() => (super.noSuchMethod(
     Invocation.method(#getInitialNotification, []),
-    returnValue: _i3.Future<_i2.Notification?>.value(),
-    returnValueForMissingStub: _i3.Future<_i2.Notification?>.value(),
-  ) as _i3.Future<_i2.Notification?>);
+    returnValue: _i3.Future<_i4.Notification?>.value(),
+    returnValueForMissingStub: _i3.Future<_i4.Notification?>.value(),
+  ) as _i3.Future<_i4.Notification?>);
 
   @override
   _i3.Future<void> scheduleBirthDayNotification([
-    _i2.NotificationSetting? notificationSetting,
+    _i5.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleBirthDayNotification, [notificationSetting]),
     returnValue: _i3.Future<void>.value(),
@@ -90,7 +107,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i3.Future<void> scheduleAttendanceNotification([
-    _i2.NotificationSetting? notificationSetting,
+    _i5.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleAttendanceNotification, [notificationSetting]),
     returnValue: _i3.Future<void>.value(),
@@ -99,7 +116,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i3.Future<void> scheduleKodasNotification([
-    _i2.NotificationSetting? notificationSetting,
+    _i5.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleKodasNotification, [notificationSetting]),
     returnValue: _i3.Future<void>.value(),
@@ -108,7 +125,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i3.Future<void> scheduleConfessionNotification([
-    _i2.NotificationSetting? notificationSetting,
+    _i5.NotificationSetting? notificationSetting,
   ]) => (super.noSuchMethod(
     Invocation.method(#scheduleConfessionNotification, [notificationSetting]),
     returnValue: _i3.Future<void>.value(),
@@ -124,9 +141,9 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i3.Future<void> notify(
-    _i2.Notification? notification, {
+    _i4.Notification? notification, {
     int? id,
-    _i4.NotificationDetails? notificationDetails,
+    _i6.NotificationDetails? notificationDetails,
   }) => (super.noSuchMethod(
     Invocation.method(
       #notify,
@@ -146,8 +163,8 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i3.Future<void> onTransition(
-    _i5.Bloc<Object?, Object?>? bloc,
-    _i5.Transition<Object?, Object?>? transition,
+    _i7.Bloc<Object?, Object?>? bloc,
+    _i7.Transition<Object?, Object?>? transition,
   ) => (super.noSuchMethod(
     Invocation.method(#onTransition, [bloc, transition]),
     returnValue: _i3.Future<void>.value(),
@@ -162,20 +179,20 @@ class MockNotificationsService extends _i1.Mock
   ) as _i3.Future<void>);
 
   @override
-  void onCreate(_i5.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onCreate(_i7.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onCreate, [bloc]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i5.Bloc<dynamic, dynamic>? bloc, Object? event) =>
+  void onEvent(_i7.Bloc<dynamic, dynamic>? bloc, Object? event) =>
       super.noSuchMethod(
         Invocation.method(#onEvent, [bloc, event]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i5.BlocBase<dynamic>? bloc, _i5.Change<dynamic>? change) =>
+  void onChange(_i7.BlocBase<dynamic>? bloc, _i7.Change<dynamic>? change) =>
       super.noSuchMethod(
         Invocation.method(#onChange, [bloc, change]),
         returnValueForMissingStub: null,
@@ -183,7 +200,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   void onError(
-    _i5.BlocBase<dynamic>? bloc,
+    _i7.BlocBase<dynamic>? bloc,
     Object? error,
     StackTrace? stackTrace,
   ) => super.noSuchMethod(
@@ -193,7 +210,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   void onDone(
-    _i5.Bloc<dynamic, dynamic>? bloc,
+    _i7.Bloc<dynamic, dynamic>? bloc,
     Object? event, [
     Object? error,
     StackTrace? stackTrace,
@@ -203,7 +220,7 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  void onClose(_i5.BlocBase<dynamic>? bloc) => super.noSuchMethod(
+  void onClose(_i7.BlocBase<dynamic>? bloc) => super.noSuchMethod(
     Invocation.method(#onClose, [bloc]),
     returnValueForMissingStub: null,
   );
@@ -212,7 +229,7 @@ class MockNotificationsService extends _i1.Mock
 /// A class which mocks [AuthBloc].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
+class MockAuthBloc extends _i1.Mock implements _i8.AuthBloc {
   @override
   bool get isSignedIn => (super.noSuchMethod(
     Invocation.getter(#isSignedIn),
@@ -228,18 +245,18 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i3.Stream<_i2.AuthUser?> get userStream => (super.noSuchMethod(
+  _i3.Stream<_i9.AuthUser?> get userStream => (super.noSuchMethod(
     Invocation.getter(#userStream),
-    returnValue: _i3.Stream<_i2.AuthUser?>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.AuthUser?>.empty(),
-  ) as _i3.Stream<_i2.AuthUser?>);
+    returnValue: _i3.Stream<_i9.AuthUser?>.empty(),
+    returnValueForMissingStub: _i3.Stream<_i9.AuthUser?>.empty(),
+  ) as _i3.Stream<_i9.AuthUser?>);
 
   @override
-  _i3.Stream<_i2.User?> get userDataStream => (super.noSuchMethod(
+  _i3.Stream<_i10.User?> get userDataStream => (super.noSuchMethod(
     Invocation.getter(#userDataStream),
-    returnValue: _i3.Stream<_i2.User?>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.User?>.empty(),
-  ) as _i3.Stream<_i2.User?>);
+    returnValue: _i3.Stream<_i10.User?>.empty(),
+    returnValueForMissingStub: _i3.Stream<_i10.User?>.empty(),
+  ) as _i3.Stream<_i10.User?>);
 
   @override
   _i3.Stream<String?> get idTokenStream => (super.noSuchMethod(
@@ -270,21 +287,24 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i2.AuthState get state => (super.noSuchMethod(
+  _i11.AuthState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i6.dummyValue<_i2.AuthState>(this, Invocation.getter(#state)),
-    returnValueForMissingStub: _i6.dummyValue<_i2.AuthState>(
+    returnValue: _i12.dummyValue<_i11.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-  ) as _i2.AuthState);
+    returnValueForMissingStub: _i12.dummyValue<_i11.AuthState>(
+      this,
+      Invocation.getter(#state),
+    ),
+  ) as _i11.AuthState);
 
   @override
-  _i3.Stream<_i2.AuthState> get stream => (super.noSuchMethod(
+  _i3.Stream<_i11.AuthState> get stream => (super.noSuchMethod(
     Invocation.getter(#stream),
-    returnValue: _i3.Stream<_i2.AuthState>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.AuthState>.empty(),
-  ) as _i3.Stream<_i2.AuthState>);
+    returnValue: _i3.Stream<_i11.AuthState>.empty(),
+    returnValueForMissingStub: _i3.Stream<_i11.AuthState>.empty(),
+  ) as _i3.Stream<_i11.AuthState>);
 
   @override
   _i3.Future<void> close() => (super.noSuchMethod(
@@ -294,48 +314,49 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as _i3.Future<void>);
 
   @override
-  void add(_i2.AuthEvent? event) => super.noSuchMethod(
+  void add(_i13.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i2.AuthEvent? event) => super.noSuchMethod(
+  void onEvent(_i13.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void emit(_i2.AuthState? state) => super.noSuchMethod(
+  void emit(_i11.AuthState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void on<E extends _i2.AuthEvent>(
-    _i5.EventHandler<E, _i2.AuthState>? handler, {
-    _i5.EventTransformer<E>? transformer,
+  void on<E extends _i13.AuthEvent>(
+    _i7.EventHandler<E, _i11.AuthState>? handler, {
+    _i7.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onTransition(_i5.Transition<_i2.AuthEvent, _i2.AuthState>? transition) =>
-      super.noSuchMethod(
-        Invocation.method(#onTransition, [transition]),
-        returnValueForMissingStub: null,
-      );
+  void onTransition(
+    _i7.Transition<_i13.AuthEvent, _i11.AuthState>? transition,
+  ) => super.noSuchMethod(
+    Invocation.method(#onTransition, [transition]),
+    returnValueForMissingStub: null,
+  );
 
   @override
-  void onDone(_i2.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
+  void onDone(_i13.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
       super.noSuchMethod(
         Invocation.method(#onDone, [event, error, stackTrace]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i5.Change<_i2.AuthState>? change) => super.noSuchMethod(
+  void onChange(_i7.Change<_i11.AuthState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );
@@ -356,16 +377,16 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
 /// A class which mocks [AuthStorage].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthStorage extends _i1.Mock implements _i2.AuthStorage {
+class MockAuthStorage extends _i1.Mock implements _i14.AuthStorage {
   @override
-  _i3.Future<_i2.AuthUser?> getAuthDataFromCache() => (super.noSuchMethod(
+  _i3.Future<_i9.AuthUser?> getAuthDataFromCache() => (super.noSuchMethod(
     Invocation.method(#getAuthDataFromCache, []),
-    returnValue: _i3.Future<_i2.AuthUser?>.value(),
-    returnValueForMissingStub: _i3.Future<_i2.AuthUser?>.value(),
-  ) as _i3.Future<_i2.AuthUser?>);
+    returnValue: _i3.Future<_i9.AuthUser?>.value(),
+    returnValueForMissingStub: _i3.Future<_i9.AuthUser?>.value(),
+  ) as _i3.Future<_i9.AuthUser?>);
 
   @override
-  _i3.Future<void> writeAuthDataToCache(_i2.AuthUser? authData) =>
+  _i3.Future<void> writeAuthDataToCache(_i9.AuthUser? authData) =>
       (super.noSuchMethod(
         Invocation.method(#writeAuthDataToCache, [authData]),
         returnValue: _i3.Future<void>.value(),
@@ -374,8 +395,8 @@ class MockAuthStorage extends _i1.Mock implements _i2.AuthStorage {
 
   @override
   _i3.Future<void> writeSessionToCache(
-    _i2.AuthUser? authUser,
-    _i2.User? user,
+    _i9.AuthUser? authUser,
+    _i10.User? user,
   ) => (super.noSuchMethod(
     Invocation.method(#writeSessionToCache, [authUser, user]),
     returnValue: _i3.Future<void>.value(),
@@ -383,14 +404,14 @@ class MockAuthStorage extends _i1.Mock implements _i2.AuthStorage {
   ) as _i3.Future<void>);
 
   @override
-  _i3.Future<_i2.User?> getUserFromCache() => (super.noSuchMethod(
+  _i3.Future<_i10.User?> getUserFromCache() => (super.noSuchMethod(
     Invocation.method(#getUserFromCache, []),
-    returnValue: _i3.Future<_i2.User?>.value(),
-    returnValueForMissingStub: _i3.Future<_i2.User?>.value(),
-  ) as _i3.Future<_i2.User?>);
+    returnValue: _i3.Future<_i10.User?>.value(),
+    returnValueForMissingStub: _i3.Future<_i10.User?>.value(),
+  ) as _i3.Future<_i10.User?>);
 
   @override
-  _i3.Future<void> writeUserToCache(_i2.User? user) => (super.noSuchMethod(
+  _i3.Future<void> writeUserToCache(_i10.User? user) => (super.noSuchMethod(
     Invocation.method(#writeUserToCache, [user]),
     returnValue: _i3.Future<void>.value(),
     returnValueForMissingStub: _i3.Future<void>.value(),
@@ -429,12 +450,12 @@ class MockAuthStorage extends _i1.Mock implements _i2.AuthStorage {
 /// A class which mocks [LocalAuthPlatform].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class LocalAuthPlatformMock extends _i1.Mock implements _i7.LocalAuthPlatform {
+class LocalAuthPlatformMock extends _i1.Mock implements _i15.LocalAuthPlatform {
   @override
   _i3.Future<bool> authenticate({
     required String? localizedReason,
-    required Iterable<_i8.AuthMessages>? authMessages,
-    _i8.AuthenticationOptions? options = const _i8.AuthenticationOptions(),
+    required Iterable<_i16.AuthMessages>? authMessages,
+    _i16.AuthenticationOptions? options = const _i16.AuthenticationOptions(),
   }) => (super.noSuchMethod(
     Invocation.method(#authenticate, [], {
       #localizedReason: localizedReason,
@@ -453,16 +474,16 @@ class LocalAuthPlatformMock extends _i1.Mock implements _i7.LocalAuthPlatform {
   ) as _i3.Future<bool>);
 
   @override
-  _i3.Future<List<_i8.BiometricType>> getEnrolledBiometrics() =>
+  _i3.Future<List<_i16.BiometricType>> getEnrolledBiometrics() =>
       (super.noSuchMethod(
         Invocation.method(#getEnrolledBiometrics, []),
-        returnValue: _i3.Future<List<_i8.BiometricType>>.value(
-          <_i8.BiometricType>[],
+        returnValue: _i3.Future<List<_i16.BiometricType>>.value(
+          <_i16.BiometricType>[],
         ),
-        returnValueForMissingStub: _i3.Future<List<_i8.BiometricType>>.value(
-          <_i8.BiometricType>[],
+        returnValueForMissingStub: _i3.Future<List<_i16.BiometricType>>.value(
+          <_i16.BiometricType>[],
         ),
-      ) as _i3.Future<List<_i8.BiometricType>>);
+      ) as _i3.Future<List<_i16.BiometricType>>);
 
   @override
   _i3.Future<bool> isDeviceSupported() => (super.noSuchMethod(

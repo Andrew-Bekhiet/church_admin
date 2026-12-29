@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:dio/dio.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
@@ -26,7 +27,6 @@ void main() {
 
   tearDown(() {
     reset(PathProviderPlatform.instance);
-    resetGlobalProviderContainer();
   });
 
   test('saveFile downloads the file', () async {
@@ -60,6 +60,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      loggingService: FakeLoggingService(),
     );
 
     int capturedProgressIndex = 0;
@@ -101,6 +102,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      loggingService: FakeLoggingService(),
     );
 
     for (final folder in ['a', 'b', 'c']) {
@@ -126,6 +128,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      loggingService: FakeLoggingService(),
     );
     final bothStarted = Completer<void>();
     final canFinish = Completer<void>();
@@ -173,6 +176,7 @@ void main() {
         dioClient: mockDio,
         fileSystem: mockFileSystem,
         userDataWiper: MockUserDataWiper(),
+        loggingService: FakeLoggingService(),
       );
       when(
         () => mockDio.downloadUri(
@@ -211,6 +215,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      loggingService: FakeLoggingService(),
     );
     when(
       () => mockDio.downloadUri(
@@ -254,6 +259,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      loggingService: FakeLoggingService(),
     );
     when(
       () => mockDio.downloadUri(
@@ -282,9 +288,6 @@ void main() {
   test(
     'a file is saved even when its download folder cannot be removed',
     () async {
-      initGlobalProviderContainer([
-        loggingServiceProvider.overrideWithValue(FakeLoggingService()),
-      ]);
       final mockDio = MockDio();
       final mockFileSystem = MemoryFileSystem(
         opHandle: (path, operation) {
@@ -297,6 +300,7 @@ void main() {
         dioClient: mockDio,
         fileSystem: mockFileSystem,
         userDataWiper: MockUserDataWiper(),
+        loggingService: FakeLoggingService(),
       );
       when(
         () => mockDio.downloadUri(
@@ -330,6 +334,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      loggingService: FakeLoggingService(),
     );
     final exportsDirectory = await unit.getExportsDirectory();
 

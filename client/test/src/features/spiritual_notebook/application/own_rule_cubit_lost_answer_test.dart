@@ -1,7 +1,17 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_item_add_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -54,7 +64,7 @@ void main() {
   );
 
   List<String> titlesOf(OwnRuleCubit cubit) => [
-    for (final item in editing(cubit).draft.items) item.onFirstDay.name,
+    for (final item in editing(cubit).draft.items) item.onFirstDay.nameIn(t),
   ];
 
   List<Json> puts() => [

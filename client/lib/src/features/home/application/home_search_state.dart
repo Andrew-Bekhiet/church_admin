@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/domain/models/home_search_section.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class HomeSearchState extends Equatable {

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_outcome_body.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,21 +16,23 @@ class ExportCompletedBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataExport.completed;
+
     return ExportOutcomeBody(
       icon: Symbols.check_circle,
       iconColor: ColorScheme.of(context).primary,
-      title: 'تم تصدير البيانات بنجاح',
+      title: texts.title,
       actions: [
         FilledButton.icon(
           key: ExportCompletedBodyKeys.open,
           onPressed: onDownload,
           icon: const Icon(Symbols.open_in_new),
-          label: const Text('فتح الملف'),
+          label: Text(texts.openFileButton),
         ),
         OutlinedButton(
           key: ExportCompletedBodyKeys.dismiss,
           onPressed: onDismiss,
-          child: const Text('العودة لقائمة الملفات المحفوظة'),
+          child: Text(texts.backToSavedFilesButton),
         ),
       ],
     );

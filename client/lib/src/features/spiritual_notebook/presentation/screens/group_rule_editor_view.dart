@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_draft_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_settings_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_add_item_button.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_sections_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GroupRuleEditorView extends StatelessWidget {
@@ -31,6 +39,7 @@ class GroupRuleEditorView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookRules;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final isSaving = state.isSaving;
@@ -45,7 +54,12 @@ class GroupRuleEditorView extends StatelessWidget {
             title: title,
             draft: state.draft,
             onChange: isSaving ? null : onOpenSettings,
-            error: state.datesProblem?.message,
+            error: switch (state.datesProblem) {
+              final problem? => texts.groupRuleEditor.problem(
+                problem: problem,
+              ),
+              null => null,
+            },
             problemKey: problemKey,
           ),
           if (state.itemsProblem case final problem?)
@@ -55,14 +69,14 @@ class GroupRuleEditorView extends StatelessWidget {
               textKey: GroupRuleEditorViewKeys.itemsProblem,
             ),
           Text(
-            'دوسة تضيف أو تعدّل الأيام',
+            texts.ruleEditor.tapHint,
             style: textTheme.bodyMedium?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),
           ),
           if (state.draft.listedItems.isEmpty)
             Text(
-              'لسه مفيش بنود. دوس «ضيف بند» وضيف أول بند.',
+              texts.groupRuleEditor.noItems,
               key: GroupRuleEditorViewKeys.noItemsYet,
               style: textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,

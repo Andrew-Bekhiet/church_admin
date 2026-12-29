@@ -1,24 +1,32 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/updates/domain/models/update_prompt_source.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:pub_semver/pub_semver.dart';
 import 'package:rxdart/rxdart.dart';
 
-class UpdateAvailableWidget extends StatelessWidget {
+class UpdateAvailableWidget extends ConsumerWidget {
   static final Expando<Set<Version>> _bannerShownVersionsByFeatureFlags =
       Expando();
 
   const UpdateAvailableWidget({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    final featureFlagRepo = FeatureFlagsRepository.I;
-    final launcherService = LauncherService.I;
-    final packageInfo = globalProviderContainer
-        .read(packageInfoPluginProvider)
-        .requireValue;
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).updates;
+    final featureFlagRepo = ref.read(featureFlagsRepoProvider);
+    final launcherService = ref.read(launcherServiceProvider);
+    final packageInfo = ref.read(packageInfoPluginProvider).requireValue;
 
     final themeData = Theme.of(context);
 
@@ -48,7 +56,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                     content: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 10),
                       child: Text(
-                        'يوجد تحديث جديد متاح!',
+                        texts.updateBanner.title,
                         style: themeData.textTheme.titleLarge,
                       ),
                     ),
@@ -71,7 +79,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                             ),
                           );
                         },
-                        child: const Text('تحديث الآن!'),
+                        child: Text(texts.updateBanner.updateNow),
                       ),
                       if (releaseNotesUrl != null)
                         FilledButton.tonal(
@@ -90,7 +98,7 @@ class UpdateAvailableWidget extends StatelessWidget {
                               launcherService.launchUrl(releaseNotesUrl),
                             );
                           },
-                          child: const Text('ما الجديد؟'),
+                          child: Text(texts.updateBanner.whatsNew),
                         ),
                     ],
                   )

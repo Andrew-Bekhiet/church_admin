@@ -19,19 +19,21 @@ class UpdateUserSpiritDataRoute extends AppRoute {
       return UpdateUserSpiritDataScreen(userData: userData);
     }
 
-    return BlocBuilder<AuthBloc, AuthState>(
-      bloc: AuthBloc.I,
-      builder: (_, state) => switch (state.unwrapped) {
-        AuthAuthenticated(userData: User(:final person?)) =>
-          UpdateUserSpiritDataScreen(userData: person),
-        _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
-      },
+    return Consumer(
+      builder: (_, ref, _) => BlocBuilder<AuthBloc, AuthState>(
+        bloc: ref.read(authBlocProvider),
+        builder: (_, state) => switch (state.unwrapped) {
+          AuthAuthenticated(userData: User(:final person?)) =>
+            UpdateUserSpiritDataScreen(userData: person),
+          _ => const Scaffold(body: Center(child: CircularProgressIndicator())),
+        },
+      ),
     );
   }
 
   @override
-  AppRoute? redirect() {
-    final AuthBloc authBloc = AuthBloc.I;
+  AppRoute? redirect(RouteGuardInputs inputs) {
+    final authBloc = inputs.authBloc;
 
     switch (authBloc.state.unwrapped) {
       case AuthUnauthenticated():

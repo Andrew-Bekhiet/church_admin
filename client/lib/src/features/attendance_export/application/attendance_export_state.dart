@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class AttendanceExportState with Equatable {

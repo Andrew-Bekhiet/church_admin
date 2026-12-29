@@ -1,10 +1,35 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/standing_questions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/standing_questions_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_questions_changes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_suggestions.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/standing_questions_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/held_rule_entry_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class StandingQuestionsScreen extends StatefulWidget {
+class StandingQuestionsScreen extends ConsumerStatefulWidget {
   /// The rule's week as saved, and as the editor has it.
   final RuleWeek saved;
   final RuleWeek week;
@@ -28,16 +53,19 @@ class StandingQuestionsScreen extends StatefulWidget {
   });
 
   @override
-  State<StandingQuestionsScreen> createState() =>
+  ConsumerState<StandingQuestionsScreen> createState() =>
       _StandingQuestionsScreenState();
 }
 
-class _StandingQuestionsScreenState extends State<StandingQuestionsScreen> {
+class _StandingQuestionsScreenState
+    extends ConsumerState<StandingQuestionsScreen> {
   late final StandingQuestionsCubit _cubit = StandingQuestionsCubit(
     saved: widget.saved,
     week: widget.week,
   );
-  final RuleQuestionsCubit _catalog = RuleQuestionsCubit();
+  late final RuleQuestionsCubit _catalog = RuleQuestionsCubit(
+    questionsApi: ref.read(coreQuestionsApiProvider),
+  );
   final Map<String, GlobalKey> _cards = {};
 
   @override
@@ -47,66 +75,71 @@ class _StandingQuestionsScreenState extends State<StandingQuestionsScreen> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      BlocBuilder<StandingQuestionsCubit, StandingQuestionsState>(
-        bloc: _cubit,
-        builder: (context, state) => UnsavedChangesGuard(
-          hasUnsavedChanges: state.hasUnsavedChanges,
-          isSaving: false,
-          words: LeavingWords.ruleEditor(isSaving: false),
-          child: Scaffold(
-            appBar: AppBar(title: const Text('الأسئلة الثابتة')),
-            bottomNavigationBar: Material(
-              color: ColorScheme.of(context).surfaceContainerLowest,
-              child: SafeArea(
-                top: false,
-                child: Padding(
-                  padding: const EdgeInsetsDirectional.symmetric(
-                    horizontal: 16,
-                    vertical: 10,
-                  ),
-                  child: FilledButton(
-                    key: StandingQuestionsScreenKeys.done,
-                    style: SpiritualNotebookColors.of(context)
-                        .submitButtonStyle,
-                    onPressed: _finish,
-                    child: const Text('تمام'),
-                  ),
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return BlocBuilder<StandingQuestionsCubit, StandingQuestionsState>(
+      bloc: _cubit,
+      builder: (context, state) => UnsavedChangesGuard(
+        hasUnsavedChanges: state.hasUnsavedChanges,
+        isSaving: false,
+        words: LeavingWords.ruleEditor(isSaving: false),
+        child: Scaffold(
+          appBar: AppBar(
+            title: Text(texts.notebookAnswers.question.standingTitle),
+          ),
+          bottomNavigationBar: Material(
+            color: ColorScheme.of(context).surfaceContainerLowest,
+            child: SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsetsDirectional.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
+                child: FilledButton(
+                  key: StandingQuestionsScreenKeys.done,
+                  style: SpiritualNotebookColors.of(context).submitButtonStyle,
+                  onPressed: _finish,
+                  child: Text(texts.notebook.actions.done),
                 ),
               ),
             ),
-            body: BlocBuilder<RuleQuestionsCubit, RuleQuestionsState>(
-              bloc: _catalog,
-              builder: (_, read) => switch (read) {
-                RuleQuestionsLoading() => const NotebookSkeleton.page(
-                  shape: NotebookSkeletonShape.rule,
+          ),
+          body: BlocBuilder<RuleQuestionsCubit, RuleQuestionsState>(
+            bloc: _catalog,
+            builder: (_, read) => switch (read) {
+              RuleQuestionsLoading() => const NotebookSkeleton.page(
+                shape: NotebookSkeletonShape.rule,
+              ),
+              RuleQuestionsLoadFailed(:final error) =>
+                CoreStatusView.retryableError(
+                  key: StandingQuestionsScreenKeys.loadFailed,
+                  title: texts.notebookAnswers.question.loadFailed,
+                  message: error.userMessage,
+                  onRetry: () => unawaited(_catalog.load()),
                 ),
-                RuleQuestionsLoadFailed(:final error) =>
-                  CoreStatusView.retryableError(
-                    key: StandingQuestionsScreenKeys.loadFailed,
-                    title: 'تعذر تحميل الأسئلة',
-                    message: error.userMessage,
-                    onRetry: () => unawaited(_catalog.load()),
-                  ),
-                RuleQuestionsLoaded(:final catalog) => StandingQuestionsView(
-                  questions: catalog.standing,
-                  state: state,
-                  cubit: _cubit,
-                  lockedInWords: {
-                    for (final entry in widget.locked)
-                      entry.item.key: entry.lockedInWords(
-                        known: widget.knownCohorts,
-                      ),
-                  },
-                  oldAnswers: widget.oldAnswers,
-                  cards: _cards,
-                  onWrite: () => unawaited(_write()),
-                ),
-              },
-            ),
+              RuleQuestionsLoaded(:final catalog) => StandingQuestionsView(
+                questions: catalog.standing,
+                state: state,
+                cubit: _cubit,
+                lockedInWords: {
+                  for (final entry in widget.locked)
+                    entry.item.key: entry.lockedIn(
+                      texts,
+                      known: widget.knownCohorts,
+                    ),
+                },
+                oldAnswers: widget.oldAnswers,
+                cards: _cards,
+                onWrite: () => unawaited(_write()),
+              ),
+            },
           ),
         ),
-      );
+      ),
+    );
+  }
 
   Future<void> _write() async {
     if (!context.isCurrentRoute) return;

@@ -1,15 +1,21 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:local_auth_platform_interface/local_auth_platform_interface.dart';
 import 'package:mockito/mockito.dart';
 
+import '../../../fakes/fake_logging_service.dart';
 import '../support/local_auth_service_fixture.dart';
 
 void main() {
   AuthRepository authRepository() =>
-      globalProviderContainer.read(authRepositoryProvider);
+      LocalAuthServiceFixture.container.read(authRepositoryProvider);
 
   setUp(LocalAuthServiceFixture.setUp);
 
@@ -22,11 +28,16 @@ void main() {
         'biometrics are available only on a supported device',
         () async {
           final unit = LocalAuthService.noInitialAuth(
-            localAuthPlugin: globalProviderContainer.read(
+            localAuthPlugin: LocalAuthServiceFixture.container.read(
               localAuthPluginProvider,
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: LocalAuthServiceFixture.container.read(
+              notificationsServiceProvider,
+            ),
+            loggingService: FakeLoggingService(),
+            currentPlatformService: const CurrentPlatformService(),
           );
 
           addTearDown(unit.dispose);
@@ -89,11 +100,16 @@ void main() {
           final authCompleter = Completer<bool>();
 
           final unit = LocalAuthService.noInitialAuth(
-            localAuthPlugin: globalProviderContainer.read(
+            localAuthPlugin: LocalAuthServiceFixture.container.read(
               localAuthPluginProvider,
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: LocalAuthServiceFixture.container.read(
+              notificationsServiceProvider,
+            ),
+            loggingService: FakeLoggingService(),
+            currentPlatformService: const CurrentPlatformService(),
           );
 
           addTearDown(unit.dispose);
@@ -129,11 +145,16 @@ void main() {
           final authCompleter = Completer<bool>();
 
           final unit = LocalAuthService.noInitialAuth(
-            localAuthPlugin: globalProviderContainer.read(
+            localAuthPlugin: LocalAuthServiceFixture.container.read(
               localAuthPluginProvider,
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: LocalAuthServiceFixture.container.read(
+              notificationsServiceProvider,
+            ),
+            loggingService: FakeLoggingService(),
+            currentPlatformService: const CurrentPlatformService(),
           );
 
           LocalAuthPlatform.instance = MockLocalAuthPlatform();
@@ -167,11 +188,16 @@ void main() {
         'a canceled biometric prompt leaves authentication locked',
         () async {
           final unit = LocalAuthService.noInitialAuth(
-            localAuthPlugin: globalProviderContainer.read(
+            localAuthPlugin: LocalAuthServiceFixture.container.read(
               localAuthPluginProvider,
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: LocalAuthServiceFixture.container.read(
+              notificationsServiceProvider,
+            ),
+            loggingService: FakeLoggingService(),
+            currentPlatformService: const CurrentPlatformService(),
           );
 
           addTearDown(unit.dispose);
@@ -204,11 +230,16 @@ void main() {
         'a biometric prompt can succeed after cancellation',
         () async {
           final unit = LocalAuthService.noInitialAuth(
-            localAuthPlugin: globalProviderContainer.read(
+            localAuthPlugin: LocalAuthServiceFixture.container.read(
               localAuthPluginProvider,
             ),
             userDataWiper: MockUserDataWiper(),
             authRepository: authRepository(),
+            notificationService: LocalAuthServiceFixture.container.read(
+              notificationsServiceProvider,
+            ),
+            loggingService: FakeLoggingService(),
+            currentPlatformService: const CurrentPlatformService(),
           );
 
           addTearDown(unit.dispose);

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/models/local_date_time_converter.dart';
+import 'package:church_admin/src/core/models/platform_value.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -9,10 +11,10 @@ part 'notification.g.dart';
 @freezed
 @JsonSerializable()
 class Notification with _$Notification {
-  static String? _getImageURL(RemoteMessage message) {
+  static String? _getImageURL(RemoteMessage message, PlatformValue? platform) {
     if (message.data['imageURL'] case final String imageUrl) return imageUrl;
 
-    switch (CurrentPlatformService.I.effectiveValue) {
+    switch (platform) {
       case PlatformValue.android:
         return message.notification?.android?.imageUrl;
 
@@ -51,7 +53,10 @@ class Notification with _$Notification {
   factory Notification.fromJson(Map<String, Object?> json) =>
       _$NotificationFromJson(json);
 
-  factory Notification.fromRemoteMessage(RemoteMessage message) => Notification(
+  factory Notification.fromRemoteMessage(
+    RemoteMessage message, {
+    required PlatformValue? platform,
+  }) => Notification(
     id: message.messageId ?? DateTime.now().millisecondsSinceEpoch.toString(),
     type: NotificationType.values.byName(
       message.data['type'] as String? ?? NotificationType.remote.name,
@@ -64,7 +69,7 @@ class Notification with _$Notification {
     title: (message.notification?.title ?? message.data['title']) as String,
     sentTime: message.sentTime ?? DateTime.now(),
     senderUID: message.data['senderUID'] as String,
-    imageURL: _getImageURL(message),
+    imageURL: _getImageURL(message, platform),
     additionalData: message.data,
   );
 

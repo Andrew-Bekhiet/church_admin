@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
 import 'package:equatable/equatable.dart';
 
 class ChatOpening with Equatable {
