@@ -75,6 +75,8 @@ class RuleItem with _$RuleItem {
   /// Done or not done; any other type counts up to [target].
   bool get isCheck => type == CoreItemType.check;
 
+  bool get isOwn => source?.kind == RuleSource.own;
+
   /// Whether a class's or service's rule puts it there.
   bool get isFromGroupRule => source?.kind == RuleSource.cohort;
 

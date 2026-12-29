@@ -164,6 +164,25 @@ class RuleView with _$RuleView {
         _ => null,
       };
 
+  /// The days' items his own may not repeat in a save dated [day]. Beside a
+  /// coming rule, what classes and services hold now still counts.
+  List<RuleWeekday> weekdaysHeldFrom(CairoDay day) {
+    final next = upcoming;
+    if (next == null || comingRuleSince(day) == null) return weekdays;
+
+    return [
+      ...next.weekdays,
+      for (final held in weekdays)
+        RuleWeekday(
+          weekday: held.weekday,
+          items: [
+            for (final item in held.items)
+              if (item.isFromGroupRule) item,
+          ],
+        ),
+    ];
+  }
+
   /// The rule in force on [day]: this one, or the coming one once it has
   /// started. A coming rule that lists no offered items takes this one's.
   RuleView ruleFrom(CairoDay day) => switch (upcoming) {

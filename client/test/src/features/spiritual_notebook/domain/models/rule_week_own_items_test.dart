@@ -11,6 +11,27 @@ void main() {
   );
 
   group("A servant's own week", () {
+    test('is shown apart without the items he added himself', () {
+      final week = RuleWeek.of([
+        RuleWeekday(
+          weekday: 0,
+          items: [
+            item('fasting', RuleSource.program),
+            item('c_11111111', RuleSource.own),
+          ],
+        ),
+      ]);
+
+      final left = week.withoutOwnItems();
+
+      expect(
+        [for (final held in left.weekdays.first.items) held.key],
+        [
+          'fasting',
+        ],
+      );
+    });
+
     test('drops what his rule holds, on the days it holds it', () {
       final own = RuleWeek.of([
         RuleWeekday(weekday: 0, items: [item('fasting'), item('c_11111111')]),
