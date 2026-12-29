@@ -35,6 +35,9 @@ class Translations with BaseTranslations<AppLocale, Translations> {
              overrides: overrides ?? {},
              cardinalResolver: cardinalResolver,
              ordinalResolver: ordinalResolver,
+             types: {
+               'wholeNumber': ValueFormatter(() => NumberFormat('#', 'ar_EG')),
+             },
            );
 
   /// Metadata for the translations of <ar-EG>.

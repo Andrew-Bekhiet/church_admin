@@ -70,7 +70,7 @@ Generated code is exempt. `analyzer: exclude` covers `**.g.dart`, `**.freezed.da
 
 - **Every text a user reads lives in its feature's `l10n/<feature>_ar_EG.i18n.yaml`**, and those of `core/` and `app/` in `core/l10n/`. `avoid_arabic_literals` in `analysis_options.yaml` lists the features that have moved. `fvm dart run slang` generates `Translations` from the files; CI fails when its output is stale or nothing uses a text.
 - **A widget reads `Translations.of(context)`**, once at the top of `build` when it needs more than one text: `final texts = Translations.of(context).localAuth;`. Code without a context (a service, a cubit, an enum, a callback that runs in its own isolate) reads the global `t`.
-- **Give a parameter its type**, `${name: String}`, and pass numbers and dates formatted.
+- **Give a parameter its type**, `${name: String}`. A number is passed as a number and the caller never formats it: `${count: wholeNumber}` writes it in Arabic digits, `${count: int}` in Western ones. `wholeNumber` rounds; a value with decimals gets a type of its own in `@@types` of `core_ar_EG.i18n.yaml`. A date or a time is passed formatted, as a `String`.
 - **The texts of an enum's values are one entry** named after the enum, `rule(context=DataCheckRule, param=rule):`, with the enum imported in `slang.yaml`. A value without a text then does not compile.
 - **Tests write the expected Arabic out**, so a changed text fails a test. Reading it through `t` would compare the text with itself. An app that a test builds sits in a `TranslationProvider`, as in `main.dart`.
 
