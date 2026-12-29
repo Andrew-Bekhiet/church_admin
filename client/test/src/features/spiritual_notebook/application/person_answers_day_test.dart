@@ -1,7 +1,12 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/day_answers.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/followed_answer.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_core_server.dart';

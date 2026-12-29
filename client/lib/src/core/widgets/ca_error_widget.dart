@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class CAErrorWidget extends StatelessWidget {
@@ -11,7 +12,7 @@ class CAErrorWidget extends StatelessWidget {
       type: MaterialType.card,
       child: Center(
         child: Text(
-          'حدث خطأ:\n${details.summary}',
+          t.core.error.titleWithSummary(summary: details.summary),
         ),
       ),
     );

@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown_row.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/attendance_breakdown_row_texts.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/attendance_counts_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceBreakdownRowTile extends StatelessWidget {
@@ -13,6 +16,7 @@ class AttendanceBreakdownRowTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final hasSlice = row.counts.attended > 0;
@@ -37,8 +41,8 @@ class AttendanceBreakdownRowTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(row.name, style: textTheme.bodyMedium),
-                if (row.countsByGenderLabel case final label?)
+                Text(row.nameIn(texts), style: textTheme.bodyMedium),
+                if (row.countsByGenderIn(texts) case final label?)
                   Text(
                     label,
                     style: textTheme.bodySmall?.copyWith(
@@ -49,7 +53,7 @@ class AttendanceBreakdownRowTile extends StatelessWidget {
             ),
           ),
           Text(
-            row.counts.label,
+            row.counts.labelIn(texts),
             style: textTheme.bodyMedium?.copyWith(fontWeight: FontWeight.bold),
           ),
         ],

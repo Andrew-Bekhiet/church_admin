@@ -1,5 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/services/database/diff.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions/__generated__/mutations.gql.dart';
+import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 /// Helper class for computing diff-based updates to user admin permissions.
 ///

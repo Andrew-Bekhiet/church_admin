@@ -5,15 +5,29 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i3;
-import 'dart:ui' as _i6;
+import 'dart:async' as _i4;
+import 'dart:ui' as _i13;
 
-import 'package:bloc/bloc.dart' as _i5;
-import 'package:church_admin/church_admin.dart' as _i2;
-import 'package:flutter/services.dart' as _i7;
-import 'package:material_ui/material_ui.dart' as _i8;
+import 'package:bloc/bloc.dart' as _i10;
+import 'package:church_admin/src/core/services/router/app_route.dart' as _i12;
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart'
+    as _i3;
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart'
+    as _i9;
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
+    as _i7;
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart'
+    as _i2;
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
+    as _i5;
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart'
+    as _i11;
+import 'package:church_admin/src/features/user_management/data/models/user.dart'
+    as _i6;
+import 'package:flutter/services.dart' as _i14;
+import 'package:material_ui/material_ui.dart' as _i15;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i4;
+import 'package:mockito/src/dummies.dart' as _i8;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -45,7 +59,7 @@ class _FakeAuthRepository_1 extends _i1.SmartFake
 /// A class which mocks [AuthBloc].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
+class MockAuthBloc extends _i1.Mock implements _i3.AuthBloc {
   @override
   bool get isSignedIn => (super.noSuchMethod(
     Invocation.getter(#isSignedIn),
@@ -61,39 +75,39 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i3.Stream<_i2.AuthUser?> get userStream => (super.noSuchMethod(
+  _i4.Stream<_i5.AuthUser?> get userStream => (super.noSuchMethod(
     Invocation.getter(#userStream),
-    returnValue: _i3.Stream<_i2.AuthUser?>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.AuthUser?>.empty(),
-  ) as _i3.Stream<_i2.AuthUser?>);
+    returnValue: _i4.Stream<_i5.AuthUser?>.empty(),
+    returnValueForMissingStub: _i4.Stream<_i5.AuthUser?>.empty(),
+  ) as _i4.Stream<_i5.AuthUser?>);
 
   @override
-  _i3.Stream<_i2.User?> get userDataStream => (super.noSuchMethod(
+  _i4.Stream<_i6.User?> get userDataStream => (super.noSuchMethod(
     Invocation.getter(#userDataStream),
-    returnValue: _i3.Stream<_i2.User?>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.User?>.empty(),
-  ) as _i3.Stream<_i2.User?>);
+    returnValue: _i4.Stream<_i6.User?>.empty(),
+    returnValueForMissingStub: _i4.Stream<_i6.User?>.empty(),
+  ) as _i4.Stream<_i6.User?>);
 
   @override
-  _i3.Stream<String?> get idTokenStream => (super.noSuchMethod(
+  _i4.Stream<String?> get idTokenStream => (super.noSuchMethod(
     Invocation.getter(#idTokenStream),
-    returnValue: _i3.Stream<String?>.empty(),
-    returnValueForMissingStub: _i3.Stream<String?>.empty(),
-  ) as _i3.Stream<String?>);
+    returnValue: _i4.Stream<String?>.empty(),
+    returnValueForMissingStub: _i4.Stream<String?>.empty(),
+  ) as _i4.Stream<String?>);
 
   @override
-  _i3.Stream<bool> get isSignedInStream => (super.noSuchMethod(
+  _i4.Stream<bool> get isSignedInStream => (super.noSuchMethod(
     Invocation.getter(#isSignedInStream),
-    returnValue: _i3.Stream<bool>.empty(),
-    returnValueForMissingStub: _i3.Stream<bool>.empty(),
-  ) as _i3.Stream<bool>);
+    returnValue: _i4.Stream<bool>.empty(),
+    returnValueForMissingStub: _i4.Stream<bool>.empty(),
+  ) as _i4.Stream<bool>);
 
   @override
-  _i3.Future<void> get loaded => (super.noSuchMethod(
+  _i4.Future<void> get loaded => (super.noSuchMethod(
     Invocation.getter(#loaded),
-    returnValue: _i3.Future<void>.value(),
-    returnValueForMissingStub: _i3.Future<void>.value(),
-  ) as _i3.Future<void>);
+    returnValue: _i4.Future<void>.value(),
+    returnValueForMissingStub: _i4.Future<void>.value(),
+  ) as _i4.Future<void>);
 
   @override
   bool get isClosed => (super.noSuchMethod(
@@ -103,72 +117,73 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
   ) as bool);
 
   @override
-  _i2.AuthState get state => (super.noSuchMethod(
+  _i7.AuthState get state => (super.noSuchMethod(
     Invocation.getter(#state),
-    returnValue: _i4.dummyValue<_i2.AuthState>(this, Invocation.getter(#state)),
-    returnValueForMissingStub: _i4.dummyValue<_i2.AuthState>(
+    returnValue: _i8.dummyValue<_i7.AuthState>(this, Invocation.getter(#state)),
+    returnValueForMissingStub: _i8.dummyValue<_i7.AuthState>(
       this,
       Invocation.getter(#state),
     ),
-  ) as _i2.AuthState);
+  ) as _i7.AuthState);
 
   @override
-  _i3.Stream<_i2.AuthState> get stream => (super.noSuchMethod(
+  _i4.Stream<_i7.AuthState> get stream => (super.noSuchMethod(
     Invocation.getter(#stream),
-    returnValue: _i3.Stream<_i2.AuthState>.empty(),
-    returnValueForMissingStub: _i3.Stream<_i2.AuthState>.empty(),
-  ) as _i3.Stream<_i2.AuthState>);
+    returnValue: _i4.Stream<_i7.AuthState>.empty(),
+    returnValueForMissingStub: _i4.Stream<_i7.AuthState>.empty(),
+  ) as _i4.Stream<_i7.AuthState>);
 
   @override
-  _i3.Future<void> close() => (super.noSuchMethod(
+  _i4.Future<void> close() => (super.noSuchMethod(
     Invocation.method(#close, []),
-    returnValue: _i3.Future<void>.value(),
-    returnValueForMissingStub: _i3.Future<void>.value(),
-  ) as _i3.Future<void>);
+    returnValue: _i4.Future<void>.value(),
+    returnValueForMissingStub: _i4.Future<void>.value(),
+  ) as _i4.Future<void>);
 
   @override
-  void add(_i2.AuthEvent? event) => super.noSuchMethod(
+  void add(_i9.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#add, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onEvent(_i2.AuthEvent? event) => super.noSuchMethod(
+  void onEvent(_i9.AuthEvent? event) => super.noSuchMethod(
     Invocation.method(#onEvent, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void emit(_i2.AuthState? state) => super.noSuchMethod(
+  void emit(_i7.AuthState? state) => super.noSuchMethod(
     Invocation.method(#emit, [state]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void on<E extends _i2.AuthEvent>(
-    _i5.EventHandler<E, _i2.AuthState>? handler, {
-    _i5.EventTransformer<E>? transformer,
+  void on<E extends _i9.AuthEvent>(
+    _i10.EventHandler<E, _i7.AuthState>? handler, {
+    _i10.EventTransformer<E>? transformer,
   }) => super.noSuchMethod(
     Invocation.method(#on, [handler], {#transformer: transformer}),
     returnValueForMissingStub: null,
   );
 
   @override
-  void onTransition(_i5.Transition<_i2.AuthEvent, _i2.AuthState>? transition) =>
-      super.noSuchMethod(
-        Invocation.method(#onTransition, [transition]),
-        returnValueForMissingStub: null,
-      );
+  void onTransition(
+    _i10.Transition<_i9.AuthEvent, _i7.AuthState>? transition,
+  ) => super.noSuchMethod(
+    Invocation.method(#onTransition, [transition]),
+    returnValueForMissingStub: null,
+  );
 
   @override
-  void onDone(_i2.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
+  void onDone(_i9.AuthEvent? event, [Object? error, StackTrace? stackTrace]) =>
       super.noSuchMethod(
         Invocation.method(#onDone, [event, error, stackTrace]),
         returnValueForMissingStub: null,
       );
 
   @override
-  void onChange(_i5.Change<_i2.AuthState>? change) => super.noSuchMethod(
+  void onChange(_i10.Change<_i7.AuthState>? change) => super.noSuchMethod(
     Invocation.method(#onChange, [change]),
     returnValueForMissingStub: null,
   );
@@ -189,7 +204,7 @@ class MockAuthBloc extends _i1.Mock implements _i2.AuthBloc {
 /// A class which mocks [LocalAuthService].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
+class MockLocalAuthService extends _i1.Mock implements _i11.LocalAuthService {
   @override
   Duration get timeToReauth => (super.noSuchMethod(
     Invocation.getter(#timeToReauth),
@@ -228,21 +243,21 @@ class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
   ) as bool);
 
   @override
-  _i3.Stream<void> get refreshUIStream => (super.noSuchMethod(
+  _i4.Stream<void> get refreshUIStream => (super.noSuchMethod(
     Invocation.getter(#refreshUIStream),
-    returnValue: _i3.Stream<void>.empty(),
-    returnValueForMissingStub: _i3.Stream<void>.empty(),
-  ) as _i3.Stream<void>);
+    returnValue: _i4.Stream<void>.empty(),
+    returnValueForMissingStub: _i4.Stream<void>.empty(),
+  ) as _i4.Stream<void>);
 
   @override
-  bool shouldAuthenticateForRoute(_i2.AppRoute? route) => (super.noSuchMethod(
+  bool shouldAuthenticateForRoute(_i12.AppRoute? route) => (super.noSuchMethod(
     Invocation.method(#shouldAuthenticateForRoute, [route]),
     returnValue: false,
     returnValueForMissingStub: false,
   ) as bool);
 
   @override
-  void revokeAuthForRoute(_i2.AppRoute? route) => super.noSuchMethod(
+  void revokeAuthForRoute(_i12.AppRoute? route) => super.noSuchMethod(
     Invocation.method(#revokeAuthForRoute, [route]),
     returnValueForMissingStub: null,
   );
@@ -254,7 +269,7 @@ class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
   );
 
   @override
-  void didChangeAppLifecycleState(_i6.AppLifecycleState? state) =>
+  void didChangeAppLifecycleState(_i13.AppLifecycleState? state) =>
       super.noSuchMethod(
         Invocation.method(#didChangeAppLifecycleState, [state]),
         returnValueForMissingStub: null,
@@ -267,41 +282,41 @@ class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
   );
 
   @override
-  void resetAuthState({_i2.AppRoute? route}) => super.noSuchMethod(
+  void resetAuthState({_i12.AppRoute? route}) => super.noSuchMethod(
     Invocation.method(#resetAuthState, [], {#route: route}),
     returnValueForMissingStub: null,
   );
 
   @override
-  _i3.Future<bool> canCheckBiometrics() => (super.noSuchMethod(
+  _i4.Future<bool> canCheckBiometrics() => (super.noSuchMethod(
     Invocation.method(#canCheckBiometrics, []),
-    returnValue: _i3.Future<bool>.value(false),
-    returnValueForMissingStub: _i3.Future<bool>.value(false),
-  ) as _i3.Future<bool>);
+    returnValue: _i4.Future<bool>.value(false),
+    returnValueForMissingStub: _i4.Future<bool>.value(false),
+  ) as _i4.Future<bool>);
 
   @override
-  _i3.Future<bool> authenticate() => (super.noSuchMethod(
+  _i4.Future<bool> authenticate() => (super.noSuchMethod(
     Invocation.method(#authenticate, []),
-    returnValue: _i3.Future<bool>.value(false),
-    returnValueForMissingStub: _i3.Future<bool>.value(false),
-  ) as _i3.Future<bool>);
+    returnValue: _i4.Future<bool>.value(false),
+    returnValueForMissingStub: _i4.Future<bool>.value(false),
+  ) as _i4.Future<bool>);
 
   @override
-  _i3.Future<void> dispose() => (super.noSuchMethod(
+  _i4.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i3.Future<void>.value(),
-    returnValueForMissingStub: _i3.Future<void>.value(),
-  ) as _i3.Future<void>);
+    returnValue: _i4.Future<void>.value(),
+    returnValueForMissingStub: _i4.Future<void>.value(),
+  ) as _i4.Future<void>);
 
   @override
-  _i3.Future<bool> didPopRoute() => (super.noSuchMethod(
+  _i4.Future<bool> didPopRoute() => (super.noSuchMethod(
     Invocation.method(#didPopRoute, []),
-    returnValue: _i3.Future<bool>.value(false),
-    returnValueForMissingStub: _i3.Future<bool>.value(false),
-  ) as _i3.Future<bool>);
+    returnValue: _i4.Future<bool>.value(false),
+    returnValueForMissingStub: _i4.Future<bool>.value(false),
+  ) as _i4.Future<bool>);
 
   @override
-  bool handleStartBackGesture(_i7.PredictiveBackEvent? backEvent) =>
+  bool handleStartBackGesture(_i14.PredictiveBackEvent? backEvent) =>
       (super.noSuchMethod(
         Invocation.method(#handleStartBackGesture, [backEvent]),
         returnValue: false,
@@ -309,7 +324,7 @@ class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
       ) as bool);
 
   @override
-  void handleUpdateBackGestureProgress(_i7.PredictiveBackEvent? backEvent) =>
+  void handleUpdateBackGestureProgress(_i14.PredictiveBackEvent? backEvent) =>
       super.noSuchMethod(
         Invocation.method(#handleUpdateBackGestureProgress, [backEvent]),
         returnValueForMissingStub: null,
@@ -334,20 +349,20 @@ class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
   );
 
   @override
-  _i3.Future<bool> didPushRoute(String? route) => (super.noSuchMethod(
+  _i4.Future<bool> didPushRoute(String? route) => (super.noSuchMethod(
     Invocation.method(#didPushRoute, [route]),
-    returnValue: _i3.Future<bool>.value(false),
-    returnValueForMissingStub: _i3.Future<bool>.value(false),
-  ) as _i3.Future<bool>);
+    returnValue: _i4.Future<bool>.value(false),
+    returnValueForMissingStub: _i4.Future<bool>.value(false),
+  ) as _i4.Future<bool>);
 
   @override
-  _i3.Future<bool> didPushRouteInformation(
-    _i8.RouteInformation? routeInformation,
+  _i4.Future<bool> didPushRouteInformation(
+    _i15.RouteInformation? routeInformation,
   ) => (super.noSuchMethod(
     Invocation.method(#didPushRouteInformation, [routeInformation]),
-    returnValue: _i3.Future<bool>.value(false),
-    returnValueForMissingStub: _i3.Future<bool>.value(false),
-  ) as _i3.Future<bool>);
+    returnValue: _i4.Future<bool>.value(false),
+    returnValueForMissingStub: _i4.Future<bool>.value(false),
+  ) as _i4.Future<bool>);
 
   @override
   void didChangeMetrics() => super.noSuchMethod(
@@ -368,27 +383,27 @@ class MockLocalAuthService extends _i1.Mock implements _i2.LocalAuthService {
   );
 
   @override
-  void didChangeLocales(List<_i6.Locale>? locales) => super.noSuchMethod(
+  void didChangeLocales(List<_i13.Locale>? locales) => super.noSuchMethod(
     Invocation.method(#didChangeLocales, [locales]),
     returnValueForMissingStub: null,
   );
 
   @override
-  void didChangeViewFocus(_i6.ViewFocusEvent? event) => super.noSuchMethod(
+  void didChangeViewFocus(_i13.ViewFocusEvent? event) => super.noSuchMethod(
     Invocation.method(#didChangeViewFocus, [event]),
     returnValueForMissingStub: null,
   );
 
   @override
-  _i3.Future<_i6.AppExitResponse> didRequestAppExit() => (super.noSuchMethod(
+  _i4.Future<_i13.AppExitResponse> didRequestAppExit() => (super.noSuchMethod(
     Invocation.method(#didRequestAppExit, []),
-    returnValue: _i3.Future<_i6.AppExitResponse>.value(
-      _i6.AppExitResponse.exit,
+    returnValue: _i4.Future<_i13.AppExitResponse>.value(
+      _i13.AppExitResponse.exit,
     ),
-    returnValueForMissingStub: _i3.Future<_i6.AppExitResponse>.value(
-      _i6.AppExitResponse.exit,
+    returnValueForMissingStub: _i4.Future<_i13.AppExitResponse>.value(
+      _i13.AppExitResponse.exit,
     ),
-  ) as _i3.Future<_i6.AppExitResponse>);
+  ) as _i4.Future<_i13.AppExitResponse>);
 
   @override
   void didHaveMemoryPressure() => super.noSuchMethod(

@@ -1,5 +1,8 @@
-import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/default_firebase_options.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:firebase_app_check/firebase_app_check.dart';
 import 'package:firebase_auth/firebase_auth.dart';
@@ -7,6 +10,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_database/firebase_database.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
+import 'package:riverpod/riverpod.dart';
 
 class FirebaseInit implements Initializer {
   static const int _authEmulatorPort = 9099;
@@ -22,10 +26,10 @@ class FirebaseInit implements Initializer {
   });
 
   @override
-  Future<void> initialize() async {
+  Future<void> initialize(Ref ref) async {
     await _initFirebaseApp();
 
-    await _initFirebaseAppCheck();
+    await _initFirebaseAppCheck(ref.read(secretsServiceProvider));
 
     _initFirebaseFirebaseCloudMessaging();
 
@@ -41,7 +45,7 @@ class FirebaseInit implements Initializer {
     );
   }
 
-  Future<void> _initFirebaseAppCheck() async {
+  Future<void> _initFirebaseAppCheck(SecretsService secrets) async {
     await FirebaseAppCheck.instance.activate(
       providerAndroid: kDebugMode
           ? const AndroidDebugProvider()
@@ -49,7 +53,7 @@ class FirebaseInit implements Initializer {
       providerApple: kDebugMode
           ? const AppleDebugProvider()
           : const AppleAppAttestWithDeviceCheckFallbackProvider(),
-      providerWeb: ReCaptchaV3Provider(SecretsService.I.webRecaptchaSiteKey),
+      providerWeb: ReCaptchaV3Provider(secrets.webRecaptchaSiteKey),
     );
 
     if (kDebugMode) {

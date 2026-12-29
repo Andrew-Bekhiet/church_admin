@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_attendance_trend_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_breakdown_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_kpis_summary_grid.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meetings_attendance_view.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
@@ -36,10 +46,12 @@ void main() {
     WidgetTester tester,
     MeetingsAttendanceAnalysis analysis,
   ) => tester.pumpWidget(
-    MaterialApp(
-      home: Scaffold(
-        body: SingleChildScrollView(
-          child: MeetingsAttendanceView(analysis: analysis),
+    TranslationProvider(
+      child: MaterialApp(
+        home: Scaffold(
+          body: SingleChildScrollView(
+            child: MeetingsAttendanceView(analysis: analysis),
+          ),
         ),
       ),
     ),

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:collection/collection.dart';
 
 typedef AttendanceRosterSectionKey = ({bool ofServants, int? studyYear});
@@ -17,14 +18,12 @@ class AttendanceRosterSection {
       AttendanceRosterSection(
         ofServants: false,
         studyYear: studyYear,
-        title: studyYear?.name ?? 'بدون سنة دراسية',
         entries: entries,
       ),
   ];
 
   static List<AttendanceRosterSection> sectionsOfServants(
     List<MeetingRosterEntry> servants, {
-    required String wholeScopeServantsLabel,
     required bool listsServantsOnce,
   }) {
     final servantsOfWholeScope = <MeetingRosterEntry>[];
@@ -48,7 +47,6 @@ class AttendanceRosterSection {
         AttendanceRosterSection(
           ofServants: true,
           studyYear: null,
-          title: wholeScopeServantsLabel,
           entries: servantsOfWholeScope,
         ),
       for (final MapEntry(key: studyYear, value: entries)
@@ -56,7 +54,6 @@ class AttendanceRosterSection {
         AttendanceRosterSection(
           ofServants: true,
           studyYear: studyYear,
-          title: studyYear.name,
           entries: entries,
         ),
     ];
@@ -64,7 +61,6 @@ class AttendanceRosterSection {
 
   final bool ofServants;
   final StudyYear? studyYear;
-  final String title;
   final List<MeetingRosterEntry> entries;
 
   AttendanceRosterSectionKey get key => (
@@ -77,7 +73,6 @@ class AttendanceRosterSection {
   const AttendanceRosterSection({
     required this.ofServants,
     required this.studyYear,
-    required this.title,
     required this.entries,
   });
 }

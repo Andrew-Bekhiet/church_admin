@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/application/sorting_direction.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:equatable/equatable.dart';
 import 'package:meta/meta.dart';
 

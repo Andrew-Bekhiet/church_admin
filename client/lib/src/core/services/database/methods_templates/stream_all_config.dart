@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/dao_method_template.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:gql/ast.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:meta/meta.dart';

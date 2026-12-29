@@ -1,9 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/families/domain/models/person_type.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_graphql_link.dart';
 
 void main() {
@@ -56,6 +65,8 @@ void main() {
         cache: GraphQLCache(),
         autoChangeFetchPolicy: false,
       ),
+      queryableFields: const QueryableFields.all(),
+      loggingService: FakeLoggingService(),
     ),
   );
 

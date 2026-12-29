@@ -1,5 +1,21 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_grouped_roster.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/record_attendance_screen.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_labelled_toggle.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_search_bar.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -12,6 +28,7 @@ import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_history_dao.dart';
 import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
+import '../../../../material_ui_test_app.dart';
 import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/record_attendance_fixture.dart';
@@ -57,16 +74,8 @@ abstract final class _ServantSectionsScreen {
       ..meeting = RecordAttendanceFixture.makeMeeting(audience: audience)
       ..rosterPersons = roster;
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        locale: const Locale('ar', 'EG'),
-        supportedLocales: const [Locale('ar', 'EG')],
-        localizationsDelegates: GlobalMaterialLocalizations.delegates,
-        theme: ThemingService.getDefault(
-          isDarkOverride: false,
-          greatFeastThemeOverride: false,
-        ),
-        home: RecordAttendanceScreen(meeting: fixture.meeting),
+      MaterialUiTestApp.withThemeAndLocale(
+        child: RecordAttendanceScreen(meeting: fixture.meeting),
       ),
     );
     fixture.attendanceController.add(const []);
@@ -209,7 +218,7 @@ void main() {
     );
     expect(
       find.semantics.byLabel(
-        RegExp('${marina.severalServedStudyYearsLabel(listedUnder: third)}'),
+        RegExp('أيضًا في ${fourth.name}'),
       ),
       findsOne,
     );

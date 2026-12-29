@@ -1,16 +1,28 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/attendance/presentation/utils/attendance_roster_section_title.dart';
+import 'package:church_admin/src/features/attendance/presentation/utils/several_served_study_years.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_group_header.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
 
 class AttendanceGroupedRoster extends StatefulWidget {
   final List<AttendanceRosterSection> sections;
+  final WholeScope wholeScope;
   final bool isSearching;
   final ValueChanged<MeetingRosterEntry> onToggle;
   final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceGroupedRoster({
     required this.sections,
+    required this.wholeScope,
     required this.isSearching,
     required this.onToggle,
     required this.onChangeAttendanceTime,
@@ -27,12 +39,13 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     return SliverMainAxisGroup(
       slivers: [
         for (final (section &&
                 AttendanceRosterSection(
                   :key,
-                  :title,
                   :studyYear,
                   :entries,
                   :presentCount,
@@ -45,7 +58,10 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
               SliverPinnedHeader(
                 child: AttendanceGroupHeader(
                   key: AttendanceGroupedRosterKeys.headerFor(key),
-                  groupName: title,
+                  groupName: section.titleIn(
+                    texts,
+                    wholeScope: widget.wholeScope,
+                  ),
                   presentCount: presentCount,
                   absentCount: entries.length - presentCount,
                   totalCount: entries.length,
@@ -72,7 +88,10 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
                       ),
                       entry: entry,
                       severalServedStudyYearsLabel: entry
-                          .severalServedStudyYearsLabel(listedUnder: studyYear),
+                          .severalServedStudyYearsIn(
+                            texts,
+                            listedUnder: studyYear,
+                          ),
                       onToggle: widget.onToggle,
                       onChangeAttendanceTime: (time) =>
                           widget.onChangeAttendanceTime(entry, time),

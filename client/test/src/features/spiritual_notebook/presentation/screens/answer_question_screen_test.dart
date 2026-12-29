@@ -1,5 +1,27 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_verse.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_to_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/seen_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/stored_answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/answer_question_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/verse_picker_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_question_header.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/answer_verse_chip.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_book_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
 import 'package:clock/clock.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -12,6 +34,7 @@ import '../../support/pump_spiritual_notebook.dart';
 import '../../support/tap_key.dart';
 
 void main() {
+  late ProviderContainer container;
   const seen = SeenQuestion(
     text: 'موقف حسّيت فيه بربنا؟',
     visibility: AnswerVisibility.shared,
@@ -67,7 +90,7 @@ void main() {
           ],
         }),
       ]);
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       coreQuestionsApiProvider.overrideWithValue(
         CoreQuestionsApi(http: server.httpClient),
       ),
@@ -227,7 +250,9 @@ void main() {
   });
 
   testWidgets('brings back words left on the phone', (tester) async {
-    await AnswerDraftStore().write(
+    await AnswerDraftStore(
+      loggingService: container.read(loggingServiceProvider),
+    ).write(
       id,
       const StoredAnswerDraft(
         seen: seen,
@@ -248,7 +273,9 @@ void main() {
     expect(typed(tester), 'نص من امبارح');
     final kept = await withClock(
       noon,
-      () async => (await AnswerDraftStore().read(id))?.draft,
+      () async => (await AnswerDraftStore(
+        loggingService: container.read(loggingServiceProvider),
+      ).read(id))?.draft,
     );
     expect(kept?.text, 'نص من امبارح');
     expect(kept?.verse?.verse, 16);
@@ -326,7 +353,9 @@ void main() {
     testWidgets('is readable in the ${dark ? 'dark' : 'light'} theme', (
       tester,
     ) async {
-      await AnswerDraftStore().write(
+      await AnswerDraftStore(
+        loggingService: container.read(loggingServiceProvider),
+      ).write(
         id,
         const StoredAnswerDraft(
           seen: seen,

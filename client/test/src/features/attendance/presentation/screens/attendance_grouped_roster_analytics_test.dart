@@ -1,5 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_grouped_roster.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -30,34 +35,35 @@ void main() {
 
   testWidgets('collapsing a section, then opening it again, reports which '
       'section it is', (tester) async {
-    final servantsOfWholeService = AttendanceRosterSection(
+    const servantsOfWholeService = AttendanceRosterSection(
       ofServants: true,
       studyYear: null,
-      title: WholeScope.service.servantsLabel,
-      entries: const [],
+      entries: [],
     );
     final servantsOfThirdPrimary = AttendanceRosterSection(
       ofServants: true,
       studyYear: StudyYear(order: 3, name: 'ثالثة ابتدائي'),
-      title: 'ثالثة ابتدائي',
       entries: const [],
     );
     final cubit = f.createCubit();
     addTearDown(cubit.close);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: BlocProvider.value(
-            value: cubit,
-            child: CustomScrollView(
-              slivers: [
-                AttendanceGroupedRoster(
-                  sections: [servantsOfWholeService, servantsOfThirdPrimary],
-                  isSearching: false,
-                  onToggle: (_) {},
-                  onChangeAttendanceTime: (_, _) {},
-                ),
-              ],
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: BlocProvider.value(
+              value: cubit,
+              child: CustomScrollView(
+                slivers: [
+                  AttendanceGroupedRoster(
+                    sections: [servantsOfWholeService, servantsOfThirdPrimary],
+                    wholeScope: WholeScope.service,
+                    isSearching: false,
+                    onToggle: (_) {},
+                    onChangeAttendanceTime: (_, _) {},
+                  ),
+                ],
+              ),
             ),
           ),
         ),

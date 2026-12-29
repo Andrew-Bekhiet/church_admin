@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown_row.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/study_year_servants_attendance.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_card.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_row_tile.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -48,25 +61,36 @@ void main() {
       final theme = withClock(
         Clock.fixed(today),
         () => ThemingService.getDefault(
-          isDarkOverride: isDark,
-          greatFeastThemeOverride: greatFeastTheme,
+          isDark: isDark,
+          greatFeastTheme: greatFeastTheme,
         ),
       );
       await tester.pumpWidget(
-        MaterialApp(
-          theme: theme,
-          home: const Scaffold(
-            body: SingleChildScrollView(
-              child: AttendanceBreakdownCard(
-                breakdown: AttendanceBreakdown(
-                  audience: AttendanceRosterAudienceView.servants,
-                  counts: AttendanceCounts(attended: 1, expected: 1),
-                  rows: [
-                    AttendanceBreakdownRow(
-                      name: 'أولى',
-                      counts: AttendanceCounts(attended: 1, expected: 1),
-                    ),
-                  ],
+        TranslationProvider(
+          child: MaterialApp(
+            theme: theme,
+            home: Scaffold(
+              body: SingleChildScrollView(
+                child: AttendanceBreakdownCard(
+                  breakdown: AttendanceBreakdown(
+                    audience: AttendanceRosterAudienceView.servants,
+                    counts: const AttendanceCounts(attended: 1, expected: 1),
+                    rows: [
+                      ServantsAttendanceRow(
+                        StudyYearServantsAttendance(
+                          studyYear: StudyYear(order: 1, name: 'أولى'),
+                          servants: const [
+                            SingleDayRosterMember(
+                              personId: 'servant',
+                              attended: true,
+                              asServant: true,
+                            ),
+                          ],
+                        ),
+                        wholeScope: WholeScope.service,
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),

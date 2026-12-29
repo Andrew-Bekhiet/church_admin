@@ -1,6 +1,21 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_grade.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/locked_medal_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_collection_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_condition_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_condition_type_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/medal_in_words.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/medal_fixtures.dart';
@@ -41,7 +56,7 @@ void main() {
       );
 
       expect(medals.locked.single.progress, isNull);
-      expect(medals.locked.single.remainingInWords, isNull);
+      expect(medals.locked.single.remainingIn(t), isNull);
     });
 
     test('a key, category, grade and condition this app does not know still '
@@ -64,7 +79,7 @@ void main() {
       expect(earned.grade, isNull);
       expect(earned.awardedOn, isNull);
       expect(locked.condition?.type, isNull);
-      expect(locked.earnedBy, CoreMedal.unknown.description);
+      expect(locked.earnedByIn(t), 'وسام من النوتة الروحية.');
     });
 
     test('the last earned medal is the one earned on the latest day', () {
@@ -139,8 +154,8 @@ void main() {
 
     test('the summary line counts the earned of all and names the next', () {
       expect(
-        MedalFixtures.some.summaryInWords,
-        '٢ من ٥ وسام · الجاي: ${MedalFixtures.complete50.definition.name}',
+        MedalFixtures.some.summaryIn(t),
+        '٢ من ٥ وسام · الجاي: ${MedalFixtures.complete50.nameIn(t)}',
       );
     });
 
@@ -159,25 +174,29 @@ void main() {
   group('MedalConditionType', () {
     test('what earns a known medal reads as the catalog words it', () {
       for (final (key, condition) in [
-        ('streak_7', MedalConditionType.longestStreak.earnedBy(7)),
-        ('streak_365', MedalConditionType.longestStreak.earnedBy(365)),
-        ('complete_10', MedalConditionType.completeDays.earnedBy(10)),
-        ('complete_50', MedalConditionType.completeDays.earnedBy(50)),
-        ('fruit_1', MedalConditionType.fruits.earnedBy(1)),
-        ('level_2', MedalConditionType.level.earnedBy(2)),
-        ('level_8', MedalConditionType.level.earnedBy(8)),
+        ('streak_7', MedalConditionType.longestStreak.earnedByIn(t, 7)),
+        ('streak_365', MedalConditionType.longestStreak.earnedByIn(t, 365)),
+        ('complete_10', MedalConditionType.completeDays.earnedByIn(t, 10)),
+        ('complete_50', MedalConditionType.completeDays.earnedByIn(t, 50)),
+        ('fruit_1', MedalConditionType.fruits.earnedByIn(t, 1)),
+        ('level_2', MedalConditionType.level.earnedByIn(t, 2)),
+        ('level_8', MedalConditionType.level.earnedByIn(t, 8)),
       ]) {
-        expect(condition, CoreMedal.of(key).description, reason: key);
+        expect(
+          condition,
+          t.notebookMedals.description(medal: CoreMedal.of(key)),
+          reason: key,
+        );
       }
     });
 
     test('what is left reads with Arabic count words', () {
-      expect(MedalConditionType.longestStreak.amountInWords(1), 'يوم');
-      expect(MedalConditionType.longestStreak.amountInWords(2), 'يومين');
-      expect(MedalConditionType.completeDays.amountInWords(3), '٣ أيام');
-      expect(MedalConditionType.completeDays.amountInWords(21), '٢١ يوم');
-      expect(MedalConditionType.fruits.amountInWords(9), '٩ ثمرات');
-      expect(MedalConditionType.level.amountInWords(6), '٦ مستويات');
+      expect(MedalConditionType.longestStreak.amountIn(t, 1), 'يوم');
+      expect(MedalConditionType.longestStreak.amountIn(t, 2), 'يومين');
+      expect(MedalConditionType.completeDays.amountIn(t, 3), '٣ أيام');
+      expect(MedalConditionType.completeDays.amountIn(t, 21), '٢١ يوم');
+      expect(MedalConditionType.fruits.amountIn(t, 9), '٩ ثمرات');
+      expect(MedalConditionType.level.amountIn(t, 6), '٦ مستويات');
     });
   });
 
@@ -188,7 +207,7 @@ void main() {
           MedalCondition.tryFromJson({
             'type': 'level',
             'at_least': atLeast,
-          })?.description,
+          })?.earnedByIn(t),
           'توصل للمستوى ${atLeast.inArabicDigits}.',
           reason: '$atLeast',
         );
@@ -197,7 +216,7 @@ void main() {
 
     test('a level condition with no at_least reads as level ٠', () {
       expect(
-        MedalCondition.tryFromJson(const {'type': 'level'})?.description,
+        MedalCondition.tryFromJson(const {'type': 'level'})?.earnedByIn(t),
         'توصل للمستوى ٠.',
       );
     });

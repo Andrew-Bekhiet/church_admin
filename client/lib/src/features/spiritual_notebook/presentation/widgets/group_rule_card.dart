@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_version_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/group_rule_tags.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -27,6 +33,7 @@ class GroupRuleCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final secondaryStyle = textTheme.bodyMedium?.copyWith(
@@ -57,7 +64,7 @@ class GroupRuleCard extends StatelessWidget {
                   children: [
                     Expanded(
                       child: Text(
-                        rule.title,
+                        rule.titleIn(texts),
                         key: GroupRuleCardKeys.titleFor(rule.id),
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -78,7 +85,7 @@ class GroupRuleCard extends StatelessWidget {
                     else if (hasMenu)
                       PopupMenuButton<VoidCallback>(
                         key: GroupRuleCardKeys.menuFor(rule.id),
-                        tooltip: 'خيارات القانون',
+                        tooltip: texts.notebookRules.groupRuleCard.menu,
                         icon: const Icon(Symbols.more_vert),
                         onSelected: (action) => action(),
                         itemBuilder: (_) => [
@@ -86,13 +93,15 @@ class GroupRuleCard extends StatelessWidget {
                             PopupMenuItem(
                               key: GroupRuleCardKeys.edit,
                               value: edit,
-                              child: const Text('تعديل'),
+                              child: Text(texts.notebook.actions.edit),
                             ),
                           if (onEnd case final end?)
                             PopupMenuItem(
                               key: GroupRuleCardKeys.end,
                               value: end,
-                              child: const Text('إنهاء'),
+                              child: Text(
+                                texts.notebookRules.groupRuleCard.end,
+                              ),
                             ),
                         ],
                       )
@@ -111,11 +120,11 @@ class GroupRuleCard extends StatelessWidget {
                 ),
                 GroupRuleTags(rule: rule, inheritedInWords: inheritedInWords),
                 Text(
-                  rule.datesInWords,
+                  rule.datesIn(texts),
                   key: GroupRuleCardKeys.datesFor(rule.id),
                   style: secondaryStyle,
                 ),
-                if (rule.nextInWords case final next?)
+                if (rule.nextIn(texts) case final next?)
                   Text(
                     next,
                     key: GroupRuleCardKeys.nextFor(rule.id),
@@ -123,11 +132,11 @@ class GroupRuleCard extends StatelessWidget {
                   ),
                 if (rule.setByName case final setBy?)
                   Text(
-                    'اللي حطّه $setBy',
+                    texts.notebookRules.groupRuleCard.setBy(name: setBy),
                     key: GroupRuleCardKeys.setByFor(rule.id),
                     style: secondaryStyle,
                   ),
-                if (rule.current.countsInWords case final counts?)
+                if (rule.current.countsIn(texts) case final counts?)
                   Text(
                     counts,
                     key: GroupRuleCardKeys.countsFor(rule.id),

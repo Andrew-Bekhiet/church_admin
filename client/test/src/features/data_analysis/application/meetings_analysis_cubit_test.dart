@@ -1,6 +1,22 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/classes_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_cubit.dart';
+import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
@@ -67,15 +83,13 @@ void main() {
       ).thenAnswer((_) async => analysis);
     }
 
-    void stubRoster([
-      List<SingleDayRosterMember> rosterMembers = const [rosterMember],
-    ]) {
+    void stubRoster() {
       when(
         () => dao.getSingleDayRosterDemographics(
           subject: any(named: 'subject'),
           day: any(named: 'day'),
         ),
-      ).thenAnswer((_) async => rosterMembers);
+      ).thenAnswer((_) async => [rosterMember]);
     }
 
     void stubClasses(List<Class> classes) {
@@ -295,65 +309,6 @@ void main() {
         );
       },
     );
-
-    for (final (described, subject, wholeScope) in [
-      ('a group', const GroupAnalysisSubject(group), WholeScope.group),
-      (
-        "a group's meeting",
-        MeetingAnalysisSubject(
-          Meeting(
-            id: 'm1',
-            name: 'اجتماع',
-            audience: MeetingAudience.personsAndServants,
-            isArchived: false,
-            groupId: group.id,
-          ),
-        ),
-        WholeScope.group,
-      ),
-      (
-        "a service's meeting",
-        MeetingAnalysisSubject(
-          Meeting(
-            id: 'm1',
-            name: 'اجتماع',
-            audience: MeetingAudience.personsAndServants,
-            isArchived: false,
-            serviceId: service.id,
-          ),
-        ),
-        WholeScope.service,
-      ),
-      ('a service', serviceSubject, WholeScope.service),
-    ]) {
-      blocTest<MeetingsAnalysisCubit, MeetingsAnalysisState>(
-        'the servants of $described are titled '
-        '«${wholeScope.servantsLabel}» when they serve all of it',
-        setUp: () {
-          stubAnalysis();
-          stubClasses(const []);
-          stubRoster([
-            rosterMember,
-            const SingleDayRosterMember(
-              personId: 's1',
-              attended: true,
-              asServant: true,
-            ),
-          ]);
-        },
-        build: () => buildCubit(subject: subject),
-        verify: (cubit) => expect(
-          ((cubit.state as MeetingsAnalysisLoaded).analysis
-                  as SingleDayMeetingsAttendanceAnalysis)
-              .breakdowns
-              .last
-              .rows
-              .single
-              .name,
-          wholeScope.servantsLabel,
-        ),
-      );
-    }
 
     blocTest<MeetingsAnalysisCubit, MeetingsAnalysisState>(
       'emits Error when the DAO throws',

@@ -1,6 +1,13 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/application/current_chat_state.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/labelled_phone.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/recipient_phone_sheet.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,6 +27,7 @@ class RecipientPhoneTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final phone = recipient.selectedPhone;
@@ -30,7 +38,7 @@ class RecipientPhoneTile extends StatelessWidget {
         recipient.phones.length > 1 && chatState != CurrentChatState.open;
     final label = [
       ?recipient.selectedPhoneLabel,
-      if (hasOpenFailed) 'لم يُفتح',
+      if (hasOpenFailed) texts.phoneTile.openFailed,
     ].join(' · ');
     final accentColor = hasOpenFailed
         ? colorScheme.error
@@ -50,9 +58,11 @@ class RecipientPhoneTile extends StatelessWidget {
         if (canPickAnotherNumber) ...[
           Text(
             hasOpenFailed
-                ? 'جرّب رقمًا آخر'
-                : '${(recipient.phones.indexOf(phone) + 1).inArabicDigits} '
-                      'من ${recipient.phones.length.inArabicDigits}',
+                ? texts.phoneTile.tryAnother
+                : texts.phoneTile.position(
+                    index: recipient.phones.indexOf(phone) + 1,
+                    total: recipient.phones.length,
+                  ),
             style: textTheme.labelLarge?.copyWith(
               color: colorScheme.onSurfaceVariant,
             ),

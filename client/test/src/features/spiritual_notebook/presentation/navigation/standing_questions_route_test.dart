@@ -1,6 +1,15 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_questions_changes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/standing_questions_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/old_answers_notes.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/standing_question_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../core/services/router/support/app_routing_harness.dart';

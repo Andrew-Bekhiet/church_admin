@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:clock/clock.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -20,6 +22,8 @@ class SpiritDataDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).updateUserData;
+
     return TappableFormField<DateTime?>(
       autovalidateMode: AutovalidateMode.onUserInteraction,
       decoration: (_, state) => InputDecoration(
@@ -45,9 +49,9 @@ class SpiritDataDateField extends StatelessWidget {
       },
       onSaved: onSaved,
       validator: (value) => value == null
-          ? 'برجاء اختيار $label'
+          ? texts.dateField.pickDate(label: label)
           : value.isBefore(clock.now().subtract(Person.maxSpiritDataAge))
-          ? 'يجب أن يكون التاريخ منذ شهرين على الأكثر'
+          ? texts.dateField.tooOld
           : null,
     );
   }

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -20,29 +22,31 @@ class ServantMemberContactCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
+
     return Card.outlined(
       color: ColorScheme.of(context).surfaceContainerLowest,
       child: Column(
         children: [
           ListTile(
-            title: const Text('آخر تناول'),
+            title: Text(texts.contact.lastCommunion),
             trailing: Text(
-              lastCommunion?.leftToRightDate ?? 'غير مسجل',
+              lastCommunion?.leftToRightDate ?? texts.contact.notRecorded,
               key: ServantMemberContactCardKeys.lastCommunion,
             ),
           ),
           const Divider(height: 1),
           ListTile(
-            title: const Text('آخر اعتراف'),
+            title: Text(texts.contact.lastConfession),
             trailing: Text(
-              lastConfession?.leftToRightDate ?? 'غير مسجل',
+              lastConfession?.leftToRightDate ?? texts.contact.notRecorded,
               key: ServantMemberContactCardKeys.lastConfession,
             ),
           ),
           if (birthDate case final date?) ...[
             const Divider(height: 1),
             ListTile(
-              title: const Text('تاريخ الميلاد'),
+              title: Text(texts.contact.birthDate),
               trailing: Text(
                 date.leftToRightDate,
                 key: ServantMemberContactCardKeys.birthDate,
@@ -52,14 +56,14 @@ class ServantMemberContactCard extends StatelessWidget {
           if (phone case final number?) ...[
             const Divider(height: 1),
             ListTile(
-              title: const Text('التليفون'),
+              title: Text(texts.contact.phone),
               subtitle: Text(
                 number.leftToRightWithArabicDigits,
                 key: ServantMemberContactCardKeys.phone,
               ),
               trailing: IconButton.filledTonal(
                 key: ServantMemberContactCardKeys.callButton,
-                tooltip: 'اتصال',
+                tooltip: texts.contact.call,
                 icon: const Icon(Symbols.call),
                 onPressed: () => onCall(number),
               ),

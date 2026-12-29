@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:graphql_flutter/graphql_flutter.dart' as gql;
 
 class GqlKvStore extends gql.Store {

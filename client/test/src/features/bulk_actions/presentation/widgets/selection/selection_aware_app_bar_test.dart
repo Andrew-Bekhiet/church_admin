@@ -1,9 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/list_selection_bar.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar.dart';
+import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
+import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_state.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/list_selection_host.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_list.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../../test_provider_scope.dart';
 import '../../../../../utils.dart';
 import '../../../support/selection_aware_app_bar_harness.dart';
 
@@ -47,10 +62,7 @@ void main() {
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsNothing,
       );
-      expect(
-        harness.selectedCount(tester),
-        BulkActionsPhrases.selectedInWords(2),
-      );
+      expect(harness.selectedCount(tester), 'محددان');
     },
   );
 
@@ -75,10 +87,7 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(find.byKey(SelectionAwareAppBarTestKeys.tabsHeader), findsNothing);
-      expect(
-        harness.selectedCount(tester),
-        BulkActionsPhrases.selectedInWords(1),
-      );
+      expect(harness.selectedCount(tester), 'محدد واحد');
       expect(
         find.byKey(SelectionAwareAppBarTestKeys.screenTitle),
         findsOneWidget,
@@ -230,38 +239,42 @@ void main() {
         );
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: ListSelectionHost(
-          child: Scaffold(
-            appBar: SelectionAwareAppBar(
-              child: AppBar(
-                title: const Text(
-                  SelectionAwareAppBarHarness.screenTitle,
-                  key: SelectionAwareAppBarTestKeys.screenTitle,
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: ListSelectionHost(
+              child: Scaffold(
+                appBar: SelectionAwareAppBar(
+                  child: AppBar(
+                    title: const Text(
+                      SelectionAwareAppBarHarness.screenTitle,
+                      key: SelectionAwareAppBarTestKeys.screenTitle,
+                    ),
+                  ),
+                ),
+                body: Column(
+                  children: [
+                    Expanded(
+                      child: ViewableObjectList<Person>(
+                        objectsController: firstList,
+                        selection: firstSelection,
+                        itemsExpandable: true,
+                        itemBuilder: (context, item, config) =>
+                            tileOf(item, config),
+                      ),
+                    ),
+                    Expanded(
+                      child: ViewableObjectList<Family>(
+                        objectsController: secondList,
+                        selection: secondSelection,
+                        itemsExpandable: true,
+                        itemBuilder: (context, item, config) =>
+                            tileOf(item, config),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-            ),
-            body: Column(
-              children: [
-                Expanded(
-                  child: ViewableObjectList<Person>(
-                    objectsController: firstList,
-                    selection: firstSelection,
-                    itemsExpandable: true,
-                    itemBuilder: (context, item, config) =>
-                        tileOf(item, config),
-                  ),
-                ),
-                Expanded(
-                  child: ViewableObjectList<Family>(
-                    objectsController: secondList,
-                    selection: secondSelection,
-                    itemsExpandable: true,
-                    itemBuilder: (context, item, config) =>
-                        tileOf(item, config),
-                  ),
-                ),
-              ],
             ),
           ),
         ),
@@ -280,10 +293,7 @@ void main() {
 
     expect(firstSelection.state, const ListSelectionInactive());
     expect(secondSelection.state, isA<ListSelectionActive>());
-    expect(
-      harness.selectedCount(tester),
-      BulkActionsPhrases.selectedInWords(1),
-    );
+    expect(harness.selectedCount(tester), 'محدد واحد');
 
     await tester.pumpWidget(const SizedBox.shrink());
     for (final selection in [firstSelection, secondSelection]) {
@@ -304,18 +314,22 @@ void main() {
               Stream.value(PaginatableStreamResponse(data: harness.persons)),
         ),
       );
-      Widget screenWith(Widget body) => MaterialApp(
-        home: ListSelectionHost(
-          child: Scaffold(
-            appBar: SelectionAwareAppBar(
-              child: AppBar(
-                title: const Text(
-                  SelectionAwareAppBarHarness.screenTitle,
-                  key: SelectionAwareAppBarTestKeys.screenTitle,
+      Widget screenWith(Widget body) => TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            home: ListSelectionHost(
+              child: Scaffold(
+                appBar: SelectionAwareAppBar(
+                  child: AppBar(
+                    title: const Text(
+                      SelectionAwareAppBarHarness.screenTitle,
+                      key: SelectionAwareAppBarTestKeys.screenTitle,
+                    ),
+                  ),
                 ),
+                body: body,
               ),
             ),
-            body: body,
           ),
         ),
       );

@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,6 +15,8 @@ class AdminScopeActionButtons extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
+
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -21,7 +24,7 @@ class AdminScopeActionButtons extends StatelessWidget {
           FilledButton.tonalIcon(
             onPressed: onDuplicate,
             icon: const Icon(Symbols.content_copy),
-            label: const Text('نسخ الأمانة'),
+            label: Text(texts.adminScopeActions.duplicate),
           ),
         FilledButton.tonalIcon(
           key: AdminScopeActionButtonsKeys.deleteButton,
@@ -31,7 +34,7 @@ class AdminScopeActionButtons extends StatelessWidget {
           ),
           onPressed: onDelete,
           icon: const Icon(Symbols.cancel),
-          label: const Text('إزالة الأمانة'),
+          label: Text(texts.adminScopeActions.remove),
         ),
       ],
     );

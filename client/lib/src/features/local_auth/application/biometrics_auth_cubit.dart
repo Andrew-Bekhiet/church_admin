@@ -1,6 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/encryption/encryption_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/liturgy_season.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/local_auth/application/biometrics_auth_state.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/local_auth/domain/models/unlock_outcome.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
@@ -13,22 +24,14 @@ class BiometricsAuthCubit extends Cubit<BiometricsAuthState> {
   final AppRoute? next;
 
   BiometricsAuthCubit({
-    LocalAuthService? localAuthService,
-    AuthRepository? authRepository,
-    AuthStorage? authStorage,
-    EncryptionService? encryptionService,
-    AnalyticsService? analyticsService,
-    LoggingService? loggingService,
+    required this._localAuthService,
+    required this._authRepository,
+    required this._authStorage,
+    required this._encryptionService,
+    required this._analyticsService,
+    required this._loggingService,
     this.next,
-  }) : _localAuthService = localAuthService ?? LocalAuthService.I,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       _authRepository =
-           authRepository ??
-           globalProviderContainer.read(authRepositoryProvider),
-       _authStorage = authStorage ?? AuthStorage.I,
-       _encryptionService = encryptionService ?? EncryptionService.I,
-       super(
+  }) : super(
          BiometricsAuthReady(
            canCheckBiometrics: false,
            imageAsset: switch (LiturgySeason.current) {

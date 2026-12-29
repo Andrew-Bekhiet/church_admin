@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/attendance_breakdown_row_texts.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/attendance_counts_label.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -36,16 +45,16 @@ void main() {
       expect(_BreakdownFixtures.describeBreakdowns(subject), [
         [
           AttendanceRosterAudienceView.persons,
-          '1 من 2',
-          ('أولى', '1 من 1'),
-          ('ثانية', '0 من 1'),
+          '١ من ٢',
+          ('أولى', '١ من ١'),
+          ('ثانية', '٠ من ١'),
         ],
         [
           AttendanceRosterAudienceView.servants,
-          '1 من 2',
-          (WholeScope.service.servantsLabel, '0 من 1'),
-          (first.name, '1 من 1'),
-          (second.name, '1 من 1'),
+          '١ من ٢',
+          ('خدام كل السنوات', '٠ من ١'),
+          (first.name, '١ من ١'),
+          (second.name, '١ من ١'),
         ],
       ]);
     });
@@ -73,9 +82,9 @@ void main() {
       expect(_BreakdownFixtures.describeBreakdowns(subject), [
         [
           AttendanceRosterAudienceView.persons,
-          '1 من 1',
-          ('فصل أولى', '1 من 1'),
-          ('فصل أولى وثانية', '1 من 1'),
+          '١ من ١',
+          ('فصل أولى', '١ من ١'),
+          ('فصل أولى وثانية', '١ من ١'),
         ],
       ]);
     });
@@ -90,8 +99,8 @@ void main() {
       );
 
       expect(
-        subject.breakdowns.last.rows.single.name,
-        WholeScope.group.servantsLabel,
+        subject.breakdowns.last.rows.single.nameIn(t),
+        'خدام المجموعة',
       );
     });
 
@@ -124,8 +133,8 @@ void main() {
       );
 
       expect(
-        subject.breakdowns.single.rows.map((row) => row.countsByGenderLabel),
-        ['خدام 1 من 2 · خادمات 0 من 1', 'خادمات 0 من 1'],
+        subject.breakdowns.single.rows.map((row) => row.countsByGenderIn(t)),
+        ['خدام ١ من ٢ · خادمات ٠ من ١', 'خادمات ٠ من ١'],
       );
     });
 
@@ -147,8 +156,8 @@ void main() {
       );
 
       expect(
-        subject.breakdowns.single.rows.single.countsByGenderLabel,
-        'خدام 1 من 1 · خادمات 0 من 1',
+        subject.breakdowns.single.rows.single.countsByGenderIn(t),
+        'خدام ١ من ١ · خادمات ٠ من ١',
       );
     });
 
@@ -209,7 +218,7 @@ abstract final class _BreakdownFixtures {
     WholeScope wholeScope = WholeScope.service,
   }) => SingleDayMeetingsAttendanceAnalysis(
     title: 'خدمة',
-    wholeScopeServantsLabel: wholeScope.servantsLabel,
+    wholeScope: wholeScope,
     rosterMembers: rosterMembers,
     classes: classes,
     meetings: const [],
@@ -221,8 +230,9 @@ abstract final class _BreakdownFixtures {
     for (final breakdown in analysis.breakdowns)
       [
         breakdown.audience,
-        breakdown.counts.label,
-        for (final row in breakdown.rows) (row.name, row.counts.label),
+        breakdown.counts.labelIn(t),
+        for (final row in breakdown.rows)
+          (row.nameIn(t), row.counts.labelIn(t)),
       ],
   ];
 }

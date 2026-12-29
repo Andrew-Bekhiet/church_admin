@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -24,6 +27,7 @@ class ServantLibraryBookTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
 
     return ListTile(
@@ -36,10 +40,15 @@ class ServantLibraryBookTile extends StatelessWidget {
       subtitle: Text(
         [
           ?book.category,
-          if (book.pages case final pages?) '${pages.inArabicDigits} صفحة',
-          'فتحوه ${book.openedCount.inArabicDigits}',
-          'خلّصوه ${book.finishedCount.inArabicDigits}',
-        ].join('، '),
+          if (book.pages case final pages?)
+            texts.notebookLibrary.book.pages(count: pages),
+          texts.notebookLibrary.book.opened(
+            count: book.openedCount,
+          ),
+          texts.notebookLibrary.book.finished(
+            count: book.finishedCount,
+          ),
+        ].join(texts.notebook.listSeparator),
       ),
       onTap: onOpen,
       trailing: switch (onDelete) {
@@ -56,7 +65,7 @@ class ServantLibraryBookTile extends StatelessWidget {
         ),
         final delete? => IconButton(
           key: ServantLibraryBookTileKeys.deleteFor(book.id),
-          tooltip: 'مسح الكتاب',
+          tooltip: texts.notebookLibrary.book.delete,
           icon: const Icon(Symbols.delete_outline),
           onPressed: isSubmitting ? null : delete,
         ),

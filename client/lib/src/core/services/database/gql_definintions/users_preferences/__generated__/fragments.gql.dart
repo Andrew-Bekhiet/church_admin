@@ -1,4 +1,6 @@
-import 'package:church_admin/src/core/graphql/scalars.dart';
+import 'package:church_admin/src/core/graphql/scalars/timestamptz.dart';
+import 'package:church_admin/src/core/graphql/scalars/uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:gql/ast.dart';
 
 class Fragment_UserPreferences {

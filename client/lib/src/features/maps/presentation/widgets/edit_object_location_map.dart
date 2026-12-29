@@ -1,14 +1,33 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Point;
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
+import 'package:church_admin/src/features/maps/domain/models/location_set_method.dart';
+import 'package:church_admin/src/features/maps/presentation/map_coordinates_calculator.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/data_geomap.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_geomap_options_widget.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_location_actions_bar.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/map_snapping_sheet.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/maps_link_dialog.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/object_marker_widget.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:snapping_sheet_2/snapping_sheet.dart';
 
-class EditObjectLocationMap<T extends ViewableWithID> extends StatefulWidget {
+class EditObjectLocationMap<T extends ViewableWithID>
+    extends ConsumerStatefulWidget {
   final bool showSetToCurrentLocation;
   final T initialObject;
   final GeomapOptions geomapOptions;
@@ -27,11 +46,12 @@ class EditObjectLocationMap<T extends ViewableWithID> extends StatefulWidget {
   });
 
   @override
-  State<EditObjectLocationMap<T>> createState() => _EditObjectLocationMap<T>();
+  ConsumerState<EditObjectLocationMap<T>> createState() =>
+      _EditObjectLocationMap<T>();
 }
 
 class _EditObjectLocationMap<T extends ViewableWithID>
-    extends State<EditObjectLocationMap<T>>
+    extends ConsumerState<EditObjectLocationMap<T>>
     with TickerProviderStateMixin {
   late final BehaviorSubject<T> resultObject = BehaviorSubject.seeded(
     widget.initialObject,
@@ -46,16 +66,20 @@ class _EditObjectLocationMap<T extends ViewableWithID>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).maps;
+
     return Scaffold(
       appBar: AppBar(
         actions: [
           IconButton(
             onPressed: _save,
             icon: const Icon(Symbols.save),
-            tooltip: 'حفظ',
+            tooltip: texts.editObjectLocation.save,
           ),
         ],
-        title: Text('تعديل ${widget.initialObject.name}'),
+        title: Text(
+          texts.editObjectLocation.title(name: widget.initialObject.name),
+        ),
         bottom: EditLocationActionsBar(
           userLocation: widget.showSetToCurrentLocation
               ? _userLocationSubject
@@ -165,8 +189,10 @@ class _EditObjectLocationMap<T extends ViewableWithID>
   }
 
   Future<Point?> _getLocationFromGMapsLinkWithProgress() async {
+    final texts = Translations.of(context).maps;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
 
+    final locationParsingService = ref.read(locationParsingServiceProvider);
     final dialogResult = await showDialog<MapsLinkDialogResult>(
       context: context,
       builder: (_) => MapsLinkDialog(
@@ -180,18 +206,18 @@ class _EditObjectLocationMap<T extends ViewableWithID>
     final result = dialogResult.link;
 
     scaffoldMessenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Row(
           children: [
-            Expanded(child: Text('جار تحميل الموقع')),
-            CircularProgressIndicator(color: Colors.white),
+            Expanded(child: Text(texts.editObjectLocation.loadingLocation)),
+            const CircularProgressIndicator(color: Colors.white),
           ],
         ),
       ),
     );
 
     final locationResult = Uri.tryParse(result) != null
-        ? await LocationParsingService.I.maybeParseLocationUri(
+        ? await locationParsingService.maybeParseLocationUri(
             Uri.parse(result),
             reference: widget.getLocation(resultObject.value) ?? _mapCenter,
           )
@@ -209,22 +235,22 @@ class _EditObjectLocationMap<T extends ViewableWithID>
 
     if (locationResult == null) {
       scaffoldMessenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Row(
             children: [
-              Expanded(child: Text('لم يتم العثور على الموقع')),
-              Icon(Symbols.error, color: Colors.red),
+              Expanded(child: Text(texts.editObjectLocation.locationNotFound)),
+              const Icon(Symbols.error, color: Colors.red),
             ],
           ),
         ),
       );
     } else {
       scaffoldMessenger.showSnackBar(
-        const SnackBar(
+        SnackBar(
           content: Row(
             children: [
-              Expanded(child: Text('تم العثور على الموقع')),
-              Icon(Symbols.check, color: Colors.green),
+              Expanded(child: Text(texts.editObjectLocation.locationFound)),
+              const Icon(Symbols.check, color: Colors.green),
             ],
           ),
         ),
