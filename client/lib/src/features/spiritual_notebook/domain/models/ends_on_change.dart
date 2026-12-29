@@ -3,6 +3,13 @@
 sealed class EndsOnChange {
   const EndsOnChange();
 
+  /// From the last day [before] to [after]; none is an open rule.
+  factory EndsOnChange.between(String? before, String? after) {
+    if (before == after) return const KeepEndsOn();
+
+    return after == null ? const ClearEndsOn() : SetEndsOn(after);
+  }
+
   /// The `ends_on` entry of the body, or none.
   Map<String, dynamic> toWriteJson();
 }

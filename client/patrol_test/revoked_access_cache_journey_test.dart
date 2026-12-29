@@ -7,6 +7,7 @@ import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_device_cache.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/e2e_widget_tester.dart';
 
@@ -25,11 +26,11 @@ void main() {
       void step(String description) => debugPrint('E2E STEP: $description');
 
       final ownServiceId = await E2eBackend.serviceIdByName(ownServiceName);
-      final insiderId = await E2eBackend.insertPerson(
+      final insiderId = await E2eSeed.insertPerson(
         'مخدوم في خدمته',
         serviceName: ownServiceName,
       );
-      final outsiderId = await E2eBackend.insertPerson(
+      final outsiderId = await E2eSeed.insertPerson(
         'مخدوم خارج خدمته',
         serviceName: 'اعداد خدام',
       );

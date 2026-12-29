@@ -94,5 +94,10 @@ class PermissionsSet extends DelegatingSet<UserPermission> with Equatable {
 List<Json> permissionsSetToJson(PermissionsSet data) =>
     data.map((e) => {'permission': e.name}).toList();
 PermissionsSet permissionsSetFromJson(dynamic data) => PermissionsSet.parse(
-  (data as List?)?.map((o) => o['permission']).toSet().cast() ?? {},
+  (data as List?)
+          ?.cast<Map<dynamic, dynamic>>()
+          .map((o) => o['permission'])
+          .toSet()
+          .cast() ??
+      {},
 );

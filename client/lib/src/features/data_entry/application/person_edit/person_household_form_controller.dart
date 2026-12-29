@@ -6,6 +6,7 @@ class PersonHouseholdFormController extends AdvancedFormController
   final Person _startingPerson;
   final bool isCreate;
   final FamiliesDAO _families;
+  final AddressFormServices _addressServices;
   final AnalyticsService _analyticsService;
 
   Address? _addressCarriedByPerson;
@@ -19,7 +20,11 @@ class PersonHouseholdFormController extends AdvancedFormController
               : PersonEditError.familyRequired)
         : null,
   );
-  late final AddressFormController address;
+  late final address = AddressFormController(
+    initialAddress: _startingPerson.family?.address ?? _startingPerson.address,
+    services: _addressServices,
+    isRequired: () => family.fieldValue == null,
+  );
 
   bool get showsAddress => isCreate || family.fieldValue != null;
 
@@ -49,18 +54,12 @@ class PersonHouseholdFormController extends AdvancedFormController
     required Person startingPerson,
     required this.isCreate,
     required this._families,
-    required AddressFormServices addressServices,
+    required this._addressServices,
   }) : _startingPerson = startingPerson,
-       _analyticsService = addressServices.analytics,
+       _analyticsService = _addressServices.analytics,
        _addressCarriedByPerson = startingPerson.address,
        _familyBeforeLatestChange = startingPerson.family,
        super(debugName: 'household') {
-    address = AddressFormController(
-      initialAddress: startingPerson.family?.address ?? startingPerson.address,
-      services: addressServices,
-      isRequired: () => family.fieldValue == null,
-    );
-
     registerFields([family]);
     addSubform(address);
     addRelation(family, (family) => family, _followFamily);

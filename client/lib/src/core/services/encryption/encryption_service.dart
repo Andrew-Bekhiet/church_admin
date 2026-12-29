@@ -15,6 +15,15 @@ class EncryptionService {
   static EncryptionService get I =>
       globalProviderContainer.read(encryptionServiceProvider);
 
+  static const _keyLengthBytes = 32;
+  static const _passwordHashBytes = 256;
+  static const _bitsPerByte = 8;
+  static const _passwordHashIterations = 2;
+  static const _saltHashBits = 256;
+  static const _argon2Iterations = 4;
+  static const _argon2Lanes = 4;
+  static const _argon2Memory = 128;
+
   Future<String> hashPassword({
     required String password,
     required Uint8List keyBytes,
@@ -23,8 +32,8 @@ class EncryptionService {
 
     final backgroundPbkdf2 = BackgroundPbkdf2(
       macAlgorithm: Hmac(Sha256()),
-      bits: 256 * 8,
-      iterations: 2,
+      bits: _passwordHashBytes * _bitsPerByte,
+      iterations: _passwordHashIterations,
     );
 
     final derivedKey = await backgroundPbkdf2.deriveKey(
@@ -46,16 +55,16 @@ class EncryptionService {
     required String salt,
   }) async {
     final saltHash = SHA3Digest(
-      256,
+      _saltHashBits,
     ).process(Uint8List.fromList(utf8.encode(salt)));
 
     final argon2Parameters = Argon2Parameters(
       Argon2Parameters.ARGON2_id,
       saltHash,
-      desiredKeyLength: 32,
-      iterations: 4,
-      lanes: 4,
-      memory: 128,
+      desiredKeyLength: _keyLengthBytes,
+      iterations: _argon2Iterations,
+      lanes: _argon2Lanes,
+      memory: _argon2Memory,
       additional: await additionalDeviceInfo(),
     );
 
@@ -109,7 +118,7 @@ class EncryptionService {
                 ? '${webBrowserInfo.appVersion}-${webBrowserInfo.browserName}-'
                 : '') +
             '${webBrowserInfo.hardwareConcurrency}-${webBrowserInfo.vendor}'
-                .padRight(32, '#'),
+                .padRight(_keyLengthBytes, '#'),
       );
     }
 
@@ -169,16 +178,17 @@ class EncryptionService {
     final String key;
 
     if (await secureStorage.containsKey(key: keyName)) {
-      key = (await secureStorage.read(key: keyName))!;
+      key =
+          await secureStorage.read(key: keyName) ??
+          (throw StateError('Secure storage lost the $keyName entry'));
     } else {
       final deviceInfo = await additionalDeviceInfo(
         usePotentialyVolatitleInfo: true,
       );
 
-      key = base64Url.encode(
-        (FortunaRandom()..seed(KeyParameter(deviceInfo.sublist(0, 32))))
-            .nextBytes(32),
-      );
+      final random = FortunaRandom()
+        ..seed(KeyParameter(deviceInfo.sublist(0, _keyLengthBytes)));
+      key = base64Url.encode(random.nextBytes(_keyLengthBytes));
 
       await secureStorage.write(key: keyName, value: key);
     }
@@ -186,7 +196,7 @@ class EncryptionService {
     return SembastCodec(
       codec: ChurchAdminSembastCodec(
         key: Uint8List.fromList(
-          base64Url.decode(key).sublist(0, 32),
+          base64Url.decode(key).sublist(0, _keyLengthBytes),
         ),
       ),
       signature: keyName,

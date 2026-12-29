@@ -32,8 +32,9 @@ class ManageUsersViewToggle extends StatelessWidget {
   }
 }
 
-abstract final class ManageUsersViewToggleKeys {
-  static const Key showFlatListButton = ValueKey(
-    'Show Users As Flat List Button Key',
-  );
+abstract final class ManageUsersViewToggleKeys extends WidgetKeys {
+  static const Key showFlatListButton = ValueKey((
+    ManageUsersViewToggleKeys,
+    #showFlatListButton,
+  ));
 }

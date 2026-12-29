@@ -64,7 +64,7 @@ class _RecordAttendanceLoadedViewState
 
     return NestedScrollView(
       floatHeaderSlivers: true,
-      headerSliverBuilder: (context, innerBoxIsScrolled) => [
+      headerSliverBuilder: (_, _) => [
         AttendanceAppBar(
           meeting: state.meeting,
           selectedDate: state.selectedDate,
@@ -161,7 +161,7 @@ class _RecordAttendanceLoadedViewState
     if (!isEditingOldDay) return;
 
     scaffoldMessenger
-      ..clearSnackBars()
+      ?..clearSnackBars()
       ..showSnackBar(
         const SnackBar(
           key: RecordAttendanceLoadedViewKeys.oldDayEditingConfirmation,
@@ -202,13 +202,6 @@ class _RecordAttendanceLoadedViewState
   }
 }
 
-abstract final class RecordAttendanceLoadedViewKeys extends WidgetKeys {
-  static const Key oldDayEditingConfirmation = ValueKey((
-    RecordAttendanceLoadedViewKeys,
-    #oldDayEditingConfirmation,
-  ));
-}
-
 typedef _RosterScrollOffsetKey = (
   String meetingId,
   DateTime selectedDate,
@@ -216,3 +209,10 @@ typedef _RosterScrollOffsetKey = (
   AttendancePresenceFilter filter,
   AttendanceGrouping grouping,
 );
+
+abstract final class RecordAttendanceLoadedViewKeys extends WidgetKeys {
+  static const Key oldDayEditingConfirmation = ValueKey((
+    RecordAttendanceLoadedViewKeys,
+    #oldDayEditingConfirmation,
+  ));
+}

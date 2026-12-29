@@ -18,7 +18,7 @@ class PersonMeetingAttendanceCard extends StatelessWidget {
       : analysis.meeting.name;
 
   String get _percentLabel =>
-      '${(analysis.percent * 100).toStringAsFixed(1).replaceAll('.0', '')}%';
+      '${(analysis.percent * ClassAttendanceRate.percentScale).toStringAsFixed(1).replaceAll('.0', '')}%';
 
   DateTime? get _absenceSince {
     final streak = analysis.absenceStreak;

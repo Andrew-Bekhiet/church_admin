@@ -6,6 +6,15 @@ class AttendancePersonCard extends StatelessWidget {
 
   static const double _cardVerticalMargin = 1.5;
   static const double _cardVerticalPadding = 6;
+  static const EdgeInsetsDirectional _cardMargin =
+      EdgeInsetsDirectional.symmetric(
+        horizontal: 8,
+        vertical: _cardVerticalMargin,
+      );
+  static const EdgeInsets _contentPadding = EdgeInsets.symmetric(
+    horizontal: 12,
+    vertical: _cardVerticalPadding,
+  );
 
   static const double kCardExtent = 78;
 
@@ -28,14 +37,11 @@ class AttendancePersonCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const minTileHeight =
-        kCardExtent - _cardVerticalMargin * 2 - _cardVerticalPadding * 2;
+    final minTileHeight =
+        kCardExtent - _cardMargin.vertical - _contentPadding.vertical;
 
     return Card(
-      margin: const EdgeInsetsDirectional.symmetric(
-        horizontal: 8,
-        vertical: _cardVerticalMargin,
-      ).copyWith(end: removeEndPadding ? 0 : null),
+      margin: _cardMargin.copyWith(end: removeEndPadding ? 0 : null),
       clipBehavior: Clip.antiAlias,
       elevation: 0,
       color: ColorScheme.of(context).surfaceContainerLow,
@@ -43,10 +49,7 @@ class AttendancePersonCard extends StatelessWidget {
         onTapHint: onTapHint,
         child: ListTile(
           minTileHeight: minTileHeight,
-          contentPadding: const EdgeInsets.symmetric(
-            horizontal: 12,
-            vertical: _cardVerticalPadding,
-          ),
+          contentPadding: _contentPadding,
           onTap: onTap,
           onLongPress: onLongPress,
           leading: ImageObjectWidget(entry.person, size: 44),
@@ -69,7 +72,7 @@ class AttendancePersonCard extends StatelessWidget {
 
 abstract final class AttendancePersonCardKeys extends WidgetKeys {
   static Key entry(String personId, {required bool asServant}) =>
-      ValueKey('Attendance Person Card $personId $asServant Key');
+      ValueKey((AttendancePersonCardKeys, #entry, personId, asServant));
 
   static Key communionFor(String personId) =>
       ValueKey((AttendancePersonCardKeys, #communionFor, personId));

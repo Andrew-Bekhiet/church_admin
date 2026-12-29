@@ -11,6 +11,9 @@ class ServantJoinRequestsList extends StatelessWidget {
   /// The decision on its way for a person who joined from a class link, by
   /// request id.
   final Map<String, ServantJoinedByLinkAction> busyJoined;
+
+  /// The action on its way, when it is on this list.
+  final ServantRequestsAction? runningAction;
   final VoidCallback onApproveAll;
   final ValueChanged<LinkRequest> onApprove;
   final ValueChanged<LinkRequest> onReject;
@@ -25,6 +28,7 @@ class ServantJoinRequestsList extends StatelessWidget {
     required this.onApprove,
     required this.onReject,
     required this.onDecideJoined,
+    this.runningAction,
     super.key,
   });
 
@@ -49,7 +53,13 @@ class ServantJoinRequestsList extends StatelessWidget {
             child: TextButton(
               key: ServantJoinRequestsListKeys.approveAllButton,
               onPressed: isSubmitting ? null : onApproveAll,
-              child: const Text('أكّد المطابقين'),
+              child: ServantProgressButtonLabel.keepingSize(
+                label: 'أكّد المطابقين',
+                isInProgress:
+                    runningAction?.$1 ==
+                    ServantRequestsActionKind.approveAllLinks,
+                progressKey: ServantJoinRequestsListKeys.approveAllProgress,
+              ),
             ),
           ),
         for (final CohortRequest(:cohort, :request) in requests)
@@ -73,6 +83,12 @@ class ServantJoinRequestsList extends StatelessWidget {
               request: request,
               className: cohort.name,
               isSubmitting: isSubmitting,
+              isApproving:
+                  runningAction ==
+                  (ServantRequestsActionKind.approveLink, request.id),
+              isRejecting:
+                  runningAction ==
+                  (ServantRequestsActionKind.rejectLink, request.id),
               onApprove: () => onApprove(request),
               onReject: () => onReject(request),
             ),
@@ -85,6 +101,10 @@ abstract final class ServantJoinRequestsListKeys extends WidgetKeys {
   static const Key empty = ValueKey((ServantJoinRequestsListKeys, #empty));
   static const Key approveAllButton = ValueKey(
     (ServantJoinRequestsListKeys, #approveAllButton),
+  );
+
+  static const Key approveAllProgress = ValueKey(
+    (ServantJoinRequestsListKeys, #approveAllProgress),
   );
 
   static Key requestFor(String requestId) =>

@@ -58,7 +58,6 @@ class _ViewGroupState extends State<ViewGroup> {
       object: widget.group,
       objectId: widget.groupId,
       objectStream: stream,
-      childrenTypes: const [Group],
       sliverPersistentHeaderDelegate: ChipTabBarPersistentHeaderDelegate(
         filtersWidget: IconButton(
           visualDensity: VisualDensity.compact,
@@ -74,7 +73,7 @@ class _ViewGroupState extends State<ViewGroup> {
         ],
       ),
       tabsContentBuilders: {
-        Group: (context) => OrderedViewableObjectList(
+        Group: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
@@ -84,22 +83,24 @@ class _ViewGroupState extends State<ViewGroup> {
           [
             ListTile(
               title: const Text('الخدمة'),
-              subtitle: group.service != null
-                  ? Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ViewableObjectCard(group.service!),
-                    )
-                  : const Text('لا يوجد'),
+              subtitle: switch (group.service) {
+                final service? => Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ViewableObjectCard(service),
+                ),
+                null => const Text('لا يوجد'),
+              },
             ),
             ListTile(
               title: const Text('الصلاحية'),
-              subtitle: group.validity != null
-                  ? Text(
-                      'من ${DateFormat('yyyy/M/d').format(group.validity!.start)} '
-                      'إلى '
-                      '${DateFormat('yyyy/M/d').format(group.validity!.end)}',
-                    )
-                  : const Text('لا يوجد'),
+              subtitle: switch (group.validity) {
+                final validity? => Text(
+                  'من ${DateFormat('yyyy/M/d').format(validity.start)} '
+                  'إلى '
+                  '${DateFormat('yyyy/M/d').format(validity.end)}',
+                ),
+                null => const Text('لا يوجد'),
+              },
             ),
             if ([
                   ?group.defaultMeeting,
@@ -155,9 +156,12 @@ class _ViewGroupState extends State<ViewGroup> {
             ),
             ListTile(
               title: const Text('الخدام المسؤولين'),
-              subtitle: group.adminUsers?.isNotEmpty ?? false
-                  ? AdminUsers(users: group.adminUsers!)
-                  : const Text('لا يوجد خدام محددين للفصل'),
+              subtitle: switch (group.adminUsers) {
+                final adminUsers? when adminUsers.isNotEmpty => AdminUsers(
+                  users: adminUsers,
+                ),
+                _ => const Text('لا يوجد خدام محددين للفصل'),
+              },
             ),
           ],
         ),
@@ -175,29 +179,28 @@ class _ViewGroupState extends State<ViewGroup> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      bottomNavBarBuilder: (context, tabController) => TotalCountLabel(
+      bottomNavBarBuilder: (_, _) => TotalCountLabel(
         countStream: _personsController.totalCountStream.map(
           (c) => '$c مخدوم',
         ),
       ),
-      floatingActionButtonBuilder: (context, tabController, group) =>
-          FloatingActionButton(
-            onPressed: () {
-              AnalyticsService.I.track(
-                EntityRelatedCreateTap(
-                  group,
-                  AnalyticsEntityType.person,
-                  relation: EntityRelation.member,
-                ),
-              );
-              unawaited(
-                EditPersonRoute(
-                  intent: CreatePersonInGroup(group: group),
-                ).push(context),
-              );
-            },
-            child: const Icon(Symbols.person_add),
-          ),
+      floatingActionButtonBuilder: (context, _, group) => FloatingActionButton(
+        onPressed: () {
+          AnalyticsService.I.track(
+            EntityRelatedCreateTap(
+              group,
+              AnalyticsEntityType.person,
+              relation: EntityRelation.member,
+            ),
+          );
+          unawaited(
+            EditPersonRoute(
+              intent: CreatePersonInGroup(group: group),
+            ).push(context),
+          );
+        },
+        child: const Icon(Symbols.person_add),
+      ),
     );
   }
 

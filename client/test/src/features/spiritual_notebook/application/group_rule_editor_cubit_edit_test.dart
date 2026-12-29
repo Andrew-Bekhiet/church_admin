@@ -138,7 +138,7 @@ void main() {
       'opens with its latest version, from the day that version starts',
       build: () => buildCubit(rule: datedRule),
       verify: (cubit) {
-        expect(cubit.state.draft.items, [metanoia]);
+        expect(cubit.state.draft.listedItems, [metanoia]);
         expect(
           (cubit.state.draft.startsOn, cubit.state.draft.endsOn),
           (
@@ -157,10 +157,10 @@ void main() {
 
         return buildCubit(rule: datedRule);
       },
-      act: (cubit) async {
+      act: (cubit) => withClock(noon, () async {
         cubit.chooseStart(today);
         await cubit.save();
-      },
+      }),
       verify: (_) => expect(capturedEdit(), (
         today.wire,
         const KeepEndsOn(),
@@ -210,7 +210,7 @@ void main() {
       'changing the kind keeps the items of the version',
       build: () => buildCubit(rule: datedRule),
       act: (cubit) => cubit.chooseMode(GroupRuleMode.replace),
-      verify: (cubit) => expect(cubit.state.draft.items, [metanoia]),
+      verify: (cubit) => expect(cubit.state.draft.listedItems, [metanoia]),
     );
 
     blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
@@ -280,7 +280,7 @@ void main() {
           ),
         );
       },
-      act: (cubit) => cubit.save(),
+      act: (cubit) => withClock(noon, cubit.save),
       verify: (_) {
         final weekdays =
             verify(

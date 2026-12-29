@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io' show HttpStatus;
 
 import 'package:church_admin/church_admin.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
@@ -23,16 +24,12 @@ class ConnectivityService {
   ConnectivityService({
     required this._connectivityPlugin,
     required this._dio,
-    SecretsService? secretsService,
+    required SecretsService secretsService,
     LoggingService? loggingService,
-    String? urlToPing,
-  }) : assert((secretsService == null) != (urlToPing == null)),
-       _loggingService = loggingService ?? LoggingService.I,
-       urlToPing =
-           urlToPing ??
-           Uri.parse(
-             secretsService!.hasuraServer,
-           ).replace(pathSegments: ['healthz']).toString() {
+  }) : _loggingService = loggingService ?? LoggingService.I,
+       urlToPing = Uri.parse(
+         secretsService.hasuraServer,
+       ).replace(pathSegments: ['healthz']).toString() {
     _connectivityStreamSubscription = _createConnectivityStreamSubscription();
   }
 
@@ -76,10 +73,10 @@ class ConnectivityService {
   Future<bool> _canPingUrl() async {
     try {
       final response = await _dio
-          .get(urlToPing)
+          .get<void>(urlToPing)
           .timeout(const Duration(seconds: 8));
 
-      return response.statusCode == 200;
+      return response.statusCode == HttpStatus.ok;
     } on Exception {
       return false;
     }

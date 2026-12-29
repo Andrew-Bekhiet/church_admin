@@ -38,9 +38,9 @@ class _ExportEntitiesSelectionScreenState
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(content: Text(message)),
           ),
-        DataExportException(:final error) => showDialog(
+        DataExportException(:final error) => showDialog<void>(
           context: context,
-          builder: (context) => CAErrorDialog(exception: error),
+          builder: (_) => CAErrorDialog(exception: error),
         ),
       },
       buildWhen: (_, current) => current is DataExportStateBuilder,
@@ -206,8 +206,17 @@ class _ExportEntitiesSelectionScreenState
   }
 }
 
-abstract final class ExportEntitiesSelectionScreenKeys {
-  static const Key areasTab = ValueKey('Export Areas Tab Key');
-  static const Key servicesTab = ValueKey('Export Services Tab Key');
-  static const Key startExportButton = ValueKey('Export Start Button Key');
+abstract final class ExportEntitiesSelectionScreenKeys extends WidgetKeys {
+  static const Key areasTab = ValueKey((
+    ExportEntitiesSelectionScreenKeys,
+    #areasTab,
+  ));
+  static const Key servicesTab = ValueKey((
+    ExportEntitiesSelectionScreenKeys,
+    #servicesTab,
+  ));
+  static const Key startExportButton = ValueKey((
+    ExportEntitiesSelectionScreenKeys,
+    #startExportButton,
+  ));
 }

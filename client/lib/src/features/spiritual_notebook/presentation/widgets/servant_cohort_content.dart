@@ -5,6 +5,9 @@ import 'package:material_ui/material_ui.dart';
 /// «المتابعة»: the members of the cohort and what needs the servant, or
 /// «قريبا» while follow-up is off.
 class ServantCohortContent extends StatelessWidget {
+  // The size a button gives its icon.
+  static const double _iconSize = 18;
+
   final CoreCohort cohort;
   final ServantCohortState state;
   final Future<void> Function() onRefresh;
@@ -53,32 +56,41 @@ class ServantCohortContent extends StatelessWidget {
         ),
         children: [
           if (!isComingSoon) ...[
-            ServantStatCardRow(
-              cards: [
-                ServantStatCard(
-                  key: ServantCohortContentKeys.statCompletedToday,
-                  value:
-                      '${(summary?.completedTodayCount ?? 0).inArabicDigits} '
-                      'من ${(summary?.linkedCount ?? 0).inArabicDigits}',
-                  label: 'كمّلوا النهارده',
+            if (state case ServantCohortLoaded(:final summary))
+              ServantStatCardRow(
+                cards: [
+                  ServantStatCard(
+                    key: ServantCohortContentKeys.statCompletedToday,
+                    value:
+                        '${summary.completedTodayCount.inArabicDigits} '
+                        'من ${summary.linkedCount.inArabicDigits}',
+                    label: 'كمّلوا النهارده',
+                  ),
+                  ServantStatCard(
+                    key: ServantCohortContentKeys.statNeedsFollowUp,
+                    value: summary.needsEncouragementCount.inArabicDigits,
+                    label: 'محتاجين متابعة',
+                    semanticHint: 'اضغط لعرض المحتاجين متابعة',
+                    onTap: () =>
+                        onFilterSelected(ServantCohortFilter.needsFollowUp),
+                  ),
+                  ServantStatCard(
+                    key: ServantCohortContentKeys.statThirsty,
+                    value: summary.thirstyCount.inArabicDigits,
+                    label: 'شجرتهم عطشانة',
+                    semanticHint: 'اضغط لعرض اللي شجرتهم عطشانة',
+                    onTap: () => onFilterSelected(ServantCohortFilter.thirsty),
+                  ),
+                ],
+              )
+            else if (state is ServantCohortLoading)
+              // The list's skeleton below already says it is loading.
+              const ExcludeSemantics(
+                child: NotebookSkeleton(
+                  key: ServantCohortContentKeys.figuresLoading,
+                  shape: NotebookSkeletonShape.figures,
                 ),
-                ServantStatCard(
-                  key: ServantCohortContentKeys.statNeedsFollowUp,
-                  value: (summary?.needsEncouragementCount ?? 0).inArabicDigits,
-                  label: 'محتاجين متابعة',
-                  semanticHint: 'اضغط لعرض المحتاجين متابعة',
-                  onTap: () =>
-                      onFilterSelected(ServantCohortFilter.needsFollowUp),
-                ),
-                ServantStatCard(
-                  key: ServantCohortContentKeys.statThirsty,
-                  value: (summary?.thirstyCount ?? 0).inArabicDigits,
-                  label: 'شجرتهم عطشانة',
-                  semanticHint: 'اضغط لعرض اللي شجرتهم عطشانة',
-                  onTap: () => onFilterSelected(ServantCohortFilter.thirsty),
-                ),
-              ],
-            ),
+              ),
             if (onEncourageAll case final encourageAll?) ...[
               const SizedBox(height: 12),
               FilledButton.icon(
@@ -90,7 +102,13 @@ class ServantCohortContent extends StatelessWidget {
                 onPressed: state is ServantCohortEncouraging
                     ? null
                     : encourageAll,
-                icon: const Icon(Symbols.favorite),
+                icon: state is ServantCohortEncouraging
+                    ? const ServantInlineProgress(
+                        progressKey:
+                            ServantCohortContentKeys.encourageAllProgress,
+                        dimension: _iconSize,
+                      )
+                    : const Icon(Symbols.favorite),
                 label: Text(
                   'شجّع المحتاجين '
                   '(${(summary?.needsEncouragementCount ?? 0).inArabicDigits})',
@@ -109,7 +127,7 @@ class ServantCohortContent extends StatelessWidget {
                     foregroundColor: notebookColors.onWarningContainer,
                     child: const Icon(Symbols.trophy),
                   ),
-                  title: const Text('ترتيب الفصل'),
+                  title: const Text('الترتيب'),
                   subtitle: const Text('شوف نقط وترتيب السنة الدراسية'),
                   trailing: const Icon(Symbols.chevron_forward),
                   onTap: onOpenLeaderboard,
@@ -160,10 +178,9 @@ class ServantCohortContent extends StatelessWidget {
                   ),
                 ),
               ),
-              ServantCohortLoading() => const Padding(
+              ServantCohortLoading() => const NotebookSkeleton(
                 key: ServantCohortContentKeys.loading,
-                padding: EdgeInsetsDirectional.all(32),
-                child: Center(child: CircularProgressIndicator()),
+                shape: NotebookSkeletonShape.rows,
               ),
               ServantCohortLoadFailed(:final error) =>
                 CoreStatusView.retryableError(
@@ -208,11 +225,17 @@ abstract final class ServantCohortContentKeys extends WidgetKeys {
   static const Key encourageAllButton = ValueKey(
     (ServantCohortContentKeys, #encourageAllButton),
   );
+  static const Key encourageAllProgress = ValueKey(
+    (ServantCohortContentKeys, #encourageAllProgress),
+  );
   static const Key leaderboardCard = ValueKey(
     (ServantCohortContentKeys, #leaderboardCard),
   );
   static const Key comingSoon = ValueKey(
     (ServantCohortContentKeys, #comingSoon),
+  );
+  static const Key figuresLoading = ValueKey(
+    (ServantCohortContentKeys, #figuresLoading),
   );
   static const Key loading = ValueKey((ServantCohortContentKeys, #loading));
   static const Key loadFailed = ValueKey(

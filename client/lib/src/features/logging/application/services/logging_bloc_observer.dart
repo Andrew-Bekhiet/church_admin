@@ -9,7 +9,7 @@ class LoggingBlocObserver extends BlocObserver {
   LoggingBlocObserver(this.loggingService);
 
   @override
-  void onError(BlocBase bloc, Object error, StackTrace stackTrace) {
+  void onError(BlocBase<Object?> bloc, Object error, StackTrace stackTrace) {
     super.onError(bloc, error, stackTrace);
 
     unawaited(
@@ -24,7 +24,7 @@ class LoggingBlocObserver extends BlocObserver {
   }
 
   @override
-  void onEvent(Bloc bloc, Object? event) {
+  void onEvent(Bloc<Object?, Object?> bloc, Object? event) {
     super.onEvent(bloc, event);
 
     unawaited(
@@ -39,7 +39,10 @@ class LoggingBlocObserver extends BlocObserver {
   }
 
   @override
-  void onTransition(Bloc bloc, Transition transition) {
+  void onTransition(
+    Bloc<Object?, Object?> bloc,
+    Transition<Object?, Object?> transition,
+  ) {
     super.onTransition(bloc, transition);
 
     unawaited(_maybeIdentifyUser(transition));
@@ -63,7 +66,9 @@ class LoggingBlocObserver extends BlocObserver {
     );
   }
 
-  Future<void> _maybeIdentifyUser(Transition transition) async {
+  Future<void> _maybeIdentifyUser(
+    Transition<Object?, Object?> transition,
+  ) async {
     if (transition is! Transition<AuthEvent, AuthState>) {
       return;
     }

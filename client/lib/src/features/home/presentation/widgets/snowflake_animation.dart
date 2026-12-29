@@ -59,7 +59,7 @@ class _SnowflakeAnimationState extends State<SnowflakeAnimation>
   @override
   Widget build(BuildContext context) {
     return LayoutBuilder(
-      builder: (context, constraints) {
+      builder: (_, constraints) {
         final double availableWidth = widget.maxWidth ?? constraints.maxWidth;
         final double availableHeight =
             widget.maxHeight ?? constraints.maxHeight;
@@ -68,7 +68,7 @@ class _SnowflakeAnimationState extends State<SnowflakeAnimation>
 
         return ValueListenableBuilder<double>(
           valueListenable: _controller.view,
-          builder: (context, value, child) {
+          builder: (_, value, child) {
             return Stack(
               fit: StackFit.expand,
               children: [

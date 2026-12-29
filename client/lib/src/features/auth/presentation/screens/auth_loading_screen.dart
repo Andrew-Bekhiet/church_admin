@@ -10,7 +10,7 @@ class AuthLoadingScreen extends StatelessWidget {
     return SessionReplayUnmask(
       child: BlocBuilder<AuthBloc, AuthState>(
         bloc: AuthBloc.I,
-        builder: (context, state) {
+        builder: (_, state) {
           if (state is AuthExceptionState) {
             return Scaffold(
               appBar: AppBar(

@@ -115,7 +115,6 @@ class _ViewServiceState extends State<ViewService> {
       objectId: widget.serviceId,
       object: widget.service,
       objectStream: stream,
-      childrenTypes: const [Class, Group, Person],
       detailsBuilder: (context, service) => SliverList(
         delegate: SliverChildListDelegate(
           [
@@ -196,11 +195,11 @@ class _ViewServiceState extends State<ViewService> {
         ],
       ),
       tabsContentBuilders: {
-        Class: (context) => StreamBuilder(
+        Class: (_) => StreamBuilder(
           stream: _classesArrangement.stream,
           initialData: _classesArrangement.value,
           builder: (context, arrangementSnapshot) => ViewableObjectList(
-            itemBuilder: (context, class_, config) => ViewableObjectCard<Class>(
+            itemBuilder: (_, class_, config) => ViewableObjectCard<Class>(
               class_,
               config:
                   config?.copyWith(
@@ -219,11 +218,11 @@ class _ViewServiceState extends State<ViewService> {
             objectsController: _classesController,
           ),
         ),
-        Group: (context) => OrderedViewableObjectList(
+        Group: (_) => OrderedViewableObjectList(
           arrangementController: _groupsArrangement,
           objectsController: _groupsController,
         ),
-        Person: (context) => OrderedViewableObjectList(
+        Person: (_) => OrderedViewableObjectList(
           arrangementController: _personsArrangement,
           objectsController: _personsController,
         ),
@@ -241,7 +240,7 @@ class _ViewServiceState extends State<ViewService> {
         ).push(context),
         icon: const Icon(Symbols.edit),
       ),
-      bottomNavBarBuilder: (context, tabController) => TabbedTotalCountLabel(
+      bottomNavBarBuilder: (_, tabController) => TabbedTotalCountLabel(
         tabController: tabController,
         unitByController: {
           _classesController: 'فصل',
@@ -310,12 +309,11 @@ class _ViewServiceState extends State<ViewService> {
   }
 
   Future<void> _showArrangementSheet(int currentTabIndex) async {
-    final arrangementController = switch (currentTabIndex) {
-      0 => _classesArrangement,
-      1 => _groupsArrangement,
-      2 => _personsArrangement,
-      _ => throw UnimplementedError(),
-    };
+    final arrangementController = [
+      _classesArrangement,
+      _groupsArrangement,
+      _personsArrangement,
+    ][currentTabIndex];
 
     await arrangementController.edit(context);
   }

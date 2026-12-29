@@ -21,16 +21,11 @@ class RecordAttendanceRobot {
   bool get isViewOnly =>
       find.byKey(AttendanceViewOnlyChipKeys.self).evaluate().isNotEmpty;
 
+  Finder get _monthArrows =>
+      find.descendant(of: _datePicker, matching: find.byType(IconButton));
+
   bool get canShowNextMonth =>
-      tester
-          .widget<IconButton>(
-            find.descendant(
-              of: _datePicker,
-              matching: find.widgetWithIcon(IconButton, Icons.chevron_right),
-            ),
-          )
-          .onPressed !=
-      null;
+      tester.widget<IconButton>(_monthArrows.last).onPressed != null;
 
   RecordAttendanceLoaded get _state => tester
       .widget<RecordAttendanceLoadedView>(
@@ -157,25 +152,16 @@ class RecordAttendanceRobot {
   }
 
   bool isDaySelectable(DateTime day) {
-    final cell = _dayCell(day);
-    expect(cell, findsOneWidget);
+    expect(find.byKey(_monthKeyOf(day)), findsOneWidget);
 
-    return find
-        .ancestor(of: cell, matching: find.byType(InkResponse))
-        .evaluate()
-        .isNotEmpty;
+    return _selectableDaysOfMonth(day).evaluate().length >= day.day;
   }
 
   Future<void> pickDay(DateTime day) async {
     if (find.byKey(_monthKeyOf(day)).evaluate().isEmpty) {
-      await tester.tapOn(
-        find.descendant(
-          of: _datePicker,
-          matching: find.widgetWithIcon(IconButton, Icons.chevron_left),
-        ),
-      );
+      await tester.tapOn(_monthArrows.first);
     }
-    await tester.tapOn(_dayCell(day));
+    await tester.tapOn(_selectableDaysOfMonth(day).at(day.day - 1));
     await tester.tapOn(
       find.descendant(of: _datePicker, matching: find.byType(InkWell)).last,
     );
@@ -196,12 +182,10 @@ class RecordAttendanceRobot {
   ValueKey<DateTime> _monthKeyOf(DateTime day) =>
       ValueKey(DateTime(day.year, day.month));
 
-  Finder _dayCell(DateTime day) => find.descendant(
+  // Days after today take no taps and close the month, so the nth selectable
+  // day is the nth day.
+  Finder _selectableDaysOfMonth(DateTime day) => find.descendant(
     of: find.byKey(_monthKeyOf(day)),
-    matching: find.text(
-      MaterialLocalizations.of(
-        tester.element(_datePicker),
-      ).formatDecimal(day.day),
-    ),
+    matching: find.byType(InkResponse),
   );
 }

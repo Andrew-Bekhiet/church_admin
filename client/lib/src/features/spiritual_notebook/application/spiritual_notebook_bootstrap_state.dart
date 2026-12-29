@@ -8,6 +8,9 @@ sealed class SpiritualNotebookBootstrapState extends Equatable {
 
   CoreCohort? get selectedCohort => null;
 
+  /// The class or service selected last, a servants cohort aside.
+  String? get lastClassId => null;
+
   ProgramCatalog? get program => null;
 
   int get pendingRequestsCount => 0;
@@ -59,6 +62,10 @@ final class SpiritualNotebookBootstrapLoaded
   @override
   final CoreCohort? selectedCohort;
   @override
+  /// The class to go back to from a servants cohort; null until a cohort is
+  /// picked by hand.
+  final String? lastClassId;
+  @override
   final ProgramCatalog? program;
   @override
   final int pendingRequestsCount;
@@ -70,6 +77,7 @@ final class SpiritualNotebookBootstrapLoaded
     profile,
     cohorts,
     selectedCohort,
+    lastClassId,
     program,
     pendingRequestsCount,
     isLibraryReportedOff,
@@ -81,12 +89,14 @@ final class SpiritualNotebookBootstrapLoaded
     this.isLibraryReportedOff = false,
     this.profile,
     this.selectedCohort,
+    this.lastClassId,
     this.program,
   });
 
   SpiritualNotebookBootstrapLoaded copyWith({
     List<CoreCohort>? cohorts,
     CoreCohort? selectedCohort,
+    String? lastClassId,
     ProgramCatalog? program,
     int? pendingRequestsCount,
     bool? isLibraryReportedOff,
@@ -94,6 +104,7 @@ final class SpiritualNotebookBootstrapLoaded
     profile: profile,
     cohorts: cohorts ?? this.cohorts,
     selectedCohort: selectedCohort ?? this.selectedCohort,
+    lastClassId: lastClassId ?? this.lastClassId,
     program: program ?? this.program,
     pendingRequestsCount: pendingRequestsCount ?? this.pendingRequestsCount,
     isLibraryReportedOff: isLibraryReportedOff ?? this.isLibraryReportedOff,
@@ -111,6 +122,7 @@ final class SpiritualNotebookBootstrapReloading
         profile: loaded.profile,
         cohorts: loaded.cohorts,
         selectedCohort: loaded.selectedCohort,
+        lastClassId: loaded.lastClassId,
         program: loaded.program,
         pendingRequestsCount: loaded.pendingRequestsCount,
         isLibraryReportedOff: loaded.isLibraryReportedOff,

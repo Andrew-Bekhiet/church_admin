@@ -76,7 +76,8 @@ void main() {
     );
     for (final MapEntry(key: family, value: asset)
         in fontAssetsByFamilyTheScreenUses.entries) {
-      await (FontLoader(family)..addFont(rootBundle.load(asset))).load();
+      final loader = FontLoader(family)..addFont(rootBundle.load(asset));
+      await loader.load();
     }
   });
 

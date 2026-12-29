@@ -170,7 +170,7 @@ class LocationParsingService {
           try {
             final redirectResponse = await globalProviderContainer
                 .read(dioProvider)
-                .getUri(
+                .getUri<void>(
                   uri,
                   options: Options(followRedirects: true, maxRedirects: 1),
                 );
@@ -178,12 +178,10 @@ class LocationParsingService {
             redirectLocation =
                 redirectResponse.redirects.singleOrNull?.location;
           } on DioException catch (e) {
-            if (e.error is! RedirectException) rethrow;
+            final error = e.error;
+            if (error is! RedirectException) rethrow;
 
-            redirectLocation = (e.error! as RedirectException)
-                .redirects
-                .singleOrNull
-                ?.location;
+            redirectLocation = error.redirects.singleOrNull?.location;
           } on RedirectException catch (e) {
             redirectLocation = e.redirects.singleOrNull?.location;
           }

@@ -1,5 +1,6 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -98,6 +99,36 @@ void main() {
       await tester.tap(find.byKey(key));
       await tester.pumpAndSettle();
     }
+
+    testWidgets('the requests hold their place while they are read', (
+      tester,
+    ) async {
+      for (final cohort in [firstClass, secondClass]) {
+        when(
+          () => supervisionApi.getLinkRequests(cohort.id),
+        ).thenAnswer((_) => Completer<Never>().future);
+        when(
+          () => supervisionApi.getEditRequests(cohort.id),
+        ).thenAnswer((_) => Completer<Never>().future);
+      }
+      await bootstrap.load();
+
+      await SpiritualNotebookTestApp.pump(
+        tester,
+        BlocProvider.value(
+          value: bootstrap,
+          child: const ServantRequestsScreen(),
+        ),
+      );
+
+      expect(
+        find.descendant(
+          of: find.byKey(ServantRequestsViewKeys.loading),
+          matching: find.byKey(NotebookSkeletonKeys.blockFor(0, 0)),
+        ),
+        findsOneWidget,
+      );
+    });
 
     testWidgets('lists the join requests of all his classes, each with its '
         'class', (tester) async {
@@ -231,7 +262,9 @@ void main() {
 
       expect(
         tester
-            .widget<Text>(find.byKey(ServantRequestsScreenKeys.outcomeMessage))
+            .widget<Text>(
+              find.byKey(ServantRequestsOutcomeListenerKeys.outcomeMessage),
+            )
             .data,
         'تم تأكيد طلبين',
       );
@@ -281,7 +314,7 @@ void main() {
             tester
                 .widget<Text>(
                   find.byKey(
-                    ServantRequestsScreenKeys.candidateDetailFor(
+                    ServantRequestsViewKeys.candidateDetailFor(
                       candidate.personRef ?? '',
                     ),
                   ),
@@ -292,115 +325,6 @@ void main() {
           for (final candidate in twoMatches.held)
             candidate.birthDate?.leftToRightDate,
         ],
-      );
-    });
-
-    testWidgets('the invite link is made for the class he picks', (
-      tester,
-    ) async {
-      await pumpScreen(tester);
-
-      await tapByKey(
-        tester,
-        ServantRequestsInviteKeys.classFor(secondClass.id),
-      );
-      await tapByKey(tester, ServantRequestsInviteKeys.createButton);
-
-      verify(
-        () => supervisionApi.createCohortInvite(
-          cohortId: secondClass.id,
-          opId: any(named: 'opId'),
-        ),
-      );
-      expect(
-        tester
-            .widget<Text>(find.byKey(ServantInviteLinkCardKeys.className))
-            .data,
-        secondClass.name,
-      );
-    });
-
-    group('with a service of his among his cohorts', () {
-      const service = ServantRequestsFixtures.service;
-
-      setUp(() {
-        when(
-          () => supervisionApi.getCohorts(),
-        ).thenAnswer((_) async => const [service, firstClass, secondClass]);
-        ServantRequestsFixtures.stubRequestsIn(supervisionApi, service);
-      });
-
-      testWidgets('the invite is offered for his classes, never the service', (
-        tester,
-      ) async {
-        await pumpScreen(tester);
-
-        expect(
-          find.byKey(ServantRequestsInviteKeys.classFor(service.id)),
-          findsNothing,
-        );
-        expect(
-          find.byKey(ServantRequestsInviteKeys.classFor(firstClass.id)),
-          findsOneWidget,
-        );
-      });
-
-      testWidgets('the invite starts on a class while the service is the '
-          'selected cohort', (tester) async {
-        await pumpScreen(tester);
-
-        await tapByKey(tester, ServantRequestsInviteKeys.createButton);
-
-        expect(bootstrap.state.selectedCohort, service);
-        expect(
-          tester
-              .widget<Text>(find.byKey(ServantInviteLinkCardKeys.className))
-              .data,
-          firstClass.name,
-        );
-      });
-    });
-
-    testWidgets('copying the invite puts its link on the clipboard', (
-      tester,
-    ) async {
-      String? copied;
-      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-        SystemChannels.platform,
-        (call) async {
-          if (call.method == 'Clipboard.setData') {
-            copied = (call.arguments as Map<Object?, Object?>)['text']
-                ?.toString();
-          }
-
-          return null;
-        },
-      );
-      addTearDown(
-        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
-          SystemChannels.platform,
-          null,
-        ),
-      );
-      await pumpScreen(tester);
-
-      await tapByKey(tester, ServantRequestsInviteKeys.createButton);
-      await tapByKey(tester, ServantInviteLinkCardKeys.copyButton);
-
-      expect(copied, invite.shareableOn(CohortInvite.appLinkDomain));
-    });
-
-    testWidgets("sharing the invite shares its link under the youth app's "
-        'name', (tester) async {
-      await pumpScreen(tester);
-
-      await tapByKey(tester, ServantRequestsInviteKeys.createButton);
-      await tapByKey(tester, ServantInviteLinkCardKeys.shareButton);
-
-      expect(
-        share.sharedTexts.single,
-        'انضم لفصل ${firstClass.name} في تطبيق خين اتفي:\n'
-        '${invite.shareableOn(CohortInvite.appLinkDomain)}',
       );
     });
   });

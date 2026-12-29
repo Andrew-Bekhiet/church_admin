@@ -9,12 +9,6 @@ class ForgotPasswordScreen extends StatefulWidget {
   State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
 }
 
-final class ForgotPasswordScreenKeys {
-  static const emailFieldKey = Key('Email Field Key');
-  static const sendResetLinkButtonKey = Key('Send Reset Link Button Key');
-  static const backButtonKey = Key('Back Button Key');
-}
-
 class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
@@ -57,7 +51,7 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             keyboardType: TextInputType.emailAddress,
                             autofillHints: const [AutofillHints.email],
                             textInputAction: TextInputAction.done,
-                            onFieldSubmitted: (value) => _sendResetLink(),
+                            onFieldSubmitted: (_) => _sendResetLink(),
                             autovalidateMode: AutovalidateMode.onUnfocus,
                             validator: (email) {
                               if (email == null || email.isEmpty) {
@@ -101,9 +95,8 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
   }
 
   Future<void> _sendResetLink() async {
-    if (!_formKey.currentState!.validate() || _authBloc.state is AuthLoading) {
-      return;
-    }
+    final isFormValid = _formKey.currentState?.validate() ?? false;
+    if (!isFormValid || _authBloc.state is AuthLoading) return;
 
     _authBloc.add(
       SendPasswordResetEmail(
@@ -124,4 +117,19 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
       setState(() => _sent = true);
     }
   }
+}
+
+final class ForgotPasswordScreenKeys extends WidgetKeys {
+  static const emailFieldKey = ValueKey((
+    ForgotPasswordScreenKeys,
+    #emailFieldKey,
+  ));
+  static const sendResetLinkButtonKey = ValueKey((
+    ForgotPasswordScreenKeys,
+    #sendResetLinkButtonKey,
+  ));
+  static const backButtonKey = ValueKey((
+    ForgotPasswordScreenKeys,
+    #backButtonKey,
+  ));
 }

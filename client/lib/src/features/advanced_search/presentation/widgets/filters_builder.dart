@@ -31,11 +31,12 @@ class FiltersBuilder extends StatelessWidget {
             filter: filter,
             onFieldChanged: (field) {
               final Filter newFilter;
-              if (field.operators.isEmpty ||
-                  !(field.fieldQueryableType?.isSelectableAsReference ??
-                      true)) {
+              final fieldType = field.fieldQueryableType;
+              if (fieldType != null &&
+                  (field.operators.isEmpty ||
+                      !fieldType.isSelectableAsReference)) {
                 final newField = field.redirectTo(
-                  field.fieldQueryableType!.filterableFields.firstWhere(
+                  fieldType.filterableFields.firstWhere(
                     (f) =>
                         f.operators.isNotEmpty ||
                         (f.fieldQueryableType?.isSelectableAsReference ??
@@ -47,8 +48,11 @@ class FiltersBuilder extends StatelessWidget {
                   newField.operators.first,
                   null,
                 );
+              } else if (field.operators.firstOrNull
+                  case final firstOperator?) {
+                newFilter = Filter(field, firstOperator, null);
               } else {
-                newFilter = Filter(field, field.operators.first, null);
+                return;
               }
 
               onChanged(
@@ -78,7 +82,7 @@ class FiltersBuilder extends StatelessWidget {
               );
             },
             onFilterRemoved: () {
-              onChanged(filters.whereIndexed((j, e) => i != j).toList());
+              onChanged(filters.whereIndexed((j, _) => i != j).toList());
             },
           ),
         ),

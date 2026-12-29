@@ -14,7 +14,7 @@ class AreaUpdateHelper {
     areaId: newArea.id.toUuid(),
     newArea: Input_AreasSetInput.fromJson(_areaDelta),
     updateLastVisit: _insertHistoryVisitHistoryOne,
-    lastVisit: _insertHistoryVisitHistoryOne ? newArea.lastVisit!.time : null,
+    lastVisit: _insertHistoryVisitHistoryOne ? newArea.lastVisit?.time : null,
   );
 
   AreaUpdateHelper({required this.newArea, required this.oldArea})

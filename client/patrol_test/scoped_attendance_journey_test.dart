@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'support/attendance_e2e_backend.dart';
 import 'support/e2e_app.dart';
+import 'support/e2e_clock.dart';
 import 'support/e2e_journey.dart';
 import 'support/record_attendance_robot.dart';
 import 'support/scoped_attendance_seed.dart';
@@ -72,7 +73,7 @@ void main() {
       );
       expect(todaysRecord.asServant, isFalse);
       expect(DateUtils.dateOnly(todaysRecord.datetime), today);
-      expect(todaysRecord.datetime.isAfter(DateTime.now()), isFalse);
+      expect(todaysRecord.datetime.isAfter(E2eClock.now()), isFalse);
 
       step('persons and servants meeting: every servant of the service');
       expect(robot.canSwitchAudience, isTrue);

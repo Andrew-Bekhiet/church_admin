@@ -12,7 +12,7 @@ class NotificationDetailsDialog extends StatelessWidget {
       .streamSingleById(id: notification.senderUID)
       .first;
 
-  void Function() _onQueryTap(BuildContext context, dynamic rawQueryData) {
+  AdvancedQuery _queryOf(dynamic rawQueryData) {
     var queryData = rawQueryData;
 
     if (queryData is String) {
@@ -21,12 +21,12 @@ class NotificationDetailsDialog extends StatelessWidget {
       queryData = queryData.cast<String, dynamic>();
     }
 
-    final query = AdvancedQuery.fromJson(queryData);
+    return AdvancedQuery.fromJson(queryData as Map<String, Object?>);
+  }
 
-    return () {
-      AnalyticsService.I.track(NotificationSearchResultsOpen(notification));
-      unawaited(AdvancedSearchRoute(initialQuery: query).push(context));
-    };
+  void _openResultsOf(AdvancedQuery query, BuildContext context) {
+    AnalyticsService.I.track(NotificationSearchResultsOpen(notification));
+    unawaited(AdvancedSearchRoute(initialQuery: query).push(context));
   }
 
   NotificationDetailsDialog({
@@ -36,8 +36,14 @@ class NotificationDetailsDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final rawQuery = notification.additionalData?['query'];
+    final query = rawQuery == null ? null : _queryOf(rawQuery);
+
     return AlertDialog(
-      title: Text(notification.title),
+      title: Text(
+        notification.title,
+        key: NotificationDetailsDialogKeys.title,
+      ),
       content: SizedBox(
         width: MediaQuery.sizeOf(context).width * 0.85,
         child: Column(
@@ -73,12 +79,9 @@ class NotificationDetailsDialog extends StatelessWidget {
         ),
       ),
       actions: [
-        if (notification.additionalData?['query'] != null)
+        if (query != null)
           FilledButton(
-            onPressed: _onQueryTap(
-              context,
-              notification.additionalData!['query'],
-            ),
+            onPressed: () => _openResultsOf(query, context),
             child: const Text('فتح نتائج البحث'),
           ),
         FilledButton(
@@ -88,4 +91,8 @@ class NotificationDetailsDialog extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class NotificationDetailsDialogKeys extends WidgetKeys {
+  static const Key title = ValueKey((NotificationDetailsDialogKeys, #title));
 }
