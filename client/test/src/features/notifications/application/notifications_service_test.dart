@@ -1,24 +1,16 @@
-import 'dart:async';
 import 'dart:collection';
-import 'dart:ui';
 
-import 'package:android_alarm_manager_plus/android_alarm_manager_plus.dart';
 import 'package:church_admin/church_admin.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_cache_manager/file.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:permission_handler_platform_interface/permission_handler_platform_interface.dart';
-import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
-import '../../../fakes/fake_logging_service.dart';
-import '../../../fakes/fake_signed_in_auth_repository.dart';
-import '../../../fakes/recording_analytics_provider.dart';
+import '../support/notifications_service_fixture.dart';
 import 'notifications_service_test.mocks.dart';
 
 @GenerateNiceMocks([
@@ -39,12 +31,14 @@ import 'notifications_service_test.mocks.dart';
   MockSpec<File>(),
 ])
 void main() {
+  final now = DateTime.utc(2026, 11, 18);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group(
     'Notifications Service =>',
     () {
-      setUp(_setUp);
+      setUp(NotificationsServiceFixture.setUp);
       tearDown(resetGlobalProviderContainer);
 
       group(
@@ -53,7 +47,7 @@ void main() {
           test(
             'true',
             () async {
-              final unit = _createNewUnit();
+              final unit = NotificationsServiceFixture.createNewUnit();
               addTearDown(unit.dispose);
 
               await expectLater(
@@ -75,7 +69,7 @@ void main() {
           test(
             '(false: denied device notifications)',
             () async {
-              final unit = _createNewUnit();
+              final unit = NotificationsServiceFixture.createNewUnit();
               addTearDown(unit.dispose);
 
               when(
@@ -109,7 +103,7 @@ void main() {
           test(
             '(false: denied FCM notifications)',
             () async {
-              final unit = _createNewUnit();
+              final unit = NotificationsServiceFixture.createNewUnit();
               addTearDown(unit.dispose);
 
               final notificationSettings = MockNotificationSettings();
@@ -175,7 +169,7 @@ void main() {
                 title: 'title',
                 body: 'body',
                 senderUID: 'senderUID',
-                sentTime: DateTime.now().subtract(const Duration(minutes: 4)),
+                sentTime: now.subtract(const Duration(minutes: 4)),
                 additionalData: const {},
                 type: NotificationType.local,
                 imageURL: imageURL,
@@ -212,7 +206,7 @@ void main() {
                 title: 'title',
                 body: 'body',
                 senderUID: 'senderUID',
-                sentTime: DateTime.now().subtract(const Duration(minutes: 4)),
+                sentTime: now.subtract(const Duration(minutes: 4)),
                 additionalData: const {},
                 type: NotificationType.local,
               );
@@ -234,7 +228,7 @@ void main() {
       test(
         'notify',
         () async {
-          final unit = _createNewUnit();
+          final unit = NotificationsServiceFixture.createNewUnit();
           addTearDown(unit.dispose);
 
           final notification = Notification(
@@ -242,7 +236,7 @@ void main() {
             title: 'title',
             body: 'body',
             senderUID: 'senderUID',
-            sentTime: DateTime.now().subtract(const Duration(minutes: 4)),
+            sentTime: now.subtract(const Duration(minutes: 4)),
             additionalData: HashMap(),
             type: NotificationType.local,
           );
@@ -289,7 +283,7 @@ void main() {
       test(
         'pausing/resuming listeners',
         () {
-          final unit = _createNewUnit();
+          final unit = NotificationsServiceFixture.createNewUnit();
           addTearDown(unit.dispose);
 
           expect(unit.isPaused, isTrue);
@@ -301,702 +295,6 @@ void main() {
           expect(unit.isPaused, isFalse);
         },
       );
-
-      group(
-        'getInitialNotification =>',
-        () {
-          test(
-            'Remote',
-            () async {
-              final unit = _createNewUnit();
-              addTearDown(unit.dispose);
-
-              final sentTime = DateTime.utc(2026, 11, 18);
-
-              final initialRemoteMessage = RemoteMessage(
-                notification: const RemoteNotification(
-                  title: 'title',
-                  body: 'body',
-                ),
-                data: {'aa': 'bb', 'senderUID': 'foobar'},
-                messageId: 'foo',
-                sentTime: sentTime,
-              );
-
-              when(
-                globalProviderContainer
-                    .read(firebaseMessagingProvider)
-                    .getInitialMessage(),
-              ).thenAnswer((_) async => initialRemoteMessage);
-
-              await expectLater(
-                unit.getInitialNotification(),
-                completion(
-                  Notification(
-                    id: 'foo',
-                    title: 'title',
-                    body: 'body',
-                    sentTime: sentTime,
-                    senderUID: 'foobar',
-                    additionalData: const {'aa': 'bb', 'senderUID': 'foobar'},
-                  ),
-                ),
-              );
-            },
-          );
-
-          test(
-            'Local',
-            () async {
-              final unit = _createNewUnit();
-              addTearDown(unit.dispose);
-
-              const notificationId = 'smth';
-
-              final expectedNotification = Notification(
-                id: notificationId,
-                body: 'body',
-                title: 'title',
-                sentTime: DateTime.now(),
-                senderUID: 'foobar',
-              );
-
-              when(
-                globalProviderContainer
-                    .read(localNotificationsPluginProvider)
-                    .getNotificationAppLaunchDetails(),
-              ).thenAnswer(
-                (_) async => const NotificationAppLaunchDetails(
-                  true,
-                  notificationResponse: NotificationResponse(
-                    notificationResponseType:
-                        NotificationResponseType.selectedNotification,
-                    payload: notificationId,
-                  ),
-                ),
-              );
-
-              when(
-                globalProviderContainer
-                    .read(notificationsStorageProvider)
-                    .readNotification(notificationId),
-              ).thenAnswer((_) async => expectedNotification);
-
-              await expectLater(
-                unit.getInitialNotification(),
-                completion(expectedNotification),
-              );
-            },
-          );
-
-          test(
-            'onNotificationTapStream',
-            () async {
-              final onMessageOpenedAppStream =
-                  StreamController<RemoteMessage>();
-              final onForegroundMessageStream =
-                  StreamController<RemoteMessage>();
-
-              final unit = NotificationsService(
-                authRepository: FakeSignedInAuthRepository(isSignedIn: true),
-                analyticsService: AnalyticsService(
-                  [RecordingAnalyticsProvider()],
-                  FakeLoggingService(),
-                ),
-                thisDevicePushRegistration: globalProviderContainer.read(
-                  thisDevicePushRegistrationProvider,
-                ),
-                settings: MockNotificationsSettingsStorage(),
-                localNotificationsPlugin: globalProviderContainer.read(
-                  localNotificationsPluginProvider,
-                ),
-                firebaseMessaging: globalProviderContainer.read(
-                  firebaseMessagingProvider,
-                ),
-                onMessageOpenedAppStream: onMessageOpenedAppStream.stream,
-                onForegroundMessageStream: onForegroundMessageStream.stream,
-              );
-              addTearDown(unit.dispose);
-              addTearDown(onMessageOpenedAppStream.close);
-              addTearDown(onForegroundMessageStream.close);
-
-              final expectedInitialNotification = Notification(
-                id: 'smth',
-                body: 'body',
-                title: 'title',
-                sentTime: DateTime.now(),
-                senderUID: 'foobar',
-              );
-
-              _mockLocalInitialNotification(expectedInitialNotification);
-
-              final expectedNotifications = [
-                Notification(
-                  id: '1',
-                  body: 'body',
-                  title: 'title',
-                  sentTime: DateTime.now(),
-                  senderUID: 'foobar',
-                  additionalData: const {'senderUID': 'foobar'},
-                ),
-                Notification(
-                  id: '2',
-                  body: 'body',
-                  title: 'title',
-                  sentTime: DateTime.now(),
-                  senderUID: 'foobar',
-                  additionalData: const {'senderUID': 'foobar'},
-                ),
-                Notification(
-                  id: '3',
-                  body: 'body',
-                  title: 'title',
-                  sentTime: DateTime.now(),
-                  senderUID: 'foobar',
-                  additionalData: const {'senderUID': 'foobar'},
-                ),
-              ];
-
-              await expectLater(
-                unit.onNotificationTapStream.timeout(
-                  const Duration(seconds: 2),
-                ),
-                emitsError(isA<TimeoutException>()),
-              );
-
-              unit.resumeListeners();
-
-              expect(
-                unit.onNotificationTapStream,
-                emitsInOrder(
-                  [expectedInitialNotification, expectedNotifications[1]],
-                ),
-              );
-
-              onForegroundMessageStream.add(
-                RemoteMessage(
-                  messageId: '1',
-                  sentTime: expectedNotifications[0].sentTime,
-                  data: {'senderUID': 'foobar'},
-                  notification: const RemoteNotification(
-                    body: 'body',
-                    title: 'title',
-                  ),
-                ),
-              );
-
-              await Future.delayed(Duration.zero);
-
-              onMessageOpenedAppStream.add(
-                RemoteMessage(
-                  messageId: '2',
-                  sentTime: expectedNotifications[1].sentTime,
-                  data: {'senderUID': 'foobar'},
-                  notification: const RemoteNotification(
-                    body: 'body',
-                    title: 'title',
-                  ),
-                ),
-              );
-              await Future.delayed(Duration.zero);
-
-              onForegroundMessageStream.add(
-                RemoteMessage(
-                  messageId: '3',
-                  sentTime: expectedNotifications[2].sentTime,
-                  data: {'senderUID': 'foobar'},
-                  notification: const RemoteNotification(
-                    body: 'body',
-                    title: 'title',
-                  ),
-                ),
-              );
-
-              await Future.delayed(Duration.zero);
-
-              final localNotificationsPlugin = globalProviderContainer.read(
-                localNotificationsPluginProvider,
-              );
-
-              verifyInOrder(
-                [
-                  localNotificationsPlugin.getNotificationAppLaunchDetails(),
-                  localNotificationsPlugin.show(
-                    id: expectedNotifications[0].hashCode,
-                    title: expectedNotifications[0].title,
-                    body: expectedNotifications[0].body,
-                    notificationDetails:
-                        await NotificationsService.notificationsDetailsFor(
-                          expectedNotifications[0],
-                        ),
-                    payload: expectedNotifications[0].id,
-                  ),
-                  localNotificationsPlugin.show(
-                    id: expectedNotifications[2].hashCode,
-                    title: expectedNotifications[2].title,
-                    body: expectedNotifications[2].body,
-                    notificationDetails:
-                        await NotificationsService.notificationsDetailsFor(
-                          expectedNotifications[2],
-                        ),
-                    payload: expectedNotifications[2].id,
-                  ),
-                ],
-              );
-            },
-          );
-        },
-      );
-
-      group(
-        'onBackgroundMessageReceived',
-        () {
-          test(
-            'manualRemotePush',
-            () async {
-              final remoteMessage = RemoteMessage(
-                messageId: '1',
-                sentTime: DateTime.now(),
-                data: {
-                  'senderUID': 'foobar',
-                  'title': 'asasa',
-                  'body': 'asasas',
-                  'type': NotificationType.manualPushRemote.name,
-                },
-              );
-
-              final expectedNotification = Notification.fromRemoteMessage(
-                remoteMessage,
-              );
-
-              await NotificationsServiceCallbacks.onBackgroundMessageReceived(
-                remoteMessage,
-              );
-
-              verify(
-                NotificationsStorage.I.writeNotification(expectedNotification),
-              );
-              verify(
-                NotificationsService.I.notify(
-                  expectedNotification,
-                  notificationDetails:
-                      await NotificationsService.notificationsDetailsFor(
-                        expectedNotification,
-                      ),
-                ),
-              );
-            },
-          );
-
-          test(
-            'remote',
-            () async {
-              final remoteMessage = RemoteMessage(
-                messageId: '1',
-                sentTime: DateTime.now(),
-                data: {
-                  'senderUID': 'foobar',
-                  'type': NotificationType.remote.name,
-                },
-                notification: const RemoteNotification(
-                  body: 'body',
-                  title: 'title',
-                ),
-              );
-
-              final expectedNotification = Notification.fromRemoteMessage(
-                remoteMessage,
-              );
-
-              await NotificationsServiceCallbacks.onBackgroundMessageReceived(
-                remoteMessage,
-              );
-
-              verify(
-                NotificationsStorage.I.writeNotification(expectedNotification),
-              );
-              verifyNever(
-                (NotificationsService.I as MockNotificationsService).notify(
-                  any,
-                  notificationDetails: anyNamed('notificationDetails'),
-                  id: anyNamed('id'),
-                ),
-              );
-            },
-          );
-
-          test(
-            'triggerShorebirdUpdate',
-            () async {
-              final remoteMessage = RemoteMessage(
-                messageId: '1',
-                sentTime: DateTime.now(),
-                data: {
-                  'senderUID': 'foobar',
-                  'type': NotificationType.triggerShorebirdUpdate.name,
-                },
-                notification: const RemoteNotification(
-                  body: 'body',
-                  title: 'title',
-                ),
-              );
-
-              final expectedNotification = Notification.fromRemoteMessage(
-                remoteMessage,
-              );
-
-              await NotificationsServiceCallbacks.onBackgroundMessageReceived(
-                remoteMessage,
-              );
-
-              verifyNever(
-                (NotificationsService.I as MockNotificationsService).notify(
-                  any,
-                  notificationDetails: anyNamed('notificationDetails'),
-                  id: anyNamed('id'),
-                ),
-              );
-              verifyNever(
-                NotificationsStorage.I.writeNotification(expectedNotification),
-              );
-            },
-          );
-        },
-      );
-
-      group(
-        'Schedule Notifications',
-        () {
-          test(
-            'scheduleBirthDayNotification',
-            () async {
-              MethodCall? capturedCall;
-              _setUpAlarmManagerPlatformChannel((call) async {
-                capturedCall = call;
-                return true;
-              });
-
-              final unit = _createNewUnit();
-
-              const notificationSetting = NotificationSetting(
-                hours: 4,
-                minutes: 5,
-                intervalInDays: 2,
-              );
-              await unit.scheduleBirthDayNotification(notificationSetting);
-
-              verify(
-                NotificationsSettingsStorage.I.setBirthDayTime(
-                  notificationSetting,
-                ),
-              );
-
-              expect(capturedCall, isNotNull);
-              expect(capturedCall!.method, 'Alarm.periodic');
-              expect(
-                capturedCall!.arguments,
-                _callArgumentsMatchFor(
-                  intervalInMilliseconds: twoDaysInMilliseconds,
-                  name: 'BirthDay',
-                  callback:
-                      NotificationsServiceCallbacks.showBirthDayNotification,
-                ),
-              );
-            },
-          );
-
-          test(
-            'scheduleAttendanceNotification',
-            () async {
-              MethodCall? capturedCall;
-              _setUpAlarmManagerPlatformChannel((call) async {
-                capturedCall = call;
-                return true;
-              });
-
-              final unit = _createNewUnit();
-
-              const notificationSetting = NotificationSetting(
-                hours: 4,
-                minutes: 5,
-                intervalInDays: 2,
-              );
-              await unit.scheduleAttendanceNotification(notificationSetting);
-
-              verify(
-                NotificationsSettingsStorage.I.setAttendanceTime(
-                  notificationSetting,
-                ),
-              );
-
-              expect(capturedCall, isNotNull);
-              expect(capturedCall!.method, 'Alarm.periodic');
-              expect(
-                capturedCall!.arguments,
-                _callArgumentsMatchFor(
-                  intervalInMilliseconds: twoDaysInMilliseconds,
-                  name: 'Attendance',
-                  callback:
-                      NotificationsServiceCallbacks.showAttendanceNotification,
-                ),
-              );
-            },
-          );
-
-          test(
-            'scheduleKodasNotification',
-            () async {
-              MethodCall? capturedCall;
-              _setUpAlarmManagerPlatformChannel((call) async {
-                capturedCall = call;
-                return true;
-              });
-
-              final unit = _createNewUnit();
-
-              const notificationSetting = NotificationSetting(
-                hours: 4,
-                minutes: 5,
-                intervalInDays: 2,
-              );
-              await unit.scheduleKodasNotification(notificationSetting);
-
-              verify(
-                NotificationsSettingsStorage.I.setKodasTime(
-                  notificationSetting,
-                ),
-              );
-
-              expect(capturedCall, isNotNull);
-              expect(capturedCall!.method, 'Alarm.periodic');
-              expect(
-                capturedCall!.arguments,
-                _callArgumentsMatchFor(
-                  intervalInMilliseconds: twoDaysInMilliseconds,
-                  name: 'Kodas',
-                  callback: NotificationsServiceCallbacks.showKodasNotification,
-                ),
-              );
-            },
-          );
-
-          test(
-            'scheduleConfessionNotification',
-            () async {
-              MethodCall? capturedCall;
-              _setUpAlarmManagerPlatformChannel((call) async {
-                capturedCall = call;
-                return true;
-              });
-
-              final unit = _createNewUnit();
-
-              const notificationSetting = NotificationSetting(
-                hours: 4,
-                minutes: 5,
-                intervalInDays: 2,
-              );
-              await unit.scheduleConfessionNotification(notificationSetting);
-
-              verify(
-                NotificationsSettingsStorage.I.setConfessionTime(
-                  notificationSetting,
-                ),
-              );
-
-              expect(capturedCall, isNotNull);
-              expect(capturedCall!.method, 'Alarm.periodic');
-              expect(
-                capturedCall!.arguments,
-                _callArgumentsMatchFor(
-                  intervalInMilliseconds: twoDaysInMilliseconds,
-                  name: 'Confession',
-                  callback:
-                      NotificationsServiceCallbacks.showConfessionNotification,
-                ),
-              );
-            },
-          );
-        },
-      );
     },
   );
 }
-
-void _mockLocalInitialNotification(Notification expectedInitialNotification) {
-  when(
-    globalProviderContainer
-        .read(localNotificationsPluginProvider)
-        .getNotificationAppLaunchDetails(),
-  ).thenAnswer(
-    (_) async => NotificationAppLaunchDetails(
-      true,
-      notificationResponse: NotificationResponse(
-        notificationResponseType: NotificationResponseType.selectedNotification,
-        payload: expectedInitialNotification.id,
-      ),
-    ),
-  );
-
-  when(
-    globalProviderContainer
-        .read(notificationsStorageProvider)
-        .readNotification(expectedInitialNotification.id),
-  ).thenAnswer((_) async => expectedInitialNotification);
-}
-
-const twoDaysInMilliseconds = 172800000;
-
-List<Object> _callArgumentsMatchFor({
-  required int intervalInMilliseconds,
-  required String name,
-  required VoidCallback callback,
-}) {
-  return [
-    name.hashCode,
-    true,
-    true,
-    true,
-    anything,
-    intervalInMilliseconds,
-    true,
-    PluginUtilities.getCallbackHandle(callback)!.toRawHandle(),
-    {},
-  ];
-}
-
-NotificationsService _createNewUnit() {
-  return NotificationsService(
-    authRepository: FakeSignedInAuthRepository(isSignedIn: true),
-    analyticsService: AnalyticsService(
-      [RecordingAnalyticsProvider()],
-      FakeLoggingService(),
-    ),
-    thisDevicePushRegistration: globalProviderContainer.read(
-      thisDevicePushRegistrationProvider,
-    ),
-    localNotificationsPlugin: globalProviderContainer.read(
-      localNotificationsPluginProvider,
-    ),
-    firebaseMessaging: globalProviderContainer.read(firebaseMessagingProvider),
-    onForegroundMessageStream: const Stream.empty(),
-    onMessageOpenedAppStream: const Stream.empty(),
-  );
-}
-
-Future<void> _setUp() async {
-  await _setUpPermissionHandler();
-
-  final overrides = [
-    _setUpInitializationService(),
-    await _setUpFirebaseMessaging(),
-    _setUpLocalNotificationsPlugin(),
-    _setUpAuthBloc(),
-    _setUpDatabaseService(),
-    _setUpFunctionsService(),
-    _setUpStorage(),
-    _setUpNotificationsService(),
-    _setUpNotificationsSettingsStorage(),
-    _setUpCacheManager(),
-    _setUpCurrentPlatformService(),
-  ];
-
-  initGlobalProviderContainer(overrides);
-}
-
-Override _setUpInitializationService() {
-  return initializationServiceProvider.overrideWithValue(
-    MockInitializationService(),
-  );
-}
-
-Override _setUpStorage() {
-  return notificationsStorageProvider.overrideWithValue(
-    MockNotificationsStorage(),
-  );
-}
-
-Override _setUpFunctionsService() {
-  return functionsServiceProvider.overrideWithValue(MockFunctionsService());
-}
-
-Override _setUpDatabaseService() {
-  return databaseServiceProvider.overrideWithValue(MockDatabaseService());
-}
-
-Override _setUpAuthBloc() {
-  final mockAuthBloc = MockAuthBloc();
-
-  when(mockAuthBloc.isSignedIn).thenReturn(true);
-
-  return authBlocProvider.overrideWithValue(mockAuthBloc);
-}
-
-Override _setUpLocalNotificationsPlugin() {
-  return localNotificationsPluginProvider.overrideWithValue(
-    MockFlutterLocalNotificationsPlugin(),
-  );
-}
-
-Future<Override> _setUpFirebaseMessaging() async {
-  final notificationSettings = MockNotificationSettings();
-  when(
-    notificationSettings.authorizationStatus,
-  ).thenReturn(AuthorizationStatus.authorized);
-
-  final mockFirebaseMessaging = MockFirebaseMessaging();
-  when(mockFirebaseMessaging.requestPermission()).thenAnswer(
-    (_) async => notificationSettings,
-  );
-
-  return firebaseMessagingProvider.overrideWithValue(mockFirebaseMessaging);
-}
-
-Future<void> _setUpPermissionHandler() async {
-  final mockPermissionHandlerPlatform = MockPermissionHandlerPlatform();
-
-  when(
-    mockPermissionHandlerPlatform.requestPermissions(any),
-  ).thenAnswer(
-    (i) async => {i.positionalArguments[0][0]: PermissionStatus.granted},
-  );
-
-  PermissionHandlerPlatform.instance = mockPermissionHandlerPlatform;
-}
-
-Override _setUpNotificationsService() {
-  final notificationsService = MockNotificationsService();
-
-  return notificationsServiceProvider.overrideWithValue(notificationsService);
-}
-
-void _setUpAlarmManagerPlatformChannel(
-  Future<dynamic> Function(MethodCall) onMethodCall,
-) {
-  TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-      .setMockMethodCallHandler(
-        AndroidAlarmManager.channel,
-        onMethodCall,
-      );
-}
-
-Override _setUpNotificationsSettingsStorage() {
-  return notificationsSettingsProvider.overrideWithValue(
-    MockNotificationsSettingsStorage(),
-  );
-}
-
-Override _setUpCacheManager() {
-  return baseCacheManagerProvider.overrideWithValue(
-    MockBaseCacheManager(),
-  );
-}
-
-Override _setUpCurrentPlatformService() {
-  return currentPlatformServiceProvider.overrideWithValue(
-    const CurrentPlatformService(PlatformValue.android),
-  );
-}
-
-class MockPermissionHandlerPlatform extends PermissionHandlerPlatform_
-    with MockPlatformInterfaceMixin {}

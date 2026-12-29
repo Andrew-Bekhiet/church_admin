@@ -24,8 +24,7 @@ abstract class SendMessageBulkAction extends BulkAction<Person> {
   Future<void> run(BuildContext context, Set<Person> selected) =>
       Navigator.of(context).push(
         MaterialPageRoute<void>(
-          builder: (context) =>
-              SendMessageScreen(persons: selected, action: this),
+          builder: (_) => SendMessageScreen(persons: selected, action: this),
         ),
       );
 }

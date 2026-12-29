@@ -15,4 +15,7 @@ enum CoreCohortKind {
   final String? rulesLabel;
 
   const CoreCohortKind(this.wireName, this.label, {this.rulesLabel});
+
+  /// [name] after [label], unless it starts with it.
+  String named(String name) => name.startsWith(label) ? name : '$label $name';
 }

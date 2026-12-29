@@ -40,6 +40,7 @@ class ViewableObjectAppBarPhoto extends StatelessWidget {
         child: IconTheme(
           data: IconTheme.of(context).copyWith(color: foregroundColor),
           child: GestureDetector(
+            key: ViewableObjectAppBarPhotoKeys.tappablePhoto,
             onTap: onTap,
             child: AbsorbPointer(
               absorbing: onTap != null,
@@ -57,4 +58,11 @@ class ViewableObjectAppBarPhoto extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ViewableObjectAppBarPhotoKeys extends WidgetKeys {
+  static const Key tappablePhoto = ValueKey((
+    ViewableObjectAppBarPhotoKeys,
+    #tappablePhoto,
+  ));
 }

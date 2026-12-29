@@ -182,10 +182,16 @@ void main() {
           featureFlags: groupRulesOn,
         );
       },
-      seed: () => ServantMemberEncouraged.from(loaded),
+      seed: () => ServantMemberLoaded.from(
+        loaded,
+        encouragementSent: true,
+        outcome: const EncouragementSent(),
+      ),
       act: (cubit) => cubit.reloadRule(linkedSummary.personRef),
       expect: () => [
-        isA<ServantMemberEncouraged>().having((s) => s.rule, 'rule', rule),
+        isA<ServantMemberLoaded>()
+            .having((s) => s.rule, 'rule', rule)
+            .having((s) => s.outcome, 'outcome', const EncouragementSent()),
       ],
     );
 

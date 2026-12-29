@@ -10,7 +10,7 @@ void main() {
     'colorFromInt',
     () {
       final color = Color(random.nextInt(0xffffffff));
-      expect(colorFromInt(color.argbValue), color);
+      expect(colorFromInt(color.toARGB32()), color);
 
       expect(colorFromInt(null), null);
     },
@@ -20,7 +20,7 @@ void main() {
     'colorToInt',
     () {
       final color = Color(random.nextInt(0xffffffff));
-      expect(colorToInt(color), color.argbValue);
+      expect(colorToInt(color), color.toARGB32());
 
       expect(colorToInt(null), null);
     },

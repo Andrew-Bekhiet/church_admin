@@ -18,7 +18,7 @@ class QualificationsDAO extends DAOBase<Qualification>
       CreateObjectConfig(
         document: documentNodeMutationcreateQualification,
         varsConstructor: _createQualificationVarsConstructor,
-        parserFn: db.parser.singleParser(fromJson),
+        parserFn: (data) => db.parser.parseSingle(data, fromJson),
       );
 
   QualificationsDAO({

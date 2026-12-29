@@ -8,6 +8,7 @@ import 'support/e2e_admin_scope.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/exported_workbook.dart';
 
@@ -37,7 +38,7 @@ void main() {
         residentId: _,
         streetName: exportableStreetName,
         familyName: exportableFamilyName,
-      ) = await E2eBackend.insertAreaWithResident(
+      ) = await E2eSeed.insertAreaWithResident(
         'منطقة التصدير',
         residentName: exportableAreaResident,
         locationTag: 'الأول',
@@ -47,7 +48,7 @@ void main() {
         residentId: _,
         streetName: otherStreetName,
         familyName: otherFamilyName,
-      ) = await E2eBackend.insertAreaWithResident(
+      ) = await E2eSeed.insertAreaWithResident(
         'منطقة بلا تصدير',
         residentName: otherAreaResident,
         locationTag: 'الثاني',
@@ -56,19 +57,19 @@ void main() {
         'خدمة ثانوي',
       );
       final otherServiceId = await E2eBackend.serviceIdByName('خدمة KG');
-      await E2eBackend.insertPerson(
+      await E2eSeed.insertPerson(
         exportableServicePerson,
         serviceName: 'خدمة ثانوي',
       );
-      await E2eBackend.insertPerson(
+      await E2eSeed.insertPerson(
         otherServicePerson,
         serviceName: 'خدمة KG',
       );
-      await E2eBackend.insertPerson(
+      await E2eSeed.insertPerson(
         noScopeServicePerson,
         serviceName: noScopeServiceName,
       );
-      await E2eBackend.insertPersonInFamilyWithoutAreaOrService(
+      await E2eSeed.insertPersonInFamilyWithoutAreaOrService(
         personInNoServiceOrArea,
         familyName: familyInNoArea,
       );

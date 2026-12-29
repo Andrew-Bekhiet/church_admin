@@ -9,7 +9,7 @@ void main() {
   late EditPersonScreenHarness harness;
 
   Finder nameInput() => find.descendant(
-    of: find.widgetWithText(TextField, 'الاسم'),
+    of: find.byKey(PersonEditIdentitySectionKeys.nameField),
     matching: find.byType(EditableText),
   );
 

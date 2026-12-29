@@ -12,10 +12,16 @@ class MyAccountRoute extends HomeChildRoute {
   Widget build(BuildContext context) {
     return BlocBuilder<AuthBloc, AuthState>(
       bloc: AuthBloc.I,
-      builder: (context, state) {
-        final authState = state.unwrapped;
+      builder: (_, state) {
+        final (userId, userData) = switch (state.unwrapped) {
+          AuthAuthenticated(:final authUser, :final userData) => (
+            userData?.uid ?? authUser.hasuraUserId,
+            userData,
+          ),
+          _ => (null, null),
+        };
 
-        if (authState is! AuthAuthenticated) {
+        if (userId == null) {
           return Scaffold(
             appBar: AppBar(),
             body: const Center(
@@ -24,10 +30,7 @@ class MyAccountRoute extends HomeChildRoute {
           );
         }
 
-        return ViewUser(
-          userId: authState.userData!.uid,
-          user: authState.userData,
-        );
+        return ViewUser(userId: userId, user: userData);
       },
     );
   }

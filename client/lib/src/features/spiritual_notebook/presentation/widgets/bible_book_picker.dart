@@ -79,8 +79,8 @@ class _BibleBookPickerState extends State<BibleBookPicker> {
     );
   }
 
-  /// [text] without the differences a search should not care about: the
-  /// alef's hamza, a final ya and ta marbuta.
+  // [text] without the differences a search should not care about: the
+  // alef's hamza, a final ya and ta marbuta.
   String _normalized(String text) => text
       .trim()
       .replaceAll(_alef, 'ا')

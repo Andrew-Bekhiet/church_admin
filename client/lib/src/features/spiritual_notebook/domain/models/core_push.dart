@@ -19,7 +19,7 @@ class CorePush with _$CorePush {
     _ => null,
   };
 
-  /// [key] of the push's `params`, sent as an object or as its JSON text.
+  // [key] of the push's `params`, sent as an object or as its JSON text.
   static Object? _inParams(Map<dynamic, dynamic> json, String key) =>
       switch (json['params']) {
         final Map<dynamic, dynamic> params => params[key],

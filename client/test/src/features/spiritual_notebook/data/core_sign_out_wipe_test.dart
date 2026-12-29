@@ -143,6 +143,29 @@ void main() {
       },
     );
 
+    test('leaves no answer he had begun on the phone', () async {
+      const id = AnswerDraftId(
+        profileId: 'profile-1',
+        day: '2026-12-10',
+        itemKey: 'q_1',
+      );
+      await AnswerDraftStore().write(
+        id,
+        const StoredAnswerDraft(
+          draft: AnswerDraft(text: 'كلام خاص'),
+          seen: SeenQuestion(text: '', visibility: AnswerVisibility.private),
+        ),
+      );
+      final storage = MockCoreSessionStorage();
+      when(storage.read).thenAnswer((_) async => storedTokens);
+      when(storage.clear).thenAnswer((_) async {});
+
+      signInAndOutKeepingSessionIn(storage);
+      await pumpEventQueue();
+
+      expect(await AnswerDraftStore().read(id), isNull);
+    });
+
     test('from any screen sends the marks queued offline to the Core while '
         'the user is still signed in', () async {
       final firebaseAuth = MockFirebaseAuth();

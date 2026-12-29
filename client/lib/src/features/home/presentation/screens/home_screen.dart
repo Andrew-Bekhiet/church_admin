@@ -34,7 +34,7 @@ class _HomeScreenState extends State<HomeScreen> {
       child: BlocListener<HomeCubit, HomeState>(
         listenWhen: (previous, current) =>
             previous.currentTabIndex != current.currentTabIndex,
-        listener: (context, state) {
+        listener: (_, state) {
           if (_pageController.hasClients &&
               _pageController.page?.round() != state.currentTabIndex) {
             _pageController.animateToPage(

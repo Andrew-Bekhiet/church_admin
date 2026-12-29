@@ -1,6 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../edit_object/edit_object_screen_harness.dart';
 
@@ -71,8 +72,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.text(ObjectEditError.familyOrLocationRequired.message),
-      findsOneWidget,
+      tester.errorIn(find.byKey(EditStoreScreenKeys.familyField)),
+      ObjectEditError.familyOrLocationRequired.message,
     );
     expect(harness.storesDAO.updates, isEmpty);
   });

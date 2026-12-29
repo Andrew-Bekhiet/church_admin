@@ -22,7 +22,7 @@ class PhoneContactLabelPicker extends StatelessWidget {
     Future<void> pickCustomName() async {
       final name = await showDialog<Object?>(
         context: context,
-        builder: (context) => PhoneFieldNameDialog(
+        builder: (_) => PhoneFieldNameDialog(
           canDelete: false,
           initialName: switch (label) {
             FreePhoneContactLabel(:final text) => text,
@@ -62,7 +62,7 @@ class PhoneContactLabelPicker extends StatelessWidget {
             child: const Text('اسم آخر...'),
           ),
       ],
-      builder: (context, controller, child) => ActionChip(
+      builder: (_, controller, _) => ActionChip(
         avatar: Icon(switch (label) {
           FreePhoneContactLabel() => Symbols.call,
           RolePhoneContactLabel() => Symbols.family_restroom,
@@ -82,10 +82,16 @@ class PhoneContactLabelPicker extends StatelessWidget {
   }
 }
 
-abstract final class PhoneContactLabelPickerKeys {
-  static const Key plainItem = Key('phone_contact_label_picker_plain');
-  static const Key customItem = Key('phone_contact_label_picker_custom');
+abstract final class PhoneContactLabelPickerKeys extends WidgetKeys {
+  static const Key plainItem = ValueKey((
+    PhoneContactLabelPickerKeys,
+    #plainItem,
+  ));
+  static const Key customItem = ValueKey((
+    PhoneContactLabelPickerKeys,
+    #customItem,
+  ));
 
   static Key roleItem(String roleId) =>
-      Key('phone_contact_label_picker_role_$roleId');
+      ValueKey((PhoneContactLabelPickerKeys, #roleItem, roleId));
 }

@@ -48,9 +48,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), newName);
     await tester.pumpAndSettle();
-    await tester.tap(find.text('إضافة $newName'));
+    await tester.tap(find.byKey(MultiObjectSelectionFieldKeys.addCustomButton));
     await tester.pump();
-    await tester.tap(find.text('تم'));
+    await tester.tap(find.byKey(MultiObjectSelectionFieldKeys.doneButton));
     await tester.pumpAndSettle();
 
     creation.complete(Person(id: 'new', name: newName));

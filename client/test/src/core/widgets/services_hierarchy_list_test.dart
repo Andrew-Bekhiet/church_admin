@@ -11,6 +11,7 @@ import 'package:mockito/mockito.dart';
 import 'package:rxdart_ext/single.dart';
 
 import '../../material_ui_test_app.dart';
+import '../../shown_texts.dart';
 import 'services_hierarchy_list_test.mocks.dart';
 
 @GenerateNiceMocks(
@@ -21,14 +22,51 @@ import 'services_hierarchy_list_test.mocks.dart';
   ],
 )
 void main() {
+  final firstPrimary = StudyYear(order: 1, name: 'First Primary');
+  final class1 = Class(id: 'class-1', name: 'Class 1', studyYear: firstPrimary);
+  final class2 = Class(id: 'class-2', name: 'Class 2', studyYear: firstPrimary);
+  final class3 = Class(id: 'class-3', name: 'Class 1', studyYear: firstPrimary);
+  const group1 = Group(id: 'group-1', name: 'Group 1');
+  const group2 = Group(id: 'group-2', name: 'Group 2');
+  const group3 = Group(id: 'group-3', name: 'Group 1');
+  const group4 = Group(id: 'group-4', name: 'Group 2');
+
+  final service1 = Service(
+    id: 'service-1',
+    name: 'Service 1',
+    classes: [class1, class2],
+    groups: const [group1, group2],
+  );
+  final service2 = Service(
+    id: 'service-2',
+    name: 'Service 2',
+    classes: [class3],
+    groups: const [group3, group4],
+  );
+
   setUp(_setUp);
 
   tearDown(resetGlobalProviderContainer);
 
+  final studyYearTitle = find.byKey(
+    ServiceHierarchyClassesKeys.studyYearTitleFor(
+      firstPrimary,
+      class1.studyYearToOrder,
+    ),
+  );
+
+  Finder titleOf(ViewableWithID object) =>
+      find.byKey(ViewableObjectWidgetKeys.titleFor(object.id));
+
+  Key builtFor(String name) => ValueKey((#builtFor, name));
+
   testWidgets(
     'ServicesHierarchyList => Hierachy Expansion',
     (tester) async {
-      final mock = _createPaginatableStreamMock();
+      final mock = _createPaginatableStreamMock([
+        service1,
+        service2,
+      ]);
 
       final viewableObjectListController = ViewableObjectListController(
         objectsPaginatableStream: mock,
@@ -42,38 +80,47 @@ void main() {
         ),
       );
 
-      expect(find.text('Class 1'), findsNothing);
-      expect(find.text('Class 2'), findsNothing);
-      expect(find.text('Group 1'), findsNothing);
-      expect(find.text('Group 2'), findsNothing);
-      expect(find.text('First Primary'), findsNothing);
+      expect(titleOf(class1), findsNothing);
+      expect(titleOf(class2), findsNothing);
+      expect(titleOf(group1), findsNothing);
+      expect(titleOf(group2), findsNothing);
+      expect(studyYearTitle, findsNothing);
 
-      await tester.tap(find.text('Service 1'));
+      await tester.tap(
+        find.byKey(ServiceHierarchyTileKeys.titleFor(service1.id)),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('Class 1'), findsNothing);
-      expect(find.text('Class 2'), findsNothing);
-      expect(find.text('Group 1'), findsOneWidget);
-      expect(find.text('Group 2'), findsOneWidget);
-      expect(find.text('First Primary'), findsOneWidget);
+      expect(titleOf(class1), findsNothing);
+      expect(titleOf(class2), findsNothing);
+      expect(tester.textIn(titleOf(group1)), group1.name);
+      expect(tester.textIn(titleOf(group2)), group2.name);
+      expect(tester.textIn(studyYearTitle), firstPrimary.name);
 
-      await tester.tap(find.text('Service 1'));
+      await tester.tap(
+        find.byKey(ServiceHierarchyTileKeys.titleFor(service1.id)),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('Class 1'), findsNothing);
-      expect(find.text('Class 2'), findsNothing);
-      expect(find.text('Group 1'), findsNothing);
-      expect(find.text('Group 2'), findsNothing);
-      expect(find.text('First Primary'), findsNothing);
+      expect(titleOf(class1), findsNothing);
+      expect(titleOf(class2), findsNothing);
+      expect(titleOf(group1), findsNothing);
+      expect(titleOf(group2), findsNothing);
+      expect(studyYearTitle, findsNothing);
 
-      await tester.tap(find.text('Service 2'));
+      await tester.tap(
+        find.byKey(ServiceHierarchyTileKeys.titleFor(service2.id)),
+      );
       await tester.pumpAndSettle();
 
-      expect(find.text('Class 1'), findsOneWidget);
-      expect(find.text('Class 2'), findsNothing);
-      expect(find.text('Group 1'), findsOneWidget);
-      expect(find.text('Group 2'), findsOneWidget);
-      expect(find.text('First Primary'), findsNothing);
+      expect(tester.textIn(titleOf(class3)), class3.name);
+      expect(tester.textIn(titleOf(group3)), group3.name);
+      expect(tester.textIn(titleOf(group4)), group4.name);
+      expect(titleOf(class1), findsNothing);
+      expect(titleOf(class2), findsNothing);
+      expect(titleOf(group1), findsNothing);
+      expect(titleOf(group2), findsNothing);
+      expect(studyYearTitle, findsNothing);
 
       // Dispose the main widget:
       await tester.pumpWidget(Container());
@@ -85,7 +132,10 @@ void main() {
   testWidgets(
     'ServicesHierarchyList => Hierachy Expansion => custom builders',
     (tester) async {
-      final mock = _createPaginatableStreamMock();
+      final mock = _createPaginatableStreamMock([
+        service1,
+        service2,
+      ]);
 
       final viewableObjectListController = ViewableObjectListController(
         objectsPaginatableStream: mock,
@@ -102,19 +152,19 @@ void main() {
                   required studyYear,
                 }) => IgnorePointer(
                   child: Column(
-                    key: ValueKey($class.name),
+                    key: builtFor($class.name),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ViewableObjectWidget($class),
                       ViewableObjectWidget(service),
-                      ViewableObjectWidget(studyYear),
+                      if (studyYear != null) ViewableObjectWidget(studyYear),
                     ],
                   ),
                 ),
             groupBuilder: (p0, {required group, required service}) =>
                 IgnorePointer(
                   child: Column(
-                    key: ValueKey(group.name),
+                    key: builtFor(group.name),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ViewableObjectWidget(group),
@@ -132,12 +182,12 @@ void main() {
                   trailing,
                 }) => Icon(
                   Symbols.ac_unit,
-                  key: ValueKey(service.name),
+                  key: builtFor(service.name),
                 ),
             studyYearBuilder: (p0, {required service, required studyYear}) =>
                 IgnorePointer(
                   child: Column(
-                    key: ValueKey(studyYear.name),
+                    key: builtFor(studyYear.name),
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       ViewableObjectWidget(service),
@@ -150,27 +200,27 @@ void main() {
         ),
       );
 
-      expect(find.byKey(const Key('Class 1')), findsNothing);
-      expect(find.byKey(const Key('Group 1')), findsNothing);
-      expect(find.byKey(const Key('Group 2')), findsNothing);
-      expect(find.byKey(const Key('First Primary')), findsNothing);
+      expect(find.byKey(builtFor('Class 1')), findsNothing);
+      expect(find.byKey(builtFor('Group 1')), findsNothing);
+      expect(find.byKey(builtFor('Group 2')), findsNothing);
+      expect(find.byKey(builtFor('First Primary')), findsNothing);
 
-      await tester.tap(find.byKey(const Key('Service 1')));
+      await tester.tap(find.byKey(builtFor('Service 1')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('First Primary')), findsOneWidget);
-      expect(find.byKey(const Key('Group 1')), findsOneWidget);
-      expect(find.byKey(const Key('Group 2')), findsOneWidget);
+      expect(find.byKey(builtFor('First Primary')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 1')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 2')), findsOneWidget);
 
-      await tester.tap(find.byKey(const Key('Service 1')));
+      await tester.tap(find.byKey(builtFor('Service 1')));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byKey(const Key('Service 2')));
+      await tester.tap(find.byKey(builtFor('Service 2')));
       await tester.pumpAndSettle();
 
-      expect(find.byKey(const Key('Class 1')), findsOneWidget);
-      expect(find.byKey(const Key('Group 1')), findsOneWidget);
-      expect(find.byKey(const Key('Group 2')), findsOneWidget);
+      expect(find.byKey(builtFor('Class 1')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 1')), findsOneWidget);
+      expect(find.byKey(builtFor('Group 2')), findsOneWidget);
 
       // Dispose the main widget:
       await tester.pumpWidget(Container());
@@ -179,7 +229,7 @@ void main() {
   );
 }
 
-MockPaginatableStreamBase _createPaginatableStreamMock() {
+MockPaginatableStreamBase _createPaginatableStreamMock(List<Service> services) {
   final mock = MockPaginatableStreamBase();
 
   when(mock.hasMore).thenReturn(false);
@@ -194,43 +244,7 @@ MockPaginatableStreamBase _createPaginatableStreamMock() {
   ).thenAnswer(
     (i) =>
         BehaviorSubject.seeded(
-          [
-            Service(
-              id: 'id',
-              name: 'Service 1',
-              classes: [
-                Class(
-                  id: 'id',
-                  name: 'Class 1',
-                  studyYear: StudyYear(order: 1, name: 'First Primary'),
-                ),
-                Class(
-                  id: 'id',
-                  name: 'Class 2',
-                  studyYear: StudyYear(order: 1, name: 'First Primary'),
-                ),
-              ],
-              groups: const [
-                Group(id: 'id', name: 'Group 1'),
-                Group(id: 'id', name: 'Group 2'),
-              ],
-            ),
-            Service(
-              id: 'id',
-              name: 'Service 2',
-              classes: [
-                Class(
-                  id: 'id',
-                  name: 'Class 1',
-                  studyYear: StudyYear(order: 1, name: 'First Primary'),
-                ),
-              ],
-              groups: const [
-                Group(id: 'id', name: 'Group 1'),
-                Group(id: 'id', name: 'Group 2'),
-              ],
-            ),
-          ],
+          services,
         ).listen(
           i.positionalArguments.first,
           onDone: i.namedArguments[#onDone],
@@ -241,6 +255,7 @@ MockPaginatableStreamBase _createPaginatableStreamMock() {
   when(
     mock.onLoadingChanged,
   ).thenAnswer((_) => Stream.value(false).shareValue());
+
   return mock;
 }
 

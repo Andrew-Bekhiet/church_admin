@@ -6,10 +6,12 @@ enum AttendanceGranularity {
   week,
   month;
 
+  static const int _longestWeeklyRangeDays = 90;
+
   static AttendanceGranularity bestForDuration(Duration duration) =>
       switch (duration.inDays) {
-        <= 7 => AttendanceGranularity.day,
-        <= 90 => AttendanceGranularity.week,
+        <= DateTime.daysPerWeek => AttendanceGranularity.day,
+        <= _longestWeeklyRangeDays => AttendanceGranularity.week,
         _ => AttendanceGranularity.month,
       };
 
