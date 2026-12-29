@@ -17,7 +17,8 @@ class DistrictsDAO extends DAOBase<District>
   CreateObjectConfig<District> get baseCreateObjectConfig => CreateObjectConfig(
     document: documentNodeMutationcreateDistrict,
     varsConstructor: _createDistrictVarsConstructor,
-    parserFn: db.parser.singleParser(fromJson, 'insertDistrictsOne'),
+    parserFn: (data) =>
+        db.parser.parseSingle(data, fromJson, 'insertDistrictsOne'),
   );
 
   DistrictsDAO({required super.db}) : super(fromJson: District.fromJson);

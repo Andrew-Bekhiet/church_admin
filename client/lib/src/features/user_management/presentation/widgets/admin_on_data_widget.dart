@@ -12,10 +12,11 @@ class AdminOnDataWidget extends StatelessWidget {
     final textStyle = themeData.textTheme.titleSmall;
 
     final areas = adminOn.where((a) => a.area != null);
-    final groupedServices = adminOn
-        .where((a) => a.service != null)
-        .groupListsBy((a) => a.service!)
-        .entries;
+    final groupedServices = {
+      for (final MapEntry(:key, :value)
+          in adminOn.groupListsBy((a) => a.service).entries)
+        if (key case final service?) service: value,
+    }.entries;
     final groups = adminOn.where((a) => a.group != null);
 
     return Column(
@@ -47,14 +48,15 @@ class AdminOnDataWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final adminOnData in areas)
-                  ViewableObjectWidget(
-                    adminOnData.area!,
-                    wrapInCard: false,
-                    forceShowSecondLine: false,
-                    trailing: AdminOnDataIndicator(
-                      adminOnData: adminOnData,
+                  if (adminOnData.area case final area?)
+                    ViewableObjectWidget(
+                      area,
+                      wrapInCard: false,
+                      forceShowSecondLine: false,
+                      trailing: AdminOnDataIndicator(
+                        adminOnData: adminOnData,
+                      ),
                     ),
-                  ),
               ],
             ),
           ),
@@ -117,12 +119,13 @@ class AdminOnDataWidget extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 for (final adminOnData in groups)
-                  ViewableObjectWidget(
-                    adminOnData.group!,
-                    wrapInCard: false,
-                    forceShowSecondLine: false,
-                    trailing: AdminOnDataIndicator(adminOnData: adminOnData),
-                  ),
+                  if (adminOnData.group case final group?)
+                    ViewableObjectWidget(
+                      group,
+                      wrapInCard: false,
+                      forceShowSecondLine: false,
+                      trailing: AdminOnDataIndicator(adminOnData: adminOnData),
+                    ),
               ],
             ),
           ),

@@ -11,10 +11,11 @@ extension NotebookEntryVisibility on SpiritualNotebookBootstrapState {
     _ => false,
   };
 
-  /// The class «فصلي» shows: the selected one, else the first class or
-  /// service the servant has; null when he has none, or only follows
-  /// servants.
-  CoreCohort? get myClass => [?selectedCohort, ...cohorts].firstWhereOrNull(
-    (cohort) => !cohort.isServantsCohort && !cohort.deleted,
-  );
+  /// The selected class, else the one selected last, else the first class or
+  /// service the servant has; null when he has none, or only follows servants.
+  CoreCohort? get myClass => [
+    ?selectedCohort,
+    ?cohorts.firstWhereOrNull((cohort) => cohort.id == lastClassId),
+    ...cohorts,
+  ].firstWhereOrNull((cohort) => !cohort.isServantsCohort && !cohort.deleted);
 }

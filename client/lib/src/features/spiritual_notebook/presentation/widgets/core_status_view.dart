@@ -9,10 +9,14 @@ class CoreStatusView extends StatelessWidget {
   final String? actionLabel;
   final VoidCallback? onAction;
 
+  /// The action is on its way: the button waits for it.
+  final bool isActionInProgress;
+
   const CoreStatusView({
     required this.icon,
     required this.title,
     required this.subtitle,
+    this.isActionInProgress = false,
     this.actionLabel,
     this.onAction,
     super.key,
@@ -82,8 +86,12 @@ class CoreStatusView extends StatelessWidget {
                 padding: const EdgeInsetsDirectional.only(top: 8),
                 child: FilledButton(
                   key: CoreStatusViewKeys.action,
-                  onPressed: onAction,
-                  child: Text(label),
+                  onPressed: isActionInProgress ? null : onAction,
+                  child: ServantProgressButtonLabel.keepingSize(
+                    label: label,
+                    isInProgress: isActionInProgress,
+                    progressKey: CoreStatusViewKeys.actionProgress,
+                  ),
                 ),
               ),
           ],
@@ -95,4 +103,7 @@ class CoreStatusView extends StatelessWidget {
 
 abstract final class CoreStatusViewKeys extends WidgetKeys {
   static const Key action = ValueKey((CoreStatusViewKeys, #action));
+  static const Key actionProgress = ValueKey(
+    (CoreStatusViewKeys, #actionProgress),
+  );
 }

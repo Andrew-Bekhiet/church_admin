@@ -1,11 +1,12 @@
 abstract final class PhoneNumberFormat {
   static const _egyptCallingCode = '+20';
+  static const _internationalDialPrefix = '00';
 
   static String normalizeForSearch(String searchString) =>
       switch (withoutSeparators(searchString)) {
         final international when international.startsWith('+') => international,
-        final prefixed when prefixed.startsWith('00') =>
-          '+${prefixed.substring(2)}',
+        final prefixed when prefixed.startsWith(_internationalDialPrefix) =>
+          '+${prefixed.substring(_internationalDialPrefix.length)}',
         final national when national.startsWith('0') => national.substring(1),
         final digits => digits,
       };

@@ -125,10 +125,14 @@ class ArrangementSecondLineSection extends StatelessWidget {
   }
 }
 
-abstract final class ArrangementSecondLineSectionKeys {
-  static const followSort = Key('ArrangementSecondLineSection.followSort');
-  static const chooseSecondLine = Key(
-    'ArrangementSecondLineSection.chooseSecondLine',
-  );
-  static const preview = Key('ArrangementSecondLineSection.preview');
+abstract final class ArrangementSecondLineSectionKeys extends WidgetKeys {
+  static const followSort = ValueKey((
+    ArrangementSecondLineSectionKeys,
+    #followSort,
+  ));
+  static const chooseSecondLine = ValueKey((
+    ArrangementSecondLineSectionKeys,
+    #chooseSecondLine,
+  ));
+  static const preview = ValueKey((ArrangementSecondLineSectionKeys, #preview));
 }

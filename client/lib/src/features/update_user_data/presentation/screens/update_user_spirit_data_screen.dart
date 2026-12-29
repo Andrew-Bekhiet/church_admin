@@ -5,24 +5,18 @@ import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class UpdateUserSpiritDataScreen extends StatefulWidget {
-  final Person? userData;
-  const UpdateUserSpiritDataScreen({this.userData, super.key});
+  final Person userData;
+  const UpdateUserSpiritDataScreen({required this.userData, super.key});
 
   @override
   State<UpdateUserSpiritDataScreen> createState() =>
       _UpdateUserSpiritDataState();
 }
 
-abstract final class UpdateUserSpiritDataScreenKeys {
-  static const Key lastCommunionField = ValueKey('Last Communion Field Key');
-  static const Key lastConfessionField = ValueKey('Last Confession Field Key');
-  static const Key saveButton = ValueKey('Save Spirit Data Button Key');
-}
-
 class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
-  late Person _userData =
-      widget.userData ?? AuthBloc.I.currentUserData!.person!;
   final _formKey = GlobalKey<FormState>();
+  late DateTime? _lastCommunion = widget.userData.lastKodas?.time;
+  late DateTime? _lastConfession = widget.userData.lastConfession?.time;
   bool _isSaving = false;
 
   @override
@@ -48,25 +42,15 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
               SpiritDataDateField(
                 key: UpdateUserSpiritDataScreenKeys.lastCommunionField,
                 label: 'تاريخ أخر تناول',
-                initialValue: _userData.lastKodas?.time,
-                onSaved: (v) => _userData = _userData.copyWith(
-                  lastKodas: LastRecordedByInfo(
-                    time: v,
-                    recordedBy: AuthBloc.I.currentUser!.uid,
-                  ),
-                ),
+                initialValue: _lastCommunion,
+                onSaved: (v) => _lastCommunion = v,
               ),
               const SizedBox(height: 20),
               SpiritDataDateField(
                 key: UpdateUserSpiritDataScreenKeys.lastConfessionField,
                 label: 'تاريخ أخر اعتراف',
-                initialValue: _userData.lastConfession?.time,
-                onSaved: (v) => _userData = _userData.copyWith(
-                  lastConfession: LastRecordedByInfo(
-                    time: v,
-                    recordedBy: AuthBloc.I.currentUser!.uid,
-                  ),
-                ),
+                initialValue: _lastConfession,
+                onSaved: (v) => _lastConfession = v,
               ),
               const SizedBox(height: 40),
             ],
@@ -84,27 +68,33 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
 
   Future<void> _save() async {
     if (_isSaving) return;
-    try {
-      if (!_formKey.currentState!.validate()) return;
-      _formKey.currentState!.save();
 
+    final form = _formKey.currentState;
+    if (form == null || !form.validate()) return;
+    form.save();
+
+    final lastConfession = _lastConfession;
+    final lastCommunion = _lastCommunion;
+    if (lastConfession == null || lastCommunion == null) return;
+
+    try {
       _isSaving = true;
 
-      scaffoldMessenger.showSnackBar(
+      scaffoldMessenger?.showSnackBar(
         const SnackBar(
           content: Text('جار الحفظ'),
         ),
       );
 
       await DatabaseService.I.persons.updatePersonSpiritData(
-        personId: _userData.id,
-        lastConfession: _userData.lastConfession!.time,
-        lastKodas: _userData.lastKodas!.time,
+        personId: widget.userData.id,
+        lastConfession: lastConfession,
+        lastKodas: lastCommunion,
       );
 
       if (mounted) {
         scaffoldMessenger
-          ..hideCurrentSnackBar()
+          ?..hideCurrentSnackBar()
           ..showSnackBar(
             const SnackBar(
               content: Text('تم بنجاح'),
@@ -112,7 +102,7 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
           );
       }
     } on Exception catch (error, stackTrace) {
-      scaffoldMessenger.hideCurrentSnackBar();
+      scaffoldMessenger?.hideCurrentSnackBar();
 
       if (mounted) {
         await LoggingService.I.showErrorDialogAndReport(
@@ -122,7 +112,12 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
             eventName: 'updateUserSpiritData',
             error: error,
             stackTrace: stackTrace,
-            data: _userData.toJson(),
+            data: widget.userData
+                .copyWith(
+                  lastConfession: LastRecordedByInfo(time: lastConfession),
+                  lastKodas: LastRecordedByInfo(time: lastCommunion),
+                )
+                .toJson(),
           ),
         );
       }
@@ -130,4 +125,19 @@ class _UpdateUserSpiritDataState extends State<UpdateUserSpiritDataScreen> {
       _isSaving = false;
     }
   }
+}
+
+abstract final class UpdateUserSpiritDataScreenKeys extends WidgetKeys {
+  static const Key lastCommunionField = ValueKey((
+    UpdateUserSpiritDataScreenKeys,
+    #lastCommunionField,
+  ));
+  static const Key lastConfessionField = ValueKey((
+    UpdateUserSpiritDataScreenKeys,
+    #lastConfessionField,
+  ));
+  static const Key saveButton = ValueKey((
+    UpdateUserSpiritDataScreenKeys,
+    #saveButton,
+  ));
 }

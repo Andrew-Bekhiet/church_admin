@@ -170,4 +170,5 @@ enum HomeDrawerDestination {
   settings,
   about,
   library,
+  followServants,
 }

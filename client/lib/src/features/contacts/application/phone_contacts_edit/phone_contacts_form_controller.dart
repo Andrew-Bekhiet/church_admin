@@ -13,14 +13,28 @@ sealed class PhoneContactsFormController extends AdvancedFormController {
   final String Function() _newKey;
   final bool Function() _canHaveFamilyNumbers;
   final Map<String, PhoneContactFormController> _familyContactsById = {};
+  final List<PhoneContact> _initialOwn;
+  final List<FamilyPhoneContact> _initialFamily;
 
   Set<String> _followedFamilyKeys;
 
-  late final AdvancedFieldController<
-    List<PhoneContactFormController>,
-    PhoneContactError
-  >
-  contacts;
+  late final contacts =
+      AdvancedFieldController<
+        List<PhoneContactFormController>,
+        PhoneContactError
+      >(
+        initialValue: [
+          for (final contact in _initialOwn)
+            _attachedContact(
+              key: contact.id,
+              input: _phones.toDisplay(contact.phone),
+              label: FreePhoneContactLabel(contact.label),
+              isMainPhone: contact.isMainPhone,
+              storedPhone: contact.phone,
+            ),
+          ..._initialFamily.map(_followedFamilyContactOf),
+        ],
+      );
 
   List<PhoneContact> get ownContacts => [
     for (final contact in contacts.fieldValue)
@@ -61,27 +75,15 @@ sealed class PhoneContactsFormController extends AdvancedFormController {
     required List<PhoneContact> own,
     required List<FamilyPhoneContact> family,
     required this._analyticsService,
-    PhoneNumberService phones = const PhoneNumberService(),
+    this._phones = const PhoneNumberService(),
     bool Function()? canHaveFamilyNumbers,
     String Function()? newKey,
-  }) : _phones = phones,
+  }) : _initialOwn = own,
+       _initialFamily = family,
        _newKey = newKey ?? const Uuid().v4,
        _canHaveFamilyNumbers = canHaveFamilyNumbers ?? _always,
        _followedFamilyKeys = {for (final f in family) f.contact.id},
        super(debugName: 'phones', validateAll: true) {
-    contacts = AdvancedFieldController(
-      initialValue: [
-        for (final contact in own)
-          _attachedContact(
-            key: contact.id,
-            input: phones.toDisplay(contact.phone),
-            label: FreePhoneContactLabel(contact.label),
-            isMainPhone: contact.isMainPhone,
-            storedPhone: contact.phone,
-          ),
-        ...family.map(_followedFamilyContactOf),
-      ],
-    );
     registerFields([contacts]);
     onValuesChanged.addListener(_recheckContactsEditedOrShowingAnError);
   }

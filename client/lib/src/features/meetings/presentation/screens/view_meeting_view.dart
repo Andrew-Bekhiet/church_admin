@@ -102,7 +102,7 @@ class ViewMeetingView extends StatelessWidget {
       if (!isDone) return;
 
       scaffoldMessenger
-        ..clearSnackBars()
+        ?..clearSnackBars()
         ..showSnackBar(
           SnackBar(
             persist: false,
@@ -139,7 +139,7 @@ class ViewMeetingView extends StatelessWidget {
     if (isUndone) return;
 
     scaffoldMessenger
-      ..clearSnackBars()
+      ?..clearSnackBars()
       ..showSnackBar(
         const SnackBar(
           content: Text(

@@ -37,7 +37,7 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
     return EditObjectScaffold<Group>(
       form: _form,
       saveCubit: _saveCubit,
-      canDelete: (saved) => _currentUser?.canDeleteObject(saved) ?? false,
+      canDelete: (_) => _currentUser?.canDeleteData() ?? false,
       detailsRouteOf: (group) => ViewGroupRoute(id: group.id, group: group),
       fields: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -81,6 +81,9 @@ class _EditGroupScreenState extends State<EditGroupScreen> {
   }
 }
 
-abstract final class EditGroupScreenKeys {
-  static const Key serviceField = ValueKey('Edit Group Service Field Key');
+abstract final class EditGroupScreenKeys extends WidgetKeys {
+  static const Key serviceField = ValueKey((
+    EditGroupScreenKeys,
+    #serviceField,
+  ));
 }

@@ -16,14 +16,8 @@ class PhoneFieldNameDialog extends StatefulWidget {
 }
 
 class _PhoneFieldNameDialogState extends State<PhoneFieldNameDialog> {
-  late final TextEditingController _name;
+  late final _name = TextEditingController(text: widget.initialName);
   final _formKey = GlobalKey<FormState>();
-
-  @override
-  void initState() {
-    super.initState();
-    _name = TextEditingController(text: widget.initialName);
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -48,7 +42,7 @@ class _PhoneFieldNameDialogState extends State<PhoneFieldNameDialog> {
             child: const Text('حذف'),
           ),
         OutlinedButton(
-          onPressed: () => _formKey.currentState!.validate()
+          onPressed: () => _formKey.currentState?.validate() ?? false
               ? Navigator.of(context).pop(_name.text)
               : null,
           child: const Text('حفظ'),

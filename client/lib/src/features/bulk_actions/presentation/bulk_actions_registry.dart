@@ -9,10 +9,11 @@ class BulkActionsRegistry {
     SendSmsMessageBulkAction(),
   ]);
 
-  final List<BulkAction> _actions;
+  final List<BulkAction<Object?>> _actions;
 
   const BulkActionsRegistry(this._actions);
 
-  List<BulkAction> actionsApplicableToAnyOf(Iterable<Viewable> items) =>
-      _actions.where((action) => action.isApplicableToAnyOf(items)).toList();
+  List<BulkAction<Object?>> actionsApplicableToAnyOf(
+    Iterable<Viewable> items,
+  ) => _actions.where((action) => action.isApplicableToAnyOf(items)).toList();
 }

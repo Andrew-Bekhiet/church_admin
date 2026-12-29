@@ -23,6 +23,9 @@ class FakeFeatureFlagsRepo implements FeatureFlagsRepository {
   @override
   final bool enableSpiritualNotebookGroupRules;
 
+  @override
+  final bool enableSpiritualNotebookRuleQuestions;
+
   FakeFeatureFlagsRepo({
     this.enableAccountClaimingByEmail = true,
     this.enableDataChecks = true,
@@ -31,6 +34,7 @@ class FakeFeatureFlagsRepo implements FeatureFlagsRepository {
     this.enableSpiritualNotebookSupervision = false,
     this.isSpiritualNotebookBeta = true,
     this.enableSpiritualNotebookGroupRules = false,
+    this.enableSpiritualNotebookRuleQuestions = false,
   });
 
   @override

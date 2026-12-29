@@ -34,12 +34,12 @@ class ImageObjectFromUrl extends StatelessWidget {
           key: ValueKey(imageUrl + cacheKey),
           cacheKey: cacheKey,
           imageUrl: imageUrl,
-          placeholder: (context, _) => imagePlaceholder,
+          placeholder: (_, _) => imagePlaceholder,
           memCacheHeight: fullQuality
               ? null
               : (MediaQuery.devicePixelRatioOf(context) * maxHeight).floor(),
           cacheManager: globalProviderContainer.read(baseCacheManagerProvider),
-          errorWidget: (context, url, error) => imagePlaceholder,
+          errorWidget: (_, _, _) => imagePlaceholder,
           fadeInDuration: animationsDuration,
           placeholderFadeInDuration: animationsDuration,
           fadeOutDuration: animationsDuration,

@@ -20,7 +20,7 @@ mixin DeletableDAO<T extends ViewableWithID> on DAOBase<T> {
                 {},
             parserFn:
                 deleteSingleByIdConfig.parserFn ??
-                db.parser.singleOrNullParser(fromJson),
+                ((data) => db.parser.parseSingleOrNull(data, fromJson)),
           ),
     );
   }

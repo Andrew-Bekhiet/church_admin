@@ -23,20 +23,11 @@ class TappableInputField<T> extends StatefulWidget {
 }
 
 class _TappableInputFieldState<T> extends State<TappableInputField<T>> {
-  late FocusNode _effectiveFocusNode;
   FocusNode? _ownedFocusNode;
 
-  @override
-  void initState() {
-    super.initState();
-    _useFocusNodeOfWidget();
-  }
-
-  @override
-  void didUpdateWidget(TappableInputField<T> oldWidget) {
-    super.didUpdateWidget(oldWidget);
-    if (widget.focusNode != oldWidget.focusNode) _useFocusNodeOfWidget();
-  }
+  FocusNode get _effectiveFocusNode =>
+      widget.focusNode ??
+      (_ownedFocusNode ??= FocusNode(debugLabel: 'TappableInputField<$T>'));
 
   @override
   Widget build(BuildContext context) {
@@ -63,7 +54,7 @@ class _TappableInputFieldState<T> extends State<TappableInputField<T>> {
         child: AnimatedBuilder(
           animation: _effectiveFocusNode,
           child: widget.child,
-          builder: (context, child) => InputDecorator(
+          builder: (_, child) => InputDecorator(
             isFocused: _effectiveFocusNode.hasFocus,
             decoration: widget.decoration.copyWith(enabled: enabled),
             isEmpty: widget.isEmpty,
@@ -74,21 +65,6 @@ class _TappableInputFieldState<T> extends State<TappableInputField<T>> {
         ),
       ),
     );
-  }
-
-  void _useFocusNodeOfWidget() {
-    _ownedFocusNode?.dispose();
-
-    switch (widget.focusNode) {
-      case final givenNode?:
-        _ownedFocusNode = null;
-        _effectiveFocusNode = givenNode;
-
-      case null:
-        final ownedNode = FocusNode(debugLabel: 'TappableInputField<$T>');
-        _ownedFocusNode = ownedNode;
-        _effectiveFocusNode = ownedNode;
-    }
   }
 
   @override

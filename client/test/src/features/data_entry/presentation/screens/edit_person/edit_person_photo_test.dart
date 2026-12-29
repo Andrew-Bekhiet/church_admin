@@ -1,7 +1,7 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
 
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import 'edit_person_screen_harness.dart';
 
@@ -31,11 +31,18 @@ void main() {
       scrollPastPhoto: false,
     );
 
-    await tester.tap(find.byIcon(Symbols.camera_alt));
+    expect(find.byKey(PhotoPickerAppBarKeys.emptyPhoto), findsOneWidget);
+    await tester.tap(find.byKey(ViewableObjectAppBarPhotoKeys.tappablePhoto));
     await tester.pumpAndSettle();
 
-    expect(find.text('الكاميرا'), findsOneWidget);
-    expect(find.text('من المعرض'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(ImagePickerSourceSheetKeys.camera)),
+      'الكاميرا',
+    );
+    expect(
+      tester.textIn(find.byKey(ImagePickerSourceSheetKeys.gallery)),
+      'من المعرض',
+    );
   });
 
   testWidgets('an existing person can have the photo deleted', (tester) async {
@@ -45,11 +52,12 @@ void main() {
       scrollPastPhoto: false,
     );
 
-    await tester.tap(find.byIcon(Symbols.camera_alt));
+    expect(find.byKey(PhotoPickerAppBarKeys.emptyPhoto), findsOneWidget);
+    await tester.tap(find.byKey(ViewableObjectAppBarPhotoKeys.tappablePhoto));
     await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('حذف الصورة'));
+    await tester.tap(find.byKey(ImagePickerSourceSheetKeys.deletePhoto));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('نعم'));
+    await tester.tap(find.byKey(ImagePickerSourceSheetKeys.confirmDeletePhoto));
     await tester.pumpAndSettle();
     await harness.tapSave(tester);
 
@@ -67,10 +75,14 @@ void main() {
       scrollPastPhoto: false,
     );
 
-    await tester.tap(find.byIcon(Symbols.camera_alt));
+    expect(find.byKey(PhotoPickerAppBarKeys.emptyPhoto), findsOneWidget);
+    await tester.tap(find.byKey(ViewableObjectAppBarPhotoKeys.tappablePhoto));
     await tester.pumpAndSettle();
 
-    expect(find.byTooltip('حذف الصورة'), findsNothing);
-    expect(find.text('الكاميرا'), findsOneWidget);
+    expect(find.byKey(ImagePickerSourceSheetKeys.deletePhoto), findsNothing);
+    expect(
+      tester.textIn(find.byKey(ImagePickerSourceSheetKeys.camera)),
+      'الكاميرا',
+    );
   });
 }

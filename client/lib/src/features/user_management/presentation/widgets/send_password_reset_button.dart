@@ -20,7 +20,7 @@ class SendPasswordResetButton extends StatelessWidget {
       create: (_) => PasswordResetCubit(),
       child: BlocConsumer<PasswordResetCubit, PasswordResetState>(
         listener: _listenToPasswordResetState,
-        builder: (context, state) => ListTile(
+        builder: (context, _) => ListTile(
           key: SendPasswordResetButtonKeys.self,
           title: FilledButton.tonalIcon(
             style: Theme.of(context).filledTonalButtonStyleWorkaround,
@@ -34,7 +34,7 @@ class SendPasswordResetButton extends StatelessWidget {
   }
 
   void _listenToPasswordResetState(
-    BuildContext context,
+    BuildContext _,
     PasswordResetState state,
   ) {
     final isolatedEmail = '${Unicode.LRI}$email${Unicode.PDI}';
@@ -46,7 +46,7 @@ class SendPasswordResetButton extends StatelessWidget {
 
       case PasswordResetSent():
         scaffoldMessenger
-          ..hideCurrentSnackBar()
+          ?..hideCurrentSnackBar()
           ..showSnackBar(
             SnackBar(
               content: Text(
@@ -57,7 +57,7 @@ class SendPasswordResetButton extends StatelessWidget {
           );
 
       case PasswordResetFailed():
-        scaffoldMessenger.showErrorSnackBar(
+        scaffoldMessenger?.showErrorSnackBar(
           'حدث خطأ أثناء إرسال رابط إعادة تعيين كلمة المرور، يرجى المحاولة لاحقا',
         );
     }
@@ -69,7 +69,7 @@ class SendPasswordResetButton extends StatelessWidget {
 
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmationDialog(
+      builder: (_) => ConfirmationDialog(
         title: 'إرسال رابط إعادة تعيين كلمة المرور؟',
         explanation:
             'سيتم إرسال رابط إعادة تعيين كلمة المرور إلى $isolatedEmail',
