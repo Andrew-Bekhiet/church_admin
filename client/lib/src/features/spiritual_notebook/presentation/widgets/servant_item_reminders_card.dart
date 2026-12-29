@@ -7,9 +7,13 @@ class ServantItemRemindersCard extends StatelessWidget {
   final void Function(ItemReminder reminder, bool enabled)
   onSetItemReminderEnabled;
 
+  /// The items whose reminder is being switched.
+  final Set<String> savingKeys;
+
   const ServantItemRemindersCard({
     required this.itemReminders,
     required this.onSetItemReminderEnabled,
+    this.savingKeys = const {},
     super.key,
   });
 
@@ -34,9 +38,18 @@ class ServantItemRemindersCard extends StatelessWidget {
             children: [
               for (final (i, reminder) in itemReminders.indexed) ...[
                 if (i > 0) const Divider(height: 1),
-                SwitchListTile(
-                  key: ServantItemRemindersCardKeys.reminderFor(reminder.key),
-                  title: Text(NotebookItemCatalog.labelFor(reminder.key)),
+                ServantSettingTile(
+                  tileKey: ServantItemRemindersCardKeys.reminderFor(
+                    reminder.key,
+                  ),
+                  progressKey: ServantItemRemindersCardKeys.progressFor(
+                    reminder.key,
+                  ),
+                  isSaving: savingKeys.contains(reminder.key),
+                  title: Text(
+                    reminder.name ?? NotebookItemCatalog.labelFor(reminder.key),
+                    key: ServantItemRemindersCardKeys.nameFor(reminder.key),
+                  ),
                   subtitle: switch (reminder.effectiveTime) {
                     final time? => Text('الساعة ${time.asArabicTime}'),
                     null => null,
@@ -56,6 +69,12 @@ class ServantItemRemindersCard extends StatelessWidget {
 
 abstract final class ServantItemRemindersCardKeys extends WidgetKeys {
   static const Key self = ValueKey((ServantItemRemindersCardKeys, #self));
+
+  static Key nameFor(String itemKey) =>
+      ValueKey((ServantItemRemindersCardKeys, #nameFor, itemKey));
+
+  static Key progressFor(String itemKey) =>
+      ValueKey((ServantItemRemindersCardKeys, #progressFor, itemKey));
 
   static Key reminderFor(String itemKey) =>
       ValueKey((ServantItemRemindersCardKeys, #reminderFor, itemKey));

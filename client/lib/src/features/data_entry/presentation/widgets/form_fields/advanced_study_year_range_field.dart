@@ -96,7 +96,7 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
   }) async {
     final result = await showDialog<ObjectSelectionResult<StudyYear>>(
       context: context,
-      builder: (context) => ObjectSelectionDialog<StudyYear>(
+      builder: (_) => ObjectSelectionDialog<StudyYear>(
         fieldLabel: fieldLabel,
         listController: studyYears,
         canCreateFromSearch: false,
@@ -113,7 +113,7 @@ class AdvancedStudyYearRangeField<E extends Object> extends StatelessWidget {
   }
 }
 
-abstract final class AdvancedStudyYearRangeFieldKeys {
-  static const Key from = ValueKey('Advanced Study Year Range From Key');
-  static const Key to = ValueKey('Advanced Study Year Range To Key');
+abstract final class AdvancedStudyYearRangeFieldKeys extends WidgetKeys {
+  static const Key from = ValueKey((AdvancedStudyYearRangeFieldKeys, #from));
+  static const Key to = ValueKey((AdvancedStudyYearRangeFieldKeys, #to));
 }

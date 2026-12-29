@@ -6,8 +6,8 @@ import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «نوتتي النهارده» on the home: the servant's tree, his streak and today's
-/// water, for a servant whose Core profile has the notebook. Nothing shows
-/// until today has loaded, or when it cannot load.
+/// water, for a servant whose Core profile has the notebook. The card's shape
+/// holds its place while today loads; nothing shows when it cannot load.
 ///
 /// Goes under [CoreSessionGate.quiet], which provides the bootstrap.
 class HomeNotebookTodaySection extends StatefulWidget {
@@ -21,7 +21,7 @@ class HomeNotebookTodaySection extends StatefulWidget {
 class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
   // A second cubit beside the notebook screen's is safe: marks queued offline
   // are sent one at a time by the shared OfflineMarkQueue, so the two never
-  // send the same mark twice. While it loads or fails, the card stays hidden.
+  // send the same mark twice.
   late final ServantNotebookCubit _notebook = ServantNotebookCubit();
 
   @override
@@ -33,10 +33,21 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
       buildWhen: (previous, current) =>
           previous.offersNotebook != current.offersNotebook ||
           previous.program != current.program,
-      builder: (context, bootstrap) =>
+      builder: (_, bootstrap) =>
           BlocBuilder<ServantNotebookCubit, ServantNotebookState>(
             bloc: _notebook,
             builder: (context, notebook) {
+              if (bootstrap.offersNotebook &&
+                  notebook is ServantNotebookLoading) {
+                // As far from its neighbours as the card is.
+                return const Padding(
+                  padding: EdgeInsetsDirectional.all(4),
+                  child: NotebookSkeleton(
+                    key: HomeNotebookTodaySectionKeys.loading,
+                    shape: NotebookSkeletonShape.today,
+                  ),
+                );
+              }
               if (notebook is! ServantNotebookLoaded ||
                   !bootstrap.offersNotebook) {
                 return const SizedBox.shrink();
@@ -76,8 +87,8 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
     );
   }
 
-  /// Opens «نوتتي», then shows today again: the servant may have marked it
-  /// there.
+  // Opens «نوتتي», then shows today again: the servant may have marked it
+  // there.
   Future<void> _openNotebook(BuildContext context) async {
     await const ServantNotebookRoute().pushForResult<void>(context);
     if (!mounted) return;
@@ -91,4 +102,10 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
 
     super.dispose();
   }
+}
+
+abstract final class HomeNotebookTodaySectionKeys extends WidgetKeys {
+  static const Key loading = ValueKey(
+    (HomeNotebookTodaySectionKeys, #loading),
+  );
 }

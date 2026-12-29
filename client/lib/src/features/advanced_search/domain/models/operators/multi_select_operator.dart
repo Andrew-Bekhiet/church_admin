@@ -68,9 +68,15 @@ enum MultiSelectOperator<V extends Object> implements Operator<List<V>?> {
       MultiSelectOperator.isNotEmpty => null,
       _ => switch (value) {
         final List<ViewableEnumWithID> value => {
-          'type': AdvancedQueriesMetadata()
-              .allQueryablesByType[value.first.enumValue.runtimeType]!
-              .name,
+          'type':
+              (AdvancedQueriesMetadata().allQueryablesByType[value
+                          .first
+                          .enumValue
+                          .runtimeType] ??
+                      (throw StateError(
+                        '${value.first.enumValue.runtimeType} is not a registered queryable type',
+                      )))
+                  .name,
           'value': value.map((e) => e.id).toList(),
         },
         final List<SerializableExtra> value => {
@@ -91,28 +97,30 @@ enum MultiSelectOperator<V extends Object> implements Operator<List<V>?> {
     }
 
     if (data case {'type': final type, 'value': final List<String> value}) {
-      final queryableType = AdvancedQueriesMetadata().allQueryables.firstWhere(
-        (q) => q.name == type && q.byName != null,
-        orElse: () => throw Exception('Cannot deserialize $data to List<$V>'),
-      );
+      final byName =
+          AdvancedQueriesMetadata().allQueryables
+              .where((q) => q.name == type)
+              .map((q) => q.byName)
+              .nonNulls
+              .firstOrNull ??
+          (throw Exception('Cannot deserialize $data to List<$V>'));
 
       return value
-          .map(
-            (e) =>
-                ViewableEnumWithID.wrap(queryableType.byName!(e) as LabeledEnum)
-                    as V,
-          )
+          .map((e) => ViewableEnumWithID.wrap(byName(e) as LabeledEnum) as V)
           .toList();
     } else if (data case {
       'type': final type,
       'value': final List<Json> value,
     }) {
-      final queryableType = AdvancedQueriesMetadata().allQueryables.firstWhere(
-        (q) => q.name == type && q.fromJson != null,
-        orElse: () => throw Exception('Cannot deserialize $data to List<$V>'),
-      );
+      final fromJson =
+          AdvancedQueriesMetadata().allQueryables
+              .where((q) => q.name == type)
+              .map((q) => q.fromJson)
+              .nonNulls
+              .firstOrNull ??
+          (throw Exception('Cannot deserialize $data to List<$V>'));
 
-      return value.map((e) => queryableType.fromJson!(e) as V).toList();
+      return value.map((e) => fromJson(e) as V).toList();
     }
 
     throw UnsupportedError(

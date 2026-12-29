@@ -11,7 +11,7 @@ class ServantMedalSheet extends StatelessWidget {
         context: context,
         isScrollControlled: true,
         showDragHandle: true,
-        builder: (context) => ServantMedalSheet(medal: medal),
+        builder: (_) => ServantMedalSheet(medal: medal),
       );
 
   final Medal medal;

@@ -61,29 +61,17 @@ void main() {
     )
     ..install();
 
-  Future<void> confirmTime(WidgetTester tester) async {
-    final localizations = MaterialLocalizations.of(
-      tester.element(find.byType(TimePickerDialog)),
-    );
-    await tester.tap(find.text(localizations.okButtonLabel));
+  Future<void> pickTime(
+    WidgetTester tester,
+    Key field,
+    TimeOfDay Function(TimeOfDay suggested) choose,
+  ) async {
+    await tester.tap(find.byKey(field));
     await tester.pumpAndSettle();
-  }
-
-  Future<void> pickSuggestedTime(WidgetTester tester, Key time) async {
-    await tester.tap(find.byKey(time));
+    final picker = find.byType(TimePickerDialog);
+    final suggested = tester.widget<TimePickerDialog>(picker).initialTime;
+    Navigator.of(tester.element(picker)).pop(choose(suggested));
     await tester.pumpAndSettle();
-    await confirmTime(tester);
-  }
-
-  Future<void> pickLaterTime(WidgetTester tester, Key time) async {
-    await tester.tap(find.byKey(time));
-    await tester.pumpAndSettle();
-    final localizations = MaterialLocalizations.of(
-      tester.element(find.byType(TimePickerDialog)),
-    );
-    await tester.tap(find.text(localizations.postMeridiemAbbreviation));
-    await tester.pumpAndSettle();
-    await confirmTime(tester);
   }
 
   testWidgets('a schedule chosen in the form is saved with the meeting', (
@@ -103,12 +91,20 @@ void main() {
       tester,
       find.byKey(PunchWindowPickerKeys.end),
     );
-    await pickSuggestedTime(tester, PunchWindowPickerKeys.start);
+    await pickTime(
+      tester,
+      PunchWindowPickerKeys.start,
+      (suggested) => suggested,
+    );
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
     expect(harness.meetingsDAO.updatedMeetings, isEmpty);
 
-    await pickLaterTime(tester, PunchWindowPickerKeys.end);
+    await pickTime(
+      tester,
+      PunchWindowPickerKeys.end,
+      (suggested) => suggested.replacing(hour: 22),
+    );
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 

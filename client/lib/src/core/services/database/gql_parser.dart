@@ -6,65 +6,57 @@ import 'package:collection/collection.dart';
 class GQLParser {
   const GQLParser();
 
-  List<T> Function(Json d) listParser<T>(
-    T Function(Json) mapper, {
-    String? dataKey,
-  }) {
-    return (d) {
-      final value = dataKey != null
-          ? d[dataKey] as List?
-          : d.values.whereType<List?>().singleOrNull;
+  List<T> parseList<T>(Json data, T Function(Json) mapper, {String? dataKey}) =>
+      _rowsOf(
+        data,
+        dataKey,
+      )?.map((o) => mapper(castMapToJson(o as Map))).toList() ??
+      [];
 
-      return value?.map((o) => mapper(castMapToJson(o))).toList() ?? [];
-    };
-  }
-
-  PaginatableStreamResponse<T> Function(Json d) singleListParser<T>(
+  PaginatableStreamResponse<T> parsePage<T>(
+    Json data,
     T Function(Json) mapper, {
     required int pageSize,
     String? dataKey,
   }) {
-    return (d) {
-      final value = dataKey != null
-          ? d[dataKey] as List?
-          : d.values.whereType<List?>().singleOrNull;
+    final items = parseList(data, mapper, dataKey: dataKey);
 
-      final items = value?.map((o) => mapper(castMapToJson(o))).toList() ?? [];
-
-      return PaginatableStreamResponse<T>(
-        data: items.sublist(0, min(items.length, pageSize)),
-        cursor: items.elementAtOrNull(pageSize),
-      );
-    };
+    return PaginatableStreamResponse<T>(
+      data: items.sublist(0, min(items.length, pageSize)),
+      cursor: items.elementAtOrNull(pageSize),
+    );
   }
 
-  Json castMapToJson(Map data) {
+  Json castMapToJson(Map<Object?, Object?> data) {
     return data.cast<String, Object?>();
   }
 
-  int? countParser(Json d) =>
-      d.values.singleOrNull?['aggregate']?['count'] as int?;
+  int? countParser(Json d) {
+    final result = d.values.singleOrNull as Map?;
 
-  ParserFn<T?> singleOrNullParser<T>(ParserFn<T?> fromJson, [String? key]) {
-    return (data) {
-      final value = key != null
-          ? data[key] as Map?
-          : data.values.whereType<Map?>().singleOrNull;
-      if (value == null) return null;
-
-      return fromJson(value.cast<String, Object?>());
-    };
+    return (result?['aggregate'] as Map?)?['count'] as int?;
   }
 
-  ParserFn<T> singleParser<T>(ParserFn<T> fromJson, [String? key]) {
-    return (data) {
-      final value = key != null
-          ? data[key] as Map
-          : data.values.whereType<Map>().single;
+  T? parseSingleOrNull<T>(Json data, ParserFn<T?> fromJson, [String? key]) {
+    final value = key != null
+        ? data[key] as Map?
+        : data.values.whereType<Map<Object?, Object?>?>().singleOrNull;
+    if (value == null) return null;
 
-      return fromJson(value.cast<String, Object?>());
-    };
+    return fromJson(value.cast<String, Object?>());
   }
+
+  T parseSingle<T>(Json data, ParserFn<T> fromJson, [String? key]) {
+    final value = key != null
+        ? data[key] as Map
+        : data.values.whereType<Map<Object?, Object?>>().single;
+
+    return fromJson(value.cast<String, Object?>());
+  }
+
+  List<dynamic>? _rowsOf(Json data, String? key) => key != null
+      ? data[key] as List?
+      : data.values.whereType<List<dynamic>?>().singleOrNull;
 }
 
 typedef ParserFn<T> = T Function(Map<String, dynamic> data);

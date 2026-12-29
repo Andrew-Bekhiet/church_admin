@@ -60,7 +60,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
                 ],
                 flexibleSpace: ListenableBuilder(
                   listenable: Listenable.merge([_form.name, _form.color]),
-                  builder: (context, _) => AdvancedPhotoField<ObjectEditError>(
+                  builder: (_, _) => AdvancedPhotoField<ObjectEditError>(
                     field: _form.photo,
                     object: _form.toObject(),
                     canDelete: !_form.isCreate,
@@ -178,7 +178,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   Future<bool> _confirmMoveOutOfSight() async {
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (context) => const MoveOutOfSightConfirmationDialog(),
+      builder: (_) => const MoveOutOfSightConfirmationDialog(),
     );
 
     return confirmed ?? false;
@@ -205,7 +205,10 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: SavedMessage(message),
+        content: SavedMessage(
+          message,
+          key: EditObjectScaffoldKeys.savedMessage,
+        ),
       ),
     );
 
@@ -227,6 +230,10 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   };
 }
 
-abstract final class EditObjectScaffoldKeys {
-  static const Key nameField = ValueKey('Edit Object Name Field Key');
+abstract final class EditObjectScaffoldKeys extends WidgetKeys {
+  static const Key nameField = ValueKey((EditObjectScaffoldKeys, #nameField));
+  static const Key savedMessage = ValueKey((
+    EditObjectScaffoldKeys,
+    #savedMessage,
+  ));
 }

@@ -1,0 +1,297 @@
+[
+  {
+    "step": "fixture",
+    "source": "features/auth/application/bloc/auth_bloc_test.dart",
+    "target": "features/auth/support/auth_bloc_fixture.dart",
+    "class": "AuthBlocFixture",
+    "members": [
+      "initialUserData", "unclaimedAuthUser", "initialAuthUser", "userChangesController", "connectivityController",
+      "analytics", "logging", "_authRepository", "_functions", "_setUp", "_createAuthBloc", "_cacheExpiredAuthUser",
+      "_setUpMockFunctionsService", "_setUpMockConnectivity", "_setUpMockAuthStorage", "_setUpMockAuthRepository",
+      "_setUpMockDatabaseService"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/auth/application/bloc/auth_bloc_test.dart",
+    "target": "features/auth/application/bloc/auth_bloc_session_test.dart",
+    "titles": ["session ending =>", "token management =>"]
+  },
+  {
+    "step": "split",
+    "source": "features/auth/application/bloc/auth_bloc_test.dart",
+    "target": "features/auth/application/bloc/auth_bloc_user_management_test.dart",
+    "titles": ["user management =>"]
+  },
+  {
+    "step": "split",
+    "source": "features/auth/application/bloc/auth_bloc_test.dart",
+    "target": "features/auth/application/bloc/auth_bloc_error_reports_test.dart",
+    "titles": ["error reports =>"]
+  },
+  {
+    "step": "fixture",
+    "source": "features/notifications/application/notifications_service_test.dart",
+    "target": "features/notifications/support/notifications_service_fixture.dart",
+    "class": "NotificationsServiceFixture",
+    "classes": ["MockPermissionHandlerPlatform"],
+    "members": [
+      "twoDaysInMilliseconds", "_setUp", "_createNewUnit", "_mockLocalInitialNotification", "_callArgumentsMatchFor",
+      "_setUpAlarmManagerPlatformChannel", "_setUpInitializationService", "_setUpStorage", "_setUpFunctionsService",
+      "_setUpDatabaseService", "_setUpAuthBloc", "_setUpLocalNotificationsPlugin", "_setUpFirebaseMessaging",
+      "_setUpPermissionHandler", "_setUpNotificationsService", "_setUpNotificationsSettingsStorage",
+      "_setUpCacheManager", "_setUpCurrentPlatformService"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/notifications/application/notifications_service_test.dart",
+    "target": "features/notifications/application/notifications_service_initial_notification_test.dart",
+    "titles": ["getInitialNotification =>"]
+  },
+  {
+    "step": "split",
+    "source": "features/notifications/application/notifications_service_test.dart",
+    "target": "features/notifications/application/notifications_service_background_messages_test.dart",
+    "titles": ["onBackgroundMessageReceived"]
+  },
+  {
+    "step": "split",
+    "source": "features/notifications/application/notifications_service_test.dart",
+    "target": "features/notifications/application/notifications_service_schedule_test.dart",
+    "titles": ["Schedule Notifications"]
+  },
+  {
+    "step": "split",
+    "source": "features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar_test.dart",
+    "target": "features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar_bulk_actions_test.dart",
+    "titles": [
+      "a bulk action", "running a bulk action", "the bulk actions are disabled", "a selection without items"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar_test.dart",
+    "target": "features/bulk_actions/presentation/widgets/selection/selection_aware_app_bar_select_all_test.dart",
+    "titles": ["select all", "select none"]
+  },
+  {
+    "step": "split",
+    "source": "features/home/application/home_cubit_test.dart",
+    "target": "features/home/application/home_cubit_daily_data_test.dart",
+    "titles": ["daily data", "hero"]
+  },
+  {
+    "step": "split",
+    "source": "features/home/application/home_cubit_test.dart",
+    "target": "features/home/application/home_cubit_lists_test.dart",
+    "titles": ["list type", "list controllers", "tab total"]
+  },
+  {
+    "step": "split",
+    "source": "features/home/application/home_cubit_test.dart",
+    "target": "features/home/application/home_cubit_signed_in_user_test.dart",
+    "titles": ["signed-in user"]
+  },
+  {
+    "step": "split",
+    "source": "features/attendance/application/record_attendance_cubit_test.dart",
+    "target": "features/attendance/application/record_attendance_cubit_marks_test.dart",
+    "titles": ["optimistic marks", "changing the attendance time"]
+  },
+  {
+    "step": "split",
+    "source": "features/attendance/application/record_attendance_cubit_test.dart",
+    "target": "features/attendance/application/record_attendance_cubit_days_test.dart",
+    "titles": ["selectDate", "recordedDays"]
+  },
+  {
+    "step": "fixture",
+    "source": "features/data_entry/presentation/widgets/image_object_widget_test.dart",
+    "target": "features/data_entry/support/image_object_widget_fixture.dart",
+    "class": "ImageObjectWidgetFixture",
+    "classes": ["MockImageUrlCacheService", "MockViewableObjectService", "MockBaseCacheManager", "MockFile"],
+    "members": [
+      "transparentImage", "twoPixelWideTransparentImage", "_setUp", "_setUpCacheManager", "_setUpImageUrlCacheService",
+      "_setUpViewableObjectService"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/data_entry/presentation/widgets/image_object_widget_test.dart",
+    "target": "features/data_entry/presentation/widgets/image_object_widget_changed_photo_test.dart",
+    "titles": ["Image Object Widget => reused", "a person whose photo was replaced"]
+  },
+  {
+    "step": "fixture",
+    "source": "core/graphql/links/add_auth_link_test.dart",
+    "target": "core/graphql/links/support/add_auth_link_fixture.dart",
+    "class": "AddAuthLinkFixture",
+    "members": [
+      "_createFakeServerWSLink", "_createCredentials", "_createMockWSLink", "_createMockHttpLink", "_createMockRequest",
+      "_createMockOperation"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "core/graphql/links/add_auth_link_test.dart",
+    "target": "core/graphql/links/add_auth_link_subscription_test.dart",
+    "titles": ["Add Auth Link => request => subscription"]
+  },
+  {
+    "step": "split",
+    "source": "features/home/presentation/screens/home_screen_test.dart",
+    "target": "features/home/presentation/screens/home_screen_mode_test.dart",
+    "titles": ["mode cards", "changing mode", "app bar mode chip"]
+  },
+  {
+    "step": "split",
+    "source": "features/settings/application/user_preferences_service_test.dart",
+    "target": "features/settings/application/user_preferences_service_lists_test.dart",
+    "titles": ["a sort", "second line field"]
+  },
+  {
+    "step": "fixture",
+    "source": "features/local_auth/application/local_auth_service_test.dart",
+    "target": "features/local_auth/support/local_auth_service_fixture.dart",
+    "class": "LocalAuthServiceFixture",
+    "classes": ["MockLocalAuthPlatform", "_MockUserDataWiper", "_AuthRepositoryMock"],
+    "members": ["_setUp", "_setUpCANotificationsService", "_setUpAuthRepository"]
+  },
+  {
+    "step": "split",
+    "source": "features/local_auth/application/local_auth_service_test.dart",
+    "target": "features/local_auth/application/local_auth_service_biometrics_test.dart",
+    "titles": ["biometrics are available", "concurrent biometric", "a canceled biometric", "a biometric prompt"]
+  },
+  {
+    "step": "split",
+    "source": "features/data_entry/domain/out_of_sight_after_save_test.dart",
+    "target": "features/data_entry/domain/places_out_of_sight_after_save_test.dart",
+    "titles": ["family =>", "store =>"]
+  },
+  {
+    "step": "fixture",
+    "source": "features/spiritual_notebook/presentation/widgets/servant_class_contrast_test.dart",
+    "target": "features/spiritual_notebook/support/readable_text.dart",
+    "classes": ["_ReadableText"],
+    "members": []
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/answer_question_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/answer_question_cubit_changed_day_test.dart",
+    "titles": [
+      "a question made private meanwhile", "saving again after he saw", "a day that closed",
+      "a day that came back closed", "a question taken off the day", "another refusal with the question",
+      "a conflict with nothing", "a day that cannot be read", "an answer saved elsewhere"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/own_rule_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/own_rule_cubit_left_out_items_test.dart",
+    "titles": [
+      "what his rule took", "his own item in his rule", "a coming rule that has started", "beside a coming rule",
+      "nothing is sent while his rule", "his items are asked for before"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/own_rule_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/own_rule_cubit_lost_answer_test.dart",
+    "titles": [
+      "a save after a lost answer", "a change taken back after", "an item found kept", "his kept write is not called",
+      "a save closed while it reads", "a save on the next day", "a second save and an edit wait",
+      "an answer after it closed", "a change that comes after it closed"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/application/own_rule_cubit_test.dart",
+    "target": "features/spiritual_notebook/application/own_rule_cubit_conflict_test.dart",
+    "titles": [
+      "nothing is sent while his items", "items changed elsewhere", "a second save after that",
+      "items withdrawn from him", "an answer from another day", "an answer without the added item",
+      "an answer with the old text", "a conflict puts his edits", "after a conflict it could not read",
+      "a refused save keeps his edits"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/domain/models/rule_verses_week_test.dart",
+    "target": "features/spiritual_notebook/domain/models/split_verses_week_test.dart",
+    "titles": ["A split"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/core_session_gate_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/core_session_gate_offline_test.dart",
+    "titles": ["CoreSessionGate without a connection"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/held_rule_verses_sheet_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/held_dated_verses_sheet_test.dart",
+    "titles": ["held dates", "the sheet by day holds", "a held hour that is not offered"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/own_items_screen_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/own_items_screen_saving_test.dart",
+    "titles": [
+      "closes once what he added", "a second tap while saving", "leaving during a save", "an item tapped as he saves",
+      "an add tapped as he saves", "a save tapped as an item opens", "items changed elsewhere",
+      "a save answered with other items", "tells him", "a refused save says why"
+    ]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_calendar_test.dart",
+    "titles": ["the calendar offers", "a second tap on the date", "a rule that ended takes no date", "a class rule"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_verse_numbers_test.dart",
+    "titles": ["asks the Core for the verse numbers", "waits for the verse numbers", "verse numbers that"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_by_day_small_screen_test.dart",
+    "titles": ["a date left out", "a book left out", "a chapter left out", "at 31 dates", "holds at 320 dp"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_editing_screens_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_class_rule_test.dart",
+    "titles": ["a class rule"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/rule_verses_editing_screens_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/rule_verses_own_items_test.dart",
+    "titles": ["his own items"]
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/screens/servant_requests_screen_test.dart",
+    "target": "features/spiritual_notebook/presentation/screens/servant_requests_screen_invite_link_test.dart",
+    "titles": ["the invite link", "with a service of his", "copying the invite", "sharing the invite"]
+  },
+  {
+    "step": "fixture",
+    "source": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_test.dart",
+    "target": "features/spiritual_notebook/support/content_fixtures.dart",
+    "classes": ["_ContentFixtures"],
+    "members": []
+  },
+  {
+    "step": "split",
+    "source": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_test.dart",
+    "target": "features/spiritual_notebook/presentation/widgets/servant_cohort_content_members_test.dart",
+    "titles": ["under a member", "a member", "tapping a member"]
+  }
+]

@@ -228,12 +228,7 @@ void main() {
     );
 
     final meetingsHeader = find.byKey(MeetingsBarHeaderKeys.meetings);
-    final archivedHeader = find
-        .descendant(
-          of: find.byKey(MeetingsBarListKeys.archivedHeader),
-          matching: find.byType(ListTile),
-        )
-        .first;
+    final archivedHeader = find.byKey(MeetingsBarListKeys.archivedHeader);
     for (final header in [
       meetingsHeader,
       archivedHeader,

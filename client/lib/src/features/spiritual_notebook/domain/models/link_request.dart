@@ -8,7 +8,6 @@ part 'link_request.g.dart';
 @coreModel
 @coreFromJson
 class LinkRequest with _$LinkRequest {
-  /// [key] of what the guardian `typed`.
   static Object? _inTyped(Map<dynamic, dynamic> json, String key) =>
       CoreJson.object(json, 'typed')[key];
 

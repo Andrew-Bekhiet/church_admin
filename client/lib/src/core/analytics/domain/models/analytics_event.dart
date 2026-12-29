@@ -31,6 +31,7 @@ part 'package:church_admin/src/features/meetings/domain/analytics/meeting_archiv
 part 'package:church_admin/src/features/meetings/domain/analytics/meeting_save_attempt.dart';
 part 'package:church_admin/src/features/notifications/domain/analytics/notification_analytics_event.dart';
 part 'package:church_admin/src/features/settings/domain/analytics/settings_analytics_event.dart';
+part 'package:church_admin/src/features/spiritual_notebook/domain/analytics/spiritual_notebook_analytics_event.dart';
 part 'package:church_admin/src/features/updates/domain/analytics/update_analytics_event.dart';
 part 'package:church_admin/src/features/user_management/domain/analytics/user_form_analytics_event.dart';
 part 'package:church_admin/src/features/user_management/domain/analytics/user_management_analytics_event.dart';

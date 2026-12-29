@@ -6,6 +6,7 @@ import 'support/e2e_admin_scope.dart';
 import 'support/e2e_app.dart';
 import 'support/e2e_backend.dart';
 import 'support/e2e_journey.dart';
+import 'support/e2e_seed.dart';
 import 'support/e2e_users.dart';
 import 'support/e2e_widget_tester.dart';
 
@@ -17,11 +18,11 @@ void main() {
 
       void step(String description) => debugPrint('E2E STEP: $description');
 
-      final servedPersonId = await E2eBackend.insertPerson(
+      final servedPersonId = await E2eSeed.insertPerson(
         'مخدوم في خدمة الخادم',
         serviceName: 'خدمة ثانوي',
       );
-      final otherServicePersonId = await E2eBackend.insertPerson(
+      final otherServicePersonId = await E2eSeed.insertPerson(
         'مخدوم في خدمة أخرى',
         serviceName: 'خدمة KG',
       );

@@ -6,7 +6,7 @@ class FilterBuilder extends StatelessWidget {
   final QueryableType queryableType;
   final Filter filter;
   final void Function(FieldMetadata<Object> newField) onFieldChanged;
-  final void Function(Operator newOperator) onOperatorChanged;
+  final void Function(Operator<Object?> newOperator) onOperatorChanged;
   final void Function(Object? value) onValueChanged;
   final void Function() onFilterRemoved;
 
@@ -38,6 +38,7 @@ class FilterBuilder extends StatelessWidget {
       parentField = field;
       childField = null;
     }
+    final parentFieldType = parentField.fieldQueryableType;
 
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 4),
@@ -64,14 +65,16 @@ class FilterBuilder extends StatelessWidget {
                         ),
                       )
                       .toList(),
-                  onChanged: (f) => onFieldChanged(f!),
+                  onChanged: (f) {
+                    if (f != null) onFieldChanged(f);
+                  },
                 ),
               ),
               const SizedBox(width: 3),
               if (parentField.operators.isNotEmpty && childField == null)
                 Expanded(
                   flex: 2,
-                  child: DropdownButtonFormField<Operator>(
+                  child: DropdownButtonFormField<Operator<Object?>>(
                     key: FilterBuilderKeys.operatorDropdown,
                     borderRadius: const BorderRadius.all(Radius.circular(20)),
                     isExpanded: true,
@@ -86,7 +89,9 @@ class FilterBuilder extends StatelessWidget {
                           ),
                         )
                         .toList(),
-                    onChanged: (o) => onOperatorChanged(o!),
+                    onChanged: (o) {
+                      if (o != null) onOperatorChanged(o);
+                    },
                   ),
                 ),
               IconButton(
@@ -104,7 +109,7 @@ class FilterBuilder extends StatelessWidget {
               value: value,
               onChanged: onValueChanged,
             )
-          else
+          else if (childField != null && parentFieldType != null)
             Container(
               padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
@@ -118,16 +123,17 @@ class FilterBuilder extends StatelessWidget {
                 ),
               ),
               child: FilterBuilder(
-                queryableType: parentField.fieldQueryableType!,
-                filter: Filter(childField!, operator, value),
+                queryableType: parentFieldType,
+                filter: Filter(childField, operator, value),
                 onFieldChanged: (newField) {
-                  if (field.operators.isEmpty ||
-                      !(field.fieldQueryableType?.isSelectableAsReference ??
-                          true)) {
+                  final fieldType = field.fieldQueryableType;
+                  if (fieldType != null &&
+                      (field.operators.isEmpty ||
+                          !fieldType.isSelectableAsReference)) {
                     onFieldChanged(
                       parentField.redirectTo(
                         field.redirectTo(
-                          field.fieldQueryableType!.filterableFields.firstWhere(
+                          fieldType.filterableFields.firstWhere(
                             (f) =>
                                 f.operators.isNotEmpty ||
                                 (f
@@ -153,15 +159,19 @@ class FilterBuilder extends StatelessWidget {
   }
 }
 
-abstract final class FilterBuilderKeys {
-  static const Key fieldDropdown = ValueKey('Filter Builder Field Dropdown');
-  static const Key operatorDropdown = ValueKey(
-    'Filter Builder Operator Dropdown',
-  );
+abstract final class FilterBuilderKeys extends WidgetKeys {
+  static const Key fieldDropdown = ValueKey((
+    FilterBuilderKeys,
+    #fieldDropdown,
+  ));
+  static const Key operatorDropdown = ValueKey((
+    FilterBuilderKeys,
+    #operatorDropdown,
+  ));
 
   static Key fieldItem(FieldMetadata field) =>
-      ValueKey('Filter Builder Field ${field.name}');
+      ValueKey((FilterBuilderKeys, #fieldItem, field.name));
 
-  static Key operatorItem(Operator operator) =>
-      ValueKey('Filter Builder Operator ${operator.serializationId}');
+  static Key operatorItem(Operator<Object?> operator) =>
+      ValueKey((FilterBuilderKeys, #operatorItem, operator.serializationId));
 }

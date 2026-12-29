@@ -1,8 +1,8 @@
 import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support/advanced_query_case_batches.dart';
 import 'support/advanced_query_known_backend_gaps.dart';
 import 'support/advanced_query_matrix.dart';
 import 'support/advanced_search_robot.dart';
@@ -21,10 +21,11 @@ void main() {
       void step(String description) => debugPrint('E2E STEP: $description');
 
       final servicesCount =
-          ((await E2eBackend.hasuraQuery(
-                    '{ servicesAggregate { aggregate { count } } }',
-                  ))['servicesAggregate']
-                  as Map)['aggregate']['count']
+          (((await E2eBackend.hasuraQuery(
+                        '{ servicesAggregate { aggregate { count } } }',
+                      ))['servicesAggregate']
+                      as Map)['aggregate']
+                  as Map)['count']
               as int;
 
       step('admin signs in');
@@ -51,10 +52,8 @@ void main() {
       final cases = [...matrix.filterCases, ...matrix.orderByCases];
       final failures = [...matrix.unbuildableCases];
       final knownGapsNowPassing = <String>[];
-      final started = DateTime.now();
-      for (final batch in cases.batchesOfDistinctQueriedTypes(
-        maxSize: concurrentQueries,
-      )) {
+      final started = Stopwatch()..start();
+      for (final batch in cases.slices(concurrentQueries)) {
         final outcomes = await Future.wait(
           batch.map(
             (queryCase) async =>
@@ -78,7 +77,7 @@ void main() {
         'E2E advanced query matrix: ${cases.length} queries, '
         '${failures.length} failures, '
         '${knownGapsNowPassing.length} known gaps now passing '
-        'in ${DateTime.now().difference(started)}',
+        'in ${started.elapsed}',
       );
       for (final failure in failures) {
         debugPrint('E2E broken query: $failure');

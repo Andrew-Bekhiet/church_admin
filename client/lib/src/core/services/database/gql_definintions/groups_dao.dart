@@ -72,7 +72,7 @@ class GroupsDAO extends FullCRUDDAO<Group> {
             defaultMeetingId: defaultMeetingId.toUuid(),
           ),
         ).toJson(),
-        parserFn: db.parser.singleOrNullParser(fromJson),
+        parserFn: (data) => db.parser.parseSingleOrNull(data, fromJson),
       ),
     );
     if (saved == null) throw ObjectUpdateNotSavedException(groupId);

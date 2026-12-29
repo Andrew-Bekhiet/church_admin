@@ -50,6 +50,7 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
                       enabled: _isEnabled(option),
                       child: Text(
                         option.label,
+                        key: AdvancedDropdownFieldKeys.optionFor(option),
                         style: _isEnabled(option)
                             ? null
                             : TextTheme.of(context).titleMedium?.copyWith(
@@ -67,4 +68,9 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
   }
 
   bool _isEnabled(T option) => isOptionEnabled?.call(option) ?? true;
+}
+
+abstract final class AdvancedDropdownFieldKeys extends WidgetKeys {
+  static Key optionFor(LabeledEnum option) =>
+      ValueKey((AdvancedDropdownFieldKeys, #optionFor, option));
 }

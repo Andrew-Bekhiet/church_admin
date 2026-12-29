@@ -1,8 +1,8 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ConfirmationDialog extends StatelessWidget {
   static const String defaultCancelLabel = 'إلغاء';
-  static const double _contentSpacing = 8;
 
   final String title;
   final String? explanation;
@@ -11,12 +11,20 @@ class ConfirmationDialog extends StatelessWidget {
   final String cancelLabel;
   final bool isDestructive;
 
+  /// Stands under the explanation.
+  final Widget? field;
+
+  /// Closes the dialog with its own answer; null answers true.
+  final VoidCallback? onConfirm;
+
   const ConfirmationDialog({
     required this.title,
     required this.confirmLabel,
     this.cancelLabel = defaultCancelLabel,
     this.isDestructive = false,
     this.explanation,
+    this.field,
+    this.onConfirm,
     this.warning,
     super.key,
   });
@@ -26,16 +34,18 @@ class ConfirmationDialog extends StatelessWidget {
     final colorScheme = ColorScheme.of(context);
 
     return AlertDialog(
-      title: Text(title),
-      content: switch ((explanation, warning)) {
-        (null, null) => null,
-        (final explanation?, null) => Text(explanation),
-        (final explanation, final warning) => Column(
+      scrollable: true,
+      title: Text(title, key: ConfirmationDialogKeys.title),
+      content: switch ((explanation, field, warning)) {
+        (null, null, null) => null,
+        _ => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
-          spacing: _contentSpacing,
+          spacing: 16,
           children: [
-            if (explanation != null) Text(explanation),
+            if (explanation case final explanation?)
+              Text(explanation, key: ConfirmationDialogKeys.explanation),
+            ?field,
             ?warning,
           ],
         ),
@@ -43,7 +53,7 @@ class ConfirmationDialog extends StatelessWidget {
       actions: [
         TextButton(
           key: ConfirmationDialogKeys.cancelButton,
-          onPressed: () => Navigator.of(context).pop(false),
+          onPressed: () => context.popIfCurrent(),
           child: Text(cancelLabel),
         ),
         FilledButton(
@@ -54,7 +64,7 @@ class ConfirmationDialog extends StatelessWidget {
                   foregroundColor: colorScheme.onError,
                 )
               : null,
-          onPressed: () => Navigator.of(context).pop(true),
+          onPressed: onConfirm ?? () => context.popIfCurrent(true),
           child: Text(confirmLabel),
         ),
       ],
@@ -62,7 +72,15 @@ class ConfirmationDialog extends StatelessWidget {
   }
 }
 
-abstract final class ConfirmationDialogKeys {
-  static const Key cancelButton = ValueKey('Confirmation Dialog Cancel Key');
-  static const Key confirmButton = ValueKey('Confirmation Dialog Confirm Key');
+abstract final class ConfirmationDialogKeys extends WidgetKeys {
+  static const Key title = ValueKey((ConfirmationDialogKeys, #title));
+  static const Key explanation = ValueKey(
+    (ConfirmationDialogKeys, #explanation),
+  );
+  static const Key cancelButton = ValueKey(
+    (ConfirmationDialogKeys, #cancelButton),
+  );
+  static const Key confirmButton = ValueKey(
+    (ConfirmationDialogKeys, #confirmButton),
+  );
 }

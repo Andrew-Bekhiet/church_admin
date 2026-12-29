@@ -79,9 +79,12 @@ class Store extends ViewableWithIDAndImage
 
   Input_StoresInsertInput toInsertInput() => Input_StoresInsertInput(
     name: name,
-    address: address != null
-        ? Input_AddressesObjRelInsertInput(data: address!.toInsertInput())
-        : null,
+    address: switch (address) {
+      final address? => Input_AddressesObjRelInsertInput(
+        data: address.toInsertInput(),
+      ),
+      null => null,
+    },
     adminFamily: familyId?.toUuid(),
     color: colorToInt(color),
   );

@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's initial and name at the top of his account.
@@ -22,9 +23,7 @@ class ServantAccountHeader extends StatelessWidget {
             backgroundColor: colorScheme.primaryContainer,
             foregroundColor: colorScheme.onPrimaryContainer,
             child: Text(
-              displayName.isEmpty
-                  ? _fallbackInitial
-                  : displayName.substring(0, 1),
+              displayName.firstLetter ?? _fallbackInitial,
               style: textTheme.titleLarge,
             ),
           ),
