@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/spatial_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/places/domain/models/address.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

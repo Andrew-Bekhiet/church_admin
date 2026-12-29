@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/answer_question_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
 
 extension AnswerQuestionWords on AnswerQuestionState {
   /// What is asked before leaving words that are not saved.
@@ -6,46 +11,47 @@ extension AnswerQuestionWords on AnswerQuestionState {
     final isSaving = this is AnswerQuestionSaving;
 
     return LeavingWords(
-      title: isSaving ? 'الإجابة بتتحفظ' : 'تسيب الإجابة؟',
+      title: isSaving
+          ? t.notebookAnswers.leaving.savingTitle
+          : t.notebookAnswers.leaving.title,
       explanation: switch (this) {
-        AnswerQuestionSaving() => 'لو خرجت دلوقتي مش هتعرف اتحفظت ولا لأ.',
+        AnswerQuestionSaving() => t.notebookAnswers.leaving.savingExplanation,
 
-        _ when isLost =>
-          'ما اتحفظتش، ولو خرجت مش هتلاقيها تاني. انسخ كلامك لو محتاجه.',
+        _ when isLost => t.notebookAnswers.leaving.lost,
 
-        _ =>
-          'لسه ما اتحفظتش. اللي كتبته هيفضل على الموبايل، وتقدر تحفظه '
-              'طول ما اليوم مفتوح.',
+        _ => t.notebookAnswers.leaving.keptOnPhone,
       },
-      confirmLabel: 'اخرج',
-      cancelLabel: isSaving ? 'استنى' : 'كمّل',
+      confirmLabel: t.notebook.leaving.leave,
+      cancelLabel: isSaving
+          ? t.notebook.leaving.wait
+          : t.notebookAnswers.leaving.goOn,
     );
   }
 
   /// Why the words are not saved; none while nothing refused them.
   String? get refusalInWords => switch (this) {
     AnswerQuestionSaveFailed(:final error) => switch (error) {
-      CoreValidationException(:final message) => 'الإجابة ما اتحفظتش: $message',
+      CoreValidationException(:final message) =>
+        t.notebookAnswers.notSaved.because(reason: message),
 
-      CoreConflictException() => 'الإجابة ما اتحفظتش، احفظ تاني',
+      CoreConflictException() => t.notebookAnswers.notSaved.saveAgain,
 
-      _ => 'الإجابة ما اتحفظتش. ${error.userMessage}',
+      _ => t.notebookAnswers.notSaved.withReason(reason: error.userMessage),
     },
 
-    AnswerQuestionNotHeld() => 'الإجابة ما اتحفظتش زي ما كتبتها، احفظ تاني',
+    AnswerQuestionNotHeld() => t.notebookAnswers.notSaved.savedDifferently,
 
-    AnswerQuestionChanged() =>
-      'السؤال أو اللي بيقرا إجابتك اتغيّر، بص عليه فوق واحفظ تاني',
+    AnswerQuestionChanged() => t.notebookAnswers.notSaved.questionChanged,
 
     AnswerQuestionDayClosed() when page.hasUnsavedWords =>
-      'اليوم ده اتقفل وكلامك ما اتحفظش. انسخه لو محتاجه',
+      t.notebookAnswers.notSaved.dayClosed,
 
     AnswerQuestionGone() when page.hasUnsavedWords =>
-      'السؤال ده اتشال من يومك وكلامك ما اتحفظش. انسخه لو محتاجه',
+      t.notebookAnswers.notSaved.questionGone,
 
-    AnswerQuestionInvalid() =>
-      'الإجابة ما اتحفظتش، اكتب إجابتك في حدود '
-          '${DayAnswer.maxTextLength.inArabicDigits} حرف',
+    AnswerQuestionInvalid() => t.notebookAnswers.notSaved.tooLong(
+      max: DayAnswer.maxTextLength,
+    ),
 
     AnswerQuestionRestoring() ||
     AnswerQuestionEditing() ||
@@ -58,14 +64,14 @@ extension AnswerQuestionWords on AnswerQuestionState {
 
   /// What the save bar says when no refusal has to be told.
   String? get noteInWords => switch (this) {
-    AnswerQuestionSaved() => 'إجابتك اتحفظت',
+    AnswerQuestionSaved() => t.notebookAnswers.answer.saved,
     AnswerQuestionDayClosed() when !page.hasUnsavedWords =>
       page.question.answer == null
-          ? 'اليوم ده اتقفل'
-          : 'اليوم ده اتقفل، وإجابتك محفوظة',
+          ? t.notebookAnswers.answer.dayClosed
+          : t.notebookAnswers.answer.dayClosedAnswerSaved,
     AnswerQuestionGone() when !page.hasUnsavedWords =>
-      'السؤال ده اتشال من يومك',
-    _ when isOpen => 'تقدر تعدّلها طول ما اليوم مفتوح',
+      t.notebookAnswers.answer.questionGone,
+    _ when isOpen => t.notebookAnswers.answer.editableWhileOpen,
     _ => null,
   };
 }

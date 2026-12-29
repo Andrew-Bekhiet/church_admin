@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:rxdart/rxdart.dart';
 

@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_item_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_levels_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_streak_def.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_tree_stage_def.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

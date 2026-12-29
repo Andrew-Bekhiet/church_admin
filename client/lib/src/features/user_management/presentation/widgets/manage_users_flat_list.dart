@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_user_list_item.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/manage_users_list_footer.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ManageUsersFlatList extends StatelessWidget {

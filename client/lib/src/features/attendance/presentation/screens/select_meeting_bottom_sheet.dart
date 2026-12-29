@@ -1,8 +1,16 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/application/select_meeting_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/select_meeting_state.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_list_tile.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SelectMeetingBottomSheet extends StatelessWidget {
+class SelectMeetingBottomSheet extends ConsumerWidget {
   static Future<Meeting?> show(
     BuildContext context, {
     required Meeting currentMeeting,
@@ -21,7 +29,8 @@ class SelectMeetingBottomSheet extends StatelessWidget {
   const SelectMeetingBottomSheet({required this.currentMeeting, super.key});
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).attendance.meetingPicker;
     final theme = Theme.of(context);
 
     return DraggableScrollableSheet(
@@ -34,7 +43,7 @@ class SelectMeetingBottomSheet extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
             child: Text(
-              'تبديل الاجتماع',
+              texts.title,
               style: theme.textTheme.headlineSmall?.copyWith(
                 fontWeight: FontWeight.bold,
               ),
@@ -42,17 +51,20 @@ class SelectMeetingBottomSheet extends StatelessWidget {
           ),
           Expanded(
             child: BlocProvider(
-              create: (_) => SelectMeetingCubit(),
+              create: (_) => SelectMeetingCubit(
+                meetingsDao: ref.read(databaseServiceProvider).meetings,
+                loggingService: LoggingService.I,
+              ),
               child: BlocBuilder<SelectMeetingCubit, SelectMeetingState>(
                 builder: (_, state) => switch (state) {
                   SelectMeetingLoading() => const Center(
                     child: CircularProgressIndicator(),
                   ),
-                  SelectMeetingLoadFailed() => const Center(
-                    child: Text('تعذر تحميل الاجتماعات'),
+                  SelectMeetingLoadFailed() => Center(
+                    child: Text(texts.loadFailed),
                   ),
-                  SelectMeetingLoaded(meetings: []) => const Center(
-                    child: Text('لا توجد اجتماعات'),
+                  SelectMeetingLoaded(meetings: []) => Center(
+                    child: Text(texts.empty),
                   ),
                   SelectMeetingLoaded(:final meetings) => ListView.builder(
                     controller: scrollController,

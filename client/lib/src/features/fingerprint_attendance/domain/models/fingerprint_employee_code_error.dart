@@ -1,13 +1,11 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+
 enum FingerprintEmployeeCodeError {
-  blank('اكتب رقم البصمة أولًا'),
-  alreadyLinked('هذا الرقم مسجَّل من قبل لهذا المخدوم أو لمخدوم آخر'),
-  changeNotSaved(
-    'تعذر حفظ التغيير، تأكد من الاتصال بالإنترنت ثم حاول مرة أخرى',
-  );
+  blank,
+  alreadyLinked,
+  changeNotSaved;
 
   static String messageOf(FingerprintEmployeeCodeError error) => error.message;
 
-  final String message;
-
-  const FingerprintEmployeeCodeError(this.message);
+  String get message => t.fingerprintAttendance.employeeCodeError(error: this);
 }

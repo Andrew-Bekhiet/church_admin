@@ -1,6 +1,12 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_choice_chip.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleStartChips extends StatelessWidget {
@@ -26,6 +32,7 @@ class RuleStartChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final onChosen = this.onChosen;
     final tomorrow = today.plusDays(1);
     final isOtherDay = startsOn != today && startsOn != tomorrow;
@@ -35,8 +42,8 @@ class RuleStartChips extends StatelessWidget {
       runSpacing: 8,
       children: [
         for (final (key, label, day) in [
-          (RuleStartChipsKeys.today, 'النهارده', today),
-          (RuleStartChipsKeys.tomorrow, 'بكرة', tomorrow),
+          (RuleStartChipsKeys.today, texts.notebook.day.today, today),
+          (RuleStartChipsKeys.tomorrow, texts.notebook.day.tomorrow, tomorrow),
         ])
           NotebookChoiceChip(
             key: key,
@@ -48,7 +55,9 @@ class RuleStartChips extends StatelessWidget {
           ),
         NotebookChoiceChip(
           key: RuleStartChipsKeys.otherDay,
-          label: isOtherDay ? startsOn.dayInWordsFrom(today) : 'تاريخ',
+          label: isOtherDay
+              ? startsOn.dayInWordsFrom(today)
+              : texts.notebookRules.groupRuleEditor.otherDay,
           isSelected: isOtherDay,
           onSelected: onChosen == null
               ? null

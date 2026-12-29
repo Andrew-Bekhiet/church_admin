@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:equatable/equatable.dart';
 
 class HomeBirthdays extends Equatable {
@@ -10,9 +11,11 @@ class HomeBirthdays extends Equatable {
   bool get isEmpty => names.isEmpty;
 
   String get preview {
-    final shown = names.take(_previewedNamesCount).join('، ');
+    final shown = names.take(_previewedNamesCount).join(t.home.listSeparator);
 
-    return names.length > _previewedNamesCount ? '$shown، ...' : shown;
+    return names.length > _previewedNamesCount
+        ? '$shown${t.home.listSeparator}...'
+        : shown;
   }
 
   @override

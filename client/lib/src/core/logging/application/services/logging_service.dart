@@ -1,6 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/dio_logging_interceptor.dart';
+import 'package:church_admin/src/core/logging/application/logging_link.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_settings_store.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
+import 'package:church_admin/src/core/widgets/ca_error_widget.dart';
 import 'package:dio/dio.dart';
 import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart';
@@ -72,25 +83,28 @@ class LoggingService {
     }
   }
 
-  Future<void> startSyncingWithFeatureFlags() async {
-    await _syncWithFeatureFlags();
+  Future<void> startSyncingWithFeatureFlags({
+    required FeatureFlagsRepository featureFlags,
+    required Json Function() readUserPreferences,
+  }) async {
+    await _syncWithFeatureFlags(featureFlags, readUserPreferences);
 
-    _featureFlagsSubscription = FeatureFlagsRepository.I.onConfigChanged.listen(
-      (_) => unawaited(_syncWithFeatureFlags()),
+    _featureFlagsSubscription = featureFlags.onConfigChanged.listen(
+      (_) =>
+          unawaited(_syncWithFeatureFlags(featureFlags, readUserPreferences)),
     );
   }
 
-  Future<void> _syncWithFeatureFlags() async {
-    await _settingsStore.write(FeatureFlagsRepository.I.loggingSettings);
-    await refreshGlobalContext();
-  }
-
-  Future<void> refreshGlobalContext() async {
+  Future<void> _syncWithFeatureFlags(
+    FeatureFlagsRepository featureFlags,
+    Json Function() readUserPreferences,
+  ) async {
+    await _settingsStore.write(featureFlags.loggingSettings);
     await _forEachEnabledProvider(
       (provider) => provider.setGlobalContext(
         {
-          'Feature Flags': FeatureFlagsRepository.I.toJson(),
-          'UserPreferences': UserPreferencesService.I.toJson(),
+          'Feature Flags': featureFlags.toJson(),
+          'UserPreferences': readUserPreferences(),
         },
       ),
     );

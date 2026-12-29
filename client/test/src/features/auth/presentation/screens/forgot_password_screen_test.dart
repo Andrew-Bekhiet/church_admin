@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/forgot_password_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/in_memory_auth_repository.dart';

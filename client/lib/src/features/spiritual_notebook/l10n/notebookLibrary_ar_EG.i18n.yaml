@@ -1,0 +1,51 @@
+title: المكتبة
+loadFailed: تعذر تحميل المكتبة
+intro: اقرا، وشارك الكتب مع فصلك
+stats:
+  books: كتاب
+  finished: خلّصوا كتاب
+  opened: فتحوا كتب
+addBook: ضيف كتاب
+emptyTitle: مفيش كتب في المكتبة لسه
+emptyHint: الكتب اللي بيضيفها الأب الكاهن هتظهر هنا.
+outcome:
+  added: تمت إضافة الكتاب للمكتبة
+  deleted: "اتمسح «${title: String}»"
+  forbidden: إضافة الكتب ومسحها للأب الكاهن بس
+deleteDialog:
+  title: "امسح «${title: String}»؟"
+  explanation: هيختفي من مكتبة كل المخدومين، وقراياتهم بتفضل محفوظة.
+  confirm: امسح
+book:
+  opened: "فتحوه ${count: wholeNumber}"
+  finished: "خلّصوه ${count: wholeNumber}"
+  delete: مسح الكتاب
+  pages(plural, param=count):
+    one: صفحة واحدة
+    two: صفحتين
+    few: "${count: wholeNumber} صفحات"
+    other: "${count: wholeNumber} صفحة"
+form:
+  title: ضيف كتاب للمكتبة
+  driveUrl: لينك الكتاب من جوجل درايف
+  bookTitle: اسم الكتاب
+  author: الكاتب (اختياري)
+  category: التصنيف (اختياري)
+  pages: عدد الصفحات
+  note: كلمة للمخدومين (اختياري)
+  stage(context=LibraryStage, param=stage):
+    primary: ابتدائي
+    prep: إعدادي
+    secondary: ثانوي
+    university: جامعة
+    servant: خدام
+  stagesHint: "من غير اختيار: الكنيسة كلها تشوفه"
+  notify: ابعتلهم إشعار
+  defaultNotification: في كتاب جديد في المكتبة
+  notifyHint: «في كتاب جديد في المكتبة»
+  notifyText: نص الإشعار (اختياري)
+  submit: ضيف الكتاب
+  error(context=AddBookError, param=error):
+    titleMissing: اكتب عنوان الكتاب
+    driveUrlInvalid: اكتب لينك ملف من جوجل درايف (https)
+    pagesInvalid: اكتب عدد صفحات من ١ لـ ١٠٠٠٠

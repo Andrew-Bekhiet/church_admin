@@ -1,8 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_cubit.dart';
+import 'package:church_admin/src/features/data_analysis/application/person_attendance_analysis_state.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_analysis_error_view.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_attendance_analysis_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class PersonAttendanceAnalysisSection extends StatelessWidget {
+class PersonAttendanceAnalysisSection extends ConsumerWidget {
   final String personId;
   final PersonAnalysisOptions options;
   final bool? asServant;
@@ -17,12 +24,13 @@ class PersonAttendanceAnalysisSection extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return BlocProvider(
       create: (_) => PersonAttendanceAnalysisCubit(
         personId: personId,
         options: options,
         asServant: asServant,
+        dao: ref.read(databaseServiceProvider).meetings,
       ),
       child:
           BlocBuilder<
@@ -35,10 +43,18 @@ class PersonAttendanceAnalysisSection extends StatelessWidget {
                   padding: EdgeInsets.symmetric(vertical: 24),
                   child: Center(child: CircularProgressIndicator()),
                 ),
-                PersonAttendanceAnalysisEmpty() => const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                PersonAttendanceAnalysisEmpty() => Padding(
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 24,
+                    horizontal: 16,
+                  ),
                   child: Center(
-                    child: Text('لم يتم اختيار اجتماعات للتحليل'),
+                    child: Text(
+                      Translations.of(context)
+                          .dataAnalysis
+                          .personSection
+                          .noMeetingsSelected,
+                    ),
                   ),
                 ),
                 PersonAttendanceAnalysisError(:final error) =>

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 
 sealed class AuthIdentityChange {
   factory AuthIdentityChange.between(AuthState current, AuthState next) {

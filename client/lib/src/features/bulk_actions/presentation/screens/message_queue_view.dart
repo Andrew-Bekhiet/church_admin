@@ -1,8 +1,18 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/application/current_chat_state.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_cubit.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_run_state.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/message_channel_labels.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/message_run_labels.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/current_recipient_card.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/message_queue_bottom_bar.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/open_failed_notice.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/pass_progress.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,6 +32,7 @@ class MessageQueueView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).bulkActions;
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final upNext = state.remainingAfterCurrent.toList();
@@ -49,7 +60,7 @@ class MessageQueueView extends StatelessWidget {
                 iconColor: colorScheme.onSurface,
               ),
               icon: const Icon(Symbols.stop),
-              label: const Text('إيقاف'),
+              label: Text(texts.queue.stop),
               onPressed: cubit.stop,
             ),
           ],
@@ -70,7 +81,7 @@ class MessageQueueView extends StatelessWidget {
               contentPadding: const EdgeInsets.symmetric(horizontal: 4),
               secondary: const Icon(Symbols.bolt),
               title: Text(
-                'افتح التالية تلقائيًا عند رجوعي',
+                texts.queue.autoOpenNext,
                 style: textTheme.titleSmall,
               ),
               value: state.opensNextChatOnReturn,
@@ -117,7 +128,7 @@ class MessageQueueView extends StatelessWidget {
                   TextSpan(
                     children: [
                       TextSpan(
-                        text: 'التالي: ',
+                        text: texts.queue.upNextPrefix,
                         style: textTheme.labelLarge,
                       ),
                       TextSpan(text: _upNextNames(upNext)),
@@ -149,21 +160,15 @@ class MessageQueueView extends StatelessWidget {
     final shownNames = upNext
         .take(_upNextNamesShown)
         .map((recipient) => recipient.person.name)
-        .join('، ');
+        .join(t.bulkActions.queue.namesSeparator);
     final othersCount = upNext.length - _upNextNamesShown;
 
     if (othersCount <= 0) return shownNames;
 
-    final others = Intl.plural(
-      othersCount,
-      one: 'آخر',
-      two: 'آخران',
-      few: '${othersCount.inArabicDigits} آخرين',
-      other: '${othersCount.inArabicDigits} آخر',
-      locale: BulkActionsPhrases.locale,
+    return t.bulkActions.queue.namesAndOthers(
+      names: shownNames,
+      count: othersCount,
     );
-
-    return '$shownNames و$others';
   }
 }
 

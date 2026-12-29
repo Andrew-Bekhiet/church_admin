@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceErrorView extends StatelessWidget {
@@ -18,7 +19,10 @@ class AttendanceErrorView extends StatelessWidget {
         children: [
           Text(message),
           const SizedBox(height: 12),
-          FilledButton(onPressed: onRetry, child: const Text('إعادة المحاولة')),
+          FilledButton(
+            onPressed: onRetry,
+            child: Text(Translations.of(context).attendance.loadedView.retry),
+          ),
         ],
       ),
     );

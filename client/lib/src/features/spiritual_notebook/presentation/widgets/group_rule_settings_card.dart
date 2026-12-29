@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/group_rule_draft_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
 import 'package:material_ui/material_ui.dart';
 
 class GroupRuleSettingsCard extends StatelessWidget {
@@ -60,7 +64,9 @@ class GroupRuleSettingsCard extends StatelessWidget {
                       foregroundColor: colorScheme.onSurface,
                     ),
                     onPressed: onChange,
-                    child: const Text('تغيير'),
+                    child: Text(
+                      Translations.of(context).notebook.actions.change,
+                    ),
                   ),
                 ],
               ),

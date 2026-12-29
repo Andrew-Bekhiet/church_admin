@@ -1,7 +1,22 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/gender_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/object_selection_preview.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UserPersonLinkField extends StatelessWidget {
+class UserPersonLinkField extends ConsumerWidget {
   final PersonLink person;
   final bool allowCreatingNewPerson;
   final UserFormCubit cubit;
@@ -14,7 +29,10 @@ class UserPersonLinkField extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement;
+    final databaseService = ref.read(databaseServiceProvider);
+
     final isCreatingNewPerson = person is CreateNewPerson;
 
     return Column(
@@ -24,18 +42,18 @@ class UserPersonLinkField extends StatelessWidget {
           Padding(
             padding: const EdgeInsetsDirectional.only(bottom: 8),
             child: SegmentedButton<bool>(
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: false,
                   label: Text(
-                    'ربط بمخدوم موجود',
+                    texts.personLinkField.linkExisting,
                     key: UserPersonLinkFieldKeys.linkExistingPersonSegment,
                   ),
                 ),
                 ButtonSegment(
                   value: true,
                   label: Text(
-                    'إنشاء مخدوم جديد',
+                    texts.personLinkField.createNew,
                     key: UserPersonLinkFieldKeys.createNewPersonSegment,
                   ),
                 ),
@@ -59,9 +77,9 @@ class UserPersonLinkField extends StatelessWidget {
               NoPersonSelected() || CreateNewPerson() => null,
             },
             nullable: false,
-            dialogFieldLabel: 'المخدوم',
+            dialogFieldLabel: texts.personLinkField.person,
             listController: (search) => ViewableObjectListController(
-              objectsPaginatableStream: DatabaseService.I.persons.streamAll(
+              objectsPaginatableStream: databaseService.persons.streamAll(
                 searchQuery: search,
                 where: Stream.value([
                   Filter(PersonFields().uid, PrimitiveOperator.isNull, true),
