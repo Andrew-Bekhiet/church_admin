@@ -12,11 +12,17 @@ church_admin_lints:
       - lib/src/core/services/database/**
   copy_every_form_field:
     copying_methods:
+      - draft
       - editedVersionOf
       - toAddress
       - toObject
       - toPerson
       - validatedBook
+      - validatedEdit
+      - validatedPassage
+      - validatedQuestion
+      - validatedVerse
+      - validatedVerses
     saved_apart:
       # Uploaded after the object is saved.
       - photo
