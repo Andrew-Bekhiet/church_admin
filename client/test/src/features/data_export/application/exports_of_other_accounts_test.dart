@@ -1,13 +1,16 @@
+import 'dart:async';
+
 import 'package:church_admin/church_admin.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:dio/dio.dart';
+import 'package:file/file.dart';
 import 'package:file/memory.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
-import 'package:universal_io/universal_io.dart';
+import 'package:universal_io/universal_io.dart' show HttpException;
 
 void main() {
   late MemoryFileSystem fileSystem;
@@ -15,18 +18,21 @@ void main() {
   late ExportOperationsStorage storage;
   late String? signedInAccountId;
 
+  ExportOperationsStorage createStorage(FileSystem fileSystem) =>
+      ExportOperationsStorage(
+        dioClient: dio,
+        fileSystem: fileSystem,
+        userDataWiper: _MockUserDataWiper(),
+        readAccountId: () => signedInAccountId,
+      );
+
   setUp(() {
     registerFallbackValue(Uri.base);
     PathProviderPlatform.instance = _FakePathProviderPlatform();
     fileSystem = MemoryFileSystem();
     dio = _MockDio();
     signedInAccountId = 'account-1';
-    storage = ExportOperationsStorage(
-      dioClient: dio,
-      fileSystem: fileSystem,
-      userDataWiper: _MockUserDataWiper(),
-      readAccountId: () => signedInAccountId,
-    );
+    storage = createStorage(fileSystem);
     when(
       () => dio.downloadUri(
         any(),
@@ -40,7 +46,7 @@ void main() {
     });
   });
 
-  Future<DataExportFile> save() => storage.saveFile(
+  Future<DataExportFile> downloadAndSaveAttendanceExport() => storage.saveFile(
     downloadUrl: 'https://example.com/attendance.xlsx?signature=secret',
     deletionsCountBeforeRequest: storage.deletionsCount,
     onProgress: (_) {},
@@ -51,7 +57,7 @@ void main() {
   ];
 
   test('a file is listed only for the account that saved it', () async {
-    final file = await save();
+    final file = await downloadAndSaveAttendanceExport();
 
     signedInAccountId = 'account-2';
     expect(await storage.listSavedFiles(), isEmpty);
@@ -64,9 +70,9 @@ void main() {
   });
 
   test('deleting the saved files deletes those of every account', () async {
-    await save();
+    await downloadAndSaveAttendanceExport();
     signedInAccountId = 'account-2';
-    await save();
+    await downloadAndSaveAttendanceExport();
 
     await storage.deleteSavedFiles();
 
@@ -77,7 +83,10 @@ void main() {
   test('nothing is saved while nobody is signed in', () async {
     signedInAccountId = null;
 
-    await expectLater(save(), throwsA(isA<SavedExportsDeletedException>()));
+    await expectLater(
+      downloadAndSaveAttendanceExport(),
+      throwsA(isA<SavedExportsDeletedException>()),
+    );
   });
 
   test('files saved before each account had a directory go to the account that '
@@ -91,36 +100,89 @@ void main() {
     expect(await listSavedFileNames(), isEmpty);
   });
 
-  test('a download that breaks off reports no signed link', () async {
-    when(
-      () => dio.downloadUri(
-        any(),
-        any(),
-        onReceiveProgress: any(named: 'onReceiveProgress'),
-      ),
-    ).thenAnswer((invocation) {
-      final uri = invocation.positionalArguments.first as Uri;
+  test(
+    'a sign-out before the download can start is reported as such',
+    () async {
+      late final ExportOperationsStorage storage;
+      final fileSystem = MemoryFileSystem(
+        opHandle: (path, operation) {
+          final isCreatingDownloadDirectory =
+              operation == FileSystemOp.create && path.contains('.unfinished');
+          if (!isCreatingDownloadDirectory) return;
 
-      throw DioException(
-        requestOptions: RequestOptions(),
-        error: HttpException('Connection closed', uri: uri),
+          unawaited(storage.deleteSavedFiles());
+          throw FileSystemException('No such directory', path);
+        },
       );
-    });
+      storage = createStorage(fileSystem);
+
+      await expectLater(
+        storage.saveFile(
+          downloadUrl: 'https://example.com/attendance.xlsx',
+          deletionsCountBeforeRequest: storage.deletionsCount,
+          onProgress: (_) {},
+        ),
+        throwsA(isA<SavedExportsDeletedException>()),
+      );
+    },
+  );
+
+  test('a full disk is not reported as a sign-out', () async {
+    final storage = createStorage(
+      MemoryFileSystem(
+        opHandle: (path, operation) {
+          if (path.contains('.unfinished')) {
+            throw FileSystemException('No space left', path);
+          }
+        },
+      ),
+    );
 
     await expectLater(
-      save(),
-      throwsA(
-        isA<DioException>().having(
-          (error) => error.toString(),
-          'what a log shows',
-          allOf(
-            contains('https://example.com/attendance.xlsx'),
+      storage.saveFile(
+        downloadUrl: 'https://example.com/attendance.xlsx',
+        deletionsCountBeforeRequest: storage.deletionsCount,
+        onProgress: (_) {},
+      ),
+      throwsA(isA<FileSystemException>()),
+    );
+  });
+
+  for (final (description, createCause) in [
+    (
+      'breaks off',
+      (Uri uri) => HttpException('Connection closed', uri: uri),
+    ),
+    ('fails without a cause', (Uri uri) => null),
+  ]) {
+    test('a download that $description reports no signed link', () async {
+      when(
+        () => dio.downloadUri(
+          any(),
+          any(),
+          onReceiveProgress: any(named: 'onReceiveProgress'),
+        ),
+      ).thenAnswer((invocation) {
+        final uri = invocation.positionalArguments.first as Uri;
+
+        throw DioException(
+          requestOptions: RequestOptions(path: '$uri'),
+          error: createCause(uri),
+        );
+      });
+
+      await expectLater(
+        downloadAndSaveAttendanceExport(),
+        throwsA(
+          isA<DioException>().having(
+            (error) => '$error',
+            'what a log shows',
             isNot(contains('secret')),
           ),
         ),
-      ),
-    );
-  });
+      );
+    });
+  }
 }
 
 final class _MockDio extends Mock implements Dio {}

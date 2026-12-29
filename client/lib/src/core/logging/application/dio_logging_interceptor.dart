@@ -17,7 +17,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: 'request',
           data: {
             'method': options.method,
-            'url': LoggableAddress.withoutQuery(options.uri).toString(),
+            'url': options.uri.removeUserInfoQueryAndFragment().toString(),
             'headers': options.headers,
             'data': options.data,
           },
@@ -37,7 +37,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: err.type.name,
           message: err.message,
           data: {'response.data': err.response?.data.toString()},
-          error: LoggableAddress.stripQueryFromError(err.error ?? err),
+          error: (err.error ?? err).maybeRemoveHttpExceptionUriSecrets(),
           stackTrace: err.stackTrace,
         ),
       ),

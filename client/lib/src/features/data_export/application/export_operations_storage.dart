@@ -48,10 +48,17 @@ class ExportOperationsStorage {
     final downloadUri = Uri.parse(downloadUrl);
     final File savedFile;
 
-    final accountDir = await _prepareAccountDirectoryIfSignedIn();
-    if (accountDir == null) throw const SavedExportsDeletedException();
-
-    final downloadDir = await accountDir.createTemp('.unfinished');
+    final Directory accountDir;
+    final Directory downloadDir;
+    try {
+      accountDir =
+          await _createAccountDirectoryAndMoveOldFilesIfSignedIn() ??
+          (throw const SavedExportsDeletedException());
+      downloadDir = await accountDir.createTemp('.unfinished');
+    } on FileSystemException {
+      _throwIfDeletedSince(deletionsCountBeforeRequest);
+      rethrow;
+    }
     try {
       final fileName = downloadUri.pathSegments.last;
       final download = downloadDir.childFile(fileName);
@@ -69,7 +76,7 @@ class ExportOperationsStorage {
       savedFile = download.renameSync(_findUnusedPathIn(accountDir, fileName));
     } catch (error, stackTrace) {
       Error.throwWithStackTrace(
-        LoggableAddress.stripQueryFromError(error),
+        error.maybeRemoveHttpExceptionUriSecrets(),
         stackTrace,
       );
     } finally {
@@ -81,7 +88,7 @@ class ExportOperationsStorage {
   }
 
   Future<List<DataExportFile>> listSavedFiles() async {
-    final accountDir = await _prepareAccountDirectoryIfSignedIn();
+    final accountDir = await _createAccountDirectoryAndMoveOldFilesIfSignedIn();
     if (accountDir == null) return const [];
 
     return accountDir
@@ -137,8 +144,9 @@ class ExportOperationsStorage {
 
   /// Null while nobody is signed in. Each account has its own directory, so
   /// that files a sign-out has not deleted yet, or could not delete, never show
-  /// up for the next account.
-  Future<Directory?> _prepareAccountDirectoryIfSignedIn() async {
+  /// up for the next account. Files saved before accounts had directories do
+  /// not say whose they are: they go to the account that is signed in.
+  Future<Directory?> _createAccountDirectoryAndMoveOldFilesIfSignedIn() async {
     final accountId = _readAccountId();
     if (accountId == null) return null;
 
