@@ -7,11 +7,15 @@ actions:
   back: رجوع
   cancel: إلغاء
   save: حفظ
-  saving: جاري الحفظ...
   change: تغيير
   reject: ارفض
   copy: نسخ
   share: مشاركة
+  done: تمام
+  close: إغلاق
+  more: المزيد
+  saveNow: احفظ
+  edit: تعديل
 statusView:
   tryLater: جرّب تاني بعد شوية.
   followUpComingSoonTitle: متابعة المخدومين قريبا
@@ -44,47 +48,12 @@ tag:
   comingSoonSemantics: "${title: String}، قريبا"
 progressButton:
   inProgress: جاري التنفيذ
-item:
-  prayerPrime: صلاة باكر
-  prayerTerce: الساعة التالتة
-  prayerSext: الساعة السادسة
-  prayerNone: الساعة التاسعة
-  prayerVespers: صلاة الغروب
-  prayerCompline: صلاة النوم
-  prayerMidnight: صلاة نصف الليل
-  bible: قراءة الكتاب المقدس
-  jesusPrayer: صلاة يسوع
-  metanoia: الميطانيات
-  fasting: الصوم
-itemShort:
-  prayerPrime: باكر
-  prayerVespers: الغروب
-  prayerCompline: النوم
-  prayerMidnight: نصف الليل
-  bible: الكتاب
-weekday:
-  sunday: الأحد
-  monday: الإثنين
-  tuesday: الثلاثاء
-  wednesday: الأربعاء
-  thursday: الخميس
-  friday: الجمعة
-  saturday: السبت
 day:
   today: النهارده
   tomorrow: بكرة
   yesterday: امبارح
   onDate: "يوم ${date: String}"
   onWeekday: "يوم ${weekday: String}"
-treeShape:
-  seed: بذرة
-  sprout: برعم
-  seedling: شتلة
-  youngTree: شجرة صغيرة
-  leafyTree: شجرة مورقة
-  bigTree: شجرة كبيرة
-  fruitingTree: شجرة مثمرة
-  perennialTree: شجرة معمّرة
 treeThirst(context=TreeThirstState, param=thirst):
   none: لسه مفيش شجرة
   watered: مروية
@@ -100,3 +69,72 @@ streak:
   many: "${days: wholeNumber} يوم ورا بعض"
 unknownItem: بند في قانونك
 unknownTreeShape: شجرة جديدة
+item(context=ProgramItem, param=item):
+  prime: صلاة باكر
+  terce: الساعة التالتة
+  sext: الساعة السادسة
+  none: الساعة التاسعة
+  vespers: صلاة الغروب
+  compline: صلاة النوم
+  midnight: صلاة نصف الليل
+  bible: قراءة الكتاب المقدس
+  jesusPrayer: صلاة يسوع
+  metanoia: الميطانيات
+  fasting: الصوم
+itemShort:
+  prime: باكر
+  vespers: الغروب
+  compline: النوم
+  midnight: نصف الليل
+  bible: الكتاب
+itemTile:
+  terce: التالتة
+  sext: السادسة
+  none: التاسعة
+itemUnit:
+  chapters(plural, param=count):
+    few: إصحاحات
+    other: إصحاح
+  metanoias(plural, param=count):
+    few: ميطانيات
+    other: ميطانية
+verses: آيات
+weekday(context=CoreWeekday, param=weekday):
+  sunday: الأحد
+  monday: الإثنين
+  tuesday: الثلاثاء
+  wednesday: الأربعاء
+  thursday: الخميس
+  friday: الجمعة
+  saturday: السبت
+weekdayShort(context=CoreWeekday, param=weekday):
+  sunday: أحد
+  monday: اتنين
+  tuesday: تلات
+  wednesday: أربع
+  thursday: خميس
+  friday: جمعة
+  saturday: سبت
+weekdays(context=WeekdaySet, param=weekdays):
+  everyDay: كل يوم
+  workWeek: أيام الأسبوع
+  weekend: الويك إند
+weekdaysTitle: الأيام
+treeShape(context=TreeShape, param=shape):
+  seed: بذرة
+  sprout: برعم
+  seedling: شتلة
+  youngTree: شجرة صغيرة
+  leafyTree: شجرة مورقة
+  bigTree: شجرة كبيرة
+  fruitingTree: شجرة مثمرة
+  perennialTree: شجرة معمّرة
+loading: جاري التحميل
+andSeparator: " و"
+invalid:
+  noDay: اختار يوم واحد على الأقل
+  outsideRange: "اكتب من ${first: wholeNumber} لـ ${last: wholeNumber}"
+leaving:
+  leave: اخرج
+  wait: استنى
+all: الكل

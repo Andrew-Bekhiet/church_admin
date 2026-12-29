@@ -56,7 +56,10 @@ class ServantFollowersCard extends StatelessWidget {
                   ),
                   if (showsWhoReadsAnswers && follower.readsSharedAnswers)
                     Text(
-                      'بيقرا إجاباتك اللي بتوصل لخدامك',
+                      Translations.of(context)
+                          .notebookAccount
+                          .followers
+                          .readsSharedAnswers,
                       key: ServantFollowersCardKeys.readsAnswersFor(i),
                     ),
                 ],

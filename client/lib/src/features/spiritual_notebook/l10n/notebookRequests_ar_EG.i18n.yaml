@@ -18,10 +18,7 @@ outcome:
   editRejected: "تم رفض تعديل ${name: String}"
   alreadyDecided: الطلب ده اتحسم قبل كده بشكل تاني، حدّثنا القائمة
   noLinksApproved: مفيش طلبات اتأكدت
-  oneLinkApproved: تم تأكيد طلب واحد
-  twoLinksApproved: تم تأكيد طلبين
-  fewLinksApproved: "تم تأكيد ${count: wholeNumber} طلبات"
-  linksApproved: "تم تأكيد ${count: wholeNumber} طلب"
+  linksApproved: "تم تأكيد ${requests: String}"
 link:
   tier(context=LinkRequestTier, param=tier):
     high: تطابق قوي
@@ -108,3 +105,9 @@ invite:
   qrSemantics: "رمز QR لدعوة ${className: String}"
   copied: تم نسخ لينك الدعوة
   shareMessage: "انضم لفصل ${className: String} في تطبيق خين اتفي:\n${link: String}"
+notAllowed: مش متاح ليك تشوف طلبات الفصل ده.
+count(plural, param=count):
+  one: طلب واحد
+  two: طلبين
+  few: "${count: wholeNumber} طلبات"
+  other: "${count: wholeNumber} طلب"

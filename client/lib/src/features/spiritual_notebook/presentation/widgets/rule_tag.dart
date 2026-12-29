@@ -21,7 +21,7 @@ class RuleTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => SpiritualNotebookTag(
-    label: label,
+    labelIn: (_) => label,
     icon: isLocked ? Symbols.lock : null,
     tone: SpiritualNotebookTagTone.neutral,
     shape: RoundedRectangleBorder(

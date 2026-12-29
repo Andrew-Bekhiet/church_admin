@@ -1,4 +1,5 @@
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
@@ -39,72 +40,76 @@ class SplitVersesFields extends StatelessWidget {
   @override
   Widget build(
     BuildContext context,
-  ) => AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
-    field: form.book,
-    builder: (_, picked, _) => switch (picked.value) {
-      null => BibleBooksChooser(
-        books: books,
-        onPicked: form.book.setValue,
-        onRetry: onRetryBooks,
-      ),
-      final book => Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        spacing: 14,
-        children: [
-          PickedBookRow(
-            name: book.name,
-            changeKey: SplitVersesFieldsKeys.changeBook,
-            onChange: () => form.book.setValue(null),
-          ),
-          Column(
-            key: sections.numbers,
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 14,
-            children: [
-              AdvancedTextInput<SplitVersesError>(
-                key: SplitVersesFieldsKeys.chapter,
-                field: form.chapter,
-                labelText: 'الإصحاح',
-                keyboardType: TextInputType.number,
-                translateError: (error) => error.messageFor(book),
-                errorKey: SplitVersesFieldsKeys.chapterError,
-              ),
-              AdvancedTextInput<SplitVersesError>(
-                key: SplitVersesFieldsKeys.perDay,
-                field: form.perDay,
-                labelText: 'كام آية في اليوم',
-                keyboardType: TextInputType.number,
-                translateError: (error) => error.messageFor(book),
-                errorKey: SplitVersesFieldsKeys.perDayError,
-              ),
-            ],
-          ),
-          AdvancedFieldBuilder<Set<CoreWeekday>, SplitVersesError>(
-            key: sections.days,
-            field: form.days,
-            builder: (_, days, _) => WeekdayChips(
-              days: days.value,
-              error: days.error?.messageFor(book),
-              onChanged: form.days.setValue,
+  ) {
+    final texts = Translations.of(context).notebookVerses;
+
+    return AdvancedFieldBuilder<BibleBook?, SplitVersesError>(
+      field: form.book,
+      builder: (_, picked, _) => switch (picked.value) {
+        null => BibleBooksChooser(
+          books: books,
+          onPicked: form.book.setValue,
+          onRetry: onRetryBooks,
+        ),
+        final book => Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          spacing: 14,
+          children: [
+            PickedBookRow(
+              name: book.name,
+              changeKey: SplitVersesFieldsKeys.changeBook,
+              onChange: () => form.book.setValue(null),
             ),
-          ),
-          if (!form.isOwn)
-            KeyedSubtree(
-              key: sections.message,
-              child: VersesMessageField<SplitVersesError>(
-                field: form.message,
-                inputKey: SplitVersesFieldsKeys.message,
-                errorKey: SplitVersesFieldsKeys.messageError,
-                translateError: (error) => error.messageFor(book),
+            Column(
+              key: sections.numbers,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              spacing: 14,
+              children: [
+                AdvancedTextInput<SplitVersesError>(
+                  key: SplitVersesFieldsKeys.chapter,
+                  field: form.chapter,
+                  labelText: texts.split.chapter,
+                  keyboardType: TextInputType.number,
+                  translateError: (error) => error.messageFor(book),
+                  errorKey: SplitVersesFieldsKeys.chapterError,
+                ),
+                AdvancedTextInput<SplitVersesError>(
+                  key: SplitVersesFieldsKeys.perDay,
+                  field: form.perDay,
+                  labelText: texts.split.perDay,
+                  keyboardType: TextInputType.number,
+                  translateError: (error) => error.messageFor(book),
+                  errorKey: SplitVersesFieldsKeys.perDayError,
+                ),
+              ],
+            ),
+            AdvancedFieldBuilder<Set<CoreWeekday>, SplitVersesError>(
+              key: sections.days,
+              field: form.days,
+              builder: (_, days, _) => WeekdayChips(
+                days: days.value,
+                error: days.error?.messageFor(book),
+                onChanged: form.days.setValue,
               ),
             ),
-          PushHourField(form.remindAt),
-          preview,
-        ],
-      ),
-    },
-  );
+            if (!form.isOwn)
+              KeyedSubtree(
+                key: sections.message,
+                child: VersesMessageField<SplitVersesError>(
+                  field: form.message,
+                  inputKey: SplitVersesFieldsKeys.message,
+                  errorKey: SplitVersesFieldsKeys.messageError,
+                  translateError: (error) => error.messageFor(book),
+                ),
+              ),
+            PushHourField(form.remindAt),
+            preview,
+          ],
+        ),
+      },
+    );
+  }
 }
 
 abstract final class SplitVersesFieldsKeys extends WidgetKeys {

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -98,7 +99,10 @@ class RuleSectionsView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: 8,
               children: [
-                RuleSectionTitle(title: section.label),
+                RuleSectionTitle(
+                  title: Translations.of(context).notebookRules
+                      .itemSection(section: section),
+                ),
                 RuleEntryGrid(
                   columns: section == RuleItemSection.prayers
                       ? _prayersPerRow

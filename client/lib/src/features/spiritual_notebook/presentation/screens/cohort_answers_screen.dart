@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/cohort_answers_cubit.dart';
@@ -48,7 +49,9 @@ class _CohortAnswersScreenState extends ConsumerState<CohortAnswersScreen> {
     final questionText = widget.question.question.text;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('الإجابات')),
+      appBar: AppBar(
+        title: Text(Translations.of(context).notebookAnswers.cohort.title),
+      ),
       body: BlocBuilder<CohortAnswersCubit, CohortAnswersState>(
         bloc: _cubit,
         builder: (_, state) {
@@ -106,7 +109,7 @@ class _CohortAnswersScreenState extends ConsumerState<CohortAnswersScreen> {
 
     return personRef.startsWith(ResolvedPersonInfo.corePersonPrefix)
         ? ResolvedPersonInfo.coreOnlyFallbackName
-        : 'اسمه مش متاح';
+        : Translations.of(context).notebookAnswers.cohort.nameUnavailable;
   }
 
   @override

@@ -1,8 +1,8 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
@@ -54,111 +54,122 @@ class _VersePickerSheetState extends ConsumerState<VersePickerSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => SingleChildScrollView(
-    padding: EdgeInsetsDirectional.only(
-      start: 20,
-      end: 20,
-      bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
-    ),
-    child: AdvancedFieldBuilder<BibleBook?, VerseNumberError>(
-      field: _form.book,
-      builder: (context, picked, _) => switch (picked.value) {
-        null => BlocBuilder<BibleBooksCubit, BibleBooksState>(
-          bloc: _books,
-          builder: (_, state) => switch (state) {
-            BibleBooksLoaded(:final books) => BibleBookPicker(
-              books: books,
-              onPicked: _form.book.setValue,
-            ),
-            BibleBooksFailed(:final error) => CoreStatusView.retryableError(
-              key: VersePickerSheetKeys.loadFailed,
-              title: 'تعذر تحميل أسفار الكتاب',
-              message: error.userMessage,
-              onRetry: () => unawaited(_books.load()),
-            ),
-            BibleBooksNotAsked() || BibleBooksLoading() => const Padding(
-              padding: EdgeInsetsDirectional.all(24),
-              child: Center(child: CircularProgressIndicator()),
-            ),
-          },
-        ),
-        final book => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 12,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    book.name,
-                    style: TextTheme.of(context).titleLarge,
-                  ),
-                ),
-                TextButton(
-                  key: VersePickerSheetKeys.changeBook,
-                  onPressed: () => _form.book.setValue(null),
-                  child: const Text('تغيير'),
-                ),
-              ],
-            ),
-            Row(
-              spacing: 12,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Expanded(
-                  child: AdvancedTextInput<VerseNumberError>(
-                    key: VersePickerSheetKeys.chapter,
-                    field: _form.chapter,
-                    translateError: (_) => '',
-                    labelText: 'الأصحاح',
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-                Expanded(
-                  child: AdvancedTextInput<VerseNumberError>(
-                    key: VersePickerSheetKeys.verse,
-                    field: _form.verse,
-                    translateError: (_) => '',
-                    labelText: 'الآية',
-                    keyboardType: TextInputType.number,
-                    textInputAction: TextInputAction.done,
-                  ),
-                ),
-              ],
-            ),
-            ListenableBuilder(
-              listenable: Listenable.merge([_form.chapter, _form.verse]),
-              builder: (_, _) {
-                final wrong = [
-                  if (_form.chapter.error != null)
-                    _range('الأصحاح', book.chapters),
-                  if (_form.verse.error != null)
-                    _range('الآية', AnswerVerse.maxVerse),
-                ];
-                if (wrong.isEmpty) return const SizedBox.shrink();
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
 
-                return AnnouncedErrorText(
-                  wrong.join('\n'),
-                  key: _error,
-                  textKey: VersePickerSheetKeys.error,
-                );
-              },
-            ),
-            FilledButton(
-              key: VersePickerSheetKeys.done,
-              style: SpiritualNotebookColors.of(context).submitButtonStyle,
-              onPressed: () => unawaited(_finish()),
-              child: const Text('تمام'),
-            ),
-          ],
-        ),
-      },
-    ),
-  );
+    return SingleChildScrollView(
+      padding: EdgeInsetsDirectional.only(
+        start: 20,
+        end: 20,
+        bottom: 24 + MediaQuery.viewInsetsOf(context).bottom,
+      ),
+      child: AdvancedFieldBuilder<BibleBook?, VerseNumberError>(
+        field: _form.book,
+        builder: (context, picked, _) => switch (picked.value) {
+          null => BlocBuilder<BibleBooksCubit, BibleBooksState>(
+            bloc: _books,
+            builder: (_, state) => switch (state) {
+              BibleBooksLoaded(:final books) => BibleBookPicker(
+                books: books,
+                onPicked: _form.book.setValue,
+              ),
+              BibleBooksFailed(:final error) => CoreStatusView.retryableError(
+                key: VersePickerSheetKeys.loadFailed,
+                title: texts.notebookRules.readingItem.booksFailed,
+                message: error.userMessage,
+                onRetry: () => unawaited(_books.load()),
+              ),
+              BibleBooksNotAsked() || BibleBooksLoading() => const Padding(
+                padding: EdgeInsetsDirectional.all(24),
+                child: Center(child: CircularProgressIndicator()),
+              ),
+            },
+          ),
+          final book => Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 12,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      book.name,
+                      style: TextTheme.of(context).titleLarge,
+                    ),
+                  ),
+                  TextButton(
+                    key: VersePickerSheetKeys.changeBook,
+                    onPressed: () => _form.book.setValue(null),
+                    child: Text(texts.notebook.actions.change),
+                  ),
+                ],
+              ),
+              Row(
+                spacing: 12,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Expanded(
+                    child: AdvancedTextInput<VerseNumberError>(
+                      key: VersePickerSheetKeys.chapter,
+                      field: _form.chapter,
+                      translateError: (_) => '',
+                      labelText: texts.notebookVerses.picker.chapter,
+                      keyboardType: TextInputType.number,
+                    ),
+                  ),
+                  Expanded(
+                    child: AdvancedTextInput<VerseNumberError>(
+                      key: VersePickerSheetKeys.verse,
+                      field: _form.verse,
+                      translateError: (_) => '',
+                      labelText: texts.notebookVerses.picker.verse,
+                      keyboardType: TextInputType.number,
+                      textInputAction: TextInputAction.done,
+                    ),
+                  ),
+                ],
+              ),
+              ListenableBuilder(
+                listenable: Listenable.merge([_form.chapter, _form.verse]),
+                builder: (_, _) {
+                  final wrong = [
+                    if (_form.chapter.error != null)
+                      _range(
+                        texts.notebookVerses.picker.chapter,
+                        book.chapters,
+                      ),
+                    if (_form.verse.error != null)
+                      _range(
+                        texts.notebookVerses.picker.verse,
+                        AnswerVerse.maxVerse,
+                      ),
+                  ];
+                  if (wrong.isEmpty) return const SizedBox.shrink();
+
+                  return AnnouncedErrorText(
+                    wrong.join('\n'),
+                    key: _error,
+                    textKey: VersePickerSheetKeys.error,
+                  );
+                },
+              ),
+              FilledButton(
+                key: VersePickerSheetKeys.done,
+                style: SpiritualNotebookColors.of(context).submitButtonStyle,
+                onPressed: () => unawaited(_finish()),
+                child: Text(texts.notebook.actions.done),
+              ),
+            ],
+          ),
+        },
+      ),
+    );
+  }
 
   String _range(String what, int last) =>
-      '$what من ${1.inArabicDigits} لـ ${last.inArabicDigits}';
+      Translations.of(context).notebookVerses.picker
+          .outsideRange(field: what, first: 1, last: last);
 
   Future<void> _finish() async {
     final verse = await _form.validatedVerse();

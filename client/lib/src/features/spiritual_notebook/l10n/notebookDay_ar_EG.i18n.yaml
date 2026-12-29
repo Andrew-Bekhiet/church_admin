@@ -7,6 +7,7 @@ appBar:
   ownRule: قانوني الروحي
   medals: أوسمتي
   account: حسابي
+  answers: إجاباتي
 notice:
   sacramentRecorded(context=SacramentKind, param=kind):
     communion: تم تسجيل التناول

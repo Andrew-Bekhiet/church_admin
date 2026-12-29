@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +16,7 @@ class VersesDayPreview extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookVerses;
     final textTheme = TextTheme.of(context);
 
     return Column(
@@ -22,7 +24,7 @@ class VersesDayPreview extends StatelessWidget {
       spacing: 14,
       children: [
         Text(
-          isOwn ? 'هيظهر لك كده' : 'هيظهر للمخدوم كده',
+          isOwn ? texts.sheet.previewOwn : texts.sheet.previewMember,
           key: VersesDayPreviewKeys.title,
           style: textTheme.titleSmall,
         ),

@@ -1,4 +1,4 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/requests_in_words.dart';
@@ -47,17 +47,22 @@ class _ServantClassTabsState extends State<ServantClassTabs>
   late ServantClassTab _open = widget.initial;
   late TabController _controller = _controllerOn(widget.initial);
 
-  String get _requestsLabel => switch (widget.requestsCount) {
-    0 => ServantClassTab.requests.label,
-    final count =>
-      '${ServantClassTab.requests.label} (${count.inArabicDigits})',
-  };
+  String get _requestsLabel {
+    final texts = Translations.of(context).notebookClass;
+
+    return switch (widget.requestsCount) {
+      0 => texts.tab(tab: ServantClassTab.requests),
+      final count => texts.requestsTab.count(count: count),
+    };
+  }
 
   String? get _spokenRequestsLabel {
     final count = widget.requestsCount;
     if (count == 0) return null;
 
-    return '${ServantClassTab.requests.label}، ${count.requestsInWords}';
+    return Translations.of(
+      context,
+    ).notebookClass.requestsTab.semantics(requests: count.requestsInWords);
   }
 
   @override
@@ -94,6 +99,8 @@ class _ServantClassTabsState extends State<ServantClassTabs>
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookClass;
+
     if (widget.views.length == 1) return widget.views.values.single;
     final hasLargeText =
         MediaQuery.textScalerOf(context).scale(_sampleFontSize) >
@@ -124,7 +131,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
                           mainAxisSize: MainAxisSize.min,
                           spacing: 6,
                           children: [
-                            Text(tab.label),
+                            Text(texts.tab(tab: tab)),
                             const SpiritualNotebookTag.comingSoon(),
                           ],
                         ),
@@ -134,7 +141,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
                           key: ServantClassTabsKeys.labelFor(tab),
                         ),
                         _ => Text(
-                          tab.label,
+                          texts.tab(tab: tab),
                           key: ServantClassTabsKeys.labelFor(tab),
                         ),
                       },
@@ -159,6 +166,7 @@ class _ServantClassTabsState extends State<ServantClassTabs>
 
   // Whether tabs of equal width, [width] together, hold every label's words.
   bool _doLabelsFit(double width) {
+    final texts = Translations.of(context).notebookClass;
     final painter = TextPainter(
       textDirection: Directionality.of(context),
       textScaler: MediaQuery.textScalerOf(context),
@@ -169,7 +177,9 @@ class _ServantClassTabsState extends State<ServantClassTabs>
     final doFit = _tabs.every((tab) {
       painter
         ..text = TextSpan(
-          text: tab == ServantClassTab.requests ? _requestsLabel : tab.label,
+          text: tab == ServantClassTab.requests
+              ? _requestsLabel
+              : texts.tab(tab: tab),
           style: style,
         )
         ..layout();

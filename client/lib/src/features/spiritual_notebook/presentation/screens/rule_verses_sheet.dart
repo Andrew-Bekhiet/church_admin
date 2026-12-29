@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/utils/current_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -156,7 +157,13 @@ class _RuleVersesSheetState extends ConsumerState<RuleVersesSheet> {
     _ => null,
   };
 
-  String get _submitLabel => widget.entry == null ? 'ضيف الآيات' : 'تمام';
+  String get _submitLabel {
+    final texts = Translations.of(context);
+
+    return widget.entry == null
+        ? texts.notebookVerses.sheet.add
+        : texts.notebook.actions.done;
+  }
 
   @override
   void initState() {
@@ -198,7 +205,8 @@ class _RuleVersesSheetState extends ConsumerState<RuleVersesSheet> {
                 for (final way in VersesWay.values)
                   NotebookChoiceChip(
                     key: RuleVersesSheetKeys.wayFor(way),
-                    label: way.label,
+                    label: Translations.of(context).notebookVerses
+                        .way(way: way),
                     isSelected: _way == way,
                     onSelected: (_) => setState(() => _way = way),
                   ),

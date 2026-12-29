@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/announced_error_text.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -28,7 +29,7 @@ class RetryableErrorText extends StatelessWidget {
             foregroundColor: ColorScheme.of(context).onSurface,
           ),
           onPressed: onRetry,
-          child: const Text('جرّب تاني'),
+          child: Text(Translations.of(context).notebook.actions.tryAgain),
         ),
     ],
   );

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_audience.dart';
@@ -10,7 +11,10 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/
 
 extension GroupRuleDraftWords on GroupRuleDraft {
   String get kindAndAudiencesInWords =>
-      '${mode.choiceLabel}، ${audiences.inWords}';
+      t.notebookRules.groupRuleDraft.kindAndAudiences(
+        kind: t.notebookRules.groupRuleEditor.modeChoice(mode: mode),
+        audiences: '${audiences.inWords}',
+      );
 
   String problemInWords(GroupRuleDraftProblem problem) => switch (problem) {
     GroupRuleDraftProblem.versesOutsideDates =>
@@ -23,11 +27,16 @@ extension GroupRuleDraftWords on GroupRuleDraft {
   };
 
   String get datesInWords {
-    final start = 'من ${startsOn.inWordsFrom(today)}';
+    final start = t.notebookRules.groupRuleDraft.startsOn(
+      start: startsOn.inWordsFrom(today),
+    );
 
     return switch (endsOn) {
-      final end? => '$start لحد ${end.dayInWordsFrom(today)}',
-      null => '$start، مفتوح',
+      final end? => t.notebookRules.groupRuleDraft.until(
+        start: start,
+        end: end.dayInWordsFrom(today),
+      ),
+      null => t.notebookRules.groupRuleDraft.openEnded(start: start),
     };
   }
 
@@ -37,14 +46,16 @@ extension GroupRuleDraftWords on GroupRuleDraft {
     final servants = audiences.contains(GroupAudience.servants);
     final members = audiences.contains(GroupAudience.members);
     if (reaches case final count? when count > 0) {
-      return 'هيوصل لـ ${count.peopleInWords(audiences)}';
+      return t.notebookRules.reach.people(
+        people: count.peopleInWords(audiences),
+      );
     }
 
     return switch ((members, servants, cohort.kind)) {
-      (true, true, _) => 'هيوصل للمخدومين والخدام',
-      (false, true, _) => 'هيوصل لكل الخدام',
-      (_, _, CoreCohortKind.service) => 'هيوصل للخدمة كلها',
-      _ => 'هيوصل للفصل كله',
+      (true, true, _) => t.notebookRules.reach.allMembersAndServants,
+      (false, true, _) => t.notebookRules.reach.allServants,
+      (_, _, CoreCohortKind.service) => t.notebookRules.reach.wholeService,
+      _ => t.notebookRules.reach.wholeClass,
     };
   }
 }

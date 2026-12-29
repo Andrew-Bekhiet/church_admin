@@ -7,11 +7,6 @@ cohortKind(context=CoreCohortKind, param=kind):
   classCohort: فصل
   group: مجموعة
   servants: متابعة الخدام
-tabs:
-  people: المخدومين
-  followUp: المتابعة
-  requests: الطلبات
-  requestsCount: "الطلبات (${count: wholeNumber})"
 people:
   addedLater: أول ما يتضافوا هيظهروا هنا.
   followedServants: الخدام اللي بتتابعهم في «المتابعة».
@@ -32,7 +27,6 @@ followUp:
   thirsty: شجرتهم عطشانة
   thirstyHint: اضغط لعرض اللي شجرتهم عطشانة
   encourageAll: "شجّع المحتاجين (${count: wholeNumber})"
-  leaderboard: ترتيب الفصل
   leaderboardHint: شوف نقط وترتيب السنة الدراسية
   filter(context=ServantCohortFilter, param=filter):
     all: الكل
@@ -61,7 +55,6 @@ memberLookup:
   notFollowedTitle: مش من المخدومين اللي بتتابعهم
   notFollowedHint: النوتة الروحية بتظهر للمخدومين اللي في فصولك وخدماتك بس.
 member:
-  ruleAndLevel: القانون والمستوى
   notSyncedTitle: لسه بيتجهز، جرّب بعدين
   notSyncedHint: بيانات المخدوم لسه موصلتش للنوتة الروحية.
   notebookOffTitle: النوتة مقفولة للخدمة دي
@@ -74,6 +67,7 @@ member:
   sendingEncouragement: جاري الإرسال...
   encourage: ابعتله تشجيع
   encouragementSent: "اتبعتت لـ ${name: String}، هتوصله في الإشعارات"
+  privateParts: مش بتشوف خزنته ولا مراجعة نفسه، ولا إجاباته الخاصة.
 memberDay:
   loadFailed: تعذر تحميل علامات اليوم
   title: "علامات يوم ${date: String}"
@@ -134,4 +128,11 @@ leaderboard:
     month: الشهر ده
   points: "${points: wholeNumber} نقطة"
   entrySemantics: "المركز ${rank: wholeNumber}، ${name: String}، ${points: wholeNumber} نقطة"
-memberCount: "${count: wholeNumber} مخدوم"
+tab(context=ServantClassTab, param=tab):
+  followUp: المتابعة
+  answers: الإجابات
+  requests: الطلبات
+  people: المخدومين
+requestsTab:
+  count: "الطلبات (${count: wholeNumber})"
+  semantics: "الطلبات، ${requests: String}"

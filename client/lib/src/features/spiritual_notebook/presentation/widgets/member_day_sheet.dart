@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/utils/left_to_right_text.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/day_answers.dart';
@@ -31,6 +32,7 @@ class MemberDaySheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final bySection = day.items.groupListsBy((item) => item.section);
 
     return ListView(
@@ -42,7 +44,11 @@ class MemberDaySheet extends StatelessWidget {
       ),
       children: [
         Text(
-          'علامات يوم ${CairoDay.tryParseWire(day.day)?.dayNameAndMonth ?? day.day.leftToRightDate}',
+          texts.notebookClass.memberDay.title(
+            date:
+                CairoDay.tryParseWire(day.day)?.dayNameAndMonth ??
+                day.day.leftToRightDate,
+          ),
           key: MemberDaySheetKeys.title,
           style: TextTheme.of(context).titleLarge,
         ),
@@ -52,7 +58,7 @@ class MemberDaySheet extends StatelessWidget {
             if (bySection[section] case final items?) ...[
               RuleSectionTitle(
                 key: MemberDaySheetKeys.sectionFor(section),
-                title: section.label,
+                title: texts.notebookRules.itemSection(section: section),
               ),
               if (section == RuleItemSection.questions) ...[
                 MemberDayAnswersStatus(answers: answers, onRetry: onRetry),

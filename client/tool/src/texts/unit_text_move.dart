@@ -27,6 +27,8 @@ typedef _Root = ({String expression, bool isNamespace});
 /// literals it could not move.
 class UnitTextMove {
   static const _localName = 'texts';
+  static const _numberType = 'wholeNumber';
+  static const _digitsGetter = 'inArabicDigits';
   static const _Root _global = (expression: 't', isNamespace: false);
 
   static bool _isConstContext(AstNode node) =>
@@ -34,6 +36,16 @@ class UnitTextMove {
       node is Annotation ||
       node is EnumConstantDeclaration ||
       node is ConstantPattern;
+
+  static Expression _numberWrittenBy(Expression digits) => switch (digits) {
+    PropertyAccess(:final target?, propertyName: SimpleIdentifier(:final name))
+        when name == _digitsGetter =>
+      target.unParenthesized,
+    PrefixedIdentifier(:final prefix, identifier: SimpleIdentifier(:final name))
+        when name == _digitsGetter =>
+      prefix,
+    _ => digits,
+  };
 
   static String _namespaceOf(String path) => path.split('.').first;
 
@@ -134,10 +146,13 @@ class UnitTextMove {
 
     final arguments = <String, Expression>{};
     for (final (index, parameter) in entry.parameters.indexed) {
-      final argument = literal.arguments[index];
+      final isNumber = parameter.type == _numberType;
+      final interpolated = literal.arguments[index];
+      final argument = isNumber ? _numberWrittenBy(interpolated) : interpolated;
       final type = argument.staticType;
+      final expectedType = isNumber ? 'int' : parameter.type;
       if (type?.nullabilitySuffix != NullabilitySuffix.none ||
-          (parameter.type != 'Object' && '$type' != parameter.type)) {
+          (expectedType != 'Object' && '$type' != expectedType)) {
         return _leave(literal, '${parameter.name} is a $type');
       }
       final known = arguments.putIfAbsent(parameter.name, () => argument);

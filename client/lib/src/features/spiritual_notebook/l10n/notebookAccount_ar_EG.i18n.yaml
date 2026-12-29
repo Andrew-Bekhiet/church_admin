@@ -24,6 +24,7 @@ followers:
     followServants: بيتابع الخدام
   lastViewed: "آخر مرة بص: ${date: String}"
   neverViewed: لسه مبصّش على نوتتك
+  readsSharedAnswers: بيقرا إجاباتك اللي بتوصل لخدامك
 inbox:
   title: "الإشعارات (${count: wholeNumber} غير مقروء)"
   empty: مفيش إشعارات دلوقتي.
@@ -31,7 +32,8 @@ inbox:
 notifications:
   title: إعدادات التنبيهات
   time: "الساعة ${time: String}"
-  kind:
+  unknownKind: تنبيهات تانية
+  kind(context=NotificationKind, param=kind):
     treeReminder: تذكير لما شجرتك تعطش
     levelUp: لما توصل لمستوى جديد
     medal: لما تاخد وسام
@@ -45,6 +47,5 @@ notifications:
     library: الكتب الجديدة في المكتبة
     editRequest: طلبات تعديل البيانات
     fastReminder: تذكير الصوم
-  unknownKind: تنبيهات تانية
 itemReminders:
   title: تذكيرات البنود

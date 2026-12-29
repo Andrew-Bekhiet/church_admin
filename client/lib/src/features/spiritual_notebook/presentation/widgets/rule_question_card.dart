@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
@@ -58,7 +59,9 @@ class RuleQuestionCard extends StatelessWidget {
       if (entry.isRemoved)
         RuleTag(
           key: RuleQuestionListKeys.removedFor(itemKey),
-          label: removedLabel ?? 'اتشال',
+          label:
+              removedLabel ??
+              Translations.of(context).notebookRules.item.removed,
         ),
     ];
 

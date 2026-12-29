@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/verses_outside_dates.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
@@ -7,12 +8,25 @@ extension VersesOutsideDatesInWords on VersesOutsideDates {
   /// the change starts.
   String inWordsFrom(CairoDay today, {required bool isNewRule}) {
     final (bound, change) = switch ((isAfterEnd, isNewRule)) {
-      (true, _) => ('بعد آخر يوم في القانون', 'آخر يوم'),
-      (false, true) => ('قبل أول يوم في القانون', 'أول يوم'),
-      (false, false) => ('قبل اليوم اللي التعديل بيبدأ منه', 'يوم البداية'),
+      (true, _) => (
+        t.notebookVerses.outsideDates.afterLastDay,
+        t.notebookVerses.outsideDates.lastDay,
+      ),
+      (false, true) => (
+        t.notebookVerses.outsideDates.beforeFirstDay,
+        t.notebookVerses.outsideDates.firstDay,
+      ),
+      (false, false) => (
+        t.notebookVerses.outsideDates.beforeChangeStarts,
+        t.notebookVerses.outsideDates.startDay,
+      ),
     };
 
-    return '$itemName: يوم ${date.dayInWordsFrom(today)} $bound. '
-        'غيّر تاريخه أو شيله، أو غيّر $change.';
+    return t.notebookVerses.outsideDates.message(
+      item: itemName,
+      day: date.dayInWordsFrom(today),
+      bound: bound,
+      change: change,
+    );
   }
 }

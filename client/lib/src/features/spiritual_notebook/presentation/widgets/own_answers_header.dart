@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/application/own_answers_state.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answers_filter.dart';
@@ -24,6 +25,7 @@ class OwnAnswersHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
     final isReading = state.readStatus is OwnAnswersReadRunning;
     final failure = switch (state.readStatus) {
       OwnAnswersReadFailed(:final error) => error.userMessage,
@@ -38,8 +40,8 @@ class OwnAnswersHeader extends StatelessWidget {
           OwnAnswersReadNotice(
             key: OwnAnswersReadNoticeKeys.self,
             title: state.isAllRead
-                ? 'ما قدرناش نحدّث إجاباتك'
-                : 'لسه في إجابات ما وصلتش',
+                ? texts.own.refreshFailed
+                : texts.own.moreToCome,
             message: failure,
             onRetry: isReading ? null : onRetry,
             isRetrying: isReading,
@@ -52,7 +54,7 @@ class OwnAnswersHeader extends StatelessWidget {
               for (final filter in OwnAnswersFilter.values)
                 NotebookChoiceChip(
                   key: OwnAnswersHeaderKeys.filterFor(filter),
-                  label: filter.label,
+                  label: texts.own.filter(filter: filter),
                   isSelected: state.filter == filter,
                   onSelected: (_) => onFilter(filter),
                 ),
@@ -61,9 +63,9 @@ class OwnAnswersHeader extends StatelessWidget {
           TextField(
             key: OwnAnswersHeaderKeys.search,
             textInputAction: TextInputAction.search,
-            decoration: const InputDecoration(
-              hintText: 'دوّر في إجاباتك',
-              prefixIcon: Icon(Symbols.search),
+            decoration: InputDecoration(
+              hintText: texts.own.search,
+              prefixIcon: const Icon(Symbols.search),
             ),
             onChanged: onSearch,
           ),

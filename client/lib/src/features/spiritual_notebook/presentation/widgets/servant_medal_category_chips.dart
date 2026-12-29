@@ -18,7 +18,7 @@ class ServantMedalCategoryChips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).notebookMedals;
+    final texts = Translations.of(context);
 
     return SingleChildScrollView(
       scrollDirection: Axis.horizontal,
@@ -28,14 +28,14 @@ class ServantMedalCategoryChips extends StatelessWidget {
           FilterChip(
             key: ServantMedalCategoryChipsKeys.all,
             selected: selected == null,
-            label: Text(texts.filter.all),
+            label: Text(texts.notebook.all),
             onSelected: (_) => onSelected(null),
           ),
           for (final category in categories)
             FilterChip(
               key: ServantMedalCategoryChipsKeys.categoryFor(category),
               selected: selected == category,
-              label: Text(texts.category(category: category)),
+              label: Text(texts.notebookMedals.category(category: category)),
               onSelected: (_) => onSelected(category),
             ),
         ],

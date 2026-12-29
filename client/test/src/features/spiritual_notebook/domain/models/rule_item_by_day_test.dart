@@ -99,7 +99,7 @@ void main() {
       ('zz_new_kind', CoreItemType.check, RuleItemSection.others),
       ('zz_new_kind', CoreItemType.count, RuleItemSection.numbers),
     ]) {
-      test('$key, a ${type.wireName} item, is in «${section.label}»', () {
+      test('$key, a ${type.wireName} item, is in ${section.name}', () {
         final item = RuleItem(key: key, type: type, target: 1, core: false);
 
         expect(item.section, section);

@@ -9,7 +9,7 @@ import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantRuleHeader extends StatelessWidget {
-  static const String _nameless = '؟';
+  static String get _nameless => t.notebookClass.person.unknownInitial;
 
   /// Whose rule it is.
   final String displayName;
@@ -73,7 +73,10 @@ class ServantRuleHeader extends StatelessWidget {
                     spacing: 4,
                     children: [
                       Text(
-                        setter == null ? displayName : 'قانونك من $setter',
+                        setter == null
+                            ? displayName
+                            : Translations.of(context).notebookRules.header
+                                  .yoursFrom(setter: setter),
                         key: ServantRuleHeaderKeys.heading,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,

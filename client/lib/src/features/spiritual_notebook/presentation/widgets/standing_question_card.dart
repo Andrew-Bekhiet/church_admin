@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
@@ -43,6 +44,7 @@ class StandingQuestionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).notebookAnswers;
     final asked = lockedInWords == null ? held?.onFirstDay.question : null;
     final days = isWithoutDays
         ? const <CoreWeekday>{}
@@ -77,11 +79,15 @@ class StandingQuestionCard extends StatelessWidget {
                 error: isWithoutDays ? QuestionError.noDay.message : null,
                 onChanged: onDaysChosen,
               ),
-              Text('الإجابة: ${question.answerKind.label}'),
+              Text(
+                texts.question.answerAs(
+                  kind: texts.kind(kind: question.answerKind),
+                ),
+              ),
               SwitchListTile(
                 key: StandingQuestionCardKeys.visibilityFor(question.key),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('الإجابة توصل للخدام؟'),
+                title: Text(texts.question.reachesServants),
                 subtitle: Text(asked.visibility.choiceLabel),
                 value: asked.visibility == AnswerVisibility.shared,
                 onChanged: (isShared) => onQuestionChanged(
@@ -103,7 +109,7 @@ class StandingQuestionCard extends StatelessWidget {
               SwitchListTile(
                 key: StandingQuestionCardKeys.countsFor(question.key),
                 contentPadding: EdgeInsets.zero,
-                title: const Text('يحسب في النقط'),
+                title: Text(texts.question.countsInPoints),
                 value: asked.countsInPoints,
                 onChanged: (counts) => onQuestionChanged(
                   asked.copyWith(countsInPoints: counts),

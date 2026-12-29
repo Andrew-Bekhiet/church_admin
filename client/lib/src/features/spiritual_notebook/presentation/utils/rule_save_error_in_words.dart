@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/verses_refusal.dart';
@@ -16,12 +17,10 @@ extension RuleSaveErrorInWords on CoreApiException {
     CoreValidationException(:final fields) =>
       VersesRefusal.firstIn(fields)?.inWords(week, where: where) ??
           (addsQuestion
-              ? 'القانون ما اتحفظش. ممكن الأسئلة تكون مقفولة $where. '
-                    'شيل السؤال الجديد وتقدر تحفظ الباقي.'
+              ? t.notebookRules.saveFailed.questionsClosed(where: where)
               : userMessage),
     CoreFeatureDisabledException(isAboutVerses: true) =>
-      'القانون ما اتحفظش. ممكن الآيات تكون مقفولة $where. '
-          'شيل بند الآيات وتقدر تحفظ الباقي.',
+      t.notebookRules.saveFailed.versesClosed(where: where),
     _ => userMessage,
   };
 }

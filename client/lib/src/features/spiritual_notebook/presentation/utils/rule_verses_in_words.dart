@@ -1,13 +1,10 @@
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:collection/collection.dart';
-import 'package:intl/intl.dart';
 
 extension RuleVersesInWords on RuleVerses {
-  static const String _locale = 'ar_EG';
-
   /// How much is read and until when, or the next date chosen.
   String? detailFrom(CairoDay today, {CairoDay? endsOn}) => switch (this) {
     final SplitVerses split => _paceOf(split, today, endsOn: endsOn),
@@ -16,33 +13,25 @@ extension RuleVersesInWords on RuleVerses {
   };
 
   String _paceOf(SplitVerses split, CairoDay today, {CairoDay? endsOn}) {
-    final pace = Intl.plural(
-      split.perDay,
-      one: 'آية في اليوم',
-      two: 'آيتين في اليوم',
-      few: '${split.perDay.inArabicDigits} آيات في اليوم',
-      other: '${split.perDay.inArabicDigits} آية في اليوم',
-      locale: _locale,
-    );
+    final pace = t.notebookVerses.split.pace(count: split.perDay);
 
     return switch (CairoDay.tryParseWire(split.lastDay)) {
       final last? when endsOn != null && last.daysSince(endsOn) > 0 =>
-        '$pace، ${endsOn.ruleEndBeforeChapterFrom(today)}',
-      final last? => '$pace، لحد ${last.dayInWordsFrom(today)}',
+        t.notebookVerses.split.paceRuleEndsFirst(
+          pace: pace,
+          ruleEnd: endsOn.ruleEndBeforeChapterFrom(today),
+        ),
+      final last? => t.notebookVerses.split.paceUntil(
+        pace: pace,
+        day: last.dayInWordsFrom(today),
+      ),
       null => pace,
     };
   }
 
   String? _nextDateOf(DatedVerses dated, CairoDay today) {
     if (dated.days.isEmpty) return null;
-    final count = Intl.plural(
-      dated.days.length,
-      one: 'يوم واحد',
-      two: 'يومين',
-      few: '${dated.days.length.inArabicDigits} أيام',
-      other: '${dated.days.length.inArabicDigits} يوم',
-      locale: _locale,
-    );
+    final count = t.notebookVerses.dated.count(count: dated.days.length);
     final next = dated.days
         .map((passage) => CairoDay.tryParseWire(passage.date))
         .nonNulls
@@ -51,7 +40,10 @@ extension RuleVersesInWords on RuleVerses {
         .firstOrNull;
 
     return next == null
-        ? '$count، مفيش أيام جاية'
-        : '$count، الجاي ${next.dayInWordsFrom(today)}';
+        ? t.notebookVerses.dated.noneToCome(count: count)
+        : t.notebookVerses.dated.next(
+            count: count,
+            day: next.dayInWordsFrom(today),
+          );
   }
 }
