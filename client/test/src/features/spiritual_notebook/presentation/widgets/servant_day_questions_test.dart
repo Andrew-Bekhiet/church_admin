@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:khen_efi_tree/khen_efi_tree.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 void main() {
@@ -111,7 +112,10 @@ void main() {
     testWidgets('are called by the name of the day shown', (tester) async {
       await pump(tester, [question], dayName: 'امبارح');
 
-      expect(find.text('سؤال امبارح'), findsOneWidget);
+      expect(
+        tester.textIn(find.byKey(ServantDayQuestionsKeys.title)),
+        'سؤال امبارح',
+      );
     });
 
     testWidgets('says who reads each and nothing of one he added himself', (

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/member_rule_screen_harness.dart';
@@ -97,11 +98,13 @@ void main() {
         ),
       );
       expect(
-        find.descendant(
-          of: find.byKey(ServantMemberRuleScreenKeys.ownItems),
-          matching: find.text('ضافه لنفسه'),
+        tester.textIn(
+          find.descendant(
+            of: find.byKey(ServantMemberRuleScreenKeys.ownItems),
+            matching: find.byKey(RuleSectionTitleKeys.title),
+          ),
         ),
-        findsOneWidget,
+        'ضافه لنفسه',
       );
       expect(
         tester.widget<Text>(find.byKey(RuleLockedItemsKeys.whyLocked)).data,

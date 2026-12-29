@@ -3,6 +3,7 @@ import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/group_rule_editor_screen_harness.dart';
 import '../../support/tap_key.dart';
@@ -152,11 +153,8 @@ void main() {
     });
 
     expect(
-      find.descendant(
-        of: find.byKey(GroupRuleSettingsSheetKeys.endOnDay),
-        matching: find.text('١٠ ديسمبر ٢٠٢٨'),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(GroupRuleSettingsSheetKeys.endOnDay)),
+      '١٠ ديسمبر ٢٠٢٨',
     );
   });
 

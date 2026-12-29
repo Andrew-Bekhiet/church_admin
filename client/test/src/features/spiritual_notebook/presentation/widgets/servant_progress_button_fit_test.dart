@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../support/pump_spiritual_notebook.dart';
 
 /// The spinner of a button has no more room than the button's padding, which
@@ -60,14 +61,14 @@ void main() {
         expect(waiting, atRest);
         expect(face.expandToInclude(spinner), face);
         // Gives its place to the spinner, and is still read out.
-        final words = tester.widget<Visibility>(
-          find.ancestor(
-            of: find.text(label),
-            matching: find.byType(Visibility),
-          ),
+        final words = find.descendant(
+          of: find.byWidgetPredicate(_isButton),
+          matching: find.byType(Visibility),
         );
-        expect(words.visible, isFalse);
-        expect(words.maintainSemantics, isTrue);
+        final visibility = tester.widget<Visibility>(words);
+        expect(tester.textIn(words), label);
+        expect(visibility.visible, isFalse);
+        expect(visibility.maintainSemantics, isTrue);
       });
     }
   }
