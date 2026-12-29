@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_user.dart';
+import 'package:church_admin/src/features/auth/application/auth_identity_change.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AnalyticsBlocObserver extends BlocObserver {

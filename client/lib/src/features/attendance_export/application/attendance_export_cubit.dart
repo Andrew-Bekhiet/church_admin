@@ -1,7 +1,28 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/services/share_service.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_rights.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/exportable_attendance.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:open_file/open_file.dart';
@@ -18,6 +39,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   final ConnectivityService _connectivityService;
   final User? Function() _readCurrentUser;
   final AnalyticsService _analyticsService;
+  final LoggingService _loggingService;
   final AttendanceExportRights _rights;
 
   AttendanceExportOptions _options;
@@ -40,20 +62,14 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     required this.meeting,
     required AttendanceExportOptions initialOptions,
     required this._readCurrentUser,
-    MeetingsDAO? meetingsDao,
-    FunctionsService? functionsService,
-    ExportOperationsStorage? exportOperationsStorage,
-    ShareService? shareService,
-    ConnectivityService? connectivityService,
-    AnalyticsService? analyticsService,
+    required this._meetingsDao,
+    required this._functionsService,
+    required this._exportOperationsStorage,
+    required this._shareService,
+    required this._connectivityService,
+    required this._analyticsService,
+    required this._loggingService,
   }) : _options = initialOptions,
-       _meetingsDao = meetingsDao ?? DatabaseService.I.meetings,
-       _functionsService = functionsService ?? FunctionsService.I,
-       _exportOperationsStorage =
-           exportOperationsStorage ?? ExportOperationsStorage.I,
-       _shareService = shareService ?? ShareService.I,
-       _connectivityService = connectivityService ?? ConnectivityService.I,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
        _rights = AttendanceExportRights.resolve(
          user: _readCurrentUser(),
          meeting: meeting,
@@ -273,7 +289,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
       );
 
   void _log(Object error, StackTrace stackTrace) => unawaited(
-    LoggingService.I.exception(
+    _loggingService.exception(
       LogRecord(error: error, stackTrace: stackTrace),
     ),
   );

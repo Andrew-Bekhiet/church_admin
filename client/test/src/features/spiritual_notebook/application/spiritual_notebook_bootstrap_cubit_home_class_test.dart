@@ -1,5 +1,10 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_user_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/notebook_entry_visibility.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 

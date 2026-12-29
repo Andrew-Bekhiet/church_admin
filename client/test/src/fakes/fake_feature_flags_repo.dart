@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 class FakeFeatureFlagsRepo implements FeatureFlagsRepository {

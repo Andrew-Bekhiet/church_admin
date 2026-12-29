@@ -1,5 +1,28 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendee_demographic_day.dart';
+import 'package:church_admin/src/core/services/share_service.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
@@ -84,6 +107,7 @@ class AttendanceExportFixture {
   final authBloc = MockAuthBloc();
   final shareService = RecordingShareService();
   final analytics = RecordingAnalyticsProvider();
+  final logging = FakeLoggingService();
 
   late final overrides = [
     databaseServiceProvider.overrideWithValue(database),
@@ -93,9 +117,9 @@ class AttendanceExportFixture {
     authBlocProvider.overrideWithValue(authBloc),
     shareServiceProvider.overrideWithValue(shareService),
     analyticsServiceProvider.overrideWithValue(
-      AnalyticsService([analytics], FakeLoggingService()),
+      AnalyticsService([analytics], logging),
     ),
-    loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+    loggingServiceProvider.overrideWithValue(logging),
   ];
 
   Set<DateTime> heldDays = {};
@@ -154,6 +178,7 @@ class AttendanceExportFixture {
     connectivityService: connectivityService,
     shareService: shareService,
     readCurrentUser: () => currentUser,
-    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+    analyticsService: AnalyticsService([analytics], logging),
+    loggingService: logging,
   );
 }

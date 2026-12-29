@@ -1,7 +1,13 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance_export/utils/date_time_range_in_words.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/date_range_picker.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_day_picker.dart';
+import 'package:church_admin/src/features/attendance_export/presentation/utils/date_time_range_in_words.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/date_time_range_preset_label.dart';
+import 'package:church_admin/src/features/data_analysis/utils/date_time_range_single_day.dart';
 import 'package:clock/clock.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,13 +33,16 @@ class AttendanceExportPeriodField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final selected = _periodWithOneDayAsSingleDay;
     final hasDatesToChoose = _hasDatesToChoose(selected);
 
     return Column(
       children: [
         InputDecorator(
-          decoration: const InputDecoration(labelText: 'الفترة'),
+          decoration: InputDecoration(
+            labelText: texts.attendanceExport.period.label,
+          ),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<DateTimeRangePreset>(
               key: AttendanceExportPeriodFieldKeys.preset,
@@ -55,7 +64,7 @@ class AttendanceExportPeriodField extends StatelessWidget {
                     return DropdownMenuItem(
                       key: AttendanceExportPeriodFieldKeys.optionFor(option),
                       value: isSelectedPresetType ? selected : option,
-                      child: Text(option.label),
+                      child: Text(option.labelIn(texts)),
                     );
                   }).toList(),
               onChanged: (preset) => switch (preset) {
@@ -76,7 +85,7 @@ class AttendanceExportPeriodField extends StatelessWidget {
                 ? Symbols.calendar_month
                 : Symbols.date_range,
           ),
-          title: Text(period.range.inWords),
+          title: Text(period.range.inWordsOf(texts)),
           trailing: hasDatesToChoose ? const Icon(Symbols.edit) : null,
           onTap: hasDatesToChoose
               ? () => unawaited(_maybePickDates(context, selected))

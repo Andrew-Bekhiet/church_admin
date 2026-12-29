@@ -1,6 +1,11 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:dio/dio.dart';
 import 'package:file/file.dart';
 import 'package:flutter/foundation.dart';
@@ -10,18 +15,18 @@ import 'package:path_provider/path_provider.dart' as p;
 import 'package:rxdart/rxdart.dart';
 
 class ExportOperationsStorage {
-  static ExportOperationsStorage get I =>
-      globalProviderContainer.read(provider);
   static final provider = Provider<ExportOperationsStorage>(
     (ref) => ExportOperationsStorage(
       dioClient: ref.read(dioProvider),
       fileSystem: ref.read(fileSystemProvider),
       userDataWiper: ref.read(userDataWiperProvider),
+      loggingService: ref.read(loggingServiceProvider),
     ),
   );
 
   final Dio _dioClient;
   final FileSystem _fileSystem;
+  final LoggingService _loggingService;
 
   int _deletionsCount = 0;
 
@@ -30,6 +35,7 @@ class ExportOperationsStorage {
   ExportOperationsStorage({
     required this._dioClient,
     required this._fileSystem,
+    required this._loggingService,
     required UserDataWiper userDataWiper,
   }) {
     userDataWiper.register(deleteSavedFiles);
@@ -101,7 +107,7 @@ class ExportOperationsStorage {
       if (await downloadDir.exists()) await downloadDir.delete(recursive: true);
     } on FileSystemException catch (error, stackTrace) {
       unawaited(
-        LoggingService.I.exception(
+        _loggingService.exception(
           LogRecord(
             moduleName: '$ExportOperationsStorage',
             error: error,

@@ -1,8 +1,28 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/initialization/application/initialization_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     hide Person;
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
@@ -22,6 +42,14 @@ import 'notifications_service_callbacks_test.mocks.dart';
   MockSpec<PaginatableStreamBase>(),
 ])
 late RecordingAnalyticsProvider analytics;
+
+late ProviderContainer container;
+
+MockNotificationsStorage get _storage =>
+    container.read(notificationsStorageProvider) as MockNotificationsStorage;
+
+MockNotificationsService get _notifications =>
+    container.read(notificationsServiceProvider) as MockNotificationsService;
 
 void main() {
   final now = DateTime.utc(2026, 11, 18);
@@ -43,13 +71,12 @@ void main() {
             senderUID: 's',
           );
           when(
-            NotificationsStorage.I.readNotification(expectedNotification.id),
+            _storage.readNotification(expectedNotification.id),
           ).thenAnswer((_) async => expectedNotification);
 
           final opened = <Notification>[];
           when(
-            (NotificationsService.I as MockNotificationsService)
-                .addForegroundNotificationTap(any),
+            _notifications.addForegroundNotificationTap(any),
           ).thenAnswer(
             (tap) => opened.add(tap.positionalArguments.single as Notification),
           );
@@ -77,7 +104,7 @@ void main() {
             senderUID: 's',
           );
           when(
-            NotificationsStorage.I.readNotification(notification.id),
+            _storage.readNotification(notification.id),
           ).thenAnswer((_) async => notification);
 
           await NotificationsServiceCallbacks.onForegroundNotificationTap(
@@ -137,10 +164,9 @@ void main() {
 
           expect(analytics.trackedEvents, isEmpty);
           verifyNever(
-            (NotificationsStorage.I as MockNotificationsStorage)
-                .writeNotification(
-                  argThat(predicate<Notification>((_) => true)),
-                ),
+            _storage.writeNotification(
+              argThat(predicate<Notification>((_) => true)),
+            ),
           );
         },
       );
@@ -240,12 +266,11 @@ Future<void> _testNotificationMethod({
 
   final written =
       verify(
-            (NotificationsStorage.I as MockNotificationsStorage)
-                .writeNotification(captureAny),
+            _storage.writeNotification(captureAny),
           ).captured.single
           as Notification;
   final notified = verify(
-    (NotificationsService.I as MockNotificationsService).notify(
+    _notifications.notify(
       captureAny,
       id: type.index,
       notificationDetails: captureAnyNamed('notificationDetails'),
@@ -282,7 +307,8 @@ void _stubReminderPersons(List<Person> persons) {
   final stream = MockPaginatableStreamBase<Person>();
   when(stream.first).thenAnswer((_) async => persons);
   final advancedQueryParser =
-      DatabaseService.I.advancedQueryParser as MockAdvancedQueryParser;
+      container.read(databaseServiceProvider).advancedQueryParser
+          as MockAdvancedQueryParser;
   when(
     advancedQueryParser.createPaginatableStream(any),
   ).thenAnswer((_) => stream);
@@ -310,7 +336,7 @@ void _setUp() {
     ),
   ];
 
-  initGlobalProviderContainer(overrides);
+  container = initGlobalProviderContainer(overrides);
 }
 
 Override _setUpMockInitializationService() {

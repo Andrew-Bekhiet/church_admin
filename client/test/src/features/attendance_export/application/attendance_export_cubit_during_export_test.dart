@@ -1,13 +1,18 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
-import '../../../fakes/fake_logging_service.dart';
-import '../../../utils.dart';
 import '../support/attendance_export_fixture.dart';
 
 void main() {
@@ -33,7 +38,6 @@ void main() {
       permissions: {UserPermission.exportAllAttendance},
     );
     late AttendanceExportFixture fixture;
-    late FakeLoggingService logging;
 
     setUpAll(() {
       registerFallbackValue(options.createRequestFor(meeting));
@@ -41,13 +45,7 @@ void main() {
 
     setUp(() {
       fixture = AttendanceExportFixture(user: churchWideExporter);
-      logging = FakeLoggingService();
-      initGlobalProviderContainer([
-        loggingServiceProvider.overrideWithValue(logging),
-      ]);
     });
-
-    tearDown(defaultTearDown);
 
     AttendanceExportCubit createCubit({Meeting meeting = meeting}) =>
         fixture.createCubit(meeting: meeting, options: options);

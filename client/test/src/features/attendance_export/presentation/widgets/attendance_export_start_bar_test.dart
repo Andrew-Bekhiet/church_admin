@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_start_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';

@@ -1,12 +1,36 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/pending_actions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/waiting_answers_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_catalog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/progress_snapshot.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_to_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_notebook_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_tree_mapping.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/program_levels_def_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/servant_notice_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_app_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_notebook_content.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's own notebook once his profile is known: one state of
 /// [ServantNotebookScreen].
-class ServantNotebookView extends StatefulWidget {
+class ServantNotebookView extends ConsumerStatefulWidget {
   final CoreProfile profile;
   final ProgramCatalog? program;
 
@@ -27,11 +51,14 @@ class ServantNotebookView extends StatefulWidget {
   });
 
   @override
-  State<ServantNotebookView> createState() => _ServantNotebookViewState();
+  ConsumerState<ServantNotebookView> createState() =>
+      _ServantNotebookViewState();
 }
 
-class _ServantNotebookViewState extends State<ServantNotebookView> {
-  final _waiting = WaitingAnswersCubit();
+class _ServantNotebookViewState extends ConsumerState<ServantNotebookView> {
+  late final _waiting = WaitingAnswersCubit(
+    drafts: ref.read(answerDraftStoreProvider),
+  );
   final _pending = PendingActionsCubit();
   DayView? _waitingFor;
   bool _isAway = false;
@@ -44,7 +71,9 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final cubit = context.read<ServantNotebookCubit>();
+    final waitingAnswers = _waiting;
     final profile = widget.profile;
     final program = widget.program;
     final treeMapping = CoreTreeMapping(
@@ -89,13 +118,13 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
           ServantNotebookLoadFailed(:final error) =>
             CoreStatusView.retryableError(
               key: ServantNotebookScreenKeys.loadFailed,
-              title: 'تعذر تحميل النوتة',
+              title: texts.notebookDay.screen.loadFailed,
               message: error.userMessage,
               onRetry: () => unawaited(cubit.refresh()),
             ),
           final ServantNotebookLoaded loaded =>
             BlocBuilder<WaitingAnswersCubit, Set<String>>(
-              bloc: _waiting,
+              bloc: waitingAnswers,
               builder: (_, waiting) =>
                   BlocBuilder<PendingActionsCubit, Set<Object>>(
                     bloc: _pending,
@@ -104,11 +133,13 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
                       state: loaded,
                       tree: treeMapping.inputOf(loaded.dayView.progress.tree),
                       levelName:
-                          program?.levels.nameForLevel(
+                          program?.levels.levelNameIn(
+                            texts,
                             loaded.dayView.progress.level,
                           ) ??
-                          'المستوى '
-                              '${loaded.dayView.progress.level.inArabicDigits}',
+                          texts.notebook.level(
+                            level: loaded.dayView.progress.level,
+                          ),
                       onLoadDay: cubit.sendQueuedMarksThenLoadDay,
                       onMarkItem: (itemKey, value) => unawaited(
                         cubit.markItem(itemKey: itemKey, value: value),

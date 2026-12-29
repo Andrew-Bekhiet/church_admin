@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/date_range_picker.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -13,18 +15,20 @@ void main() {
   }) async {
     DateTimeRange? range;
     await tester.pumpWidget(
-      MaterialApp(
-        home: Scaffold(
-          body: Builder(
-            builder: (context) => TextButton(
-              key: DateRangePickerHarnessKeys.open,
-              onPressed: () async => range = await DateRangePicker.show(
-                context,
-                initialRange: initialRange,
-                firstDate: DateTime(2020),
-                lastDate: DateTime(2026, 12, 31),
+      TranslationProvider(
+        child: MaterialApp(
+          home: Scaffold(
+            body: Builder(
+              builder: (context) => TextButton(
+                key: DateRangePickerHarnessKeys.open,
+                onPressed: () async => range = await DateRangePicker.show(
+                  context,
+                  initialRange: initialRange,
+                  firstDate: DateTime(2020),
+                  lastDate: DateTime(2026, 12, 31),
+                ),
+                child: const SizedBox.square(dimension: 48),
               ),
-              child: const SizedBox.square(dimension: 48),
             ),
           ),
         ),

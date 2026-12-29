@@ -1,4 +1,14 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'advanced_query.freezed.dart';
@@ -34,11 +44,6 @@ class AdvancedQuery with _$AdvancedQuery implements ToJson, SerializableExtra {
 
   @override
   Map<String, dynamic> toJson() => _$AdvancedQueryToJson(this);
-
-  AdvancedQuery withEnabledFields() => copyWith(
-    filters: filters.whereEnabled(),
-    orderBy: orderBy.whereEnabled(),
-  );
 
   Json serializeFilter() =>
       logicalOperator.queryToJson(const DotField(), filters);

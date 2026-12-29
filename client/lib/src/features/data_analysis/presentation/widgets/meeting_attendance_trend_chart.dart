@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_trend_chart.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MeetingAttendanceTrendChart extends StatelessWidget {

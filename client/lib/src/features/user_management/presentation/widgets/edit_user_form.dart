@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/presentation/utils/user_permission_section_helper.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/edit_admin_on_data_widget.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/permission_check_widget.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_identity_fields.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_invitation_field.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_person_link_field.dart';
@@ -21,6 +32,7 @@ class EditUserForm extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).userManagement;
     final theme = Theme.of(context);
     final cubit = context.read<UserFormCubit>();
     final existingUser = switch (intent) {
@@ -35,7 +47,7 @@ class EditUserForm extends StatelessWidget {
       children: [
         UserSectionCard(
           icon: Symbols.person,
-          title: 'المخدوم',
+          title: texts.editUserForm.person,
           child: Padding(
             padding: const EdgeInsets.all(12),
             child: UserPersonLinkField(
@@ -47,7 +59,7 @@ class EditUserForm extends StatelessWidget {
         ),
         UserSectionCard(
           icon: Symbols.account_circle,
-          title: 'الحساب',
+          title: texts.editUserForm.account,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -68,7 +80,7 @@ class EditUserForm extends StatelessWidget {
                 permission: UserPermission.approved,
                 permissions: draft.permissions,
                 onToggle: cubit.togglePermission,
-                subtitleText: 'يجب تفعيل الحساب للسماح للمستخدم بالدخول',
+                subtitleText: texts.editUserForm.approvalHint,
               ),
             ],
           ),
@@ -78,8 +90,8 @@ class EditUserForm extends StatelessWidget {
           UserSectionCard(
             key: EditUserFormKeys.permissionsSectionFor(section),
             icon: section.icon,
-            title: section.title,
-            helper: section.helper,
+            title: texts.permissionSection.title(section: section),
+            helper: section.helperIn(Translations.of(context)),
             child: Column(
               children: [
                 for (final permission in grantable)
@@ -95,7 +107,10 @@ class EditUserForm extends StatelessWidget {
           ),
         ListTile(
           leading: const Icon(Symbols.admin_panel_settings),
-          title: Text('أمين على', style: theme.textTheme.titleMedium),
+          title: Text(
+            texts.editUserForm.adminOn,
+            style: theme.textTheme.titleMedium,
+          ),
         ),
         EditAdminOnDataWidget(
           adminOn: draft.adminOn,

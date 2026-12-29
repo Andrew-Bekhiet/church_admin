@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
 
 class FakeLauncherService extends LauncherService {
   @override

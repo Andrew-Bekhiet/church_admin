@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/date_range_picker.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/custom_range_pick_outcome.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/date_time_range_preset_label.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,14 +23,21 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final dateFormat = DateFormat.yMMMEd('ar-EG');
     final textTheme = TextTheme.of(context);
     final customPreset = CustomDateTimeRangePreset(range: _range);
 
     return ListTile(
-      title: Text('تحليل الحضور خلال الفترة', style: textTheme.titleMedium),
+      title: Text(
+        texts.dataAnalysis.rangeSelector.title,
+        style: textTheme.titleMedium,
+      ),
       subtitle: Text(
-        '${dateFormat.format(_range.start)}\nإلى ${dateFormat.format(_range.end)}',
+        texts.dataAnalysis.rangeSelector.subtitle(
+          start: dateFormat.format(_range.start),
+          end: dateFormat.format(_range.end),
+        ),
         style: textTheme.bodyMedium,
       ),
       trailing: DropdownMenu<DateTimeRangePreset>(
@@ -61,9 +75,9 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
 
               return DropdownMenuEntry(
                 value: option,
-                label: option.label,
+                label: option.labelIn(texts),
                 labelWidget: Text(
-                  option.label,
+                  option.labelIn(texts),
                   key: AttendanceRangeSelectorTileKeys.optionFor(option),
                 ),
                 leadingIcon: isCustomPreset

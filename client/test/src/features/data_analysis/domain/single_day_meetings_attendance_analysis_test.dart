@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/class_attendance_rate_name.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -221,7 +230,10 @@ void main() {
       final rate = subject.classAttendanceRates.single;
       expect(rate.className, 'أولى إعدادي بنين');
       expect(rate.classColor, const Color(0xFF112233));
-      expect(rate.displayName, 'أولى إعدادي بنين');
+      expect(
+        rate.displayNameIn(AppLocale.arEg.buildSync()),
+        'أولى إعدادي بنين',
+      );
     });
 
     test('an exact-match class beats a wildcard class for its slice', () {
@@ -393,7 +405,7 @@ void main() {
 
       final rate = subject.classAttendanceRates.single;
       expect(rate.className, isNull);
-      expect(rate.displayName, 'أولى - بنين');
+      expect(rate.displayNameIn(AppLocale.arEg.buildSync()), 'أولى - بنين');
     });
   });
 }

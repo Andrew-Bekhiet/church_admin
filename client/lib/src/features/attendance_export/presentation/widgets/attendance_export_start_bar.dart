@@ -1,5 +1,7 @@
-import 'package:church_admin/church_admin.dart';
-import 'package:intl/intl.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,12 +18,13 @@ class AttendanceExportStartBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final theme = Theme.of(context);
     final ThemeData(:colorScheme, :textTheme) = theme;
     final emphasisColor = forecast.canExport
         ? colorScheme.onSurface
         : colorScheme.error;
-    final (title, hint) = _titleAndHint();
+    final (title, hint) = _titleAndHintIn(texts);
 
     return Material(
       color: colorScheme.surfaceContainerLow,
@@ -81,7 +84,7 @@ class AttendanceExportStartBar extends StatelessWidget {
                 style: theme.largeFilledButtonStyle,
                 onPressed: forecast.canExport ? onStart : null,
                 icon: const Icon(Symbols.upload_file),
-                label: const Text('بدء التصدير'),
+                label: Text(texts.attendanceExport.forecast.start),
               ),
             ],
           ),
@@ -90,12 +93,11 @@ class AttendanceExportStartBar extends StatelessWidget {
     );
   }
 
-  (String, String?) _titleAndHint() {
+  (String, String?) _titleAndHintIn(Translations texts) {
+    final forecastTexts = texts.attendanceExport.forecast;
+
     return switch (forecast) {
-      AttendanceExportCounting() => (
-        'جاري حساب ما سيضمه الملف...',
-        null,
-      ),
+      AttendanceExportCounting() => (forecastTexts.counting, null),
       AttendanceExportCounted(
         :final heldDaysCount,
         :final rosterPersonsCount,
@@ -105,79 +107,35 @@ class AttendanceExportStartBar extends StatelessWidget {
       ) =>
         (
           [
-            _heldDaysInWords(heldDaysCount),
+            forecastTexts.heldDays(count: heldDaysCount),
             if (hasOnlyFormerPersons)
-              'مخدومين ليسوا في الكشف الآن'
+              forecastTexts.onlyFormerPersons
             else if (rosterPersonsCount != null)
-              _peopleInWords(
-                rosterPersonsCount,
-                none: 'بدون مخدومين',
-                one: 'مخدوم واحد',
-                two: 'مخدومَين',
-                few: 'مخدومين',
-                many: 'مخدومًا',
-                other: 'مخدوم',
-              ),
+              forecastTexts.persons(count: rosterPersonsCount),
             if (rosterServantsCount != null)
-              _peopleInWords(
-                rosterServantsCount,
-                none: 'بدون خدام',
-                one: 'خادم واحد',
-                two: 'خادمَين',
-                few: 'خدام',
-                many: 'خادمًا',
-                other: 'خادم',
-              ),
-            if (hasUncountedServants) 'والخدام',
-          ].join('، '),
+              forecastTexts.servants(count: rosterServantsCount),
+            if (hasUncountedServants) forecastTexts.uncountedServants,
+          ].join(forecastTexts.separator),
           null,
         ),
       AttendanceExportCountFailed() => (
-        'تعذر حساب ما سيضمه الملف',
-        'يمكنك التصدير على أي حال',
+        forecastTexts.countFailed,
+        forecastTexts.countFailedHint,
       ),
       AttendanceExportPeriodTooLong() => (
-        'الفترة أطول من سنة',
-        'اختر فترة لا تزيد عن سنة للمتابعة',
+        forecastTexts.periodTooLong,
+        forecastTexts.periodTooLongHint,
       ),
       AttendanceExportWithoutDays() => (
-        'لا يوجد حضور مسجل في هذه الفترة',
-        'اختر فترة أخرى للمتابعة',
+        forecastTexts.withoutDays,
+        forecastTexts.withoutDaysHint,
       ),
       AttendanceExportWithoutPeople(:final isFiltered) => (
-        'لا يوجد أحد بهذه الاختيارات',
-        isFiltered ? 'غيّر السنة الدراسية أو النوع للمتابعة' : null,
+        forecastTexts.withoutPeople,
+        isFiltered ? forecastTexts.withoutPeopleFilteredHint : null,
       ),
     };
   }
-
-  String _heldDaysInWords(int count) => Intl.plural(
-    count,
-    one: 'يوم اجتماع واحد',
-    two: 'يومين اجتماع',
-    few: '${count.inArabicDigits} أيام اجتماع',
-    other: '${count.inArabicDigits} يوم اجتماع',
-    locale: 'ar',
-  );
-
-  String _peopleInWords(
-    int count, {
-    required String none,
-    required String one,
-    required String two,
-    required String few,
-    required String many,
-    required String other,
-  }) => Intl.plural(
-    count,
-    zero: none,
-    one: one,
-    two: two,
-    few: '${count.inArabicDigits} $few',
-    many: '${count.inArabicDigits} $many',
-    other: '${count.inArabicDigits} $other',
-    locale: 'ar',
-  );
 }
 
 abstract final class AttendanceExportStartBarKeys extends WidgetKeys {

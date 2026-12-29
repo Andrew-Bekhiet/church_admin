@@ -1,7 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
-import 'package:church_admin/src/features/attendance_export/utils/date_time_range_in_words.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
+import 'package:church_admin/src/features/attendance_export/presentation/utils/date_time_range_in_words.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_outcome_body.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -14,6 +17,7 @@ class AttendanceExportCompletedView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final cubit = context.read<AttendanceExportCubit>();
     final colorScheme = ColorScheme.of(context);
     final AttendanceExportCompleted(:file, :options) = state;
@@ -21,14 +25,15 @@ class AttendanceExportCompletedView extends StatelessWidget {
     return ExportOutcomeBody(
       icon: Symbols.check_circle,
       iconColor: colorScheme.primary,
-      title: 'تم تصدير الحضور بنجاح',
-      details: '${cubit.meeting.name}\n${options.period.range.inWords}',
+      title: texts.attendanceExport.completed.title,
+      details:
+          '${cubit.meeting.name}\n${options.period.range.inWordsOf(texts)}',
       actions: [
         FilledButton.icon(
           key: AttendanceExportCompletedViewKeys.open,
           onPressed: () => unawaited(_openFile(context)),
           icon: const Icon(Symbols.open_in_new),
-          label: const Text('فتح الملف'),
+          label: Text(texts.attendanceExport.completed.open),
         ),
         OutlinedButton.icon(
           key: AttendanceExportCompletedViewKeys.share,
@@ -37,19 +42,20 @@ class AttendanceExportCompletedView extends StatelessWidget {
           ),
           onPressed: () => unawaited(cubit.shareFile(file)),
           icon: const Icon(Symbols.share),
-          label: const Text('مشاركة الملف'),
+          label: Text(texts.attendanceExport.completed.share),
         ),
         TextButton(
           key: AttendanceExportCompletedViewKeys.exportAnother,
           style: TextButton.styleFrom(foregroundColor: colorScheme.onSurface),
           onPressed: cubit.editOptions,
-          child: const Text('تصدير ملف آخر'),
+          child: Text(texts.attendanceExport.completed.exportAnother),
         ),
       ],
     );
   }
 
   Future<void> _openFile(BuildContext context) async {
+    final texts = Translations.of(context).attendanceExport.completed;
     final scaffoldMessenger = ScaffoldMessenger.of(context);
     final hasOpened = await context.read<AttendanceExportCubit>().tryOpenFile(
       state.file,
@@ -59,11 +65,7 @@ class AttendanceExportCompletedView extends StatelessWidget {
     scaffoldMessenger
       ..clearSnackBars()
       ..showSnackBar(
-        const SnackBar(
-          content: Text(
-            'تعذر فتح الملف. تأكد من وجود تطبيق يفتح ملفات Excel، أو شارك الملف.',
-          ),
-        ),
+        SnackBar(content: Text(texts.notOpened)),
       );
   }
 }

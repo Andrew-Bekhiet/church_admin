@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ExportInProgressBody extends StatefulWidget {
@@ -14,25 +15,13 @@ class ExportInProgressBody extends StatefulWidget {
 
 class _ExportInProgressBodyState extends State<ExportInProgressBody> {
   static const _ponderInterval = Duration(seconds: 4);
-  static const _ponderingStatements = [
-    'نرتّب البيانات داخل ملف الإكسيل...',
-    'نجهّز الأعمدة والصفوف لتكون القراءة أسهل...',
-    'نجمع البيانات المحددة قبل إنشاء الملف...',
-    'نراجع محتوى التصدير قبل حفظ الملف...',
-    'نعالج البيانات التي اخترتها...',
-    'نُجهّز الملف للتنزيل...',
-    'نحوّل البيانات إلى تنسيق التصدير...',
-    'ما زلنا نعمل في الخلفية...',
-    'شكرًا لصبرك، العملية مستمرة...',
-    'نضع اللمسات الأخيرة على الملف...',
-    'تقريبًا انتهينا، لا تغلق التطبيق...',
-  ];
 
   final _random = Random();
   late String _lastPonderingStatement = _pickPonderingStatement();
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataExport;
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
@@ -59,14 +48,14 @@ class _ExportInProgressBodyState extends State<ExportInProgressBody> {
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
                 isDownloading
-                    ? 'جاري تحميل الملف'
-                    : 'جاري تجهيز ملف التصدير...',
+                    ? texts.inProgress.downloadingTitle
+                    : texts.inProgress.preparingTitle,
                 style: theme.textTheme.headlineSmall,
                 textAlign: TextAlign.center,
               ),
             ),
             Text(
-              'قد يستغرق ذلك بضع دقائق حسب حجم البيانات المحددة',
+              texts.inProgress.durationHint,
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: colorScheme.onSurfaceVariant,
               ),
@@ -103,7 +92,9 @@ class _ExportInProgressBodyState extends State<ExportInProgressBody> {
   }
 
   String _pickPonderingStatement({String? exclude}) {
-    final candidates = _ponderingStatements.where((s) => s != exclude).toList();
+    final candidates = t.dataExport.inProgress.ponderingStatements
+        .where((s) => s != exclude)
+        .toList();
 
     return candidates[_random.nextInt(candidates.length)];
   }

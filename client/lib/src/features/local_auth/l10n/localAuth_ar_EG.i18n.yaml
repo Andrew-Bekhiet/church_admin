@@ -1,0 +1,14 @@
+lockScreen:
+  signOut: تسجيل الخروج
+  passwordLabel: كلمة السر
+  passwordRequired: برجاء ادخال كلمة السر
+  submit: تسجيل الدخول
+  retryWithBiometrics: إعادة المحاولة عن طريق البصمة
+  wrongPasswordTitle: كلمة سر خاطئة!
+  verificationFailed: تعذر التحقق، حاول مرة أخرى
+biometricPrompt:
+  reason: برجاء التحقق للمتابعة
+signOutConfirmation:
+  title: تسجيل الخروج؟
+  explanation: سيتم حذف جميع بيانات البرنامج المحفوظة على هذا الجهاز. يمكنك بعد ذلك إعادة تعيين كلمة المرور من شاشة تسجيل الدخول.
+  confirmLabel: تسجيل الخروج

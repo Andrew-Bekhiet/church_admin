@@ -1,0 +1,21 @@
+screen:
+  title: الإعدادات
+  save: حفظ
+  saved: تم حفظ التغييرات
+appearance:
+  title: المظهر
+  subtitle: المظهر العام للبرنامج
+  themeChoice:
+    dark: المظهر الداكن
+    light: المظهر الفاتح
+    system: حسب النظام
+  greatFeastTheme: تغيير لون البرنامج حسب أسبوع الآلام وفترة الخمسين
+  apply: تغيير
+notifications:
+  title: الاشعارات
+  subtitle: اعدادات الاشعارات
+unsavedChanges:
+  title: هل أنت متأكد من الخروج؟
+  explanation: لم يتم حفظ التغييرات الجديدة
+  confirm: خروج بدون حفظ
+  cancel: البقاء

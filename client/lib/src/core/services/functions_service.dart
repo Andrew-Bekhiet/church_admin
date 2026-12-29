@@ -1,28 +1,31 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/attendance_export_request.dart';
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
+import 'package:church_admin/src/features/user_management/domain/create_user_request.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:dio/dio.dart';
 
 class FunctionsService {
-  static FunctionsService get I =>
-      globalProviderContainer.read(functionsServiceProvider);
-
   static const Duration _attendanceExportTimeout = Duration(minutes: 3);
 
   final Dio _dio;
+  final SecretsService _secretsService;
+  final FirebaseFunctions _firebaseFunctions;
 
   final _pendingDownloadUrls = <int, Future<String>>{};
 
-  FunctionsService({required this._dio});
+  FunctionsService({
+    required this._dio,
+    required this._firebaseFunctions,
+    required this._secretsService,
+  });
 
   HttpsCallable httpsCallable(
     String functionName, {
     HttpsCallableOptions? options,
   }) {
-    return globalProviderContainer
-        .read(firebaseFunctionsProvider)
-        .httpsCallable(functionName, options: options);
+    return _firebaseFunctions.httpsCallable(functionName, options: options);
   }
 
   Future<String> getDownloadUrl(
@@ -110,7 +113,7 @@ class FunctionsService {
     final res = await _dio
         .getUri<Object?>(
           Uri.parse(
-            SecretsService.I.hasuraServer,
+            _secretsService.hasuraServer,
           ).replace(pathSegments: ['healthz']),
         )
         .timeout(const Duration(seconds: 15));
