@@ -20,6 +20,9 @@ class ItemReminder with _$ItemReminder {
   @JsonKey(includeToJson: false)
   final String? defaultTime;
 
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  final String? name;
+
   /// The hour it rings at: his own, or the program's default.
   String? get effectiveTime => time ?? defaultTime;
 
@@ -28,9 +31,18 @@ class ItemReminder with _$ItemReminder {
     required this.enabled,
     this.time,
     this.defaultTime,
+    this.name,
   });
 
   factory ItemReminder.fromJson(Json json) => _$ItemReminderFromJson(json);
+
+  ItemReminder named(String? name) => ItemReminder(
+    key: key,
+    enabled: enabled,
+    time: time,
+    defaultTime: defaultTime,
+    name: name,
+  );
 
   /// The reminder as the Core takes it in `PUT …/item-reminders`.
   Json toWriteJson() => _$ItemReminderToJson(this);

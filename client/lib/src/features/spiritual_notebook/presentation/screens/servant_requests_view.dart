@@ -1,0 +1,282 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// The requests of the [ServantRequestsCubit] above it: of all the servant's
+/// classes, or of [cohort] alone.
+class ServantRequestsView extends StatefulWidget {
+  /// Null: all his classes.
+  final CoreCohort? cohort;
+
+  const ServantRequestsView({this.cohort, super.key});
+
+  @override
+  State<ServantRequestsView> createState() => _ServantRequestsViewState();
+}
+
+class _ServantRequestsViewState extends State<ServantRequestsView> {
+  late final ServantRequestsCubit _cubit = context.read<ServantRequestsCubit>();
+
+  ServantRequestsSection _section = ServantRequestsSection.join;
+  String? _inviteCohortId;
+  Map<String, ServantJoinedByLinkAction> _busyJoined = const {};
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocBuilder<
+      SpiritualNotebookBootstrapCubit,
+      SpiritualNotebookBootstrapState
+    >(
+      builder: (context, bootstrap) {
+        final bootstrapCubit = context.read<SpiritualNotebookBootstrapCubit>();
+        if (bootstrap case SpiritualNotebookBootstrapFailed(
+          :final error,
+        )) {
+          return CoreStatusView.retryableError(
+            key: ServantRequestsViewKeys.classesFailed,
+            title: 'تعذر تحميل الفصول',
+            message: error.userMessage,
+            onRetry: () => unawaited(bootstrapCubit.load(force: true)),
+          );
+        }
+        final requestCohorts = switch (widget.cohort) {
+          final cohort? => [
+            ?bootstrapCubit.reviewableCohortWithId(cohort.id),
+          ],
+          null => bootstrapCubit.requestCohorts,
+        };
+        if (bootstrap is SpiritualNotebookBootstrapLoaded &&
+            requestCohorts.isEmpty) {
+          return CoreStatusView(
+            key: ServantRequestsViewKeys.nothingToReview,
+            icon: Symbols.fact_check,
+            title: 'مفيش طلبات هنا',
+            subtitle: widget.cohort == null
+                ? 'الطلبات بتوصل لخادم الفصل، ولسه مفيش فصل متسجل ليك.'
+                : 'مش متاح ليك تشوف طلبات الفصل ده.',
+          );
+        }
+        // A person who joins from an invite lands in its cohort, so
+        // only a class gets one.
+        final classes = [
+          for (final cohort in requestCohorts)
+            if (cohort.kind == CoreCohortKind.classCohort) cohort,
+        ];
+        final inviteClass =
+            classes.firstWhereOrNull(
+              (cohort) =>
+                  cohort.id == (_inviteCohortId ?? bootstrap.myClass?.id),
+            ) ??
+            classes.firstOrNull;
+
+        return BlocBuilder<ServantRequestsCubit, ServantRequestsState>(
+          builder: (context, state) => switch (state) {
+            final ServantRequestsLoaded loaded => ServantRequestsContent(
+              listsAllClasses: widget.cohort == null,
+              invite: switch (inviteClass) {
+                final inviteClass? => ServantRequestsInvite(
+                  classes: classes,
+                  selected: inviteClass,
+                  invite: loaded.invites[inviteClass.id],
+                  onSelectClass: (cohort) =>
+                      setState(() => _inviteCohortId = cohort.id),
+                  onCreate: loaded is ServantRequestsSubmitting
+                      ? null
+                      : () => unawaited(
+                          _cubit.createInvite(inviteClass),
+                        ),
+                  isCreating:
+                      _runningActionOf(loaded) ==
+                      (ServantRequestsActionKind.createInvite, inviteClass.id),
+                  onCopy: (link) => unawaited(_copyInvite(link)),
+                  onShare: (link) => _shareInvite(inviteClass, link),
+                ),
+                null => null,
+              },
+              section: _section,
+              joinCount: loaded.linkRequests.length,
+              editCount: loaded.editRequests.length,
+              onSectionChanged: (section) => setState(() => _section = section),
+              onRefresh: _cubit.refresh,
+              requests: switch (_section) {
+                ServantRequestsSection.join => ServantJoinRequestsList(
+                  requests: loaded.linkRequests,
+                  isSubmitting: loaded is ServantRequestsSubmitting,
+                  busyJoined: _busyJoined,
+                  runningAction: _runningActionOf(loaded),
+                  onApproveAll: () => unawaited(_cubit.approveAllLinks()),
+                  onApprove: (request) => unawaited(_approveLink(request)),
+                  onReject: (request) => unawaited(_confirmRejectLink(request)),
+                  onDecideJoined: (request, action) => unawaited(
+                    _decideJoined(request, action),
+                  ),
+                ),
+                ServantRequestsSection.edit => ServantEditRequestsList(
+                  requests: loaded.editRequests,
+                  directory: loaded.directory,
+                  isSubmitting: loaded is ServantRequestsSubmitting,
+                  runningAction: _runningActionOf(loaded),
+                  onApprove: (request) =>
+                      unawaited(_cubit.approveEdit(request)),
+                  onReject: (request) => unawaited(_confirmRejectEdit(request)),
+                ),
+              },
+            ),
+            ServantRequestsLoadFailed(:final error) =>
+              CoreStatusView.retryableError(
+                key: ServantRequestsViewKeys.loadFailed,
+                title: 'تعذر تحميل الطلبات',
+                message: error.userMessage,
+                onRetry: () => unawaited(_cubit.refresh()),
+              ),
+            ServantRequestsLoading() => const NotebookSkeleton.page(
+              key: ServantRequestsViewKeys.loading,
+              shape: NotebookSkeletonShape.cards,
+            ),
+          },
+        );
+      },
+    );
+  }
+
+  ServantRequestsAction? _runningActionOf(ServantRequestsLoaded loaded) =>
+      switch (loaded) {
+        ServantRequestsSubmitting(:final action) => action,
+        _ => null,
+      };
+
+  Future<void> _approveLink(LinkRequest request) async {
+    if (!request.needsCandidateSelection) {
+      await _cubit.approveLink(
+        request,
+        personRef: request.selectableCandidates.singleOrNull?.personRef,
+      );
+
+      return;
+    }
+    if (!context.isCurrentRoute) return;
+    final chosen = await showModalBottomSheet<String>(
+      context: context,
+      showDragHandle: true,
+      builder: (context) => ListView(
+        shrinkWrap: true,
+        children: [
+          for (final candidate in request.selectableCandidates)
+            ListTile(
+              key: ServantRequestsViewKeys.candidateFor(
+                candidate.personRef ?? '',
+              ),
+              title: Text(candidate.name),
+              subtitle: Text(
+                [
+                  ?candidate.birthDate?.leftToRightDate,
+                  ?candidate.phoneMatches?.label,
+                ].join('، '),
+                key: ServantRequestsViewKeys.candidateDetailFor(
+                  candidate.personRef ?? '',
+                ),
+              ),
+              onTap: () => context.popIfCurrent(candidate.personRef),
+            ),
+        ],
+      ),
+    );
+    if (!mounted || chosen == null) return;
+    await _cubit.approveLink(request, personRef: chosen);
+  }
+
+  Future<void> _confirmRejectLink(LinkRequest request) async {
+    if (!context.isCurrentRoute) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => ConfirmationDialog(
+        title: 'ترفض طلب ${request.typedName}؟',
+        explanation:
+            'هنقوله إن الطلب ما اتقبلش. يقدر يكلّمك أو يطلب تاني من الأبلكيشن.',
+        confirmLabel: 'ارفض الطلب',
+        cancelLabel: 'رجوع',
+        isDestructive: true,
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+    await _cubit.rejectLink(request);
+  }
+
+  /// «تمام، سيبه» at once, «شيله من الفصل» once confirmed; the card shows
+  /// which one is on its way.
+  Future<void> _decideJoined(
+    LinkRequest request,
+    ServantJoinedByLinkAction action,
+  ) async {
+    if (_cubit.state is ServantRequestsSubmitting) return;
+    if (action == ServantJoinedByLinkAction.remove) {
+      if (!context.isCurrentRoute) return;
+      final confirmed = await showDialog<bool>(
+        context: context,
+        builder: (context) => ConfirmationDialog(
+          title: 'تشيل ${request.typedName} من الفصل؟',
+          explanation: 'هيخرج من الفصل ويتفك ربط حسابه، والعلامات اللي سجّلها من ساعة ما دخل هتتمسح.',
+          confirmLabel: 'شيله من الفصل',
+          cancelLabel: 'رجوع',
+          isDestructive: true,
+        ),
+      );
+      if (!mounted || confirmed != true) return;
+    }
+
+    setState(() => _busyJoined = {request.id: action});
+    try {
+      await switch (action) {
+        ServantJoinedByLinkAction.keep => _cubit.keepJoined(request),
+        ServantJoinedByLinkAction.remove => _cubit.removeJoined(request),
+      };
+    } finally {
+      if (mounted) setState(() => _busyJoined = const {});
+    }
+  }
+
+  Future<void> _confirmRejectEdit(EditRequest request) async {
+    if (!context.isCurrentRoute) return;
+    final rejection = await RejectEditRequestDialog.show(
+      context,
+      displayName: request.displayName,
+    );
+    if (!mounted || rejection == null) return;
+    await _cubit.rejectEdit(request, reason: rejection.reason);
+  }
+
+  Future<void> _copyInvite(String link) async {
+    await Clipboard.setData(ClipboardData(text: link));
+    if (!mounted) return;
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(const SnackBar(content: Text('تم نسخ لينك الدعوة')));
+  }
+
+  /// Shares the link; a phone with nothing to share it to leaves it as is.
+  void _shareInvite(CoreCohort cohort, String link) => ShareService.I
+      .shareText('انضم لفصل ${cohort.name} في تطبيق خين اتفي:\n$link')
+      .ignore();
+}
+
+abstract final class ServantRequestsViewKeys extends WidgetKeys {
+  static const Key classesFailed = ValueKey(
+    (ServantRequestsViewKeys, #classesFailed),
+  );
+  static const Key nothingToReview = ValueKey(
+    (ServantRequestsViewKeys, #nothingToReview),
+  );
+  static const Key loading = ValueKey((ServantRequestsViewKeys, #loading));
+  static const Key loadFailed = ValueKey(
+    (ServantRequestsViewKeys, #loadFailed),
+  );
+  static Key candidateFor(String personRef) =>
+      ValueKey((ServantRequestsViewKeys, #candidateFor, personRef));
+  static Key candidateDetailFor(String personRef) =>
+      ValueKey((ServantRequestsViewKeys, #candidateDetailFor, personRef));
+}

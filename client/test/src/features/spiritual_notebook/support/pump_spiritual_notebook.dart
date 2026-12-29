@@ -1,5 +1,6 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class SpiritualNotebookTestApp {
@@ -17,13 +18,43 @@ abstract final class SpiritualNotebookTestApp {
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       supportedLocales: const [Locale('ar', 'EG')],
       locale: const Locale('ar', 'EG'),
-      theme:
-          theme ??
-          ThemeData(
-            brightness: brightness,
-            extensions: [SpiritualNotebookColors.forBrightness(brightness)],
-          ),
-      builder: (context, appChild) => MediaQuery(
+      theme: theme ?? _themeOf(brightness),
+      builder: _rtlBuilder(disableAnimations: disableAnimations),
+      home: Scaffold(body: child),
+    ),
+  );
+
+  /// [pump] under the app's router, starting on [initial].
+  static Future<KaiselRouter<AppRoute>> pumpRoute(
+    WidgetTester tester,
+    AppRoute initial, {
+    bool disableAnimations = false,
+  }) async {
+    final config = KaiselRouterConfig<AppRoute>(
+      initial: initial,
+      builder: (context, route) => route.build(context),
+    );
+    await tester.pumpWidget(
+      MaterialApp.router(
+        routerConfig: config,
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        supportedLocales: const [Locale('ar', 'EG')],
+        locale: const Locale('ar', 'EG'),
+        theme: _themeOf(Brightness.light),
+        builder: _rtlBuilder(disableAnimations: disableAnimations),
+      ),
+    );
+
+    return config.router;
+  }
+
+  static ThemeData _themeOf(Brightness brightness) => ThemeData(
+    brightness: brightness,
+    extensions: [SpiritualNotebookColors.forBrightness(brightness)],
+  );
+
+  static TransitionBuilder _rtlBuilder({required bool disableAnimations}) =>
+      (context, appChild) => MediaQuery(
         data: MediaQuery.of(
           context,
         ).copyWith(disableAnimations: disableAnimations),
@@ -31,8 +62,5 @@ abstract final class SpiritualNotebookTestApp {
           textDirection: TextDirection.rtl,
           child: appChild ?? const SizedBox.shrink(),
         ),
-      ),
-      home: Scaffold(body: child),
-    ),
-  );
+      );
 }

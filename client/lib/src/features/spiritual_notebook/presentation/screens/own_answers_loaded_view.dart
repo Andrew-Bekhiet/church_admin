@@ -1,0 +1,86 @@
+import 'package:church_admin/church_admin.dart';
+import 'package:material_ui/material_ui.dart';
+
+class OwnAnswersLoadedView extends StatelessWidget {
+  final OwnAnswersLoaded state;
+  final Future<void> Function() onRefresh;
+  final VoidCallback onRetry;
+  final ValueChanged<OwnAnswersFilter> onFilter;
+  final ValueChanged<String> onSearch;
+  final ValueChanged<OwnAnswer> onOpenAnswer;
+
+  const OwnAnswersLoadedView({
+    required this.state,
+    required this.onRefresh,
+    required this.onRetry,
+    required this.onFilter,
+    required this.onSearch,
+    required this.onOpenAnswer,
+    super.key,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final textTheme = TextTheme.of(context);
+    final months = state.shownByMonth;
+
+    return RefreshIndicator(
+      onRefresh: onRefresh,
+      child: CustomScrollView(
+        physics: const AlwaysScrollableScrollPhysics(),
+        slivers: [
+          SliverPadding(
+            padding: const EdgeInsetsDirectional.all(16),
+            sliver: SliverMainAxisGroup(
+              slivers: [
+                SliverToBoxAdapter(
+                  child: OwnAnswersHeader(
+                    state: state,
+                    onRetry: onRetry,
+                    onFilter: onFilter,
+                    onSearch: onSearch,
+                  ),
+                ),
+                if (state.emptyReasonFor(months) case final reason?)
+                  SliverToBoxAdapter(
+                    child: OwnAnswersEmptyView(
+                      reason: reason,
+                      isAllRead: state.isAllRead,
+                    ),
+                  ),
+                for (final MapEntry(key: month, value: answers)
+                    in months.entries) ...[
+                  SliverToBoxAdapter(
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(
+                        top: 20,
+                        bottom: 8,
+                      ),
+                      child: Text(
+                        month?.monthAndYear ?? 'من غير تاريخ',
+                        style: textTheme.titleMedium,
+                      ),
+                    ),
+                  ),
+                  SliverList.separated(
+                    itemCount: answers.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(height: 10),
+                    itemBuilder: (context, index) {
+                      final answer = answers[index];
+
+                      return OwnAnswerCard(
+                        answer: answer,
+                        onTap: () => onOpenAnswer(answer),
+                      );
+                    },
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

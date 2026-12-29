@@ -1,0 +1,253 @@
+import 'dart:async';
+
+import 'package:church_admin/church_admin.dart';
+import 'package:collection/collection.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/symbols.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// Where the servant changes the items he added to his own rule.
+class OwnItemsScreen extends StatefulWidget {
+  final String profileId;
+
+  /// The item to open once his items are read.
+  final String? itemKey;
+
+  final ValueChanged<OwnItems> onSaved;
+
+  const OwnItemsScreen({
+    required this.profileId,
+    required this.onSaved,
+    this.itemKey,
+    super.key,
+  });
+
+  @override
+  State<OwnItemsScreen> createState() => _OwnItemsScreenState();
+}
+
+class _OwnItemsScreenState extends State<OwnItemsScreen> {
+  late final OwnRuleCubit _cubit = OwnRuleCubit(profileId: widget.profileId);
+
+  late final BibleBooksCubit _books = BibleBooksCubit();
+
+  /// None while questions are off, so nothing is asked of the Core.
+  RuleQuestionsCubit? _questions;
+
+  bool _isItemOpened = false;
+
+  /// Nothing opens over a save, and nothing is saved under what is open.
+  bool get _isOpenToTaps =>
+      context.isCurrentRoute && _cubit.state is! OwnRuleSaving;
+
+  @override
+  void initState() {
+    super.initState();
+    unawaited(_cubit.load());
+    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
+      final questions = _questions = RuleQuestionsCubit();
+      unawaited(questions.load());
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocConsumer<OwnRuleCubit, OwnRuleState>(
+      bloc: _cubit,
+      listener: _onState,
+      builder: (context, state) => UnsavedChangesGuard(
+        hasUnsavedChanges: state is OwnRuleEditing && state.hasUnsavedChanges,
+        isSaving: state is OwnRuleSaving,
+        words: LeavingWords.ruleEditor(isSaving: state is OwnRuleSaving),
+        child: Scaffold(
+          appBar: AppBar(title: const Text(OwnItemsSection.title)),
+          bottomNavigationBar: switch (state) {
+            final OwnRuleEditing own => RuleSaveBar(
+              label: 'احفظ',
+              isSaving: own is OwnRuleSaving,
+              error: switch ((own.overfullDay, own)) {
+                (final day?, _) =>
+                  'يوم ${day.label} فيه أكتر من '
+                      '${OwnRuleEditing.maxItemsPerDay.inArabicDigits} بند، '
+                      'وده أقصى حاجة. شيل بند عشان تحفظ.',
+                (null, final OwnRuleNotSaved notSaved) => notSaved.inWords,
+                _ => null,
+              },
+              onSave: own.canSave ? _save : null,
+            ),
+            _ => null,
+          },
+          body: switch (state) {
+            OwnRuleLoading() => const NotebookSkeleton.page(
+              key: OwnItemsScreenKeys.loading,
+              shape: NotebookSkeletonShape.rule,
+            ),
+            OwnRuleHidden() => const CoreStatusView(
+              key: OwnItemsScreenKeys.hidden,
+              icon: Symbols.info,
+              title: 'بنودك مش متاحة دلوقتي',
+              subtitle: 'ارجع لقانونك وجرّب بعدين.',
+            ),
+            OwnRuleLoadFailed(:final error) => CoreStatusView.retryableError(
+              key: OwnItemsScreenKeys.loadFailed,
+              title: 'تعذر تحميل بنودك',
+              message: error.userMessage,
+              onRetry: () => unawaited(_cubit.load()),
+            ),
+            final OwnRuleEditing own => OwnItemsEditor(
+              key: OwnItemsScreenKeys.editor,
+              entries: own.entries,
+              isSaving: own is OwnRuleSaving,
+              asksQuestions: _questions != null,
+              locksVerses:
+                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              onEditItem: (entry) => unawaited(_editItem(entry)),
+              onAddItem: () => unawaited(_addItem()),
+            ),
+          },
+        ),
+      ),
+    );
+  }
+
+  void _onState(BuildContext context, OwnRuleState state) {
+    switch (state) {
+      case OwnRuleSaved(:final leftOut):
+        _say(switch (leftOut) {
+          [] => 'اتحفظت بنودك',
+          [final name] =>
+            'اتحفظت بنودك. اللي في قانونك ما حفظناهوش تاني في أيامه: $name',
+          _ =>
+            'اتحفظت بنودك. اللي في قانونك ما حفظناهمش تاني في أيامهم: '
+                '${leftOut.join('، ')}',
+        });
+        widget.onSaved(state.saved);
+      case OwnRuleEditing() when !_isItemOpened:
+        _isItemOpened = true;
+        final entry = state.entries.firstWhereOrNull(
+          (entry) => entry.item.key == widget.itemKey,
+        );
+        if (entry != null) unawaited(_editItem(entry));
+      case _:
+    }
+  }
+
+  void _say(String message) => ScaffoldMessenger.of(context).showSnackBar(
+    SnackBar(content: Text(message, key: OwnItemsScreenKeys.outcome)),
+  );
+
+  void _save() {
+    if (context.isCurrentRoute) unawaited(_cubit.save());
+  }
+
+  Future<void> _editItem(RuleEntry entry) async {
+    final state = _cubit.state;
+    if (!_isOpenToTaps || state is! OwnRuleEditing) return;
+    final item = entry.item;
+    final isLocked = switch (item) {
+      RuleItem(question: _?) => _questions == null,
+      RuleItem(verses: UnknownVerses()) => true,
+      RuleItem(verses: _?) =>
+        !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+      _ => false,
+    };
+    if (isLocked) return;
+    final edit = await switch (item) {
+      RuleItem(question: _?) => QuestionSheet.show(
+        context,
+        entry: entry,
+        suggestions: _suggestions(),
+        isOwn: true,
+      ),
+      RuleItem(verses: _?) => RuleVersesSheet.show(
+        context,
+        entry: entry,
+        saved: state.savedWeek.itemWith(item.key),
+        startsOn: CairoDay.today(),
+        isOwn: true,
+      ),
+      _ => RuleItemSheet.show(context, entry: entry),
+    };
+    if (edit != null) _cubit.editItem(edit);
+  }
+
+  Future<void> _addItem() async {
+    if (!_isOpenToTaps) return;
+    final item = await AddRuleItemSheet.pickNewItem(
+      context,
+      isOwn: true,
+      suggestions: _suggestions,
+      writeVerses: () => RuleVersesSheet.showNew(
+        context,
+        isOwn: true,
+        startsOn: CairoDay.today(),
+      ),
+      sheet: (_) => BlocBuilder<OwnRuleCubit, OwnRuleState>(
+        bloc: _cubit,
+        builder: (context, state) {
+          final own = switch (state) {
+            final OwnRuleEditing own => own,
+            _ => null,
+          };
+
+          return BlocBuilder<BibleBooksCubit, BibleBooksState>(
+            bloc: _books,
+            builder: (context, books) => AddRuleItemSheet(
+              programItems: own?.programItemsToAdd ?? const [],
+              books: books.books,
+              booksFailed: books is BibleBooksFailed,
+              onLoadBooks: () => unawaited(_books.load()),
+              offersQuestions: _questions != null,
+              offersVerses:
+                  SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+            ),
+          );
+        },
+      ),
+    );
+    if (item != null) _add(item);
+  }
+
+  Widget Function(ValueChanged<String> onChosen)? _suggestions() =>
+      switch (_questions) {
+        final questions? => (onChosen) => RuleSuggestions(
+          questions: questions,
+          onChosen: onChosen,
+        ),
+        null => null,
+      };
+
+  void _add(NewRuleItem item) {
+    final result = _cubit.addItem(item);
+    if (!mounted) return;
+    switch (result) {
+      case OwnItemAdded():
+        break;
+      case OwnItemDayFull(:final weekday):
+        _say(
+          'ما ضفناهوش: يوم ${weekday.label} فيه '
+          '${OwnRuleEditing.maxItemsPerDay.inArabicDigits} بند، '
+          'وده أقصى حاجة.',
+        );
+      case OwnItemNotTaken():
+        _say('ما ضفناهوش. جرّب تاني.');
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_cubit.close());
+    unawaited(_books.close());
+    unawaited(_questions?.close());
+
+    super.dispose();
+  }
+}
+
+abstract final class OwnItemsScreenKeys extends WidgetKeys {
+  static const Key loading = ValueKey((OwnItemsScreenKeys, #loading));
+  static const Key hidden = ValueKey((OwnItemsScreenKeys, #hidden));
+  static const Key loadFailed = ValueKey((OwnItemsScreenKeys, #loadFailed));
+  static const Key editor = ValueKey((OwnItemsScreenKeys, #editor));
+  static const Key outcome = ValueKey((OwnItemsScreenKeys, #outcome));
+}

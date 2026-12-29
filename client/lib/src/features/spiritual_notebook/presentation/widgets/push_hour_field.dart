@@ -1,0 +1,67 @@
+import 'package:advanced_forms/advanced_forms.dart';
+import 'package:church_admin/church_admin.dart';
+import 'package:intl/intl.dart';
+import 'package:material_ui/material_ui.dart';
+
+class PushHourField<E extends Object> extends StatelessWidget {
+  final AdvancedFieldController<String?, E> field;
+
+  List<String> get _hours => [
+    for (int hour = 0; hour < TimeOfDay.hoursPerDay; hour++)
+      '${hour.toString().padLeft(2, '0')}:00',
+  ];
+
+  const PushHourField(this.field, {super.key});
+
+  String _inWords(String wire) =>
+      switch (DateTime.tryParse('2000-01-01T${wire}Z')) {
+        final time? => DateFormat.jm('ar_EG').format(time),
+        null => wire,
+      };
+
+  @override
+  Widget build(
+    BuildContext context,
+  ) => AdvancedFieldBuilder<String?, E>(
+    field: field,
+    builder: (context, state, _) => InputDecorator(
+      decoration: const InputDecoration(labelText: 'ساعة الإشعار'),
+      child: DropdownButtonHideUnderline(
+        child: DropdownButton<String?>(
+          key: PushHourFieldKeys.self,
+          isExpanded: true,
+          isDense: true,
+          itemHeight: null,
+          value: state.value,
+          items: [
+            // An hour not offered here still shows as held.
+            if (state.value case final held? when !_hours.contains(held))
+              DropdownMenuItem(
+                key: PushHourFieldKeys.hourFor(held),
+                value: held,
+                child: Text(_inWords(held)),
+              ),
+            DropdownMenuItem(
+              key: PushHourFieldKeys.hourFor(null),
+              child: const Text('من غير إشعار'),
+            ),
+            for (final wire in _hours)
+              DropdownMenuItem(
+                key: PushHourFieldKeys.hourFor(wire),
+                value: wire,
+                child: Text(_inWords(wire)),
+              ),
+          ],
+          onChanged: field.setValue,
+        ),
+      ),
+    ),
+  );
+}
+
+abstract final class PushHourFieldKeys extends WidgetKeys {
+  static const Key self = ValueKey((PushHourFieldKeys, #self));
+
+  static Key hourFor(String? hour) =>
+      ValueKey((PushHourFieldKeys, #hourFor, hour));
+}

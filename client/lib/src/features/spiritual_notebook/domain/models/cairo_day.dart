@@ -42,8 +42,7 @@ class CairoDay extends Equatable {
       '${month.toString().padLeft(2, '0')}-'
       '${day.toString().padLeft(2, '0')}';
 
-  /// The Core's rule weekday: 0 is Sunday, 6 is Saturday.
-  int get weekday => _utc.weekday % _daysPerWeek;
+  CoreWeekday get weekday => CoreWeekday.values[_utc.weekday % _daysPerWeek];
 
   @override
   List<Object?> get props => [year, month, day];
@@ -79,7 +78,7 @@ class CairoDay extends Equatable {
     0 => 'النهارده',
     1 => 'امبارح',
     final daysAgo when daysAgo > 1 && daysAgo < _daysPerWeek =>
-      'يوم ${NotebookItemCatalog.weekdayLabel(weekday)}',
+      'يوم ${weekday.label}',
     _ => 'يوم ${wire.leftToRightDate}',
   };
 }

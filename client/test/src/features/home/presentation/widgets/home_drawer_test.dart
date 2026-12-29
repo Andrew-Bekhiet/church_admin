@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../utils.dart';
 import '../../support/home_core_fixture.dart';
 import '../../support/home_screen_harness.dart';
@@ -125,6 +126,168 @@ void main() {
       await harness.openDrawer(tester);
 
       expect(find.byKey(ServantLibraryDrawerEntryKeys.self), findsNothing);
+
+      await harness.unmount(tester);
+    });
+  });
+
+  group('«متابعة الخدام» entry', () {
+    const secondClass = CoreCohort(
+      id: 'cohort-2',
+      ref: 'grp:class-2',
+      name: 'تانية ثانوي بنات',
+      kind: CoreCohortKind.classCohort,
+      deleted: false,
+    );
+
+    const libraryProfile = CoreProfile(
+      id: 'profile-1',
+      displayName: 'مينا',
+      role: CoreProfileRole.self,
+      features: {CoreFeature.notebook, CoreFeature.library},
+      pinProtected: false,
+    );
+
+    Future<void> openOnSecondClass(
+      WidgetTester tester, {
+      CoreProfile profile = HomeCoreFixture.notebookProfile,
+    }) async {
+      harness
+        ..reduceMotion = true
+        ..featureFlags = FakeFeatureFlagsRepo(
+          enableSpiritualNotebookSupervision: true,
+        )
+        ..core.profile = profile
+        ..core.cohorts = const [
+          HomeCoreFixture.myClass,
+          secondClass,
+          HomeCoreFixture.servantsCohort,
+        ]
+        ..signInAs(HomeCoreFixture.priest);
+      await harness.pump(tester);
+      SpiritualNotebookBootstrapCubit.I.selectCohort(secondClass);
+      await tester.pumpAndSettle();
+      await harness.openDrawer(tester);
+    }
+
+    testWidgets('opens the class page on the servants cohort, once, however '
+        'fast it is tapped', (tester) async {
+      await openOnSecondClass(tester);
+
+      await tester.tap(find.byKey(FollowServantsDrawerEntryKeys.self));
+      await tester.tap(
+        find.byKey(FollowServantsDrawerEntryKeys.self),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(harness.router.router.stack, const [
+        HomeScreenRoute(),
+        ServantClassRoute(),
+      ]);
+      expect(
+        SpiritualNotebookBootstrapCubit.I.state.selectedCohort,
+        HomeCoreFixture.servantsCohort,
+      );
+      expect(
+        [
+          for (final event
+              in harness.analytics.trackedEventsOf<DrawerDestinationOpen>())
+            event.properties,
+        ],
+        [
+          {'destination': 'followServants'},
+        ],
+      );
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('«المكتبة» opens once however fast it is tapped', (
+      tester,
+    ) async {
+      await openOnSecondClass(tester, profile: libraryProfile);
+
+      await tester.tap(find.byKey(ServantLibraryDrawerEntryKeys.self));
+      await tester.tap(
+        find.byKey(ServantLibraryDrawerEntryKeys.self),
+        warnIfMissed: false,
+      );
+      await tester.pumpAndSettle();
+
+      expect(harness.router.router.stack, const [
+        HomeScreenRoute(),
+        ServantLibraryRoute(),
+      ]);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets("leaves the home's class card on the class it showed", (
+      tester,
+    ) async {
+      await openOnSecondClass(tester);
+      await tester.tap(find.byKey(FollowServantsDrawerEntryKeys.self));
+      await tester.pumpAndSettle();
+
+      await harness.router.router.pop();
+      await tester.pumpAndSettle();
+
+      expect(
+        tester.widget<Text>(find.byKey(HomeMyClassCardKeys.className)).data,
+        secondClass.name,
+      );
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('leaves the drawer whole on a small phone with large text', (
+      tester,
+    ) async {
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await openOnSecondClass(tester, profile: libraryProfile);
+
+      tester.view.physicalSize = const Size(300, 568);
+      await tester.pumpAndSettle();
+
+      expect(find.byKey(ServantLibraryDrawerEntryKeys.self), findsOneWidget);
+      expect(find.byKey(FollowServantsDrawerEntryKeys.self), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      await harness.unmount(tester);
+    });
+
+    testWidgets('on a phone held sideways, signing out stays on screen and '
+        'the rows scroll', (tester) async {
+      await openOnSecondClass(tester, profile: libraryProfile);
+
+      tester.view
+        ..physicalSize = const Size(844, 369)
+        ..devicePixelRatio = 1;
+      await tester.pumpAndSettle();
+
+      expect(tester.takeException(), isNull);
+      expect(
+        tester.getRect(find.byKey(HomeDrawerKeys.signOut)).bottom,
+        lessThanOrEqualTo(369),
+      );
+      for (final row in [
+        find.byKey(ServantLibraryDrawerEntryKeys.self),
+        find.byKey(FollowServantsDrawerEntryKeys.self),
+        find.byKey(HomeDrawerKeys.advancedSearch),
+      ]) {
+        await tester.scrollUntilVisible(
+          row,
+          50,
+          scrollable: find.descendant(
+            of: find.byType(NavigationDrawer),
+            matching: find.byType(Scrollable),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(row.hitTestable(), findsOneWidget);
+      }
 
       await harness.unmount(tester);
     });
