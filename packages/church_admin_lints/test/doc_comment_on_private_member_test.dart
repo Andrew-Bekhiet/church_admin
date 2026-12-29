@@ -20,39 +20,45 @@ class DocCommentOnPrivateMemberTest extends HouseRuleTestBase {
   HouseRule createRule(LintOptionsLoader optionsLoader) =>
       DocCommentOnPrivateMemberRule(optionsLoader: optionsLoader);
 
-  Future<void> test_privateField() async {
-    const comment = '/// Holds the hidden count.';
-    const content =
-        '''
+  Future<void> test_privateField() => assertDiagnosticsInRanges(
+    '''
 class Docs {
-  $comment
+  [!/// Holds the hidden count.!]
   final int _hidden = 0;
   int get hidden => _hidden;
 }
-''';
-    await assertDiagnostics(content, [
-      lint(content.indexOf(comment), comment.length),
-    ]);
-  }
+''',
+    messageContainsAll: ['carry no doc comment'],
+  );
 
-  Future<void> test_privateClass() async {
-    const comment = '/// A private class.';
-    const content =
-        '''
-$comment
+  Future<void> test_privateConstructor() => assertDiagnosticsInRanges('''
+class Docs {
+  static final Object empty = Docs._empty();
+
+  [!/// Builds an empty one.!]
+  Docs._empty();
+}
+''');
+
+  Future<void> test_privateClass() => assertDiagnosticsInRanges('''
+[!/// A private class.!]
 class _Private {}
 final Object instance = _Private();
-''';
-    await assertDiagnostics(content, [lint(0, comment.length)]);
-  }
+''');
 
-  Future<void> test_publicMember() async {
-    await assertNoDiagnostics('''
+  Future<void> test_plainCommentOnAPrivateMember() => assertNoDiagnostics('''
+class Docs {
+  // A plain comment may say why.
+  final int _retries = 3;
+  int get retries => _retries;
+}
+''');
+
+  Future<void> test_publicMember() => assertNoDiagnostics('''
 /// A public class.
 class Docs {
   /// A public field.
   final int count = 0;
 }
 ''');
-  }
 }
