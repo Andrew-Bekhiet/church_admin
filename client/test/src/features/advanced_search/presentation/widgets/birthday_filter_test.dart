@@ -8,7 +8,7 @@ void main() {
 
   Future<List<String?>> chooseIn<T>(
     WidgetTester tester,
-    String choice, {
+    T choice, {
     required String from,
   }) async {
     final changes = <String?>[];
@@ -22,7 +22,12 @@ void main() {
 
     await tester.tap(find.byType(DropdownButtonFormField<T>));
     await tester.pumpAndSettle();
-    await tester.tap(find.text(choice).last);
+    final options = find.byWidgetPredicate(
+      (widget) => widget is DropdownMenuItem<T> && widget.value == choice,
+    );
+    await tester.tap(
+      find.descendant(of: options.last, matching: find.byType(Text)),
+    );
     await tester.pumpAndSettle();
 
     return changes;
@@ -31,7 +36,7 @@ void main() {
   testWidgets('a chosen day is written with two digits beside the month', (
     tester,
   ) async {
-    final changes = await chooseIn<int?>(tester, '7', from: '11-05');
+    final changes = await chooseIn<int?>(tester, 7, from: '11-05');
 
     expect(changes, ['11-07']);
   });
@@ -39,7 +44,7 @@ void main() {
   testWidgets('a chosen month is written with two digits and keeps any day', (
     tester,
   ) async {
-    final changes = await chooseIn<int>(tester, 'مارس', from: '02-%');
+    final changes = await chooseIn<int>(tester, DateTime.march, from: '02-%');
 
     expect(changes, ['03-%']);
   });

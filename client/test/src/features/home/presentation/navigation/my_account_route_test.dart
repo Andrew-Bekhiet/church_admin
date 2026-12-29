@@ -12,6 +12,7 @@ import '../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../fakes/mock_user_preferences_service.dart';
 import '../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 class _MockUsersDAO extends Mock implements UsersDAO {}
@@ -78,11 +79,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(
-        of: find.byType(ViewableObjectAppBar),
-        matching: find.text(me.name),
-      ),
-      findsOneWidget,
+      tester.textsIn(find.byType(ViewableObjectAppBar)),
+      contains(me.name),
     );
   });
 }

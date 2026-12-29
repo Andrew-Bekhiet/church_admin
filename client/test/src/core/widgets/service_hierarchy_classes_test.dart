@@ -32,7 +32,7 @@ void main() {
                 required $class,
                 required service,
                 required studyYear,
-              }) => Text($class.name),
+              }) => Text($class.name, key: ValueKey($class.id)),
             ),
           ),
         ),
@@ -83,7 +83,7 @@ void main() {
     await showClassesOf(tester, [choir, graded, scouts]);
 
     for (final shown in [choir, graded, scouts]) {
-      expect(find.text(shown.name), findsOneWidget);
+      expect(find.byKey(ValueKey(shown.id)), findsOneWidget);
     }
   });
 }
