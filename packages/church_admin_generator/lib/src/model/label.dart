@@ -29,8 +29,8 @@ final class TextLabel extends Label {
     );
   }
 
-  /// slang puts a `k` before a key that is a keyword, which a Dart member marks
-  /// with a `$` behind it: `class$` reads the text `kClass`.
+  // slang puts a `k` before a key that is a keyword, which a Dart member marks
+  // with a `$` behind it: `class$` reads the text `kClass`.
   static String _keyOf(String memberName) => memberName.endsWith(r'$')
       ? 'k${_upperFirst(memberName.substring(0, memberName.length - 1))}'
       : memberName;
