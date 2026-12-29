@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
+
 void main() {
   const center = LatLng(30.6, 32.27);
 
@@ -62,11 +64,8 @@ void main() {
 
     expect(find.byType(MarkerClusterBadge), findsOneWidget);
     expect(
-      find.descendant(
-        of: find.byType(MarkerClusterBadge),
-        matching: find.text('3'),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(MarkerClusterBadgeKeys.count)),
+      '3',
     );
     expect(find.byKey(pinKey('p0')), findsNothing);
   });

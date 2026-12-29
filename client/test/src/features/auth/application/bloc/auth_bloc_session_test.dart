@@ -155,7 +155,7 @@ void main() {
                   ...AuthBlocFixture.initialAuthUser.claims,
                   'exp':
                       now
-                          .add(const Duration(seconds: 2))
+                          .add(const Duration(seconds: 1))
                           .millisecondsSinceEpoch ~/
                       1000,
                 },

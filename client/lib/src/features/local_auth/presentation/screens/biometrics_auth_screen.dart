@@ -48,7 +48,12 @@ class _BiometricsAuthScreenState extends State<BiometricsAuthScreen> {
           _passwordText.clear();
           showDialog<void>(
             context: context,
-            builder: (_) => const AlertDialog(title: Text('كلمة سر خاطئة!')),
+            builder: (_) => const AlertDialog(
+              title: Text(
+                'كلمة سر خاطئة!',
+                key: BiometricsAuthScreenKeys.wrongPasswordTitle,
+              ),
+            ),
           );
         },
         builder: (_, state) => Scaffold(
@@ -169,5 +174,9 @@ abstract final class BiometricsAuthScreenKeys extends WidgetKeys {
   static const Key signOutButtonKey = ValueKey((
     BiometricsAuthScreenKeys,
     #signOutButtonKey,
+  ));
+  static const Key wrongPasswordTitle = ValueKey((
+    BiometricsAuthScreenKeys,
+    #wrongPasswordTitle,
   ));
 }

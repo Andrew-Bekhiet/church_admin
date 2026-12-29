@@ -301,11 +301,15 @@ void main() {
     );
 
     expect(
-      find.descendant(
-        of: find.byKey(GroupRuleTagsKeys.inheritedFor(ruleId)),
-        matching: find.byIcon(Symbols.lock),
-      ),
-      findsOneWidget,
+      tester
+          .widget<Icon>(
+            find.descendant(
+              of: find.byKey(GroupRuleTagsKeys.inheritedFor(ruleId)),
+              matching: find.byType(Icon),
+            ),
+          )
+          .icon,
+      Symbols.lock,
     );
   });
 

@@ -35,6 +35,7 @@ class HomeDrawer extends StatelessWidget {
               label: Flexible(
                 child: Text(
                   'تبديل إلى ${state.mode.other.label}',
+                  key: HomeDrawerKeys.switchMode,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -260,6 +261,7 @@ abstract final class HomeDrawerKeys extends WidgetKeys {
     (HomeDrawerKeys, #lostNotebookMarks),
   );
 
+  static const Key switchMode = ValueKey((HomeDrawerKeys, #switchMode));
   static const Key manageUsers = ValueKey((HomeDrawerKeys, #manageUsers));
   static const Key exportData = ValueKey((HomeDrawerKeys, #exportData));
   static const Key signOut = ValueKey((HomeDrawerKeys, #signOut));

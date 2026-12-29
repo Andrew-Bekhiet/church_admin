@@ -29,7 +29,11 @@ class ServantDayQuestions extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     spacing: 10,
     children: [
-      Text('سؤال $dayName', style: TextTheme.of(context).titleMedium),
+      Text(
+        'سؤال $dayName',
+        key: ServantDayQuestionsKeys.title,
+        style: TextTheme.of(context).titleMedium,
+      ),
       for (final item in questions)
         DayQuestionCard(
           key: ServantDayQuestionsKeys.cardFor(item.key),
@@ -52,6 +56,8 @@ class ServantDayQuestions extends StatelessWidget {
 }
 
 abstract final class ServantDayQuestionsKeys extends WidgetKeys {
+  static const Key title = ValueKey((ServantDayQuestionsKeys, #title));
+
   static Key cardFor(String itemKey) =>
       ValueKey((ServantDayQuestionsKeys, #cardFor, itemKey));
 }

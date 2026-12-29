@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -75,6 +76,7 @@ class AttendanceKpiTile extends StatelessWidget {
                     if (caption case final caption?)
                       Text(
                         caption,
+                        key: AttendanceKpiTileKeys.caption,
                         style: textTheme.labelSmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                           fontWeight: FontWeight.w600,
@@ -105,4 +107,8 @@ class AttendanceKpiTile extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceKpiTileKeys extends WidgetKeys {
+  static const Key caption = ValueKey((AttendanceKpiTileKeys, #caption));
 }

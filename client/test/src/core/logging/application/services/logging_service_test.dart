@@ -2,6 +2,8 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
+
 class RecordingLoggingProvider implements LoggingProvider {
   final List<LogRecord> capturedExceptions = [];
 
@@ -103,11 +105,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(
-        of: find.byType(CAErrorDialog),
-        matching: find.textContaining('the photo was not uploaded'),
-      ),
-      findsOneWidget,
+      tester.textsIn(find.byType(CAErrorDialog)),
+      contains(contains('the photo was not uploaded')),
     );
   });
 }

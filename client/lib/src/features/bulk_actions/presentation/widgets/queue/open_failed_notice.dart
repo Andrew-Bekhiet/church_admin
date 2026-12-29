@@ -39,12 +39,14 @@ class OpenFailedNotice extends StatelessWidget {
                 children: [
                   Text(
                     title,
+                    key: OpenFailedNoticeKeys.title,
                     style: textTheme.titleSmall?.copyWith(
                       color: colorScheme.onErrorContainer,
                     ),
                   ),
                   Text(
                     '$reason سنسجّله «تعذّر الفتح» حتى لو تخطيته.',
+                    key: OpenFailedNoticeKeys.reason,
                     style: textTheme.bodyMedium?.copyWith(
                       color: colorScheme.onErrorContainer,
                     ),
@@ -79,6 +81,8 @@ class OpenFailedNotice extends StatelessWidget {
 
 abstract final class OpenFailedNoticeKeys extends WidgetKeys {
   static const Key self = ValueKey((OpenFailedNoticeKeys, #self));
+  static const Key title = ValueKey((OpenFailedNoticeKeys, #title));
+  static const Key reason = ValueKey((OpenFailedNoticeKeys, #reason));
   static const Key sendInsteadButton = ValueKey((
     OpenFailedNoticeKeys,
     #sendInsteadButton,

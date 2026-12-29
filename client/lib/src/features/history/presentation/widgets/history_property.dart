@@ -48,7 +48,10 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
                           uid: o.recordedBy ?? '',
                         ),
                   ),
-                  subtitle: Text(dateFormat.format(o.time)),
+                  subtitle: Text(
+                    dateFormat.format(o.time),
+                    key: HistoryPropertyKeys.recordedAtFor(o.id),
+                  ),
                   onLongPress: switch (config?.onLongPress) {
                     final onLongPress? => (_) => onLongPress(o),
                     null => null,
@@ -149,4 +152,9 @@ class HistoryProperty<T extends LastRecordedByInfo> extends StatelessWidget {
 
     AnalyticsService.I.track(eventOf(tracking));
   }
+}
+
+abstract final class HistoryPropertyKeys extends WidgetKeys {
+  static Key recordedAtFor(String recordId) =>
+      ValueKey((HistoryPropertyKeys, #recordedAtFor, recordId));
 }

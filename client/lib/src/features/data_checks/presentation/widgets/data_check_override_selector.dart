@@ -52,7 +52,12 @@ class DataCheckOverrideSelector extends StatelessWidget {
                     for (final override in DataCheckOverride.values)
                       ButtonSegment(
                         value: override,
-                        label: Text(override.label),
+                        label: Text(
+                          override.label,
+                          key: DataCheckOverrideSelectorKeys.segmentFor(
+                            override,
+                          ),
+                        ),
                       ),
                   ],
                   selected: {state.dataCheck.userOverride},
@@ -84,4 +89,7 @@ abstract final class DataCheckOverrideSelectorKeys extends WidgetKeys {
     DataCheckOverrideSelectorKeys,
     #overrideButton,
   ));
+
+  static Key segmentFor(DataCheckOverride override) =>
+      ValueKey((DataCheckOverrideSelectorKeys, #segmentFor, override.name));
 }

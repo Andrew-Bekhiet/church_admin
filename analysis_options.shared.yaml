@@ -18,6 +18,7 @@ church_admin_lints:
   prefer_stadium_border: true
   prefer_bloc_test: true
   avoid_part_directives: true
+  avoid_finders_by_content: true
 
 solid_lints:
   diagnostics:

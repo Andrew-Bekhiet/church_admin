@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/home_database_fixture.dart';
 import '../../support/home_screen_harness.dart';
@@ -30,11 +31,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(
-          of: find.byType(HomeListHeader),
-          matching: find.text('$areaTotal المناطق'),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeListHeaderKeys.title)),
+        '$areaTotal المناطق',
       );
       expect(
         harness.selectedIndexOf(tester),
@@ -56,11 +54,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(
-          of: find.byType(HomeListHeader),
-          matching: find.text('$serviceTotal الخدمات'),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeListHeaderKeys.title)),
+        '$serviceTotal الخدمات',
       );
       expect(
         harness.selectedIndexOf(tester),
@@ -83,11 +78,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(
-          of: find.byType(HomeListHeader),
-          matching: find.text('$serviceTotal الخدمات'),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeListHeaderKeys.title)),
+        '$serviceTotal الخدمات',
       );
       expect(
         harness.selectedIndexOf(tester),
@@ -102,7 +94,7 @@ void main() {
       await harness.pump(tester);
 
       await harness.openDrawer(tester);
-      await tester.tap(find.text('تبديل إلى الافتقاد'));
+      await tester.tap(find.byKey(HomeDrawerKeys.switchMode));
       await tester.pumpAndSettle();
 
       expect(find.byType(HomeListHeader), findsNothing);
@@ -120,8 +112,8 @@ void main() {
       await harness.selectTab(tester, HomeTab.services);
 
       expect(
-        find.widgetWithText(ActionChip, HomeMode.sundaySchool.label),
-        findsOneWidget,
+        tester.textIn(find.byType(HomeModeChip)),
+        HomeMode.sundaySchool.label,
       );
       await harness.unmount(tester);
     });
@@ -134,8 +126,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.widgetWithText(ActionChip, HomeMode.churchData.label),
-        findsOneWidget,
+        tester.textIn(find.byType(HomeModeChip)),
+        HomeMode.churchData.label,
       );
       await harness.unmount(tester);
     });
@@ -169,14 +161,17 @@ void main() {
       await tester.pumpAndSettle();
 
       await harness.openDrawer(tester);
-      await tester.tap(find.text('تبديل إلى الافتقاد'));
+      await tester.tap(find.byKey(HomeDrawerKeys.switchMode));
       await tester.pumpAndSettle();
 
       expect(
         harness.selectedIndexOf(tester),
         harness.indexOfTab(HomeMode.churchData, HomeTab.churchDataPersons),
       );
-      expect(find.text('الأفراد'), findsWidgets);
+      expect(
+        tester.textIn(harness.destinationOf(HomeTab.churchDataPersons)),
+        'الأفراد',
+      );
       await harness.unmount(tester);
     });
 
@@ -186,14 +181,17 @@ void main() {
       await harness.selectTab(tester, HomeTab.sundaySchoolPersons);
 
       await harness.openDrawer(tester);
-      await tester.tap(find.text('تبديل إلى الافتقاد'));
+      await tester.tap(find.byKey(HomeDrawerKeys.switchMode));
       await tester.pumpAndSettle();
 
       expect(
         harness.selectedIndexOf(tester),
         harness.indexOfTab(HomeMode.churchData, HomeTab.churchDataPersons),
       );
-      expect(find.text('الأفراد'), findsWidgets);
+      expect(
+        tester.textIn(harness.destinationOf(HomeTab.churchDataPersons)),
+        'الأفراد',
+      );
       await harness.unmount(tester);
     });
 
@@ -205,7 +203,7 @@ void main() {
       await harness.selectTab(tester, HomeTab.streets);
 
       await harness.openDrawer(tester);
-      await tester.tap(find.text('تبديل إلى مدارس الأحد'));
+      await tester.tap(find.byKey(HomeDrawerKeys.switchMode));
       await tester.pumpAndSettle();
 
       expect(

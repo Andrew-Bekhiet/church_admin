@@ -2,6 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../../spiritual_notebook/support/latin_digits.dart';
 import '../../support/fake_home_daily_data_repository.dart';
@@ -24,11 +25,8 @@ void main() {
       );
 
       expect(
-        find.descendant(
-          of: find.byType(HomeDailyTextSheet),
-          matching: find.text(harness.dailyData.verse),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeDailyTextSheetKeys.text)),
+        harness.dailyData.verse,
       );
 
       await harness.unmount(tester);
@@ -41,11 +39,8 @@ void main() {
       );
 
       expect(
-        find.descendant(
-          of: find.byType(HomeDailyTextSheet),
-          matching: find.text(HomeDailyDataType.verse.title),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeDailyTextSheetKeys.title)),
+        HomeDailyDataType.verse.title,
       );
 
       await harness.unmount(tester);
@@ -78,11 +73,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(
-          of: find.byType(HomeDailyTextSheet),
-          matching: find.text(harness.dailyData.refreshedVerse),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeDailyTextSheetKeys.text)),
+        harness.dailyData.refreshedVerse,
       );
 
       await harness.unmount(tester);
@@ -134,11 +126,8 @@ void main() {
       await tester.pumpAndSettle();
 
       expect(
-        find.descendant(
-          of: find.byType(HomeDailyTextSheet),
-          matching: find.text(harness.dailyData.refreshedSaying),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(HomeDailyTextSheetKeys.text)),
+        harness.dailyData.refreshedSaying,
       );
 
       await harness.unmount(tester);
@@ -153,11 +142,10 @@ void main() {
       );
 
       expect(
-        find.descendant(
-          of: find.byType(HomeDailyTextSheet),
-          matching: find.text(harness.dailyData.sneksar),
+        tester.textIn(
+          find.byKey(HomeDailySneksarBodyKeys.commemorationFor(0)),
         ),
-        findsOneWidget,
+        harness.dailyData.sneksar,
       );
 
       await harness.unmount(tester);
@@ -206,11 +194,10 @@ void main() {
         '٠٥ هاتور ١٧٤٣',
       );
       expect(
-        find.descendant(
-          of: find.byType(HomeDailyTextSheet),
-          matching: find.text('نياحة الأنبا مرقس سنة ٣٠٣'),
+        tester.textIn(
+          find.byKey(HomeDailySneksarBodyKeys.commemorationFor(0)),
         ),
-        findsOneWidget,
+        'نياحة الأنبا مرقس سنة ٣٠٣',
       );
 
       await harness.unmount(tester);

@@ -1,3 +1,4 @@
+import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 class RuleSectionTitle extends StatelessWidget {
@@ -14,6 +15,7 @@ class RuleSectionTitle extends StatelessWidget {
     children: [
       Text(
         title,
+        key: RuleSectionTitleKeys.title,
         style: TextTheme.of(
           context,
         ).titleSmall?.copyWith(fontWeight: FontWeight.w700),
@@ -21,4 +23,8 @@ class RuleSectionTitle extends StatelessWidget {
       ?trailing,
     ],
   );
+}
+
+abstract final class RuleSectionTitleKeys extends WidgetKeys {
+  static const Key title = ValueKey((RuleSectionTitleKeys, #title));
 }

@@ -73,6 +73,11 @@ void main() {
     brightness: brightness,
   );
 
+  String allShownWords(WidgetTester tester) => tester
+      .widgetList<RichText>(find.byType(RichText))
+      .map((shown) => shown.text.toPlainText())
+      .join('\n');
+
   String? textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data;
 
@@ -246,7 +251,7 @@ void main() {
         'جاوب',
       );
       expect(wordsUnder(tester, withheld), 'كلام الإجابة مش ظاهر ليك');
-      expect(find.textContaining(secret), findsNothing);
+      expect(allShownWords(tester), isNot(contains(secret)));
     });
 
     testWidgets('shows nothing of an answer a day wrongly carries', (
@@ -266,7 +271,7 @@ void main() {
       await tester.tapKey(MemberDayQuestionRowKeys.nameFor(withheld));
       await tester.pumpAndSettle();
 
-      expect(find.textContaining(secret), findsNothing);
+      expect(allShownWords(tester), isNot(contains(secret)));
     });
 
     testWidgets('holds the marks while the answers are read', (tester) async {

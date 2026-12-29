@@ -40,7 +40,10 @@ class NotificationDetailsDialog extends StatelessWidget {
     final query = rawQuery == null ? null : _queryOf(rawQuery);
 
     return AlertDialog(
-      title: Text(notification.title),
+      title: Text(
+        notification.title,
+        key: NotificationDetailsDialogKeys.title,
+      ),
       content: SizedBox(
         width: MediaQuery.sizeOf(context).width * 0.85,
         child: Column(
@@ -88,4 +91,8 @@ class NotificationDetailsDialog extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class NotificationDetailsDialogKeys extends WidgetKeys {
+  static const Key title = ValueKey((NotificationDetailsDialogKeys, #title));
 }

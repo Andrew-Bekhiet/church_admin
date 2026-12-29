@@ -1,9 +1,9 @@
 import 'package:church_admin/church_admin.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 import '../../support/fake_home_daily_data_repository.dart';
 import '../../support/home_core_fixture.dart';
@@ -47,7 +47,10 @@ void main() {
       await harness.pump(tester);
 
       final [first, second] = harness.dailyData.birthdays;
-      expect(find.text('$first، $second'), findsOneWidget);
+      expect(
+        tester.textIn(find.byKey(HomeBirthdaysCardKeys.preview)),
+        '$first، $second',
+      );
 
       await harness.unmount(tester);
     });
@@ -141,8 +144,13 @@ void main() {
         final card = find.byKey(HomeModeCardsKeys.modeKeyFor(mode));
 
         expect(
-          find.descendant(of: card, matching: find.text(mode.label)),
-          findsOneWidget,
+          tester.textIn(
+            find.descendant(
+              of: card,
+              matching: find.byKey(HomeModeCardKeys.label),
+            ),
+          ),
+          mode.label,
         );
       }
 
@@ -157,7 +165,7 @@ void main() {
         (mode) => find
             .descendant(
               of: find.byKey(HomeModeCardsKeys.modeKeyFor(mode)),
-              matching: find.byIcon(Symbols.check_circle),
+              matching: find.byKey(HomeModeCardKeys.selectedCheck),
             )
             .evaluate()
             .isNotEmpty,

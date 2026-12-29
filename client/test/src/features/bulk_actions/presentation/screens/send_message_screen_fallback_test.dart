@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../../../shown_texts.dart';
 import 'send_message_screen_harness.dart';
 
 void main() {
@@ -79,11 +80,8 @@ void main() {
     await tapAndSettle(tester, MessageQueueBottomBarKeys.openChatButton);
 
     expect(
-      find.descendant(
-        of: find.byKey(OpenFailedNoticeKeys.self),
-        matching: find.text(const WhatsappChannelLabels().openFailedTitle),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(OpenFailedNoticeKeys.title)),
+      const WhatsappChannelLabels().openFailedTitle,
     );
   });
 
@@ -129,18 +127,12 @@ void main() {
       await tapAndSettle(tester, OpenFailedNoticeKeys.sendInsteadButton);
 
       expect(
-        find.descendant(
-          of: find.byKey(OpenFailedNoticeKeys.self),
-          matching: find.text(smsLabels.openFailedTitle),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(OpenFailedNoticeKeys.title)),
+        smsLabels.openFailedTitle,
       );
       expect(
-        find.descendant(
-          of: find.byKey(OpenFailedNoticeKeys.self),
-          matching: find.textContaining(smsLabels.openFailedReason),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(OpenFailedNoticeKeys.reason)),
+        contains(smsLabels.openFailedReason),
       );
       expect(
         find.byKey(OpenFailedNoticeKeys.sendInsteadButton),
@@ -224,11 +216,8 @@ void main() {
       await tapAndSettle(tester, MessageSummaryViewKeys.retryOnFallbackButton);
 
       expect(
-        find.descendant(
-          of: find.byKey(MessageQueueBottomBarKeys.openChatButton),
-          matching: find.text(smsLabels.openChatLabel),
-        ),
-        findsOneWidget,
+        tester.textIn(find.byKey(MessageQueueBottomBarKeys.openChatButton)),
+        smsLabels.openChatLabel,
       );
     },
   );

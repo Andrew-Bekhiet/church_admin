@@ -70,6 +70,7 @@ class HomeDailySneksarBody extends StatelessWidget {
                 Expanded(
                   child: Text(
                     _formatDigits(commemoration),
+                    key: HomeDailySneksarBodyKeys.commemorationFor(index),
                     style: textTheme.bodyLarge,
                   ),
                 ),
@@ -84,6 +85,9 @@ class HomeDailySneksarBody extends StatelessWidget {
 
 abstract final class HomeDailySneksarBodyKeys extends WidgetKeys {
   static const Key date = ValueKey((HomeDailySneksarBodyKeys, #date));
+
+  static Key commemorationFor(int index) =>
+      ValueKey((HomeDailySneksarBodyKeys, #commemorationFor, index));
 
   static Key numberFor(int index) =>
       ValueKey((HomeDailySneksarBodyKeys, #numberFor, index));
