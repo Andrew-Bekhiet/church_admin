@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification_open_source.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

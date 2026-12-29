@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/application/home_search_cubit.dart';
+import 'package:church_admin/src/features/home/application/home_search_state.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_search_results_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';

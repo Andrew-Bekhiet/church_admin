@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
 
 abstract interface class DefaultMeetingOwner<T> {
   Meeting? draftDefaultMeetingOf(T created);

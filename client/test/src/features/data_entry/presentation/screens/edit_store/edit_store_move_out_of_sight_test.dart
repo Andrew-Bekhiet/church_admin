@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/data_entry/domain/store_edit/store_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_object/edit_object_scaffold.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_store/edit_store_screen.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_form_place_fields.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

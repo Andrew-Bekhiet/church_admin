@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/district.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

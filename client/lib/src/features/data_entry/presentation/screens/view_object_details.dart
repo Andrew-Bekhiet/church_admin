@@ -1,19 +1,23 @@
 // ignore_for_file: avoid-returning-widgets
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/lazy_tab_page.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/selection/selection_aware_persistent_header_delegate.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/list_selection_host.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/loading_floating_action_button.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_app_bar.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:church_admin/src/features/settings/domain/order_by_preference_key.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sliver_tools/sliver_tools.dart';
-
-export 'view_object_details/view_area.dart';
-export 'view_object_details/view_class.dart';
-export 'view_object_details/view_family.dart';
-export 'view_object_details/view_group.dart';
-export 'view_object_details/view_person.dart';
-export 'view_object_details/view_service.dart';
-export 'view_object_details/view_store.dart';
-export 'view_object_details/view_street.dart';
 
 typedef WidgetBuilderWithObject<T> = WBuilderWithObject<T, Widget>;
 

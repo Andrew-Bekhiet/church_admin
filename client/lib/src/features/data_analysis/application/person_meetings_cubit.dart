@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/data_analysis/application/person_meetings_state.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 /// `asServant: true` returns meetings served in; otherwise meetings attended.

@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/verses_refusal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/verses_refusal_in_words.dart';
 
 /// Why the servant's own items were not saved.
 extension OwnRuleSaveErrorInWords on OwnRuleNotSaved {

@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/question_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_by_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/standing_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/weekday_chips.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One of the Core's own questions with its switch; on, its days, how it is

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/labeled_enum.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 
 @Queryable(label: 'الحالات الاجتماعية')

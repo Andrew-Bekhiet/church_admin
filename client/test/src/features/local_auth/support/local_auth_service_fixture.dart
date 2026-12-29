@@ -1,6 +1,10 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:mockito/mockito.dart';
 import 'package:mocktail/mocktail.dart' as mocktail;

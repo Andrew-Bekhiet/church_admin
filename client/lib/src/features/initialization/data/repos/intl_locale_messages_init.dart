@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart';
 import 'package:timeago/timeago.dart';
 
 class IntlLocaleMessagesInit implements Initializer {

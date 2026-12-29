@@ -1,6 +1,17 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/phone_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:collection/collection.dart';
 import 'package:rxdart/rxdart.dart';
 

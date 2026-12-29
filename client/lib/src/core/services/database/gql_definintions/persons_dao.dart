@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
 import 'package:church_admin/src/core/services/database/data_check_free_documents.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/__generated__/queries.gql.dart';
@@ -6,7 +7,20 @@ import 'package:church_admin/src/core/services/database/gql_definintions/persons
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/person_insert_helper.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/person_update_helper.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/persons/persons_notifications_queries.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_options.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:graphql/client.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 class PersonsDAO extends FullCRUDDAO<Person>
     with DataCheckFreeDocuments<Person> {

@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/i_image.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_object_widget_config.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/image_object_widget.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/unmask_unless_parish_data.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewableObjectCard<T extends Viewable> extends StatelessWidget {

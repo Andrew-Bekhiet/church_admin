@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/person_answers_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/followed_answer_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_section_title.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The last answers of a member on his page: their shape while they are read,

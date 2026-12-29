@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_error.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
 import 'package:equatable/equatable.dart';
 
 final class DataCheckOverrideState with Equatable {

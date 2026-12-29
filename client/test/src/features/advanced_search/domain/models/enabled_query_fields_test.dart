@@ -1,6 +1,23 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/controllers/advanced_search_controller.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/list_arrangement_sheet.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/widgets/order_by_widget.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_entry/application/viewable_object_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';

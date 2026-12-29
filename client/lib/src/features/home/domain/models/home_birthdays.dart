@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
 import 'package:equatable/equatable.dart';
 
 class HomeBirthdays extends Equatable {

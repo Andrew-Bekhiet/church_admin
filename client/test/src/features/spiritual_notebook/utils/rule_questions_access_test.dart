@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';

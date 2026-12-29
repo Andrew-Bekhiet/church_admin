@@ -1,7 +1,16 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/notifications/presentation/widgets/notification_details_photo.dart';
+import 'package:church_admin/src/features/notifications/presentation/widgets/notification_details_sender.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart' hide Notification;
 

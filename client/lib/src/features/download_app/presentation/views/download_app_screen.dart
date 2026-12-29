@@ -1,6 +1,14 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/features/download_app/domain/models/download_platform.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 

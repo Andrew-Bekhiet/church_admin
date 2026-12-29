@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/color_picker_dialog.dart';
 import 'package:flex_color_picker/flex_color_picker.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_symbols_icons/symbols.dart';

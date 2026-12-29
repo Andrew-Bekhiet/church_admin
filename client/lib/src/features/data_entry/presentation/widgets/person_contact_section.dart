@@ -1,6 +1,26 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
+import 'package:church_admin/src/features/data_entry/application/contacts_service.dart';
+import 'package:church_admin/src/features/data_entry/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/contact_call_prompt_choice.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/copied_entity_property.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/device_contact_create_outcome.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_derived_data.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/copiable_property_widget.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata_map.dart';
 import 'package:flutter_contacts/flutter_contacts.dart' as contacts;
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

@@ -1,6 +1,21 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
+import 'package:church_admin/src/features/data_entry/application/phone_number_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/copied_entity_property.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/copiable_property_widget.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_card.dart';
+import 'package:church_admin/src/features/history/domain/models/history_kind.dart';
+import 'package:church_admin/src/features/history/domain/models/history_tracking.dart';
+import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/view_geodata_map.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

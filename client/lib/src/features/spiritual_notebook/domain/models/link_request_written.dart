@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request_field.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'link_request_written.freezed.dart';

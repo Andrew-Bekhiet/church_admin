@@ -1,6 +1,13 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

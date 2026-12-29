@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/message_channel_labels.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/send_message_bulk_action.dart';
 import 'package:material_ui/material_ui.dart';
 
 class SendSmsMessageBulkAction extends SendMessageBulkAction {

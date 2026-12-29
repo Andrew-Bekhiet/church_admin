@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_light_card_progress_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_medal_art.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// A medal's details, from its tile: its art, name and grade, what earns

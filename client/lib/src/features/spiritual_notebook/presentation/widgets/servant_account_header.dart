@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The servant's initial and name at the top of his account.

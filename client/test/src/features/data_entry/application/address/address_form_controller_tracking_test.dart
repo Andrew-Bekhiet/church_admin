@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address_autofill_source.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:fake_async/fake_async.dart';
 import 'package:flutter_test/flutter_test.dart';
 

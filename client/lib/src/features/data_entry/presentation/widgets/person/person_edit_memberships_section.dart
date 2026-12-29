@@ -1,5 +1,16 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_memberships_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/memberships_load_state.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_memberships.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/tappable_input_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/memberships_summary.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_rule_violation_messages.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person_service_selection_page.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 

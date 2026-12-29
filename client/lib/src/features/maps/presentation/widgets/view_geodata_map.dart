@@ -2,7 +2,16 @@ import 'dart:async';
 import 'dart:math';
 
 import 'package:align_positioned/align_positioned.dart';
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Point;
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/data_geomap.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_geomap_options_widget.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/geomap_fab.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/map_snapping_sheet.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:rxdart/rxdart.dart';

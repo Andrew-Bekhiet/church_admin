@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
 import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:intl/intl.dart';

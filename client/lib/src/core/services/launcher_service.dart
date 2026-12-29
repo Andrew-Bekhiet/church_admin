@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:url_launcher/url_launcher.dart' as l;
 
 class LauncherService {

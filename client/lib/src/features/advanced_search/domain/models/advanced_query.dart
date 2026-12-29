@@ -1,4 +1,16 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/queryable_type.dart';
+import 'package:church_admin/src/features/advanced_search/utils/enabled_filters.dart';
+import 'package:church_admin/src/features/advanced_search/utils/enabled_order_bys.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/to_json.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'advanced_query.freezed.dart';

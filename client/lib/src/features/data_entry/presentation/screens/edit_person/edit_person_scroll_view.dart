@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_metadata_catalog.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_photo_field.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_church_and_spiritual_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_hobbies_tags_and_notes_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_household_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_identity_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_marital_status_and_type_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_memberships_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_pastoral_dates_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_work_section.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 

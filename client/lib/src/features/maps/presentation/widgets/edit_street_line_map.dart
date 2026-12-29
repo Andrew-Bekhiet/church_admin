@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/maps/data/models/persons_geolocations_response.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Line;
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_object_points_map.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditStreetLineMap extends StatelessWidget {

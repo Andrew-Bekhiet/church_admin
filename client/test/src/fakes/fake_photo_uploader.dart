@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/object_edit/photo_uploader.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/i_image.dart';
 import 'package:image_picker/image_picker.dart' show XFile;
 
 class FakePhotoUploader implements PhotoUploader {

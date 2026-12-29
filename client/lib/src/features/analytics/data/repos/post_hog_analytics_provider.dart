@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_user.dart';
+import 'package:church_admin/src/core/analytics/domain/repos/analytics_provider.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/post_hog_client.dart';
+import 'package:church_admin/src/core/utils/json_non_null_pairs.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:flutter/widgets.dart';
 import 'package:posthog_flutter/posthog_flutter.dart';
 

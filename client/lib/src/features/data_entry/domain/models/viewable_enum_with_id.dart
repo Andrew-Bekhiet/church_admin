@@ -1,6 +1,9 @@
 import 'dart:ui';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/labeled_enum.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:flutter/foundation.dart';
 
 class ViewableEnumWithID<T extends LabeledEnum> implements ViewableWithID {

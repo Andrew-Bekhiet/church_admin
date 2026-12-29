@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
 
 extension PersonDerivedData on Person {
   bool get isStudent => workStatus == WorkStatus.student;

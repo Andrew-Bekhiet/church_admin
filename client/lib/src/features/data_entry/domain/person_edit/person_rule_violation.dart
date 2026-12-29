@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_rule_violation_section.dart';
 
 sealed class PersonRuleViolation {
   String get message;

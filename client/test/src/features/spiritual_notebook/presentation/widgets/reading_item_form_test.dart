@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_testament.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_range_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_book_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_chapters_form.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_item_form.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 mixin FakeObjectWrites<T extends ViewableWithID> on Fake {

@@ -1,5 +1,14 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_values.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/qualification.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 
 class PersonWorkFormController extends AdvancedFormController
     implements PersonFormSection {

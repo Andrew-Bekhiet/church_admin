@@ -1,6 +1,8 @@
 import 'dart:convert';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/class_edit/class_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

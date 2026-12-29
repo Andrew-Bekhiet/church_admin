@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/address/address_preview.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../material_ui_test_app.dart';

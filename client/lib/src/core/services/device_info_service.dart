@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:device_info_plus/device_info_plus.dart';
 
 class DeviceInfoService {

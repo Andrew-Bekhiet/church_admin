@@ -1,5 +1,7 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/photo_change.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/photo_picker_app_bar.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdvancedPhotoField<E extends Object> extends StatelessWidget {

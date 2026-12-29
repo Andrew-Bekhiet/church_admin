@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/models/platform_value.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:universal_platform/universal_platform.dart';
 
 class CurrentPlatformService {

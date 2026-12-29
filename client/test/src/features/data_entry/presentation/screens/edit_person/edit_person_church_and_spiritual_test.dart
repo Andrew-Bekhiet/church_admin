@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/presentation/screens/edit_person/edit_person_save_button.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_church_and_spiritual_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/person/person_edit_marital_status_and_type_section.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/viewable_object_widget.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../../shown_texts.dart';

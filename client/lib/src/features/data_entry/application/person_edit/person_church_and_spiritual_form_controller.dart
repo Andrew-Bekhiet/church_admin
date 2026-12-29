@@ -1,5 +1,12 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_section.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_values.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_state.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_error.dart';
 
 class PersonChurchAndSpiritualFormController extends AdvancedFormController
     implements PersonFormSection {

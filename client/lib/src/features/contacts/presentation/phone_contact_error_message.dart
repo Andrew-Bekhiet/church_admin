@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact_error.dart';
 
 extension PhoneContactErrorMessage on PhoneContactError {
   String get message => switch (this) {

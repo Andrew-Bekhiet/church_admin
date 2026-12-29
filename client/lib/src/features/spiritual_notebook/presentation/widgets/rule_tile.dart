@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/painters/dashed_tile_border_painter.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Filled when the rule has its item, dashed when it does not.

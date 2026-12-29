@@ -1,4 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_attendance_trend_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_breakdown_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meeting_kpis_summary_grid.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/meetings_attendance_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:material_ui/material_ui.dart';

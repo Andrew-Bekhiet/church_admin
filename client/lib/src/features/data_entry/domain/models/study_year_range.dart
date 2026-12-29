@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'study_year_range.freezed.dart';

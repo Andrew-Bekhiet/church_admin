@@ -1,13 +1,31 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/features/attendance/application/arranged_roster.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_mark_writer.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_past.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_save_tracking.dart';
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
-import 'package:church_admin/src/features/attendance/application/live_records.dart';
+import 'package:church_admin/src/features/attendance/application/live_attendance.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_analytics.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
@@ -49,8 +67,7 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   int _streakWindowDays = defaultStreakWindowDays;
 
   StreamSubscription<List<AttendanceRecord>>? _attendanceSub;
-  final LiveRecords<(String personId, bool asServant), AttendanceRecord>
-  _liveAttendance = LiveRecords(keyOf: (r) => (r.personId, r.asServant));
+  final LiveAttendance _liveAttendance = LiveAttendance();
   Set<DateTime> _recordedDays = const {};
 
   RosterStatus _rosterStatus = RosterStatus.loading;
@@ -225,16 +242,11 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     final key = (entry.person.id, _asServant);
     if (_liveAttendance.isPending(key)) return;
 
-    _liveAttendance.beginOptimistic(key, switch (optimisticTime) {
-      null => null,
-      final time => AttendanceRecord(
-        id: _meeting.id,
-        meetingId: _meeting.id,
-        personId: entry.person.id,
-        datetime: time,
-        asServant: _asServant,
-      ),
-    });
+    _liveAttendance.beginOptimisticMark(
+      key,
+      meetingId: _meeting.id,
+      time: optimisticTime,
+    );
     if (optimisticTime != null) {
       _recordedDays = {..._recordedDays, _selectedDate};
     }
@@ -281,27 +293,22 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
 
   Future<void> _loadAttendanceAnalyses() async {
     final requestId = ++_trackRequestId;
+    Map<String, PersonMeetingAttendanceAnalysis> trackRecords = const {};
 
     try {
-      final trackRecords = await _past.trackRecordsBefore(
+      trackRecords = await _past.trackRecordsBefore(
         _selectedDate,
         meeting: _meeting,
         windowDays: _streakWindowDays,
         asServant: _asServant,
       );
-
-      if (requestId != _trackRequestId || isClosed) return;
-
-      _personsAttendanceAnalyses = trackRecords;
-      _emitLoaded();
     } catch (error, stackTrace) {
       _logError(error, stackTrace);
-
-      if (requestId != _trackRequestId || isClosed) return;
-
-      _personsAttendanceAnalyses = const {};
-      _emitLoaded();
     }
+    if (requestId != _trackRequestId || isClosed) return;
+
+    _personsAttendanceAnalyses = trackRecords;
+    _emitLoaded();
   }
 
   Future<void> _loadRoster({required bool showLoading}) async {
@@ -355,17 +362,8 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
   void _emitLoaded() {
     if (isClosed) return;
 
-    final allEligibleEntries = _rosterPersons
-        .map(
-          (entry) => entry.copyWith(
-            attendanceRecord: _liveAttendance.effectiveRecord((
-              entry.person.id,
-              entry.asServant,
-            )),
-            personAttendanceAnalysis:
-                _personsAttendanceAnalyses[entry.person.id],
-          ),
-        )
+    final allEligibleEntries = _liveAttendance
+        .applyTo(_rosterPersons, personsAnalyses: _personsAttendanceAnalyses)
         .where(_audienceView.matches)
         .toList();
 

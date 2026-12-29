@@ -1,4 +1,63 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/graphql/scalars/color.dart';
+import 'package:church_admin/src/core/models/local_date_time_converter.dart';
+import 'package:church_admin/src/core/services/router/serializable_extra.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/birthday_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/color_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_range_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_time_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/gender_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/spatial_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/aggregate_data.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/history_aggregate_data.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/has_data_check.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address_detail_fields.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/church.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/college.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/father.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/functions_object_image_info.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/gender_is_male_converter.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/hobby.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/job.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/martial_status.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/object_image_info.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_account_and_phone_fields.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_field_order.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_links_json.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_state.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person_type.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/qualification.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/relationships/classes_persons.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/relationships/persons_groups.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/relationships/persons_hobbies.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/relationships/persons_services.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/relationships/persons_tags.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/school.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/shammas_level.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/study_year.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/tag.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id_and_image.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/work_status.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 import 'package:material_ui/material_ui.dart';
@@ -329,76 +388,15 @@ class Person extends ViewableWithIDAndImage
 
 // Extends the generated private base, which only this library can see
 // ignore: solid_lints/avoid_multiple_declarations_per_file
-class PersonFields extends _PersonFields with AddressDetailFields {
-  FieldMetadata<String> get uid => FieldMetadata<String>(
-    parentType: Person,
-    name: 'uid',
-    label: 'معرف حساب المستخدم',
-    operators: {...StringOperator.values},
-    isCodeOnly: true,
-    getValue: (obj) => obj is Person ? obj.uid : null,
-  );
-
-  FieldMetadata<String> get mainPhone => PhoneSearchFieldMetadata(
-    parentType: Person,
-    name: 'mainPhone',
-    label: 'رقم الهاتف',
-  );
-
+class PersonFields extends _PersonFields
+    with AddressDetailFields, PersonAccountAndPhoneFields {
   @override
   FieldMetadata<Point> get geolocation =>
       address.redirectTo(AddressFields().geolocation, isExpandable: false);
 
   @override
   List<FieldMetadata<Object>> get allFields => {
-    id,
-    name,
-    address,
-    fullAddressText,
-    area,
-    street,
-    district,
-    geolocation,
-    mainPhone,
-    birthdate,
-    birthday,
-    gender,
-    isServant,
-    church,
-    father,
-    isShammas,
-    shammasLevel,
-    workStatus,
-    studyYear,
-    school,
-    college,
-    qualification,
-    job,
-    jobDescription,
-    martialStatus,
-    personType,
-    state,
-    hobbies,
-    notes,
-    tags,
-    family,
-    store,
-    classes,
-    groups,
-    services,
-    user,
-    confessionHistory,
-    lastConfession,
-    kodasHistory,
-    lastKodas,
-    attendanceHistory,
-    lastAttendance,
-    callHistory,
-    lastCall,
-    visitHistory,
-    lastVisit,
-    editHistory,
-    lastEdit,
+    ...inMenuOrder,
     ...super.allFields,
   }.toList();
 

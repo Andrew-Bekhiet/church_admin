@@ -133,6 +133,7 @@ dependencies:
   uuid: ^4.3.3
 
 dev_dependencies:
+  analyzer: ^14.7.0
   archive: ^4.7.1
   bloc_test: ^10.0.0
   build_runner: ^2.5.3

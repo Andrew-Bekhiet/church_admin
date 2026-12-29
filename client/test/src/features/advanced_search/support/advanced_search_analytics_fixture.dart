@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/advanced_search/presentation/controllers/advanced_search_controller.dart';
 import 'package:fake_async/fake_async.dart';
 
 import '../../../fakes/fake_logging_service.dart';

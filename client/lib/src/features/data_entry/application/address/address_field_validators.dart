@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/address/address_field_error.dart';
 
 abstract final class AddressFieldValidators {
   static final RegExp _nonEnglishDigit = RegExp('[\u0660-\u0669\u06F0-\u06F9]');

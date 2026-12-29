@@ -1,5 +1,8 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable.dart';
+import 'package:church_admin/src/features/data_entry/domain/object_edit/object_edit_error.dart';
 
 class DefaultMeetingFormController extends AdvancedFormController {
   static const String _servicePrefix = 'خدمة';

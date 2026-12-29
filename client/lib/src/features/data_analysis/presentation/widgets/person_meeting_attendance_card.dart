@@ -1,6 +1,18 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/utils/date_time_extensions.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_avatar.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/class_attendance_rate.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_grid.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meeting_attendance_calendar.dart';
+import 'package:church_admin/src/features/data_entry/presentation/viewable_object_list_controller.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

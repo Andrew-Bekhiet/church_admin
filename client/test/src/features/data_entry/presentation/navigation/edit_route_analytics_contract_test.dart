@@ -1,4 +1,22 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/data_entry/domain/area_edit/area_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/class_edit/class_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/family_edit/family_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/group_edit/group_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/address.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/class.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/family.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/group.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/store.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/service_edit/service_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/store_edit/store_edit_intent.dart';
+import 'package:church_admin/src/features/data_entry/domain/street_edit/street_edit_intent.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

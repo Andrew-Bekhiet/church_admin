@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:collection/collection.dart';
 import 'package:phone_numbers_parser/phone_numbers_parser.dart';
 

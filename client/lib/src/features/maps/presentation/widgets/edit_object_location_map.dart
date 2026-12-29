@@ -1,6 +1,22 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/data_entry/application/location_parsing_service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/viewable_with_id.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart'
+    show Point;
+import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
+import 'package:church_admin/src/features/maps/domain/models/location_set_method.dart';
+import 'package:church_admin/src/features/maps/presentation/map_coordinates_calculator.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/data_geomap.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_geomap_options_widget.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/edit_location_actions_bar.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/map_snapping_sheet.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/maps_link_dialog.dart';
+import 'package:church_admin/src/features/maps/presentation/widgets/object_marker_widget.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

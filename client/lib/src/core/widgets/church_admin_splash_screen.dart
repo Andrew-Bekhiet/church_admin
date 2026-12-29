@@ -1,6 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/splash_branding.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ChurchAdminSplashScreen extends StatefulWidget {

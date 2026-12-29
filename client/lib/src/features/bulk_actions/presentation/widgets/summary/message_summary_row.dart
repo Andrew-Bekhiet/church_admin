@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/image_object_widget.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MessageSummaryRow extends StatelessWidget {

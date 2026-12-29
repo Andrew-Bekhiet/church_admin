@@ -1,7 +1,18 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/presentation/widgets/form_fields/advanced_text_input.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_employee_code_form_controller.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_ids_write.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_cubit.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/application/person_fingerprint_ids_state.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/fingerprint_employee_code_error.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/domain/models/person_fingerprint_id.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_id_tile.dart';
+import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/person_fingerprint_ids_sheet_notice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';

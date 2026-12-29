@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_member_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_range_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/tree_thirst_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_week_strip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

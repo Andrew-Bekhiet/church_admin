@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_autofill.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_form_services.dart';
+import 'package:church_admin/src/features/data_entry/application/address/address_place_catalog.dart';
+import 'package:church_admin/src/features/data_entry/application/person_edit/person_form_controller.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/street.dart';
+import 'package:church_admin/src/features/data_entry/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../../../fakes/fake_areas_dao.dart';

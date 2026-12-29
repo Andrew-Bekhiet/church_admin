@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/area.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/service.dart';
+import 'package:church_admin/src/features/home/domain/models/home_mode.dart';
+import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_drawer.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_list_header.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_mode_cards.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_mode_chip.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

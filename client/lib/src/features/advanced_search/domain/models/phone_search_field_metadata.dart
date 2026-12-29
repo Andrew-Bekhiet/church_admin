@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/phone_operator.dart';
+import 'package:church_admin/src/features/data_entry/domain/models/person.dart';
 import 'package:collection/collection.dart';
 
 class PhoneSearchFieldMetadata extends FieldMetadata<String> {

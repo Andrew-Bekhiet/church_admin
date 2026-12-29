@@ -1,6 +1,19 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/app_switcher_privacy_cover.dart';
+import 'package:church_admin/src/features/local_auth/presentation/widgets/local_auth_lock.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
+import 'package:church_admin/src/features/notifications/presentation/widgets/notification_details_dialog.dart';
+import 'package:church_admin/src/features/screen_capture/application/screen_capture_attempts_recorder.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/navigation/core_notification_router.dart';
 import 'package:flutter/foundation.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';

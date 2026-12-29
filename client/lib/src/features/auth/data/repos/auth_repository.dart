@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 
 abstract interface class AuthRepository {
   bool get isSignedIn;
