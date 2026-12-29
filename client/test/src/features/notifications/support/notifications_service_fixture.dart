@@ -11,12 +11,11 @@ import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/core/services/current_platform_service.dart';
 import 'package:church_admin/src/features/initialization/application/initialization_service.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
-import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
-import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/mockito.dart';
@@ -29,6 +28,8 @@ import '../../../fakes/recording_analytics_provider.dart';
 import '../application/notifications_service_test.mocks.dart';
 
 abstract final class NotificationsServiceFixture {
+  static late ProviderContainer container;
+
   static const twoDaysInMilliseconds = 172800000;
 
   static Future<void> setUp() async {
@@ -48,7 +49,7 @@ abstract final class NotificationsServiceFixture {
       setUpCurrentPlatformService(),
     ];
 
-    initGlobalProviderContainer(overrides);
+    container = initGlobalProviderContainer(overrides);
   }
 
   static NotificationsService createNewUnit() {
@@ -58,23 +59,21 @@ abstract final class NotificationsServiceFixture {
         [RecordingAnalyticsProvider()],
         FakeLoggingService(),
       ),
-      thisDevicePushRegistration: globalProviderContainer.read(
+      thisDevicePushRegistration: container.read(
         thisDevicePushRegistrationProvider,
       ),
-      localNotificationsPlugin: globalProviderContainer.read(
+      localNotificationsPlugin: container.read(
         localNotificationsPluginProvider,
       ),
-      firebaseMessaging: globalProviderContainer.read(
+      firebaseMessaging: container.read(
         firebaseMessagingProvider,
       ),
       onForegroundMessageStream: const Stream.empty(),
       onMessageOpenedAppStream: const Stream.empty(),
-      storage: NotificationsStorage.I,
-      settings: NotificationsSettingsStorage.I,
-      currentPlatformService: CurrentPlatformService.I,
-      getPhotoFile: globalProviderContainer
-          .read(baseCacheManagerProvider)
-          .getSingleFile,
+      storage: container.read(notificationsStorageProvider),
+      settings: container.read(notificationsSettingsProvider),
+      currentPlatformService: container.read(currentPlatformServiceProvider),
+      getPhotoFile: container.read(baseCacheManagerProvider).getSingleFile,
     );
   }
 
@@ -82,7 +81,7 @@ abstract final class NotificationsServiceFixture {
     Notification expectedInitialNotification,
   ) {
     when(
-      globalProviderContainer
+      container
           .read(localNotificationsPluginProvider)
           .getNotificationAppLaunchDetails(),
     ).thenAnswer(
@@ -97,7 +96,7 @@ abstract final class NotificationsServiceFixture {
     );
 
     when(
-      globalProviderContainer
+      container
           .read(notificationsStorageProvider)
           .readNotification(expectedInitialNotification.id),
     ).thenAnswer((_) async => expectedInitialNotification);

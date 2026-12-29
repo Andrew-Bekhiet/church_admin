@@ -1,5 +1,4 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
@@ -29,7 +28,7 @@ void main() {
           isA<AuthUnauthenticated>(),
         ],
         verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           verify(mockRepo.sendPasswordResetEmail(email: 'email@example.com'));
@@ -70,7 +69,7 @@ void main() {
               ),
         ],
         verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           verify(mockRepo.sendPasswordResetEmail(email: 'email@example.com'));

@@ -1,7 +1,6 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
@@ -29,6 +28,7 @@ import 'package:church_admin/src/features/spiritual_notebook/presentation/widget
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
 import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_day_questions.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
@@ -46,6 +46,7 @@ import '../../support/tap_key.dart';
 class MockConnectivityService extends Mock implements ConnectivityService {}
 
 void main() {
+  late ProviderContainer container;
   const seen = SeenQuestion(
     text: 'موقف حسّيت فيه بربنا؟',
     visibility: AnswerVisibility.private,
@@ -69,7 +70,7 @@ void main() {
       () => connectivity.connectivityStream,
     ).thenAnswer((_) => BehaviorSubject.seeded(true).stream);
     SharedPreferences.setMockInitialValues({});
-    initGlobalProviderContainer([
+    container = initGlobalProviderContainer([
       coreNotebookApiProvider.overrideWithValue(notebookApi),
       offlineMarkQueueProvider.overrideWithValue(OfflineMarkQueue()),
       spiritualNotebookBootstrapCubitProvider.overrideWithValue(bootstrap),
@@ -110,7 +111,9 @@ void main() {
         questionsServer: server ?? FakeCoreServer(),
       );
       if (waiting != null) {
-        await AnswerDraftStore(loggingService: LoggingService.I).write(
+        await AnswerDraftStore(
+          loggingService: container.read(loggingServiceProvider),
+        ).write(
           AnswerDraftId(
             profileId: 'profile-1',
             day: today,

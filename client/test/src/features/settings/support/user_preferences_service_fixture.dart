@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/repos/sync_kv_store.dart';
@@ -11,6 +10,7 @@ import 'package:church_admin/src/features/settings/application/user_preferences_
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_box.dart';
+import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/mock_user_preferences_dao.dart';
 
 class UserPreferencesServiceFixture {
@@ -46,7 +46,7 @@ class UserPreferencesServiceFixture {
       box: box ?? FakeSyncKVStore(),
       databaseService: databaseService,
       authBloc: authBloc,
-      loggingService: LoggingService.I,
+      loggingService: FakeLoggingService(),
     );
   }
 }

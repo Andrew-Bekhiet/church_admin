@@ -1,6 +1,6 @@
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/notifications_providers.dart';
 import 'package:church_admin/src/features/notifications/application/notifications_service_callbacks.dart';
-import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -42,9 +42,11 @@ void main() {
               await unit.scheduleBirthDayNotification(notificationSetting);
 
               verify(
-                NotificationsSettingsStorage.I.setBirthDayTime(
-                  notificationSetting,
-                ),
+                NotificationsServiceFixture.container
+                    .read(notificationsSettingsProvider)
+                    .setBirthDayTime(
+                      notificationSetting,
+                    ),
               );
 
               expect(capturedCall, isNotNull);
@@ -84,9 +86,11 @@ void main() {
               await unit.scheduleAttendanceNotification(notificationSetting);
 
               verify(
-                NotificationsSettingsStorage.I.setAttendanceTime(
-                  notificationSetting,
-                ),
+                NotificationsServiceFixture.container
+                    .read(notificationsSettingsProvider)
+                    .setAttendanceTime(
+                      notificationSetting,
+                    ),
               );
 
               expect(capturedCall, isNotNull);
@@ -126,9 +130,11 @@ void main() {
               await unit.scheduleKodasNotification(notificationSetting);
 
               verify(
-                NotificationsSettingsStorage.I.setKodasTime(
-                  notificationSetting,
-                ),
+                NotificationsServiceFixture.container
+                    .read(notificationsSettingsProvider)
+                    .setKodasTime(
+                      notificationSetting,
+                    ),
               );
 
               expect(capturedCall, isNotNull);
@@ -167,9 +173,11 @@ void main() {
               await unit.scheduleConfessionNotification(notificationSetting);
 
               verify(
-                NotificationsSettingsStorage.I.setConfessionTime(
-                  notificationSetting,
-                ),
+                NotificationsServiceFixture.container
+                    .read(notificationsSettingsProvider)
+                    .setConfessionTime(
+                      notificationSetting,
+                    ),
               );
 
               expect(capturedCall, isNotNull);

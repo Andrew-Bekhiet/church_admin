@@ -7,12 +7,15 @@ import 'package:church_admin/src/features/entity_kit/application/image_url_cache
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
 import 'package:file/file.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:mocktail/mocktail.dart';
 
 abstract final class ImageObjectWidgetFixture {
+  static late ProviderContainer container;
+
   static final transparentImage = base64Decode(
     'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAY'
     'AAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEh'
@@ -32,7 +35,7 @@ abstract final class ImageObjectWidgetFixture {
       setUpViewableObjectService(),
     ];
 
-    initGlobalProviderContainer(overrides);
+    container = initGlobalProviderContainer(overrides);
   }
 
   static Override setUpCacheManager() {

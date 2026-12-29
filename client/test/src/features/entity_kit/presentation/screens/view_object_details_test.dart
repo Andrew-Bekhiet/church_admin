@@ -148,7 +148,8 @@ void main() {
             'an object still on screen after its user signed out cannot be '
             'edited',
             (tester) async {
-              when(AuthBloc.I.currentUserData).thenReturn(null);
+              when(container.read(authBlocProvider).currentUserData)
+                  .thenReturn(null);
 
               await _pumpWidget(tester, area);
 

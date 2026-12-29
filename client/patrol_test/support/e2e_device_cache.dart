@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 
 import 'running_app.dart';

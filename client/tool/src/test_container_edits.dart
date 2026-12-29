@@ -46,10 +46,10 @@ class TestContainerEdits extends RecursiveAstVisitor<void> {
     _unit.unit.accept(this);
     if (_reads.isEmpty) return;
 
+    final declared = DeclaredNames()..visitCompilationUnit(_unit.unit);
     if (_setUps.isEmpty) {
       _reads.forEach(_passStandIn);
-    } else if ((DeclaredNames()..visitCompilationUnit(_unit.unit)).names
-        .contains(_name)) {
+    } else if (declared.names.contains(_name)) {
       _leave(_reads.first.node, 'the file has another $_name');
     } else if (_main case final main?) {
       _readOwnContainer(main);
@@ -93,7 +93,7 @@ class TestContainerEdits extends RecursiveAstVisitor<void> {
     rewrittenReads = _reads.length;
   }
 
-  /// Inside `main` when nothing outside of it needs the container.
+  // Inside `main` when nothing outside of it needs the container.
   void _declareContainer(FunctionDeclaration main) {
     final uses = [..._setUps, for (final read in _reads) read.node];
     final body = main.functionExpression.body;
