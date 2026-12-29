@@ -61,7 +61,8 @@ class EnumLabelMove {
         .indexOf(parameter);
     final passed = <String, Argument>{};
     for (final constant in _enum.body.constants) {
-      final arguments = constant.arguments?.argumentList.arguments ?? const [];
+      final arguments =
+          constant.arguments?.argumentList.arguments ?? const <Argument>[];
       final argument = parameter.isNamed
           ? arguments.whereType<NamedArgument>().firstWhereOrNull(
               (argument) => argument.name.lexeme == name,

@@ -4,7 +4,7 @@ import 'package:church_admin_lints/src/config/rule_options.dart';
 import 'package:church_admin_lints/src/rule_base/house_rule.dart';
 
 class AvoidArabicLiteralsVisitor extends SimpleAstVisitor<void> {
-  /// Arabic script without its digits, which numbers are formatted in.
+  // Arabic script without its digits, which numbers are formatted in.
   static final _arabicScript = RegExp(
     r'[\u0600-\u065F\u066A-\u06EF\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF'
     r'\uFB50-\uFDFF\uFE70-\uFEFF]',

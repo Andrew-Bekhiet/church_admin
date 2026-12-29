@@ -108,7 +108,7 @@ class MoveTexts {
     );
   }
 
-  /// Edits never touch the directives, so their offsets still fit [source].
+  // Edits never touch the directives, so their offsets still fit [source].
   String _withTextsImport(
     String source,
     List<NamespaceDirective> directives,

@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
@@ -271,7 +272,11 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -327,7 +332,11 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -360,7 +369,11 @@ void main() {
       );
       addTearDown(router.dispose);
       await tester.pumpWidget(
-        TestProviderScope(child: MaterialApp.router(routerConfig: router)),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp.router(routerConfig: router),
+          ),
+        ),
       );
       await tester.pumpAndSettle();
 

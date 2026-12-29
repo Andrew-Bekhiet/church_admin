@@ -4,6 +4,7 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/message_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -126,11 +127,13 @@ class SelectionAwareAppBarHarness {
 
     if (isPushedOverAnotherScreen) {
       await tester.pumpWidget(
-        const TestProviderScope(
-          child: MaterialApp(
-            home: Text(
-              'previous',
-              key: SelectionAwareAppBarTestKeys.previousScreen,
+        TestProviderScope(
+          child: TranslationProvider(
+            child: const MaterialApp(
+              home: Text(
+                'previous',
+                key: SelectionAwareAppBarTestKeys.previousScreen,
+              ),
             ),
           ),
         ),
@@ -140,7 +143,11 @@ class SelectionAwareAppBarHarness {
           .push(MaterialPageRoute<void>(builder: (_) => screen));
     } else {
       await tester.pumpWidget(
-        TestProviderScope(child: MaterialApp(home: screen)),
+        TestProviderScope(
+          child: TranslationProvider(
+            child: MaterialApp(home: screen),
+          ),
+        ),
       );
     }
     await tester.pumpAndSettle();
