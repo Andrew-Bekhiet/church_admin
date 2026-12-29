@@ -247,7 +247,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
       SnackBar(
         content: Row(
           children: [
-            Expanded(child: Text(message)),
+            Expanded(
+              child: Text(message, key: EditObjectScaffoldKeys.savedMessage),
+            ),
             Icon(Symbols.done, color: Theme.of(context).primaryIconTheme.color),
           ],
         ),
@@ -291,4 +293,8 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
 
 abstract final class EditObjectScaffoldKeys extends WidgetKeys {
   static const Key nameField = ValueKey((EditObjectScaffoldKeys, #nameField));
+  static const Key savedMessage = ValueKey((
+    EditObjectScaffoldKeys,
+    #savedMessage,
+  ));
 }

@@ -14,7 +14,9 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (objects.isEmpty) return Text(emptyText);
+    if (objects.isEmpty) {
+      return Text(emptyText, key: ColoredObjectChipsKeys.empty);
+    }
 
     final labelStyle = TextTheme.of(context).labelSmall;
 
@@ -31,6 +33,7 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
             ),
             label: Text(
               object.name,
+              key: ColoredObjectChipsKeys.nameFor(object.id),
               style: labelStyle?.copyWith(color: object.color?.findInvert()),
             ),
             color: WidgetStateProperty.all(object.color),
@@ -38,4 +41,10 @@ class ColoredObjectChips<T extends ViewableWithID> extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ColoredObjectChipsKeys extends WidgetKeys {
+  static const Key empty = ValueKey((ColoredObjectChipsKeys, #empty));
+  static Key nameFor(String id) =>
+      ValueKey((ColoredObjectChipsKeys, #nameFor, id));
 }

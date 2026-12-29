@@ -35,6 +35,7 @@ class PersonEditIdentitySection extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 8),
             child: AdvancedTextInput<PersonEditError>(
+              key: PersonEditIdentitySectionKeys.nationalIdField,
               field: form.nationalId,
               translateError: PersonEditError.messageOf,
               labelText: 'الرقم القومي',
@@ -50,6 +51,7 @@ class PersonEditIdentitySection extends StatelessWidget {
               : null,
         ),
         AdvancedDateField<PersonEditError>(
+          key: PersonEditIdentitySectionKeys.birthdateField,
           field: form.birthdate,
           label: 'تاريخ الميلاد',
           translateError: PersonEditError.messageOf,
@@ -63,5 +65,13 @@ abstract final class PersonEditIdentitySectionKeys extends WidgetKeys {
   static const Key nameField = ValueKey((
     PersonEditIdentitySectionKeys,
     #nameField,
+  ));
+  static const Key nationalIdField = ValueKey((
+    PersonEditIdentitySectionKeys,
+    #nationalIdField,
+  ));
+  static const Key birthdateField = ValueKey((
+    PersonEditIdentitySectionKeys,
+    #birthdateField,
   ));
 }

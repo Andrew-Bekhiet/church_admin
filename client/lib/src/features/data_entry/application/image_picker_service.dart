@@ -54,6 +54,7 @@ class ImagePickerService {
                   mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: [
                     InkWell(
+                      key: ImagePickerSourceSheetKeys.camera,
                       onTap: () {
                         Navigator.of(context).pop(ImageSource.camera);
                       },
@@ -78,6 +79,7 @@ class ImagePickerService {
                       ),
                     ),
                     InkWell(
+                      key: ImagePickerSourceSheetKeys.gallery,
                       onTap: () {
                         Navigator.of(context).pop(ImageSource.gallery);
                       },
@@ -105,6 +107,7 @@ class ImagePickerService {
                 ),
                 if (canDelete)
                   IconButton(
+                    key: ImagePickerSourceSheetKeys.deletePhoto,
                     onPressed: () async {
                       final navigator = Navigator.of(context);
                       final rslt = await showDialog<bool>(
@@ -117,6 +120,8 @@ class ImagePickerService {
                               child: const Text('لا'),
                             ),
                             FilledButton(
+                              key:
+                                  ImagePickerSourceSheetKeys.confirmDeletePhoto,
                               onPressed: () => Navigator.of(context).pop(true),
                               child: const Text('نعم'),
                             ),
@@ -214,4 +219,17 @@ class ImagePickerService {
 
 class _DeleteImage {
   const _DeleteImage();
+}
+
+abstract final class ImagePickerSourceSheetKeys extends WidgetKeys {
+  static const Key camera = ValueKey((ImagePickerSourceSheetKeys, #camera));
+  static const Key gallery = ValueKey((ImagePickerSourceSheetKeys, #gallery));
+  static const Key deletePhoto = ValueKey((
+    ImagePickerSourceSheetKeys,
+    #deletePhoto,
+  ));
+  static const Key confirmDeletePhoto = ValueKey((
+    ImagePickerSourceSheetKeys,
+    #confirmDeletePhoto,
+  ));
 }

@@ -35,12 +35,14 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           IconButton(
+            key: PhoneNumberPropertyWidgetKeys.callButton,
             icon: const Icon(Symbols.phone),
             tooltip: 'اجراء مكالمة',
             onPressed: () => phoneCall(value),
           ),
           if (addToContacts case final addToContacts?)
             IconButton(
+              key: PhoneNumberPropertyWidgetKeys.addToContactsButton,
               icon: const Icon(Symbols.person_add_alt),
               tooltip: 'اضافة الى جهات الاتصال',
               onPressed: () => addToContacts(value),
@@ -98,9 +100,22 @@ class PhoneNumberPropertyWidget extends StatelessWidget {
     }
 
     return ListTile(
-      title: Text(propName),
-      subtitle: Text(value),
+      title: Text(propName, key: PhoneNumberPropertyWidgetKeys.title),
+      subtitle: Text(value, key: PhoneNumberPropertyWidgetKeys.value),
       trailing: trailing,
     );
   }
+}
+
+abstract final class PhoneNumberPropertyWidgetKeys extends WidgetKeys {
+  static const Key callButton = ValueKey((
+    PhoneNumberPropertyWidgetKeys,
+    #callButton,
+  ));
+  static const Key addToContactsButton = ValueKey((
+    PhoneNumberPropertyWidgetKeys,
+    #addToContactsButton,
+  ));
+  static const Key title = ValueKey((PhoneNumberPropertyWidgetKeys, #title));
+  static const Key value = ValueKey((PhoneNumberPropertyWidgetKeys, #value));
 }
