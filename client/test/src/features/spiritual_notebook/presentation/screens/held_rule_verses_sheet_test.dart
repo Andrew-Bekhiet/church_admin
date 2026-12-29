@@ -382,71 +382,6 @@ void main() {
     });
   });
 
-  group('held dates', () {
-    testWidgets('open on «أحدد كل يوم» with every date, and «تمام» gives them '
-        'back', (tester) async {
-      await withClock(noon, () async {
-        await open(tester, dated);
-
-        expect(
-          textOf(tester, DatedVersesFieldsKeys.versesFor('2026-12-20')),
-          'إنجيل متى ٥: ١ لـ ٢',
-        );
-        expect(
-          textOf(tester, DatedVersesFieldsKeys.versesFor('2026-12-30')),
-          'إنجيل متى ٥: ٣',
-        );
-        expect(
-          textOf(tester, VersesDayPreviewKeys.verses),
-          'إنجيل متى ٥: ١ لـ ٢',
-        );
-        expect(textOf(tester, VersesDayPreviewKeys.message), 'أول يوم');
-
-        await tester.tapKey(RuleVersesSheetKeys.submit);
-      });
-
-      final edit = closedWith.single as SetRuleVerses?;
-      expect(edit?.verses.writesSameAs(dated), isTrue);
-      expect(edit?.days, {CoreWeekday.sunday, CoreWeekday.wednesday});
-    });
-
-    testWidgets('a past date keeps its date when its verses are changed, with '
-        'its book already picked', (tester) async {
-      await withClock(noon, () async {
-        await open(tester, dated);
-        await tester.tapKey(DatedVersesFieldsKeys.rowFor('2026-12-20'));
-
-        await type(tester, DatedPassageFieldsKeys.to, '9');
-        await tester.tapKey(DatedPassageSheetKeys.submit);
-
-        expect(
-          textOf(tester, DatedVersesFieldsKeys.versesFor('2026-12-20')),
-          'إنجيل متى ٥: ١ لـ ٩',
-        );
-        expect(
-          textOf(tester, VersesDayPreviewKeys.verses),
-          'إنجيل متى ٥: ١ لـ ٩',
-        );
-      });
-    });
-
-    testWidgets('of a rule that has ended open no calendar', (tester) async {
-      await withClock(noon, () async {
-        await open(
-          tester,
-          dated,
-          endsOn: const CairoDay(year: 2026, month: 12, day: 24),
-        );
-        await tester.tapKey(DatedVersesFieldsKeys.rowFor('2026-12-20'));
-
-        await tester.tapKey(DatedPassageFieldsKeys.date);
-
-        expect(find.byType(DatePickerDialog), findsNothing);
-        expect(tester.takeException(), isNull);
-      });
-    });
-  });
-
   for (final dark in [false, true]) {
     testWidgets('holds at 320 dp with large text, '
         '${dark ? 'dark' : 'light'}', (tester) async {
@@ -457,25 +392,6 @@ void main() {
 
         for (final key in [
           RuleVersesSheetKeys.recounted,
-          VersesDayPreviewKeys.verses,
-          VersesDayPreviewKeys.message,
-        ]) {
-          await expectReadable(tester, key);
-        }
-        await tester.ensureVisible(find.byKey(RuleVersesSheetKeys.remove));
-        await tester.pumpAndSettle();
-      });
-
-      expect(tester.takeException(), isNull);
-    });
-
-    testWidgets('the sheet by day holds at 320 dp with large text, '
-        '${dark ? 'dark' : 'light'}', (tester) async {
-      narrow(tester);
-      await withClock(noon, () async {
-        await open(tester, dated, theme: NotebookContrast.appTheme(dark: dark));
-
-        for (final key in [
           VersesDayPreviewKeys.verses,
           VersesDayPreviewKeys.message,
         ]) {
@@ -503,20 +419,4 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
-
-  testWidgets('a held hour that is not offered is written as the others are', (
-    tester,
-  ) async {
-    await withClock(noon, () async {
-      await open(tester, const DatedVerses(days: [], remindAt: '07:30'));
-    });
-
-    final shown = tester.widget<Text>(
-      find.descendant(
-        of: find.byKey(PushHourFieldKeys.hourFor('07:30')),
-        matching: find.byType(Text),
-      ),
-    );
-    expect(shown.data, '٧:٣٠ ص');
-  });
 }

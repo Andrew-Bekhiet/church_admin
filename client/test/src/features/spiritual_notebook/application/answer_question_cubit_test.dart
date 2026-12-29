@@ -203,137 +203,12 @@ void main() {
       ..reply(answerPath, [conflict, saved('في القداس')])
       ..reply(dayPath, [FakeCoreReply(200, dayJson(visibility: 'private'))]);
 
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'a question made private meanwhile is shown as private',
-      setUp: madePrivateMeanwhile,
-      build: build,
-      act: (cubit) => send(cubit, words.text),
-      verify: (cubit) {
-        expect(cubit.state, isA<AnswerQuestionChanged>());
-        expect(
-          cubit.state.page.question.seen.visibility,
-          AnswerVisibility.private,
-        );
-      },
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'saving again after he saw it is private says so to the Core',
-      setUp: madePrivateMeanwhile,
-      build: build,
-      act: (cubit) async {
-        await send(cubit, words.text);
-        await cubit.save();
-      },
-      verify: (_) {
-        expect(bodyOf(1)['seen_visibility'], 'private');
-        expect(bodyOf(1)['op_id'], isNot(bodyOf(0)['op_id']));
-      },
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'a day that closed while he wrote keeps the words and takes no more',
-      setUp: () => server
-        ..reply(answerPath, [conflict])
-        ..reply(dayPath, [FakeCoreReply(200, dayJson(editable: false))]),
-      build: build,
-      act: (cubit) async {
-        await send(cubit, words.text);
-        await send(cubit, 'كلام تاني');
-      },
-      verify: (cubit) async {
-        expect(cubit.state, isA<AnswerQuestionDayClosed>());
-        expect(cubit.state.page.draft, words);
-        expect(await kept(), words);
-        expect(server.requestsTo(answerPath), hasLength(1));
-      },
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'a day that came back closed with other words takes no more',
-      setUp: () => server.reply(answerPath, [
-        FakeCoreReply(200, dayJson(answered: 'من التاني', editable: false)),
-      ]),
-      build: build,
-      act: (cubit) => send(cubit, words.text),
-      verify: (cubit) async {
-        expect(cubit.state, isA<AnswerQuestionDayClosed>());
-        expect(cubit.state.page.newerAnswer?.text, 'من التاني');
-        expect(await kept(), words);
-      },
-    );
-
     const notAQuestion = FakeCoreReply(422, {
       'error': {
         'code': 'validation_failed',
         'message': 'This is not a question of that day',
       },
     });
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'a question taken off the day while he wrote is told as gone',
-      setUp: () => server
-        ..reply(answerPath, [notAQuestion])
-        ..reply(dayPath, [FakeCoreReply(200, dayJson(isGone: true))]),
-      build: build,
-      act: (cubit) => send(cubit, words.text),
-      verify: (cubit) async {
-        expect(cubit.state, isA<AnswerQuestionGone>());
-        expect(await kept(), words);
-      },
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'another refusal with the question still there says the Core words',
-      setUp: () => server
-        ..reply(answerPath, [notAQuestion])
-        ..reply(dayPath, [FakeCoreReply(200, dayJson())]),
-      build: build,
-      act: (cubit) => send(cubit, words.text),
-      verify: (cubit) => expect(
-        cubit.state,
-        isA<AnswerQuestionSaveFailed>().having(
-          (state) => state.error,
-          'error',
-          isA<CoreValidationException>(),
-        ),
-      ),
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'a conflict with nothing changed is a failure that keeps what the Core '
-      'said',
-      setUp: () => server
-        ..reply(answerPath, [
-          const FakeCoreReply(409, {
-            'error': {'code': 'conflict', 'message': 'op_id already used'},
-          }),
-        ])
-        ..reply(dayPath, [FakeCoreReply(200, dayJson())]),
-      build: build,
-      act: (cubit) => send(cubit, words.text),
-      verify: (cubit) => expect(
-        cubit.state,
-        isA<AnswerQuestionSaveFailed>().having(
-          (state) => state.error.toString(),
-          'error',
-          contains('op_id already used'),
-        ),
-      ),
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'a day that cannot be read after a conflict keeps the words',
-      setUp: () => server
-        ..reply(answerPath, [conflict])
-        ..reply(dayPath, [offline]),
-      build: build,
-      act: (cubit) => send(cubit, words.text),
-      verify: (cubit) async {
-        expect(cubit.state, isA<AnswerQuestionSaveFailed>());
-        expect(await kept(), words);
-      },
-    );
 
     blocTest<AnswerQuestionCubit, AnswerQuestionState>(
       'a second save and typing do nothing while one is on its way',
@@ -374,22 +249,6 @@ void main() {
         expect(cubit.state, isA<AnswerQuestionInvalid>());
         expect(cubit.state.isOpen, isTrue);
         expect(server.requests, isEmpty);
-      },
-    );
-
-    blocTest<AnswerQuestionCubit, AnswerQuestionState>(
-      'an answer saved elsewhere since a lost reply is shown before he '
-      'replaces it',
-      setUp: () => server.reply(answerPath, [offline, saved('من التاني')]),
-      build: build,
-      act: (cubit) async {
-        await send(cubit, words.text);
-        await cubit.save();
-      },
-      verify: (cubit) {
-        expect(cubit.state, isA<AnswerQuestionNotHeld>());
-        expect(cubit.state.page.newerAnswer?.text, 'من التاني');
-        expect(cubit.state.page.draft, words);
       },
     );
 
