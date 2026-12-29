@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/library_stage.dart';
 import 'package:equatable/equatable.dart';
 
 /// A book the priest filled in to add to the library.

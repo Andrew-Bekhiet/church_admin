@@ -1,28 +1,38 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/utils/snackbar_icons.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/login_screen.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ForgotPasswordScreen extends StatefulWidget {
+class ForgotPasswordScreen extends ConsumerStatefulWidget {
   const ForgotPasswordScreen({super.key});
 
   @override
-  State<ForgotPasswordScreen> createState() => _ForgotPasswordScreenState();
+  ConsumerState<ForgotPasswordScreen> createState() =>
+      _ForgotPasswordScreenState();
 }
 
-class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
+class _ForgotPasswordScreenState extends ConsumerState<ForgotPasswordScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
-  final _authBloc = AuthBloc.I;
+  late final _authBloc = ref.read(authBlocProvider);
 
   bool _sent = false;
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).auth;
     final theme = Theme.of(context);
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('نسيت كلمة المرور'),
+        title: Text(texts.forgotPassword.title),
       ),
       body: Form(
         key: _formKey,
@@ -40,13 +50,13 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                       ? [
                           Image.asset('assets/images/forgot-password.png'),
                           Text(
-                            'سيتم إرسال لينك لتغيير كلمة المرور على بريدك الإلكتروني المسجل بالتطبيق',
+                            texts.forgotPassword.explanation,
                             style: theme.textTheme.titleLarge,
                           ),
                           TextFormField(
                             key: ForgotPasswordScreenKeys.emailFieldKey,
-                            decoration: const InputDecoration(
-                              labelText: 'البريد الإلكتروني',
+                            decoration: InputDecoration(
+                              labelText: texts.forgotPassword.email,
                             ),
                             keyboardType: TextInputType.emailAddress,
                             autofillHints: const [AutofillHints.email],
@@ -55,9 +65,9 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             autovalidateMode: AutovalidateMode.onUnfocus,
                             validator: (email) {
                               if (email == null || email.isEmpty) {
-                                return 'البريد الإلكتروني لا يمكن أن يكون فارغاً';
+                                return texts.forgotPassword.emailEmpty;
                               } else if (!emailRegex.hasMatch(email)) {
-                                return 'البريد الإلكتروني غير صالح';
+                                return texts.forgotPassword.emailInvalid;
                               }
 
                               return null;
@@ -70,19 +80,21 @@ class _ForgotPasswordScreenState extends State<ForgotPasswordScreen> {
                             onPressed: loading ? null : _sendResetLink,
                             child: loading
                                 ? const CircularProgressIndicator()
-                                : const Text('إرسال'),
+                                : Text(texts.forgotPassword.send),
                           ),
                         ]
                       : [
                           Image.asset('assets/images/email-verification.png'),
                           Text(
-                            'إذا كان ${_emailController.text} مسجلاً بالفعل في التطبيق، سيتم إرسال لينك لتغيير كلمة المرور على بريدك الإلكتروني',
+                            texts.forgotPassword.sent(
+                              email: _emailController.text,
+                            ),
                             style: theme.textTheme.titleLarge,
                           ),
                           FilledButton(
                             key: ForgotPasswordScreenKeys.backButtonKey,
                             onPressed: () => Navigator.pop(context),
-                            child: const Text('رجوع'),
+                            child: Text(texts.forgotPassword.back),
                           ),
                         ],
                 ),

@@ -1,13 +1,36 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/utils/operation_definition_node_first_selection_node.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_query_parser.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/advanced_query.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/date_time_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gql/ast.dart';
 import 'package:graphql/client.dart';
 import 'package:rxdart/rxdart.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/fake_logging_service.dart';
 import '../../../fakes/recording_graphql_link.dart';
 
 void main() {
+  late ProviderContainer container;
   late BehaviorSubject<bool> connectivity;
   late RecordingGraphQLLink link;
 
@@ -15,7 +38,9 @@ void main() {
     AdvancedQuery query,
     Json expectedVarsJson,
   ) async {
-    const unit = AdvancedQueryParser();
+    final unit = AdvancedQueryParser(
+      db: container.read(databaseServiceProvider),
+    );
     final stream = unit.createPaginatableStream(query);
     addTearDown(stream.dispose);
     await stream.first;
@@ -83,7 +108,7 @@ void main() {
             'aggregate': {'count': 0},
           },
         });
-        initGlobalProviderContainer([
+        container = initGlobalProviderContainer([
           featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
           databaseServiceProvider.overrideWithValue(
             DatabaseService(
@@ -98,6 +123,8 @@ void main() {
                 cache: GraphQLCache(),
                 autoChangeFetchPolicy: false,
               ),
+              queryableFields: const QueryableFields.all(),
+              loggingService: FakeLoggingService(),
             ),
           ),
         ]);

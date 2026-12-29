@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
 import 'package:equatable/equatable.dart';
 
 /// A change to one item of a rule.

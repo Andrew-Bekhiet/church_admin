@@ -1,25 +1,51 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
+import 'package:church_admin/src/core/widgets/title_search_field.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_export/application/data_export_cubit.dart';
+import 'package:church_admin/src/features/data_export/application/data_export_state.dart';
+import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/data_export/domain/models/export_file_open_source.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_completed_body.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_in_progress_body.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_list_saved_files_body.dart';
 import 'package:church_admin/src/features/data_export/presentation/widgets/export_loaded_body.dart';
+import 'package:church_admin/src/features/entity_kit/application/list_selection/list_selection_cubit.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class ExportEntitiesSelectionScreen extends StatefulWidget {
+class ExportEntitiesSelectionScreen extends ConsumerStatefulWidget {
   const ExportEntitiesSelectionScreen({super.key});
 
   @override
-  State<ExportEntitiesSelectionScreen> createState() =>
+  ConsumerState<ExportEntitiesSelectionScreen> createState() =>
       _ExportEntitiesSelectionScreenState();
 }
 
 class _ExportEntitiesSelectionScreenState
-    extends State<ExportEntitiesSelectionScreen> {
-  final DataExportCubit _cubit = DataExportCubit();
+    extends ConsumerState<ExportEntitiesSelectionScreen> {
+  late final DataExportCubit _cubit = DataExportCubit(
+    functionsService: ref.read(functionsServiceProvider),
+    authBloc: ref.read(authBlocProvider),
+    exportOperationsStorage: ref.read(ExportOperationsStorage.provider),
+    databaseService: ref.read(databaseServiceProvider),
+    analyticsService: AnalyticsService.I,
+    loggingService: LoggingService.I,
+  );
   final ListSelectionCubit _areasSelection = ListSelectionCubit.alwaysActive();
   final ListSelectionCubit _servicesSelection =
       ListSelectionCubit.alwaysActive();
@@ -29,6 +55,8 @@ class _ExportEntitiesSelectionScreenState
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).dataExport;
+
     return BlocConsumer<DataExportCubit, DataExportState>(
       bloc: _cubit,
       listenWhen: (_, current) => current is DataExportStateListener,
@@ -64,11 +92,11 @@ class _ExportEntitiesSelectionScreenState
                     spacing: 4,
                     children: [
                       Text(
-                        'ملفات التصدير المحفوظة',
+                        texts.savedFiles.title,
                         style: theme.textTheme.titleLarge,
                       ),
                       Text(
-                        'اضغط على ملف لفتحه، أو اضغط على بدء عملية تصدير جديدة',
+                        texts.savedFiles.hint,
                         style: theme.textTheme.bodySmall?.copyWith(
                           color: colorScheme.onSurfaceVariant,
                         ),
@@ -83,39 +111,47 @@ class _ExportEntitiesSelectionScreenState
               DataExportSelectingObjects() => AppBar(
                 title: TitleSearchField(
                   searchStream: _cubit.searchController,
-                  title: const Text('تصدير البيانات'),
+                  title: Text(texts.selection.title),
                 ),
                 bottom: TabBar(
                   tabs: [
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Area>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Area>(),
                       ),
-                      child: const Text(
-                        'المناطق',
+                      child: Text(
+                        texts.selection.areasTab,
                         key: ExportEntitiesSelectionScreenKeys.areasTab,
                       ),
                     ),
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Service>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Service>(),
                       ),
-                      child: const Text(
-                        'الخدمات',
+                      child: Text(
+                        texts.selection.servicesTab,
                         key: ExportEntitiesSelectionScreenKeys.servicesTab,
                       ),
                     ),
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Class>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Class>(),
                       ),
-                      text: 'الفصول',
+                      text: texts.selection.classesTab,
                     ),
                     Tab(
                       icon: Icon(
-                        ViewableObjectService.I.getDefaultIconFor<Group>(),
+                        ref
+                            .read(viewableObjectServiceProvider)
+                            .getDefaultIconFor<Group>(),
                       ),
-                      text: 'المجموعات',
+                      text: texts.selection.groupsTab,
                     ),
                   ],
                 ),
@@ -167,7 +203,7 @@ class _ExportEntitiesSelectionScreenState
               DataExportListSavedFiles() => FloatingActionButton.extended(
                 onPressed: _cubit.startNewExport,
                 icon: const Icon(Symbols.upload),
-                label: const Text('بدء عملية تصدير جديدة'),
+                label: Text(texts.savedFiles.startNewExportButton),
               ),
               DataExportSelectingObjects() => FloatingActionButton.extended(
                 key: ExportEntitiesSelectionScreenKeys.startExportButton,
@@ -178,7 +214,7 @@ class _ExportEntitiesSelectionScreenState
                   groupsIds: _selectedIdsIn(_groupsSelection),
                 ),
                 icon: const Icon(Symbols.play_arrow),
-                label: const Text('بدء التصدير'),
+                label: Text(texts.selection.startExportButton),
               ),
               _ => null,
             },

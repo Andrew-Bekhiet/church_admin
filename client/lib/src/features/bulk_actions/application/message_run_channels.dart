@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/application/message_channel.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/chat_outcome.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 
 class MessageRunChannels {
   final MessageChannel main;

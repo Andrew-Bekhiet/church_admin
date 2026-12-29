@@ -1,6 +1,9 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/verse_split_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/split_choice.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class VerseSplitCubit extends Cubit<VerseSplitState> {
@@ -9,9 +12,7 @@ class VerseSplitCubit extends Cubit<VerseSplitState> {
   final CoreGroupRulesApi _api;
   Timer? _pause;
 
-  VerseSplitCubit({CoreGroupRulesApi? api})
-    : _api = api ?? globalProviderContainer.read(coreGroupRulesApiProvider),
-      super(const VerseSplitNotAsked());
+  VerseSplitCubit({required this._api}) : super(const VerseSplitNotAsked());
 
   void ask(SplitChoice? choice) {
     if (isClosed || choice == state.choice) return;

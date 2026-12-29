@@ -1,6 +1,6 @@
 import 'dart:math';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 
 sealed class PlusCode {
   static const String _alphabet = '23456789CFGHJMPQRVWX';

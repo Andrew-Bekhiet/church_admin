@@ -30,7 +30,7 @@ class UsersPermissionsRelFields {
     getValue: (obj) => obj is UsersPermissionsRel ? obj.user : null,
     parentType: UsersPermissionsRel,
     name: 'user',
-    label: 'بيانات الخادم',
+    label: t.userManagement.usersPermissionsRelFields.user,
     isCodeOnly: false,
     operators: {...MultiSelectOperator.values},
   );
@@ -40,7 +40,7 @@ class UsersPermissionsRelFields {
         getValue: (obj) => obj is UsersPermissionsRel ? obj.permission : null,
         parentType: UsersPermissionsRel,
         name: 'permission',
-        label: 'الصلاحية',
+        label: t.userManagement.usersPermissionsRelFields.permission,
         isCodeOnly: false,
         operators: {...MultiSelectOperator.values},
       );

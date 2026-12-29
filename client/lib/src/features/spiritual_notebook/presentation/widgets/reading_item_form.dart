@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/reading_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/bible_book_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/reading_chapters_form.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// «قراية من الكتاب»: a book picked from [books], from one of its chapters
@@ -26,39 +32,43 @@ class _ReadingItemFormState extends State<ReadingItemForm> {
   final _form = ReadingFormController();
 
   @override
-  Widget build(BuildContext context) => ListenableBuilder(
-    listenable: _form.book,
-    builder: (_, _) => switch ((_form.book.fieldValue, widget.books)) {
-      (final book?, _) => ReadingChaptersForm(
-        form: _form,
-        book: book,
-        onSubmit: widget.onSubmit,
-      ),
-      (null, final books?) => BibleBookPicker(
-        books: books,
-        onPicked: _form.pickBook,
-      ),
-      (null, null) when widget.booksFailed => Column(
-        mainAxisSize: MainAxisSize.min,
-        spacing: 8,
-        children: [
-          const Text('تعذر تحميل أسفار الكتاب'),
-          TextButton(
-            key: ReadingItemFormKeys.retryBooks,
-            onPressed: widget.onRetryBooks,
-            child: const Text('إعادة المحاولة'),
-          ),
-        ],
-      ),
-      (null, null) => const Padding(
-        padding: EdgeInsetsDirectional.all(24),
-        child: Center(
-          key: ReadingItemFormKeys.loadingBooks,
-          child: CircularProgressIndicator(),
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return ListenableBuilder(
+      listenable: _form.book,
+      builder: (_, _) => switch ((_form.book.fieldValue, widget.books)) {
+        (final book?, _) => ReadingChaptersForm(
+          form: _form,
+          book: book,
+          onSubmit: widget.onSubmit,
         ),
-      ),
-    },
-  );
+        (null, final books?) => BibleBookPicker(
+          books: books,
+          onPicked: _form.pickBook,
+        ),
+        (null, null) when widget.booksFailed => Column(
+          mainAxisSize: MainAxisSize.min,
+          spacing: 8,
+          children: [
+            Text(texts.notebookRules.readingItem.booksFailed),
+            TextButton(
+              key: ReadingItemFormKeys.retryBooks,
+              onPressed: widget.onRetryBooks,
+              child: Text(texts.notebook.actions.retry),
+            ),
+          ],
+        ),
+        (null, null) => const Padding(
+          padding: EdgeInsetsDirectional.all(24),
+          child: Center(
+            key: ReadingItemFormKeys.loadingBooks,
+            child: CircularProgressIndicator(),
+          ),
+        ),
+      },
+    );
+  }
 
   @override
   void dispose() {

@@ -1,11 +1,32 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/route_not_found_exception.dart';
+import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/group_edit/group_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/service_edit/service_edit_intent.dart';
+import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
+import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
+import 'package:church_admin/src/features/places/domain/store_edit/store_edit_intent.dart';
+import 'package:church_admin/src/features/places/domain/street_edit/street_edit_intent.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
 import 'package:flutter/foundation.dart';
 import 'package:kaisel/kaisel.dart';
 
 class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
-  const AppRouteUrlCodec();
+  final FeatureFlagsRepository _featureFlags;
+  final LoggingService _loggingService;
+
+  const AppRouteUrlCodec({
+    required this._featureFlags,
+    required this._loggingService,
+  });
 
   @override
   Uri encode(List<AppRoute> stack) {
@@ -140,7 +161,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       // «فصلي» opens only from the home card, which is «قريبا» while the
       // class follow-up is off.
       (ServantClassRoute.routePath, _)
-          when FeatureFlagsRepository.I.enableSpiritualNotebookSupervision =>
+          when _featureFlags.enableSpiritualNotebookSupervision =>
         const ServantClassRoute(),
       (ServantClassRoute.routePath, _) => AppRoute.home,
       (UpdateUserSpiritDataRoute.routePath, _) =>
@@ -223,7 +244,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
   NotFoundRoute _reportNotFound(Uri uri) {
     if (kReleaseMode) {
       unawaited(
-        LoggingService.I.error(LogRecord(error: RouteNotFoundException(uri))),
+        _loggingService.error(LogRecord(error: RouteNotFoundException(uri))),
       );
     }
 

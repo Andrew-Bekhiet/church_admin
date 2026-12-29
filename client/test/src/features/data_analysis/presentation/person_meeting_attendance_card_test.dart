@@ -1,8 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_calendar_header.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meeting_attendance_calendar.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meeting_attendance_card.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
+
+import '../../../material_ui_test_app.dart';
+import '../../../shown_texts.dart';
 
 void main() {
   final firstFriday = DateTime(2026, 7, 3);
@@ -29,26 +39,23 @@ void main() {
     WidgetTester tester, {
     required List<DateTime> heldDays,
     required Set<DateTime> attendedDays,
+    DateTime? firstDayInRange,
   }) async {
     await tester.pumpWidget(
-      MaterialApp(
-        // The bridge the app itself puts above its screens
-        // ignore: deprecated_member_use
-        builder: (context, child) => MaterialUiCompatibilityBridge(
-          child: child ?? const SizedBox.shrink(),
-        ),
-        home: Scaffold(
-          body: SingleChildScrollView(
-            child: PersonMeetingAttendanceCard(
+      MaterialUiTestApp.withThemeAndLocale(
+        child: SingleChildScrollView(
+          child: PersonMeetingAttendanceCard(
+            personId: 'person',
+            range: DateTimeRange(
+              start: firstDayInRange ?? firstFriday,
+              end: fourthFriday,
+            ),
+            analysis: PersonMeetingAttendanceAnalysis(
               personId: 'person',
-              range: DateTimeRange(start: firstFriday, end: fourthFriday),
-              analysis: PersonMeetingAttendanceAnalysis(
-                personId: 'person',
-                meeting: meeting,
-                asServant: false,
-                heldDays: heldDays,
-                attendedDays: attendedDays,
-              ),
+              meeting: meeting,
+              asServant: false,
+              heldDays: heldDays,
+              attendedDays: attendedDays,
             ),
           ),
         ),
@@ -122,6 +129,30 @@ void main() {
       );
     },
   );
+
+  testWidgets('the arrows of the calendar show the month before and after', (
+    tester,
+  ) async {
+    await pumpCardOf(
+      tester,
+      firstDayInRange: DateTime(2026, 6),
+      heldDays: [firstFriday],
+      attendedDays: {firstFriday},
+    );
+    final month = find.byKey(AttendanceCalendarHeaderKeys.month);
+
+    Future<void> tapArrow(Key arrow) async {
+      await tester.ensureVisible(find.byKey(arrow));
+      await tester.tap(find.byKey(arrow));
+      await tester.pumpAndSettle();
+    }
+
+    await tapArrow(AttendanceCalendarHeaderKeys.previousMonth);
+    expect(tester.textIn(month), contains('يونيو'));
+
+    await tapArrow(AttendanceCalendarHeaderKeys.nextMonth);
+    expect(tester.textIn(month), contains('يوليو'));
+  });
 
   testWidgets(
     "the meeting's stripe runs down the whole card, from the attendance rate "

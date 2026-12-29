@@ -1,6 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/answer_draft_store.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_session_storage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/offline_mark_queue.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_draft_id.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_session_tokens.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/queued_mark.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/seen_question.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/stored_answer_draft.dart';
 import 'package:firebase_auth/firebase_auth.dart' as firebase_auth;
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -149,7 +167,7 @@ void main() {
         day: '2026-12-10',
         itemKey: 'q_1',
       );
-      await AnswerDraftStore().write(
+      await AnswerDraftStore(loggingService: FakeLoggingService()).write(
         id,
         const StoredAnswerDraft(
           draft: AnswerDraft(text: 'كلام خاص'),
@@ -163,7 +181,10 @@ void main() {
       signInAndOutKeepingSessionIn(storage);
       await pumpEventQueue();
 
-      expect(await AnswerDraftStore().read(id), isNull);
+      expect(
+        await AnswerDraftStore(loggingService: FakeLoggingService()).read(id),
+        isNull,
+      );
     });
 
     test('from any screen sends the marks queued offline to the Core while '

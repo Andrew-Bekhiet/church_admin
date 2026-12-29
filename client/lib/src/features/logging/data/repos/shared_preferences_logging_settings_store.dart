@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_settings_store.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class SharedPreferencesLoggingSettingsStore implements LoggingSettingsStore {

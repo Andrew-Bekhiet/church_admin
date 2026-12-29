@@ -1,10 +1,25 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/dot_field.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/logical_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/user_management/application/manage_users_state.dart';
+import 'package:church_admin/src/features/user_management/application/manage_users_view.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 
 class ManageUsersCubit extends Cubit<ManageUsersState> {
+  static const searchTrackingDebounce = Duration(milliseconds: 500);
   static const int _pageSize = 1000;
 
   final BehaviorSubject<String?> _search = BehaviorSubject.seeded(null);
@@ -34,20 +49,17 @@ class ManageUsersCubit extends Cubit<ManageUsersState> {
   );
 
   ManageUsersCubit({
-    UsersDAO? usersDao,
-    AnalyticsService? analyticsService,
-    LoggingService? loggingService,
-  }) : _usersDao = usersDao ?? DatabaseService.I.users,
-       _analyticsService = analyticsService ?? AnalyticsService.I,
-       _loggingService = loggingService ?? LoggingService.I,
-       super(const ManageUsersState()) {
+    required this._usersDao,
+    required this._analyticsService,
+    required this._loggingService,
+  }) : super(const ManageUsersState()) {
     _usersSubscription = _users.listen(
       _loadNextPage,
       onError: _reportAndShowLoadError,
     );
 
     _searchTrackingSubscription = _search
-        .debounceTime(HomeSearchCubit.debounceDuration)
+        .debounceTime(searchTrackingDebounce)
         .distinct()
         .whereNotNull()
         .listen(

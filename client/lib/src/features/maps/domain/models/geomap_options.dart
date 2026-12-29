@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'geomap_options.freezed.dart';
@@ -39,13 +46,11 @@ class GeomapOptions with _$GeomapOptions {
 }
 
 enum GeoMapLayer {
-  areas('المناطق'),
-  streets('الشوارع'),
-  families('العائلات'),
-  stores('المتاجر'),
-  persons('المخدومين');
+  areas,
+  streets,
+  families,
+  stores,
+  persons;
 
-  final String label;
-
-  const GeoMapLayer(this.label);
+  String get label => t.maps.optionsSheet.layer(layer: this);
 }

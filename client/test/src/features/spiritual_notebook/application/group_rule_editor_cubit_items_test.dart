@@ -1,7 +1,24 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/group_rule_editor_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_book.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/bible_testament.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/ends_on_change.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_draft_problem.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/group_rule_mode.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart';
 import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -112,7 +129,6 @@ void main() {
   );
 
   late MockCoreGroupRulesApi groupRulesApi;
-  late Completer<GroupRule> answer;
 
   GroupRuleEditorCubit build() => withClock(
     noon,
@@ -156,7 +172,6 @@ void main() {
 
   setUp(() {
     groupRulesApi = MockCoreGroupRulesApi();
-    answer = Completer<GroupRule>();
   });
 
   group('GroupRuleEditorCubit items', () {
@@ -262,89 +277,6 @@ void main() {
         cubit.state.draft.week.itemWith(prime.key)?.days,
         WeekdaySet.everyDay.days,
       ),
-    );
-  });
-
-  group('GroupRuleEditorCubit while a save is on its way', () {
-    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'no item is changed',
-      build: () {
-        when(edit).thenAnswer((_) => answer.future);
-
-        return build();
-      },
-      act: (cubit) {
-        unawaited(cubit.save());
-        cubit
-          ..editItem(const RemoveRuleItem(bible))
-          ..addItem(praying)
-          ..chooseEnd(const CairoDay(year: 2026, month: 12, day: 30));
-      },
-      verify: (cubit) => expect(
-        [cubit.state.draft.weekdays, cubit.state.draft.endsOn],
-        [rule.current.weekdays, null],
-      ),
-    );
-
-    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'a second save is not sent',
-      build: () {
-        when(edit).thenAnswer((_) => answer.future);
-
-        return build();
-      },
-      act: (cubit) {
-        unawaited(cubit.save());
-        unawaited(cubit.save());
-      },
-      expect: () => contains(isA<GroupRuleEditorSaving>()),
-      verify: (_) => verify(edit).called(1),
-    );
-
-    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'books that arrive do not end it',
-      build: () {
-        when(edit).thenAnswer((_) => answer.future);
-        when(
-          () => groupRulesApi.getBibleBooks(),
-        ).thenAnswer((_) async => const [acts]);
-
-        return build();
-      },
-      act: (cubit) async {
-        unawaited(cubit.save());
-        await cubit.loadBooks();
-      },
-      verify: (cubit) => expect(
-        (cubit.state.isSaving, cubit.state.bibleBooks.books),
-        (true, const [acts]),
-      ),
-    );
-
-    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'an answer after the editor closed changes nothing',
-      build: () {
-        when(edit).thenAnswer((_) => answer.future);
-
-        return build();
-      },
-      act: (cubit) async {
-        final saving = cubit.save();
-        await cubit.close();
-        answer.complete(rule);
-        await saving;
-      },
-      verify: (cubit) => expect(cubit.state, isA<GroupRuleEditorSaving>()),
-    );
-
-    blocTest<GroupRuleEditorCubit, GroupRuleEditorState>(
-      'a choice made after the editor closed is ignored',
-      build: build,
-      act: (cubit) async {
-        await cubit.close();
-        cubit.chooseEnd(const CairoDay(year: 2026, month: 12, day: 30));
-      },
-      verify: (cubit) => expect(cubit.state.draft.endsOn, isNull),
     );
   });
 

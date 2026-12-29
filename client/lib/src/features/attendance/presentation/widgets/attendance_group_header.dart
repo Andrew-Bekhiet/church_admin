@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceGroupHeader extends StatelessWidget {
@@ -40,7 +42,12 @@ class AttendanceGroupHeader extends StatelessWidget {
                 child: Text(groupName, style: theme.textTheme.titleSmall),
               ),
               Text(
-                '$presentCount حاضر | $absentCount غائب | $totalCount الكل',
+                Translations.of(context).attendance.groupHeader.counts(
+                  present: presentCount,
+                  absent: absentCount,
+                  total: totalCount,
+                ),
+                key: AttendanceGroupHeaderKeys.counts,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,
                 ),
@@ -51,4 +58,8 @@ class AttendanceGroupHeader extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceGroupHeaderKeys extends WidgetKeys {
+  static const Key counts = ValueKey((AttendanceGroupHeaderKeys, #counts));
 }

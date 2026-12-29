@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits_in_text.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_answer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_in_words.dart';
 import 'package:material_ui/material_ui.dart';
 
 class OwnAnswerCard extends StatelessWidget {
@@ -9,6 +14,8 @@ class OwnAnswerCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
 
@@ -29,10 +36,14 @@ class OwnAnswerCard extends StatelessWidget {
               children: [
                 Text(
                   [
-                    CairoDay.tryParseWire(answer.day)?.dayAndMonth ??
-                        answer.day.withArabicDigits,
-                    answer.visibility.label,
-                  ].where((part) => part.isNotEmpty).join('، '),
+                        CairoDay.tryParseWire(answer.day)?.dayAndMonth ??
+                            answer.day.withArabicDigits,
+                        texts.notebookAnswers.visibility(
+                          visibility: answer.visibility,
+                        ),
+                      ]
+                      .where((part) => part.isNotEmpty)
+                      .join(texts.notebook.listSeparator),
                   style: textTheme.bodySmall?.copyWith(
                     color: colorScheme.onSurfaceVariant,
                   ),

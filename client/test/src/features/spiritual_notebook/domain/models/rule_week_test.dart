@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/reading_spec.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item_edit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_week.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_weekday.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/weekday_set.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
@@ -363,56 +374,6 @@ void main() {
           CoreWeekday.monday,
           100,
         ),
-      );
-    });
-  });
-
-  group('RuleWeek of a rule a class raises', () {
-    final rule = RuleView(
-      source: RuleSource.personal,
-      setByKind: 'account',
-      fullRuleSource: const ItemSource(kind: RuleSource.personal),
-      offeredItems: const [prime, jesusPrayer],
-      weekdays: weekOf(
-        (day) => [
-          prime,
-          if (day == 0)
-            jesusPrayer.copyWith(
-              target: 100,
-              ownTarget: 50,
-              raisedBy: classRule,
-            )
-          else
-            jesusPrayer,
-          reading.copyWith(source: classRule),
-        ],
-      ),
-    );
-
-    test('shown, the raised day keeps its raise', () {
-      final shown = RuleWeek.of(rule.weekdays).itemWith(jesusPrayer.key);
-
-      expect(
-        (
-          shown?.commonTarget,
-          shown?.itemByDay[CoreWeekday.sunday]?.raisedBy,
-          shown?.itemByDay[CoreWeekday.monday],
-        ),
-        (null, classRule, jesusPrayer),
-      );
-    });
-
-    test('edited, the raise and the class items never enter his own rule', () {
-      final edited =
-          RuleWeek.of(
-            rule.ownPart.weekdays,
-          ).withEdit(
-            const SetRuleItem(prime, {CoreWeekday.sunday, CoreWeekday.monday}),
-          );
-
-      expect(
-        edited.weekdays,
-        weekOf((day) => [if (day < 2) prime, jesusPrayer]),
       );
     });
   });

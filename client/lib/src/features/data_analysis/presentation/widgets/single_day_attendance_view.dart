@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/class_attendance_pie_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single-day KPIs are roster-derived, so a day with a roster but zero
@@ -38,7 +43,10 @@ class SingleDayAttendanceView extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
             child: Text(
-              'تفاصيل حسب الاجتماعات',
+              Translations.of(context)
+                  .dataAnalysis
+                  .singleDayView
+                  .breakdownTitle,
               style: textTheme.titleLarge,
             ),
           ),

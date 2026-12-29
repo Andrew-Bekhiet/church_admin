@@ -1,0 +1,22 @@
+reminders:
+  kodas:
+    channelName: إشعارات القداس
+  attendance:
+    queryName: إنذار حضور الاجتماع
+    channelName: إشعارات حضور الاجتماع
+  visit:
+    queryName: إنذار الافتقاد
+    channelName: إشعارات الافتقاد
+  confession:
+    queryName: إنذار الاعتراف
+    channelName: إشعارات الاعتراف
+  birthday:
+    queryName: أعياد الميلاد
+    channelName: إشعارات أعياد الميلاد
+  namesSeparator: "، "
+remoteChannel:
+  name: أخرى
+details:
+  sentTimePattern: "التاريخ: yyyy/M/d\nالساعة: h:m a"
+  openSearchResults: فتح نتائج البحث
+  ok: حسنًا

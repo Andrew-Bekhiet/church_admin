@@ -1,10 +1,10 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The small spinner of an action on its way, in or beside its control.
 class ServantInlineProgress extends StatelessWidget {
   static const double defaultDimension = 16;
   static const double _strokeWidth = 2;
-  static const String _semanticLabel = 'جاري التنفيذ';
   static const double _stillArc = 0.75;
 
   /// The spinner's key.
@@ -38,7 +38,9 @@ class ServantInlineProgress extends StatelessWidget {
           : null,
       strokeWidth: _strokeWidth,
       color: color,
-      semanticsLabel: _semanticLabel,
+      semanticsLabel: Translations.of(
+        context,
+      ).notebook.progressButton.inProgress,
     ),
   );
 }

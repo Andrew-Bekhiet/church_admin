@@ -1,5 +1,9 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_error.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_window.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
 import 'package:collection/collection.dart';
 
 class DatedVersesFormController extends AdvancedFormController {

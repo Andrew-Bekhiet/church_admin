@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 
 typedef DemographicBreakdownEntry = ({
   int? studyYearId,

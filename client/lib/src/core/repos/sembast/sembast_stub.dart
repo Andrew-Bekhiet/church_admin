@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/kv_database.dart';
 import 'package:sembast/sembast.dart';
 
 DatabaseFactory getDatabaseFactory(KvDatabase _) =>
