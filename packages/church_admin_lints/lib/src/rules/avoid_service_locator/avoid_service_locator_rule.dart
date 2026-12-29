@@ -25,12 +25,12 @@ class AvoidServiceLocatorRule extends HouseRule {
     RuleVisitorRegistry registry,
     RuleContext context,
     RuleOptions options,
-  ) => registry.addSimpleIdentifier(
-    this,
-    AvoidServiceLocatorVisitor(
+  ) {
+    final sharedAccessors = _sharedAccessorsByOptions[options] ??=
+        SharedAccessors(options);
+    registry.addSimpleIdentifier(
       this,
-      options,
-      _sharedAccessorsByOptions[options] ??= SharedAccessors(options),
-    ),
-  );
+      AvoidServiceLocatorVisitor(this, options, sharedAccessors),
+    );
+  }
 }
