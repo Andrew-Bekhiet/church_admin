@@ -56,7 +56,12 @@ class AddressFormSection extends StatelessWidget {
                 onTap: state.readOnly
                     ? null
                     : () => _chooseLocationOnMap(context, form.useLocation),
-                child: location == null ? null : const Text('تم تحديد الموقع'),
+                child: location == null
+                    ? null
+                    : const Text(
+                        'تم تحديد الموقع',
+                        key: AddressFormSectionKeys.locationChosen,
+                      ),
               );
             },
           ),
@@ -110,4 +115,8 @@ class AddressFormSection extends StatelessWidget {
 
 abstract final class AddressFormSectionKeys extends WidgetKeys {
   static const Key location = ValueKey((AddressFormSectionKeys, #location));
+  static const Key locationChosen = ValueKey((
+    AddressFormSectionKeys,
+    #locationChosen,
+  ));
 }

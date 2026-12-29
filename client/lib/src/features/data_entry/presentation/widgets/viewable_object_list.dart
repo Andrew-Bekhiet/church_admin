@@ -72,7 +72,12 @@ class _ViewableObjectListState<T extends Viewable>
           final items = snapshot.requireData;
 
           if (items.isEmpty && !objectsController.isLoading) {
-            return const Center(child: Text('لا يوجد بيانات'));
+            return const Center(
+              child: Text(
+                'لا يوجد بيانات',
+                key: ViewableObjectListKeys.emptyMessage,
+              ),
+            );
           } else if (items.isEmpty) {
             return const Center(child: CircularProgressIndicator());
           }
@@ -211,3 +216,10 @@ typedef ItemBuilder<T extends Viewable> = Widget Function(
   T item,
   ViewableObjectWidgetConfig<T>? config,
 );
+
+abstract final class ViewableObjectListKeys extends WidgetKeys {
+  static const Key emptyMessage = ValueKey((
+    ViewableObjectListKeys,
+    #emptyMessage,
+  ));
+}

@@ -3,6 +3,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../material_ui_test_app.dart';
+import '../../shown_texts.dart';
 
 void main() {
   final third = StudyYear(order: 3, name: 'ثالثة');
@@ -47,8 +48,28 @@ void main() {
         class$('ثالثة ب', from: third),
       ]);
 
-      expect(find.text('ثالثة - رابعة'), findsOneWidget);
-      expect(find.text('ثالثة'), findsOneWidget);
+      expect(
+        tester.textIn(
+          find.byKey(
+            ServiceHierarchyClassesKeys.studyYearTitleFor(
+              third,
+              fourth.order,
+            ),
+          ),
+        ),
+        'ثالثة - رابعة',
+      );
+      expect(
+        tester.textIn(
+          find.byKey(
+            ServiceHierarchyClassesKeys.studyYearTitleFor(
+              third,
+              third.order,
+            ),
+          ),
+        ),
+        third.name,
+      );
     },
   );
 

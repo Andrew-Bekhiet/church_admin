@@ -98,6 +98,7 @@ class ImageObjectWidget extends StatelessWidget {
           if (!imageObject.hasImage) {
             return Icon(
               defaultIcon,
+              key: ImageObjectWidgetKeys.defaultIcon,
               size: size,
             );
           }
@@ -159,4 +160,11 @@ class ImageObjectWidget extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ImageObjectWidgetKeys extends WidgetKeys {
+  static const Key defaultIcon = ValueKey((
+    ImageObjectWidgetKeys,
+    #defaultIcon,
+  ));
 }

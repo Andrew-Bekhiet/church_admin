@@ -8,6 +8,7 @@ import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/mock_image_url_cache_service.dart';
 import '../../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../../material_ui_test_app.dart';
+import '../../../../../shown_texts.dart';
 import '../../../../../utils.dart';
 import '../../../application/address/address_form_controller_fixture.dart';
 
@@ -108,11 +109,8 @@ void main() {
     await chooseStreet(tester);
 
     expect(
-      find.descendant(
-        of: find.byKey(AddressFormPlaceFieldsKeys.area),
-        matching: find.text(stMarkArea.name),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(AddressFormPlaceFieldsKeys.areaValue)),
+      stMarkArea.name,
     );
   });
 
@@ -132,11 +130,8 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(
-        of: find.byKey(AddressFormPlaceFieldsKeys.area),
-        matching: find.text(stMinaArea.name),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(AddressFormPlaceFieldsKeys.areaValue)),
+      stMinaArea.name,
     );
   });
 
@@ -166,7 +161,10 @@ void main() {
     await tester.tap(find.byKey(AddressFormSectionKeys.location));
     await tester.pumpAndSettle();
 
-    expect(find.text('تم تحديد الموقع'), findsOneWidget);
+    expect(
+      tester.textIn(find.byKey(AddressFormSectionKeys.locationChosen)),
+      'تم تحديد الموقع',
+    );
   });
 
   testWidgets('the location control is announced as a tappable "الموقع"', (
@@ -194,15 +192,12 @@ void main() {
     await tester.tap(find.byKey(AddressFormSectionKeys.location));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('استخدام العنوان المقترح'));
+    await tester.tap(find.byKey(SuggestedAddressCardKeys.useSuggestion));
     await tester.pumpAndSettle();
 
     expect(
-      find.descendant(
-        of: find.byKey(AddressFormPlaceFieldsKeys.area),
-        matching: find.text(stMarkArea.name),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(AddressFormPlaceFieldsKeys.areaValue)),
+      stMarkArea.name,
     );
   });
 
@@ -290,8 +285,14 @@ void main() {
     await form.validate();
     await tester.pumpAndSettle();
 
-    expect(find.text(AddressFieldError.streetRequired.message), findsOneWidget);
-    expect(find.text(AddressFieldError.areaRequired.message), findsOneWidget);
+    expect(
+      tester.errorIn(find.byKey(AddressFormPlaceFieldsKeys.street)),
+      AddressFieldError.streetRequired.message,
+    );
+    expect(
+      tester.errorIn(find.byKey(AddressFormPlaceFieldsKeys.area)),
+      AddressFieldError.areaRequired.message,
+    );
   });
 
   testWidgets('a read-only address does not open the street selection', (
@@ -337,11 +338,8 @@ void main() {
     await typeHouseCode(tester, '12');
 
     expect(
-      find.descendant(
-        of: find.byType(AddressPreview),
-        matching: find.text('12'),
-      ),
-      findsOneWidget,
+      tester.textIn(find.byKey(AddressPreviewKeys.composedText)),
+      '12',
     );
   });
 

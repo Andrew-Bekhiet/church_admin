@@ -116,6 +116,8 @@ class ImagePickerService {
                           title: const Text('هل تريد حذف الصورة؟'),
                           actions: [
                             FilledButton(
+                              key:
+                                  ImagePickerSourceSheetKeys.declineDeletePhoto,
                               onPressed: () => Navigator.of(context).pop(false),
                               child: const Text('لا'),
                             ),
@@ -227,6 +229,10 @@ abstract final class ImagePickerSourceSheetKeys extends WidgetKeys {
   static const Key deletePhoto = ValueKey((
     ImagePickerSourceSheetKeys,
     #deletePhoto,
+  ));
+  static const Key declineDeletePhoto = ValueKey((
+    ImagePickerSourceSheetKeys,
+    #declineDeletePhoto,
   ));
   static const Key confirmDeletePhoto = ValueKey((
     ImagePickerSourceSheetKeys,

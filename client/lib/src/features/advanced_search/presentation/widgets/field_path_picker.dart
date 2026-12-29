@@ -62,7 +62,10 @@ class FieldPathPicker extends StatelessWidget {
                         (p) => DropdownMenuItem(
                           alignment: Alignment.center,
                           value: p,
-                          child: Text(p.label),
+                          child: Text(
+                            p.label,
+                            key: FieldPathPickerKeys.optionFor(p),
+                          ),
                         ),
                       )
                       .toList(),
@@ -127,4 +130,9 @@ class FieldPathPicker extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class FieldPathPickerKeys extends WidgetKeys {
+  static Key optionFor(FieldMetadata field) =>
+      ValueKey((FieldPathPickerKeys, #optionFor, field.name));
 }

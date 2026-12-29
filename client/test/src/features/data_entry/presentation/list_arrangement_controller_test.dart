@@ -96,7 +96,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text(field.label).last);
+    await tester.tap(find.byKey(FieldPathPickerKeys.optionFor(field)).last);
     await tester.pumpAndSettle();
   }
 

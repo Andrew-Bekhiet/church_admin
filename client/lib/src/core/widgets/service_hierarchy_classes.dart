@@ -42,6 +42,10 @@ class ServiceHierarchyClasses extends StatelessWidget {
                       title: SessionReplayUnmask(
                         child: Text(
                           classes.first.studyYearRangeName ?? studyYear.name,
+                          key: ServiceHierarchyClassesKeys.studyYearTitleFor(
+                            studyYear,
+                            studyYearTo,
+                          ),
                         ),
                       ),
                       expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
@@ -95,4 +99,14 @@ class ServiceHierarchyClasses extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class ServiceHierarchyClassesKeys extends WidgetKeys {
+  static Key studyYearTitleFor(StudyYear studyYear, int? studyYearTo) =>
+      ValueKey((
+        ServiceHierarchyClassesKeys,
+        #studyYearTitleFor,
+        studyYear.order,
+        studyYearTo,
+      ));
 }

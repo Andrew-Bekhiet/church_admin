@@ -14,7 +14,10 @@ class ObjectSaveProgressMessage extends StatelessWidget {
       builder: (_, progress) => Row(
         children: [
           Expanded(
-            child: Text(progress.message),
+            child: Text(
+              progress.message,
+              key: ObjectSaveProgressMessageKeys.message,
+            ),
           ),
           CircularProgressIndicator(
             value: switch (progress) {
@@ -29,4 +32,11 @@ class ObjectSaveProgressMessage extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class ObjectSaveProgressMessageKeys extends WidgetKeys {
+  static const Key message = ValueKey((
+    ObjectSaveProgressMessageKeys,
+    #message,
+  ));
 }
