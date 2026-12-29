@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/utils/arabic_digits.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
 import 'package:church_admin/src/features/spiritual_notebook/domain/models/item_source.dart';
@@ -95,7 +94,7 @@ extension ItemSourceInWords on ItemSource {
   }) => switch (ruleNameIn(texts, known: known)) {
     final rule? => texts.notebookRules.origin.raised(
       rule: rule,
-      target: target.inArabicDigits,
+      target: target,
     ),
     null => null,
   };
