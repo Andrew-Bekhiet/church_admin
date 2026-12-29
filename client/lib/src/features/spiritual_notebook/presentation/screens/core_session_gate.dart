@@ -19,8 +19,8 @@ class CoreSessionGate extends StatefulWidget {
   /// spinner otherwise.
   final NotebookSkeletonShape? loadingShape;
 
-  /// Whether the states before ready show: a loader, or why the notebook is
-  /// out of reach and a way to retry.
+  // Whether the states before ready show: a loader, or why the notebook is
+  // out of reach and a way to retry.
   final bool _showsStatus;
 
   const CoreSessionGate({

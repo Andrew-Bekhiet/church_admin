@@ -162,7 +162,7 @@ class _ServantNotebookViewState extends State<ServantNotebookView> {
     await _readAgain(cubit);
   }
 
-  /// Opens a page that can change what the day holds.
+  // Opens a page that can change what the day holds.
   Future<void> _openThenReadAgain(AppRoute route) async {
     if (_isAway) return;
     _isAway = true;

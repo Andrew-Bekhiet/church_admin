@@ -5,11 +5,11 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
   static const Color _successSeed = Color(0xFF15803D);
   static const Color _warningSeed = Color(0xFFB45309);
 
-  /// The blue of the tree's water (`Notebook.dc.html`).
+  // The blue of the tree's water (`Notebook.dc.html`).
   static const Color _waterSeed = Color(0xFF2F72B3);
 
-  /// The grades' disc and ribbon on the light card, as the owner approved
-  /// them.
+  // The grades' disc and ribbon on the light card, as the owner approved
+  // them.
   static const MedalArtColors _bronzeLight = MedalArtColors(
     disc: Color(0xFFC98A5A),
     ribbon: Color(0xFF9C5F2E),
@@ -27,7 +27,7 @@ class SpiritualNotebookColors extends ThemeExtension<SpiritualNotebookColors> {
     ribbon: Color(0xFF5FA9C2),
   );
 
-  /// The same hues on the dark card, lighter, so the ribbon too keeps 3:1.
+  // The same hues on the dark card, lighter, so the ribbon too keeps 3:1.
   static const MedalArtColors _bronzeDark = MedalArtColors(
     disc: Color(0xFFD9A27A),
     ribbon: Color(0xFFB9804F),

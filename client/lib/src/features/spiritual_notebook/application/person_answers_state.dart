@@ -62,8 +62,8 @@ final class PersonAnswersRetrying extends PersonAnswersLoadFailed {
 class PersonAnswersLoaded extends PersonAnswersState {
   static const int _shownOnPage = 3;
 
-  /// One day's sheet reads no further back than this: each page is a logged
-  /// read, and an old day could be a year of them away.
+  // One day's sheet reads no further back than this: each page is a logged
+  // read, and an old day could be a year of them away.
   static const int _pagesForADay = 4;
 
   /// Newest first, as far as they were read.

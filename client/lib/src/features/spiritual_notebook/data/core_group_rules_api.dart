@@ -6,11 +6,11 @@ import 'package:collection/collection.dart';
 class CoreGroupRulesApi {
   final CoreHttpClient _http;
 
-  /// The book list, read once a session: it is the same for everyone and
-  /// changes only with a Core release.
+  // The book list, read once a session: it is the same for everyone and
+  // changes only with a Core release.
   List<BibleBook>? _bibleBooks;
 
-  /// Read once a session, as the books are.
+  // Read once a session, as the books are.
   List<BookVerseCounts>? _verseCounts;
 
   CoreGroupRulesApi({required this._http});

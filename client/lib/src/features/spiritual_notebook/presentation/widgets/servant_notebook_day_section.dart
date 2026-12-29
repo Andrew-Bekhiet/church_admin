@@ -143,7 +143,6 @@ class ServantNotebookDaySection extends StatelessWidget {
     );
   }
 
-  /// «اتسقت» or «لسه» for a drop done or not; «١ من ٢» for a counted one.
   String _dropSublabel(DayItem item) => switch (item) {
     DayItem(isCheck: true, isCompleted: true) => 'اتسقت',
     DayItem(isCheck: true) => 'لسه',
@@ -151,8 +150,8 @@ class ServantNotebookDaySection extends StatelessWidget {
       '${value.inArabicDigits} من ${target.inArabicDigits}',
   };
 
-  /// A tap toggles a drop done or not, and counts a counted one up to its
-  /// target, then back to none.
+  // A tap toggles a drop done or not, and counts a counted one up to its
+  // target, then back to none.
   int _nextDropValue(DayItem item) => switch (item) {
     DayItem(isCompleted: true) => 0,
     DayItem(isCheck: true) => 1,

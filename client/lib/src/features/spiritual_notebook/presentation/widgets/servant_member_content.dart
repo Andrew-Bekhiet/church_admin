@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 class ServantMemberContent extends StatelessWidget {
   static const double _medalArtSize = 40;
 
-  /// The size a button gives its icon.
+  // The size a button gives its icon.
   static const double _iconSize = 18;
 
   final ResolvedPersonInfo person;

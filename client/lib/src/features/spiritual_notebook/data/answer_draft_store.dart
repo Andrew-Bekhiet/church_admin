@@ -14,8 +14,8 @@ class AnswerDraftStore {
 
   final Future<SharedPreferences> Function() _getPreferences;
 
-  /// One after the other, so a write under way cannot bring back what was
-  /// removed after it.
+  // One after the other, so a write under way cannot bring back what was
+  // removed after it.
   Future<void> _last = Future.value();
 
   AnswerDraftStore({Future<SharedPreferences> Function()? getPreferences})
@@ -89,8 +89,8 @@ class AnswerDraftStore {
       .where((key) => key.startsWith('$_prefix.'))
       .toList();
 
-  /// A draft another version of the app wrote may hold a field of another
-  /// type, which fails as an [Error]: it reads as no draft.
+  // A draft another version of the app wrote may hold a field of another
+  // type, which fails as an [Error]: it reads as no draft.
   StoredAnswerDraft? _decoded(String? raw) {
     if (raw == null) return null;
     try {

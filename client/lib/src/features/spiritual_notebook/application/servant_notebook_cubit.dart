@@ -27,16 +27,16 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   @override
   final Uuid uuid;
 
-  /// The `op_id` of the latest tap on each item of a day: an older tap that
-  /// fails for want of network must not be queued over it.
+  // The `op_id` of the latest tap on each item of a day: an older tap that
+  // fails for want of network must not be queued over it.
   final Map<_ItemOfDay, String> _latestOpIds = {};
 
-  /// The shown day as the Core last sent it, with each tap still waiting
-  /// for its answer drawn over it.
+  // The shown day as the Core last sent it, with each tap still waiting
+  // for its answer drawn over it.
   final OptimisticDay _optimisticDay = OptimisticDay();
 
-  /// The mark being sent for each item of a day: the next tap on the same
-  /// item waits for it, so the Core gets the taps in order.
+  // The mark being sent for each item of a day: the next tap on the same
+  // item waits for it, so the Core gets the taps in order.
   final Map<_ItemOfDay, Future<void>> _sendingMarks = {};
 
   StreamSubscription<CoreProfile>? _profileSubscription;
@@ -233,8 +233,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     }
   }
 
-  /// Sends [mark], tapped while load [loadId] was the latest; while
-  /// earlier marks wait offline, it goes out behind them.
+  // Sends [mark], tapped while load [loadId] was the latest; while
+  // earlier marks wait offline, it goes out behind them.
   Future<void> _sendMark(QueuedMark mark, int loadId) async {
     final hasQueuedMarks = (await _offlineQueue.readAll()).isNotEmpty;
     if (hasQueuedMarks) {
@@ -274,9 +274,9 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     }
   }
 
-  /// The shown day, while an answer to [mark], sent while load [loadId] was
-  /// the latest, may still change it: the day has not loaded again since,
-  /// and it is [mark]'s day.
+  // The shown day, while an answer to [mark], sent while load [loadId] was
+  // the latest, may still change it: the day has not loaded again since,
+  // and it is [mark]'s day.
   ServantNotebookLoaded? _shownDayOf(QueuedMark mark, int loadId) =>
       switch (state) {
         final ServantNotebookLoaded shown
@@ -287,9 +287,9 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
         _ => null,
       };
 
-  /// Sends the offline queue, showing each answer as its own mark's, and
-  /// returns how many marks the Core refused for good; those are no longer
-  /// drawn.
+  // Sends the offline queue, showing each answer as its own mark's, and
+  // returns how many marks the Core refused for good; those are no longer
+  // drawn.
   Future<int> _sendQueuedMarks() async {
     final loadId = _loadSeq;
     final refused = await _offlineQueue.sendQueuedMarksUntilFirstFailure(
@@ -306,11 +306,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     return refused.length;
   }
 
-  /// Shows the Core's [updated] day after [mark], sent while load [loadId]
-  /// was the latest, as [OptimisticDay] draws it. Once the day loaded again
-  /// or another day is shown, the answer changes nothing; while another day
-  /// picked loads, it is only kept. Only the latest tap on an item waters
-  /// the tree or celebrates a streak.
+  // Shows the Core's [updated] day after [mark], sent while load [loadId]
+  // was the latest, as [OptimisticDay] draws it. Once the day loaded again
+  // or another day is shown, the answer changes nothing; while another day
+  // picked loads, it is only kept. Only the latest tap on an item waters
+  // the tree or celebrates a streak.
   void _showMarkAnswer(
     DayView updated, {
     required QueuedMark mark,
@@ -343,8 +343,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     });
   }
 
-  /// Once the network is back, a day that failed to load loads again, after
-  /// the marks kept offline; any other state only sends those marks.
+  // Once the network is back, a day that failed to load loads again, after
+  // the marks kept offline; any other state only sends those marks.
   Future<void> _catchUpAfterReconnect() => switch (state) {
     ServantNotebookLoadFailed(:final selectedDay) => sendQueuedMarksThenLoadDay(
       selectedDay,
@@ -384,7 +384,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     }
   }
 
-  /// [notice] over the shown day; none while no day is shown.
+  // [notice] over the shown day; none while no day is shown.
   ServantNotebookNotified? _notified(ServantNotice notice) => switch (state) {
     final ServantNotebookLoaded loaded => ServantNotebookNotified.from(
       loaded,
@@ -393,8 +393,8 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
     _ => null,
   };
 
-  /// A feature turned off answers 403 `feature_disabled`: reload the profile
-  /// so its `features` hide the notebook.
+  // A feature turned off answers 403 `feature_disabled`: reload the profile
+  // so its `features` hide the notebook.
   void _reloadFeatures() => unawaited(_bootstrap.load(force: true));
 
   @override

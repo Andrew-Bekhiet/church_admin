@@ -22,7 +22,7 @@ class ServantOwnRuleScreen extends StatefulWidget {
 class _ServantOwnRuleScreenState extends State<ServantOwnRuleScreen> {
   late final ServantOwnRuleCubit _cubit = ServantOwnRuleCubit();
 
-  /// None while items of his own are off, so nothing is asked of the Core.
+  // None while items of his own are off, so nothing is asked of the Core.
   OwnItemsCubit? _ownItems;
 
   bool _isEditorOpen = false;

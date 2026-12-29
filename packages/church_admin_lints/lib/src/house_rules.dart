@@ -8,6 +8,7 @@ import 'package:church_admin_lints/src/rules/avoid_returning_closures/avoid_retu
 import 'package:church_admin_lints/src/rules/avoid_verify_only_tests/avoid_verify_only_tests_rule.dart';
 import 'package:church_admin_lints/src/rules/dispose_last/dispose_last_rule.dart';
 import 'package:church_admin_lints/src/rules/dispose_returns_void/dispose_returns_void_rule.dart';
+import 'package:church_admin_lints/src/rules/doc_comment_on_private_member/doc_comment_on_private_member_rule.dart';
 import 'package:church_admin_lints/src/rules/max_file_lines/max_file_lines_rule.dart';
 import 'package:church_admin_lints/src/rules/prefer_bloc_test/prefer_bloc_test_rule.dart';
 import 'package:church_admin_lints/src/rules/prefer_stadium_border/prefer_stadium_border_rule.dart';
@@ -29,5 +30,6 @@ abstract final class HouseRules {
     AvoidDateTimeNowInTestsRule(optionsLoader: optionsLoader),
     PreferBlocTestRule(optionsLoader: optionsLoader),
     AvoidVerifyOnlyTestsRule(optionsLoader: optionsLoader),
+    DocCommentOnPrivateMemberRule(optionsLoader: optionsLoader),
   ];
 }

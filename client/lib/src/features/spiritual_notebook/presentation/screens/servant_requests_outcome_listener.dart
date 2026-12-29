@@ -19,7 +19,7 @@ class ServantRequestsOutcomeListener extends StatelessWidget {
     );
   }
 
-  /// Says what an action did, and reloads the cohorts on a 403.
+  // Says what an action did, and reloads the cohorts on a 403.
   void _report(BuildContext context, ServantRequestsState state) {
     final bootstrap = context.read<SpiritualNotebookBootstrapCubit>();
     if (state

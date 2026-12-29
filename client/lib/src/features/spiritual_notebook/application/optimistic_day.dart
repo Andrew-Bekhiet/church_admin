@@ -16,15 +16,14 @@ typedef _WaitingTap = ({QueuedMark tap, DayView shownBefore});
 /// answer cannot take back a mark still waiting or already answered, and
 /// the day's completion, progress and place in the week come from one day.
 class OptimisticDay {
-  /// The latest tap on each item that the Core has not answered yet, kept
-  /// offline or not, and the day shown before it.
+  // The latest tap on each item that the Core has not answered yet, kept
+  // offline or not, and the day shown before it.
   final Map<_ItemOfDay, _WaitingTap> _waitingTaps = {};
 
-  /// The newest day the Core sent.
   DayView? _coreDay;
 
-  /// The item [_coreDay] answered a write of, when the Core sent it since the
-  /// day started loading again.
+  // The item [_coreDay] answered a write of, when the Core sent it since the
+  // day started loading again.
   String? _answeredSinceReload;
 
   /// The day starts loading again: no tap made before is drawn any more,

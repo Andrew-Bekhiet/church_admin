@@ -27,8 +27,8 @@ extension ProgramItems on List<RuleItem> {
       ),
   ]);
 
-  /// Whether [item] is a program item at no more than the program's target:
-  /// a member has it already.
+  // Whether [item] is a program item at no more than the program's target:
+  // a member has it already.
   bool _alreadyGives(RuleItem item) => any(
     (offered) => offered.key == item.key && item.target <= offered.target,
   );

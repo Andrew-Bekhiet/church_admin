@@ -6,7 +6,7 @@ import '../../../contrast_ratio.dart';
 import 'notebook_contrast.dart';
 
 abstract final class ReadableText {
-  /// WCAG 2.x: text of 24 px, or bold text of 18.66 px, is large.
+  // WCAG 2.x: text of 24 px, or bold text of 18.66 px, is large.
   static const double _largeTextSize = 24;
   static const double _largeBoldTextSize = 18.66;
 

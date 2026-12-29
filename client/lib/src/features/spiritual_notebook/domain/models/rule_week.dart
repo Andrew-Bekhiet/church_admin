@@ -247,7 +247,7 @@ class RuleWeek extends Equatable {
           RuleWeekday(weekday: day.weekday, items: itemsOf(day)),
       ]);
 
-  /// A key asks or shows one thing all week, or the Core refuses the rule.
+  // A key asks or shows one thing all week, or the Core refuses the rule.
   RuleItem _asHeld(RuleItem item) => switch (itemWith(item.key)?.whole) {
     final held? => item.asHeldBy(held),
     null => item,

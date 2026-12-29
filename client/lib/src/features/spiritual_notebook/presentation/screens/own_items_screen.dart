@@ -31,7 +31,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
 
   late final BibleBooksCubit _books = BibleBooksCubit();
 
-  /// None while questions are off, so nothing is asked of the Core.
+  // None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
 
   late final _suggestions = switch (_questions) {
@@ -44,7 +44,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
 
   bool _isItemOpened = false;
 
-  /// Nothing opens over a save, and nothing is saved under what is open.
+  // Nothing opens over a save, and nothing is saved under what is open.
   bool get _isOpenToTaps =>
       context.isCurrentRoute && _cubit.state is! OwnRuleSaving;
 

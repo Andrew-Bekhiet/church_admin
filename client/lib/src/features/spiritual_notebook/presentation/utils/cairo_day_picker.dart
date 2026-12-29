@@ -2,7 +2,7 @@ import 'package:church_admin/church_admin.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract final class CairoDayPicker {
-  /// How far ahead a day may be picked when nothing ends it sooner.
+  // How far ahead a day may be picked when nothing ends it sooner.
   static const int _horizonDays = 730;
 
   static Future<CairoDay?> show(

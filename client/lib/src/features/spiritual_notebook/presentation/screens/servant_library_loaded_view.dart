@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 /// The books, and adding and removing them for the priest.
 class ServantLibraryLoadedView extends StatelessWidget {
-  /// The size a button gives its icon.
+  // The size a button gives its icon.
   static const double _iconSize = 18;
 
   final ServantLibraryLoaded state;

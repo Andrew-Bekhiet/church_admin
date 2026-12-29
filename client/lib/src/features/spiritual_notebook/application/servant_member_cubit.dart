@@ -244,7 +244,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     fail: fail,
   );
 
-  /// Sends one write; a second waits until the first is answered.
+  // Sends one write; a second waits until the first is answered.
   Future<void> _write<P extends ServantMemberState, T>(
     P current, {
     required Object action,
@@ -270,7 +270,7 @@ class ServantMemberCubit extends Cubit<ServantMemberState>
     );
   }
 
-  /// The page as it stands; [before] when it has been replaced.
+  // The page as it stands; [before] when it has been replaced.
   P _pageNow<P extends ServantMemberState>(P before) => switch (state) {
     final P page => page,
     _ => before,

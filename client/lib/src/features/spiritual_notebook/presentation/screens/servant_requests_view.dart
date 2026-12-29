@@ -207,8 +207,8 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
     await _cubit.rejectLink(request);
   }
 
-  /// «تمام، سيبه» at once, «شيله من الفصل» once confirmed; the card shows
-  /// which one is on its way.
+  // «تمام، سيبه» at once, «شيله من الفصل» once confirmed; the card shows
+  // which one is on its way.
   Future<void> _decideJoined(
     LinkRequest request,
     ServantJoinedByLinkAction action,
@@ -258,7 +258,7 @@ class _ServantRequestsViewState extends State<ServantRequestsView> {
     ).showSnackBar(const SnackBar(content: Text('تم نسخ لينك الدعوة')));
   }
 
-  /// Shares the link; a phone with nothing to share it to leaves it as is.
+  // Shares the link; a phone with nothing to share it to leaves it as is.
   void _shareInvite(CoreCohort cohort, String link) => ShareService.I
       .shareText('انضم لفصل ${cohort.name} في تطبيق خين اتفي:\n$link')
       .ignore();

@@ -29,9 +29,9 @@ class UserPreferencesService extends BlocObserver {
 
   UserPreferences? _acknowledgedPreferences;
 
-  /// The signed-in user's preferences lag a write the server already
-  /// acknowledged until the next user data refresh, while the acknowledged
-  /// write is no longer pending, so the newer of the two is the server's state.
+  // The signed-in user's preferences lag a write the server already
+  // acknowledged until the next user data refresh, while the acknowledged
+  // write is no longer pending, so the newer of the two is the server's state.
   UserPreferences? get _serverPreferences {
     final user = _authBloc.currentUserData;
     final userPreferences = user?.preferences;

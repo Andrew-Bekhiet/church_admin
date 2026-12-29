@@ -28,8 +28,8 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView>
     with OpensOnePageAtATime {
   late final ServantCohortCubit _cubit = ServantCohortCubit();
 
-  /// Cohorts whose points board answered 403 `feature_disabled`: their board
-  /// card is hidden.
+  // Cohorts whose points board answered 403 `feature_disabled`: their board
+  // card is hidden.
   final Set<String> _cohortsWithBoardOff = {};
   bool _isSheetOpen = false;
 
@@ -75,7 +75,6 @@ class _ServantCohortFollowUpViewState extends State<ServantCohortFollowUpView>
     );
   }
 
-  /// «شجّع المحتاجين» is for a class or a service with someone who needs it.
   bool _mayEncourageAll(ServantCohortState state) =>
       !widget.cohort.isServantsCohort &&
       state is ServantCohortLoaded &&

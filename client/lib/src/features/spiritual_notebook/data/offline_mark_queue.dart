@@ -129,8 +129,8 @@ class OfflineMarkQueue {
     _ => false,
   };
 
-  /// Applies [update] to the stored marks one change at a time, so a mark
-  /// queued while another is being removed is never lost.
+  // Applies [update] to the stored marks one change at a time, so a mark
+  // queued while another is being removed is never lost.
   Future<void> _change(
     List<QueuedMark> Function(List<QueuedMark> marks) update,
   ) {

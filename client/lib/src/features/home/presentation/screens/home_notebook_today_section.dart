@@ -87,8 +87,8 @@ class _HomeNotebookTodaySectionState extends State<HomeNotebookTodaySection> {
     );
   }
 
-  /// Opens «نوتتي», then shows today again: the servant may have marked it
-  /// there.
+  // Opens «نوتتي», then shows today again: the servant may have marked it
+  // there.
   Future<void> _openNotebook(BuildContext context) async {
     await const ServantNotebookRoute().pushForResult<void>(context);
     if (!mounted) return;

@@ -28,7 +28,6 @@ class HomeDailyDataRepository {
   final Clock _clock;
   final SyncKVStore<Map> _currentIndexes;
 
-  /// Coptic calendar data, indexed by month, then day
   final List<List<String>> _sneksarData;
   final List<String> _versesData;
   final List<String> _sayingData;

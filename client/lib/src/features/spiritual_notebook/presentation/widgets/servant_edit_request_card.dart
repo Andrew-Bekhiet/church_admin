@@ -148,8 +148,8 @@ class ServantEditRequestCard extends StatelessWidget {
     );
   }
 
-  /// Church Admin's value for a field the Core keeps none of, else the
-  /// Core's.
+  // Church Admin's value for a field the Core keeps none of, else the
+  // Core's.
   String? _currentValueOf(EditRequestField field) =>
       switch (churchAdminRecord) {
         final record? when field.isHeldOnlyByChurchAdmin =>

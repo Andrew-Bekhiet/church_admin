@@ -35,7 +35,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
   final _textError = GlobalKey();
   bool _isTakingDraft = false;
 
-  /// The day holding his answer, if the screen is still there once saved.
+  // The day holding his answer, if the screen is still there once saved.
   DayView? _savedDay;
 
   @override
@@ -169,7 +169,7 @@ class _AnswerQuestionScreenState extends State<AnswerQuestionScreen> {
     if (!_isTakingDraft) _cubit.edit(_form.draft);
   }
 
-  /// Fills both fields from [draft]; half of it is not an edit of his.
+  // Fills both fields from [draft]; half of it is not an edit of his.
   void _take(AnswerDraft draft) {
     _isTakingDraft = true;
     _form.fillFrom(draft);

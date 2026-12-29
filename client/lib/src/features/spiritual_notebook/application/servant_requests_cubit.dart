@@ -16,15 +16,15 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
   final Uuid uuid;
   List<CoreCohort> _cohorts = const [];
 
-  /// The invite links made on this screen, by class id: a new list of his
-  /// classes keeps them.
+  // The invite links made on this screen, by class id: a new list of his
+  // classes keeps them.
   Map<String, CohortInvite> _invites = const {};
   int _loadSeq = 0;
 
-  /// Told how many requests a decision took off the list.
+  // Told how many requests a decision took off the list.
   final void Function(int count)? _onDecided;
 
-  /// Told when how many a decision took off cannot be known.
+  // Told when how many a decision took off cannot be known.
   final VoidCallback? _onDecidedCountUnknown;
 
   CoreApiException? _unreportedFailure;
@@ -203,8 +203,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     },
   );
 
-  /// Lists the requests of the classes shown, unless another load started
-  /// meanwhile; [report] then wraps the new list.
+  // Lists the requests of the classes shown, unless another load started
+  // meanwhile; [report] then wraps the new list.
   Future<void> _reload({
     ServantRequestsLoaded Function(ServantRequestsLoaded fresh)? report,
   }) async {
@@ -228,8 +228,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     _reportFailureIfListReady();
   }
 
-  /// Sends approve-all to each class, each with its own `op_id`, and adds
-  /// up what they confirmed; the first failure is kept.
+  // Sends approve-all to each class, each with its own `op_id`, and adds
+  // up what they confirmed; the first failure is kept.
   Future<({int approved, CoreApiException? failure, bool isCountUnknown})>
   _approveAllIn(ServantRequestsLoaded loaded) async {
     int approved = 0;
@@ -273,7 +273,7 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     );
   }
 
-  /// [_submit] for a decision on a request, then tells the owner.
+  // [_submit] for a decision on a request, then tells the owner.
   Future<void> _decide<T>({
     required ServantRequestsAction action,
     required Object? content,
@@ -298,10 +298,10 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     );
   }
 
-  /// Sends one action on the shown list. A second waits until the first is
-  /// answered. A 409 (decided the other way meanwhile) or a 404 lists the
-  /// requests again. Gives back how the Core answered, or null when nothing
-  /// was sent.
+  // Sends one action on the shown list. A second waits until the first is
+  // answered. A 409 (decided the other way meanwhile) or a 404 lists the
+  // requests again. Gives back how the Core answered, or null when nothing
+  // was sent.
   Future<({CoreApiException? failure})?> _submit<T>({
     required ServantRequestsAction action,
     required Object? content,
@@ -366,8 +366,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     emit(ServantRequestsActionFailed.from(current, error));
   }
 
-  /// Whether the Core may have decided, or someone else had, so that only
-  /// counting again says how many wait.
+  // Whether the Core may have decided, or someone else had, so that only
+  // counting again says how many wait.
   bool _mayHaveDecided(CoreApiException error) =>
       error.isAnswerLost ||
       error is CoreConflictException ||
@@ -381,8 +381,8 @@ class ServantRequestsCubit extends Cubit<ServantRequestsState>
     }
   }
 
-  /// Whether the action started on load [loadId] is still the one shown: a
-  /// list loaded meanwhile replaced it.
+  // Whether the action started on load [loadId] is still the one shown: a
+  // list loaded meanwhile replaced it.
   bool _isSubmittingOn(int loadId) =>
       state is ServantRequestsSubmitting && loadId == _loadSeq;
 

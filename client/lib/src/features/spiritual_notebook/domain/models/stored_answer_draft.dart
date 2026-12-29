@@ -8,8 +8,8 @@ part 'stored_answer_draft.g.dart';
 @Freezed(copyWith: false, toStringOverride: false)
 @coreFromAndToJson
 class StoredAnswerDraft with _$StoredAnswerDraft {
-  /// One that cannot be read matches no question, so he is told and his words
-  /// are kept.
+  // One that cannot be read matches no question, so he is told and his words
+  // are kept.
   static Object _objectOrEmpty(Map<dynamic, dynamic> json, String key) =>
       CoreJson.objectOrNull(json, key) ?? <String, dynamic>{};
 

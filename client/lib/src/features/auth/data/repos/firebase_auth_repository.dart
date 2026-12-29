@@ -22,7 +22,6 @@ class FirebaseAuthRepository implements AuthRepository {
 
   final firebase_auth.FirebaseAuth _auth;
 
-  /// Work that needs the user still signed in, done before every sign-out.
   final Future<void> Function() _beforeSignOut;
 
   @override

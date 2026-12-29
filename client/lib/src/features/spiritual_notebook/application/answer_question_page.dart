@@ -136,7 +136,7 @@ class AnswerQuestionPage extends Equatable {
         : AnswerQuestionChanged(page);
   }
 
-  /// The answer of [item] the words were not written over, if it has one.
+  // The answer of [item] the words were not written over, if it has one.
   DayAnswer? _newerIn(DayItem item) => switch (item.answer) {
     final answer? when AnswerDraft.of(answer) != base => answer,
     _ => null,

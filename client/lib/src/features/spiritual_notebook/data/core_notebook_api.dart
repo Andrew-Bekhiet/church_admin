@@ -3,7 +3,7 @@ import 'package:church_admin/church_admin.dart';
 class CoreNotebookApi {
   final CoreHttpClient _http;
 
-  /// The last program answer per program id, with the `ETag` it came with.
+  // The last program answer per program id, with the `ETag` it came with.
   final Map<String, ({String etag, ProgramCatalog catalog})> _cachedPrograms =
       {};
 
@@ -251,7 +251,7 @@ class CoreNotebookApi {
     return ClaimCodeResult.fromJson(response.data ?? const {});
   }
 
-  /// `/v1/profiles/{profileId}/…`, each segment percent-encoded.
+  // `/v1/profiles/{profileId}/…`, each segment percent-encoded.
   String _profilePath(String profileId, [List<String> rest = const []]) =>
       CoreHttpClient.pathOf(['profiles', profileId, ...rest]);
 }

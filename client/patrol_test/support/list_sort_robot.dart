@@ -151,8 +151,8 @@ class ListSortRobot {
         ),
       );
 
-  /// A sort written back by the app names a redirected field with its alias
-  /// and label, which the seeded defaults leave out; neither changes the sort.
+  // A sort written back by the app names a redirected field with its alias
+  // and label, which the seeded defaults leave out; neither changes the sort.
   Object? _withoutDisplayNames(Object? json) => switch (json) {
     final Map<Object?, Object?> map => {
       for (final MapEntry(:key, :value) in map.entries)
@@ -219,8 +219,8 @@ class ListSortRobot {
     }
   }
 
-  /// While a pushed screen animates in, the screen below it is still on
-  /// stage with the same keys; the route pushed last is built last.
+  // While a pushed screen animates in, the screen below it is still on
+  // stage with the same keys; the route pushed last is built last.
   Finder _onTopScreen(Finder finder) => find.descendant(
     of: find.byWidgetPredicate((widget) => widget is ViewObjectDetails).last,
     matching: finder,
@@ -234,9 +234,9 @@ class ListSortRobot {
     await _scrollTabsIntoView();
   }
 
-  /// The tabs sit below the expanded app bar and the screen's details, out of
-  /// the built area on screens with long details. Jumping the outer scroll to
-  /// its end pins them under the app bar, past the screen's scroll snapping.
+  // The tabs sit below the expanded app bar and the screen's details, out of
+  // the built area on screens with long details. Jumping the outer scroll to
+  // its end pins them under the app bar, past the screen's scroll snapping.
   Future<void> _scrollTabsIntoView() async {
     final screenBody = await tester.waitFor(
       _onTopScreen(find.byType(NestedScrollView)),

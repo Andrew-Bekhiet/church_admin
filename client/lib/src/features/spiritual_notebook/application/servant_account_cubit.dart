@@ -19,7 +19,7 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
   @override
   final Uuid uuid;
 
-  /// Inbox items being marked read: a second tap must not count twice.
+  // Inbox items being marked read: a second tap must not count twice.
   final Set<String> _markingReadIds = {};
 
   StreamSubscription<CoreProfile>? _profileSubscription;
@@ -95,9 +95,9 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     }
   }
 
-  /// The Core lists verses reminders with no title, so their names come from
-  /// the rule. Only names change once it answers, so a write made meanwhile
-  /// stays; a rule that cannot be read changes nothing.
+  // The Core lists verses reminders with no title, so their names come from
+  // the rule. Only names change once it answers, so a write made meanwhile
+  // stays; a rule that cannot be read changes nothing.
   Future<void> _nameVersesReminders(String profileId, int loadId) async {
     final hasVerses =
         _loaded?.itemReminders.any(
@@ -298,7 +298,6 @@ class ServantAccountCubit extends Cubit<ServantAccountState>
     );
   }
 
-  /// [notice] over the shown account; none while nothing is shown.
   ServantAccountNotified? _notified(ServantNotice notice) => switch (_loaded) {
     final loaded? => ServantAccountNotified.from(loaded, notice),
     null => null,

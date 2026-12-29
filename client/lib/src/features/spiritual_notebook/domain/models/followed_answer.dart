@@ -7,8 +7,8 @@ part 'followed_answer.g.dart';
 @Freezed(copyWith: false, toStringOverride: false)
 @coreFromJson
 class FollowedAnswer with _$FollowedAnswer {
-  /// Words the Core does not mark as shared never enter the app, whatever it
-  /// sends with them.
+  // Words the Core does not mark as shared never enter the app, whatever it
+  // sends with them.
   static Object? _sharedText(Map<dynamic, dynamic> json, String key) =>
       json['shared'] == true ? json[key] : null;
 

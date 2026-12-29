@@ -123,8 +123,8 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     );
   }
 
-  /// His rule and his items as the Core holds them; none when they could not
-  /// be read, which is then said.
+  // His rule and his items as the Core holds them; none when they could not
+  // be read, which is then said.
   Future<(RuleView, OwnItems)?> _readBeforeSaving(
     OwnRuleEditing before,
   ) async {
@@ -190,7 +190,7 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     if (isRefused) await _readAgain(before);
   }
 
-  /// His edits, put on the items as the Core has them now.
+  // His edits, put on the items as the Core has them now.
   Future<void> _readAgain(OwnRuleEditing before) async {
     if (isClosed) return;
     try {
@@ -229,8 +229,8 @@ class OwnRuleCubit extends Cubit<OwnRuleState>
     ),
   );
 
-  /// His own questions are read by him alone and earn nothing, and his own
-  /// verses carry no message to himself.
+  // His own questions are read by him alone and earn nothing, and his own
+  // verses carry no message to himself.
   RuleItem _asOwnItem(RuleItem item) => item.copyWith(
     question: switch (item.question) {
       final question? => _asOwnQuestion(question),

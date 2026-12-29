@@ -9,7 +9,7 @@ part 'group_rule.g.dart';
 @coreModel
 @coreFromJson
 class GroupRule with _$GroupRule {
-  /// The audiences at [key], skipping any this version does not know.
+  // The audiences at [key], skipping any this version does not know.
   static Object? _knownAudiences(Map<dynamic, dynamic> json, String key) =>
       CoreJson.list(json, key)
           ?.where((raw) => GroupAudience.values.any((v) => v.wireName == raw))

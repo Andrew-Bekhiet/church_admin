@@ -40,7 +40,7 @@ class _GroupRuleEditorScreenState extends State<GroupRuleEditorScreen> {
   final GlobalKey _problemKey = GlobalKey();
   bool _isOnStandingQuestions = false;
 
-  /// None while questions are off, so nothing is asked of the Core.
+  // None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
 
   late final _suggestions = switch (_questions) {

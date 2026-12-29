@@ -12,7 +12,7 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
       _givenQuestionsApi ??
       globalProviderContainer.read(coreQuestionsApiProvider);
 
-  /// Asked at each request: what turns them off may do so under an open page.
+  // Asked at each request: what turns them off may do so under an open page.
   final bool Function() _areAnswersAsked;
   Future<void>? _reading;
 
@@ -88,8 +88,8 @@ class PersonAnswersCubit extends Cubit<PersonAnswersState> {
     }
   }
 
-  /// A screen may outlive the page that owns this cubit, and ask after it
-  /// is closed.
+  // A screen may outlive the page that owns this cubit, and ask after it
+  // is closed.
   Future<void> _oneAtATime(Future<void> Function() read) => isClosed
       ? Future.value()
       : _reading ??= (_areAnswersAsked() ? read() : _hide()).whenComplete(() {
