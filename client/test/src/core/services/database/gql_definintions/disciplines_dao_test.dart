@@ -1,7 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines/__generated__/fragments.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata_dao.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
+import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_links.dart';
+import 'package:church_admin/src/features/people/domain/models/qualification.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
 import 'package:rxdart/rxdart.dart';
@@ -44,6 +54,8 @@ void main() {
           cache: GraphQLCache(),
           autoChangeFetchPolicy: false,
         ),
+        loggingService: FakeLoggingService(),
+        queryableFields: const QueryableFields.all(),
       ),
     ),
     AnalyticsService(const [], FakeLoggingService()),

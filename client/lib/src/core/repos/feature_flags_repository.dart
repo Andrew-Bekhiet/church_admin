@@ -1,13 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/domain/models/logging_settings.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:firebase_remote_config/firebase_remote_config.dart';
 import 'package:flutter/foundation.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 class FeatureFlagsRepository {
-  static FeatureFlagsRepository get I =>
-      globalProviderContainer.read(featureFlagsRepoProvider);
-
   static const Duration averageMonthDuration = Duration(days: 30);
 
   static const String latestVersionKey = 'latestVersion';
@@ -162,17 +161,20 @@ class FeatureFlagsRepository {
       spiritualNotebookGroupRulesKey: false,
       spiritualNotebookRuleQuestionsKey: false,
       allowAddingCustomObjectsKey: [
-        advancedQueriesMetadata.district.name,
-        advancedQueriesMetadata.college.name,
-        advancedQueriesMetadata.school.name,
-        advancedQueriesMetadata.qualification.name,
-        advancedQueriesMetadata.discipline.name,
-        advancedQueriesMetadata.job.name,
-        advancedQueriesMetadata.personType.name,
-        advancedQueriesMetadata.church.name,
-        advancedQueriesMetadata.father.name,
-        advancedQueriesMetadata.hobby.name,
-        advancedQueriesMetadata.tag.name,
+        for (final type in [
+          advancedQueriesMetadata.district,
+          advancedQueriesMetadata.college,
+          advancedQueriesMetadata.school,
+          advancedQueriesMetadata.qualification,
+          advancedQueriesMetadata.discipline,
+          advancedQueriesMetadata.job,
+          advancedQueriesMetadata.personType,
+          advancedQueriesMetadata.church,
+          advancedQueriesMetadata.father,
+          advancedQueriesMetadata.hobby,
+          advancedQueriesMetadata.tag,
+        ])
+          type.name,
       ].join(','),
     });
 

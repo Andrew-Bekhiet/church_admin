@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
 import 'package:material_ui/material_ui.dart';
 
 extension RecipientStatusColor on RecipientStatus {

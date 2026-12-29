@@ -8,12 +8,24 @@
 import 'dart:async' as _i2;
 import 'dart:io' as _i6;
 
-import 'package:church_admin/church_admin.dart' as _i4;
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart'
+    as _i7;
+import 'package:church_admin/src/core/domain/entity/viewable.dart' as _i11;
+import 'package:church_admin/src/core/repos/sync_kv_store.dart' as _i4;
+import 'package:church_admin/src/core/services/router/app_route.dart' as _i10;
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart'
+    as _i9;
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart'
+    as _i12;
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart'
+    as _i14;
+import 'package:church_admin/src/features/entity_kit/domain/models/object_image_info.dart'
+    as _i15;
 import 'package:flutter_cache_manager/flutter_cache_manager.dart' as _i5;
 import 'package:kaisel/kaisel.dart' as _i3;
-import 'package:material_ui/material_ui.dart' as _i8;
+import 'package:material_ui/material_ui.dart' as _i13;
 import 'package:mockito/mockito.dart' as _i1;
-import 'package:mockito/src/dummies.dart' as _i7;
+import 'package:mockito/src/dummies.dart' as _i8;
 
 // ignore_for_file: type=lint
 // ignore_for_file: avoid_redundant_argument_values
@@ -69,7 +81,7 @@ class _FakeFile_5 extends _i1.SmartFake implements _i6.File {
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockPaginatableStreamBase<T> extends _i1.Mock
-    implements _i4.PaginatableStreamBase<T> {
+    implements _i7.PaginatableStreamBase<T> {
   @override
   int get pageSize => (super.noSuchMethod(
     Invocation.getter(#pageSize),
@@ -304,8 +316,8 @@ class MockPaginatableStreamBase<T> extends _i1.Mock
       (super.noSuchMethod(
         Invocation.method(#fold, [initialValue, combine]),
         returnValue:
-            _i7.ifNotNull(
-              _i7.dummyValueOrNull<S>(
+            _i8.ifNotNull(
+              _i8.dummyValueOrNull<S>(
                 this,
                 Invocation.method(#fold, [initialValue, combine]),
               ),
@@ -316,8 +328,8 @@ class MockPaginatableStreamBase<T> extends _i1.Mock
               Invocation.method(#fold, [initialValue, combine]),
             ),
         returnValueForMissingStub:
-            _i7.ifNotNull(
-              _i7.dummyValueOrNull<S>(
+            _i8.ifNotNull(
+              _i8.dummyValueOrNull<S>(
                 this,
                 Invocation.method(#fold, [initialValue, combine]),
               ),
@@ -333,10 +345,10 @@ class MockPaginatableStreamBase<T> extends _i1.Mock
   _i2.Future<String> join([String? separator = '']) => (super.noSuchMethod(
     Invocation.method(#join, [separator]),
     returnValue: _i2.Future<String>.value(
-      _i7.dummyValue<String>(this, Invocation.method(#join, [separator])),
+      _i8.dummyValue<String>(this, Invocation.method(#join, [separator])),
     ),
     returnValueForMissingStub: _i2.Future<String>.value(
-      _i7.dummyValue<String>(this, Invocation.method(#join, [separator])),
+      _i8.dummyValue<String>(this, Invocation.method(#join, [separator])),
     ),
   ) as _i2.Future<String>);
 
@@ -394,8 +406,8 @@ class MockPaginatableStreamBase<T> extends _i1.Mock
   _i2.Future<E> drain<E>([E? futureValue]) => (super.noSuchMethod(
     Invocation.method(#drain, [futureValue]),
     returnValue:
-        _i7.ifNotNull(
-          _i7.dummyValueOrNull<E>(
+        _i8.ifNotNull(
+          _i8.dummyValueOrNull<E>(
             this,
             Invocation.method(#drain, [futureValue]),
           ),
@@ -403,8 +415,8 @@ class MockPaginatableStreamBase<T> extends _i1.Mock
         ) ??
         _FakeFuture_1<E>(this, Invocation.method(#drain, [futureValue])),
     returnValueForMissingStub:
-        _i7.ifNotNull(
-          _i7.dummyValueOrNull<E>(
+        _i8.ifNotNull(
+          _i8.dummyValueOrNull<E>(
             this,
             Invocation.method(#drain, [futureValue]),
           ),
@@ -503,55 +515,55 @@ class MockPaginatableStreamBase<T> extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockViewableObjectService extends _i1.Mock
-    implements _i4.ViewableObjectService {
+    implements _i9.ViewableObjectService {
   @override
-  _i3.KaiselRouter<_i4.AppRoute> get router => (super.noSuchMethod(
+  _i3.KaiselRouter<_i10.AppRoute> get router => (super.noSuchMethod(
     Invocation.getter(#router),
-    returnValue: _FakeKaiselRouter_2<_i4.AppRoute>(
+    returnValue: _FakeKaiselRouter_2<_i10.AppRoute>(
       this,
       Invocation.getter(#router),
     ),
-    returnValueForMissingStub: _FakeKaiselRouter_2<_i4.AppRoute>(
+    returnValueForMissingStub: _FakeKaiselRouter_2<_i10.AppRoute>(
       this,
       Invocation.getter(#router),
     ),
-  ) as _i3.KaiselRouter<_i4.AppRoute>);
+  ) as _i3.KaiselRouter<_i10.AppRoute>);
 
   @override
-  void onTap(_i4.Viewable? object) => super.noSuchMethod(
+  void onTap(_i11.Viewable? object) => super.noSuchMethod(
     Invocation.method(#onTap, [object]),
     returnValueForMissingStub: null,
   );
 
   @override
   String? getFormattedValue(
-    _i4.Viewable? object,
-    _i4.FieldMetadata<Object>? field,
+    _i11.Viewable? object,
+    _i12.FieldMetadata<Object>? field,
   ) => (super.noSuchMethod(
     Invocation.method(#getFormattedValue, [object, field]),
     returnValueForMissingStub: null,
   ) as String?);
 
   @override
-  _i8.IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
+  _i13.IconData getDefaultIconFor<T extends Object>([T? imageObject]) =>
       (super.noSuchMethod(
         Invocation.method(#getDefaultIconFor, [imageObject]),
-        returnValue: _i7.dummyValue<_i8.IconData>(
+        returnValue: _i8.dummyValue<_i13.IconData>(
           this,
           Invocation.method(#getDefaultIconFor, [imageObject]),
         ),
-        returnValueForMissingStub: _i7.dummyValue<_i8.IconData>(
+        returnValueForMissingStub: _i8.dummyValue<_i13.IconData>(
           this,
           Invocation.method(#getDefaultIconFor, [imageObject]),
         ),
-      ) as _i8.IconData);
+      ) as _i13.IconData);
 }
 
 /// A class which mocks [ImageUrlCacheService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockImageUrlCacheService extends _i1.Mock
-    implements _i4.ImageUrlCacheService {
+    implements _i14.ImageUrlCacheService {
   @override
   _i4.SyncKVStore<String> get box => (super.noSuchMethod(
     Invocation.getter(#box),
@@ -576,7 +588,7 @@ class MockImageUrlCacheService extends _i1.Mock
   ) as _i5.BaseCacheManager);
 
   @override
-  _i2.Future<_i6.File> getImageFile(_i4.ObjectImageInfo? imageInfo) =>
+  _i2.Future<_i6.File> getImageFile(_i15.ObjectImageInfo? imageInfo) =>
       (super.noSuchMethod(
         Invocation.method(#getImageFile, [imageInfo]),
         returnValue: _i2.Future<_i6.File>.value(
@@ -588,17 +600,17 @@ class MockImageUrlCacheService extends _i1.Mock
       ) as _i2.Future<_i6.File>);
 
   @override
-  _i2.Future<String> getImageUrl(_i4.ObjectImageInfo? imageObject) =>
+  _i2.Future<String> getImageUrl(_i15.ObjectImageInfo? imageObject) =>
       (super.noSuchMethod(
         Invocation.method(#getImageUrl, [imageObject]),
         returnValue: _i2.Future<String>.value(
-          _i7.dummyValue<String>(
+          _i8.dummyValue<String>(
             this,
             Invocation.method(#getImageUrl, [imageObject]),
           ),
         ),
         returnValueForMissingStub: _i2.Future<String>.value(
-          _i7.dummyValue<String>(
+          _i8.dummyValue<String>(
             this,
             Invocation.method(#getImageUrl, [imageObject]),
           ),
@@ -606,7 +618,7 @@ class MockImageUrlCacheService extends _i1.Mock
       ) as _i2.Future<String>);
 
   @override
-  String? getCachedImageUrl(_i4.ObjectImageInfo? imageInfo) =>
+  String? getCachedImageUrl(_i15.ObjectImageInfo? imageInfo) =>
       (super.noSuchMethod(
         Invocation.method(#getCachedImageUrl, [imageInfo]),
         returnValueForMissingStub: null,

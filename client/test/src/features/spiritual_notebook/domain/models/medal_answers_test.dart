@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_category.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_collection.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/medal_condition.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

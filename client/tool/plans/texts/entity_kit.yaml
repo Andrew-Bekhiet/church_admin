@@ -1,0 +1,9 @@
+keys:
+  presentation/screens/edit_object/object_delete_button.dart:
+    حذف: entityKit.editObject.delete
+  presentation/screens/edit_object/object_save_button.dart:
+    حفظ: entityKit.editObject.save
+  presentation/widgets/delete_confirmation_dialog.dart:
+    حذف: entityKit.deleteConfirmationDialog.confirm
+  presentation/widgets/move_out_of_sight_confirmation_dialog.dart:
+    حفظ: entityKit.moveOutOfSightDialog.confirm

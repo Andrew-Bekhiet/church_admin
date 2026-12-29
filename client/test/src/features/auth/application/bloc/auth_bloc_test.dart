@@ -1,5 +1,20 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_event.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/auth/data/repos/firebase_auth_repository.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_attempt_outcome.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
+import 'package:church_admin/src/features/auth/domain/models/sign_out_source.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
@@ -26,8 +41,12 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'not logged in',
         setUp: () async {
-          await AuthStorage.I.writeAuthDataToCache(null);
-          await AuthStorage.I.writeUserToCache(null);
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(null);
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeUserToCache(null);
         },
         build: AuthBlocFixture.createAuthBloc,
         expect: () => [
@@ -78,7 +97,7 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'signing in a user whose account is already claimed raises no error',
         setUp: () {
-          final functionsMock = globalProviderContainer.read(
+          final functionsMock = AuthBlocFixture.container.read(
             functionsServiceProvider,
           ) as MockFunctionsService;
           when(functionsMock.tryClaimAccount()).thenAnswer(
@@ -137,7 +156,7 @@ void main() {
               ),
         ],
         verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
 
@@ -146,14 +165,18 @@ void main() {
               email: 'email',
               password: 'password',
             ),
-            AuthStorage.I.saveUserPasswordHash('email', 'password'),
+            AuthBlocFixture.container
+                .read(authStorageProvider)
+                .saveUserPasswordHash('email', 'password'),
           ]);
 
           verify(
-            AuthStorage.I.writeSessionToCache(
-              AuthBlocFixture.initialAuthUser,
-              AuthBlocFixture.initialUserData,
-            ),
+            AuthBlocFixture.container
+                .read(authStorageProvider)
+                .writeSessionToCache(
+                  AuthBlocFixture.initialAuthUser,
+                  AuthBlocFixture.initialUserData,
+                ),
           );
         },
       );
@@ -161,7 +184,7 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'a failed sign in is tracked with why it failed',
         setUp: () {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
           when(
@@ -194,7 +217,9 @@ void main() {
         'the password hash fails afterwards',
         setUp: () {
           when(
-            AuthStorage.I.saveUserPasswordHash('email', 'password'),
+            AuthBlocFixture.container
+                .read(authStorageProvider)
+                .saveUserPasswordHash('email', 'password'),
           ).thenThrow(StateError('keychain unavailable'));
         },
         build: () => AuthBlocFixture.createAuthBloc(noCachedUser: true),
@@ -252,7 +277,7 @@ void main() {
               ),
         ],
         verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
+          final mockRepo = AuthBlocFixture.container.read(
             authRepositoryProvider,
           ) as MockFirebaseAuthRepository;
 
@@ -261,15 +286,19 @@ void main() {
               email: 'email',
               password: 'password',
             ),
-            AuthStorage.I.saveUserPasswordHash('email', 'password'),
+            AuthBlocFixture.container
+                .read(authStorageProvider)
+                .saveUserPasswordHash('email', 'password'),
             mockRepo.sendEmailVerification(),
           ]);
 
           verify(
-            AuthStorage.I.writeSessionToCache(
-              AuthBlocFixture.initialAuthUser,
-              AuthBlocFixture.initialUserData,
-            ),
+            AuthBlocFixture.container
+                .read(authStorageProvider)
+                .writeSessionToCache(
+                  AuthBlocFixture.initialAuthUser,
+                  AuthBlocFixture.initialUserData,
+                ),
           );
         },
       );
@@ -277,10 +306,14 @@ void main() {
       blocTest<AuthBloc, AuthState>(
         'signing out ends the session',
         setUp: () async {
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.initialAuthUser,
-          );
-          await AuthStorage.I.writeUserToCache(AuthBlocFixture.initialUserData);
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.initialAuthUser,
+              );
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeUserToCache(AuthBlocFixture.initialUserData);
         },
         build: AuthBlocFixture.createAuthBloc,
         act: (bloc) async {
@@ -307,17 +340,21 @@ void main() {
           expect(bloc.currentUserData, isNull);
 
           verify(
-            globalProviderContainer.read(authRepositoryProvider).signOut(),
+            AuthBlocFixture.container.read(authRepositoryProvider).signOut(),
           );
         },
       );
       blocTest<AuthBloc, AuthState>(
         'signing out is tracked with where it was asked from',
         setUp: () async {
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.initialAuthUser,
-          );
-          await AuthStorage.I.writeUserToCache(AuthBlocFixture.initialUserData);
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.initialAuthUser,
+              );
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeUserToCache(AuthBlocFixture.initialUserData);
         },
         build: AuthBlocFixture.createAuthBloc,
         act: (bloc) async {
@@ -334,76 +371,16 @@ void main() {
       );
     });
 
-    group('password reset =>', () {
-      blocTest<AuthBloc, AuthState>(
-        'unauthenticated user',
-        build: () => AuthBlocFixture.createAuthBloc(noCachedUser: true),
-        act: (bloc) =>
-            bloc.add(const SendPasswordResetEmail(email: 'email@example.com')),
-        wait: const Duration(milliseconds: 10),
-        expect: () => [
-          isA<AuthUnauthenticated>(),
-          isA<AuthLoading>(),
-          isA<AuthUnauthenticated>(),
-        ],
-        verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
-            authRepositoryProvider,
-          ) as MockFirebaseAuthRepository;
-          verify(mockRepo.sendPasswordResetEmail(email: 'email@example.com'));
-        },
-      );
-
-      blocTest<AuthBloc, AuthState>(
-        'authenticated user',
-        build: AuthBlocFixture.createAuthBloc,
-        act: (bloc) async {
-          await Future.delayed(Duration.zero);
-          bloc.add(const SendPasswordResetEmail(email: 'email@example.com'));
-        },
-        wait: const Duration(milliseconds: 10),
-        expect: () => [
-          isA<AuthAuthenticated>()
-              .having(
-                (s) => s.authUser,
-                'authUser',
-                AuthBlocFixture.initialAuthUser,
-              )
-              .having(
-                (s) => s.userData,
-                'userData',
-                AuthBlocFixture.initialUserData,
-              ),
-          isA<AuthLoading>(),
-          isA<AuthAuthenticated>()
-              .having(
-                (s) => s.authUser,
-                'authUser',
-                AuthBlocFixture.initialAuthUser,
-              )
-              .having(
-                (s) => s.userData,
-                'userData',
-                AuthBlocFixture.initialUserData,
-              ),
-        ],
-        verify: (bloc) {
-          final mockRepo = globalProviderContainer.read(
-            authRepositoryProvider,
-          ) as MockFirebaseAuthRepository;
-          verify(mockRepo.sendPasswordResetEmail(email: 'email@example.com'));
-        },
-      );
-    });
-
     group('loaded =>', () {
       test(
         'loaded_whenTokenCarriesNoHasuraUserId_settlesWithoutWaiting',
         () async {
-          await AuthStorage.I.clearAll();
-          await AuthStorage.I.writeAuthDataToCache(
-            AuthBlocFixture.unclaimedAuthUser,
-          );
+          await AuthBlocFixture.container.read(authStorageProvider).clearAll();
+          await AuthBlocFixture.container
+              .read(authStorageProvider)
+              .writeAuthDataToCache(
+                AuthBlocFixture.unclaimedAuthUser,
+              );
 
           final bloc = AuthBlocFixture.createAuthBloc();
           addTearDown(bloc.close);

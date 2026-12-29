@@ -1,12 +1,27 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_write_runner.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/mark_send_order.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/optimistic_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_notebook_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/servant_notice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/tree_watering.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_notebook_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/offline_mark_queue.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/queued_mark.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/future_pair_wait.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:rxdart/rxdart.dart';
 import 'package:uuid/uuid.dart';
-
-typedef _ItemOfDay = ({String day, String item});
 
 /// The servant's own notebook: one day and the week strip.
 ///
@@ -27,17 +42,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   @override
   final Uuid uuid;
 
-  // The `op_id` of the latest tap on each item of a day: an older tap that
-  // fails for want of network must not be queued over it.
-  final Map<_ItemOfDay, String> _latestOpIds = {};
-
   // The shown day as the Core last sent it, with each tap still waiting
   // for its answer drawn over it.
   final OptimisticDay _optimisticDay = OptimisticDay();
 
-  // The mark being sent for each item of a day: the next tap on the same
-  // item waits for it, so the Core gets the taps in order.
-  final Map<_ItemOfDay, Future<void>> _sendingMarks = {};
+  final MarkSendOrder _sendOrder = MarkSendOrder();
 
   StreamSubscription<CoreProfile>? _profileSubscription;
   StreamSubscription<bool>? _reconnectSubscription;
@@ -49,20 +58,13 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
   bool get isBeta => _featureFlags.isSpiritualNotebookBeta;
 
   ServantNotebookCubit({
+    required this._notebookApi,
+    required this._offlineQueue,
+    required this._bootstrap,
+    required this._featureFlags,
+    required Stream<bool> connectivity,
     this.uuid = const Uuid(),
-    CoreNotebookApi? notebookApi,
-    OfflineMarkQueue? offlineQueue,
-    SpiritualNotebookBootstrapCubit? bootstrap,
-    FeatureFlagsRepository? featureFlags,
-    Stream<bool>? connectivity,
-  }) : _notebookApi =
-           notebookApi ?? globalProviderContainer.read(coreNotebookApiProvider),
-       _offlineQueue =
-           offlineQueue ??
-           globalProviderContainer.read(offlineMarkQueueProvider),
-       _bootstrap = bootstrap ?? SpiritualNotebookBootstrapCubit.I,
-       _featureFlags = featureFlags ?? FeatureFlagsRepository.I,
-       super(ServantNotebookLoading(selectedDay: CairoDay.today().wire)) {
+  }) : super(ServantNotebookLoading(selectedDay: CairoDay.today().wire)) {
     _profileSubscription = _bootstrap.stream
         .startWith(_bootstrap.state)
         .map((bootstrapState) => bootstrapState.profile)
@@ -73,12 +75,11 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
           _profileId = profile.id;
           unawaited(sendQueuedMarksThenLoadDay(state.selectedDay));
         });
-    _reconnectSubscription =
-        (connectivity ?? ConnectivityService.I.connectivityStream)
-            .distinct()
-            .skip(1)
-            .where((isConnected) => isConnected)
-            .listen((_) => unawaited(_catchUpAfterReconnect()));
+    _reconnectSubscription = connectivity
+        .distinct()
+        .skip(1)
+        .where((isConnected) => isConnected)
+        .listen((_) => unawaited(_catchUpAfterReconnect()));
   }
 
   Future<void> refresh() => sendQueuedMarksThenLoadDay(state.selectedDay);
@@ -181,25 +182,15 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       value: value,
       createdAt: clock.now().toUtc(),
     );
-    final itemOfDay = (day: mark.day, item: mark.item);
-    _latestOpIds[itemOfDay] = mark.opId;
     _optimisticDay.draw(mark, shownBefore: shown.dayView);
     emit(
       shown.copyWith(dayView: shown.dayView.withOptimisticMark(itemKey, value)),
     );
 
-    final previousSend = _sendingMarks[itemOfDay];
-    final sending = Completer<void>();
-    _sendingMarks[itemOfDay] = sending.future;
-    try {
-      await previousSend;
-      await _sendMark(mark, loadId);
-    } finally {
-      sending.complete();
-      if (identical(_sendingMarks[itemOfDay], sending.future)) {
-        unawaited(_sendingMarks.remove(itemOfDay));
-      }
-    }
+    await _sendOrder.sendAfterEarlierTaps(
+      mark,
+      send: () => _sendMark(mark, loadId),
+    );
   }
 
   /// Records [kind] on the day shown. A second tap while one is being
@@ -254,9 +245,7 @@ class ServantNotebookCubit extends Cubit<ServantNotebookState>
       );
       _showMarkAnswer(updated, mark: mark, loadId: loadId);
     } on CoreNetworkException {
-      final isLatestTapOnItem =
-          _latestOpIds[(day: mark.day, item: mark.item)] == mark.opId;
-      if (!isLatestTapOnItem) return;
+      if (!_sendOrder.isLatestTapOnItem(mark)) return;
       await _offlineQueue.enqueue(mark);
       await _showQueuedCount();
     } on CoreApiException catch (error) {

@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_candidate.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_source.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/link_request_tier.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/phone_match.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/link_request_written_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_join_requests_list.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_joined_by_link_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_link_request_card.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -152,7 +163,7 @@ void main() {
       String? textOf(Key key) => tester.widget<Text>(find.byKey(key)).data;
       expect(
         textOf(ServantJoinedByLinkCardKeys.detailFor(joinedLink.id)),
-        joinedLink.written?.summary,
+        joinedLink.written?.summaryIn(t),
       );
       expect(
         textOf(ServantJoinedByLinkCardKeys.tagFor(joinedLink.id)),
@@ -160,7 +171,7 @@ void main() {
       );
       expect(
         textOf(ServantJoinedByLinkCardKeys.detailFor(matchedLink.id)),
-        matchedLink.written?.summary,
+        matchedLink.written?.summaryIn(t),
       );
       expect(
         textOf(ServantJoinedByLinkCardKeys.tagFor(matchedLink.id)),
@@ -238,7 +249,7 @@ void main() {
         isA<Text>().having(
           (label) => label.data,
           'data',
-          LinkRequestTier.high.label,
+          'تطابق قوي',
         ),
       );
       expect(

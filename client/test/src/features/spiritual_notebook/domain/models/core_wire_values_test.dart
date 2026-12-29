@@ -1,4 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_item_type.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_profile_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_push.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_servant_permission.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_role.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/follower_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/program_item_def.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Wire values the Core sends as strings decode tolerantly into enums.

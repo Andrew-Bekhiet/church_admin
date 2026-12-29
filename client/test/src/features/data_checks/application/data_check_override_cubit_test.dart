@@ -1,5 +1,17 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/data_checks_dao.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_cubit.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_error.dart';
+import 'package:church_admin/src/features/data_checks/application/data_check_override_state.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check.dart';
+import 'package:church_admin/src/features/data_checks/domain/models/data_check_override.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -8,6 +20,8 @@ import '../../../fakes/recording_analytics_provider.dart';
 import '../../../utils.dart';
 
 void main() {
+  late ProviderContainer container;
+
   group('DataCheckOverrideCubit', () {
     final incomplete = DataCheck(familyId: 'family', familyCheck: true);
     final markedComplete = incomplete.withUserOverride(
@@ -30,7 +44,7 @@ void main() {
       analytics = RecordingAnalyticsProvider();
       final logging = _MockLoggingService();
       when(() => logging.exception(any())).thenAnswer((_) async {});
-      initGlobalProviderContainer([
+      container = initGlobalProviderContainer([
         loggingServiceProvider.overrideWithValue(logging),
       ]);
     });
@@ -41,6 +55,7 @@ void main() {
           dataCheck: dataCheck,
           dao: dao,
           analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+          loggingService: container.read(loggingServiceProvider),
         );
 
     blocTest<DataCheckOverrideCubit, DataCheckOverrideState>(

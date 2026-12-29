@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,11 +20,11 @@ class ServantWaterToday extends StatelessWidget {
   final ValueChanged<int>? onTap;
 
   /// Names the day the drops belong to: «مية امبارح» for yesterday's.
-  final String title;
+  final String? title;
 
   const ServantWaterToday({
     required this.drops,
-    this.title = 'مية النهارده',
+    this.title,
     this.onTap,
     super.key,
   });
@@ -46,7 +50,7 @@ class ServantWaterToday extends StatelessWidget {
           spacing: 8,
           children: [
             Text(
-              title,
+              title ?? Translations.of(context).notebookDay.water.titleToday,
               key: ServantWaterTodayKeys.title,
               style: textTheme.titleSmall?.copyWith(
                 fontWeight: FontWeight.w700,
@@ -162,7 +166,9 @@ class ServantWaterToday extends StatelessWidget {
       final sublabel? when sublabel.isNotEmpty => '${drop.label} $sublabel',
       _ => drop.label,
     };
-    final status = drop.done ? 'مكتمل' : 'غير مكتمل';
+    final status = drop.done
+        ? t.notebookDay.water.full
+        : t.notebookDay.water.notFull;
 
     return '$text: $status';
   }

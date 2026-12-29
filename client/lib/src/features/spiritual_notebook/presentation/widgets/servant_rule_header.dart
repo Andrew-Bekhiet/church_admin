@@ -1,9 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/left_to_right_text.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_cohort.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/item_source_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_view_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/first_letter.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ServantRuleHeader extends StatelessWidget {
-  static const String _nameless = '؟';
+  static String get _nameless => t.notebookClass.person.unknownInitial;
 
   /// Whose rule it is.
   final String displayName;
@@ -26,12 +34,14 @@ class ServantRuleHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
     final textTheme = TextTheme.of(context);
     final colorScheme = ColorScheme.of(context);
     final setter = ownRule ? rule.setterName : null;
     final detail = setter == null
-        ? rule.setByInWords(ownRule: ownRule)
-        : rule.sinceInWords;
+        ? rule.setByIn(texts, ownRule: ownRule)
+        : rule.sinceIn(texts);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -67,7 +77,11 @@ class ServantRuleHeader extends StatelessWidget {
                     spacing: 4,
                     children: [
                       Text(
-                        setter == null ? displayName : 'قانونك من $setter',
+                        setter == null
+                            ? displayName
+                            : texts.notebookRules.header.yoursFrom(
+                                setter: setter,
+                              ),
                         key: ServantRuleHeaderKeys.heading,
                         style: textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
@@ -84,8 +98,11 @@ class ServantRuleHeader extends StatelessWidget {
                       RuleTag(
                         key: ServantRuleHeaderKeys.sourceTag,
                         label:
-                            rule.fullRuleSource?.origin(known: knownCohorts) ??
-                            rule.source.label,
+                            rule.fullRuleSource?.originIn(
+                              texts,
+                              known: knownCohorts,
+                            ) ??
+                            texts.notebookRules.source(source: rule.source),
                       ),
                     ],
                   ),
@@ -105,8 +122,9 @@ class ServantRuleHeader extends StatelessWidget {
                 color: colorScheme.onPrimaryContainer,
               ),
               title: Text(
-                'قانون جديد يبدأ من '
-                '${upcoming.effectiveDate?.leftToRightDate ?? ''}',
+                texts.notebookRules.header.upcomingFrom(
+                  date: upcoming.effectiveDate?.leftToRightDate ?? '',
+                ),
                 key: ServantRuleHeaderKeys.upcomingStart,
                 style: textTheme.titleSmall?.copyWith(
                   color: colorScheme.onPrimaryContainer,

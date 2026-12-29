@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/contacts/domain/models/family_phone_contact.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
 import 'package:collection/collection.dart';
 import 'package:equatable/equatable.dart';
 

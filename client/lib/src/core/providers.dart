@@ -1,4 +1,47 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/logging/domain/repos/logging_settings_store.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
+import 'package:church_admin/src/core/services/about_app_service.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/device_info_service.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/services/launcher_service.dart';
+import 'package:church_admin/src/core/services/phone_number_service.dart';
+import 'package:church_admin/src/core/services/post_hog_client.dart';
+import 'package:church_admin/src/core/services/router/app_router.dart';
+import 'package:church_admin/src/core/services/router/viewable_object_service.dart';
+import 'package:church_admin/src/core/services/screen_capture_attempts_api.g.dart'
+    show screenCaptureAttempts;
+import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
+import 'package:church_admin/src/core/services/share_service.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/utils/to_coptic_date.dart';
+import 'package:church_admin/src/features/analytics/application/services/analytics_bloc_observer.dart';
+import 'package:church_admin/src/features/analytics/data/repos/post_hog_analytics_provider.dart';
+import 'package:church_admin/src/features/contacts/application/contacts_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_picker_service.dart';
+import 'package:church_admin/src/features/entity_kit/application/image_url_cache_service.dart';
+import 'package:church_admin/src/features/home/application/home_cubit.dart';
+import 'package:church_admin/src/features/home/data/home_daily_data_repository.dart';
+import 'package:church_admin/src/features/home/data/sayings.dart';
+import 'package:church_admin/src/features/home/data/sneksar.dart';
+import 'package:church_admin/src/features/home/data/verses.dart';
+import 'package:church_admin/src/features/logging/application/services/logging_bloc_observer.dart';
+import 'package:church_admin/src/features/logging/data/repos/post_hog_logging_provider.dart';
+import 'package:church_admin/src/features/logging/data/repos/sentry_logging_provider.dart';
+import 'package:church_admin/src/features/logging/data/repos/shared_preferences_logging_settings_store.dart';
+import 'package:church_admin/src/features/places/application/geocoding/geocoder.dart';
+import 'package:church_admin/src/features/places/application/geocoding/nominatim_geocoder.dart';
+import 'package:church_admin/src/features/places/application/location_parsing_service.dart';
+import 'package:church_admin/src/features/screen_capture/application/screen_capture_attempts_recorder.dart';
+import 'package:church_admin/src/features/screen_capture/domain/models/screen_capture_kind.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:device_info_plus/device_info_plus.dart';
@@ -28,19 +71,14 @@ ProviderContainer get globalProviderContainer =>
     _globalProviderContainer ??= ProviderContainer();
 
 @visibleForTesting
-set globalProviderContainer(ProviderContainer? value) =>
-    _globalProviderContainer = value;
-
-@visibleForTesting
 void resetGlobalProviderContainer() {
   _globalProviderContainer?.dispose();
   _globalProviderContainer = null;
 }
 
 @visibleForTesting
-void initGlobalProviderContainer(List<Override> overrides) {
-  globalProviderContainer = ProviderContainer(overrides: overrides);
-}
+ProviderContainer initGlobalProviderContainer(List<Override> overrides) =>
+    _globalProviderContainer = ProviderContainer(overrides: overrides);
 
 final deviceInfoServiceProvider = FutureProvider<DeviceInfoService>(
   (ref) async {
@@ -79,6 +117,7 @@ final connectivityServiceProvider = Provider<ConnectivityService>((ref) {
     connectivityPlugin: ref.watch(connectivityPluginProvider),
     dio: ref.watch(dioProvider),
     secretsService: ref.watch(secretsServiceProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   );
 
   ref.onDispose(service.dispose);
@@ -98,8 +137,13 @@ final loggingServiceProvider = Provider<LoggingService>(
   (ref) {
     final loggingService = LoggingService(
       [
-        SentryLoggingProvider(),
-        PostHogLoggingProvider(ref.watch(postHogClientProvider)),
+        SentryLoggingProvider(
+          secretsService: ref.watch(secretsServiceProvider),
+        ),
+        PostHogLoggingProvider(
+          ref.watch(postHogClientProvider),
+          secretsService: ref.watch(secretsServiceProvider),
+        ),
       ],
       ref.watch(loggingSettingsStoreProvider),
     );
@@ -116,7 +160,12 @@ final postHogClientProvider = Provider<PostHogClient>(
 
 final analyticsServiceProvider = Provider<AnalyticsService>(
   (ref) => AnalyticsService(
-    [PostHogAnalyticsProvider(ref.watch(postHogClientProvider))],
+    [
+      PostHogAnalyticsProvider(
+        ref.watch(postHogClientProvider),
+        secretsService: ref.watch(secretsServiceProvider),
+      ),
+    ],
     ref.watch(loggingServiceProvider),
     isAnalyticsEnabled: () =>
         !kDebugMode && ref.read(featureFlagsRepoProvider).enableAnalytics,
@@ -136,6 +185,7 @@ final userPreferencesServiceProvider = Provider<UserPreferencesService>(
     box: SyncKVStore.fromLoaded(UserPreferencesService.storeName),
     databaseService: ref.watch(databaseServiceProvider),
     authBloc: ref.watch(authBlocProvider),
+    loggingService: ref.watch(loggingServiceProvider),
   ),
 );
 
@@ -169,7 +219,11 @@ final dioProvider = Provider(
 );
 
 final functionsServiceProvider = Provider<FunctionsService>(
-  (ref) => FunctionsService(dio: ref.watch(dioProvider)),
+  (ref) => FunctionsService(
+    dio: ref.watch(dioProvider),
+    secretsService: ref.watch(secretsServiceProvider),
+    firebaseFunctions: ref.watch(firebaseFunctionsProvider),
+  ),
 );
 
 final geocoderProvider = Provider<Geocoder>(
@@ -201,9 +255,9 @@ final screenCaptureAttemptsRecorderProvider =
     );
 
 final viewableObjectServiceProvider = Provider<ViewableObjectService>(
-  (_) => kIsWeb
+  (ref) => kIsWeb
       ? throw Exception('Web version does not support viewing data')
-      : ViewableObjectService(router: $appRouter.router),
+      : ViewableObjectService(router: ref.watch(AppRouter.provider).router),
 );
 
 final baseCacheManagerProvider = Provider<BaseCacheManager>((ref) {
@@ -226,6 +280,7 @@ final baseCacheManagerProvider = Provider<BaseCacheManager>((ref) {
 final imageUrlCacheServiceProvider = Provider<ImageUrlCacheService>(
   (ref) => ImageUrlCacheService(
     cacheManager: ref.watch(baseCacheManagerProvider),
+    functionsService: ref.watch(functionsServiceProvider),
     box: SyncKVStore.fromLoaded<String>(ImageUrlCacheService.storeName),
   ),
 );
@@ -234,16 +289,11 @@ final launcherServiceProvider = Provider<LauncherService>(
   (_) => LauncherService(),
 );
 
-final smsComposerApiProvider = Provider<SmsComposerApi>(
-  (_) => SmsComposerApi(),
-);
-
-final bulkActionsRegistryProvider = Provider<BulkActionsRegistry>(
-  (_) => BulkActionsRegistry.standard,
-);
-
 final locationParsingServiceProvider = Provider<LocationParsingService>(
-  (_) => const LocationParsingService(),
+  (ref) => LocationParsingService(
+    dio: ref.watch(dioProvider),
+    geocoder: ref.watch(geocoderProvider),
+  ),
 );
 
 final packageInfoPluginProvider = FutureProvider<PackageInfo>(

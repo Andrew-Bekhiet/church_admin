@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/services/connectivity_service.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_storage.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/auth/presentation/screens/email_verification_screen.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/settings/application/user_preferences_service.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,6 +19,7 @@ import 'package:mockito/annotations.dart';
 import 'package:mockito/mockito.dart';
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../core/services/router/support/route_guard_inputs_fixture.dart';
 import '../../../../fakes/in_memory_auth_repository.dart';
 import '../../../../utils.dart';
 import '../../support/sign_in_fixture.dart';
@@ -21,6 +35,8 @@ import 'email_verification_screen_test.mocks.dart';
   MockSpec<LoggingService>(),
 ])
 void main() {
+  late ProviderContainer container;
+
   setUpAll(SignInFixture.registerFallbackValues);
   setUp(() => provideDummy<AuthState>(const AuthUnauthenticated()));
 
@@ -83,10 +99,14 @@ void main() {
             _setUpAuthStorage(),
           ];
 
-          initGlobalProviderContainer(overrides);
+          container = initGlobalProviderContainer(overrides);
 
           expect(
-            const EmailVerificationRoute().redirect(),
+            const EmailVerificationRoute().redirect(
+              RouteGuardInputsFixture.lookingAt(
+                container.read(authBlocProvider),
+              ),
+            ),
             const LoginRoute(),
           );
         },
@@ -100,10 +120,14 @@ void main() {
             _setUpAuthStorage(),
           ];
 
-          initGlobalProviderContainer(overrides);
+          container = initGlobalProviderContainer(overrides);
 
           expect(
-            const EmailVerificationRoute().redirect(),
+            const EmailVerificationRoute().redirect(
+              RouteGuardInputsFixture.lookingAt(
+                container.read(authBlocProvider),
+              ),
+            ),
             null,
           );
         },
@@ -117,10 +141,14 @@ void main() {
             _setUpAuthStorage(),
           ];
 
-          initGlobalProviderContainer(overrides);
+          container = initGlobalProviderContainer(overrides);
 
           expect(
-            const EmailVerificationRoute().redirect(),
+            const EmailVerificationRoute().redirect(
+              RouteGuardInputsFixture.lookingAt(
+                container.read(authBlocProvider),
+              ),
+            ),
             isNotNull,
           );
         },

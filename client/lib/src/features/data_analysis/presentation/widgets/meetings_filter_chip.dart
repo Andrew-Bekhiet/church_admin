@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/person_meetings_picker.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter/foundation.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,12 +24,16 @@ class MeetingsFilterChip extends StatelessWidget {
   Widget build(BuildContext context) {
     return ActionChip(
       avatar: const Icon(Symbols.groups, size: 18),
-      label: Text('الاجتماعات (${selected.length}/${meetings.length})'),
+      label: Text(
+        Translations.of(context).dataAnalysis.meetingsFilter
+            .chip(selected: selected.length, total: meetings.length),
+      ),
       onPressed: () => _openPicker(context),
     );
   }
 
   Future<void> _openPicker(BuildContext context) async {
+    final texts = Translations.of(context).dataAnalysis;
     final picked = BehaviorSubject<Set<Meeting>>.seeded(selected.toSet());
 
     final applied = await showModalBottomSheet<List<Meeting>>(
@@ -39,7 +47,7 @@ class MeetingsFilterChip extends StatelessWidget {
           children: [
             ListTile(
               title: Text(
-                'الاجتماعات',
+                texts.meetingsFilter.title,
                 style: TextTheme.of(context).titleLarge,
               ),
             ),
@@ -48,7 +56,7 @@ class MeetingsFilterChip extends StatelessWidget {
                 child: PersonMeetingsPicker(
                   meetings: meetings,
                   selected: picked,
-                  emptyText: 'لا يوجد اجتماعات',
+                  emptyText: texts.meetingsFilter.empty,
                 ),
               ),
             ),
@@ -57,7 +65,7 @@ class MeetingsFilterChip extends StatelessWidget {
               child: FilledButton(
                 onPressed: () =>
                     Navigator.of(context).pop(picked.value.toList()),
-                child: const Text('تطبيق'),
+                child: Text(texts.meetingsFilter.apply),
               ),
             ),
           ],

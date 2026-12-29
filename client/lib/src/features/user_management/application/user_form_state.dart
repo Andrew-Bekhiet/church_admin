@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:equatable/equatable.dart';
 
 sealed class UserFormState with Equatable {

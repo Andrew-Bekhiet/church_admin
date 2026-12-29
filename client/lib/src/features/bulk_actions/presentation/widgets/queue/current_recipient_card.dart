@@ -1,4 +1,11 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/bulk_actions/application/current_chat_state.dart';
+import 'package:church_admin/src/features/bulk_actions/domain/models/recipient.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/recipient_message_editor.dart';
+import 'package:church_admin/src/features/bulk_actions/presentation/widgets/queue/recipient_phone_tile.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -73,7 +80,10 @@ class CurrentRecipientCard extends StatelessWidget {
                                   color: colorScheme.onPrimaryContainer,
                                 ),
                                 Text(
-                                  'فُتحت المحادثة',
+                                  Translations.of(context)
+                                      .bulkActions
+                                      .currentRecipient
+                                      .chatOpened,
                                   style: textTheme.labelMedium?.copyWith(
                                     color: colorScheme.onPrimaryContainer,
                                   ),

@@ -1,16 +1,32 @@
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream.dart';
+import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_response.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/persons_dao.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/core_session_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/spiritual_notebook_bootstrap_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_http_client.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_questions_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_supervision_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/person_directory_resolver.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_config.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_session_tokens.dart';
 import 'package:dio/dio.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_feature_flags_repo.dart';
+import '../../../fakes/mock_auth_bloc.dart';
 import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_image_url_cache_service.dart';
 import '../../../fakes/mock_viewable_object_service.dart';
 import 'fake_core_server.dart';
-
-export 'mock_spiritual_notebook_bootstrap_cubit.dart';
 
 class MockPersonDirectoryResolver extends Mock
     implements PersonDirectoryResolver {}
@@ -67,18 +83,13 @@ abstract final class ClassScreenFixtures {
         ),
       ),
     );
-    final coreServer = Dio()..httpClientAdapter = server ?? FakeCoreServer();
+    final coreServer = CoreHttpClient(
+      dio: Dio()..httpClientAdapter = server ?? FakeCoreServer(),
+      config: CoreApiConfig(baseUri: Uri.parse('https://core.example.test')),
+    );
     initGlobalProviderContainer([
       coreSupervisionApiProvider.overrideWithValue(
-        supervisionApi ??
-            CoreSupervisionApi(
-              http: CoreHttpClient(
-                dio: coreServer,
-                config: CoreApiConfig(
-                  baseUri: Uri.parse('https://core.example.test'),
-                ),
-              ),
-            ),
+        supervisionApi ?? CoreSupervisionApi(http: coreServer),
       ),
       personDirectoryResolverProvider.overrideWithValue(resolver),
       coreSessionCubitProvider.overrideWithValue(session),
@@ -90,8 +101,10 @@ abstract final class ClassScreenFixtures {
           enableSpiritualNotebookRuleQuestions: isQuestionsFlagOn,
         ),
       ),
-      if (questionsApi != null)
-        coreQuestionsApiProvider.overrideWithValue(questionsApi),
+      coreQuestionsApiProvider.overrideWithValue(
+        questionsApi ?? CoreQuestionsApi(http: coreServer),
+      ),
+      authBlocProvider.overrideWithValue(MockAuthBloc()),
       databaseServiceProvider.overrideWithValue(database),
       viewableObjectServiceProvider.overrideWithValue(viewableObjects),
       imageUrlCacheServiceProvider.overrideWithValue(
