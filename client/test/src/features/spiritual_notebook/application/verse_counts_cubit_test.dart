@@ -1,7 +1,10 @@
 import 'dart:async';
 
 import 'package:bloc_test/bloc_test.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/verse_counts_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/verse_counts_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/data/core_group_rules_api.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/book_verse_counts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/fake_core_server.dart';

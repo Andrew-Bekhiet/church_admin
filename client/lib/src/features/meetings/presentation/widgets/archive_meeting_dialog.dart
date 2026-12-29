@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ArchiveMeetingDialog extends StatelessWidget {
@@ -8,24 +11,26 @@ class ArchiveMeetingDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.archiveDialog;
+
     return ConfirmationDialog(
-      title: 'هل تريد أرشفة الاجتماع؟',
+      title: texts.title,
       explanation: [
         if (meeting.hasAutoAttendanceSchedule)
-          'لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.'
+          texts.hiddenAndStopsAutoAttendance
         else
-          'لن يظهر عند تسجيل الحضور.',
-        'يمكنك إلغاء الأرشفة في أي وقت.',
+          texts.hidden,
+        texts.canBeRestored,
       ].join('\n'),
       warning: meeting.isDefault
           ? Text(
               meeting.group == null
-                  ? 'ستبقى الخدمة بدون اجتماع افتراضي.'
-                  : 'ستبقى المجموعة بدون اجتماع افتراضي.',
+                  ? texts.serviceLosesDefault
+                  : texts.groupLosesDefault,
               key: ArchiveMeetingDialogKeys.losesDefaultWarning,
             )
           : null,
-      confirmLabel: 'أرشفة',
+      confirmLabel: texts.confirm,
     );
   }
 }

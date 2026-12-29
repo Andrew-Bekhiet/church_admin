@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_text.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'rule_question.freezed.dart';

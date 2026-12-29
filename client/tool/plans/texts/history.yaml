@@ -1,0 +1,6 @@
+rewritten:
+  "التاريخ: yyyy/M/d{}": the pattern of the date, then the one of the time
+  "التاريخ: yyyy/M/d": the pattern of the date, then the one of the time
+  ? "\nالساعة: h:m a"
+  : the pattern of the date, then the one of the time
+  "الساعة: h:m a": the pattern of the date, then the one of the time

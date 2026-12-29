@@ -1,6 +1,24 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/utils/globals.dart';
+import 'package:church_admin/src/core/widgets/ca_error_dialog.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_actions_cubit.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_action.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_view.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/archive_meeting_dialog.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,6 +30,7 @@ import '../../../../fakes/fake_meetings_dao.dart';
 import '../../../../fakes/fake_services_dao.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
+import '../../../../test_provider_scope.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -86,26 +105,36 @@ void main() {
       analyticsServiceProvider.overrideWithValue(analyticsService),
     ]);
     await tester.pumpWidget(
-      MaterialApp(
-        scaffoldMessengerKey: scaffoldMessengerKey,
-        home: BlocProvider(
-          create: (_) => MeetingActionsCubit(
-            meetings: meetings,
-            services: services,
-            groups: FakeGroupsDAO(),
-            analyticsService: analyticsService,
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp(
+            scaffoldMessengerKey: scaffoldMessengerKey,
+            home: BlocProvider(
+              create: (_) => MeetingActionsCubit(
+                meetings: meetings,
+                services: services,
+                groups: FakeGroupsDAO(),
+                analyticsService: analyticsService,
+              ),
+              child: Scaffold(body: ViewMeetingView(meeting: meeting)),
+            ),
           ),
-          child: Scaffold(body: ViewMeetingView(meeting: meeting)),
         ),
       ),
     );
   }
 
+  Future<void> tapAndSettle(WidgetTester tester, Finder button) async {
+    await tester.tap(button);
+    await tester.pumpAndSettle();
+  }
+
   Future<void> archiveAndConfirm(WidgetTester tester) async {
-    await tester.tap(archiveButton);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, archiveButton);
+    await tapAndSettle(
+      tester,
+      find.byKey(ConfirmationDialogKeys.confirmButton),
+    );
   }
 
   testWidgets('a viewer who may not edit the meeting is offered no action', (
@@ -166,10 +195,8 @@ void main() {
       permissions: recorder,
     );
 
-    await tester.tap(archiveButton);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, archiveButton);
+    await tapAndSettle(tester, find.byKey(ConfirmationDialogKeys.cancelButton));
     expect(meetings.isArchivedByMeetingId, isEmpty);
 
     await archiveAndConfirm(tester);
@@ -187,8 +214,7 @@ void main() {
         permissions: recorder,
       );
 
-      await tester.tap(archiveButton);
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, archiveButton);
 
       expect(find.byKey(ArchiveMeetingDialogKeys.losesDefaultWarning), matcher);
     });
@@ -220,8 +246,7 @@ void main() {
     );
     await archiveAndConfirm(tester);
 
-    await tester.tap(undoButton);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, undoButton);
 
     expect(meetings.isArchivedByMeetingId, {fridayMeeting.id: false});
     expect(services.defaultMeetingIdByServiceId, isEmpty);
@@ -257,8 +282,7 @@ void main() {
     );
     await archiveAndConfirm(tester);
 
-    await tester.tap(undoButton);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, undoButton);
 
     expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
     expect(services.defaultMeetingIdByServiceId, {
@@ -276,8 +300,7 @@ void main() {
     await archiveAndConfirm(tester);
     services.defaultMeetingError = Exception('no connection');
 
-    await tester.tap(undoButton);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, undoButton);
 
     expect(meetings.isArchivedByMeetingId, {sundaySchool.id: false});
     expect(find.byKey(ViewMeetingViewKeys.undoFailedMessage), findsOneWidget);
@@ -306,14 +329,12 @@ void main() {
       permissions: recorderAndServiceEditor,
     );
 
-    await tester.tap(setDefaultButton);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, setDefaultButton);
     expect(services.defaultMeetingIdByServiceId, {
       primary.id: fridayMeeting.id,
     });
 
-    await tester.tap(undoButton);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, undoButton);
     expect(services.defaultMeetingIdByServiceId, {
       primary.id: sundaySchool.id,
     });
@@ -326,8 +347,7 @@ void main() {
       permissions: recorderAndServiceEditor,
     );
 
-    await tester.tap(setDefaultButton);
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, setDefaultButton);
 
     expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsOneWidget);
     expect(undoButton, findsNothing);
@@ -356,10 +376,8 @@ void main() {
       permissions: recorder,
     );
 
-    await tester.tap(archiveButton);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(ConfirmationDialogKeys.cancelButton));
-    await tester.pumpAndSettle();
+    await tapAndSettle(tester, archiveButton);
+    await tapAndSettle(tester, find.byKey(ConfirmationDialogKeys.cancelButton));
 
     expect(analytics.trackedEvents.single, isA<MeetingArchiveDecline>());
   });
@@ -385,12 +403,10 @@ void main() {
       if (button == archiveButton) {
         await archiveAndConfirm(tester);
       } else {
-        await tester.tap(button);
-        await tester.pumpAndSettle();
+        await tapAndSettle(tester, button);
       }
 
-      await tester.tap(undoButton);
-      await tester.pumpAndSettle();
+      await tapAndSettle(tester, undoButton);
 
       final [done, undone] = analytics
           .trackedEventsOf<MeetingActionAttempt>()

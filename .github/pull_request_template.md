@@ -12,7 +12,7 @@
 
 ### Reading order
 
-<!-- The three to six files that carry the design, in the order to read them, each with what to look at there. Leave out leaf widgets, keys, barrel files and renames. -->
+<!-- The three to six files that carry the design, in the order to read them, each with what to look at there. Leave out leaf widgets, keys and renames. -->
 
 1. `path/to/feature_state.dart`: the states and their fields.
 2. `path/to/feature_cubit.dart`: public methods only, against the actions below.

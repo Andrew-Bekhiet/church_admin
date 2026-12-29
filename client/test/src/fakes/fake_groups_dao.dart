@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/groups_dao.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:uuid/uuid.dart' show Uuid;
 

@@ -1,11 +1,19 @@
 import 'dart:io';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/arranged_list_document.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/list_arrangement.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:gql/ast.dart';
 import 'package:gql/language.dart';
 import 'package:mocktail/mocktail.dart';
 
+import '../../fakes/fake_logging_service.dart';
 import 'gql_key_field_checker.dart';
 
 class _MockDBGraphQLClient extends Mock implements DBGraphQLClient {}
@@ -26,7 +34,11 @@ void main() {
       File('lib/src/core/graphql/schema.graphql').readAsStringSync(),
     ),
   );
-  final database = DatabaseService(_MockDBGraphQLClient());
+  final database = DatabaseService(
+    _MockDBGraphQLClient(),
+    queryableFields: const QueryableFields.all(),
+    loggingService: FakeLoggingService(),
+  );
   final metadata = AdvancedQueriesMetadata();
 
   for (final MapEntry(key: type, value: dao) in database.daosByType.entries) {

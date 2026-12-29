@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/meeting_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/auto_attendance_schedule_fields.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/turn_off_refusal.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AutoAttendanceFields extends StatelessWidget {
@@ -8,6 +14,8 @@ class AutoAttendanceFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.editAutoAttendance;
+
     return ListenableBuilder(
       listenable: form.onValuesChanged,
       builder: (context, _) => Column(
@@ -18,10 +26,10 @@ class AutoAttendanceFields extends StatelessWidget {
           AdvancedCheckboxTile<MeetingEditError>(
             key: AutoAttendanceFieldsKeys.isEnabled,
             field: form.isAutoAttendanceEnabled,
-            title: 'تفعيل التسجيل التلقائي بالبصمة',
+            title: texts.enable,
             subtitle: switch (form) {
-              MeetingFormController(removesSavedSchedule: true) => const Text(
-                'سيُحذف الموعد عند الحفظ',
+              MeetingFormController(removesSavedSchedule: true) => Text(
+                texts.scheduleRemoval,
                 key: AutoAttendanceFieldsKeys.scheduleRemoval,
               ),
               MeetingFormController(mayTurnOffAutoAttendance: false) =>

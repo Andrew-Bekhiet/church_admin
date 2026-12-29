@@ -1,0 +1,82 @@
+passage: "${book: String} ${chapter: wholeNumber}: ${verse: wholeNumber}"
+passageRange: "${book: String} ${chapter: wholeNumber}: ${from: wholeNumber} لـ ${to: wholeNumber}"
+ofDay: "آيات ${day: String}"
+read: قريتها
+way(context=VersesWay, param=way):
+  split: قسّم إصحاح
+  byDay: أحدد كل يوم
+sheet:
+  add: ضيف الآيات
+  message: رسالة (لو حابب)
+  messageTooLong: "الرسالة أطول من ${max: wholeNumber} حرف"
+  messageUnreadable: في الرسالة رمز مش هينفع يتحفظ، امسحه
+  pushHour: ساعة الإشعار
+  noPush: من غير إشعار
+  previewOwn: هيظهر لك كده
+  previewMember: هيظهر للمخدوم كده
+picker:
+  chapter: الأصحاح
+  verse: الآية
+  outsideRange: "${field: String} من ${first: wholeNumber} لـ ${last: wholeNumber}"
+split:
+  chapter: الإصحاح
+  perDay: كام آية في اليوم
+  pace(plural, param=count):
+    one: آية في اليوم
+    two: آيتين في اليوم
+    few: "${count: wholeNumber} آيات في اليوم"
+    other: "${count: wholeNumber} آية في اليوم"
+  paceUntil: "${pace: String}، لحد ${day: String}"
+  paceRuleEndsFirst: "${pace: String}، ${ruleEnd: String}"
+  ruleEndsFirst: "القانون هيخلص يوم ${day: String}، قبل ما الإصحاح يخلص"
+  endsOn: "هيخلص يوم ${day: String}"
+  versesInChapter(plural, param=count):
+    one: الإصحاح فيه آية واحدة
+    two: الإصحاح فيه آيتين
+    few: "الإصحاح فيه ${count: wholeNumber} آيات"
+    other: "الإصحاح فيه ${count: wholeNumber} آية"
+  notPossible: مش هينفع تتقسم كده. غيّر الإصحاح أو عدد الآيات أو الأيام.
+  recounted: "الآيات هتتعد من تاني من يوم ${day: String} بالعدد والأيام دول."
+dated:
+  addDay: ضيف يوم
+  editDay: عدّل اليوم
+  removeDay: شيل اليوم
+  submitDay: ضيف اليوم
+  pickDate: اختار التاريخ
+  fromVerse: من آية
+  toVerse: لحد آية
+  ruleIsOver: القانون خلص، مفيش تاريخ ينفع تضيفه
+  atMost: "أقصى حاجة ${max: wholeNumber} يوم"
+  count(plural, param=count):
+    one: يوم واحد
+    two: يومين
+    few: "${count: wholeNumber} أيام"
+    other: "${count: wholeNumber} يوم"
+  noneToCome: "${count: String}، مفيش أيام جاية"
+  next: "${count: String}، الجاي ${day: String}"
+datedError:
+  noDates: ضيف يوم واحد على الأقل
+  beforeFirstDay: "اختار من ${day: String} أو بعده"
+  afterLastDay: "آخر يوم ينفع ${day: String}"
+  dateTaken: التاريخ ده متضاف قبل كده
+  noBook: اختار السفر
+  noVerse: اكتب رقم الآية
+  toBeforeFrom: آخر آية قبل أول آية
+outsideDates:
+  message: "${item: String}: يوم ${day: String} ${bound: String}. غيّر تاريخه أو شيله، أو غيّر ${change: String}."
+  afterLastDay: بعد آخر يوم في القانون
+  beforeFirstDay: قبل أول يوم في القانون
+  beforeChangeStarts: قبل اليوم اللي التعديل بيبدأ منه
+  lastDay: آخر يوم
+  firstDay: أول يوم
+  startDay: يوم البداية
+refused:
+  unnamedItem: الآيات
+  onDay: "${item: String}، يوم ${day: String}"
+  missingVerse: "${item: String}: مفيش آية ${verse: wholeNumber} في الإصحاح ده. افتح البند وعدّلها."
+  joinedVerse: "${item: String}: الآية ${verse: wholeNumber} مكتوبة في سطر واحد مع الآية ${instead: wholeNumber}، اختار ${instead: wholeNumber}."
+  dateBeforeRule: "${item: String}: اليوم ده قبل أول يوم في القانون (${start: String}). غيّر تاريخه أو شيله."
+  startsAfterRule: "${item: String}: الآيات دي بتبدأ بعد أول يوم للتعديل (${start: String}). غيّر أول يوم، أو شيل البند وضيفه من جديد."
+  tooManyDates: "${item: String}: أقصى حاجة ${max: wholeNumber} يوم. شيل من الأيام."
+  notAllowed: "${item: String}: ما اتحفظش. ممكن الآيات تكون مقفولة ${where: String}. شيل بند الآيات وتقدر تحفظ الباقي."
+  other: "${item: String}: الآيات دي ما اتقبلتش. افتح البند وراجعها، أو شيله واحفظ الباقي."

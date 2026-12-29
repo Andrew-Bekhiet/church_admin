@@ -1,7 +1,15 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/copiable_property_widget.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/domain/person_link.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class UserIdentityFields extends StatelessWidget {
+class UserIdentityFields extends ConsumerWidget {
   final UserDraft draft;
   final User? existingUser;
   final UserFormCubit cubit;
@@ -14,7 +22,9 @@ class UserIdentityFields extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement;
+
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16),
       child: Column(
@@ -25,24 +35,24 @@ class UserIdentityFields extends StatelessWidget {
             TextFormField(
               key: UserIdentityFieldsKeys.nameField,
               initialValue: draft.name,
-              decoration: const InputDecoration(labelText: 'الاسم'),
+              decoration: InputDecoration(labelText: texts.userFields.name),
               onChanged: cubit.setName,
             ),
           if (existingUser?.authId != null)
-            CopiablePropertyWidget('البريد الإلكتروني', draft.email)
+            CopiablePropertyWidget(texts.userFields.email, draft.email)
           else
             TextFormField(
               key: UserIdentityFieldsKeys.emailField,
               initialValue: draft.email,
               keyboardType: TextInputType.emailAddress,
-              decoration: const InputDecoration(labelText: 'البريد الإلكتروني'),
+              decoration: InputDecoration(labelText: texts.userFields.email),
               onChanged: cubit.setEmail,
             ),
           if (existingUser?.authId == null &&
               draft.email.isNotEmpty &&
-              FeatureFlagsRepository.I.enableAccountClaimingByEmail)
+              ref.read(featureFlagsRepoProvider).enableAccountClaimingByEmail)
             Text(
-              'سيتم ربط هذا الحساب تلقائياً بأول مستخدم يسجل ويؤكد هذا البريد الإلكتروني',
+              texts.identityFields.claimHint,
               style: TextTheme.of(context).bodySmall?.copyWith(
                 color: ColorScheme.of(context).onSurfaceVariant,
               ),

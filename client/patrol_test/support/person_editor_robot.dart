@@ -1,4 +1,25 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact_label.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/family_phone_contact_menu_button.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/phone_book_card.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contact_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_single_object_selection_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
+import 'package:church_admin/src/features/families/presentation/screens/view_object_details/view_family.dart';
+import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_class.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_service.dart';
+import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_save_button.dart';
+import 'package:church_admin/src/features/people/presentation/screens/edit_person/edit_person_screen.dart';
+import 'package:church_admin/src/features/people/presentation/screens/view_object_details/view_person.dart';
+import 'package:church_admin/src/features/people/presentation/widgets/person/person_edit_household_section.dart';
+import 'package:church_admin/src/features/people/presentation/widgets/person/person_edit_identity_section.dart';
+import 'package:church_admin/src/features/people/presentation/widgets/person/person_edit_memberships_section.dart';
+import 'package:church_admin/src/features/people/presentation/widgets/person_service_selection_page.dart';
+import 'package:church_admin/src/features/places/presentation/widgets/address/address_form_place_fields.dart';
+import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

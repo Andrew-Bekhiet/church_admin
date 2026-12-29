@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/repos/sync_kv_store.dart';
 
 class FakeSyncKVStore<T> implements SyncKVStore<T> {
   FakeSyncKVStore();

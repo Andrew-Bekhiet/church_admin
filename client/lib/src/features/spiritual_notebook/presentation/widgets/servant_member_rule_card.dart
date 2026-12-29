@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,7 +24,7 @@ class ServantMemberRuleCard extends StatelessWidget {
     child: ListTile(
       key: ServantMemberRuleCardKeys.self,
       leading: const Icon(Symbols.assignment),
-      title: const Text('قانونه الروحي'),
+      title: Text(Translations.of(context).notebookClass.member.rule),
       subtitle: switch (summary) {
         final summary? => Text(summary, key: ServantMemberRuleCardKeys.summary),
         null => null,

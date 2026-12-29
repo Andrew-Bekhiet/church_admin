@@ -1,10 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/models/platform_value.dart';
 import 'package:universal_platform/universal_platform.dart';
 
 class CurrentPlatformService {
-  static CurrentPlatformService get I =>
-      globalProviderContainer.read(currentPlatformServiceProvider);
-
   final PlatformValue? _override;
 
   PlatformValue get effectiveValue {

@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_button.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,6 +33,7 @@ class MeetingsBarHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.meetingsBar;
     final attendanceButton = this.attendanceButton;
     final layout = attendanceButton == null
         ? MeetingsBarButtonLayout.iconBesideLabel
@@ -39,7 +42,7 @@ class MeetingsBarHeader extends StatelessWidget {
       key: MeetingsBarHeaderKeys.statistics,
       layout: layout,
       icon: const Icon(Symbols.query_stats),
-      label: 'الاحصائيات',
+      label: texts.statistics,
       onTap: onOpenStatistics,
     );
     final meetings = showsMeetings
@@ -53,8 +56,8 @@ class MeetingsBarHeader extends StatelessWidget {
                 child: const Icon(Symbols.expand_more),
               ),
               label: activeCount == 0
-                  ? 'الاجتماعات'
-                  : 'الاجتماعات (${activeCount.inArabicDigits})',
+                  ? texts.meetings
+                  : texts.meetingsCount(count: activeCount),
               onTap: onToggleMeetings,
             ),
           )

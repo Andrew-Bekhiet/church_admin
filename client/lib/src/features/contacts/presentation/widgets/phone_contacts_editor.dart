@@ -1,5 +1,13 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/services/theming_service.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contact_form_controller.dart';
+import 'package:church_admin/src/features/contacts/application/phone_contacts_edit/phone_contacts_form_controller.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact_error.dart';
+import 'package:church_admin/src/features/contacts/domain/models/phone_contact_label.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/family_phone_contact_menu_button.dart';
+import 'package:church_admin/src/features/contacts/presentation/widgets/phone_contact_field.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,6 +23,7 @@ class PhoneContactsEditor extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).contacts;
     final theme = Theme.of(context);
 
     return AdvancedFieldBuilder<
@@ -38,8 +47,10 @@ class PhoneContactsEditor extends StatelessWidget {
                   Icon(Symbols.contact_phone, color: theme.colorScheme.primary),
                   Text(
                     switch (form) {
-                      PersonPhoneContactsFormController() => 'أرقام الهاتف',
-                      FamilyPhoneContactsFormController() => 'أرقام الأسرة',
+                      PersonPhoneContactsFormController() =>
+                        texts.editor.personTitle,
+                      FamilyPhoneContactsFormController() =>
+                        texts.editor.familyTitle,
                     },
                     style: theme.textTheme.titleMedium,
                   ),
@@ -49,9 +60,9 @@ class PhoneContactsEditor extends StatelessWidget {
                 Text(
                   switch (form) {
                     PersonPhoneContactsFormController() =>
-                      'أضف رقم المخدوم وأرقام والديه',
+                      texts.editor.personEmptyHint,
                     FamilyPhoneContactsFormController() =>
-                      'أضف أرقام الأب والأم وباقي مسؤولي الأسرة',
+                      texts.editor.familyEmptyHint,
                   },
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
@@ -72,7 +83,7 @@ class PhoneContactsEditor extends StatelessWidget {
                         key: PhoneContactsEditorKeys.addButton,
                         style: theme.filledTonalButtonStyleWorkaround,
                         icon: const Icon(Symbols.add),
-                        label: const Text('رقم جديد'),
+                        label: Text(texts.editor.addNumber),
                         onPressed: () =>
                             form.add(const FreePhoneContactLabel(null)),
                       ),
@@ -80,19 +91,22 @@ class PhoneContactsEditor extends StatelessWidget {
                     Expanded(
                       child: FamilyPhoneContactMenuButton(
                         form: form,
-                        label: 'رقم للأسرة',
+                        label: texts.editor.addFamilyNumberFromPerson,
                       ),
                     ),
                   ],
                 ),
                 FamilyPhoneContactsFormController() =>
-                  FamilyPhoneContactMenuButton(form: form, label: 'إضافة رقم'),
+                  FamilyPhoneContactMenuButton(
+                    form: form,
+                    label: texts.editor.addFamilyNumber,
+                  ),
               },
               if (onImportFromContacts != null)
                 OutlinedButton.icon(
                   key: PhoneContactsEditorKeys.importButton,
                   icon: const Icon(Symbols.contacts),
-                  label: const Text('استيراد من جهات الاتصال'),
+                  label: Text(texts.editor.importFromContacts),
                   onPressed: onImportFromContacts,
                 ),
             ],

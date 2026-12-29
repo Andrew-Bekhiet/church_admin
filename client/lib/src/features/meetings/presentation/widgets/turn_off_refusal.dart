@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class TurnOffRefusal extends StatelessWidget {
@@ -6,7 +7,7 @@ class TurnOffRefusal extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Text(
-      'إيقافه يحتاج صلاحية تسجيل كل من يشملهم',
+      Translations.of(context).meetings.editAutoAttendance.turnOffRefusal,
       style: TextTheme.of(
         context,
       ).bodyMedium?.copyWith(color: ColorScheme.of(context).onSurfaceVariant),

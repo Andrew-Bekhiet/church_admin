@@ -1,11 +1,22 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_own_rule_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/custom_item_form.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_editor.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_section.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../test_provider_scope.dart';
 import '../../support/fake_core_server.dart';
 import '../../support/own_rule_screen_harness.dart';
 import '../../support/own_rule_server.dart';
@@ -46,7 +57,13 @@ void main() {
       },
     );
     addTearDown(router.dispose);
-    await tester.pumpWidget(MaterialApp.router(routerConfig: router));
+    await tester.pumpWidget(
+      TestProviderScope(
+        child: TranslationProvider(
+          child: MaterialApp.router(routerConfig: router),
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
     await tester.tapKey(OwnItemsSectionKeys.add);
     await tester.tapKey(OwnItemsEditorKeys.addItem);

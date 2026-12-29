@@ -1,4 +1,10 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_class_tab.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_class_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_cohort_people_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/servant_requests_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_class_tabs.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_cohort_content.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_requests_content.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
@@ -146,7 +152,10 @@ void main() {
           tester.widget<Text>(find.byKey(ServantClassScreenKeys.title)).data;
       await harness.pumpScreen(tester, cohorts: const [servants, firstClass]);
 
-      expect(title(), CoreCohortKind.servants.label);
+      expect(
+        title(),
+        'متابعة الخدام',
+      );
 
       await harness.pick(tester, firstClass);
 

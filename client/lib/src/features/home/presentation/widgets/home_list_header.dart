@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/arabic_digits.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -26,6 +29,7 @@ class HomeListHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).home;
     final listType = this.listType;
 
     if (total == null && listType == null) return const SizedBox.shrink();
@@ -40,7 +44,7 @@ class HomeListHeader extends StatelessWidget {
           if (total case final total?)
             Expanded(
               child: Text(
-                '$total $label',
+                '${total.inArabicDigits} $label',
                 key: HomeListHeaderKeys.title,
                 style: TextTheme.of(context).titleSmall,
               ),
@@ -53,22 +57,22 @@ class HomeListHeader extends StatelessWidget {
               style: SegmentedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
               ),
-              segments: const [
+              segments: [
                 ButtonSegment(
                   value: ViewableObjectListType.list,
-                  icon: Icon(
+                  icon: const Icon(
                     Symbols.view_list,
                     key: HomeListHeaderKeys.listIcon,
                   ),
-                  tooltip: 'قائمة',
+                  tooltip: texts.listHeader.list,
                 ),
                 ButtonSegment(
                   value: ViewableObjectListType.grid,
-                  icon: Icon(
+                  icon: const Icon(
                     Symbols.grid_view,
                     key: HomeListHeaderKeys.gridIcon,
                   ),
-                  tooltip: 'شبكة',
+                  tooltip: texts.listHeader.grid,
                 ),
               ],
               selected: {segmentOf(listType)},

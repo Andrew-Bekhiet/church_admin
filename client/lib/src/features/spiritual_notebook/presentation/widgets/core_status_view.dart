@@ -1,4 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_progress_button_label.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -31,8 +33,8 @@ class CoreStatusView extends StatelessWidget {
     key: key,
     icon: Symbols.error_outline,
     title: title,
-    subtitle: message ?? 'جرّب تاني بعد شوية.',
-    actionLabel: 'إعادة المحاولة',
+    subtitle: message ?? t.notebook.statusView.tryLater,
+    actionLabel: t.notebook.actions.retry,
     onAction: onRetry,
   );
 
@@ -40,8 +42,8 @@ class CoreStatusView extends StatelessWidget {
   factory CoreStatusView.followUpComingSoon({Key? key}) => CoreStatusView(
     key: key,
     icon: Symbols.schedule,
-    title: 'متابعة المخدومين قريبا',
-    subtitle: 'هتقدر تتابع نوتة كل مخدوم وتشجّعه من هنا قريب.',
+    title: t.notebook.statusView.followUpComingSoonTitle,
+    subtitle: t.notebook.statusView.followUpComingSoonHint,
   );
 
   @override

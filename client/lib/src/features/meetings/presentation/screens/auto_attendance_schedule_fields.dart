@@ -1,5 +1,13 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_checkbox_tile.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/meeting_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window_draft.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/punch_window_picker.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/turn_off_refusal.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/weekday_picker.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,6 +20,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).meetings.editAutoAttendance;
     final autoAttendance = form.autoAttendance;
     final secondaryColor = ColorScheme.of(context).onSurfaceVariant;
     final secondaryStyle = TextTheme.of(
@@ -28,16 +37,16 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
           children: [
             Icon(Symbols.schedule, size: 20, color: secondaryColor),
             Expanded(
-              child: Text('كل المواعيد بتوقيت القاهرة', style: secondaryStyle),
+              child: Text(texts.allTimesInCairoTime, style: secondaryStyle),
             ),
           ],
         ),
         AdvancedFieldBuilder<int?, MeetingEditError>(
           field: autoAttendance.weekday,
-          builder: (_, state, _) => WeekdayPicker(
+          builder: (context, state, _) => WeekdayPicker(
             weekday: state.value,
-            label: 'يوم الاجتماع',
-            errorText: _messageOf(state.error),
+            label: texts.weekday,
+            errorText: _messageOf(state.error, context),
             focusNode: autoAttendance.weekday.focusNode,
             onChanged: form.mayMoveWeekday && !state.readOnly
                 ? autoAttendance.weekday.setValue
@@ -46,11 +55,11 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         ),
         AdvancedFieldBuilder<PunchWindowDraft, MeetingEditError>(
           field: autoAttendance.attendanceWindow,
-          builder: (_, state, _) => PunchWindowPicker(
+          builder: (context, state, _) => PunchWindowPicker(
             key: AutoAttendanceScheduleFieldsKeys.attendanceWindow,
             window: state.value,
-            label: 'وقت بصمة الحضور',
-            errorText: _messageOf(state.error),
+            label: texts.attendanceWindow,
+            errorText: _messageOf(state.error, context),
             focusNode: autoAttendance.attendanceWindow.focusNode,
             onChanged: form.mayMoveAttendanceWindow && !state.readOnly
                 ? autoAttendance.attendanceWindow.setValue
@@ -61,7 +70,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         AdvancedCheckboxTile<MeetingEditError>(
           key: AutoAttendanceScheduleFieldsKeys.recordsCommunion,
           field: autoAttendance.recordsCommunion,
-          title: 'تسجيل التناول بالبصمة أيضًا',
+          title: texts.recordsCommunion,
           subtitle:
               autoAttendance.recordsCommunion.fieldValue &&
                   !form.mayStopRecordingCommunionFromPunches
@@ -77,11 +86,11 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
         if (autoAttendance.recordsCommunion.fieldValue)
           AdvancedFieldBuilder<PunchWindowDraft, MeetingEditError>(
             field: autoAttendance.communionWindow,
-            builder: (_, state, _) => PunchWindowPicker(
+            builder: (context, state, _) => PunchWindowPicker(
               key: AutoAttendanceScheduleFieldsKeys.communionWindow,
               window: state.value,
-              label: 'وقت بصمة التناول',
-              errorText: _messageOf(state.error),
+              label: texts.communionWindow,
+              errorText: _messageOf(state.error, context),
               focusNode: autoAttendance.communionWindow.focusNode,
               onChanged: form.mayMoveCommunionWindow && !state.readOnly
                   ? autoAttendance.communionWindow.setValue
@@ -95,7 +104,7 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
             builder: (_, state, _) => SwitchListTile(
               key: AutoAttendanceScheduleFieldsKeys.recordsServants,
               contentPadding: EdgeInsets.zero,
-              title: const Text('تسجيل حضور الخدام بالبصمة أيضًا'),
+              title: Text(texts.recordsServants),
               subtitle: state.value && !form.mayStopRecordingServantsFromPunches
                   ? const TurnOffRefusal(
                       key: AutoAttendanceScheduleFieldsKeys.servantsRefusal,
@@ -116,8 +125,10 @@ class AutoAttendanceScheduleFields extends StatelessWidget {
     );
   }
 
-  String? _messageOf(MeetingEditError? error) =>
-      error == null ? null : MeetingEditError.messageOf(error);
+  String? _messageOf(MeetingEditError? error, BuildContext context) =>
+      error == null
+      ? null
+      : Translations.of(context).meetings.editMeetingError(error: error);
 }
 
 abstract final class AutoAttendanceScheduleFieldsKeys extends WidgetKeys {

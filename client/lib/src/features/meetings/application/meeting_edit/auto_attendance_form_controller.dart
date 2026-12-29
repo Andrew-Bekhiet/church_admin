@@ -1,7 +1,11 @@
 import 'dart:async';
 
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window_draft.dart';
 import 'package:material_ui/material_ui.dart' show TimeOfDay;
 
 class AutoAttendanceFormController extends AdvancedFormController {
