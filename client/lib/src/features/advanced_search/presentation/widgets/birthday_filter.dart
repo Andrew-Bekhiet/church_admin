@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -16,6 +17,8 @@ class BirthdayFilter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).advancedSearch;
+
     final [parsedMonth, parsedDay] = switch (value?.split('-')) {
       [final month, final day] => [int.tryParse(month), int.tryParse(day)],
       _ => [DateTime.now().month, DateTime.now().day],
@@ -51,7 +54,7 @@ class BirthdayFilter extends StatelessWidget {
                 .map(
                   (i) => DropdownMenuItem(
                     value: i,
-                    child: Text(i?.toString() ?? 'أي يوم'),
+                    child: Text(i?.toString() ?? texts.birthday.anyDay),
                   ),
                 )
                 .toList(),

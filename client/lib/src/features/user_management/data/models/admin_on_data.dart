@@ -1,4 +1,18 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/field_metadata.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/boolean_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/gender_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/places/domain/models/area.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
@@ -6,76 +20,76 @@ part 'admin_on_data.freezed.dart';
 part 'admin_on_data.g.dart';
 
 @freezed
-@Queryable(label: 'صلاحيات الإدارة على البيانات')
+@Queryable()
 @JsonSerializable()
 class AdminOnData with _$AdminOnData implements ToJson {
   final String permissionId;
 
-  @QueryableField(label: 'المنطقة')
+  @QueryableField()
   final Area? area;
 
-  @QueryableField(label: 'يمكنه تصدير بيانات المنطقة')
+  @QueryableField()
   final bool? areaAllowExport;
 
-  @QueryableField(label: 'يمكنه تعديل المنطقة')
+  @QueryableField()
   final bool? areaAllowEdit;
 
-  @QueryableField(label: 'مسؤول عن خدام المنطقة')
+  @QueryableField()
   final bool? areaAdminOnUsers;
 
-  @QueryableField(label: 'الخدمة')
+  @QueryableField()
   final Service? service;
 
-  @QueryableField(label: 'السنة الدراسية')
+  @QueryableField()
   final StudyYear? serviceStudyYearData;
 
   @GenderIsMaleConverter()
-  @QueryableField(label: 'نوع المخدومين المسؤول عنهم')
+  @QueryableField()
   final Gender serviceGender;
 
-  @QueryableField(label: 'يمكنه تصدير بيانات الخدمة')
+  @QueryableField()
   final bool? serviceAllowExport;
 
-  @QueryableField(label: 'يمكنه تعديل الخدمة')
+  @QueryableField()
   final bool? serviceAllowEdit;
 
-  @QueryableField(label: 'يمكنه تسجيل الحضور للمخدومين بالخدمة')
+  @QueryableField()
   final bool? serviceAllowRecordAttendance;
 
-  @QueryableField(label: 'يمكنه تسجيل الحضور للخدام بالخدمة')
+  @QueryableField()
   final bool? serviceAllowRecordServantsAttendance;
 
-  @QueryableField(label: 'مسؤول عن خدام الخدمة')
+  @QueryableField()
   final bool? serviceAdminOnUsers;
 
-  @QueryableField(label: 'يمكنه رؤية وتعديل عائلات المخدومين بالخدمة')
+  @QueryableField()
   final bool? serviceWriteRelatedFamilies;
 
-  @QueryableField(label: 'الفصول')
+  @QueryableField()
   final List<Class> classes;
 
-  @QueryableField(label: 'المجموعة')
+  @QueryableField()
   final Group? group;
 
-  @QueryableField(label: 'يمكنه تصدير بيانات المجموعة')
+  @QueryableField()
   final bool? groupAllowExport;
 
-  @QueryableField(label: 'يمكنه تعديل المجموعة')
+  @QueryableField()
   final bool? groupAllowEdit;
 
-  @QueryableField(label: 'يمكنه تسجيل الحضور للمخدومين بالمجموعة')
+  @QueryableField()
   final bool? groupAllowRecordAttendance;
 
-  @QueryableField(label: 'يمكنه تسجيل الحضور للخدام بالمجموعة')
+  @QueryableField()
   final bool? groupAllowRecordServantsAttendance;
 
-  @QueryableField(label: 'مسؤول عن خدام المجموعة')
+  @QueryableField()
   final bool? groupAdminOnUsers;
 
-  @QueryableField(label: 'يمكنه رؤية وتعديل عائلات المخدومين بالمجموعة')
+  @QueryableField()
   final bool? groupWriteRelatedFamilies;
 
-  @QueryableField(label: 'بيانات الخادم')
+  @QueryableField()
   final User? user;
 
   const AdminOnData({
@@ -109,14 +123,4 @@ class AdminOnData with _$AdminOnData implements ToJson {
 
   @override
   Map<String, dynamic> toJson() => _$AdminOnDataToJson(this);
-
-  String describeServicePermission() =>
-      switch ((serviceStudyYearData, serviceGender)) {
-        (null, Gender.any) => '(جميع البيانات داخل الخدمة)',
-        (null, Gender.male) => '(جميع البنين في الخدمة)',
-        (null, Gender.female) => '(جميع البنات داخل الخدمة)',
-        (final studyYear?, Gender.any) => '(جميع بيانات ${studyYear.name})',
-        (final studyYear?, final gender) =>
-          '(${studyYear.name} ${gender.groupLabel})',
-      };
 }

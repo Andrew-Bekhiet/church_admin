@@ -1,3 +1,4 @@
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:material_ui/material_ui.dart';
 
 class PickedBookRow extends StatelessWidget {
@@ -24,7 +25,7 @@ class PickedBookRow extends StatelessWidget {
           foregroundColor: ColorScheme.of(context).onSurface,
         ),
         onPressed: onChange,
-        child: const Text('تغيير'),
+        child: Text(Translations.of(context).notebook.actions.change),
       ),
     ],
   );

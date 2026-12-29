@@ -1,10 +1,24 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/db_graphql_client.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/services/database_service.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/advanced_search/application/queryable_fields.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/class.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:graphql_flutter/graphql_flutter.dart';
+import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:rxdart/rxdart.dart';
 
+import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/recording_graphql_link.dart';
 
 void main() {
@@ -94,7 +108,7 @@ void main() {
       );
 
       test(
-        'of a class of ${gender.groupLabel} asks for the days of its own members and '
+        'of a class open to ${gender.name} asks for the days of its own members and '
         'of whoever serves one of its study years',
         () async {
           final link = RecordingGraphQLLink(
@@ -130,7 +144,7 @@ void main() {
       );
 
       test(
-        'of a class of ${gender.groupLabel} asks for the roster of its own members '
+        'of a class open to ${gender.name} asks for the roster of its own members '
         'and of whoever serves one of its study years',
         () async {
           final link = _AnalysisFixtures.makeLinkServingServant(
@@ -258,6 +272,8 @@ abstract final class _AnalysisFixtures {
           cache: GraphQLCache(),
           autoChangeFetchPolicy: false,
         ),
+        queryableFields: const QueryableFields.all(),
+        loggingService: FakeLoggingService(),
       ),
     );
   }

@@ -1,8 +1,19 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
 import 'package:church_admin/src/core/services/database/data_check_free_documents.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/stores/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/stores/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/update_object_config.dart';
+import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
+import 'package:church_admin/src/features/places/domain/models/store.dart';
 import 'package:uuid/enums.dart';
+import 'package:uuid/uuid.dart' show UuidValue;
 
 class StoresDAO extends FullCRUDDAO<Store> with DataCheckFreeDocuments<Store> {
   @override

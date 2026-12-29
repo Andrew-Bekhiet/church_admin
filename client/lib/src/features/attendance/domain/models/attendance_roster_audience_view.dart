@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 
 enum AttendanceRosterAudienceView {
   persons,
@@ -10,11 +11,6 @@ enum AttendanceRosterAudienceView {
       : AttendanceRosterAudienceView.servants;
 
   bool get asServant => this == AttendanceRosterAudienceView.servants;
-
-  String get label => switch (this) {
-    AttendanceRosterAudienceView.persons => 'المخدومين',
-    AttendanceRosterAudienceView.servants => 'الخدام',
-  };
 
   AttendanceRosterAudienceView get toggled => switch (this) {
     AttendanceRosterAudienceView.persons =>

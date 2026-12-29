@@ -1,4 +1,17 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/sacrament_kind.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_prayer.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/day_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_day_questions.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_day_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_prayer_buttons.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_ring_counter.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_sacrament_buttons.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_water_today.dart';
 import 'package:collection/collection.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -41,6 +54,7 @@ class ServantNotebookDaySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final water = dayView.waterItems;
     final counters = dayView.counterItems;
     final checks = dayView.checkItems;
@@ -59,11 +73,11 @@ class ServantNotebookDaySection extends StatelessWidget {
         if (water.isNotEmpty)
           ServantWaterToday(
             key: ServantNotebookDaySectionKeys.water,
-            title: 'مية $dayName',
+            title: texts.notebookDay.water.title(dayName: dayName),
             drops: [
               for (final item in water)
                 ServantWaterDrop(
-                  label: item.shortName,
+                  label: item.shortNameIn(texts),
                   done: item.isCompleted,
                   sublabel: _dropSublabel(item),
                 ),
@@ -82,8 +96,8 @@ class ServantNotebookDaySection extends StatelessWidget {
                 Expanded(
                   child: ServantRingCounter(
                     key: ServantNotebookDaySectionKeys.counterFor(item.key),
-                    label: item.name,
-                    note: item.cohortSourceBrief,
+                    label: item.nameIn(texts),
+                    note: item.cohortSourceBriefIn(texts),
                     count: item.value,
                     target: item.target,
                     onIncrement: editable
@@ -118,15 +132,15 @@ class ServantNotebookDaySection extends StatelessWidget {
           ServantPrayerButtons(
             key: ServantNotebookDaySectionKeys.prayers,
             title: checks.every((item) => item.isPrayer)
-                ? 'باقي الصلوات'
-                : 'باقي القانون',
+                ? texts.notebookDay.checks.otherPrayers
+                : texts.notebookDay.checks.restOfRule,
             prayers: [
               for (final item in checks)
                 ServantPrayer(
                   id: item.key,
-                  label: item.shortName,
+                  label: item.shortNameIn(texts),
                   done: item.isCompleted,
-                  note: item.cohortSourceBrief,
+                  note: item.cohortSourceBriefIn(texts),
                 ),
             ],
             onToggle: editable
@@ -144,10 +158,12 @@ class ServantNotebookDaySection extends StatelessWidget {
   }
 
   String _dropSublabel(DayItem item) => switch (item) {
-    DayItem(isCheck: true, isCompleted: true) => 'اتسقت',
-    DayItem(isCheck: true) => 'لسه',
-    DayItem(:final value, :final target) =>
-      '${value.inArabicDigits} من ${target.inArabicDigits}',
+    DayItem(isCheck: true, isCompleted: true) => t.notebookDay.water.watered,
+    DayItem(isCheck: true) => t.notebookDay.water.notYet,
+    DayItem(:final value, :final target) => t.notebook.valueOfGoal(
+      value: value,
+      goal: target,
+    ),
   };
 
   // A tap toggles a drop done or not, and counts a counted one up to its

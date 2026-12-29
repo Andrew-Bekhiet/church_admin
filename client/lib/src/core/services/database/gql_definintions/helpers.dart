@@ -1,4 +1,5 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/domain/entity/id.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:collection/collection.dart';
 
 final idEquality = EqualityBy<ID, String>((o) => o.id);

@@ -1,8 +1,22 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/current_platform_service.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/services/router/route_guard_inputs.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/data/repos/auth_repository.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
+import 'package:church_admin/src/features/local_auth/application/local_auth_service.dart';
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:local_auth/local_auth.dart';
 import 'package:mocktail/mocktail.dart';
+
+import '../../../../core/services/router/support/route_guard_inputs_fixture.dart';
+import '../../../../fakes/fake_logging_service.dart';
 
 void main() {
   final binding = TestWidgetsFlutterBinding.ensureInitialized();
@@ -11,9 +25,10 @@ void main() {
   const biometricsAuth = BiometricsAuthRoute(next: route);
 
   late LocalAuthService localAuthService;
+  late RouteGuardInputs inputs;
   late DateTime now;
 
-  AppRoute? redirect() => route.redirect();
+  AppRoute? redirect() => route.redirect(inputs);
 
   setUp(() {
     now = DateTime(2026);
@@ -33,26 +48,22 @@ void main() {
     final authRepository = _MockAuthRepository();
     when(() => authRepository.isSignedIn).thenReturn(true);
 
-    initGlobalProviderContainer([
-      authBlocProvider.overrideWithValue(authBloc),
-      authRepositoryProvider.overrideWithValue(authRepository),
-      localAuthServiceProvider.overrideWith(
-        (ref) => LocalAuthService.noInitialAuth(
-          localAuthPlugin: ref.read(localAuthPluginProvider),
-          authRepository: authRepository,
-          notificationService: notificationsService,
-          userDataWiper: _MockUserDataWiper(),
-          clock: Clock(() => now),
-        ),
-      ),
-    ]);
-    localAuthService = LocalAuthService.I;
+    localAuthService = LocalAuthService.noInitialAuth(
+      localAuthPlugin: _MockLocalAuthentication(),
+      authRepository: authRepository,
+      notificationService: notificationsService,
+      userDataWiper: _MockUserDataWiper(),
+      clock: Clock(() => now),
+      loggingService: FakeLoggingService(),
+      currentPlatformService: const CurrentPlatformService(),
+    );
+    inputs = RouteGuardInputsFixture.lookingAt(
+      authBloc,
+      localAuthService: localAuthService,
+    );
   });
 
-  tearDown(() async {
-    await localAuthService.dispose();
-    resetGlobalProviderContainer();
-  });
+  tearDown(() => localAuthService.dispose());
 
   test('entering manage users asks for local authentication', () {
     expect(redirect(), biometricsAuth);
@@ -104,7 +115,7 @@ void main() {
       localAuthService.resetAuthState(route: route);
       redirect();
 
-      route.onExit();
+      route.onExit(inputs);
 
       expect(redirect(), biometricsAuth);
     },
@@ -112,6 +123,9 @@ void main() {
 }
 
 final class _MockAuthBloc extends Mock implements AuthBloc {}
+
+final class _MockLocalAuthentication extends Mock
+    implements LocalAuthentication {}
 
 final class _MockAuthRepository extends Mock implements AuthRepository {}
 

@@ -1,13 +1,46 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_item_add_result.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/own_rule_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/rule_questions_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/new_rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/own_items.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_item.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/rule_verses.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_suggestions.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/rule_verses_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/notebook_skeleton_shape.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/own_rule_save_error_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/rule_item_in_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/notebook_skeleton.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_editor.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/rule_questions_access.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Where the servant changes the items he added to his own rule.
-class OwnItemsScreen extends StatefulWidget {
+class OwnItemsScreen extends ConsumerStatefulWidget {
   final String profileId;
 
   /// The item to open once his items are read.
@@ -23,13 +56,18 @@ class OwnItemsScreen extends StatefulWidget {
   });
 
   @override
-  State<OwnItemsScreen> createState() => _OwnItemsScreenState();
+  ConsumerState<OwnItemsScreen> createState() => _OwnItemsScreenState();
 }
 
-class _OwnItemsScreenState extends State<OwnItemsScreen> {
-  late final OwnRuleCubit _cubit = OwnRuleCubit(profileId: widget.profileId);
+class _OwnItemsScreenState extends ConsumerState<OwnItemsScreen> {
+  late final OwnRuleCubit _cubit = OwnRuleCubit(
+    profileId: widget.profileId,
+    notebookApi: ref.read(coreNotebookApiProvider),
+  );
 
-  late final BibleBooksCubit _books = BibleBooksCubit();
+  late final BibleBooksCubit _books = BibleBooksCubit(
+    api: ref.read(coreGroupRulesApiProvider),
+  );
 
   // None while questions are off, so nothing is asked of the Core.
   RuleQuestionsCubit? _questions;
@@ -52,14 +90,22 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
   void initState() {
     super.initState();
     unawaited(_cubit.load());
-    if (SpiritualNotebookBootstrapCubit.I.state.hasRuleQuestions) {
-      final questions = _questions = RuleQuestionsCubit();
+    if (ref
+        .read(spiritualNotebookBootstrapCubitProvider)
+        .state
+        .hasRuleQuestionsWith(ref.read(featureFlagsRepoProvider))) {
+      final questions = _questions = RuleQuestionsCubit(
+        questionsApi: ref.read(coreQuestionsApiProvider),
+      );
       unawaited(questions.load());
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+    final bibleBooks = _books;
+
     return BlocConsumer<OwnRuleCubit, OwnRuleState>(
       bloc: _cubit,
       listener: _onState,
@@ -68,16 +114,16 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
         isSaving: state is OwnRuleSaving,
         words: LeavingWords.ruleEditor(isSaving: state is OwnRuleSaving),
         child: Scaffold(
-          appBar: AppBar(title: const Text(OwnItemsSection.title)),
+          appBar: AppBar(title: Text(texts.notebookRules.ownItems.title)),
           bottomNavigationBar: switch (state) {
             final OwnRuleEditing own => RuleSaveBar(
-              label: 'احفظ',
+              label: texts.notebook.actions.saveNow,
               isSaving: own is OwnRuleSaving,
               error: switch ((own.overfullDay, own)) {
-                (final day?, _) =>
-                  'يوم ${day.label} فيه أكتر من '
-                      '${OwnRuleEditing.maxItemsPerDay.inArabicDigits} بند، '
-                      'وده أقصى حاجة. شيل بند عشان تحفظ.',
+                (final day?, _) => texts.notebookRules.ownItems.dayOverfull(
+                  day: texts.notebook.weekday(weekday: day),
+                  max: OwnRuleEditing.maxItemsPerDay,
+                ),
                 (null, final OwnRuleNotSaved notSaved) => notSaved.inWords,
                 _ => null,
               },
@@ -90,15 +136,15 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
               key: OwnItemsScreenKeys.loading,
               shape: NotebookSkeletonShape.rule,
             ),
-            OwnRuleHidden() => const CoreStatusView(
+            OwnRuleHidden() => CoreStatusView(
               key: OwnItemsScreenKeys.hidden,
               icon: Symbols.info,
-              title: 'بنودك مش متاحة دلوقتي',
-              subtitle: 'ارجع لقانونك وجرّب بعدين.',
+              title: texts.notebookRules.ownItems.unavailableTitle,
+              subtitle: texts.notebookRules.ownItems.unavailableHint,
             ),
             OwnRuleLoadFailed(:final error) => CoreStatusView.retryableError(
               key: OwnItemsScreenKeys.loadFailed,
-              title: 'تعذر تحميل بنودك',
+              title: texts.notebookRules.ownItems.loadFailed,
               message: error.userMessage,
               onRetry: () => unawaited(_cubit.load()),
             ),
@@ -107,10 +153,12 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
               entries: own.entries,
               isSaving: own is OwnRuleSaving,
               asksQuestions: _questions != null,
-              locksVerses:
-                  !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              locksVerses: !ref
+                  .read(spiritualNotebookBootstrapCubitProvider)
+                  .state
+                  .hasRuleVersesWith(ref.read(featureFlagsRepoProvider)),
               onEditItem: (entry) => unawaited(_editItem(entry)),
-              onAddItem: () => unawaited(_addItem()),
+              onAddItem: () => unawaited(_addItem(bibleBooks)),
             ),
           },
         ),
@@ -119,15 +167,20 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
   }
 
   void _onState(BuildContext _, OwnRuleState state) {
+    final texts = Translations.of(context);
+
     switch (state) {
       case OwnRuleSaved(:final leftOut):
         _say(switch (leftOut) {
-          [] => 'اتحفظت بنودك',
-          [final name] =>
-            'اتحفظت بنودك. اللي في قانونك ما حفظناهوش تاني في أيامه: $name',
-          _ =>
-            'اتحفظت بنودك. اللي في قانونك ما حفظناهمش تاني في أيامهم: '
-                '${leftOut.join('، ')}',
+          [] => texts.notebookRules.ownItems.saved,
+          [final item] => texts.notebookRules.ownItems.savedWithoutOne(
+            item: item.nameInRuleIn(texts),
+          ),
+          _ => texts.notebookRules.ownItems.savedWithoutSome(
+            items: leftOut
+                .map((item) => item.nameInRuleIn(texts))
+                .join(texts.notebook.listSeparator),
+          ),
         });
         widget.onSaved(state.saved);
       case OwnRuleEditing() when !_isItemOpened:
@@ -156,7 +209,10 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
       RuleItem(question: _?) => _questions == null,
       RuleItem(verses: UnknownVerses()) => true,
       RuleItem(verses: _?) =>
-        !SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+        !ref
+            .read(spiritualNotebookBootstrapCubitProvider)
+            .state
+            .hasRuleVersesWith(ref.read(featureFlagsRepoProvider)),
       _ => false,
     };
     if (isLocked) return;
@@ -179,8 +235,10 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
     if (edit != null) _cubit.editItem(edit);
   }
 
-  Future<void> _addItem() async {
+  Future<void> _addItem(BibleBooksCubit bibleBooks) async {
     if (!_isOpenToTaps) return;
+    final bootstrap = ref.read(spiritualNotebookBootstrapCubitProvider);
+    final featureFlags = ref.read(featureFlagsRepoProvider);
     final item = await AddRuleItemSheet.pickNewItem(
       context,
       writeQuestion: () => QuestionSheet.showNew(
@@ -202,15 +260,14 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
           };
 
           return BlocBuilder<BibleBooksCubit, BibleBooksState>(
-            bloc: _books,
+            bloc: bibleBooks,
             builder: (_, books) => AddRuleItemSheet(
               programItems: own?.programItemsToAdd ?? const [],
               books: books.books,
               booksFailed: books is BibleBooksFailed,
-              onLoadBooks: () => unawaited(_books.load()),
+              onLoadBooks: () => unawaited(bibleBooks.load()),
               offersQuestions: _questions != null,
-              offersVerses:
-                  SpiritualNotebookBootstrapCubit.I.state.hasRuleVerses,
+              offersVerses: bootstrap.state.hasRuleVersesWith(featureFlags),
             ),
           );
         },
@@ -220,6 +277,7 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
   }
 
   void _add(NewRuleItem item) {
+    final texts = Translations.of(context).notebookRules;
     final result = _cubit.addItem(item);
     if (!mounted) return;
     switch (result) {
@@ -227,12 +285,13 @@ class _OwnItemsScreenState extends State<OwnItemsScreen> {
         break;
       case OwnItemDayFull(:final weekday):
         _say(
-          'ما ضفناهوش: يوم ${weekday.label} فيه '
-          '${OwnRuleEditing.maxItemsPerDay.inArabicDigits} بند، '
-          'وده أقصى حاجة.',
+          texts.ownItems.dayFull(
+            day: Translations.of(context).notebook.weekday(weekday: weekday),
+            max: OwnRuleEditing.maxItemsPerDay,
+          ),
         );
       case OwnItemNotTaken():
-        _say('ما ضفناهوش. جرّب تاني.');
+        _say(texts.ownItems.notAdded);
     }
   }
 

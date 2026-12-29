@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_data.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_entry.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_parts.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_period.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/leaderboard_rules.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {

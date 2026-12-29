@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
+import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
+import 'package:church_admin/src/features/user_management/domain/create_user_request.dart';
+import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:flutter/foundation.dart';
 
 class CreateUserCubit extends UserFormCubit {
@@ -6,11 +11,10 @@ class CreateUserCubit extends UserFormCubit {
 
   CreateUserCubit({
     required UserDraft initial,
-    FunctionsService? functions,
-    super.analyticsService,
-    super.loggingService,
-  }) : _functions = functions ?? FunctionsService.I,
-       super(initial);
+    required this._functions,
+    required super.analyticsService,
+    required super.loggingService,
+  }) : super(initial);
 
   @override
   @protected

@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart' hide Polygon;
+import 'package:church_admin/src/features/places/domain/models/street.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:material_ui/material_ui.dart';

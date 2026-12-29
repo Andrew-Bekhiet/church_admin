@@ -1,6 +1,7 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/home/home_dao.dart';
+import 'package:church_admin/src/features/home/domain/models/home_search_results.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeHomeDao extends Fake implements HomeDAO {

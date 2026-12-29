@@ -1,4 +1,7 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/districts_dao.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
+import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/places/domain/models/district.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeDistrictsDAO extends Fake implements DistrictsDAO {

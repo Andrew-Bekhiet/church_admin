@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_data.dart';
+import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_section_header.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -23,9 +28,9 @@ class HomeDailyTextRows extends StatelessWidget {
       key: HomeDailyTextRowsKeys.self,
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const HomeSectionHeader(
+        HomeSectionHeader(
           key: HomeDailyTextRowsKeys.header,
-          title: 'اليوم',
+          title: Translations.of(context).home.dailyRows.header,
         ),
         if (dailyData case final dailyData?)
           Card.outlined(
