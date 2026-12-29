@@ -1,7 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class AdminOnDataIndicator extends StatelessWidget {
+class AdminOnDataIndicator extends ConsumerWidget {
   static const double _iconSize = 24;
   static const double _spacing = 2;
   static const int _iconsPerLine = 4;
@@ -16,7 +22,9 @@ class AdminOnDataIndicator extends StatelessWidget {
   });
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
+    final texts = Translations.of(context).userManagement.adminOnDataIndicator;
+
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: _maxLineWidth),
       child: Wrap(
@@ -28,21 +36,25 @@ class AdminOnDataIndicator extends StatelessWidget {
               key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.manageAllUsers,
               ),
-              message: 'ادارة وتعديل المستخدمين',
+              message: texts.manageUsers,
               child: Icon(UserPermission.manageAllUsers.icon),
             ),
           if (adminOnData.allowsWritingRelatedFamilies)
             Tooltip(
               key: AdminOnDataIndicatorKeys.relatedFamilies,
-              message: 'رؤية وتعديل عائلات المخدومين',
-              child: Icon(ViewableObjectService.I.getDefaultIconFor<Family>()),
+              message: texts.writeRelatedFamilies,
+              child: Icon(
+                ref
+                    .read(viewableObjectServiceProvider)
+                    .getDefaultIconFor<Family>(),
+              ),
             ),
           if (adminOnData.allowsEditing)
             Tooltip(
               key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.writeAllData,
               ),
-              message: 'تعديل البيانات',
+              message: texts.edit,
               child: Icon(UserPermission.writeAllData.icon),
             ),
           if (adminOnData.allowsExporting)
@@ -50,7 +62,7 @@ class AdminOnDataIndicator extends StatelessWidget {
               key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.exportAllData,
               ),
-              message: 'تصدير البيانات',
+              message: texts.export,
               child: Icon(UserPermission.exportAllData.icon),
             ),
           if (adminOnData.allowsExportingAttendance)
@@ -58,7 +70,7 @@ class AdminOnDataIndicator extends StatelessWidget {
               key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.exportAllAttendance,
               ),
-              message: 'تصدير الحضور',
+              message: texts.exportAttendance,
               child: Icon(UserPermission.exportAllAttendance.icon),
             ),
           if (adminOnData.allowsRecordingAttendance)
@@ -66,7 +78,7 @@ class AdminOnDataIndicator extends StatelessWidget {
               key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.recordAllAttendance,
               ),
-              message: 'تسجيل الحضور لجميع المخدومين',
+              message: texts.recordAttendance,
               child: Icon(UserPermission.recordAllAttendance.icon),
             ),
           if (adminOnData.allowsRecordingServantsAttendance)
@@ -74,14 +86,14 @@ class AdminOnDataIndicator extends StatelessWidget {
               key: AdminOnDataIndicatorKeys.permissionFor(
                 UserPermission.recordAllServantsAttendance,
               ),
-              message: 'تسجيل الحضور لجميع الخدام',
+              message: texts.recordServantsAttendance,
               child: Icon(UserPermission.recordAllServantsAttendance.icon),
             ),
           Tooltip(
             key: AdminOnDataIndicatorKeys.permissionFor(
               UserPermission.readAllData,
             ),
-            message: 'رؤية البيانات',
+            message: texts.read,
             child: Icon(UserPermission.readAllData.icon),
           ),
         ],

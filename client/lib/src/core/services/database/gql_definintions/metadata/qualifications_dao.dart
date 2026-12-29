@@ -1,6 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/services/database/dao_base.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/creatable_dao.dart';
+import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/qualifications/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/qualifications/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
+import 'package:church_admin/src/core/services/database/methods_templates/stream_single_by_id_config.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/people/domain/models/qualification.dart';
 
 class QualificationsDAO extends DAOBase<Qualification>
     with StreamableDAO<Qualification>, CreatableDAO<Qualification> {

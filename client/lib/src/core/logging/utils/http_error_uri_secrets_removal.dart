@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/logging/utils/uri_secrets_removal.dart';
 import 'package:dio/dio.dart';
 import 'package:universal_io/universal_io.dart';
 

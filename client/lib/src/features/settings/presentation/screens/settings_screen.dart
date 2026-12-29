@@ -1,18 +1,26 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/core/widgets/session_replay_unmask.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/settings/domain/theme_choice.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class SettingsScreen extends StatefulWidget {
+class SettingsScreen extends ConsumerStatefulWidget {
   const SettingsScreen({super.key});
 
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   final _formKey = GlobalKey<FormState>();
 
-  final userPreferencesService = UserPreferencesService.I;
+  late final userPreferencesService = ref.read(userPreferencesServiceProvider);
 
   late ThemeChoice themeChoice = userPreferencesService.themeChoice;
   late bool greatFeastTheme = userPreferencesService.greatFeastTheme;
@@ -25,9 +33,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).settings;
+
     return SessionReplayUnmask(
       child: Scaffold(
-        appBar: AppBar(title: const Text('الإعدادات')),
+        appBar: AppBar(title: Text(texts.screen.title)),
         body: Form(
           key: _formKey,
           onChanged: () => setState(() => _needsSaving = true),
@@ -41,8 +51,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: <Widget>[
                   ExpansionTile(
                     key: SettingsScreenKeys.appearanceTile,
-                    title: const Text('المظهر'),
-                    subtitle: const Text('المظهر العام للبرنامج'),
+                    title: Text(texts.appearance.title),
+                    subtitle: Text(texts.appearance.subtitle),
                     expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Wrap(
@@ -52,7 +62,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             key: SettingsScreenKeys.themeChipFor(
                               ThemeChoice.dark,
                             ),
-                            label: const Text('المظهر الداكن'),
+                            label: Text(texts.appearance.themeChoice.dark),
                             selected: themeChoice == ThemeChoice.dark,
                             onSelected: (_) => _chooseTheme(ThemeChoice.dark),
                           ),
@@ -60,7 +70,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             key: SettingsScreenKeys.themeChipFor(
                               ThemeChoice.light,
                             ),
-                            label: const Text('المظهر الفاتح'),
+                            label: Text(texts.appearance.themeChoice.light),
                             selected: themeChoice == ThemeChoice.light,
                             onSelected: (_) => _chooseTheme(ThemeChoice.light),
                           ),
@@ -68,7 +78,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             key: SettingsScreenKeys.themeChipFor(
                               ThemeChoice.system,
                             ),
-                            label: const Text('حسب النظام'),
+                            label: Text(texts.appearance.themeChoice.system),
                             selected: themeChoice == ThemeChoice.system,
                             onSelected: (_) => _chooseTheme(ThemeChoice.system),
                           ),
@@ -79,21 +89,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         onChanged: (v) => setState(() {
                           greatFeastTheme = v;
                         }),
-                        title: const Text(
-                          'تغيير لون البرنامج حسب أسبوع الآلام وفترة الخمسين',
+                        title: Text(
+                          texts.appearance.greatFeastTheme,
                         ),
                       ),
                       ElevatedButton.icon(
                         onPressed: _applyThemeChange,
                         icon: const Icon(Symbols.done),
-                        label: const Text('تغيير'),
+                        label: Text(texts.appearance.apply),
                       ),
                     ],
                   ),
-                  const ExpansionTile(
+                  ExpansionTile(
                     key: SettingsScreenKeys.notificationsTile,
-                    title: Text('الاشعارات'),
-                    subtitle: Text('اعدادات الاشعارات'),
+                    title: Text(texts.notifications.title),
+                    subtitle: Text(texts.notifications.subtitle),
                     // TODO: Implement notifications settings
                   ),
                 ],
@@ -102,7 +112,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ),
         floatingActionButton: FloatingActionButton(
-          tooltip: 'حفظ',
+          tooltip: texts.screen.save,
           onPressed: _save,
           child: const Icon(Symbols.save),
         ),
@@ -111,12 +121,14 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _applyThemeChange() async {
+    final themingService = ref.read(themingServiceProvider);
+
     _maybeTrackThemeApply();
 
     await userPreferencesService.setThemeChoice(themeChoice);
     await userPreferencesService.setGreatFeastTheme(greatFeastTheme);
 
-    ThemingService.I.switchTheme(themeChoice);
+    themingService.switchTheme(themeChoice);
   }
 
   void _maybeTrackThemeApply() {
@@ -134,6 +146,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _save() async {
+    final texts = Translations.of(context).settings;
     final form = _formKey.currentState;
     if (form == null || !form.validate()) return;
 
@@ -146,9 +159,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
     _needsSaving = false;
 
     scaffoldMessenger.showSnackBar(
-      const SnackBar(
+      SnackBar(
         content: Text(
-          'تم حفظ التغييرات',
+          texts.screen.saved,
           key: SettingsScreenKeys.savedMessage,
         ),
       ),
@@ -156,6 +169,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
   }
 
   Future<void> _onPopWithResult(bool didPop, Object? result) async {
+    final texts = Translations.of(context).settings;
+
     if (didPop) return;
 
     final navigator = Navigator.of(context);
@@ -163,11 +178,11 @@ class _SettingsScreenState extends State<SettingsScreen> {
     if (_needsSaving) {
       final confirmExit = await showDialog<bool>(
         context: context,
-        builder: (_) => const ConfirmationDialog(
-          title: 'هل أنت متأكد من الخروج؟',
-          explanation: 'لم يتم حفظ التغييرات الجديدة',
-          confirmLabel: 'خروج بدون حفظ',
-          cancelLabel: 'البقاء',
+        builder: (_) => ConfirmationDialog(
+          title: texts.unsavedChanges.title,
+          explanation: texts.unsavedChanges.explanation,
+          confirmLabel: texts.unsavedChanges.confirm,
+          cancelLabel: texts.unsavedChanges.cancel,
           isDestructive: true,
         ),
       );

@@ -20,7 +20,7 @@ class DataCheckFields {
     getValue: (obj) => obj is DataCheck ? obj.completenessPercent : null,
     parentType: DataCheck,
     name: 'completenessPercent',
-    label: 'نسبة اكتمال البيانات',
+    label: t.dataChecks.dataCheckFields.completenessPercent,
     isCodeOnly: false,
     operators: {...PrimitiveOperator.values},
   );
@@ -29,7 +29,7 @@ class DataCheckFields {
     getValue: (obj) => obj is DataCheck ? obj.isComplete : null,
     parentType: DataCheck,
     name: 'isComplete',
-    label: 'البيانات مكتملة',
+    label: t.dataChecks.dataCheckFields.isComplete,
     isCodeOnly: false,
     operators: {...BooleanOperator.values},
   );
@@ -38,7 +38,7 @@ class DataCheckFields {
     getValue: (obj) => obj is DataCheck ? obj.familyCheck : null,
     parentType: DataCheck,
     name: 'familyCheck',
-    label: 'بيانات العائلة مكتملة',
+    label: t.dataChecks.dataCheckFields.familyCheck,
     isCodeOnly: false,
     operators: {...BooleanOperator.values},
   );
@@ -47,7 +47,7 @@ class DataCheckFields {
     getValue: (obj) => obj is DataCheck ? obj.addressCheck : null,
     parentType: DataCheck,
     name: 'addressCheck',
-    label: 'العنوان مكتمل',
+    label: t.dataChecks.dataCheckFields.addressCheck,
     isCodeOnly: false,
     operators: {...BooleanOperator.values},
   );
@@ -57,7 +57,7 @@ class DataCheckFields {
         getValue: (obj) => obj is DataCheck ? obj.userOverride : null,
         parentType: DataCheck,
         name: 'userOverride',
-        label: 'تعديل يدوي',
+        label: t.dataChecks.dataCheckFields.userOverride,
         isCodeOnly: false,
         isOrderable: false,
         operators: {...MultiSelectOperator.values},
@@ -67,7 +67,7 @@ class DataCheckFields {
     getValue: (obj) => obj is DataCheck ? obj.familyId : null,
     parentType: DataCheck,
     name: 'familyId',
-    label: 'العائلة',
+    label: t.dataChecks.dataCheckFields.familyId,
     isCodeOnly: true,
     operators: {...StringOperator.values},
   );

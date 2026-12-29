@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_stat_card.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Figures side by side, every card as tall as the tallest, whichever label

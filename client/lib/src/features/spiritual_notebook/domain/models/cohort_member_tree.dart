@@ -1,6 +1,6 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_json.dart';
+import 'package:church_admin/src/features/spiritual_notebook/utils/core_serialization_annotations.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:intl/intl.dart';
 
 part 'cohort_member_tree.freezed.dart';
 part 'cohort_member_tree.g.dart';
@@ -11,8 +11,6 @@ part 'cohort_member_tree.g.dart';
 @coreModel
 @coreFromJson
 class CohortMemberTree with _$CohortMemberTree {
-  static const String _locale = 'ar_EG';
-
   /// Null when [json] is not an object, as from a Core older than `tree`.
   static CohortMemberTree? tryFromJson(Object? json) => switch (json) {
     final Map<dynamic, dynamic> object => _$CohortMemberTreeFromJson(object),
@@ -30,30 +28,9 @@ class CohortMemberTree with _$CohortMemberTree {
   @JsonKey(fromJson: CoreJson.time)
   final DateTime? thirstySince;
 
-  String get shapeLabel => NotebookItemCatalog.treeShapeLabel(shape);
-
   const CohortMemberTree({
     required this.stage,
     this.shape,
     this.thirstySince,
   });
-
-  /// How long it has been thirsty on [today], in words («يومين»); null while
-  /// it is watered.
-  String? thirstyForOn(CairoDay today) {
-    final since = thirstySince;
-    if (since == null) return null;
-
-    final days = today.daysSince(CairoDay.of(since));
-    if (days <= 0) return 'النهارده';
-
-    return Intl.plural(
-      days,
-      one: 'يوم',
-      two: 'يومين',
-      few: '${days.inArabicDigits} أيام',
-      other: '${days.inArabicDigits} يوم',
-      locale: _locale,
-    );
-  }
 }

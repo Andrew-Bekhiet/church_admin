@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/message_templates/domain/models/message_template.dart';
+import 'package:church_admin/src/features/message_templates/presentation/message_template_editing_controller.dart';
+import 'package:church_admin/src/features/message_templates/presentation/widgets/placeholder_chip.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -123,8 +127,10 @@ void main() {
     final controller = controllerWith('يا {name} اهلا');
     addTearDown(controller.dispose);
     await tester.pumpWidget(
-      MaterialApp(
-        home: Material(child: TextField(controller: controller)),
+      TranslationProvider(
+        child: MaterialApp(
+          home: Material(child: TextField(controller: controller)),
+        ),
       ),
     );
     final composedWordStart = controller.text.length - 'اهلا'.length;
@@ -158,8 +164,10 @@ void main() {
     addTearDown(controller.dispose);
 
     await tester.pumpWidget(
-      MaterialApp(
-        home: Material(child: TextField(controller: controller)),
+      TranslationProvider(
+        child: MaterialApp(
+          home: Material(child: TextField(controller: controller)),
+        ),
       ),
     );
 

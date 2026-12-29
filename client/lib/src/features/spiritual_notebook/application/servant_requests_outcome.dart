@@ -1,4 +1,4 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/edit_request.dart';
 import 'package:equatable/equatable.dart';
 
 /// What a finished action did.

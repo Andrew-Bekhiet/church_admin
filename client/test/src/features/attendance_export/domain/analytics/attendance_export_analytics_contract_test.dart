@@ -1,4 +1,12 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_file_open_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../support/attendance_export_fixture.dart';

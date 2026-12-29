@@ -1,4 +1,19 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/widgets/confirmation_dialog.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/add_rule_item_choice.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/answer_visibility.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_feature.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/screens/own_items_screen.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/add_rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/core_status_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/custom_item_form.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/own_items_editor.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/question_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_item_sheet.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_question_list.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_save_bar.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/rule_tag.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -101,7 +116,7 @@ void main() {
 
       expect(
         textOf(tester, RuleSaveBarKeys.error),
-        contains(CoreWeekday.friday.label),
+        contains('الجمعة'),
       );
       expect(saveAction(tester), isNull);
     });
@@ -124,7 +139,7 @@ void main() {
 
       expect(
         textOf(tester, OwnItemsScreenKeys.outcome),
-        contains(CoreWeekday.friday.label),
+        contains('الجمعة'),
       );
       expect(saveAction(tester), isNull);
     });

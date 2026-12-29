@@ -1,9 +1,16 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
+import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_filter_section.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_period_field.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/widgets/attendance_export_start_bar.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -15,6 +22,8 @@ class AttendanceExportOptionsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+    final optionTexts = texts.attendanceExport.options;
     final cubit = context.read<AttendanceExportCubit>();
     final meeting = cubit.meeting;
     final AttendanceExportChoosing(
@@ -65,19 +74,21 @@ class AttendanceExportOptionsView extends StatelessWidget {
                           MeetingAudience.personsAndServants)
                         AttendanceExportFilterSection(
                           icon: Symbols.groups,
-                          title: 'الفئة',
+                          title: optionTexts.audienceTitle,
                           chips: [
-                            for (final (audience, label) in const [
-                              (MeetingAudience.personsAndServants, 'الكل'),
-                              (MeetingAudience.onlyPersons, 'المخدومين'),
-                              (MeetingAudience.onlyServants, 'الخدام'),
+                            for (final audience in const [
+                              MeetingAudience.personsAndServants,
+                              MeetingAudience.onlyPersons,
+                              MeetingAudience.onlyServants,
                             ])
                               ChoiceChip(
                                 key:
                                     AttendanceExportOptionsViewKeys.audienceFor(
                                       audience,
                                     ),
-                                label: Text(label),
+                                label: Text(
+                                  optionTexts.audience(audience: audience),
+                                ),
                                 selected: options.audience == audience,
                                 onSelected: (_) =>
                                     cubit.changeAudience(audience),
@@ -89,12 +100,12 @@ class AttendanceExportOptionsView extends StatelessWidget {
                           studyYears.length > 1)
                         AttendanceExportFilterSection(
                           icon: Symbols.school,
-                          title: 'السنوات الدراسية',
+                          title: optionTexts.studyYearsTitle,
                           chips: [
                             ChoiceChip(
                               key:
                                   AttendanceExportOptionsViewKeys.allStudyYears,
-                              label: const Text('الكل'),
+                              label: Text(optionTexts.allStudyYears),
                               selected: options.studyYears.isEmpty,
                               onSelected: (_) => cubit.chooseAllStudyYears(),
                             ),
@@ -116,7 +127,7 @@ class AttendanceExportOptionsView extends StatelessWidget {
                       if (canBeFiltered && meeting.serviceGender == Gender.any)
                         AttendanceExportFilterSection(
                           icon: Symbols.wc,
-                          title: 'النوع',
+                          title: optionTexts.genderTitle,
                           chips: [
                             for (final gender in const [
                               Gender.any,
@@ -127,7 +138,9 @@ class AttendanceExportOptionsView extends StatelessWidget {
                                 key: AttendanceExportOptionsViewKeys.genderFor(
                                   gender,
                                 ),
-                                label: Text(gender.groupLabel),
+                                label: Text(
+                                  texts.entityKit.genderGroup(gender: gender),
+                                ),
                                 selected: options.gender == gender,
                                 onSelected: (_) => cubit.changeGender(gender),
                               ),

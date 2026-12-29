@@ -1,6 +1,11 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/home/presentation/screens/home_notebook_today_section.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_my_class_card.dart';
+import 'package:church_admin/src/features/home/presentation/widgets/home_notebook_today_card.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/cohort_summary.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/core_api_exception.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/day_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 

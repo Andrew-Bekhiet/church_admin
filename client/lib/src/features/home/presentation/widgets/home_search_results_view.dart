@@ -1,4 +1,9 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_widget_config.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_widget.dart';
+import 'package:church_admin/src/features/home/application/home_search_state.dart';
+import 'package:church_admin/src/features/home/domain/models/home_search_section.dart';
 import 'package:material_ui/material_ui.dart';
 
 class HomeSearchResultsView extends StatelessWidget {
@@ -8,12 +13,13 @@ class HomeSearchResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).home;
     final textTheme = TextTheme.of(context);
 
     return switch (state) {
       HomeSearchIdle() => Center(
         child: Text(
-          'ابدأ بالكتابة للبحث ...',
+          texts.search.idle,
           key: HomeSearchResultsViewKeys.idleMessage,
           style: textTheme.headlineSmall,
         ),
@@ -21,14 +27,14 @@ class HomeSearchResultsView extends StatelessWidget {
       HomeSearchLoading() => const Center(child: CircularProgressIndicator()),
       HomeSearchNothingFound() => Center(
         child: Text(
-          'لم يتم العثور على أي نتائج',
+          texts.search.nothingFound,
           key: HomeSearchResultsViewKeys.nothingFoundMessage,
           style: textTheme.headlineSmall,
         ),
       ),
       HomeSearchFailed() => Center(
         child: Text(
-          'حدث خطأ أثناء البحث، حاول مرة أخرى',
+          texts.search.failed,
           key: HomeSearchResultsViewKeys.failedMessage,
           style: textTheme.headlineSmall,
         ),

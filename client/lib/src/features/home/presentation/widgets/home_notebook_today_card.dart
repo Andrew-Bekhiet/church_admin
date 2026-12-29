@@ -1,4 +1,8 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/servant_water_drop.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_water_today.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -33,6 +37,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context);
     final colorScheme = ColorScheme.of(context);
     final textTheme = TextTheme.of(context);
     final doneCount = water.where((drop) => drop.done).length;
@@ -70,7 +75,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
                             children: [
                               Flexible(
                                 child: Text(
-                                  'نوتتي النهارده',
+                                  texts.home.notebookToday.title,
                                   style: textTheme.bodyMedium?.copyWith(
                                     color: colorScheme.onSurfaceVariant,
                                   ),
@@ -108,7 +113,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
                                 ),
                                 Flexible(
                                   child: Text(
-                                    streak.streakInWords,
+                                    texts.notebook.streak(days: streak),
                                     key: HomeNotebookTodayCardKeys.streak,
                                     style: textTheme.bodyMedium?.copyWith(
                                       color: colorScheme.onSurfaceVariant,
@@ -124,9 +129,10 @@ class HomeNotebookTodayCard extends StatelessWidget {
                 ),
                 if (water.isNotEmpty)
                   Semantics(
-                    label:
-                        'مية النهارده ${doneCount.inArabicDigits} من '
-                        '${water.length.inArabicDigits}',
+                    label: texts.home.notebookToday.water(
+                      done: doneCount,
+                      total: water.length,
+                    ),
                     child: ExcludeSemantics(
                       child: ServantWaterToday(
                         key: HomeNotebookTodayCardKeys.water,
@@ -138,7 +144,7 @@ class HomeNotebookTodayCard extends StatelessWidget {
                   child: FilledButton(
                     key: HomeNotebookTodayCardKeys.openButton,
                     onPressed: onOpen,
-                    child: const Text('افتح نوتتي'),
+                    child: Text(texts.home.notebookToday.open),
                   ),
                 ),
               ],

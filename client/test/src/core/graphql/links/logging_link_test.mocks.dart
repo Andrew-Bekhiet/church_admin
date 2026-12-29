@@ -5,12 +5,23 @@
 
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
-import 'dart:async' as _i6;
+import 'dart:async' as _i7;
 
-import 'package:church_admin/church_admin.dart' as _i4;
+import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
+    as _i4;
+import 'package:church_admin/src/core/logging/domain/models/log_record.dart'
+    as _i11;
+import 'package:church_admin/src/core/logging/domain/models/logging_level.dart'
+    as _i10;
+import 'package:church_admin/src/core/logging/domain/models/logging_user.dart'
+    as _i9;
+import 'package:church_admin/src/core/logging/domain/repos/logging_provider.dart'
+    as _i5;
+import 'package:church_admin/src/core/repos/feature_flags_repository.dart'
+    as _i8;
 import 'package:dio/dio.dart' as _i3;
 import 'package:graphql/client.dart' as _i2;
-import 'package:material_ui/material_ui.dart' as _i5;
+import 'package:material_ui/material_ui.dart' as _i6;
 import 'package:mockito/mockito.dart' as _i1;
 
 // ignore_for_file: type=lint
@@ -176,11 +187,11 @@ class MockResponse extends _i1.Mock implements _i2.Response {
 /// See the documentation for Mockito's code generation for more information.
 class MockLoggingService extends _i1.Mock implements _i4.LoggingService {
   @override
-  List<_i4.LoggingProvider> get providers => (super.noSuchMethod(
+  List<_i5.LoggingProvider> get providers => (super.noSuchMethod(
     Invocation.getter(#providers),
-    returnValue: <_i4.LoggingProvider>[],
-    returnValueForMissingStub: <_i4.LoggingProvider>[],
-  ) as List<_i4.LoggingProvider>);
+    returnValue: <_i5.LoggingProvider>[],
+    returnValueForMissingStub: <_i5.LoggingProvider>[],
+  ) as List<_i5.LoggingProvider>);
 
   @override
   _i3.Interceptor get dioInterceptor => (super.noSuchMethod(
@@ -203,112 +214,111 @@ class MockLoggingService extends _i1.Mock implements _i4.LoggingService {
   ) as _i2.Link);
 
   @override
-  List<_i5.NavigatorObserver> get navigatorObservers => (super.noSuchMethod(
+  List<_i6.NavigatorObserver> get navigatorObservers => (super.noSuchMethod(
     Invocation.getter(#navigatorObservers),
-    returnValue: <_i5.NavigatorObserver>[],
-    returnValueForMissingStub: <_i5.NavigatorObserver>[],
-  ) as List<_i5.NavigatorObserver>);
+    returnValue: <_i6.NavigatorObserver>[],
+    returnValueForMissingStub: <_i6.NavigatorObserver>[],
+  ) as List<_i6.NavigatorObserver>);
 
   @override
-  _i6.Future<void> initialize() => (super.noSuchMethod(
+  _i7.Future<void> initialize() => (super.noSuchMethod(
     Invocation.method(#initialize, []),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> startSyncingWithFeatureFlags() => (super.noSuchMethod(
-    Invocation.method(#startSyncingWithFeatureFlags, []),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+  _i7.Future<void> startSyncingWithFeatureFlags({
+    required _i8.FeatureFlagsRepository? featureFlags,
+    required Map<String, dynamic> Function()? readUserPreferences,
+  }) => (super.noSuchMethod(
+    Invocation.method(#startSyncingWithFeatureFlags, [], {
+      #featureFlags: featureFlags,
+      #readUserPreferences: readUserPreferences,
+    }),
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> refreshGlobalContext() => (super.noSuchMethod(
-    Invocation.method(#refreshGlobalContext, []),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
-
-  @override
-  _i6.Future<void> setGlobalTags(Map<String, String>? tags) =>
+  _i7.Future<void> setGlobalTags(Map<String, String>? tags) =>
       (super.noSuchMethod(
         Invocation.method(#setGlobalTags, [tags]),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+        returnValue: _i7.Future<void>.value(),
+        returnValueForMissingStub: _i7.Future<void>.value(),
+      ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> identify(_i4.LoggingUser? user) => (super.noSuchMethod(
+  _i7.Future<void> identify(_i9.LoggingUser? user) => (super.noSuchMethod(
     Invocation.method(#identify, [user]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> log(_i4.LoggingLevel? level, _i4.LogRecord? record) =>
+  _i7.Future<void> log(_i10.LoggingLevel? level, _i11.LogRecord? record) =>
       (super.noSuchMethod(
         Invocation.method(#log, [level, record]),
-        returnValue: _i6.Future<void>.value(),
-        returnValueForMissingStub: _i6.Future<void>.value(),
-      ) as _i6.Future<void>);
+        returnValue: _i7.Future<void>.value(),
+        returnValueForMissingStub: _i7.Future<void>.value(),
+      ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> fine(_i4.LogRecord? record) => (super.noSuchMethod(
+  _i7.Future<void> fine(_i11.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#fine, [record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> config(_i4.LogRecord? record) => (super.noSuchMethod(
+  _i7.Future<void> config(_i11.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#config, [record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> info(_i4.LogRecord? record) => (super.noSuchMethod(
+  _i7.Future<void> info(_i11.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#info, [record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> warning(_i4.LogRecord? record) => (super.noSuchMethod(
+  _i7.Future<void> warning(_i11.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#warning, [record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> exception(_i4.LogRecord? record) => (super.noSuchMethod(
+  _i7.Future<void> exception(_i11.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#exception, [record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> error(_i4.LogRecord? record) => (super.noSuchMethod(
+  _i7.Future<void> error(_i11.LogRecord? record) => (super.noSuchMethod(
     Invocation.method(#error, [record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> showErrorDialogAndReport(
-    _i5.BuildContext? context,
-    _i4.LogRecord? record,
+  _i7.Future<void> showErrorDialogAndReport(
+    _i6.BuildContext? context,
+    _i11.LogRecord? record,
   ) => (super.noSuchMethod(
     Invocation.method(#showErrorDialogAndReport, [context, record]),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 
   @override
-  _i6.Future<void> dispose() => (super.noSuchMethod(
+  _i7.Future<void> dispose() => (super.noSuchMethod(
     Invocation.method(#dispose, []),
-    returnValue: _i6.Future<void>.value(),
-    returnValueForMissingStub: _i6.Future<void>.value(),
-  ) as _i6.Future<void>);
+    returnValue: _i7.Future<void>.value(),
+    returnValueForMissingStub: _i7.Future<void>.value(),
+  ) as _i7.Future<void>);
 }

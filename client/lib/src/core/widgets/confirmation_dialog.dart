@@ -1,13 +1,13 @@
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ConfirmationDialog extends StatelessWidget {
-  static const String defaultCancelLabel = 'إلغاء';
-
   final String title;
   final String? explanation;
   final String confirmLabel;
-  final String cancelLabel;
+  final String? cancelLabel;
   final bool isDestructive;
 
   /// Stands under the explanation.
@@ -19,9 +19,9 @@ class ConfirmationDialog extends StatelessWidget {
   const ConfirmationDialog({
     required this.title,
     required this.confirmLabel,
-    this.cancelLabel = defaultCancelLabel,
     this.isDestructive = false,
     this.explanation,
+    this.cancelLabel,
     this.field,
     this.onConfirm,
     super.key,
@@ -51,7 +51,10 @@ class ConfirmationDialog extends StatelessWidget {
         TextButton(
           key: ConfirmationDialogKeys.cancelButton,
           onPressed: () => context.popIfCurrent(),
-          child: Text(cancelLabel),
+          child: Text(
+            cancelLabel ??
+                Translations.of(context).core.confirmationDialog.cancel,
+          ),
         ),
         FilledButton(
           key: ConfirmationDialogKeys.confirmButton,

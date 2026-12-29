@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
 import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
+import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:dio/dio.dart';
 import 'package:file/file.dart';
 import 'package:file/memory.dart';
@@ -10,6 +11,9 @@ import 'package:mocktail/mocktail.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
+
+import '../../../fakes/fake_logging_service.dart';
+
 import 'package:universal_io/universal_io.dart' show HttpException;
 
 void main() {
@@ -23,6 +27,7 @@ void main() {
         dioClient: dio,
         fileSystem: fileSystem,
         userDataWiper: _MockUserDataWiper(),
+        loggingService: FakeLoggingService(),
         readAccountId: () => signedInAccountId,
       );
 

@@ -1,12 +1,32 @@
 import 'dart:async';
 
-import 'package:church_admin/church_admin.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/spiritual_notebook_providers.dart';
+import 'package:church_admin/src/core/utils/current_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/bible_books_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/dated_passage_form_controller.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/verse_counts_cubit.dart';
+import 'package:church_admin/src/features/spiritual_notebook/application/verse_counts_state.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_passage.dart';
+import 'package:church_admin/src/features/spiritual_notebook/domain/models/dated_verses_window.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/theme/spiritual_notebook_colors.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/bring_into_view.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/cairo_day_picker.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/core_api_exception_user_message.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/utils/leaving_words.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/dated_passage_fields.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/retryable_error_text.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/servant_inline_progress.dart';
+import 'package:church_admin/src/features/spiritual_notebook/presentation/widgets/unsaved_changes_guard.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DatedPassageSheet extends StatefulWidget {
+class DatedPassageSheet extends ConsumerStatefulWidget {
   static Future<DatedPassage?> show(
     BuildContext context, {
     required BibleBooksCubit books,
@@ -45,11 +65,13 @@ class DatedPassageSheet extends StatefulWidget {
   });
 
   @override
-  State<DatedPassageSheet> createState() => _DatedPassageSheetState();
+  ConsumerState<DatedPassageSheet> createState() => _DatedPassageSheetState();
 }
 
-class _DatedPassageSheetState extends State<DatedPassageSheet> {
-  final _counts = VerseCountsCubit();
+class _DatedPassageSheetState extends ConsumerState<DatedPassageSheet> {
+  late final _counts = VerseCountsCubit(
+    api: ref.read(coreGroupRulesApiProvider),
+  );
   final PassageSections _sections = (
     date: GlobalKey(),
     book: GlobalKey(),
@@ -80,99 +102,107 @@ class _DatedPassageSheetState extends State<DatedPassageSheet> {
   }
 
   @override
-  Widget build(BuildContext context) => ValueListenableBuilder(
-    valueListenable: _form,
-    builder: (_, form, child) => UnsavedChangesGuard(
-      hasUnsavedChanges: form.wasModified,
-      isSaving: false,
-      words: LeavingWords.ruleEditor(isSaving: false),
-      child: child ?? const SizedBox.shrink(),
-    ),
-    child: Padding(
-      padding: EdgeInsetsDirectional.only(
-        bottom: MediaQuery.viewInsetsOf(context).bottom,
+  Widget build(BuildContext context) {
+    final texts = Translations.of(context);
+
+    return ValueListenableBuilder(
+      valueListenable: _form,
+      builder: (_, form, child) => UnsavedChangesGuard(
+        hasUnsavedChanges: form.wasModified,
+        isSaving: false,
+        words: LeavingWords.ruleEditor(isSaving: false),
+        child: child ?? const SizedBox.shrink(),
       ),
-      child: SingleChildScrollView(
-        padding: const EdgeInsetsDirectional.only(
-          start: 20,
-          top: 12,
-          end: 20,
-          bottom: 24,
+      child: Padding(
+        padding: EdgeInsetsDirectional.only(
+          bottom: MediaQuery.viewInsetsOf(context).bottom,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 14,
-          children: [
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    widget.editing == null ? 'ضيف يوم' : 'عدّل اليوم',
-                    style: TextTheme.of(context).titleLarge,
-                  ),
-                ),
-                IconButton(
-                  key: DatedPassageSheetKeys.close,
-                  tooltip: 'إغلاق',
-                  icon: const Icon(Symbols.close),
-                  onPressed: () {
-                    if (context.isCurrentRoute) Navigator.maybePop(context);
-                  },
-                ),
-              ],
-            ),
-            BlocBuilder<BibleBooksCubit, BibleBooksState>(
-              bloc: widget.books,
-              builder: (_, books) => DatedPassageFields(
-                form: _form,
-                books: books,
-                onRetryBooks: () => unawaited(widget.books.load()),
-                onPickDate: () => unawaited(_pickDate()),
-                sections: _sections,
-              ),
-            ),
-            BlocBuilder<VerseCountsCubit, VerseCountsState>(
-              bloc: _counts,
-              builder: (context, counts) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                spacing: 8,
+        child: SingleChildScrollView(
+          padding: const EdgeInsetsDirectional.only(
+            start: 20,
+            top: 12,
+            end: 20,
+            bottom: 24,
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: 14,
+            children: [
+              Row(
                 children: [
-                  switch (counts) {
-                    VerseCountsNotAsked() ||
-                    VerseCountsLoading() => const Center(
-                      child: ServantInlineProgress(
-                        progressKey: DatedPassageSheetKeys.countsLoading,
-                        dimension: 24,
-                      ),
-                    ),
-                    VerseCountsFailed(:final error) => RetryableErrorText(
-                      message: error.userMessage,
-                      textKey: DatedPassageSheetKeys.countsError,
-                      retryKey: DatedPassageSheetKeys.countsRetry,
-                      onRetry: () => unawaited(_counts.load()),
-                    ),
-                    VerseCountsLoaded() => const SizedBox.shrink(),
-                  },
-                  FilledButton(
-                    key: DatedPassageSheetKeys.submit,
-                    style: SpiritualNotebookColors.of(context)
-                        .submitButtonStyle,
-                    onPressed: counts is VerseCountsLoaded
-                        ? () => unawaited(_submit())
-                        : null,
+                  Expanded(
                     child: Text(
-                      widget.editing == null ? 'ضيف اليوم' : 'تمام',
+                      widget.editing == null
+                          ? texts.notebookVerses.dated.addDay
+                          : texts.notebookVerses.dated.editDay,
+                      style: TextTheme.of(context).titleLarge,
                     ),
+                  ),
+                  IconButton(
+                    key: DatedPassageSheetKeys.close,
+                    tooltip: texts.notebook.actions.close,
+                    icon: const Icon(Symbols.close),
+                    onPressed: () {
+                      if (context.isCurrentRoute) Navigator.maybePop(context);
+                    },
                   ),
                 ],
               ),
-            ),
-          ],
+              BlocBuilder<BibleBooksCubit, BibleBooksState>(
+                bloc: widget.books,
+                builder: (_, books) => DatedPassageFields(
+                  form: _form,
+                  books: books,
+                  onRetryBooks: () => unawaited(widget.books.load()),
+                  onPickDate: () => unawaited(_pickDate()),
+                  sections: _sections,
+                ),
+              ),
+              BlocBuilder<VerseCountsCubit, VerseCountsState>(
+                bloc: _counts,
+                builder: (context, counts) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: 8,
+                  children: [
+                    switch (counts) {
+                      VerseCountsNotAsked() ||
+                      VerseCountsLoading() => const Center(
+                        child: ServantInlineProgress(
+                          progressKey: DatedPassageSheetKeys.countsLoading,
+                          dimension: 24,
+                        ),
+                      ),
+                      VerseCountsFailed(:final error) => RetryableErrorText(
+                        message: error.userMessage,
+                        textKey: DatedPassageSheetKeys.countsError,
+                        retryKey: DatedPassageSheetKeys.countsRetry,
+                        onRetry: () => unawaited(_counts.load()),
+                      ),
+                      VerseCountsLoaded() => const SizedBox.shrink(),
+                    },
+                    FilledButton(
+                      key: DatedPassageSheetKeys.submit,
+                      style: SpiritualNotebookColors.of(context)
+                          .submitButtonStyle,
+                      onPressed: counts is VerseCountsLoaded
+                          ? () => unawaited(_submit())
+                          : null,
+                      child: Text(
+                        widget.editing == null
+                            ? texts.notebookVerses.dated.submitDay
+                            : texts.notebook.actions.done,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
-    ),
-  );
+    );
+  }
 
   Future<void> _pickDate() async {
     final window = widget.window;
