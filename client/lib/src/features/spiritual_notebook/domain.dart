@@ -41,6 +41,8 @@ export 'domain/models/core_token_grant.dart';
 export 'domain/models/core_user_role.dart';
 export 'domain/models/core_weekday.dart';
 export 'domain/models/dated_passage.dart';
+export 'domain/models/dated_verses_error.dart';
+export 'domain/models/dated_verses_window.dart';
 export 'domain/models/day_answer.dart';
 export 'domain/models/day_answer_state.dart';
 export 'domain/models/day_item.dart';
