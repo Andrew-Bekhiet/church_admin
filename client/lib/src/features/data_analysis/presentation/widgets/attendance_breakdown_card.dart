@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
@@ -179,8 +181,15 @@ class _AttendanceBreakdownCardState extends State<AttendanceBreakdownCard> {
     };
   }
 
-  void _toggleExpansion() =>
-      _expansion.isExpanded ? _expansion.collapse() : _expansion.expand();
+  void _toggleExpansion() {
+    _expansion.isExpanded ? _expansion.collapse() : _expansion.expand();
+    AnalyticsService.I.track(
+      AnalysisBreakdownToggle(
+        widget.breakdown.audience,
+        isExpanded: _expansion.isExpanded,
+      ),
+    );
+  }
 
   @override
   void dispose() {

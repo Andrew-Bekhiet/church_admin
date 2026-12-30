@@ -1,6 +1,7 @@
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/custom_range_pick_outcome.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
@@ -92,6 +93,14 @@ void main() {
         ),
         'analysis:section_toggle',
         {'section': 'confession', 'is_enabled': false},
+      ),
+      (
+        const AnalysisBreakdownToggle(
+          AttendanceRosterAudienceView.servants,
+          isExpanded: true,
+        ),
+        'analysis:breakdown_toggle',
+        {'audience_view': 'servants', 'is_expanded': true},
       ),
       (
         AnalysisPersonLastAttendedTap(

@@ -1,4 +1,7 @@
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
@@ -20,10 +23,25 @@ import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../fakes/fake_logging_service.dart';
+import '../../../fakes/recording_analytics_provider.dart';
 import '../../../shown_texts.dart';
+import '../../../utils.dart';
 
 void main() {
   final day = DateTime(2026, 7, 12);
+  late RecordingAnalyticsProvider analytics;
+
+  setUp(() {
+    analytics = RecordingAnalyticsProvider();
+    initGlobalProviderContainer([
+      analyticsServiceProvider.overrideWithValue(
+        AnalyticsService([analytics], FakeLoggingService()),
+      ),
+    ]);
+  });
+
+  tearDown(defaultTearDown);
 
   SingleDayRosterMember member(
     String personId, {
@@ -281,6 +299,35 @@ void main() {
       await tester.pumpAndSettle();
       expect(tester.textsIn(underPie), contains('١ من ٢'));
       expect(lastLine, findsNothing);
+    });
+
+    testWidgets('opening and closing their card reports which audience it is '
+        'of', (tester) async {
+      await pumpView(
+        tester,
+        analysisOf([
+          servant('first', serves: [first], attended: true),
+          servant('second', serves: [second], attended: true),
+        ]),
+      );
+      final header = inServantsCard(AttendanceBreakdownCardKeys.header);
+
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+
+      expect(
+        [
+          for (final event
+              in analytics.trackedEventsOf<AnalysisBreakdownToggle>())
+            (event.audience, isExpanded: event.isExpanded),
+        ],
+        [
+          (AttendanceRosterAudienceView.servants, isExpanded: true),
+          (AttendanceRosterAudienceView.servants, isExpanded: false),
+        ],
+      );
     });
 
     testWidgets('have their total read out by a screen reader, closed and '
