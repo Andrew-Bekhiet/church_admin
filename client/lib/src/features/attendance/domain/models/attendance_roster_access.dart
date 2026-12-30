@@ -1,8 +1,8 @@
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/utils/days_ago_in_cairo.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
-import 'package:church_admin/src/features/spiritual_notebook/domain/models/cairo_day.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:equatable/equatable.dart';
 
@@ -10,10 +10,7 @@ final class AttendanceRosterAccess with Equatable {
   static const int _lastDayAgeOpenForRecording = 7;
 
   static bool _isOldDay(DateTime day) =>
-      CairoDay.today().daysSince(
-        CairoDay(year: day.year, month: day.month, day: day.day),
-      ) >
-      _lastDayAgeOpenForRecording;
+      day.daysAgoInCairo > _lastDayAgeOpenForRecording;
 
   final AttendanceRecordRights _rights;
   final AttendanceRosterAudienceView audienceView;
