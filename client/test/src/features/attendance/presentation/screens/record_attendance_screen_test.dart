@@ -5,6 +5,9 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/attend
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_search_bar.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_sorting_menu_item.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -77,15 +80,28 @@ void main() {
     },
   );
 
-  for (final (description, permissions, expectation) in [
+  for (final (description, permissions, adminOn, expectation) in [
     (
       'may record the persons of a meeting is offered to change',
       {UserPermission.readAllData, UserPermission.recordAllAttendance},
+      null,
       findsOneWidget,
     ),
     (
       'may only view a meeting is not offered to change',
       {UserPermission.readAllData},
+      null,
+      findsNothing,
+    ),
+    (
+      'records one study year of the meeting is not offered to change',
+      <UserPermission>{},
+      AdminOnData(
+        permissionId: 'assignment-1',
+        service: const Service(id: 'service-1', name: 'خدمة ابتدائي'),
+        serviceStudyYearData: StudyYear(order: 4, name: 'رابعة ابتدائي'),
+        serviceAllowRecordAttendance: true,
+      ),
       findsNothing,
     ),
   ]) {
@@ -93,7 +109,7 @@ void main() {
       'a servant who $description whether communion is recorded beside '
       'attendance',
       (tester) async {
-        screen.signInWith(permissions);
+        screen.signInWith(permissions, adminOn: adminOn);
         await screen.openScreenOf(tester, meeting);
 
         await tester.tap(find.byKey(AttendanceAppBarKeys.overflowMenu));

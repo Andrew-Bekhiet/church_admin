@@ -1,0 +1,4 @@
+enum MeetingEditError {
+  nameRequired,
+  studyYearRequired,
+}

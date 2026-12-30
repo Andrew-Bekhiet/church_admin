@@ -18,6 +18,7 @@ import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart'
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
@@ -46,6 +47,7 @@ class RecordAttendanceScreenHarness {
     name: 'اجتماع',
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
+    serviceId: 'service-1',
   );
 
   static Future<void> registerFallbacks() async {
@@ -166,12 +168,13 @@ class RecordAttendanceScreenHarness {
     ]);
   }
 
-  void signInWith(Set<UserPermission> permissions) =>
+  void signInWith(Set<UserPermission> permissions, {AdminOnData? adminOn}) =>
       when(() => authBloc.currentUserData).thenReturn(
         User(
           uid: 'uid',
           name: 'مستخدم',
           permissions: PermissionsSet.fromSet(permissions),
+          adminOn: [?adminOn],
         ),
       );
 

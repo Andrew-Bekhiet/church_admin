@@ -1,14 +1,21 @@
+import 'dart:async';
+
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/load_failed_view.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/meetings/application/view_meeting_cubit.dart';
 import 'package:church_admin/src/features/meetings/application/view_meeting_state.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class ViewMeetingScreen extends ConsumerWidget {
@@ -28,10 +35,29 @@ class ViewMeetingScreen extends ConsumerWidget {
         loggingService: LoggingService.I,
         meeting: meeting,
       ),
-      child: Scaffold(
-        appBar: AppBar(title: Text(texts.title)),
-        body: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
-          builder: (context, state) => switch (state) {
+      child: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
+        builder: (context, state) => Scaffold(
+          appBar: AppBar(
+            title: Text(texts.title),
+            actions: [
+              if (state case ViewMeetingShown(:final meeting)
+                  when !meeting.isArchived &&
+                      MeetingEditRights.of(
+                        ref.read(authBlocProvider).currentUserData,
+                      ).mayEdit(meeting))
+                IconButton(
+                  key: ViewMeetingScreenKeys.editButton,
+                  tooltip: texts.edit,
+                  onPressed: () => unawaited(
+                    EditMeetingRoute(
+                      intent: UpdateMeeting(meeting: meeting),
+                    ).push(context),
+                  ),
+                  icon: const Icon(Symbols.edit),
+                ),
+            ],
+          ),
+          body: switch (state) {
             ViewMeetingLoading() => const Center(
               child: CircularProgressIndicator(
                 key: ViewMeetingScreenKeys.loading,
@@ -61,6 +87,7 @@ class ViewMeetingScreen extends ConsumerWidget {
 }
 
 abstract final class ViewMeetingScreenKeys extends WidgetKeys {
+  static const Key editButton = ValueKey((ViewMeetingScreenKeys, #editButton));
   static const Key loading = ValueKey((ViewMeetingScreenKeys, #loading));
   static const Key notFound = ValueKey((ViewMeetingScreenKeys, #notFound));
 }

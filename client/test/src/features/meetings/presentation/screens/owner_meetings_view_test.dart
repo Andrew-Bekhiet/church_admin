@@ -1,4 +1,3 @@
-import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -6,11 +5,13 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meetings_a
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/owner_meetings_view.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_summary_tile.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_attendance_button.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_header.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_list.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
@@ -21,7 +22,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
-import '../../../../test_provider_scope.dart';
+import '../../../../router_test_app.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -92,25 +93,23 @@ void main() {
     );
     addTearDown(router.dispose);
     await tester.pumpWidget(
-      TestProviderScope(
-        child: TranslationProvider(
-          child: MaterialApp.router(routerConfig: router),
-        ),
-      ),
+      RouterTestApp(router: router),
     );
     await tester.pumpAndSettle();
   }
 
-  for (final (owner, view, statisticsSubject) in [
+  for (final (owner, view, statisticsSubject, createIntent) in [
     (
       'service',
       OwnerMeetingsView.ofService(service),
       const ServiceAnalysisSubject(service),
+      const CreateMeetingInService(service: service),
     ),
     (
       'group',
       OwnerMeetingsView.ofGroup(group),
       const GroupAnalysisSubject(group),
+      const CreateMeetingInGroup(group: group),
     ),
   ]) {
     testWidgets("recording attendance opens the $owner's meeting", (
@@ -141,6 +140,36 @@ void main() {
         router.router.stack.last,
         ViewMeetingRoute(id: meeting.id, meeting: meeting),
       );
+    });
+
+    testWidgets('adding a meeting opens the form of a new one in the $owner', (
+      tester,
+    ) async {
+      await pump(tester, view);
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.meetings));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MeetingsBarListKeys.addButton));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.router.stack.last,
+        EditMeetingRoute(intent: createIntent),
+      );
+    });
+
+    testWidgets('a servant without a recording right may not add a meeting to '
+        'the $owner', (tester) async {
+      signInWith(const {UserPermission.readAllData});
+      await pump(tester, view);
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.meetings));
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(MeetingSummaryTileKeys.selfFor(meeting.id)),
+        findsOneWidget,
+      );
+      expect(find.byKey(MeetingsBarListKeys.addButton), findsNothing);
     });
 
     testWidgets('the statistics opened are those of the $owner', (

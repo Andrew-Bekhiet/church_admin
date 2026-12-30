@@ -9,8 +9,12 @@ import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
@@ -20,6 +24,7 @@ import 'package:material_ui/material_ui.dart';
 
 class OwnerMeetingsView extends ConsumerWidget {
   final ViewableWithID owner;
+  final CreateMeeting createIntent;
   final MeetingsAnalysisSubject statisticsSubject;
   final Meeting? defaultMeeting;
   final List<Meeting>? meetings;
@@ -31,12 +36,14 @@ class OwnerMeetingsView extends ConsumerWidget {
 
   OwnerMeetingsView.ofService(Service service, {super.key})
     : owner = service,
+      createIntent = CreateMeetingInService(service: service),
       statisticsSubject = ServiceAnalysisSubject(service),
       defaultMeeting = service.defaultMeeting,
       meetings = service.meetings;
 
   OwnerMeetingsView.ofGroup(Group group, {super.key})
     : owner = group,
+      createIntent = CreateMeetingInGroup(group: group),
       statisticsSubject = GroupAnalysisSubject(group),
       defaultMeeting = group.defaultMeeting,
       meetings = group.meetings;
@@ -44,6 +51,9 @@ class OwnerMeetingsView extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final attendanceMeeting = _attendanceMeeting;
+    final currentUser = ref.read(authBlocProvider).currentUserData;
+    final mayAddMeeting = MeetingEditRights.of(currentUser)
+        .mayCreateSomeMeetingFor(createIntent);
 
     return MeetingsBar(
       meetings: meetings,
@@ -52,11 +62,14 @@ class OwnerMeetingsView extends ConsumerWidget {
           attendanceMeeting != null &&
           _canRecordSomeoneAt(
             attendanceMeeting,
-            user: ref.read(authBlocProvider).currentUserData,
+            user: currentUser,
           ),
       onOpenAttendance: (meeting) => _trackAndOpenAttendance(context, meeting),
       onOpenStatistics: () => _trackAndOpenStatistics(context),
       onMeetingTap: (meeting) => _openMeeting(context, meeting),
+      onAddMeeting: mayAddMeeting
+          ? () => _trackCreateTapAndOpenMeetingEditor(context)
+          : null,
     );
   }
 
@@ -69,6 +82,17 @@ class OwnerMeetingsView extends ConsumerWidget {
   void _trackAndOpenAttendance(BuildContext context, Meeting meeting) {
     AnalyticsService.I.track(EntityAttendanceRecordOpen(owner));
     unawaited(RecordAttendanceRoute(meeting: meeting).push(context));
+  }
+
+  void _trackCreateTapAndOpenMeetingEditor(BuildContext context) {
+    AnalyticsService.I.track(
+      EntityRelatedCreateTap(
+        owner,
+        AnalyticsEntityType.meeting,
+        relation: EntityRelation.child,
+      ),
+    );
+    unawaited(EditMeetingRoute(intent: createIntent).push(context));
   }
 
   void _trackAndOpenStatistics(BuildContext context) {

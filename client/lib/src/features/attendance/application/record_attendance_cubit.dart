@@ -26,6 +26,7 @@ import 'package:church_admin/src/features/attendance/domain/models/meeting_roste
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart' show DateUtils, TimeOfDay;
@@ -321,7 +322,6 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     }
 
     final requestId = ++_rosterRequestId;
-
     final entries = await _dao.getMeetingRoster(
       meetingId: _meeting.id,
       groupByStudyYear: _grouping == AttendanceGrouping.studyYear,
@@ -376,13 +376,13 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       searchQuery: _searchQuery,
     );
 
-    final rights = _recordAttendanceRights;
+    final user = _authBloc.currentUserData;
     final loaded = RecordAttendanceLoaded(
       meeting: _meeting,
       selectedDate: _selectedDate,
       audienceView: _audienceView,
-      canToggleAudience: rights.canToggleAudienceOf(_meeting),
-      canChangeKodasVisibility: rights.canRecordSomeoneAt(_meeting),
+      canToggleAudience: _recordAttendanceRights.canToggleAudienceOf(_meeting),
+      canChangeKodasVisibility: MeetingEditRights.of(user).mayEdit(_meeting),
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,

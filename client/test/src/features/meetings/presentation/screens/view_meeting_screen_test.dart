@@ -1,12 +1,15 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/load_failed_view.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
@@ -15,14 +18,21 @@ import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_
 import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_fact_row.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_facts_card.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_recording_card.dart';
+import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:kaisel/kaisel.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
+import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
 import '../../../../fakes/mock_meetings_dao.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../router_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 void main() {
@@ -53,10 +63,25 @@ void main() {
     autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 30),
   );
 
+  const editor = User(
+    uid: 'user-1',
+    name: 'خادم',
+    permissions: PermissionsSet.fromSet({
+      UserPermission.readAllData,
+      UserPermission.recordAllAttendance,
+    }),
+  );
+
+  final shownName = find.byKey(ViewMeetingDetailsKeys.name);
+
   late List<StreamController<Meeting?>> servers;
+  late User currentUser;
 
   setUp(() {
     servers = [];
+    currentUser = const User(uid: 'user-1', name: 'خادم');
+    final authBloc = MockAuthBloc();
+    when(() => authBloc.currentUserData).thenAnswer((_) => currentUser);
     final meetings = MockMeetingsDAO();
     when(
       () => meetings.streamSingleById(id: sundaySchool.id),
@@ -70,6 +95,7 @@ void main() {
     final database = MockDatabaseService();
     when(() => database.meetings).thenReturn(meetings);
     initGlobalProviderContainer([
+      authBlocProvider.overrideWithValue(authBloc),
       databaseServiceProvider.overrideWithValue(database),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
     ]);
@@ -94,23 +120,15 @@ void main() {
     );
   }
 
-  String textOf(WidgetTester tester, Key key) =>
-      tester.widget<Text>(find.byKey(key)).data!;
+  String? shownValueIn(WidgetTester tester, Key fact, {required Key value}) =>
+      tester.textIn(
+        find.descendant(of: find.byKey(fact), matching: find.byKey(value)),
+      );
 
-  String shownValueIn(WidgetTester tester, Key fact, {required Key value}) =>
-      tester
-          .widget<Text>(
-            find.descendant(
-              of: find.byKey(fact),
-              matching: find.byKey(value),
-            ),
-          )
-          .data!;
-
-  String factOf(WidgetTester tester, Key key) =>
+  String? factOf(WidgetTester tester, Key key) =>
       shownValueIn(tester, key, value: MeetingFactKeys.value);
 
-  String rowOf(WidgetTester tester, Key key) =>
+  String? rowOf(WidgetTester tester, Key key) =>
       shownValueIn(tester, key, value: MeetingFactRowKeys.value);
 
   testWidgets('a meeting renamed on the server is renamed on its open page', (
@@ -122,7 +140,10 @@ void main() {
     servers.single.add(renamed);
     await tester.pumpAndSettle();
 
-    expect(textOf(tester, ViewMeetingDetailsKeys.name), renamed.name);
+    expect(
+      tester.textIn(shownName),
+      renamed.name,
+    );
   });
 
   testWidgets('a meeting the server does not return is reported missing', (
@@ -146,7 +167,54 @@ void main() {
     afterRetry.add(sundaySchool);
     await tester.pumpAndSettle();
 
-    expect(textOf(tester, ViewMeetingDetailsKeys.name), sundaySchool.name);
+    expect(
+      tester.textIn(shownName),
+      sundaySchool.name,
+    );
+  });
+
+  testWidgets('someone who may not edit the meeting is not offered to', (
+    tester,
+  ) async {
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
+
+    expect(shownName, findsOneWidget);
+    expect(find.byKey(ViewMeetingScreenKeys.editButton), findsNothing);
+  });
+
+  testWidgets('an editor may edit the meeting until it is archived', (
+    tester,
+  ) async {
+    final editButton = find.byKey(ViewMeetingScreenKeys.editButton);
+    currentUser = editor;
+    await pumpViewMeetingScreenAtTestSize(tester, openedFrom: sundaySchool);
+    expect(editButton, findsOneWidget);
+
+    servers.single.add(sundaySchool.copyWith(isArchived: true));
+    await tester.pumpAndSettle();
+    expect(editButton, findsNothing);
+  });
+
+  testWidgets('editing opens the form of the meeting shown', (tester) async {
+    currentUser = editor;
+    final router = KaiselRouterConfig<AppRoute>(
+      initial: const HomeScreenRoute(),
+      builder: (_, route) => route is HomeScreenRoute
+          ? ViewMeetingScreen(id: sundaySchool.id, meeting: sundaySchool)
+          : const SizedBox(),
+    );
+    addTearDown(router.dispose);
+    await tester.pumpWidget(
+      RouterTestApp(router: router),
+    );
+
+    await tester.tap(find.byKey(ViewMeetingScreenKeys.editButton));
+    await tester.pumpAndSettle();
+
+    expect(
+      router.router.stack.last,
+      const EditMeetingRoute(intent: UpdateMeeting(meeting: sundaySchool)),
+    );
   });
 
   testWidgets('a page says the meeting is archived once it is', (tester) async {
@@ -248,7 +316,7 @@ void main() {
   testWidgets('the page says whether communion and servants are recorded', (
     tester,
   ) async {
-    (String, String) communionAndServants() => (
+    (String?, String?) communionAndServants() => (
       rowOf(tester, MeetingRecordingCardKeys.showsCommunionCheckbox),
       rowOf(tester, MeetingRecordingCardKeys.recordsServants),
     );

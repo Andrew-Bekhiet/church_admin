@@ -104,9 +104,11 @@ meetingsBar:
   statistics: الاحصائيات
   meetings: الاجتماعات
   meetingsCount: "الاجتماعات (${count: wholeNumber})"
+  add: إضافة اجتماع
   archivedCount: "اجتماعات مؤرشفة (${count: wholeNumber})"
 viewMeeting:
   title: تفاصيل الاجتماع
+  edit: تعديل
   notFound: لم يتم العثور على الاجتماع
   loadFailed: تعذر تحميل الاجتماع
 archivedNotice: اجتماع مؤرشف
@@ -129,3 +131,14 @@ recordingCard:
   recordsServants: تسجيل حضور الخدام بالبصمة
   'yes': نعم
   'no': لا
+editMeeting:
+  createTitle: اجتماع جديد
+  editTitle: تعديل الاجتماع
+  name: الاسم
+  nameHint: اسم الاجتماع
+  audience: من يحضر الاجتماع
+  studyYear: السنة الدراسية
+  studyYearHint: "اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service: String}"
+editMeetingError(context=MeetingEditError, param=error):
+  nameRequired: برجاء إدخال اسم الاجتماع
+  studyYearRequired: اختر السنة الدراسية

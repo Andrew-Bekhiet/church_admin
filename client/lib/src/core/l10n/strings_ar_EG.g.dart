@@ -1019,6 +1019,18 @@ class Translations$meetings$ar_EG {
       Translations$meetings$factsCard$ar_EG._(_root);
   late final Translations$meetings$recordingCard$ar_EG recordingCard =
       Translations$meetings$recordingCard$ar_EG._(_root);
+  late final Translations$meetings$editMeeting$ar_EG editMeeting =
+      Translations$meetings$editMeeting$ar_EG._(_root);
+
+  /// ar-EG: '(nameRequired) {برجاء إدخال اسم الاجتماع} (studyYearRequired) {اختر السنة الدراسية}'
+  String editMeetingError({required MeetingEditError error}) {
+    switch (error) {
+      case MeetingEditError.nameRequired:
+        return 'برجاء إدخال اسم الاجتماع';
+      case MeetingEditError.studyYearRequired:
+        return 'اختر السنة الدراسية';
+    }
+  }
 }
 
 // Path: messageTemplates
@@ -6189,6 +6201,9 @@ class Translations$meetings$meetingsBar$ar_EG {
   String meetingsCount({required num count}) =>
       'الاجتماعات (${_root.$meta.types['wholeNumber']!.format(count)})';
 
+  /// ar-EG: 'إضافة اجتماع'
+  String get add => 'إضافة اجتماع';
+
   /// ar-EG: 'اجتماعات مؤرشفة (${count: wholeNumber})'
   String archivedCount({required num count}) =>
       'اجتماعات مؤرشفة (${_root.$meta.types['wholeNumber']!.format(count)})';
@@ -6204,6 +6219,9 @@ class Translations$meetings$viewMeeting$ar_EG {
 
   /// ar-EG: 'تفاصيل الاجتماع'
   String get title => 'تفاصيل الاجتماع';
+
+  /// ar-EG: 'تعديل'
+  String get edit => 'تعديل';
 
   /// ar-EG: 'لم يتم العثور على الاجتماع'
   String get notFound => 'لم يتم العثور على الاجتماع';
@@ -6280,6 +6298,37 @@ class Translations$meetings$recordingCard$ar_EG {
 
   /// ar-EG: 'لا'
   String get no => 'لا';
+}
+
+// Path: meetings.editMeeting
+class Translations$meetings$editMeeting$ar_EG {
+  Translations$meetings$editMeeting$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اجتماع جديد'
+  String get createTitle => 'اجتماع جديد';
+
+  /// ar-EG: 'تعديل الاجتماع'
+  String get editTitle => 'تعديل الاجتماع';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اسم الاجتماع'
+  String get nameHint => 'اسم الاجتماع';
+
+  /// ar-EG: 'من يحضر الاجتماع'
+  String get audience => 'من يحضر الاجتماع';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service: String}'
+  String studyYearHint({required String service}) =>
+      'اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service}';
 }
 
 // Path: messageTemplates.field

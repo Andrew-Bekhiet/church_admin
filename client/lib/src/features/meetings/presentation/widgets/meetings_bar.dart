@@ -12,6 +12,7 @@ class MeetingsBar extends StatefulWidget {
   final ValueChanged<Meeting> onOpenAttendance;
   final VoidCallback onOpenStatistics;
   final ValueChanged<Meeting> onMeetingTap;
+  final VoidCallback? onAddMeeting;
 
   const MeetingsBar({
     required this.meetings,
@@ -20,6 +21,7 @@ class MeetingsBar extends StatefulWidget {
     required this.onOpenAttendance,
     required this.onOpenStatistics,
     required this.onMeetingTap,
+    this.onAddMeeting,
     super.key,
   });
 
@@ -48,8 +50,11 @@ class _MeetingsBarState extends State<MeetingsBar> {
     );
     final active = byArchived?[false] ?? const [];
     final archived = byArchived?[true] ?? const [];
-    final cannotTellNoneFromNoAccess = widget.meetings?.isEmpty ?? false;
-    final hasSomethingToList = active.isNotEmpty || archived.isNotEmpty;
+    final hasSomethingToList = switch (widget.meetings) {
+      null => false,
+      [] => widget.onAddMeeting != null,
+      _ => true,
+    };
 
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
@@ -71,7 +76,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
               null => null,
             },
             activeCount: active.length,
-            showsMeetings: !cannotTellNoneFromNoAccess,
+            showsMeetings: widget.meetings == null || hasSomethingToList,
             isExpanded: _expansion.isExpanded,
             expansion: expansion,
             onOpenStatistics: widget.onOpenStatistics,
@@ -82,6 +87,7 @@ class _MeetingsBarState extends State<MeetingsBar> {
                   active: active,
                   archived: archived,
                   onMeetingTap: widget.onMeetingTap,
+                  onAddMeeting: widget.onAddMeeting,
                 )
               : const SizedBox.shrink(),
         ),

@@ -50,6 +50,7 @@ void main() {
     List<Meeting>? meetings, {
     Meeting? attendanceMeeting,
     TextScaler? textScaler,
+    VoidCallback? onAddMeeting,
   }) async {
     final attendanceOpened = <Meeting>[];
     final tapped = <Meeting>[];
@@ -66,6 +67,7 @@ void main() {
                 onOpenAttendance: attendanceOpened.add,
                 onOpenStatistics: () {},
                 onMeetingTap: tapped.add,
+                onAddMeeting: onAddMeeting,
               ),
             ),
           ),
@@ -110,6 +112,31 @@ void main() {
 
     expect(find.byKey(MeetingsBarHeaderKeys.statistics), findsOneWidget);
     expect(find.byKey(MeetingsBarHeaderKeys.meetings), findsNothing);
+  });
+
+  testWidgets('someone who may not add a meeting is not offered to', (
+    tester,
+  ) async {
+    await pumpBar(tester, [sundaySchool]);
+    await openList(tester);
+
+    expect(
+      find.byKey(MeetingSummaryTileKeys.selfFor(sundaySchool.id)),
+      findsOneWidget,
+    );
+    expect(find.byKey(MeetingsBarListKeys.addButton), findsNothing);
+  });
+
+  testWidgets('someone who may add a meeting can add the first one', (
+    tester,
+  ) async {
+    bool addWasRequested = false;
+    await pumpBar(tester, const [], onAddMeeting: () => addWasRequested = true);
+    await openList(tester);
+
+    await tester.tap(find.byKey(MeetingsBarListKeys.addButton));
+
+    expect(addWasRequested, isTrue);
   });
 
   testWidgets('attendance can be opened before the list of meetings loads', (
