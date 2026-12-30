@@ -82,6 +82,7 @@ class Input_HistoryMeetingRosterBoolExp {
     Input_UuidComparisonExp? personId,
     Input_StringArrayComparisonExp? phones,
     Input_TimestamptzComparisonExp? photoUpdatedAt,
+    Input_IntArrayComparisonExp? servedStudyYears,
     Input_IntComparisonExp? studyYearId,
     Input_StringComparisonExp? studyYearName,
   }) => Input_HistoryMeetingRosterBoolExp._({
@@ -102,6 +103,7 @@ class Input_HistoryMeetingRosterBoolExp {
     if (personId != null) r'personId': personId,
     if (phones != null) r'phones': phones,
     if (photoUpdatedAt != null) r'photoUpdatedAt': photoUpdatedAt,
+    if (servedStudyYears != null) r'servedStudyYears': servedStudyYears,
     if (studyYearId != null) r'studyYearId': studyYearId,
     if (studyYearName != null) r'studyYearName': studyYearName,
   });
@@ -243,6 +245,14 @@ class Input_HistoryMeetingRosterBoolExp {
               (l$photoUpdatedAt as Map<String, dynamic>),
             );
     }
+    if (data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = data['servedStudyYears'];
+      result$data['servedStudyYears'] = l$servedStudyYears == null
+          ? null
+          : Input_IntArrayComparisonExp.fromJson(
+              (l$servedStudyYears as Map<String, dynamic>),
+            );
+    }
     if (data.containsKey('studyYearId')) {
       final l$studyYearId = data['studyYearId'];
       result$data['studyYearId'] = l$studyYearId == null
@@ -313,6 +323,9 @@ class Input_HistoryMeetingRosterBoolExp {
 
   Input_TimestamptzComparisonExp? get photoUpdatedAt =>
       (_$data['photoUpdatedAt'] as Input_TimestamptzComparisonExp?);
+
+  Input_IntArrayComparisonExp? get servedStudyYears =>
+      (_$data['servedStudyYears'] as Input_IntArrayComparisonExp?);
 
   Input_IntComparisonExp? get studyYearId =>
       (_$data['studyYearId'] as Input_IntComparisonExp?);
@@ -386,6 +399,10 @@ class Input_HistoryMeetingRosterBoolExp {
     if (_$data.containsKey('photoUpdatedAt')) {
       final l$photoUpdatedAt = photoUpdatedAt;
       result$data['photoUpdatedAt'] = l$photoUpdatedAt?.toJson();
+    }
+    if (_$data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = servedStudyYears;
+      result$data['servedStudyYears'] = l$servedStudyYears?.toJson();
     }
     if (_$data.containsKey('studyYearId')) {
       final l$studyYearId = studyYearId;
@@ -567,6 +584,15 @@ class Input_HistoryMeetingRosterBoolExp {
     if (l$photoUpdatedAt != lOther$photoUpdatedAt) {
       return false;
     }
+    final l$servedStudyYears = servedStudyYears;
+    final lOther$servedStudyYears = other.servedStudyYears;
+    if (_$data.containsKey('servedStudyYears') !=
+        other._$data.containsKey('servedStudyYears')) {
+      return false;
+    }
+    if (l$servedStudyYears != lOther$servedStudyYears) {
+      return false;
+    }
     final l$studyYearId = studyYearId;
     final lOther$studyYearId = other.studyYearId;
     if (_$data.containsKey('studyYearId') !=
@@ -606,6 +632,7 @@ class Input_HistoryMeetingRosterBoolExp {
     final l$personId = personId;
     final l$phones = phones;
     final l$photoUpdatedAt = photoUpdatedAt;
+    final l$servedStudyYears = servedStudyYears;
     final l$studyYearId = studyYearId;
     final l$studyYearName = studyYearName;
     return Object.hashAll([
@@ -635,6 +662,7 @@ class Input_HistoryMeetingRosterBoolExp {
       _$data.containsKey('personId') ? l$personId : const {},
       _$data.containsKey('phones') ? l$phones : const {},
       _$data.containsKey('photoUpdatedAt') ? l$photoUpdatedAt : const {},
+      _$data.containsKey('servedStudyYears') ? l$servedStudyYears : const {},
       _$data.containsKey('studyYearId') ? l$studyYearId : const {},
       _$data.containsKey('studyYearName') ? l$studyYearName : const {},
     ]);
@@ -667,6 +695,7 @@ abstract class CopyWith_Input_HistoryMeetingRosterBoolExp<TRes> {
     Input_UuidComparisonExp? personId,
     Input_StringArrayComparisonExp? phones,
     Input_TimestamptzComparisonExp? photoUpdatedAt,
+    Input_IntArrayComparisonExp? servedStudyYears,
     Input_IntComparisonExp? studyYearId,
     Input_StringComparisonExp? studyYearName,
   });
@@ -705,6 +734,7 @@ abstract class CopyWith_Input_HistoryMeetingRosterBoolExp<TRes> {
   CopyWith_Input_UuidComparisonExp<TRes> get personId;
   CopyWith_Input_StringArrayComparisonExp<TRes> get phones;
   CopyWith_Input_TimestamptzComparisonExp<TRes> get photoUpdatedAt;
+  CopyWith_Input_IntArrayComparisonExp<TRes> get servedStudyYears;
   CopyWith_Input_IntComparisonExp<TRes> get studyYearId;
   CopyWith_Input_StringComparisonExp<TRes> get studyYearName;
 }
@@ -736,6 +766,7 @@ class _CopyWithImpl_Input_HistoryMeetingRosterBoolExp<TRes>
     Object? personId = _undefined,
     Object? phones = _undefined,
     Object? photoUpdatedAt = _undefined,
+    Object? servedStudyYears = _undefined,
     Object? studyYearId = _undefined,
     Object? studyYearName = _undefined,
   }) => _then(
@@ -773,6 +804,8 @@ class _CopyWithImpl_Input_HistoryMeetingRosterBoolExp<TRes>
         'phones': (phones as Input_StringArrayComparisonExp?),
       if (photoUpdatedAt != _undefined)
         'photoUpdatedAt': (photoUpdatedAt as Input_TimestamptzComparisonExp?),
+      if (servedStudyYears != _undefined)
+        'servedStudyYears': (servedStudyYears as Input_IntArrayComparisonExp?),
       if (studyYearId != _undefined)
         'studyYearId': (studyYearId as Input_IntComparisonExp?),
       if (studyYearName != _undefined)
@@ -952,6 +985,16 @@ class _CopyWithImpl_Input_HistoryMeetingRosterBoolExp<TRes>
           );
   }
 
+  CopyWith_Input_IntArrayComparisonExp<TRes> get servedStudyYears {
+    final local$servedStudyYears = _instance.servedStudyYears;
+    return local$servedStudyYears == null
+        ? CopyWith_Input_IntArrayComparisonExp.stub(_then(_instance))
+        : CopyWith_Input_IntArrayComparisonExp(
+            local$servedStudyYears,
+            (e) => call(servedStudyYears: e),
+          );
+  }
+
   CopyWith_Input_IntComparisonExp<TRes> get studyYearId {
     final local$studyYearId = _instance.studyYearId;
     return local$studyYearId == null
@@ -996,6 +1039,7 @@ class _CopyWithStubImpl_Input_HistoryMeetingRosterBoolExp<TRes>
     Input_UuidComparisonExp? personId,
     Input_StringArrayComparisonExp? phones,
     Input_TimestamptzComparisonExp? photoUpdatedAt,
+    Input_IntArrayComparisonExp? servedStudyYears,
     Input_IntComparisonExp? studyYearId,
     Input_StringComparisonExp? studyYearName,
   }) => _res;
@@ -1047,6 +1091,9 @@ class _CopyWithStubImpl_Input_HistoryMeetingRosterBoolExp<TRes>
   CopyWith_Input_TimestamptzComparisonExp<TRes> get photoUpdatedAt =>
       CopyWith_Input_TimestamptzComparisonExp.stub(_res);
 
+  CopyWith_Input_IntArrayComparisonExp<TRes> get servedStudyYears =>
+      CopyWith_Input_IntArrayComparisonExp.stub(_res);
+
   CopyWith_Input_IntComparisonExp<TRes> get studyYearId =>
       CopyWith_Input_IntComparisonExp.stub(_res);
 
@@ -1068,6 +1115,7 @@ class Input_HistoryMeetingRosterOrderBy {
     Enum_OrderBy? personId,
     Enum_OrderBy? phones,
     Enum_OrderBy? photoUpdatedAt,
+    Enum_OrderBy? servedStudyYears,
     Enum_OrderBy? studyYearId,
     Enum_OrderBy? studyYearName,
   }) => Input_HistoryMeetingRosterOrderBy._({
@@ -1084,6 +1132,7 @@ class Input_HistoryMeetingRosterOrderBy {
     if (personId != null) r'personId': personId,
     if (phones != null) r'phones': phones,
     if (photoUpdatedAt != null) r'photoUpdatedAt': photoUpdatedAt,
+    if (servedStudyYears != null) r'servedStudyYears': servedStudyYears,
     if (studyYearId != null) r'studyYearId': studyYearId,
     if (studyYearName != null) r'studyYearName': studyYearName,
   });
@@ -1171,6 +1220,12 @@ class Input_HistoryMeetingRosterOrderBy {
           ? null
           : fromJson_Enum_OrderBy((l$photoUpdatedAt as String));
     }
+    if (data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = data['servedStudyYears'];
+      result$data['servedStudyYears'] = l$servedStudyYears == null
+          ? null
+          : fromJson_Enum_OrderBy((l$servedStudyYears as String));
+    }
     if (data.containsKey('studyYearId')) {
       final l$studyYearId = data['studyYearId'];
       result$data['studyYearId'] = l$studyYearId == null
@@ -1217,6 +1272,9 @@ class Input_HistoryMeetingRosterOrderBy {
 
   Enum_OrderBy? get photoUpdatedAt =>
       (_$data['photoUpdatedAt'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get servedStudyYears =>
+      (_$data['servedStudyYears'] as Enum_OrderBy?);
 
   Enum_OrderBy? get studyYearId => (_$data['studyYearId'] as Enum_OrderBy?);
 
@@ -1288,6 +1346,12 @@ class Input_HistoryMeetingRosterOrderBy {
       result$data['photoUpdatedAt'] = l$photoUpdatedAt == null
           ? null
           : toJson_Enum_OrderBy(l$photoUpdatedAt);
+    }
+    if (_$data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = servedStudyYears;
+      result$data['servedStudyYears'] = l$servedStudyYears == null
+          ? null
+          : toJson_Enum_OrderBy(l$servedStudyYears);
     }
     if (_$data.containsKey('studyYearId')) {
       final l$studyYearId = studyYearId;
@@ -1418,6 +1482,15 @@ class Input_HistoryMeetingRosterOrderBy {
     if (l$photoUpdatedAt != lOther$photoUpdatedAt) {
       return false;
     }
+    final l$servedStudyYears = servedStudyYears;
+    final lOther$servedStudyYears = other.servedStudyYears;
+    if (_$data.containsKey('servedStudyYears') !=
+        other._$data.containsKey('servedStudyYears')) {
+      return false;
+    }
+    if (l$servedStudyYears != lOther$servedStudyYears) {
+      return false;
+    }
     final l$studyYearId = studyYearId;
     final lOther$studyYearId = other.studyYearId;
     if (_$data.containsKey('studyYearId') !=
@@ -1453,6 +1526,7 @@ class Input_HistoryMeetingRosterOrderBy {
     final l$personId = personId;
     final l$phones = phones;
     final l$photoUpdatedAt = photoUpdatedAt;
+    final l$servedStudyYears = servedStudyYears;
     final l$studyYearId = studyYearId;
     final l$studyYearName = studyYearName;
     return Object.hashAll([
@@ -1470,6 +1544,7 @@ class Input_HistoryMeetingRosterOrderBy {
       _$data.containsKey('personId') ? l$personId : const {},
       _$data.containsKey('phones') ? l$phones : const {},
       _$data.containsKey('photoUpdatedAt') ? l$photoUpdatedAt : const {},
+      _$data.containsKey('servedStudyYears') ? l$servedStudyYears : const {},
       _$data.containsKey('studyYearId') ? l$studyYearId : const {},
       _$data.containsKey('studyYearName') ? l$studyYearName : const {},
     ]);
@@ -1498,6 +1573,7 @@ abstract class CopyWith_Input_HistoryMeetingRosterOrderBy<TRes> {
     Enum_OrderBy? personId,
     Enum_OrderBy? phones,
     Enum_OrderBy? photoUpdatedAt,
+    Enum_OrderBy? servedStudyYears,
     Enum_OrderBy? studyYearId,
     Enum_OrderBy? studyYearName,
   });
@@ -1530,6 +1606,7 @@ class _CopyWithImpl_Input_HistoryMeetingRosterOrderBy<TRes>
     Object? personId = _undefined,
     Object? phones = _undefined,
     Object? photoUpdatedAt = _undefined,
+    Object? servedStudyYears = _undefined,
     Object? studyYearId = _undefined,
     Object? studyYearName = _undefined,
   }) => _then(
@@ -1552,6 +1629,8 @@ class _CopyWithImpl_Input_HistoryMeetingRosterOrderBy<TRes>
       if (phones != _undefined) 'phones': (phones as Enum_OrderBy?),
       if (photoUpdatedAt != _undefined)
         'photoUpdatedAt': (photoUpdatedAt as Enum_OrderBy?),
+      if (servedStudyYears != _undefined)
+        'servedStudyYears': (servedStudyYears as Enum_OrderBy?),
       if (studyYearId != _undefined)
         'studyYearId': (studyYearId as Enum_OrderBy?),
       if (studyYearName != _undefined)
@@ -1610,6 +1689,7 @@ class _CopyWithStubImpl_Input_HistoryMeetingRosterOrderBy<TRes>
     Enum_OrderBy? personId,
     Enum_OrderBy? phones,
     Enum_OrderBy? photoUpdatedAt,
+    Enum_OrderBy? servedStudyYears,
     Enum_OrderBy? studyYearId,
     Enum_OrderBy? studyYearName,
   }) => _res;
@@ -1800,6 +1880,7 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
     UuidValue? personId,
     List<String>? phones,
     DateTime? photoUpdatedAt,
+    List<int>? servedStudyYears,
     int? studyYearId,
     String? studyYearName,
   }) => Input_HistoryMeetingRosterStreamCursorValueInput._({
@@ -1812,6 +1893,7 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
     if (personId != null) r'personId': personId,
     if (phones != null) r'phones': phones,
     if (photoUpdatedAt != null) r'photoUpdatedAt': photoUpdatedAt,
+    if (servedStudyYears != null) r'servedStudyYears': servedStudyYears,
     if (studyYearId != null) r'studyYearId': studyYearId,
     if (studyYearName != null) r'studyYearName': studyYearName,
   });
@@ -1866,6 +1948,12 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
           ? null
           : tstzFromString(l$photoUpdatedAt);
     }
+    if (data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = data['servedStudyYears'];
+      result$data['servedStudyYears'] = (l$servedStudyYears as List<dynamic>?)
+          ?.map((e) => (e as int))
+          .toList();
+    }
     if (data.containsKey('studyYearId')) {
       final l$studyYearId = data['studyYearId'];
       result$data['studyYearId'] = (l$studyYearId as int?);
@@ -1896,6 +1984,8 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
   List<String>? get phones => (_$data['phones'] as List<String>?);
 
   DateTime? get photoUpdatedAt => (_$data['photoUpdatedAt'] as DateTime?);
+
+  List<int>? get servedStudyYears => (_$data['servedStudyYears'] as List<int>?);
 
   int? get studyYearId => (_$data['studyYearId'] as int?);
 
@@ -1944,6 +2034,12 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
       result$data['photoUpdatedAt'] = l$photoUpdatedAt == null
           ? null
           : tstzToString(l$photoUpdatedAt);
+    }
+    if (_$data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = servedStudyYears;
+      result$data['servedStudyYears'] = l$servedStudyYears
+          ?.map((e) => e)
+          .toList();
     }
     if (_$data.containsKey('studyYearId')) {
       final l$studyYearId = studyYearId;
@@ -2059,6 +2155,26 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
     if (l$photoUpdatedAt != lOther$photoUpdatedAt) {
       return false;
     }
+    final l$servedStudyYears = servedStudyYears;
+    final lOther$servedStudyYears = other.servedStudyYears;
+    if (_$data.containsKey('servedStudyYears') !=
+        other._$data.containsKey('servedStudyYears')) {
+      return false;
+    }
+    if (l$servedStudyYears != null && lOther$servedStudyYears != null) {
+      if (l$servedStudyYears.length != lOther$servedStudyYears.length) {
+        return false;
+      }
+      for (int i = 0; i < l$servedStudyYears.length; i++) {
+        final l$servedStudyYears$entry = l$servedStudyYears[i];
+        final lOther$servedStudyYears$entry = lOther$servedStudyYears[i];
+        if (l$servedStudyYears$entry != lOther$servedStudyYears$entry) {
+          return false;
+        }
+      }
+    } else if (l$servedStudyYears != lOther$servedStudyYears) {
+      return false;
+    }
     final l$studyYearId = studyYearId;
     final lOther$studyYearId = other.studyYearId;
     if (_$data.containsKey('studyYearId') !=
@@ -2091,6 +2207,7 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
     final l$personId = personId;
     final l$phones = phones;
     final l$photoUpdatedAt = photoUpdatedAt;
+    final l$servedStudyYears = servedStudyYears;
     final l$studyYearId = studyYearId;
     final l$studyYearName = studyYearName;
     return Object.hashAll([
@@ -2107,6 +2224,11 @@ class Input_HistoryMeetingRosterStreamCursorValueInput {
                 : Object.hashAll(l$phones.map((v) => v))
           : const {},
       _$data.containsKey('photoUpdatedAt') ? l$photoUpdatedAt : const {},
+      _$data.containsKey('servedStudyYears')
+          ? l$servedStudyYears == null
+                ? null
+                : Object.hashAll(l$servedStudyYears.map((v) => v))
+          : const {},
       _$data.containsKey('studyYearId') ? l$studyYearId : const {},
       _$data.containsKey('studyYearName') ? l$studyYearName : const {},
     ]);
@@ -2133,6 +2255,7 @@ abstract class CopyWith_Input_HistoryMeetingRosterStreamCursorValueInput<TRes> {
     UuidValue? personId,
     List<String>? phones,
     DateTime? photoUpdatedAt,
+    List<int>? servedStudyYears,
     int? studyYearId,
     String? studyYearName,
   });
@@ -2161,6 +2284,7 @@ class _CopyWithImpl_Input_HistoryMeetingRosterStreamCursorValueInput<TRes>
     Object? personId = _undefined,
     Object? phones = _undefined,
     Object? photoUpdatedAt = _undefined,
+    Object? servedStudyYears = _undefined,
     Object? studyYearId = _undefined,
     Object? studyYearName = _undefined,
   }) => _then(
@@ -2176,6 +2300,8 @@ class _CopyWithImpl_Input_HistoryMeetingRosterStreamCursorValueInput<TRes>
       if (phones != _undefined) 'phones': (phones as List<String>?),
       if (photoUpdatedAt != _undefined)
         'photoUpdatedAt': (photoUpdatedAt as DateTime?),
+      if (servedStudyYears != _undefined)
+        'servedStudyYears': (servedStudyYears as List<int>?),
       if (studyYearId != _undefined) 'studyYearId': (studyYearId as int?),
       if (studyYearName != _undefined)
         'studyYearName': (studyYearName as String?),
@@ -2199,6 +2325,7 @@ class _CopyWithStubImpl_Input_HistoryMeetingRosterStreamCursorValueInput<TRes>
     UuidValue? personId,
     List<String>? phones,
     DateTime? photoUpdatedAt,
+    List<int>? servedStudyYears,
     int? studyYearId,
     String? studyYearName,
   }) => _res;

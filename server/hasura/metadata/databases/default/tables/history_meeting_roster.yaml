@@ -47,6 +47,7 @@ select_permissions:
         - photo_updated_at
         - blurhash
         - phones
+        - served_study_years
       filter:
         _and:
           - _exists:

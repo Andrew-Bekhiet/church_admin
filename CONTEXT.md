@@ -43,7 +43,7 @@ The families and groups a servant administers. The servant's permissions apply w
 _Also_: admin-on (the same concept)
 
 **Served study years**:
-The study years a servant's scope covers in a service. A servant serves either the whole service or specific study years, never both in one service.
+The study years a servant's scope covers in a service. A servant serves either the whole service or specific study years, never both in one service. On the roster of a meeting narrowed to a study year or a gender, only the parts of the scope that the narrowing reaches count.
 
 **Super admin**:
 A servant who holds read-all, write-all or manage-servants. It is derived from those permissions and never granted directly.

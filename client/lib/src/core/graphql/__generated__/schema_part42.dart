@@ -1,6 +1,499 @@
 // Part 42 of the schema
 part of "schema.graphql.dart";
 
+abstract class CopyWith_Input_NameComparisonExp<TRes> {
+  factory CopyWith_Input_NameComparisonExp(
+    Input_NameComparisonExp instance,
+    TRes Function(Input_NameComparisonExp) then,
+  ) = _CopyWithImpl_Input_NameComparisonExp;
+
+  factory CopyWith_Input_NameComparisonExp.stub(TRes res) =
+      _CopyWithStubImpl_Input_NameComparisonExp;
+
+  TRes call({
+    String? $_eq,
+    String? $_gt,
+    String? $_gte,
+    List<String>? $_in,
+    bool? $_isNull,
+    String? $_lt,
+    String? $_lte,
+    String? $_neq,
+    List<String>? $_nin,
+  });
+}
+
+class _CopyWithImpl_Input_NameComparisonExp<TRes>
+    implements CopyWith_Input_NameComparisonExp<TRes> {
+  _CopyWithImpl_Input_NameComparisonExp(this._instance, this._then);
+
+  final Input_NameComparisonExp _instance;
+
+  final TRes Function(Input_NameComparisonExp) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? $_eq = _undefined,
+    Object? $_gt = _undefined,
+    Object? $_gte = _undefined,
+    Object? $_in = _undefined,
+    Object? $_isNull = _undefined,
+    Object? $_lt = _undefined,
+    Object? $_lte = _undefined,
+    Object? $_neq = _undefined,
+    Object? $_nin = _undefined,
+  }) => _then(
+    Input_NameComparisonExp._({
+      ..._instance._$data,
+      if ($_eq != _undefined) '_eq': ($_eq as String?),
+      if ($_gt != _undefined) '_gt': ($_gt as String?),
+      if ($_gte != _undefined) '_gte': ($_gte as String?),
+      if ($_in != _undefined) '_in': ($_in as List<String>?),
+      if ($_isNull != _undefined) '_isNull': ($_isNull as bool?),
+      if ($_lt != _undefined) '_lt': ($_lt as String?),
+      if ($_lte != _undefined) '_lte': ($_lte as String?),
+      if ($_neq != _undefined) '_neq': ($_neq as String?),
+      if ($_nin != _undefined) '_nin': ($_nin as List<String>?),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_NameComparisonExp<TRes>
+    implements CopyWith_Input_NameComparisonExp<TRes> {
+  _CopyWithStubImpl_Input_NameComparisonExp(this._res);
+
+  TRes _res;
+
+  call({
+    String? $_eq,
+    String? $_gt,
+    String? $_gte,
+    List<String>? $_in,
+    bool? $_isNull,
+    String? $_lt,
+    String? $_lte,
+    String? $_neq,
+    List<String>? $_nin,
+  }) => _res;
+}
+
+class Input_OperationsFingerprintSyncStatusBoolExp {
+  factory Input_OperationsFingerprintSyncStatusBoolExp({
+    List<Input_OperationsFingerprintSyncStatusBoolExp>? $_and,
+    Input_OperationsFingerprintSyncStatusBoolExp? $_not,
+    List<Input_OperationsFingerprintSyncStatusBoolExp>? $_or,
+    Input_TimestamptzComparisonExp? lastSyncedAt,
+  }) => Input_OperationsFingerprintSyncStatusBoolExp._({
+    if ($_and != null) r'_and': $_and,
+    if ($_not != null) r'_not': $_not,
+    if ($_or != null) r'_or': $_or,
+    if (lastSyncedAt != null) r'lastSyncedAt': lastSyncedAt,
+  });
+
+  Input_OperationsFingerprintSyncStatusBoolExp._(this._$data);
+
+  factory Input_OperationsFingerprintSyncStatusBoolExp.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('_and')) {
+      final l$$_and = data['_and'];
+      result$data['_and'] = (l$$_and as List<dynamic>?)
+          ?.map(
+            (e) => Input_OperationsFingerprintSyncStatusBoolExp.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('_not')) {
+      final l$$_not = data['_not'];
+      result$data['_not'] = l$$_not == null
+          ? null
+          : Input_OperationsFingerprintSyncStatusBoolExp.fromJson(
+              (l$$_not as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('_or')) {
+      final l$$_or = data['_or'];
+      result$data['_or'] = (l$$_or as List<dynamic>?)
+          ?.map(
+            (e) => Input_OperationsFingerprintSyncStatusBoolExp.fromJson(
+              (e as Map<String, dynamic>),
+            ),
+          )
+          .toList();
+    }
+    if (data.containsKey('lastSyncedAt')) {
+      final l$lastSyncedAt = data['lastSyncedAt'];
+      result$data['lastSyncedAt'] = l$lastSyncedAt == null
+          ? null
+          : Input_TimestamptzComparisonExp.fromJson(
+              (l$lastSyncedAt as Map<String, dynamic>),
+            );
+    }
+    return Input_OperationsFingerprintSyncStatusBoolExp._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  List<Input_OperationsFingerprintSyncStatusBoolExp>? get $_and =>
+      (_$data['_and'] as List<Input_OperationsFingerprintSyncStatusBoolExp>?);
+
+  Input_OperationsFingerprintSyncStatusBoolExp? get $_not =>
+      (_$data['_not'] as Input_OperationsFingerprintSyncStatusBoolExp?);
+
+  List<Input_OperationsFingerprintSyncStatusBoolExp>? get $_or =>
+      (_$data['_or'] as List<Input_OperationsFingerprintSyncStatusBoolExp>?);
+
+  Input_TimestamptzComparisonExp? get lastSyncedAt =>
+      (_$data['lastSyncedAt'] as Input_TimestamptzComparisonExp?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('_and')) {
+      final l$$_and = $_and;
+      result$data['_and'] = l$$_and?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('_not')) {
+      final l$$_not = $_not;
+      result$data['_not'] = l$$_not?.toJson();
+    }
+    if (_$data.containsKey('_or')) {
+      final l$$_or = $_or;
+      result$data['_or'] = l$$_or?.map((e) => e.toJson()).toList();
+    }
+    if (_$data.containsKey('lastSyncedAt')) {
+      final l$lastSyncedAt = lastSyncedAt;
+      result$data['lastSyncedAt'] = l$lastSyncedAt?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<
+    Input_OperationsFingerprintSyncStatusBoolExp
+  >
+  get copyWith =>
+      CopyWith_Input_OperationsFingerprintSyncStatusBoolExp(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_OperationsFingerprintSyncStatusBoolExp ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$$_and = $_and;
+    final lOther$$_and = other.$_and;
+    if (_$data.containsKey('_and') != other._$data.containsKey('_and')) {
+      return false;
+    }
+    if (l$$_and != null && lOther$$_and != null) {
+      if (l$$_and.length != lOther$$_and.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$_and.length; i++) {
+        final l$$_and$entry = l$$_and[i];
+        final lOther$$_and$entry = lOther$$_and[i];
+        if (l$$_and$entry != lOther$$_and$entry) {
+          return false;
+        }
+      }
+    } else if (l$$_and != lOther$$_and) {
+      return false;
+    }
+    final l$$_not = $_not;
+    final lOther$$_not = other.$_not;
+    if (_$data.containsKey('_not') != other._$data.containsKey('_not')) {
+      return false;
+    }
+    if (l$$_not != lOther$$_not) {
+      return false;
+    }
+    final l$$_or = $_or;
+    final lOther$$_or = other.$_or;
+    if (_$data.containsKey('_or') != other._$data.containsKey('_or')) {
+      return false;
+    }
+    if (l$$_or != null && lOther$$_or != null) {
+      if (l$$_or.length != lOther$$_or.length) {
+        return false;
+      }
+      for (int i = 0; i < l$$_or.length; i++) {
+        final l$$_or$entry = l$$_or[i];
+        final lOther$$_or$entry = lOther$$_or[i];
+        if (l$$_or$entry != lOther$$_or$entry) {
+          return false;
+        }
+      }
+    } else if (l$$_or != lOther$$_or) {
+      return false;
+    }
+    final l$lastSyncedAt = lastSyncedAt;
+    final lOther$lastSyncedAt = other.lastSyncedAt;
+    if (_$data.containsKey('lastSyncedAt') !=
+        other._$data.containsKey('lastSyncedAt')) {
+      return false;
+    }
+    if (l$lastSyncedAt != lOther$lastSyncedAt) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$$_and = $_and;
+    final l$$_not = $_not;
+    final l$$_or = $_or;
+    final l$lastSyncedAt = lastSyncedAt;
+    return Object.hashAll([
+      _$data.containsKey('_and')
+          ? l$$_and == null
+                ? null
+                : Object.hashAll(l$$_and.map((v) => v))
+          : const {},
+      _$data.containsKey('_not') ? l$$_not : const {},
+      _$data.containsKey('_or')
+          ? l$$_or == null
+                ? null
+                : Object.hashAll(l$$_or.map((v) => v))
+          : const {},
+      _$data.containsKey('lastSyncedAt') ? l$lastSyncedAt : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<TRes> {
+  factory CopyWith_Input_OperationsFingerprintSyncStatusBoolExp(
+    Input_OperationsFingerprintSyncStatusBoolExp instance,
+    TRes Function(Input_OperationsFingerprintSyncStatusBoolExp) then,
+  ) = _CopyWithImpl_Input_OperationsFingerprintSyncStatusBoolExp;
+
+  factory CopyWith_Input_OperationsFingerprintSyncStatusBoolExp.stub(TRes res) =
+      _CopyWithStubImpl_Input_OperationsFingerprintSyncStatusBoolExp;
+
+  TRes call({
+    List<Input_OperationsFingerprintSyncStatusBoolExp>? $_and,
+    Input_OperationsFingerprintSyncStatusBoolExp? $_not,
+    List<Input_OperationsFingerprintSyncStatusBoolExp>? $_or,
+    Input_TimestamptzComparisonExp? lastSyncedAt,
+  });
+  TRes $_and(
+    Iterable<Input_OperationsFingerprintSyncStatusBoolExp>? Function(
+      Iterable<
+        CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<
+          Input_OperationsFingerprintSyncStatusBoolExp
+        >
+      >?,
+    )
+    _fn,
+  );
+  CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<TRes> get $_not;
+  TRes $_or(
+    Iterable<Input_OperationsFingerprintSyncStatusBoolExp>? Function(
+      Iterable<
+        CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<
+          Input_OperationsFingerprintSyncStatusBoolExp
+        >
+      >?,
+    )
+    _fn,
+  );
+  CopyWith_Input_TimestamptzComparisonExp<TRes> get lastSyncedAt;
+}
+
+class _CopyWithImpl_Input_OperationsFingerprintSyncStatusBoolExp<TRes>
+    implements CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<TRes> {
+  _CopyWithImpl_Input_OperationsFingerprintSyncStatusBoolExp(
+    this._instance,
+    this._then,
+  );
+
+  final Input_OperationsFingerprintSyncStatusBoolExp _instance;
+
+  final TRes Function(Input_OperationsFingerprintSyncStatusBoolExp) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? $_and = _undefined,
+    Object? $_not = _undefined,
+    Object? $_or = _undefined,
+    Object? lastSyncedAt = _undefined,
+  }) => _then(
+    Input_OperationsFingerprintSyncStatusBoolExp._({
+      ..._instance._$data,
+      if ($_and != _undefined)
+        '_and': ($_and as List<Input_OperationsFingerprintSyncStatusBoolExp>?),
+      if ($_not != _undefined)
+        '_not': ($_not as Input_OperationsFingerprintSyncStatusBoolExp?),
+      if ($_or != _undefined)
+        '_or': ($_or as List<Input_OperationsFingerprintSyncStatusBoolExp>?),
+      if (lastSyncedAt != _undefined)
+        'lastSyncedAt': (lastSyncedAt as Input_TimestamptzComparisonExp?),
+    }),
+  );
+
+  TRes $_and(
+    Iterable<Input_OperationsFingerprintSyncStatusBoolExp>? Function(
+      Iterable<
+        CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<
+          Input_OperationsFingerprintSyncStatusBoolExp
+        >
+      >?,
+    )
+    _fn,
+  ) => call(
+    $_and: _fn(
+      _instance.$_and?.map(
+        (e) =>
+            CopyWith_Input_OperationsFingerprintSyncStatusBoolExp(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<TRes> get $_not {
+    final local$$_not = _instance.$_not;
+    return local$$_not == null
+        ? CopyWith_Input_OperationsFingerprintSyncStatusBoolExp.stub(
+            _then(_instance),
+          )
+        : CopyWith_Input_OperationsFingerprintSyncStatusBoolExp(
+            local$$_not,
+            (e) => call($_not: e),
+          );
+  }
+
+  TRes $_or(
+    Iterable<Input_OperationsFingerprintSyncStatusBoolExp>? Function(
+      Iterable<
+        CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<
+          Input_OperationsFingerprintSyncStatusBoolExp
+        >
+      >?,
+    )
+    _fn,
+  ) => call(
+    $_or: _fn(
+      _instance.$_or?.map(
+        (e) =>
+            CopyWith_Input_OperationsFingerprintSyncStatusBoolExp(e, (i) => i),
+      ),
+    )?.toList(),
+  );
+
+  CopyWith_Input_TimestamptzComparisonExp<TRes> get lastSyncedAt {
+    final local$lastSyncedAt = _instance.lastSyncedAt;
+    return local$lastSyncedAt == null
+        ? CopyWith_Input_TimestamptzComparisonExp.stub(_then(_instance))
+        : CopyWith_Input_TimestamptzComparisonExp(
+            local$lastSyncedAt,
+            (e) => call(lastSyncedAt: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_OperationsFingerprintSyncStatusBoolExp<TRes>
+    implements CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<TRes> {
+  _CopyWithStubImpl_Input_OperationsFingerprintSyncStatusBoolExp(this._res);
+
+  TRes _res;
+
+  call({
+    List<Input_OperationsFingerprintSyncStatusBoolExp>? $_and,
+    Input_OperationsFingerprintSyncStatusBoolExp? $_not,
+    List<Input_OperationsFingerprintSyncStatusBoolExp>? $_or,
+    Input_TimestamptzComparisonExp? lastSyncedAt,
+  }) => _res;
+
+  $_and(_fn) => _res;
+
+  CopyWith_Input_OperationsFingerprintSyncStatusBoolExp<TRes> get $_not =>
+      CopyWith_Input_OperationsFingerprintSyncStatusBoolExp.stub(_res);
+
+  $_or(_fn) => _res;
+
+  CopyWith_Input_TimestamptzComparisonExp<TRes> get lastSyncedAt =>
+      CopyWith_Input_TimestamptzComparisonExp.stub(_res);
+}
+
+class Input_OperationsFingerprintSyncStatusOrderBy {
+  factory Input_OperationsFingerprintSyncStatusOrderBy({
+    Enum_OrderBy? lastSyncedAt,
+  }) => Input_OperationsFingerprintSyncStatusOrderBy._({
+    if (lastSyncedAt != null) r'lastSyncedAt': lastSyncedAt,
+  });
+
+  Input_OperationsFingerprintSyncStatusOrderBy._(this._$data);
+
+  factory Input_OperationsFingerprintSyncStatusOrderBy.fromJson(
+    Map<String, dynamic> data,
+  ) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('lastSyncedAt')) {
+      final l$lastSyncedAt = data['lastSyncedAt'];
+      result$data['lastSyncedAt'] = l$lastSyncedAt == null
+          ? null
+          : fromJson_Enum_OrderBy((l$lastSyncedAt as String));
+    }
+    return Input_OperationsFingerprintSyncStatusOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get lastSyncedAt => (_$data['lastSyncedAt'] as Enum_OrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('lastSyncedAt')) {
+      final l$lastSyncedAt = lastSyncedAt;
+      result$data['lastSyncedAt'] = l$lastSyncedAt == null
+          ? null
+          : toJson_Enum_OrderBy(l$lastSyncedAt);
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_OperationsFingerprintSyncStatusOrderBy<
+    Input_OperationsFingerprintSyncStatusOrderBy
+  >
+  get copyWith =>
+      CopyWith_Input_OperationsFingerprintSyncStatusOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_OperationsFingerprintSyncStatusOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$lastSyncedAt = lastSyncedAt;
+    final lOther$lastSyncedAt = other.lastSyncedAt;
+    if (_$data.containsKey('lastSyncedAt') !=
+        other._$data.containsKey('lastSyncedAt')) {
+      return false;
+    }
+    if (l$lastSyncedAt != lOther$lastSyncedAt) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$lastSyncedAt = lastSyncedAt;
+    return Object.hashAll([
+      _$data.containsKey('lastSyncedAt') ? l$lastSyncedAt : const {},
+    ]);
+  }
+}
+
 abstract class CopyWith_Input_OperationsFingerprintSyncStatusOrderBy<TRes> {
   factory CopyWith_Input_OperationsFingerprintSyncStatusOrderBy(
     Input_OperationsFingerprintSyncStatusOrderBy instance,
@@ -2047,464 +2540,6 @@ class Input_PersonStatesOnConflict {
                 : Object.hashAll(l$updateColumns.map((v) => v))
           : const {},
       _$data.containsKey('where') ? l$where : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_PersonStatesOnConflict<TRes> {
-  factory CopyWith_Input_PersonStatesOnConflict(
-    Input_PersonStatesOnConflict instance,
-    TRes Function(Input_PersonStatesOnConflict) then,
-  ) = _CopyWithImpl_Input_PersonStatesOnConflict;
-
-  factory CopyWith_Input_PersonStatesOnConflict.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStatesOnConflict;
-
-  TRes call({
-    Enum_PersonStatesConstraint? constraint,
-    List<Enum_PersonStatesUpdateColumn>? updateColumns,
-    Input_PersonStatesBoolExp? where,
-  });
-  CopyWith_Input_PersonStatesBoolExp<TRes> get where;
-}
-
-class _CopyWithImpl_Input_PersonStatesOnConflict<TRes>
-    implements CopyWith_Input_PersonStatesOnConflict<TRes> {
-  _CopyWithImpl_Input_PersonStatesOnConflict(this._instance, this._then);
-
-  final Input_PersonStatesOnConflict _instance;
-
-  final TRes Function(Input_PersonStatesOnConflict) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? constraint = _undefined,
-    Object? updateColumns = _undefined,
-    Object? where = _undefined,
-  }) => _then(
-    Input_PersonStatesOnConflict._({
-      ..._instance._$data,
-      if (constraint != _undefined && constraint != null)
-        'constraint': (constraint as Enum_PersonStatesConstraint),
-      if (updateColumns != _undefined && updateColumns != null)
-        'updateColumns': (updateColumns as List<Enum_PersonStatesUpdateColumn>),
-      if (where != _undefined) 'where': (where as Input_PersonStatesBoolExp?),
-    }),
-  );
-
-  CopyWith_Input_PersonStatesBoolExp<TRes> get where {
-    final local$where = _instance.where;
-    return local$where == null
-        ? CopyWith_Input_PersonStatesBoolExp.stub(_then(_instance))
-        : CopyWith_Input_PersonStatesBoolExp(
-            local$where,
-            (e) => call(where: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_PersonStatesOnConflict<TRes>
-    implements CopyWith_Input_PersonStatesOnConflict<TRes> {
-  _CopyWithStubImpl_Input_PersonStatesOnConflict(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_PersonStatesConstraint? constraint,
-    List<Enum_PersonStatesUpdateColumn>? updateColumns,
-    Input_PersonStatesBoolExp? where,
-  }) => _res;
-
-  CopyWith_Input_PersonStatesBoolExp<TRes> get where =>
-      CopyWith_Input_PersonStatesBoolExp.stub(_res);
-}
-
-class Input_PersonStatesOrderBy {
-  factory Input_PersonStatesOrderBy({
-    Enum_OrderBy? color,
-    Enum_OrderBy? id,
-    Enum_OrderBy? name,
-    Input_PersonsAggregateOrderBy? personsAggregate,
-  }) => Input_PersonStatesOrderBy._({
-    if (color != null) r'color': color,
-    if (id != null) r'id': id,
-    if (name != null) r'name': name,
-    if (personsAggregate != null) r'personsAggregate': personsAggregate,
-  });
-
-  Input_PersonStatesOrderBy._(this._$data);
-
-  factory Input_PersonStatesOrderBy.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = l$color == null
-          ? null
-          : fromJson_Enum_OrderBy((l$color as String));
-    }
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : fromJson_Enum_OrderBy((l$id as String));
-    }
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = l$name == null
-          ? null
-          : fromJson_Enum_OrderBy((l$name as String));
-    }
-    if (data.containsKey('personsAggregate')) {
-      final l$personsAggregate = data['personsAggregate'];
-      result$data['personsAggregate'] = l$personsAggregate == null
-          ? null
-          : Input_PersonsAggregateOrderBy.fromJson(
-              (l$personsAggregate as Map<String, dynamic>),
-            );
-    }
-    return Input_PersonStatesOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get name => (_$data['name'] as Enum_OrderBy?);
-
-  Input_PersonsAggregateOrderBy? get personsAggregate =>
-      (_$data['personsAggregate'] as Input_PersonsAggregateOrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color == null
-          ? null
-          : toJson_Enum_OrderBy(l$color);
-    }
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
-    }
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name == null ? null : toJson_Enum_OrderBy(l$name);
-    }
-    if (_$data.containsKey('personsAggregate')) {
-      final l$personsAggregate = personsAggregate;
-      result$data['personsAggregate'] = l$personsAggregate?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_PersonStatesOrderBy<Input_PersonStatesOrderBy> get copyWith =>
-      CopyWith_Input_PersonStatesOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_PersonStatesOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    final l$personsAggregate = personsAggregate;
-    final lOther$personsAggregate = other.personsAggregate;
-    if (_$data.containsKey('personsAggregate') !=
-        other._$data.containsKey('personsAggregate')) {
-      return false;
-    }
-    if (l$personsAggregate != lOther$personsAggregate) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$color = color;
-    final l$id = id;
-    final l$name = name;
-    final l$personsAggregate = personsAggregate;
-    return Object.hashAll([
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('id') ? l$id : const {},
-      _$data.containsKey('name') ? l$name : const {},
-      _$data.containsKey('personsAggregate') ? l$personsAggregate : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_PersonStatesOrderBy<TRes> {
-  factory CopyWith_Input_PersonStatesOrderBy(
-    Input_PersonStatesOrderBy instance,
-    TRes Function(Input_PersonStatesOrderBy) then,
-  ) = _CopyWithImpl_Input_PersonStatesOrderBy;
-
-  factory CopyWith_Input_PersonStatesOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStatesOrderBy;
-
-  TRes call({
-    Enum_OrderBy? color,
-    Enum_OrderBy? id,
-    Enum_OrderBy? name,
-    Input_PersonsAggregateOrderBy? personsAggregate,
-  });
-  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate;
-}
-
-class _CopyWithImpl_Input_PersonStatesOrderBy<TRes>
-    implements CopyWith_Input_PersonStatesOrderBy<TRes> {
-  _CopyWithImpl_Input_PersonStatesOrderBy(this._instance, this._then);
-
-  final Input_PersonStatesOrderBy _instance;
-
-  final TRes Function(Input_PersonStatesOrderBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? color = _undefined,
-    Object? id = _undefined,
-    Object? name = _undefined,
-    Object? personsAggregate = _undefined,
-  }) => _then(
-    Input_PersonStatesOrderBy._({
-      ..._instance._$data,
-      if (color != _undefined) 'color': (color as Enum_OrderBy?),
-      if (id != _undefined) 'id': (id as Enum_OrderBy?),
-      if (name != _undefined) 'name': (name as Enum_OrderBy?),
-      if (personsAggregate != _undefined)
-        'personsAggregate':
-            (personsAggregate as Input_PersonsAggregateOrderBy?),
-    }),
-  );
-
-  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate {
-    final local$personsAggregate = _instance.personsAggregate;
-    return local$personsAggregate == null
-        ? CopyWith_Input_PersonsAggregateOrderBy.stub(_then(_instance))
-        : CopyWith_Input_PersonsAggregateOrderBy(
-            local$personsAggregate,
-            (e) => call(personsAggregate: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_PersonStatesOrderBy<TRes>
-    implements CopyWith_Input_PersonStatesOrderBy<TRes> {
-  _CopyWithStubImpl_Input_PersonStatesOrderBy(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_OrderBy? color,
-    Enum_OrderBy? id,
-    Enum_OrderBy? name,
-    Input_PersonsAggregateOrderBy? personsAggregate,
-  }) => _res;
-
-  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate =>
-      CopyWith_Input_PersonsAggregateOrderBy.stub(_res);
-}
-
-class Input_PersonStatesPkColumnsInput {
-  factory Input_PersonStatesPkColumnsInput({required UuidValue id}) =>
-      Input_PersonStatesPkColumnsInput._({r'id': id});
-
-  Input_PersonStatesPkColumnsInput._(this._$data);
-
-  factory Input_PersonStatesPkColumnsInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    final l$id = data['id'];
-    result$data['id'] = stringToUuid(l$id);
-    return Input_PersonStatesPkColumnsInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  UuidValue get id => (_$data['id'] as UuidValue);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$id = id;
-    result$data['id'] = uuidToString(l$id);
-    return result$data;
-  }
-
-  CopyWith_Input_PersonStatesPkColumnsInput<Input_PersonStatesPkColumnsInput>
-  get copyWith => CopyWith_Input_PersonStatesPkColumnsInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_PersonStatesPkColumnsInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (l$id != lOther$id) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$id = id;
-    return Object.hashAll([l$id]);
-  }
-}
-
-abstract class CopyWith_Input_PersonStatesPkColumnsInput<TRes> {
-  factory CopyWith_Input_PersonStatesPkColumnsInput(
-    Input_PersonStatesPkColumnsInput instance,
-    TRes Function(Input_PersonStatesPkColumnsInput) then,
-  ) = _CopyWithImpl_Input_PersonStatesPkColumnsInput;
-
-  factory CopyWith_Input_PersonStatesPkColumnsInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_PersonStatesPkColumnsInput;
-
-  TRes call({UuidValue? id});
-}
-
-class _CopyWithImpl_Input_PersonStatesPkColumnsInput<TRes>
-    implements CopyWith_Input_PersonStatesPkColumnsInput<TRes> {
-  _CopyWithImpl_Input_PersonStatesPkColumnsInput(this._instance, this._then);
-
-  final Input_PersonStatesPkColumnsInput _instance;
-
-  final TRes Function(Input_PersonStatesPkColumnsInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? id = _undefined}) => _then(
-    Input_PersonStatesPkColumnsInput._({
-      ..._instance._$data,
-      if (id != _undefined && id != null) 'id': (id as UuidValue),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_PersonStatesPkColumnsInput<TRes>
-    implements CopyWith_Input_PersonStatesPkColumnsInput<TRes> {
-  _CopyWithStubImpl_Input_PersonStatesPkColumnsInput(this._res);
-
-  TRes _res;
-
-  call({UuidValue? id}) => _res;
-}
-
-class Input_PersonStatesSetInput {
-  factory Input_PersonStatesSetInput({int? color, String? name}) =>
-      Input_PersonStatesSetInput._({
-        if (color != null) r'color': color,
-        if (name != null) r'name': name,
-      });
-
-  Input_PersonStatesSetInput._(this._$data);
-
-  factory Input_PersonStatesSetInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = (l$color as int?);
-    }
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = (l$name as String?);
-    }
-    return Input_PersonStatesSetInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  int? get color => (_$data['color'] as int?);
-
-  String? get name => (_$data['name'] as String?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color;
-    }
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name;
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_PersonStatesSetInput<Input_PersonStatesSetInput>
-  get copyWith => CopyWith_Input_PersonStatesSetInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_PersonStatesSetInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$color = color;
-    final l$name = name;
-    return Object.hashAll([
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('name') ? l$name : const {},
     ]);
   }
 }
