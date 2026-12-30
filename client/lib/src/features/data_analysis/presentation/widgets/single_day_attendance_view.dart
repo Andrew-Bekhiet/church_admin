@@ -1,11 +1,11 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_card.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
-import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single-day KPIs are roster-derived, so a day with a roster but zero
@@ -56,13 +56,16 @@ class SingleDayAttendanceView extends StatelessWidget {
             ),
           ),
           for (final summary in analysis.meetings)
-            ListTile(
-              leading: MeetingAvatar(meeting: summary.meeting, radius: 18),
-              title: Text(summary.meeting.name),
-              trailing: Text(
-                summary.totalAttendances.toString(),
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+            MeetingColorStripe(
+              key: MeetingColorStripeKeys.selfFor(summary.meeting.id),
+              color: summary.meeting.color,
+              child: ListTile(
+                title: Text(summary.meeting.name),
+                trailing: Text(
+                  summary.totalAttendances.toString(),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
