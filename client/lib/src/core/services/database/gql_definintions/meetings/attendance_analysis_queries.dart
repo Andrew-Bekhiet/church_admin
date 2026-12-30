@@ -1,15 +1,15 @@
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_analysis_filters.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
-import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:collection/collection.dart';
 import 'package:graphql/client.dart';
@@ -70,7 +70,7 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
     required MeetingsAnalysisSubject subject,
     required DateTimeRange range,
   }) async {
-    final filters = _subjectFilters(subject);
+    final filters = MeetingsAnalysisFilters.of(subject);
 
     final result = await graphQLClient.queryAndReturnParsed(
       QueryOptions(
@@ -79,8 +79,8 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
         variables: Variables_Query_meetingsAttendanceAnalysis(
           dayFrom: range.start,
           dayTo: range.end,
-          where: filters.where,
-          demographicsWhere: filters.demographicsWhere,
+          where: filters.meetingsWhere,
+          daysWhere: filters.daysWhere,
           orderBy: MeetingsListingOrder.forMeetings,
         ).toJson(),
         parserFn: Query_meetingsAttendanceAnalysis.fromJson,
@@ -100,29 +100,30 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
     required MeetingsAnalysisSubject subject,
     required DateTime day,
   }) async {
-    final filters = _subjectFilters(subject);
+    final filters = MeetingsAnalysisFilters.of(subject);
     final result = await graphQLClient.queryAndReturnParsed(
       QueryOptions(
         document: documentNodeQuerymeetingsRosterDemographics,
         operationName: 'meetingsRosterDemographics',
         variables: Variables_Query_meetingsRosterDemographics(
           day: day,
-          where: filters.where,
+          where: filters.meetingsWhere,
           rosterWhere: filters.rosterWhere,
         ).toJson(),
         parserFn: Query_meetingsRosterDemographics.fromJson,
       ),
     );
 
+    final studyYearsByOrder = result.studyYears.byOrder;
+
     return [
       for (final row in result.historyMeetingRoster)
         if (row.personId?.uuid case final personId?)
-          SingleDayRosterMember(
+          SingleDayRosterMember.fromQueryResult(
+            row,
             personId: personId,
-            studyYearId: row.studyYearId,
-            studyYearName: row.studyYearName,
-            gender: Gender.fromIsMale(row.gender),
-            attended: row.attendanceHistory.isNotEmpty,
+            subject: subject,
+            studyYearsByOrder: studyYearsByOrder,
           ),
     ];
   }
@@ -178,98 +179,6 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
         ).toJson(),
         parserFn: Query_attendanceAnalysis.fromJson,
       ),
-    );
-  }
-
-  ({
-    List<Input_HistoryMeetingsBoolExp> where,
-    List<Input_HistoryMeetingDaysBoolExp> demographicsWhere,
-    List<Input_HistoryMeetingRosterBoolExp> rosterWhere,
-  })
-  _subjectFilters(MeetingsAnalysisSubject subject) => switch (subject) {
-    MeetingAnalysisSubject(:final meeting) => (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          id: Input_UuidComparisonExp($_eq: meeting.id.toUuid()),
-        ),
-      ],
-      demographicsWhere: const <Input_HistoryMeetingDaysBoolExp>[],
-      rosterWhere: const <Input_HistoryMeetingRosterBoolExp>[],
-    ),
-    ServiceAnalysisSubject(:final service) => (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          serviceId: Input_UuidComparisonExp($_eq: service.id.toUuid()),
-        ),
-      ],
-      demographicsWhere: const <Input_HistoryMeetingDaysBoolExp>[],
-      rosterWhere: const <Input_HistoryMeetingRosterBoolExp>[],
-    ),
-    GroupAnalysisSubject(:final group) => (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          groupId: Input_UuidComparisonExp($_eq: group.id.toUuid()),
-        ),
-      ],
-      demographicsWhere: const <Input_HistoryMeetingDaysBoolExp>[],
-      rosterWhere: const <Input_HistoryMeetingRosterBoolExp>[],
-    ),
-    ClassAnalysisSubject(:final class$) => _classFilters(class$),
-  };
-
-  // Real meetings are almost always service-wide (no serviceStudyYear/
-  // serviceGender set), so the class's study year/gender narrows the
-  // attendee demographic rows rather than the meeting selection itself.
-  ({
-    List<Input_HistoryMeetingsBoolExp> where,
-    List<Input_HistoryMeetingDaysBoolExp> demographicsWhere,
-    List<Input_HistoryMeetingRosterBoolExp> rosterWhere,
-  })
-  _classFilters(Class class$) {
-    final serviceId = class$.service?.id.toUuid() ?? class$.serviceId?.toUuid();
-    final studyYearFrom = class$.studyYearFromOrder;
-    final studyYearTo = class$.studyYearToOrder;
-    final serviceIsMale = class$.serviceGender.isMale;
-
-    return (
-      where: [
-        Input_HistoryMeetingsBoolExp(
-          serviceId: switch (serviceId) {
-            final serviceId? => Input_UuidComparisonExp($_eq: serviceId),
-            null => null,
-          },
-        ),
-      ],
-      demographicsWhere: [
-        Input_HistoryMeetingDaysBoolExp(
-          studyYearId: switch ((studyYearFrom, studyYearTo)) {
-            (final from?, final to?) => Input_SmallintComparisonExp(
-              $_gte: from,
-              $_lte: to,
-            ),
-            _ => null,
-          },
-          gender: switch (serviceIsMale) {
-            final isMale? => Input_BooleanComparisonExp($_eq: isMale),
-            null => null,
-          },
-        ),
-      ],
-      rosterWhere: [
-        Input_HistoryMeetingRosterBoolExp(
-          studyYearId: switch ((studyYearFrom, studyYearTo)) {
-            (final from?, final to?) => Input_IntComparisonExp(
-              $_gte: from,
-              $_lte: to,
-            ),
-            _ => null,
-          },
-          gender: switch (serviceIsMale) {
-            final isMale? => Input_BooleanComparisonExp($_eq: isMale),
-            null => null,
-          },
-        ),
-      ],
     );
   }
 }

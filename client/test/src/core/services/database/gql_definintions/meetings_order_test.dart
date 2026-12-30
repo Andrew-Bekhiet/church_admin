@@ -68,25 +68,20 @@ void main() {
 
   tearDown(() => connectivity.close());
 
-  DatabaseService createDatabase({
-    List<Meeting> meetings = const [],
-    List<OrderingMeetingsRosterRow> rosterRows = const [],
-  }) => DatabaseService(
-    DBGraphQLClient(
-      connectivityStream: connectivity,
-      link: OrderingMeetingsLink(meetings: meetings, rosterRows: rosterRows),
-      cache: GraphQLCache(),
-      autoChangeFetchPolicy: false,
-    ),
-    queryableFields: const QueryableFields.all(),
-    loggingService: FakeLoggingService(),
-  );
-
   MeetingsDAO createMeetingsDao({
     List<Meeting> meetings = const [],
     List<OrderingMeetingsRosterRow> rosterRows = const [],
   }) => MeetingsDAO(
-    db: createDatabase(meetings: meetings, rosterRows: rosterRows),
+    db: DatabaseService(
+      DBGraphQLClient(
+        connectivityStream: connectivity,
+        link: OrderingMeetingsLink(meetings: meetings, rosterRows: rosterRows),
+        cache: GraphQLCache(),
+        autoChangeFetchPolicy: false,
+      ),
+      queryableFields: const QueryableFields.all(),
+      loggingService: FakeLoggingService(),
+    ),
   );
 
   Future<List<String>> loadOrderedMeetingNames(

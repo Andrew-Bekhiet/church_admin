@@ -1,0 +1,1 @@
+enum WholeScope { service, group }

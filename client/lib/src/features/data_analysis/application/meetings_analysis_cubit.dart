@@ -70,6 +70,7 @@ class MeetingsAnalysisCubit extends Cubit<MeetingsAnalysisState> {
       meetings: analysis.meetings,
       rosterMembers: rosterMembers,
       classes: classes,
+      wholeScope: subject.wholeScope,
     );
   }
 
