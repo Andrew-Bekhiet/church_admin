@@ -63,26 +63,24 @@ final class AttendanceExportCountFailed extends AttendanceExportForecast {
   const AttendanceExportCountFailed();
 }
 
-final class AttendanceExportPeriodTooLong extends AttendanceExportForecast {
+sealed class AttendanceExportBlocked extends AttendanceExportForecast {
   @override
   bool get canExport => false;
 
+  const AttendanceExportBlocked();
+}
+
+final class AttendanceExportPeriodTooLong extends AttendanceExportBlocked {
   const AttendanceExportPeriodTooLong();
 }
 
-final class AttendanceExportWithoutDays extends AttendanceExportForecast {
-  @override
-  bool get canExport => false;
-
+final class AttendanceExportWithoutDays extends AttendanceExportBlocked {
   const AttendanceExportWithoutDays();
 }
 
-final class AttendanceExportWithoutPeople extends AttendanceExportForecast {
+final class AttendanceExportWithoutPeople extends AttendanceExportBlocked {
   /// Whether a study year or gender was chosen, which another choice can widen.
   final bool isFiltered;
-
-  @override
-  bool get canExport => false;
 
   @override
   List<Object?> get props => [isFiltered];

@@ -7,23 +7,63 @@ sealed class AttendanceExportAnalyticsEvent extends AnalyticsEvent {
   const AttendanceExportAnalyticsEvent();
 }
 
-final class AttendanceExportStart extends AttendanceExportAnalyticsEvent {
+sealed class AttendanceExportOptionsEvent
+    extends AttendanceExportAnalyticsEvent {
   final Meeting meeting;
   final AttendanceExportOptions options;
-
-  @override
-  String get objectAction => 'export_start';
 
   @override
   Json get properties => {
     'meeting_id': meeting.id,
     'audience': options.audience.name,
+    'range_preset': switch (options.period) {
+      TodayDateTimeRangePreset() => 'today',
+      SingleDayDateTimeRangePreset() => 'singleDay',
+      PastMonthDateTimeRangePreset() => 'pastMonth',
+      PastQuarterDateTimeRangePreset() => 'pastQuarter',
+      PastYearDateTimeRangePreset() => 'pastYear',
+      CustomDateTimeRangePreset() => 'custom',
+    },
     'range_days': options.period.range.inclusiveCalendarDays,
     'has_study_year_filter': options.studyYears.isNotEmpty,
     'has_gender_filter': options.gender != Gender.any,
   };
 
-  const AttendanceExportStart(this.meeting, this.options);
+  const AttendanceExportOptionsEvent({
+    required this.meeting,
+    required this.options,
+  });
+}
+
+final class AttendanceExportStart extends AttendanceExportOptionsEvent {
+  @override
+  String get objectAction => 'export_start';
+
+  const AttendanceExportStart(Meeting meeting, AttendanceExportOptions options)
+    : super(meeting: meeting, options: options);
+}
+
+final class AttendanceExportBlock extends AttendanceExportOptionsEvent {
+  final AttendanceExportBlocked forecast;
+
+  @override
+  String get objectAction => 'export_block';
+
+  @override
+  Json get properties => {
+    ...super.properties,
+    'reason': switch (forecast) {
+      AttendanceExportPeriodTooLong() => 'periodTooLong',
+      AttendanceExportWithoutDays() => 'noAttendanceDays',
+      AttendanceExportWithoutPeople() => 'noMatchingPeople',
+    },
+  };
+
+  const AttendanceExportBlock({
+    required this.forecast,
+    required super.meeting,
+    required super.options,
+  });
 }
 
 final class AttendanceExportFinish extends AttendanceExportAnalyticsEvent {
@@ -50,6 +90,19 @@ final class AttendanceExportFileOpen extends AttendanceExportAnalyticsEvent {
   String get objectAction => 'file_open';
 
   const AttendanceExportFileOpen();
+}
+
+final class AttendanceExportFileOpenFail
+    extends AttendanceExportAnalyticsEvent {
+  final AttendanceExportFileOpenFailure failure;
+
+  @override
+  String get objectAction => 'file_open_fail';
+
+  @override
+  Json get properties => {'reason': failure.name};
+
+  const AttendanceExportFileOpenFail(this.failure);
 }
 
 final class AttendanceExportFileShare extends AttendanceExportAnalyticsEvent {

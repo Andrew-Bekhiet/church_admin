@@ -11,6 +11,7 @@ import 'package:church_admin/src/core/services/share_service.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_file_open_failure.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_rights.dart';
@@ -177,9 +178,24 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
 
     try {
       final result = await OpenFile.open(file.path);
+      if (result.type == ResultType.done) return true;
 
-      return result.type == ResultType.done;
+      final hasNoApp = result.type == ResultType.noAppToOpen;
+      _analyticsService.track(
+        AttendanceExportFileOpenFail(
+          hasNoApp
+              ? AttendanceExportFileOpenFailure.noApp
+              : AttendanceExportFileOpenFailure.other,
+        ),
+      );
+
+      return false;
     } catch (error, stackTrace) {
+      _analyticsService.track(
+        const AttendanceExportFileOpenFail(
+          AttendanceExportFileOpenFailure.other,
+        ),
+      );
       _log(error, stackTrace);
 
       return false;
@@ -273,15 +289,35 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     }
   }
 
-  void _emitChoosing([AttendanceExportForecast? forecastCorrectedByServer]) =>
-      emit(
-        AttendanceExportChoosing(
-          options: _options,
-          studyYears: _loadedExportable?.studyYears ?? const [],
-          heldDays: _loadedExportable?.heldDays ?? const {},
-          forecast: forecastCorrectedByServer ?? _forecast,
-        ),
-      );
+  void _emitChoosing([AttendanceExportForecast? forecastCorrectedByServer]) {
+    _maybeTrackBlock();
+    emit(
+      AttendanceExportChoosing(
+        options: _options,
+        studyYears: _loadedExportable?.studyYears ?? const [],
+        heldDays: _loadedExportable?.heldDays ?? const {},
+        forecast: forecastCorrectedByServer ?? _forecast,
+      ),
+    );
+  }
+
+  void _maybeTrackBlock() {
+    final forecast = _forecast;
+    final isSameKindAsBefore = switch (state) {
+      AttendanceExportChoosing(forecast: final previous) =>
+        previous.runtimeType == forecast.runtimeType,
+      _ => false,
+    };
+    if (forecast is! AttendanceExportBlocked || isSameKindAsBefore) return;
+
+    _analyticsService.track(
+      AttendanceExportBlock(
+        meeting: meeting,
+        options: _options,
+        forecast: forecast,
+      ),
+    );
+  }
 
   void _trackFinish(Duration duration, {AttendanceExportFailure? failure}) =>
       _analyticsService.track(

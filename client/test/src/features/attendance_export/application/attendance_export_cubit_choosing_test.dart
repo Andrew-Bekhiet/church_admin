@@ -1,4 +1,5 @@
 import 'package:bloc_test/bloc_test.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
 import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
@@ -160,6 +161,38 @@ void main() {
       act: (cubit) => cubit.startExport(),
       verify: (cubit) =>
           expect(forecastIn(cubit), const AttendanceExportPeriodTooLong()),
+    );
+
+    blocTest<AttendanceExportCubit, AttendanceExportState>(
+      'tracks a period that cannot be exported once, until one that can is '
+      'chosen',
+      setUp: () => fixture
+        ..heldDays = {AttendanceExportFixture.october(9)}
+        ..roster = [AttendanceExportFixture.createPersonRosterEntry('mina')],
+      build: createCubit,
+      act: (cubit) async {
+        await pumpEventQueue();
+        cubit
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(1, 2))
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(3, 4))
+          ..changePeriod(october)
+          ..changePeriod(AttendanceExportFixture.daysOfOctober(5, 6));
+      },
+      verify: (_) => expect(
+        fixture.analytics.trackedEventsOf<AttendanceExportBlock>().map(
+          (event) => (event.forecast, event.options.period),
+        ),
+        [
+          (
+            const AttendanceExportWithoutDays(),
+            AttendanceExportFixture.daysOfOctober(1, 2),
+          ),
+          (
+            const AttendanceExportWithoutDays(),
+            AttendanceExportFixture.daysOfOctober(5, 6),
+          ),
+        ],
+      ),
     );
 
     blocTest<AttendanceExportCubit, AttendanceExportState>(

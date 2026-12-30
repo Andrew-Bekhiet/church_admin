@@ -10,10 +10,9 @@ class CalendarDialogAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Text(
     label.toUpperCase(),
-    style: TextStyle(
+    style: TextTheme.of(context).labelLarge?.copyWith(
       color: ColorScheme.of(context).primary,
       fontWeight: FontWeight.w700,
-      fontSize: 14,
     ),
   );
 }

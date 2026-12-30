@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_file_open_failure.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/screens/attendance_export_completed_view.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/screens/attendance_export_failed_view.dart';
 import 'package:church_admin/src/features/attendance_export/presentation/screens/attendance_export_options_view.dart';
@@ -51,6 +52,10 @@ void main() {
       harness.fixture.analytics.trackedEventsOf<AttendanceExportFileOpen>(),
       hasLength(1),
     );
+    expect(
+      harness.fixture.analytics.trackedEventsOf<AttendanceExportFileOpenFail>(),
+      isEmpty,
+    );
 
     await harness.tapKey(tester, AttendanceExportCompletedViewKeys.share);
     expect(harness.fixture.shareService.sharedPaths, [savedFile.path]);
@@ -62,12 +67,29 @@ void main() {
     expect(harness.canStart(tester), isTrue);
   });
 
-  final failedOpenings = <String, Future<OpenResult> Function()>{
-    'no app opens it': () async => OpenResult(type: ResultType.noAppToOpen),
-    'the phone refuses': () async => throw PlatformException(code: 'error'),
-  };
-  for (final MapEntry(key: reason, value: answer) in failedOpenings.entries) {
-    testWidgets('says that the file did not open when $reason', (tester) async {
+  final failedOpenings =
+      <
+        String,
+        (Future<OpenResult> Function(), AttendanceExportFileOpenFailure)
+      >{
+        'no app opens it': (
+          () async => OpenResult(type: ResultType.noAppToOpen),
+          AttendanceExportFileOpenFailure.noApp,
+        ),
+        'the file is gone': (
+          () async => OpenResult(type: ResultType.fileNotFound),
+          AttendanceExportFileOpenFailure.other,
+        ),
+        'the phone refuses': (
+          () async => throw PlatformException(code: 'error'),
+          AttendanceExportFileOpenFailure.other,
+        ),
+      };
+  for (final MapEntry(key: reason, value: (answer, failure))
+      in failedOpenings.entries) {
+    testWidgets('says and tracks that the file did not open when $reason', (
+      tester,
+    ) async {
       harness.fileOpener.answer = answer;
       harness.stubExport(() async => downloadUrl);
       await harness.open(tester);
@@ -77,6 +99,13 @@ void main() {
       await harness.tapKey(tester, AttendanceExportCompletedViewKeys.open);
 
       expect(find.byType(SnackBar), findsOneWidget);
+      expect(
+        harness.fixture.analytics
+            .trackedEventsOf<AttendanceExportFileOpenFail>()
+            .single
+            .failure,
+        failure,
+      );
     });
   }
 
