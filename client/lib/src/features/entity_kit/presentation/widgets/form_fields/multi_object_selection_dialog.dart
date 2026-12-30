@@ -124,7 +124,7 @@ class _MultiObjectSelectionDialogState<T extends Viewable>
         LogRecord(
           error: error,
           stackTrace: stackTrace,
-          data: {'objectType': '$T', 'newName': newName},
+          data: {'objectType': '$T'},
         ),
       );
 

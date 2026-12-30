@@ -3,7 +3,9 @@ import 'dart:async';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/utils/save_error_dialog.dart';
@@ -28,6 +30,7 @@ class _UpdateUserSpiritDataState
   final _formKey = GlobalKey<FormState>();
   late DateTime? _lastCommunion = widget.userData.lastKodas?.time;
   late DateTime? _lastConfession = widget.userData.lastConfession?.time;
+  late Person _lastSavedUserData = widget.userData;
   bool _isSaving = false;
 
   @override
@@ -89,6 +92,18 @@ class _UpdateUserSpiritDataState
     final lastCommunion = _lastCommunion;
     if (lastConfession == null || lastCommunion == null) return;
 
+    final recordedBy = ref.read(authBlocProvider).currentUser?.uid;
+    final editedUserData = _lastSavedUserData.copyWith(
+      lastConfession: LastRecordedByInfo(
+        time: lastConfession,
+        recordedBy: recordedBy,
+      ),
+      lastKodas: LastRecordedByInfo(
+        time: lastCommunion,
+        recordedBy: recordedBy,
+      ),
+    );
+
     try {
       _isSaving = true;
 
@@ -106,6 +121,7 @@ class _UpdateUserSpiritDataState
             lastConfession: lastConfession,
             lastKodas: lastCommunion,
           );
+      _lastSavedUserData = editedUserData;
 
       if (mounted) {
         scaffoldMessenger
@@ -127,12 +143,9 @@ class _UpdateUserSpiritDataState
             eventName: 'updateUserSpiritData',
             error: error,
             stackTrace: stackTrace,
-            data: widget.userData
-                .copyWith(
-                  lastConfession: LastRecordedByInfo(time: lastConfession),
-                  lastKodas: LastRecordedByInfo(time: lastCommunion),
-                )
-                .toJson(),
+            data: editedUserData.describeChangeForReport(
+              from: _lastSavedUserData,
+            ),
           ),
         );
       }
