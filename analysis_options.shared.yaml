@@ -71,6 +71,7 @@ solid_lints:
         - default
         - nullable
         - super
+    number_of_parameters: false
 
 analyzer:
   language:
