@@ -89,8 +89,6 @@ studyYearRange:
   to: إلى
   pickFrom: السنة الدراسية من
   pickTo: السنة الدراسية إلى
-meetingAvatar:
-  unknownInitial: ؟
 audience(context=MeetingAudience, param=audience):
   onlyPersons: المخدومين فقط
   onlyServants: الخدام فقط
