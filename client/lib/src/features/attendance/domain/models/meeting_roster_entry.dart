@@ -30,6 +30,7 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
   final PersonMeetingAttendanceAnalysis? personAttendanceAnalysis;
 
   bool get servesWholeScope => asServant && servedStudyYears.isEmpty;
+  bool get servesSeveralStudyYears => servedStudyYears.length > 1;
 
   bool get attended => attendanceRecord != null;
   AttendanceRecord? get attendance => attendanceRecord;

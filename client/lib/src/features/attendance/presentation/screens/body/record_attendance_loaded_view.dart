@@ -137,7 +137,9 @@ class _RecordAttendanceLoadedViewState
                               cubit.updateEntryAttendanceTime,
                         ),
                         AttendanceGrouping.studyYear => AttendanceGroupedRoster(
-                          entries: state.entries,
+                          sections: state.sections,
+                          wholeScope: state.meeting.wholeScope,
+                          isSearching: state.isSearching,
                           onToggle: cubit.toggleAttendance,
                           onChangeAttendanceTime:
                               cubit.updateEntryAttendanceTime,

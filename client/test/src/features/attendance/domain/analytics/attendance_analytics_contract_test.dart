@@ -216,20 +216,6 @@ void main() {
             },
           ),
           (
-            AttendanceSortChange(
-              standaloneMeeting,
-              const AttendanceSortingByStudyYear(
-                then: AttendanceSortingByName(),
-              ),
-            ),
-            'attendance:sort_change',
-            {
-              'meeting_id': standaloneMeetingId,
-              'sort_type': 'studyYear',
-              'sort_direction': 'ascending',
-            },
-          ),
-          (
             AttendanceSortReverse(
               standaloneMeeting,
               AttendanceSorting.byAttendanceStreak().withReversedDirection(),

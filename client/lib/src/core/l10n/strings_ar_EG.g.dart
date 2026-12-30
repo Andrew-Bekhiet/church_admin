@@ -218,6 +218,8 @@ class Translations$attendance$ar_EG {
 
   late final Translations$attendance$groupedRoster$ar_EG groupedRoster =
       Translations$attendance$groupedRoster$ar_EG._(_root);
+  late final Translations$attendance$servedStudyYears$ar_EG servedStudyYears =
+      Translations$attendance$servedStudyYears$ar_EG._(_root);
   late final Translations$attendance$loadedView$ar_EG loadedView =
       Translations$attendance$loadedView$ar_EG._(_root);
   late final Translations$attendance$appBar$ar_EG appBar =
@@ -2569,6 +2571,26 @@ class Translations$attendance$groupedRoster$ar_EG {
 
   /// ar-EG: 'بدون سنة دراسية'
   String get noStudyYear => 'بدون سنة دراسية';
+}
+
+// Path: attendance.servedStudyYears
+class Translations$attendance$servedStudyYears$ar_EG {
+  Translations$attendance$servedStudyYears$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أيضًا في ${name: String}'
+  String alsoIn({required String name}) => 'أيضًا في ${name}';
+
+  /// ar-EG: '(few) {يخدم ${count: wholeNumber} سنوات} (other) {يخدم ${count: wholeNumber} سنة}'
+  String count({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        few: 'يخدم ${_root.$meta.types['wholeNumber']!.format(count)} سنوات',
+        other: 'يخدم ${_root.$meta.types['wholeNumber']!.format(count)} سنة',
+      );
 }
 
 // Path: attendance.loadedView

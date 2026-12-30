@@ -26,6 +26,11 @@ wholeScopeServants(context=WholeScope, param=scope):
   group: خدام المجموعة
 groupedRoster:
   noStudyYear: بدون سنة دراسية
+servedStudyYears:
+  alsoIn: "أيضًا في ${name: String}"
+  count(plural, param=count):
+    few: "يخدم ${count: wholeNumber} سنوات"
+    other: "يخدم ${count: wholeNumber} سنة"
 loadedView:
   loadFailed: تعذر تحميل قائمة الحضور
   retry: إعادة المحاولة

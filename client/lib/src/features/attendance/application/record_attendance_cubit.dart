@@ -372,7 +372,6 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     _roster = ArrangedRoster.of(
       allEligibleEntries,
       presenceFilter: _presenceFilter,
-      grouping: _grouping,
       sort: _sort,
       searchQuery: _searchQuery,
     );
