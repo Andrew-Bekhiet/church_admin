@@ -1,5 +1,0 @@
-keys:
-  presentation/screens/biometrics_auth_screen.dart:
-    تسجيل الخروج: localAuth.lockScreen.signOut
-  presentation/widgets/sign_out_confirmation_dialog.dart:
-    تسجيل الخروج: localAuth.signOutConfirmation.confirmLabel

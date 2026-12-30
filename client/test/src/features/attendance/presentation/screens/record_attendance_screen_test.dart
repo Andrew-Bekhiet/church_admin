@@ -1,24 +1,26 @@
-import 'dart:async';
-
+import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_kodas_toggle.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_overflow_menu.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_search_bar.dart';
-import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
-import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
-import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
-import 'package:clock/clock.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_sorting_menu_item.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:mocktail/mocktail.dart';
 
 import '../../../../utils.dart';
-import '../../support/record_attendance_screen_harness.dart';
+
+import 'record_attendance_screen_harness.dart';
 
 void main() {
   const meeting = RecordAttendanceScreenHarness.meeting;
-  final mina = RecordAttendanceScreenHarness.mina;
   const query = 'مين';
-  late RecordAttendanceScreenHarness harness;
+
+  late RecordAttendanceScreenHarness screen;
 
   Finder searchField() => find.descendant(
     of: find.byType(AttendanceSearchBar),
@@ -28,18 +30,18 @@ void main() {
   TextSelection? searchSelection(WidgetTester tester) =>
       tester.widget<TextField>(searchField()).controller?.selection;
 
-  setUpAll(RecordAttendanceScreenHarness.setUpAll);
-
-  setUp(() => harness = RecordAttendanceScreenHarness()..install());
-
-  tearDown(defaultTearDown);
-
   Future<void> openScreenAndSearch(WidgetTester tester) async {
-    await harness.open(tester, meeting);
+    await screen.openScreenOf(tester, meeting);
 
     await tester.enterText(searchField(), query);
     await tester.pumpAndSettle(const Duration(milliseconds: 300));
   }
+
+  setUpAll(RecordAttendanceScreenHarness.registerFallbacks);
+
+  setUp(() => screen = RecordAttendanceScreenHarness()..provideServices());
+
+  tearDown(defaultTearDown);
 
   testWidgets(
     'marking a person present selects the whole search text so the next '
@@ -78,138 +80,50 @@ void main() {
     },
   );
 
-  testWidgets(
-    'a meeting that records attendance from fingerprint punches shows how '
-    'long ago the fingerprint sync last reached the app',
-    (tester) async {
-      final lastSyncedAt = DateTime.utc(2026, 11, 20, 7, 5);
-      final now = lastSyncedAt.add(const Duration(minutes: 3));
-      when(
-        harness.fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced,
-      ).thenAnswer((_) => Stream.value(lastSyncedAt));
+  for (final (description, permissions, adminOn, expectation) in [
+    (
+      'may record the persons of a meeting is offered to change',
+      {UserPermission.readAllData, UserPermission.recordAllAttendance},
+      null,
+      findsOneWidget,
+    ),
+    (
+      'may only view a meeting is not offered to change',
+      {UserPermission.readAllData},
+      null,
+      findsNothing,
+    ),
+    (
+      'records one study year of the meeting is not offered to change',
+      <UserPermission>{},
+      AdminOnData(
+        permissionId: 'assignment-1',
+        service: const Service(id: 'service-1', name: 'خدمة ابتدائي'),
+        serviceStudyYearData: StudyYear(order: 4, name: 'رابعة ابتدائي'),
+        serviceAllowRecordAttendance: true,
+      ),
+      findsNothing,
+    ),
+  ]) {
+    testWidgets(
+      'a servant who $description whether communion is recorded beside '
+      'attendance',
+      (tester) async {
+        screen.signInWith(permissions, adminOn: adminOn);
+        await screen.openScreenOf(tester, meeting);
 
-      await withClock(Clock.fixed(now), () async {
-        await harness.open(
-          tester,
-          const Meeting(
-            id: 'friday-meeting',
-            name: 'اجتماع الجمعة',
-            audience: MeetingAudience.onlyPersons,
-            isArchived: false,
-            autoAttendanceWeekday: DateTime.friday,
-          ),
-        );
-
-        expect(
-          tester
-              .widget<Text>(
-                find.byKey(
-                  FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
-                ),
-              )
-              .data,
-          'منذ 3 دقائق',
-        );
-      });
-    },
-  );
-
-  testWidgets(
-    'a fingerprint sync that arrives while the screen is open replaces the '
-    'elapsed time of the previous one',
-    (tester) async {
-      final previousSync = DateTime.utc(2026, 11, 20, 7, 5);
-      final arrivingSync = DateTime.utc(2026, 11, 20, 7, 15);
-      final now = DateTime.utc(2026, 11, 20, 7, 17);
-      final serverLastSyncedAt = StreamController<DateTime?>();
-      addTearDown(serverLastSyncedAt.close);
-      when(
-        harness.fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced,
-      ).thenAnswer((_) => serverLastSyncedAt.stream);
-
-      await withClock(Clock.fixed(now), () async {
-        serverLastSyncedAt.add(previousSync);
-        await harness.open(
-          tester,
-          const Meeting(
-            id: 'friday-meeting',
-            name: 'اجتماع الجمعة',
-            audience: MeetingAudience.onlyPersons,
-            isArchived: false,
-            autoAttendanceWeekday: DateTime.friday,
-          ),
-        );
-
-        serverLastSyncedAt.add(arrivingSync);
-        await tester.pump();
-        await tester.pump();
+        await tester.tap(find.byKey(AttendanceAppBarKeys.overflowMenu));
+        await tester.pumpAndSettle();
 
         expect(
-          tester
-              .widget<Text>(
-                find.byKey(
-                  FingerprintLastSyncIndicatorKeys.elapsedSinceLastSync,
-                ),
-              )
-              .data,
-          'منذ دقيقتين',
+          find.byType(AttendanceSortingMenuItem<AttendanceSortingByName>),
+          findsOneWidget,
         );
-      });
-    },
-  );
-
-  testWidgets(
-    'a meeting without an automatic attendance schedule shows no fingerprint '
-    'sync time',
-    (tester) async {
-      when(
-        harness.fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced,
-      ).thenAnswer((_) => Stream.value(DateTime.utc(2026, 11, 20, 7, 5)));
-
-      await harness.open(tester, meeting);
-
-      expect(find.byKey(FingerprintLastSyncIndicatorKeys.self), findsNothing);
-    },
-  );
-
-  testWidgets(
-    'a meeting without an automatic attendance schedule leaves the '
-    'fingerprint sync status of the server unwatched',
-    (tester) async {
-      final lastSyncedAt = StreamController<DateTime?>.broadcast();
-      addTearDown(lastSyncedAt.close);
-      when(
-        harness.fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced,
-      ).thenAnswer((_) => lastSyncedAt.stream);
-
-      await harness.open(tester, meeting);
-
-      expect(lastSyncedAt.hasListener, isFalse);
-    },
-  );
-
-  testWidgets(
-    'the roster stays usable when the fingerprint sync status cannot be read',
-    (tester) async {
-      when(
-        harness.fingerprintSyncStatus.streamLastSyncedAtOrNullIfNeverSynced,
-      ).thenAnswer((_) => Stream.error(StateError('offline')));
-
-      await harness.open(
-        tester,
-        const Meeting(
-          id: 'friday-meeting',
-          name: 'اجتماع الجمعة',
-          audience: MeetingAudience.onlyPersons,
-          isArchived: false,
-          autoAttendanceWeekday: DateTime.friday,
-        ),
-      );
-
-      expect(
-        find.byKey(AttendancePersonCardKeys.entry(mina.id, asServant: false)),
-        findsOneWidget,
-      );
-    },
-  );
+        expect(
+          find.byKey(AttendanceOverflowMenuKeys.communionSetting),
+          expectation,
+        );
+      },
+    );
+  }
 }

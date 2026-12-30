@@ -55,6 +55,8 @@ sealed class MeetingAttendanceScope {
     required int? studyYearOrder,
     required Gender gender,
   });
+
+  bool coversEveryoneIn(Meeting meeting);
 }
 
 final class ServiceAttendanceScope extends MeetingAttendanceScope {
@@ -92,6 +94,12 @@ final class ServiceAttendanceScope extends MeetingAttendanceScope {
   }) =>
       (studyYear == null || studyYear?.order == studyYearOrder) &&
       (this.gender == Gender.any || this.gender == gender);
+
+  @override
+  bool coversEveryoneIn(Meeting meeting) =>
+      service.id == meeting.serviceId &&
+      (studyYear == null || studyYear?.order == meeting.serviceStudyYear) &&
+      (gender == Gender.any || gender == meeting.serviceGender);
 }
 
 final class GroupAttendanceScope extends MeetingAttendanceScope {
@@ -111,4 +119,7 @@ final class GroupAttendanceScope extends MeetingAttendanceScope {
     required int? studyYearOrder,
     required Gender gender,
   }) => true;
+
+  @override
+  bool coversEveryoneIn(Meeting meeting) => coversMeeting(meeting);
 }
