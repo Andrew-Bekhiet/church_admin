@@ -206,6 +206,16 @@ class Translations$attendance$ar_EG {
     }
   }
 
+  /// ar-EG: '(service) {خدام كل السنوات} (group) {خدام المجموعة}'
+  String wholeScopeServants({required WholeScope scope}) {
+    switch (scope) {
+      case WholeScope.service:
+        return 'خدام كل السنوات';
+      case WholeScope.group:
+        return 'خدام المجموعة';
+    }
+  }
+
   late final Translations$attendance$groupedRoster$ar_EG groupedRoster =
       Translations$attendance$groupedRoster$ar_EG._(_root);
   late final Translations$attendance$loadedView$ar_EG loadedView =
@@ -481,6 +491,8 @@ class Translations$dataAnalysis$ar_EG {
       Translations$dataAnalysis$attendanceCard$ar_EG._(_root);
   late final Translations$dataAnalysis$singleDayKpis$ar_EG singleDayKpis =
       Translations$dataAnalysis$singleDayKpis$ar_EG._(_root);
+  late final Translations$dataAnalysis$breakdown$ar_EG breakdown =
+      Translations$dataAnalysis$breakdown$ar_EG._(_root);
 }
 
 // Path: dataChecks
@@ -4230,6 +4242,30 @@ class Translations$dataAnalysis$singleDayKpis$ar_EG {
 
   /// ar-EG: 'أقل فصل حضورًا'
   String get lowestClass => 'أقل فصل حضورًا';
+}
+
+// Path: dataAnalysis.breakdown
+class Translations$dataAnalysis$breakdown$ar_EG {
+  Translations$dataAnalysis$breakdown$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${attended: wholeNumber} من ${expected: wholeNumber}'
+  String counts({required num attended, required num expected}) =>
+      '${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'خدام ${attended: wholeNumber} من ${expected: wholeNumber}'
+  String menServants({required num attended, required num expected}) =>
+      'خدام ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'خادمات ${attended: wholeNumber} من ${expected: wholeNumber}'
+  String womenServants({required num attended, required num expected}) =>
+      'خادمات ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'الإجمالي'
+  String get total => 'الإجمالي';
 }
 
 // Path: dataChecks.dataCheckFields

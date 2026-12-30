@@ -2,11 +2,11 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';

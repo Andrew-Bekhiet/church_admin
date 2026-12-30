@@ -12,7 +12,6 @@ import 'package:church_admin/src/features/attendance/application/attendance_grou
 import 'package:church_admin/src/features/attendance/application/attendance_mark_writer.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_past.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_save_tracking.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undo_presenter.dart';
@@ -22,6 +21,7 @@ import 'package:church_admin/src/features/attendance/application/record_attendan
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';

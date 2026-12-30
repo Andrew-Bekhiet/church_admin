@@ -1,5 +1,10 @@
 import 'dart:collection';
 
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_breakdown_row.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/class_attendance_rate.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
@@ -52,15 +57,11 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   /// each slice. Empty when the scope can't be mapped to classes (e.g. groups).
   final List<Class> classes;
 
-  late final int rosterSize = rosterMembers
-      .map((member) => member.personId)
-      .toSet()
-      .length;
+  final WholeScope wholeScope;
 
-  late final int attendedPersonsCount = {
-    for (final member in rosterMembers)
-      if (member.attended) member.personId,
-  }.length;
+  late final AttendanceCounts counts = AttendanceCounts.ofDistinctPersons(
+    rosterMembers,
+  );
 
   late final List<ClassAttendanceRate> classAttendanceRates =
       _computeClassAttendanceRates();
@@ -68,7 +69,7 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<({ClassAttendanceRate attendance, double rate})>
   _ratedClasses = [
     for (final attendance in classAttendanceRates)
-      if (attendance.rate case final rate?)
+      if (attendance.counts.rate case final rate?)
         (attendance: attendance, rate: rate),
   ];
 
@@ -83,13 +84,9 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
   late final List<StudyYearServantsAttendance> servantsAttendanceByStudyYear =
       _computeServantsAttendanceByStudyYear();
 
-  double? get overallAttendanceRate =>
-      rosterSize == 0 ? null : attendedPersonsCount / rosterSize;
-
-  String get overallAttendanceRateLabel =>
-      ClassAttendanceRate.formatRate(overallAttendanceRate);
-
-  bool get hasDemographicBreakdown => classAttendanceRates.length > 1;
+  /// Empty when the only row would repeat the whole day's counts without
+  /// telling men from women.
+  late final List<AttendanceBreakdown> breakdowns = _computeBreakdowns();
 
   bool get hasClassRanking => _ratedClasses.length >= _fewestClassesToRank;
 
@@ -103,11 +100,45 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
 
   SingleDayMeetingsAttendanceAnalysis({
     required this.rosterMembers,
+    required this.wholeScope,
     required super.title,
     required super.meetings,
     this.classes = const [],
     super.color,
   });
+
+  List<AttendanceBreakdown> _computeBreakdowns() {
+    final breakdowns = [
+      if (classAttendanceRates.isNotEmpty)
+        AttendanceBreakdown(
+          audience: AttendanceRosterAudienceView.persons,
+          counts: AttendanceCounts.ofDistinctPersons(
+            rosterMembers.whereNot((member) => member.asServant),
+          ),
+          rows: [
+            for (final rate in classAttendanceRates) ClassAttendanceRow(rate),
+          ],
+        ),
+      if (servants.isNotEmpty)
+        AttendanceBreakdown(
+          audience: AttendanceRosterAudienceView.servants,
+          counts: AttendanceCounts.ofDistinctPersons(servants),
+          rows: [
+            for (final attendance in servantsAttendanceByStudyYear)
+              ServantsAttendanceRow(attendance, wholeScope: wholeScope),
+          ],
+        ),
+    ];
+
+    final hasSeveralRows =
+        breakdowns.expand((breakdown) => breakdown.rows).length > 1;
+    final servantsAreMenAndWomen = servants
+        .map((servant) => servant.gender)
+        .toSet()
+        .containsAll([Gender.male, Gender.female]);
+
+    return hasSeveralRows || servantsAreMenAndWomen ? breakdowns : const [];
+  }
 
   SingleDayRosterMember _mergeRowsOfServant(List<SingleDayRosterMember> rows) {
     final servesWholeScope = rows.any((row) => row.servesWholeScope);
@@ -184,8 +215,10 @@ class SingleDayMeetingsAttendanceAnalysis extends MeetingsAttendanceAnalysis {
             studyYearId: key.$1,
             studyYearName: names[key],
             gender: key.$2,
-            attendedCount: attendedCounts[key] ?? 0,
-            rosterCount: rosterCount,
+            counts: AttendanceCounts(
+              attended: attendedCounts[key] ?? 0,
+              expected: rosterCount,
+            ),
             className: class$?.name,
             classColor: class$?.color,
           ),

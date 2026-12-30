@@ -7,8 +7,9 @@
 // ignore_for_file: type=lint, unused_import
 
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_analysis_section.dart';

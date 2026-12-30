@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceAudienceToggle extends StatelessWidget {
