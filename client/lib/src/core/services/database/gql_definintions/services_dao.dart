@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/application/paginatable_stream/paginatable
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/services/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
@@ -128,7 +129,10 @@ class ServicesDAO extends FullCRUDDAO<Service> {
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
-      Variables_Subscription_watchService(id: id).toJson();
+      Variables_Subscription_watchService(
+        id: id,
+        meetingsOrderBy: MeetingsListingOrder.forMeetings,
+      ).toJson();
 
   Json _createServiceVarsConstructor({required Service newObject}) =>
       newObject.toInsertInput().toJson();

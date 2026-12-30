@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/graphql/scalars/date.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:collection/collection.dart';
 import 'package:gql/ast.dart';
@@ -44,8 +45,23 @@ class OrderingMeetingsLink extends Link {
                   ],
                 },
             ],
-            _readOrderByClauses('historyMeetings', request),
+            _readOrderByClauses(['historyMeetings'], request),
           ),
+          for (final (operationName, ownerByPk, owner) in [
+            ('watchService', 'servicesByPk', meetings.firstOrNull?.service),
+            ('watchGroup', 'groupsByPk', meetings.firstOrNull?.group),
+          ])
+            if (owner case final ToJson owner?
+                when request.operation.operationName == operationName)
+              ownerByPk: {
+                ...owner.toJson(),
+                'userCanEdit': false,
+                'meetings': _sortRowsByClauses([
+                  for (final meeting in meetings)
+                    _buildMeetingResponseRow(meeting),
+                ], _readOrderByClauses([ownerByPk, 'meetings'], request)),
+                'adminUsers': <Json>[],
+              },
           'historyMeetingRoster': _sortRowsByClauses(
             [
               for (final (:personId, :meeting, :asServant) in rosterRows)
@@ -58,7 +74,7 @@ class OrderingMeetingsLink extends Link {
                   'attendanceHistory': <Json>[],
                 },
             ],
-            _readOrderByClauses('historyMeetingRoster', request),
+            _readOrderByClauses(['historyMeetingRoster'], request),
           ),
         }),
         response: const {},
@@ -66,14 +82,18 @@ class OrderingMeetingsLink extends Link {
     );
   }
 
-  List<Object?> _readOrderByClauses(String rootField, Request request) {
-    final field = request.operation.document.definitions
+  List<Object?> _readOrderByClauses(List<String> fieldPath, Request request) {
+    SelectionSetNode? selectionSet = request.operation.document.definitions
         .whereType<OperationDefinitionNode>()
         .single
-        .selectionSet
-        .selections
-        .whereType<FieldNode>()
-        .firstWhereOrNull((field) => field.name.value == rootField);
+        .selectionSet;
+    FieldNode? field;
+    for (final fieldName in fieldPath) {
+      field = selectionSet?.selections.whereType<FieldNode>().firstWhereOrNull(
+        (field) => field.name.value == fieldName,
+      );
+      selectionSet = field?.selectionSet;
+    }
     final orderBy = field?.arguments.firstWhereOrNull(
       (argument) => argument.name.value == 'orderBy',
     );

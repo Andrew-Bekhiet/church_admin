@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/subscriptions.gql.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/delete_single_by_id_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
@@ -70,7 +71,10 @@ class GroupsDAO extends FullCRUDDAO<Group> {
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
-      Variables_Subscription_watchGroup(id: id).toJson();
+      Variables_Subscription_watchGroup(
+        id: id,
+        meetingsOrderBy: MeetingsListingOrder.forMeetings,
+      ).toJson();
 
   Json _createGroupVarsConstructor({required Group newObject}) =>
       Variables_Mutation_insertGroup(

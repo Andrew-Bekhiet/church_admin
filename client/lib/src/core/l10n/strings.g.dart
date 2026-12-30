@@ -23,6 +23,7 @@ import 'package:church_admin/src/features/fingerprint_attendance/domain/models/f
 import 'package:church_admin/src/features/home/domain/models/home_daily_data_type.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/places/domain/address/address_field_error.dart';

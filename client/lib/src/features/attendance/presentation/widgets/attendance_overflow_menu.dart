@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
@@ -18,6 +19,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
   final AttendanceSorting sorting;
   final AttendanceGrouping grouping;
   final int streakWindowDays;
+  final bool canChangeKodasVisibility;
   final ValueChanged<AttendanceSorting> onSortChanged;
   final ValueChanged<AttendanceGrouping> onGroupingChanged;
   final ValueChanged<int> onStreakWindowChanged;
@@ -27,6 +29,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
     required this.sorting,
     required this.grouping,
     required this.streakWindowDays,
+    required this.canChangeKodasVisibility,
     required this.onSortChanged,
     required this.onGroupingChanged,
     required this.onStreakWindowChanged,
@@ -45,26 +48,28 @@ class AttendanceOverflowMenu extends StatelessWidget {
         final kodasState = context.read<RecordKodasCubit>().state;
 
         return [
-          PopupMenuItem(
-            onTap: () => unawaited(
-              context.read<RecordKodasCubit>().changeVisibility(
-                visible: !kodasState.isVisible,
+          if (canChangeKodasVisibility)
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.communionSetting,
+              onTap: () => unawaited(
+                context.read<RecordKodasCubit>().changeVisibility(
+                  visible: !kodasState.isVisible,
+                ),
+              ),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const KodasChaliceIcon(),
+                title: Text(texts.overflowMenu.recordCommunion),
+                subtitle: Text(texts.overflowMenu.recordCommunionHint),
+                trailing: Visibility(
+                  visible: kodasState.isVisible,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  maintainState: true,
+                  child: const Icon(Symbols.check),
+                ),
               ),
             ),
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const KodasChaliceIcon(),
-              title: Text(texts.overflowMenu.recordCommunion),
-              subtitle: Text(texts.overflowMenu.recordCommunionHint),
-              trailing: Visibility(
-                visible: kodasState.isVisible,
-                maintainAnimation: true,
-                maintainSize: true,
-                maintainState: true,
-                child: const Icon(Symbols.check),
-              ),
-            ),
-          ),
           PopupMenuItem(
             onTap: () => onGroupingChanged(grouping.toggled),
             child: ListTile(
@@ -167,4 +172,11 @@ class AttendanceOverflowMenu extends StatelessWidget {
       },
     );
   }
+}
+
+abstract final class AttendanceOverflowMenuKeys extends WidgetKeys {
+  static const Key communionSetting = ValueKey((
+    AttendanceOverflowMenuKeys,
+    #communionSetting,
+  ));
 }

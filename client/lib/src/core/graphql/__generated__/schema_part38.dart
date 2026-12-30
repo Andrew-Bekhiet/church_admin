@@ -314,12 +314,30 @@ class _CopyWithStubImpl_Input_HistoryMeetingsPkColumnsInput<TRes>
 class Input_HistoryMeetingsSetInput {
   factory Input_HistoryMeetingsSetInput({
     String? audience,
+    TimeOfDay? autoAttendanceEndTime,
+    bool? autoAttendanceRecordsServants,
+    TimeOfDay? autoAttendanceStartTime,
+    int? autoAttendanceWeekday,
+    TimeOfDay? autoCommunionEndTime,
+    TimeOfDay? autoCommunionStartTime,
     int? color,
     bool? isArchived,
     String? name,
     bool? showKodasCheckbox,
   }) => Input_HistoryMeetingsSetInput._({
     if (audience != null) r'audience': audience,
+    if (autoAttendanceEndTime != null)
+      r'autoAttendanceEndTime': autoAttendanceEndTime,
+    if (autoAttendanceRecordsServants != null)
+      r'autoAttendanceRecordsServants': autoAttendanceRecordsServants,
+    if (autoAttendanceStartTime != null)
+      r'autoAttendanceStartTime': autoAttendanceStartTime,
+    if (autoAttendanceWeekday != null)
+      r'autoAttendanceWeekday': autoAttendanceWeekday,
+    if (autoCommunionEndTime != null)
+      r'autoCommunionEndTime': autoCommunionEndTime,
+    if (autoCommunionStartTime != null)
+      r'autoCommunionStartTime': autoCommunionStartTime,
     if (color != null) r'color': color,
     if (isArchived != null) r'isArchived': isArchived,
     if (name != null) r'name': name,
@@ -333,6 +351,40 @@ class Input_HistoryMeetingsSetInput {
     if (data.containsKey('audience')) {
       final l$audience = data['audience'];
       result$data['audience'] = (l$audience as String?);
+    }
+    if (data.containsKey('autoAttendanceEndTime')) {
+      final l$autoAttendanceEndTime = data['autoAttendanceEndTime'];
+      result$data['autoAttendanceEndTime'] = l$autoAttendanceEndTime == null
+          ? null
+          : timeFromString(l$autoAttendanceEndTime);
+    }
+    if (data.containsKey('autoAttendanceRecordsServants')) {
+      final l$autoAttendanceRecordsServants =
+          data['autoAttendanceRecordsServants'];
+      result$data['autoAttendanceRecordsServants'] =
+          (l$autoAttendanceRecordsServants as bool?);
+    }
+    if (data.containsKey('autoAttendanceStartTime')) {
+      final l$autoAttendanceStartTime = data['autoAttendanceStartTime'];
+      result$data['autoAttendanceStartTime'] = l$autoAttendanceStartTime == null
+          ? null
+          : timeFromString(l$autoAttendanceStartTime);
+    }
+    if (data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
+      result$data['autoAttendanceWeekday'] = (l$autoAttendanceWeekday as int?);
+    }
+    if (data.containsKey('autoCommunionEndTime')) {
+      final l$autoCommunionEndTime = data['autoCommunionEndTime'];
+      result$data['autoCommunionEndTime'] = l$autoCommunionEndTime == null
+          ? null
+          : timeFromString(l$autoCommunionEndTime);
+    }
+    if (data.containsKey('autoCommunionStartTime')) {
+      final l$autoCommunionStartTime = data['autoCommunionStartTime'];
+      result$data['autoCommunionStartTime'] = l$autoCommunionStartTime == null
+          ? null
+          : timeFromString(l$autoCommunionStartTime);
     }
     if (data.containsKey('color')) {
       final l$color = data['color'];
@@ -357,6 +409,23 @@ class Input_HistoryMeetingsSetInput {
 
   String? get audience => (_$data['audience'] as String?);
 
+  TimeOfDay? get autoAttendanceEndTime =>
+      (_$data['autoAttendanceEndTime'] as TimeOfDay?);
+
+  bool? get autoAttendanceRecordsServants =>
+      (_$data['autoAttendanceRecordsServants'] as bool?);
+
+  TimeOfDay? get autoAttendanceStartTime =>
+      (_$data['autoAttendanceStartTime'] as TimeOfDay?);
+
+  int? get autoAttendanceWeekday => (_$data['autoAttendanceWeekday'] as int?);
+
+  TimeOfDay? get autoCommunionEndTime =>
+      (_$data['autoCommunionEndTime'] as TimeOfDay?);
+
+  TimeOfDay? get autoCommunionStartTime =>
+      (_$data['autoCommunionStartTime'] as TimeOfDay?);
+
   int? get color => (_$data['color'] as int?);
 
   bool? get isArchived => (_$data['isArchived'] as bool?);
@@ -370,6 +439,39 @@ class Input_HistoryMeetingsSetInput {
     if (_$data.containsKey('audience')) {
       final l$audience = audience;
       result$data['audience'] = l$audience;
+    }
+    if (_$data.containsKey('autoAttendanceEndTime')) {
+      final l$autoAttendanceEndTime = autoAttendanceEndTime;
+      result$data['autoAttendanceEndTime'] = l$autoAttendanceEndTime == null
+          ? null
+          : timeToString(l$autoAttendanceEndTime);
+    }
+    if (_$data.containsKey('autoAttendanceRecordsServants')) {
+      final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
+      result$data['autoAttendanceRecordsServants'] =
+          l$autoAttendanceRecordsServants;
+    }
+    if (_$data.containsKey('autoAttendanceStartTime')) {
+      final l$autoAttendanceStartTime = autoAttendanceStartTime;
+      result$data['autoAttendanceStartTime'] = l$autoAttendanceStartTime == null
+          ? null
+          : timeToString(l$autoAttendanceStartTime);
+    }
+    if (_$data.containsKey('autoAttendanceWeekday')) {
+      final l$autoAttendanceWeekday = autoAttendanceWeekday;
+      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday;
+    }
+    if (_$data.containsKey('autoCommunionEndTime')) {
+      final l$autoCommunionEndTime = autoCommunionEndTime;
+      result$data['autoCommunionEndTime'] = l$autoCommunionEndTime == null
+          ? null
+          : timeToString(l$autoCommunionEndTime);
+    }
+    if (_$data.containsKey('autoCommunionStartTime')) {
+      final l$autoCommunionStartTime = autoCommunionStartTime;
+      result$data['autoCommunionStartTime'] = l$autoCommunionStartTime == null
+          ? null
+          : timeToString(l$autoCommunionStartTime);
     }
     if (_$data.containsKey('color')) {
       final l$color = color;
@@ -409,6 +511,62 @@ class Input_HistoryMeetingsSetInput {
       return false;
     }
     if (l$audience != lOther$audience) {
+      return false;
+    }
+    final l$autoAttendanceEndTime = autoAttendanceEndTime;
+    final lOther$autoAttendanceEndTime = other.autoAttendanceEndTime;
+    if (_$data.containsKey('autoAttendanceEndTime') !=
+        other._$data.containsKey('autoAttendanceEndTime')) {
+      return false;
+    }
+    if (l$autoAttendanceEndTime != lOther$autoAttendanceEndTime) {
+      return false;
+    }
+    final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
+    final lOther$autoAttendanceRecordsServants =
+        other.autoAttendanceRecordsServants;
+    if (_$data.containsKey('autoAttendanceRecordsServants') !=
+        other._$data.containsKey('autoAttendanceRecordsServants')) {
+      return false;
+    }
+    if (l$autoAttendanceRecordsServants !=
+        lOther$autoAttendanceRecordsServants) {
+      return false;
+    }
+    final l$autoAttendanceStartTime = autoAttendanceStartTime;
+    final lOther$autoAttendanceStartTime = other.autoAttendanceStartTime;
+    if (_$data.containsKey('autoAttendanceStartTime') !=
+        other._$data.containsKey('autoAttendanceStartTime')) {
+      return false;
+    }
+    if (l$autoAttendanceStartTime != lOther$autoAttendanceStartTime) {
+      return false;
+    }
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
+    if (_$data.containsKey('autoAttendanceWeekday') !=
+        other._$data.containsKey('autoAttendanceWeekday')) {
+      return false;
+    }
+    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
+      return false;
+    }
+    final l$autoCommunionEndTime = autoCommunionEndTime;
+    final lOther$autoCommunionEndTime = other.autoCommunionEndTime;
+    if (_$data.containsKey('autoCommunionEndTime') !=
+        other._$data.containsKey('autoCommunionEndTime')) {
+      return false;
+    }
+    if (l$autoCommunionEndTime != lOther$autoCommunionEndTime) {
+      return false;
+    }
+    final l$autoCommunionStartTime = autoCommunionStartTime;
+    final lOther$autoCommunionStartTime = other.autoCommunionStartTime;
+    if (_$data.containsKey('autoCommunionStartTime') !=
+        other._$data.containsKey('autoCommunionStartTime')) {
+      return false;
+    }
+    if (l$autoCommunionStartTime != lOther$autoCommunionStartTime) {
       return false;
     }
     final l$color = color;
@@ -451,12 +609,36 @@ class Input_HistoryMeetingsSetInput {
   @override
   int get hashCode {
     final l$audience = audience;
+    final l$autoAttendanceEndTime = autoAttendanceEndTime;
+    final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
+    final l$autoAttendanceStartTime = autoAttendanceStartTime;
+    final l$autoAttendanceWeekday = autoAttendanceWeekday;
+    final l$autoCommunionEndTime = autoCommunionEndTime;
+    final l$autoCommunionStartTime = autoCommunionStartTime;
     final l$color = color;
     final l$isArchived = isArchived;
     final l$name = name;
     final l$showKodasCheckbox = showKodasCheckbox;
     return Object.hashAll([
       _$data.containsKey('audience') ? l$audience : const {},
+      _$data.containsKey('autoAttendanceEndTime')
+          ? l$autoAttendanceEndTime
+          : const {},
+      _$data.containsKey('autoAttendanceRecordsServants')
+          ? l$autoAttendanceRecordsServants
+          : const {},
+      _$data.containsKey('autoAttendanceStartTime')
+          ? l$autoAttendanceStartTime
+          : const {},
+      _$data.containsKey('autoAttendanceWeekday')
+          ? l$autoAttendanceWeekday
+          : const {},
+      _$data.containsKey('autoCommunionEndTime')
+          ? l$autoCommunionEndTime
+          : const {},
+      _$data.containsKey('autoCommunionStartTime')
+          ? l$autoCommunionStartTime
+          : const {},
       _$data.containsKey('color') ? l$color : const {},
       _$data.containsKey('isArchived') ? l$isArchived : const {},
       _$data.containsKey('name') ? l$name : const {},
@@ -476,6 +658,12 @@ abstract class CopyWith_Input_HistoryMeetingsSetInput<TRes> {
 
   TRes call({
     String? audience,
+    TimeOfDay? autoAttendanceEndTime,
+    bool? autoAttendanceRecordsServants,
+    TimeOfDay? autoAttendanceStartTime,
+    int? autoAttendanceWeekday,
+    TimeOfDay? autoCommunionEndTime,
+    TimeOfDay? autoCommunionStartTime,
     int? color,
     bool? isArchived,
     String? name,
@@ -495,6 +683,12 @@ class _CopyWithImpl_Input_HistoryMeetingsSetInput<TRes>
 
   TRes call({
     Object? audience = _undefined,
+    Object? autoAttendanceEndTime = _undefined,
+    Object? autoAttendanceRecordsServants = _undefined,
+    Object? autoAttendanceStartTime = _undefined,
+    Object? autoAttendanceWeekday = _undefined,
+    Object? autoCommunionEndTime = _undefined,
+    Object? autoCommunionStartTime = _undefined,
     Object? color = _undefined,
     Object? isArchived = _undefined,
     Object? name = _undefined,
@@ -503,6 +697,19 @@ class _CopyWithImpl_Input_HistoryMeetingsSetInput<TRes>
     Input_HistoryMeetingsSetInput._({
       ..._instance._$data,
       if (audience != _undefined) 'audience': (audience as String?),
+      if (autoAttendanceEndTime != _undefined)
+        'autoAttendanceEndTime': (autoAttendanceEndTime as TimeOfDay?),
+      if (autoAttendanceRecordsServants != _undefined)
+        'autoAttendanceRecordsServants':
+            (autoAttendanceRecordsServants as bool?),
+      if (autoAttendanceStartTime != _undefined)
+        'autoAttendanceStartTime': (autoAttendanceStartTime as TimeOfDay?),
+      if (autoAttendanceWeekday != _undefined)
+        'autoAttendanceWeekday': (autoAttendanceWeekday as int?),
+      if (autoCommunionEndTime != _undefined)
+        'autoCommunionEndTime': (autoCommunionEndTime as TimeOfDay?),
+      if (autoCommunionStartTime != _undefined)
+        'autoCommunionStartTime': (autoCommunionStartTime as TimeOfDay?),
       if (color != _undefined) 'color': (color as int?),
       if (isArchived != _undefined) 'isArchived': (isArchived as bool?),
       if (name != _undefined) 'name': (name as String?),
@@ -520,6 +727,12 @@ class _CopyWithStubImpl_Input_HistoryMeetingsSetInput<TRes>
 
   call({
     String? audience,
+    TimeOfDay? autoAttendanceEndTime,
+    bool? autoAttendanceRecordsServants,
+    TimeOfDay? autoAttendanceStartTime,
+    int? autoAttendanceWeekday,
+    TimeOfDay? autoCommunionEndTime,
+    TimeOfDay? autoCommunionStartTime,
     int? color,
     bool? isArchived,
     String? name,
@@ -1253,12 +1466,12 @@ class _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorInput<TRes>
 class Input_HistoryMeetingsStreamCursorValueInput {
   factory Input_HistoryMeetingsStreamCursorValueInput({
     String? audience,
-    DateTime? autoAttendanceEndTime,
+    TimeOfDay? autoAttendanceEndTime,
     bool? autoAttendanceRecordsServants,
-    DateTime? autoAttendanceStartTime,
+    TimeOfDay? autoAttendanceStartTime,
     int? autoAttendanceWeekday,
-    DateTime? autoCommunionEndTime,
-    DateTime? autoCommunionStartTime,
+    TimeOfDay? autoCommunionEndTime,
+    TimeOfDay? autoCommunionStartTime,
     int? color,
     UuidValue? groupId,
     UuidValue? id,
@@ -1307,7 +1520,7 @@ class Input_HistoryMeetingsStreamCursorValueInput {
       final l$autoAttendanceEndTime = data['autoAttendanceEndTime'];
       result$data['autoAttendanceEndTime'] = l$autoAttendanceEndTime == null
           ? null
-          : tstzFromString(l$autoAttendanceEndTime);
+          : timeFromString(l$autoAttendanceEndTime);
     }
     if (data.containsKey('autoAttendanceRecordsServants')) {
       final l$autoAttendanceRecordsServants =
@@ -1319,7 +1532,7 @@ class Input_HistoryMeetingsStreamCursorValueInput {
       final l$autoAttendanceStartTime = data['autoAttendanceStartTime'];
       result$data['autoAttendanceStartTime'] = l$autoAttendanceStartTime == null
           ? null
-          : tstzFromString(l$autoAttendanceStartTime);
+          : timeFromString(l$autoAttendanceStartTime);
     }
     if (data.containsKey('autoAttendanceWeekday')) {
       final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
@@ -1329,13 +1542,13 @@ class Input_HistoryMeetingsStreamCursorValueInput {
       final l$autoCommunionEndTime = data['autoCommunionEndTime'];
       result$data['autoCommunionEndTime'] = l$autoCommunionEndTime == null
           ? null
-          : tstzFromString(l$autoCommunionEndTime);
+          : timeFromString(l$autoCommunionEndTime);
     }
     if (data.containsKey('autoCommunionStartTime')) {
       final l$autoCommunionStartTime = data['autoCommunionStartTime'];
       result$data['autoCommunionStartTime'] = l$autoCommunionStartTime == null
           ? null
-          : tstzFromString(l$autoCommunionStartTime);
+          : timeFromString(l$autoCommunionStartTime);
     }
     if (data.containsKey('color')) {
       final l$color = data['color'];
@@ -1384,22 +1597,22 @@ class Input_HistoryMeetingsStreamCursorValueInput {
 
   String? get audience => (_$data['audience'] as String?);
 
-  DateTime? get autoAttendanceEndTime =>
-      (_$data['autoAttendanceEndTime'] as DateTime?);
+  TimeOfDay? get autoAttendanceEndTime =>
+      (_$data['autoAttendanceEndTime'] as TimeOfDay?);
 
   bool? get autoAttendanceRecordsServants =>
       (_$data['autoAttendanceRecordsServants'] as bool?);
 
-  DateTime? get autoAttendanceStartTime =>
-      (_$data['autoAttendanceStartTime'] as DateTime?);
+  TimeOfDay? get autoAttendanceStartTime =>
+      (_$data['autoAttendanceStartTime'] as TimeOfDay?);
 
   int? get autoAttendanceWeekday => (_$data['autoAttendanceWeekday'] as int?);
 
-  DateTime? get autoCommunionEndTime =>
-      (_$data['autoCommunionEndTime'] as DateTime?);
+  TimeOfDay? get autoCommunionEndTime =>
+      (_$data['autoCommunionEndTime'] as TimeOfDay?);
 
-  DateTime? get autoCommunionStartTime =>
-      (_$data['autoCommunionStartTime'] as DateTime?);
+  TimeOfDay? get autoCommunionStartTime =>
+      (_$data['autoCommunionStartTime'] as TimeOfDay?);
 
   int? get color => (_$data['color'] as int?);
 
@@ -1429,7 +1642,7 @@ class Input_HistoryMeetingsStreamCursorValueInput {
       final l$autoAttendanceEndTime = autoAttendanceEndTime;
       result$data['autoAttendanceEndTime'] = l$autoAttendanceEndTime == null
           ? null
-          : tstzToString(l$autoAttendanceEndTime);
+          : timeToString(l$autoAttendanceEndTime);
     }
     if (_$data.containsKey('autoAttendanceRecordsServants')) {
       final l$autoAttendanceRecordsServants = autoAttendanceRecordsServants;
@@ -1440,7 +1653,7 @@ class Input_HistoryMeetingsStreamCursorValueInput {
       final l$autoAttendanceStartTime = autoAttendanceStartTime;
       result$data['autoAttendanceStartTime'] = l$autoAttendanceStartTime == null
           ? null
-          : tstzToString(l$autoAttendanceStartTime);
+          : timeToString(l$autoAttendanceStartTime);
     }
     if (_$data.containsKey('autoAttendanceWeekday')) {
       final l$autoAttendanceWeekday = autoAttendanceWeekday;
@@ -1450,13 +1663,13 @@ class Input_HistoryMeetingsStreamCursorValueInput {
       final l$autoCommunionEndTime = autoCommunionEndTime;
       result$data['autoCommunionEndTime'] = l$autoCommunionEndTime == null
           ? null
-          : tstzToString(l$autoCommunionEndTime);
+          : timeToString(l$autoCommunionEndTime);
     }
     if (_$data.containsKey('autoCommunionStartTime')) {
       final l$autoCommunionStartTime = autoCommunionStartTime;
       result$data['autoCommunionStartTime'] = l$autoCommunionStartTime == null
           ? null
-          : tstzToString(l$autoCommunionStartTime);
+          : timeToString(l$autoCommunionStartTime);
     }
     if (_$data.containsKey('color')) {
       final l$color = color;
@@ -1723,12 +1936,12 @@ abstract class CopyWith_Input_HistoryMeetingsStreamCursorValueInput<TRes> {
 
   TRes call({
     String? audience,
-    DateTime? autoAttendanceEndTime,
+    TimeOfDay? autoAttendanceEndTime,
     bool? autoAttendanceRecordsServants,
-    DateTime? autoAttendanceStartTime,
+    TimeOfDay? autoAttendanceStartTime,
     int? autoAttendanceWeekday,
-    DateTime? autoCommunionEndTime,
-    DateTime? autoCommunionStartTime,
+    TimeOfDay? autoCommunionEndTime,
+    TimeOfDay? autoCommunionStartTime,
     int? color,
     UuidValue? groupId,
     UuidValue? id,
@@ -1776,18 +1989,18 @@ class _CopyWithImpl_Input_HistoryMeetingsStreamCursorValueInput<TRes>
       ..._instance._$data,
       if (audience != _undefined) 'audience': (audience as String?),
       if (autoAttendanceEndTime != _undefined)
-        'autoAttendanceEndTime': (autoAttendanceEndTime as DateTime?),
+        'autoAttendanceEndTime': (autoAttendanceEndTime as TimeOfDay?),
       if (autoAttendanceRecordsServants != _undefined)
         'autoAttendanceRecordsServants':
             (autoAttendanceRecordsServants as bool?),
       if (autoAttendanceStartTime != _undefined)
-        'autoAttendanceStartTime': (autoAttendanceStartTime as DateTime?),
+        'autoAttendanceStartTime': (autoAttendanceStartTime as TimeOfDay?),
       if (autoAttendanceWeekday != _undefined)
         'autoAttendanceWeekday': (autoAttendanceWeekday as int?),
       if (autoCommunionEndTime != _undefined)
-        'autoCommunionEndTime': (autoCommunionEndTime as DateTime?),
+        'autoCommunionEndTime': (autoCommunionEndTime as TimeOfDay?),
       if (autoCommunionStartTime != _undefined)
-        'autoCommunionStartTime': (autoCommunionStartTime as DateTime?),
+        'autoCommunionStartTime': (autoCommunionStartTime as TimeOfDay?),
       if (color != _undefined) 'color': (color as int?),
       if (groupId != _undefined) 'groupId': (groupId as UuidValue?),
       if (id != _undefined) 'id': (id as UuidValue?),
@@ -1812,12 +2025,12 @@ class _CopyWithStubImpl_Input_HistoryMeetingsStreamCursorValueInput<TRes>
 
   call({
     String? audience,
-    DateTime? autoAttendanceEndTime,
+    TimeOfDay? autoAttendanceEndTime,
     bool? autoAttendanceRecordsServants,
-    DateTime? autoAttendanceStartTime,
+    TimeOfDay? autoAttendanceStartTime,
     int? autoAttendanceWeekday,
-    DateTime? autoCommunionEndTime,
-    DateTime? autoCommunionStartTime,
+    TimeOfDay? autoCommunionEndTime,
+    TimeOfDay? autoCommunionStartTime,
     int? color,
     UuidValue? groupId,
     UuidValue? id,
@@ -2303,191 +2516,6 @@ class Input_HistoryMeetingsVarPopOrderBy {
       return true;
     }
     if (other is! Input_HistoryMeetingsVarPopOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$autoAttendanceWeekday = autoAttendanceWeekday;
-    final lOther$autoAttendanceWeekday = other.autoAttendanceWeekday;
-    if (_$data.containsKey('autoAttendanceWeekday') !=
-        other._$data.containsKey('autoAttendanceWeekday')) {
-      return false;
-    }
-    if (l$autoAttendanceWeekday != lOther$autoAttendanceWeekday) {
-      return false;
-    }
-    final l$color = color;
-    final lOther$color = other.color;
-    if (_$data.containsKey('color') != other._$data.containsKey('color')) {
-      return false;
-    }
-    if (l$color != lOther$color) {
-      return false;
-    }
-    final l$serviceStudyYear = serviceStudyYear;
-    final lOther$serviceStudyYear = other.serviceStudyYear;
-    if (_$data.containsKey('serviceStudyYear') !=
-        other._$data.containsKey('serviceStudyYear')) {
-      return false;
-    }
-    if (l$serviceStudyYear != lOther$serviceStudyYear) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$autoAttendanceWeekday = autoAttendanceWeekday;
-    final l$color = color;
-    final l$serviceStudyYear = serviceStudyYear;
-    return Object.hashAll([
-      _$data.containsKey('autoAttendanceWeekday')
-          ? l$autoAttendanceWeekday
-          : const {},
-      _$data.containsKey('color') ? l$color : const {},
-      _$data.containsKey('serviceStudyYear') ? l$serviceStudyYear : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_HistoryMeetingsVarPopOrderBy<TRes> {
-  factory CopyWith_Input_HistoryMeetingsVarPopOrderBy(
-    Input_HistoryMeetingsVarPopOrderBy instance,
-    TRes Function(Input_HistoryMeetingsVarPopOrderBy) then,
-  ) = _CopyWithImpl_Input_HistoryMeetingsVarPopOrderBy;
-
-  factory CopyWith_Input_HistoryMeetingsVarPopOrderBy.stub(TRes res) =
-      _CopyWithStubImpl_Input_HistoryMeetingsVarPopOrderBy;
-
-  TRes call({
-    Enum_OrderBy? autoAttendanceWeekday,
-    Enum_OrderBy? color,
-    Enum_OrderBy? serviceStudyYear,
-  });
-}
-
-class _CopyWithImpl_Input_HistoryMeetingsVarPopOrderBy<TRes>
-    implements CopyWith_Input_HistoryMeetingsVarPopOrderBy<TRes> {
-  _CopyWithImpl_Input_HistoryMeetingsVarPopOrderBy(this._instance, this._then);
-
-  final Input_HistoryMeetingsVarPopOrderBy _instance;
-
-  final TRes Function(Input_HistoryMeetingsVarPopOrderBy) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? autoAttendanceWeekday = _undefined,
-    Object? color = _undefined,
-    Object? serviceStudyYear = _undefined,
-  }) => _then(
-    Input_HistoryMeetingsVarPopOrderBy._({
-      ..._instance._$data,
-      if (autoAttendanceWeekday != _undefined)
-        'autoAttendanceWeekday': (autoAttendanceWeekday as Enum_OrderBy?),
-      if (color != _undefined) 'color': (color as Enum_OrderBy?),
-      if (serviceStudyYear != _undefined)
-        'serviceStudyYear': (serviceStudyYear as Enum_OrderBy?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_HistoryMeetingsVarPopOrderBy<TRes>
-    implements CopyWith_Input_HistoryMeetingsVarPopOrderBy<TRes> {
-  _CopyWithStubImpl_Input_HistoryMeetingsVarPopOrderBy(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_OrderBy? autoAttendanceWeekday,
-    Enum_OrderBy? color,
-    Enum_OrderBy? serviceStudyYear,
-  }) => _res;
-}
-
-class Input_HistoryMeetingsVarSampOrderBy {
-  factory Input_HistoryMeetingsVarSampOrderBy({
-    Enum_OrderBy? autoAttendanceWeekday,
-    Enum_OrderBy? color,
-    Enum_OrderBy? serviceStudyYear,
-  }) => Input_HistoryMeetingsVarSampOrderBy._({
-    if (autoAttendanceWeekday != null)
-      r'autoAttendanceWeekday': autoAttendanceWeekday,
-    if (color != null) r'color': color,
-    if (serviceStudyYear != null) r'serviceStudyYear': serviceStudyYear,
-  });
-
-  Input_HistoryMeetingsVarSampOrderBy._(this._$data);
-
-  factory Input_HistoryMeetingsVarSampOrderBy.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('autoAttendanceWeekday')) {
-      final l$autoAttendanceWeekday = data['autoAttendanceWeekday'];
-      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
-          ? null
-          : fromJson_Enum_OrderBy((l$autoAttendanceWeekday as String));
-    }
-    if (data.containsKey('color')) {
-      final l$color = data['color'];
-      result$data['color'] = l$color == null
-          ? null
-          : fromJson_Enum_OrderBy((l$color as String));
-    }
-    if (data.containsKey('serviceStudyYear')) {
-      final l$serviceStudyYear = data['serviceStudyYear'];
-      result$data['serviceStudyYear'] = l$serviceStudyYear == null
-          ? null
-          : fromJson_Enum_OrderBy((l$serviceStudyYear as String));
-    }
-    return Input_HistoryMeetingsVarSampOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get autoAttendanceWeekday =>
-      (_$data['autoAttendanceWeekday'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get color => (_$data['color'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get serviceStudyYear =>
-      (_$data['serviceStudyYear'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('autoAttendanceWeekday')) {
-      final l$autoAttendanceWeekday = autoAttendanceWeekday;
-      result$data['autoAttendanceWeekday'] = l$autoAttendanceWeekday == null
-          ? null
-          : toJson_Enum_OrderBy(l$autoAttendanceWeekday);
-    }
-    if (_$data.containsKey('color')) {
-      final l$color = color;
-      result$data['color'] = l$color == null
-          ? null
-          : toJson_Enum_OrderBy(l$color);
-    }
-    if (_$data.containsKey('serviceStudyYear')) {
-      final l$serviceStudyYear = serviceStudyYear;
-      result$data['serviceStudyYear'] = l$serviceStudyYear == null
-          ? null
-          : toJson_Enum_OrderBy(l$serviceStudyYear);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryMeetingsVarSampOrderBy<
-    Input_HistoryMeetingsVarSampOrderBy
-  >
-  get copyWith => CopyWith_Input_HistoryMeetingsVarSampOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryMeetingsVarSampOrderBy ||
         runtimeType != other.runtimeType) {
       return false;
     }

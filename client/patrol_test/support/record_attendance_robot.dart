@@ -9,7 +9,7 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/meetin
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
-import 'package:church_admin/src/features/meetings/presentation/screens/view_object_details/view_service.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_header.dart';
 import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -56,7 +56,7 @@ class RecordAttendanceRobot {
         },
       ),
     );
-    await tester.tapOn(find.byKey(ViewServiceKeys.recordAttendanceButton));
+    await tester.tapOn(find.byKey(MeetingsBarHeaderKeys.attendance));
     await tester.waitFor(find.byType(RecordAttendanceLoadedView));
   }
 

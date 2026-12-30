@@ -376,11 +376,13 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       searchQuery: _searchQuery,
     );
 
+    final rights = _recordAttendanceRights;
     final loaded = RecordAttendanceLoaded(
       meeting: _meeting,
       selectedDate: _selectedDate,
       audienceView: _audienceView,
-      canToggleAudience: _recordAttendanceRights.canToggleAudienceOf(_meeting),
+      canToggleAudience: rights.canToggleAudienceOf(_meeting),
+      canChangeKodasVisibility: rights.canRecordSomeoneAt(_meeting),
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,

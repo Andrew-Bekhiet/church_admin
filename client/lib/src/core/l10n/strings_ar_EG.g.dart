@@ -984,6 +984,29 @@ class Translations$meetings$ar_EG {
       Translations$meetings$defaultMeeting$ar_EG._(_root);
   late final Translations$meetings$studyYearRange$ar_EG studyYearRange =
       Translations$meetings$studyYearRange$ar_EG._(_root);
+
+  /// ar-EG: '(onlyPersons) {المخدومين فقط} (onlyServants) {الخدام فقط} (personsAndServants) {المخدومين والخدام}'
+  String audience({required MeetingAudience audience}) {
+    switch (audience) {
+      case MeetingAudience.onlyPersons:
+        return 'المخدومين فقط';
+      case MeetingAudience.onlyServants:
+        return 'الخدام فقط';
+      case MeetingAudience.personsAndServants:
+        return 'المخدومين والخدام';
+    }
+  }
+
+  late final Translations$meetings$punchWindow$ar_EG punchWindow =
+      Translations$meetings$punchWindow$ar_EG._(_root);
+
+  /// ar-EG: 'الافتراضي'
+  String get defaultMeetingBadge => 'الافتراضي';
+
+  late final Translations$meetings$summaryTile$ar_EG summaryTile =
+      Translations$meetings$summaryTile$ar_EG._(_root);
+  late final Translations$meetings$meetingsBar$ar_EG meetingsBar =
+      Translations$meetings$meetingsBar$ar_EG._(_root);
 }
 
 // Path: messageTemplates
@@ -5954,9 +5977,6 @@ class Translations$meetings$meetingDetails$ar_EG {
   /// ar-EG: 'احصائيات ${name: String}'
   String statisticsTitle({required String name}) => 'احصائيات ${name}';
 
-  /// ar-EG: 'تسجيل الحضور ل${name: String}'
-  String recordAttendance({required String name}) => 'تسجيل الحضور ل${name}';
-
   /// ar-EG: '${count: wholeNumber} مخدوم'
   String personsCount({required num count}) =>
       '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم';
@@ -6028,9 +6048,6 @@ class Translations$meetings$viewGroup$ar_EG {
   String validityRange({required String start, required String end}) =>
       'من ${start} إلى ${end}';
 
-  /// ar-EG: 'احصائيات'
-  String get statistics => 'احصائيات';
-
   /// ar-EG: 'الخدام المسؤولين'
   String get adminUsers => 'الخدام المسؤولين';
 
@@ -6051,9 +6068,6 @@ class Translations$meetings$viewService$ar_EG {
   final Translations _root; // ignore: unused_field
 
   // Translations
-
-  /// ar-EG: 'الاحصائيات'
-  String get statistics => 'الاحصائيات';
 
   /// ar-EG: 'لم يتم العثور على الخدمة'
   String get notFound => 'لم يتم العثور على الخدمة';
@@ -6102,6 +6116,61 @@ class Translations$meetings$studyYearRange$ar_EG {
 
   /// ar-EG: 'السنة الدراسية إلى'
   String get pickTo => 'السنة الدراسية إلى';
+}
+
+// Path: meetings.punchWindow
+class Translations$meetings$punchWindow$ar_EG {
+  Translations$meetings$punchWindow$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'من ${start: String} إلى ${end: String}'
+  String label({required String start, required String end}) =>
+      'من ${start} إلى ${end}';
+}
+
+// Path: meetings.summaryTile
+class Translations$meetings$summaryTile$ar_EG {
+  Translations$meetings$summaryTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${weekday: String}، ${window: String}'
+  String punchTimes({required String weekday, required String window}) =>
+      '${weekday}، ${window}';
+}
+
+// Path: meetings.meetingsBar
+class Translations$meetings$meetingsBar$ar_EG {
+  Translations$meetings$meetingsBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تسجيل الحضور'
+  String get recordAttendance => 'تسجيل الحضور';
+
+  /// ar-EG: 'عرض الحضور'
+  String get viewAttendance => 'عرض الحضور';
+
+  /// ar-EG: 'الاحصائيات'
+  String get statistics => 'الاحصائيات';
+
+  /// ar-EG: 'الاجتماعات'
+  String get meetings => 'الاجتماعات';
+
+  /// ar-EG: 'الاجتماعات (${count: wholeNumber})'
+  String meetingsCount({required num count}) =>
+      'الاجتماعات (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'اجتماعات مؤرشفة (${count: wholeNumber})'
+  String archivedCount({required num count}) =>
+      'اجتماعات مؤرشفة (${_root.$meta.types['wholeNumber']!.format(count)})';
 }
 
 // Path: messageTemplates.field

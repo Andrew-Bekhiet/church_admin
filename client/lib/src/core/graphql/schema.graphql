@@ -4529,12 +4529,19 @@ enum HistoryMeetingsConstraint {
 }
 
 input HistoryMeetingsIncInput {
+  autoAttendanceWeekday: smallint
   color: bigint
 }
 
 input HistoryMeetingsInsertInput {
   attendanceHistory: HistoryAttendanceHistoryArrRelInsertInput
   audience: meeting_audience
+  autoAttendanceEndTime: time
+  autoAttendanceRecordsServants: Boolean
+  autoAttendanceStartTime: time
+  autoAttendanceWeekday: smallint
+  autoCommunionEndTime: time
+  autoCommunionStartTime: time
   color: bigint
   group: GroupsObjRelInsertInput
   groupId: uuid
@@ -4635,6 +4642,12 @@ enum HistoryMeetingsSelectColumn {
 
 input HistoryMeetingsSetInput {
   audience: meeting_audience
+  autoAttendanceEndTime: time
+  autoAttendanceRecordsServants: Boolean
+  autoAttendanceStartTime: time
+  autoAttendanceWeekday: smallint
+  autoCommunionEndTime: time
+  autoCommunionStartTime: time
   color: bigint
   isArchived: Boolean
   name: String
@@ -4691,6 +4704,12 @@ input HistoryMeetingsSumOrderBy {
 
 enum HistoryMeetingsUpdateColumn {
   audience
+  autoAttendanceEndTime
+  autoAttendanceRecordsServants
+  autoAttendanceStartTime
+  autoAttendanceWeekday
+  autoCommunionEndTime
+  autoCommunionStartTime
   color
   isArchived
   name

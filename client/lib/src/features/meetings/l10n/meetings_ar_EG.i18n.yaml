@@ -57,7 +57,6 @@ meetingDetails:
   editTooltip: تعديل
   lastDataUpdate: أخر تحديث للبيانات
   statisticsTitle: "احصائيات ${name: String}"
-  recordAttendance: "تسجيل الحضور ل${name: String}"
   personsCount: "${count: wholeNumber} مخدوم"
 meetingTabs:
   classes: الفصول
@@ -73,13 +72,11 @@ viewClass:
 viewGroup:
   validity: الصلاحية
   validityRange: "من ${start: String} إلى ${end: String}"
-  statistics: احصائيات
   adminUsers: الخدام المسؤولين
   noAdminUsers: لا يوجد خدام محددين للفصل
   notFound: لم يتم العثور على المجموعة
   none: لا يوجد
 viewService:
-  statistics: الاحصائيات
   notFound: لم يتم العثور على الخدمة
 defaultMeeting:
   createTitle: إنشاء اجتماع افتراضي
@@ -92,3 +89,19 @@ studyYearRange:
   to: إلى
   pickFrom: السنة الدراسية من
   pickTo: السنة الدراسية إلى
+audience(context=MeetingAudience, param=audience):
+  onlyPersons: المخدومين فقط
+  onlyServants: الخدام فقط
+  personsAndServants: المخدومين والخدام
+punchWindow:
+  label: "من ${start: String} إلى ${end: String}"
+defaultMeetingBadge: الافتراضي
+summaryTile:
+  punchTimes: "${weekday: String}، ${window: String}"
+meetingsBar:
+  recordAttendance: تسجيل الحضور
+  viewAttendance: عرض الحضور
+  statistics: الاحصائيات
+  meetings: الاجتماعات
+  meetingsCount: "الاجتماعات (${count: wholeNumber})"
+  archivedCount: "اجتماعات مؤرشفة (${count: wholeNumber})"

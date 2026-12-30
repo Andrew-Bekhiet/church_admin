@@ -91,6 +91,13 @@ A pasted maps URL, short link, geo URI or plus code that resolves to a location.
 **Meeting**:
 A recurring gathering of a service or group whose attendance is recorded. It may be narrowed to a study year or a gender, and to persons, servants or both.
 
+**Default meeting**:
+The meeting that recording attendance from the page of a service or group opens. Each has at most one, and it is one of its own active meetings.
+
+**Archived meeting**:
+A meeting that takes no new attendance and has no roster. Its past attendance stays, and it can be made active again.
+_Avoid_: deleted meeting
+
 **Roster**:
 Everyone expected at a meeting: the persons in its service or group who fall within its narrowing, and the servants whose scope covers it, approved or not.
 _Avoid_: attendee list, eligible list

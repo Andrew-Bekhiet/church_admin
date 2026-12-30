@@ -189,6 +189,7 @@ void main() {
               audience: MeetingAudience.personsAndServants.name,
               isArchived: false,
               showKodasCheckbox: false,
+              autoAttendanceRecordsServants: false,
               days: [
                 Query_meetingsAttendanceAnalysis_historyMeetings_days(
                   day: day,

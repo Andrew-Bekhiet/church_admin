@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/graphql/scalars/color.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/models/time_of_day_converter.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/services/router/serializable_extra.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
@@ -16,8 +17,10 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin_annotations/church_admin_annotations.dart';
@@ -82,7 +85,56 @@ class Meeting extends ViewableWithID
 
   final int? autoAttendanceWeekday;
 
-  bool get hasAutoAttendanceSchedule => autoAttendanceWeekday != null;
+  @TimeOfDayConverter()
+  final TimeOfDay? autoAttendanceStartTime;
+
+  @TimeOfDayConverter()
+  final TimeOfDay? autoAttendanceEndTime;
+
+  @TimeOfDayConverter()
+  final TimeOfDay? autoCommunionStartTime;
+
+  @TimeOfDayConverter()
+  final TimeOfDay? autoCommunionEndTime;
+
+  @JsonKey(defaultValue: false)
+  final bool autoAttendanceRecordsServants;
+
+  bool get hasAutoAttendanceSchedule => autoAttendanceSchedule != null;
+
+  AutoAttendanceSchedule? get autoAttendanceSchedule => switch (this) {
+    Meeting(
+      autoAttendanceWeekday: final weekday?,
+      autoAttendanceStartTime: final attendanceStart?,
+      autoAttendanceEndTime: final attendanceEnd?,
+    ) =>
+      AutoAttendanceSchedule(
+        weekday: weekday,
+        attendanceWindow: PunchWindow(
+          start: attendanceStart,
+          end: attendanceEnd,
+        ),
+        communionWindow: switch ((
+          autoCommunionStartTime,
+          autoCommunionEndTime,
+        )) {
+          (final start?, final end?) => PunchWindow(start: start, end: end),
+          _ => null,
+        },
+        recordsServants: autoAttendanceRecordsServants,
+      ),
+    _ => null,
+  };
+
+  bool get isDefault =>
+      (service?.defaultMeetingId ?? group?.defaultMeetingId) == id;
+
+  String get whoAttends => [
+    audience.label,
+    ?studyYear?.name,
+    if (serviceGender != Gender.any)
+      t.entityKit.genderGroup(gender: serviceGender),
+  ].join(' • ');
 
   WholeScope get wholeScope {
     final isOfService = group == null && groupId == null;
@@ -100,6 +152,7 @@ class Meeting extends ViewableWithID
     required this.isArchived,
     this.showKodasCheckbox = true,
     this.serviceGender = Gender.any,
+    this.autoAttendanceRecordsServants = false,
     this.color,
     this.serviceId,
     this.service,
@@ -108,6 +161,10 @@ class Meeting extends ViewableWithID
     this.groupId,
     this.group,
     this.autoAttendanceWeekday,
+    this.autoAttendanceStartTime,
+    this.autoAttendanceEndTime,
+    this.autoCommunionStartTime,
+    this.autoCommunionEndTime,
   });
 
   factory Meeting.fromJson(Map<String, Object?> json) =>

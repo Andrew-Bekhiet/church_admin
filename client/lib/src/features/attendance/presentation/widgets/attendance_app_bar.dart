@@ -32,6 +32,7 @@ class AttendanceAppBar extends StatelessWidget {
   final AttendanceGrouping grouping;
   final int streakWindowDays;
   final bool canToggleAudience;
+  final bool canChangeKodasVisibility;
   final Set<DateTime> recordedDays;
 
   const AttendanceAppBar({
@@ -42,6 +43,7 @@ class AttendanceAppBar extends StatelessWidget {
     required this.grouping,
     required this.streakWindowDays,
     required this.canToggleAudience,
+    required this.canChangeKodasVisibility,
     this.recordedDays = const {},
     super.key,
   });
@@ -75,10 +77,12 @@ class AttendanceAppBar extends StatelessWidget {
                     state: context.watch<FingerprintLastSyncCubit>().state,
                   ),
                 AttendanceOverflowMenu(
+                  key: AttendanceAppBarKeys.overflowMenu,
                   openAnalysis: () => _openAnalysis(context, cubit),
                   sorting: sorting,
                   grouping: grouping,
                   streakWindowDays: streakWindowDays,
+                  canChangeKodasVisibility: canChangeKodasVisibility,
                   onSortChanged: cubit.changeSorting,
                   onGroupingChanged: cubit.changeGrouping,
                   onStreakWindowChanged: cubit.changeStreakWindow,
@@ -158,5 +162,9 @@ abstract final class AttendanceAppBarKeys extends WidgetKeys {
   static const Key audienceToggle = ValueKey((
     AttendanceAppBarKeys,
     #audienceToggle,
+  ));
+  static const Key overflowMenu = ValueKey((
+    AttendanceAppBarKeys,
+    #overflowMenu,
   ));
 }
