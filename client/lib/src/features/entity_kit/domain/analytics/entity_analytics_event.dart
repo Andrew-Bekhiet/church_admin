@@ -43,6 +43,18 @@ final class EntityAttendanceRecordOpen extends SingleEntityAnalyticsEvent {
   EntityAttendanceRecordOpen(super.entity);
 }
 
+final class EntityMeetingsListOpen extends SingleEntityAnalyticsEvent {
+  final bool isArchived;
+
+  @override
+  String get objectAction => 'meetings_list_open';
+
+  @override
+  Json get properties => {...super.properties, 'is_archived': isArchived};
+
+  EntityMeetingsListOpen(super.entity, {required this.isArchived});
+}
+
 final class EntityStatisticsOpen extends SingleEntityAnalyticsEvent {
   @override
   String get objectAction => 'statistics_open';

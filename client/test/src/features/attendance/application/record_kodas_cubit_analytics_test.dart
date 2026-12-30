@@ -4,6 +4,7 @@ import 'package:church_admin/src/features/attendance/application/attendance_undo
 import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
 import 'package:church_admin/src/features/attendance/application/record_kodas_state.dart';
 import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
@@ -32,7 +33,11 @@ void main() {
       'recording kodas is tracked as a successful mark of that person',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -54,7 +59,11 @@ void main() {
       setUp: () => f.server.rejectWith = const KodasChangeRejectedException(),
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
       },
@@ -71,7 +80,11 @@ void main() {
       'undoing recorded kodas is tracked with the change it undid',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await f.settle();
         await cubit.toggleKodas(mina);
         f.presenter.undoLast();
@@ -96,7 +109,11 @@ void main() {
       'a saved kodas column change is tracked as successful',
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: false);
       },
       verify: (_) => expect(f.analytics.trackedEventsOf<KodasColumnToggle>(), [
@@ -116,7 +133,11 @@ void main() {
       setUp: () => f.rejectMeetingUpdates = true,
       build: () => f.createCubit(),
       act: (cubit) async {
-        cubit.follow(meeting: liturgy, day: sunday);
+        cubit.follow(
+          meeting: liturgy,
+          day: sunday,
+          mode: AttendanceRecordingMode.recording,
+        );
         await cubit.changeVisibility(visible: false);
       },
       verify: (_) => expect(f.analytics.trackedEventsOf<KodasColumnToggle>(), [

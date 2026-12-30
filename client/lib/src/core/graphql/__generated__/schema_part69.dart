@@ -314,7 +314,10 @@ enum Enum_HistoryMeetingDaysSelectColumn {
   meetingId,
   personsCount,
   servantsCount,
+  servedStudyYears,
   studyYearId,
+  studyYearsOfServedFemales,
+  studyYearsOfServedMales,
   totalCount,
   $unknown;
 
@@ -338,8 +341,14 @@ String toJson_Enum_HistoryMeetingDaysSelectColumn(
       return r'personsCount';
     case Enum_HistoryMeetingDaysSelectColumn.servantsCount:
       return r'servantsCount';
+    case Enum_HistoryMeetingDaysSelectColumn.servedStudyYears:
+      return r'servedStudyYears';
     case Enum_HistoryMeetingDaysSelectColumn.studyYearId:
       return r'studyYearId';
+    case Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedFemales:
+      return r'studyYearsOfServedFemales';
+    case Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedMales:
+      return r'studyYearsOfServedMales';
     case Enum_HistoryMeetingDaysSelectColumn.totalCount:
       return r'totalCount';
     case Enum_HistoryMeetingDaysSelectColumn.$unknown:
@@ -360,8 +369,14 @@ fromJson_Enum_HistoryMeetingDaysSelectColumn(String value) {
       return Enum_HistoryMeetingDaysSelectColumn.personsCount;
     case r'servantsCount':
       return Enum_HistoryMeetingDaysSelectColumn.servantsCount;
+    case r'servedStudyYears':
+      return Enum_HistoryMeetingDaysSelectColumn.servedStudyYears;
     case r'studyYearId':
       return Enum_HistoryMeetingDaysSelectColumn.studyYearId;
+    case r'studyYearsOfServedFemales':
+      return Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedFemales;
+    case r'studyYearsOfServedMales':
+      return Enum_HistoryMeetingDaysSelectColumn.studyYearsOfServedMales;
     case r'totalCount':
       return Enum_HistoryMeetingDaysSelectColumn.totalCount;
     default:
@@ -471,8 +486,11 @@ enum Enum_HistoryMeetingRosterSelectColumn {
   personId,
   phones,
   photoUpdatedAt,
+  servedStudyYears,
   studyYearId,
   studyYearName,
+  studyYearsOfServedFemales,
+  studyYearsOfServedMales,
   $unknown;
 
   factory Enum_HistoryMeetingRosterSelectColumn.fromJson(String value) =>
@@ -503,10 +521,16 @@ String toJson_Enum_HistoryMeetingRosterSelectColumn(
       return r'phones';
     case Enum_HistoryMeetingRosterSelectColumn.photoUpdatedAt:
       return r'photoUpdatedAt';
+    case Enum_HistoryMeetingRosterSelectColumn.servedStudyYears:
+      return r'servedStudyYears';
     case Enum_HistoryMeetingRosterSelectColumn.studyYearId:
       return r'studyYearId';
     case Enum_HistoryMeetingRosterSelectColumn.studyYearName:
       return r'studyYearName';
+    case Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedFemales:
+      return r'studyYearsOfServedFemales';
+    case Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedMales:
+      return r'studyYearsOfServedMales';
     case Enum_HistoryMeetingRosterSelectColumn.$unknown:
       return r'$unknown';
   }
@@ -533,10 +557,16 @@ fromJson_Enum_HistoryMeetingRosterSelectColumn(String value) {
       return Enum_HistoryMeetingRosterSelectColumn.phones;
     case r'photoUpdatedAt':
       return Enum_HistoryMeetingRosterSelectColumn.photoUpdatedAt;
+    case r'servedStudyYears':
+      return Enum_HistoryMeetingRosterSelectColumn.servedStudyYears;
     case r'studyYearId':
       return Enum_HistoryMeetingRosterSelectColumn.studyYearId;
     case r'studyYearName':
       return Enum_HistoryMeetingRosterSelectColumn.studyYearName;
+    case r'studyYearsOfServedFemales':
+      return Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedFemales;
+    case r'studyYearsOfServedMales':
+      return Enum_HistoryMeetingRosterSelectColumn.studyYearsOfServedMales;
     default:
       return Enum_HistoryMeetingRosterSelectColumn.$unknown;
   }
@@ -681,6 +711,12 @@ Enum_HistoryMeetingsSelectColumn fromJson_Enum_HistoryMeetingsSelectColumn(
 
 enum Enum_HistoryMeetingsUpdateColumn {
   audience,
+  autoAttendanceEndTime,
+  autoAttendanceRecordsServants,
+  autoAttendanceStartTime,
+  autoAttendanceWeekday,
+  autoCommunionEndTime,
+  autoCommunionStartTime,
   color,
   isArchived,
   name,
@@ -699,6 +735,18 @@ String toJson_Enum_HistoryMeetingsUpdateColumn(
   switch (e) {
     case Enum_HistoryMeetingsUpdateColumn.audience:
       return r'audience';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceEndTime:
+      return r'autoAttendanceEndTime';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceRecordsServants:
+      return r'autoAttendanceRecordsServants';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceStartTime:
+      return r'autoAttendanceStartTime';
+    case Enum_HistoryMeetingsUpdateColumn.autoAttendanceWeekday:
+      return r'autoAttendanceWeekday';
+    case Enum_HistoryMeetingsUpdateColumn.autoCommunionEndTime:
+      return r'autoCommunionEndTime';
+    case Enum_HistoryMeetingsUpdateColumn.autoCommunionStartTime:
+      return r'autoCommunionStartTime';
     case Enum_HistoryMeetingsUpdateColumn.color:
       return r'color';
     case Enum_HistoryMeetingsUpdateColumn.isArchived:
@@ -718,6 +766,18 @@ Enum_HistoryMeetingsUpdateColumn fromJson_Enum_HistoryMeetingsUpdateColumn(
   switch (value) {
     case r'audience':
       return Enum_HistoryMeetingsUpdateColumn.audience;
+    case r'autoAttendanceEndTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceEndTime;
+    case r'autoAttendanceRecordsServants':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceRecordsServants;
+    case r'autoAttendanceStartTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceStartTime;
+    case r'autoAttendanceWeekday':
+      return Enum_HistoryMeetingsUpdateColumn.autoAttendanceWeekday;
+    case r'autoCommunionEndTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoCommunionEndTime;
+    case r'autoCommunionStartTime':
+      return Enum_HistoryMeetingsUpdateColumn.autoCommunionStartTime;
     case r'color':
       return Enum_HistoryMeetingsUpdateColumn.color;
     case r'isArchived':
@@ -2465,137 +2525,4 @@ enum Enum_PersonsUpdateColumn {
       fromJson_Enum_PersonsUpdateColumn(value);
 
   String toJson() => toJson_Enum_PersonsUpdateColumn(this);
-}
-
-String toJson_Enum_PersonsUpdateColumn(Enum_PersonsUpdateColumn e) {
-  switch (e) {
-    case Enum_PersonsUpdateColumn.birthdate:
-      return r'birthdate';
-    case Enum_PersonsUpdateColumn.churchId:
-      return r'churchId';
-    case Enum_PersonsUpdateColumn.collegeId:
-      return r'collegeId';
-    case Enum_PersonsUpdateColumn.color:
-      return r'color';
-    case Enum_PersonsUpdateColumn.familyId:
-      return r'familyId';
-    case Enum_PersonsUpdateColumn.fatherId:
-      return r'fatherId';
-    case Enum_PersonsUpdateColumn.gender:
-      return r'gender';
-    case Enum_PersonsUpdateColumn.isServant:
-      return r'isServant';
-    case Enum_PersonsUpdateColumn.isShammas:
-      return r'isShammas';
-    case Enum_PersonsUpdateColumn.isStudent:
-      return r'isStudent';
-    case Enum_PersonsUpdateColumn.jobDescription:
-      return r'jobDescription';
-    case Enum_PersonsUpdateColumn.jobId:
-      return r'jobId';
-    case Enum_PersonsUpdateColumn.martialStatus:
-      return r'martialStatus';
-    case Enum_PersonsUpdateColumn.name:
-      return r'name';
-    case Enum_PersonsUpdateColumn.nationalId:
-      return r'nationalId';
-    case Enum_PersonsUpdateColumn.notes:
-      return r'notes';
-    case Enum_PersonsUpdateColumn.personTypeId:
-      return r'personTypeId';
-    case Enum_PersonsUpdateColumn.qualificationId:
-      return r'qualificationId';
-    case Enum_PersonsUpdateColumn.schoolId:
-      return r'schoolId';
-    case Enum_PersonsUpdateColumn.serviceType:
-      return r'serviceType';
-    case Enum_PersonsUpdateColumn.servingChurchId:
-      return r'servingChurchId';
-    case Enum_PersonsUpdateColumn.shammasLevelId:
-      return r'shammasLevelId';
-    case Enum_PersonsUpdateColumn.stateId:
-      return r'stateId';
-    case Enum_PersonsUpdateColumn.storeId:
-      return r'storeId';
-    case Enum_PersonsUpdateColumn.studyYearId:
-      return r'studyYearId';
-    case Enum_PersonsUpdateColumn.uid:
-      return r'uid';
-    case Enum_PersonsUpdateColumn.workStatus:
-      return r'workStatus';
-    case Enum_PersonsUpdateColumn.$unknown:
-      return r'$unknown';
-  }
-}
-
-Enum_PersonsUpdateColumn fromJson_Enum_PersonsUpdateColumn(String value) {
-  switch (value) {
-    case r'birthdate':
-      return Enum_PersonsUpdateColumn.birthdate;
-    case r'churchId':
-      return Enum_PersonsUpdateColumn.churchId;
-    case r'collegeId':
-      return Enum_PersonsUpdateColumn.collegeId;
-    case r'color':
-      return Enum_PersonsUpdateColumn.color;
-    case r'familyId':
-      return Enum_PersonsUpdateColumn.familyId;
-    case r'fatherId':
-      return Enum_PersonsUpdateColumn.fatherId;
-    case r'gender':
-      return Enum_PersonsUpdateColumn.gender;
-    case r'isServant':
-      return Enum_PersonsUpdateColumn.isServant;
-    case r'isShammas':
-      return Enum_PersonsUpdateColumn.isShammas;
-    case r'isStudent':
-      return Enum_PersonsUpdateColumn.isStudent;
-    case r'jobDescription':
-      return Enum_PersonsUpdateColumn.jobDescription;
-    case r'jobId':
-      return Enum_PersonsUpdateColumn.jobId;
-    case r'martialStatus':
-      return Enum_PersonsUpdateColumn.martialStatus;
-    case r'name':
-      return Enum_PersonsUpdateColumn.name;
-    case r'nationalId':
-      return Enum_PersonsUpdateColumn.nationalId;
-    case r'notes':
-      return Enum_PersonsUpdateColumn.notes;
-    case r'personTypeId':
-      return Enum_PersonsUpdateColumn.personTypeId;
-    case r'qualificationId':
-      return Enum_PersonsUpdateColumn.qualificationId;
-    case r'schoolId':
-      return Enum_PersonsUpdateColumn.schoolId;
-    case r'serviceType':
-      return Enum_PersonsUpdateColumn.serviceType;
-    case r'servingChurchId':
-      return Enum_PersonsUpdateColumn.servingChurchId;
-    case r'shammasLevelId':
-      return Enum_PersonsUpdateColumn.shammasLevelId;
-    case r'stateId':
-      return Enum_PersonsUpdateColumn.stateId;
-    case r'storeId':
-      return Enum_PersonsUpdateColumn.storeId;
-    case r'studyYearId':
-      return Enum_PersonsUpdateColumn.studyYearId;
-    case r'uid':
-      return Enum_PersonsUpdateColumn.uid;
-    case r'workStatus':
-      return Enum_PersonsUpdateColumn.workStatus;
-    default:
-      return Enum_PersonsUpdateColumn.$unknown;
-  }
-}
-
-enum Enum_QualificationsConstraint {
-  qualifications_name_key,
-  qualifications_pkey,
-  $unknown;
-
-  factory Enum_QualificationsConstraint.fromJson(String value) =>
-      fromJson_Enum_QualificationsConstraint(value);
-
-  String toJson() => toJson_Enum_QualificationsConstraint(this);
 }

@@ -10,6 +10,8 @@ splash:
   loading: جاري التحميل...
 confirmationDialog:
   cancel: إلغاء
+loadFailedView:
+  retry: إعادة المحاولة
 searchField:
   hint: بحث ...
 elapsedTime:

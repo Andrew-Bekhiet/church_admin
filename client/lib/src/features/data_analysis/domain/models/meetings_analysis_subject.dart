@@ -1,6 +1,7 @@
 import 'dart:ui' show Color;
 
 import 'package:church_admin/src/core/utils/typedefs.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
@@ -27,6 +28,12 @@ sealed class MeetingsAnalysisSubject with _$MeetingsAnalysisSubject {
     ServiceAnalysisSubject(:final service) => service.color,
     GroupAnalysisSubject(:final group) => group.color,
     ClassAnalysisSubject(:final class$) => class$.color,
+  };
+
+  WholeScope get wholeScope => switch (this) {
+    MeetingAnalysisSubject(:final meeting) => meeting.wholeScope,
+    GroupAnalysisSubject() => WholeScope.group,
+    ServiceAnalysisSubject() || ClassAnalysisSubject() => WholeScope.service,
   };
 
   const MeetingsAnalysisSubject._();

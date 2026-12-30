@@ -234,6 +234,7 @@ Service _$ServiceFromJson(Map json) => Service(
       : Meeting.fromJson(
           Map<String, Object?>.from(json['defaultMeeting'] as Map),
         ),
+  defaultMeetingId: json['defaultMeetingId'] as String?,
   color: colorFromInt((json['color'] as num?)?.toInt()),
   photoUpdatedAt: _$JsonConverterFromJson<String, DateTime>(
     json['photoUpdatedAt'],
@@ -267,6 +268,7 @@ Map<String, dynamic> _$ServiceToJson(Service instance) => <String, dynamic>{
   'nextService': instance.nextService?.toJson(),
   'nextServiceId': instance.nextServiceId,
   'defaultMeeting': instance.defaultMeeting?.toJson(),
+  'defaultMeetingId': instance.defaultMeetingId,
   'color': colorToInt(instance.color),
   'photoUpdatedAt': _$JsonConverterToJson<String, DateTime>(
     instance.photoUpdatedAt,

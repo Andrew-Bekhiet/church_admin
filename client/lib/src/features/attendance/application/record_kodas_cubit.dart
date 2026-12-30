@@ -14,6 +14,7 @@ import 'package:church_admin/src/features/attendance/application/record_kodas_st
 import 'package:church_admin/src/features/attendance/application/scaffold_attendance_undo_presenter.dart';
 import 'package:church_admin/src/features/attendance/application/undo_tracking_attendance_presenter.dart';
 import 'package:church_admin/src/features/attendance/domain/kodas_change_rejected_exception.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/attendance/domain/models/kodas_record.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -35,6 +36,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
   Meeting? _meeting;
   DateTime? _day;
+  AttendanceRecordingMode _mode = AttendanceRecordingMode.recording;
   int _sessionId = 0;
   StreamSubscription<List<KodasRecord>>? _kodasSub;
 
@@ -53,7 +55,12 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
   }) : _presenter = presenter ?? const ScaffoldAttendanceUndoPresenter(),
        super(const RecordKodasHidden());
 
-  void follow({required Meeting meeting, required DateTime day}) {
+  void follow({
+    required Meeting meeting,
+    required DateTime day,
+    required AttendanceRecordingMode mode,
+  }) {
+    _mode = mode;
     final dayOnly = DateUtils.dateOnly(day);
     if (meeting.id == _meeting?.id && dayOnly == _day) return;
 
@@ -67,7 +74,11 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
 
   Future<void> changeVisibility({required bool visible}) async {
     final meeting = _meeting;
-    if (meeting == null || visible == _isVisible) return;
+    if (meeting == null ||
+        visible == _isVisible ||
+        !_mode.canRecordAttendance) {
+      return;
+    }
 
     final previous = meeting.copyWith(showKodasCheckbox: _isVisible);
     _savedShowKodasByMeetingId[meeting.id] = visible;
@@ -98,6 +109,7 @@ class RecordKodasCubit extends Cubit<RecordKodasState> {
     final personId = person.id;
     if (day == null ||
         meeting == null ||
+        !_mode.canRecordCommunion ||
         state is! RecordKodasReady ||
         _liveKodasRecords.isPending(personId)) {
       return;
