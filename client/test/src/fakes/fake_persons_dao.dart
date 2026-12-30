@@ -45,6 +45,17 @@ class FakePersonsDAO extends Fake implements PersonsDAO {
     return newObject;
   }
 
+  @override
+  Future<Person?> updatePersonSpiritData({
+    required String personId,
+    required DateTime lastConfession,
+    required DateTime lastKodas,
+  }) async {
+    if (saveError case final error?) throw error;
+
+    return null;
+  }
+
   List<Person> personsWithPhoneContacts = const [];
   Object? phoneContactsError;
   Completer<void>? phoneContactsGate;

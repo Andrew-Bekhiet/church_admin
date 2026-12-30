@@ -14,7 +14,7 @@ import 'logging_link_test.mocks.dart';
 )
 void main() {
   test(
-    'Logging Link',
+    'a request is logged with the names of its variables, not their values',
     () async {
       final loggingService = MockLoggingService();
 
@@ -56,24 +56,12 @@ void main() {
       expect(
         verificationResult.captured.first,
         isA<LogRecord>()
-            .having(
-              (r) => r.data,
-              'data.type',
-              containsPair('type', 'query'),
-            )
-            .having(
-              (r) => r.data,
-              'data.operationName',
-              containsPair(
-                'operationName',
-                mockRequest.operation.operationName,
-              ),
-            )
-            .having(
-              (r) => r.data,
-              'data.variables',
-              containsPair('variables', mockRequest.variables),
-            ),
+            .having((r) => r.data, 'data', {
+              'type': 'query',
+              'operationName': mockRequest.operation.operationName,
+              'variableNames': ['a'],
+            })
+            .having((r) => r.message, 'message', isNull),
       );
     },
   );
