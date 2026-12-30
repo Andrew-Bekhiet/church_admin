@@ -6,10 +6,10 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_form_controller.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
@@ -168,7 +168,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
             LogRecord(
               error: error,
               stackTrace: stackTrace,
-              data: {'objectType': '$T', 'newObject': _reportable(object)},
+              data: object.identifyForReport(),
             ),
           ),
         );
@@ -188,11 +188,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'objectType': '$T',
-              'initialObject': _reportable(_form.savedObject),
-              'newObject': _reportable(attemptedObject),
-            },
+            data: attemptedObject.describeChangeForReport(
+              from: _form.savedObject,
+            ),
           ),
         );
 
@@ -254,11 +252,6 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
       WidgetsBinding.instance.addPostFrameCallback((_) => navigator.pop());
     }
   }
-
-  Object? _reportable(T? object) => switch (object) {
-    final ToJson serializable => serializable.toJson(),
-    _ => object?.id,
-  };
 }
 
 abstract final class EditObjectScaffoldKeys extends WidgetKeys {
