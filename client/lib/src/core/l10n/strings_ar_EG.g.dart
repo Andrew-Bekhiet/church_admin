@@ -12141,6 +12141,13 @@ class Translations$userManagement$editUser$failure$ar_EG {
   /// ar-EG: 'برجاء إكمال البيانات المطلوبة'
   String get validation => 'برجاء إكمال البيانات المطلوبة';
 
+  /// ar-EG: 'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services: String}'
+  String mixedServiceScopes({required String services}) =>
+      'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services}';
+
+  /// ar-EG: '، '
+  String get servicesSeparator => '، ';
+
   /// ar-EG: 'هذا المخدوم مرتبط بحساب آخر بالفعل'
   String get personAlreadyLinked => 'هذا المخدوم مرتبط بحساب آخر بالفعل';
 
