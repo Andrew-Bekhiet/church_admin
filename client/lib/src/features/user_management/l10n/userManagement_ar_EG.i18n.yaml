@@ -55,6 +55,8 @@ editUser:
   updateTitle: تعديل بيانات الخادم
   failure:
     validation: برجاء إكمال البيانات المطلوبة
+    mixedServiceScopes: "لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services: String}"
+    servicesSeparator: "، "
     personAlreadyLinked: هذا المخدوم مرتبط بحساب آخر بالفعل
     emailTaken: البريد الإلكتروني مستخدم بحساب آخر
     nameTaken: الاسم مستخدم بحساب آخر

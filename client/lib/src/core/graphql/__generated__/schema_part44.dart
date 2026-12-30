@@ -1,6 +1,704 @@
 // Part 44 of the schema
 part of "schema.graphql.dart";
 
+abstract class CopyWith_Input_PersonTypesObjRelInsertInput<TRes> {
+  factory CopyWith_Input_PersonTypesObjRelInsertInput(
+    Input_PersonTypesObjRelInsertInput instance,
+    TRes Function(Input_PersonTypesObjRelInsertInput) then,
+  ) = _CopyWithImpl_Input_PersonTypesObjRelInsertInput;
+
+  factory CopyWith_Input_PersonTypesObjRelInsertInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonTypesObjRelInsertInput;
+
+  TRes call({
+    Input_PersonTypesInsertInput? data,
+    Input_PersonTypesOnConflict? onConflict,
+  });
+  CopyWith_Input_PersonTypesInsertInput<TRes> get data;
+  CopyWith_Input_PersonTypesOnConflict<TRes> get onConflict;
+}
+
+class _CopyWithImpl_Input_PersonTypesObjRelInsertInput<TRes>
+    implements CopyWith_Input_PersonTypesObjRelInsertInput<TRes> {
+  _CopyWithImpl_Input_PersonTypesObjRelInsertInput(this._instance, this._then);
+
+  final Input_PersonTypesObjRelInsertInput _instance;
+
+  final TRes Function(Input_PersonTypesObjRelInsertInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? data = _undefined, Object? onConflict = _undefined}) =>
+      _then(
+        Input_PersonTypesObjRelInsertInput._({
+          ..._instance._$data,
+          if (data != _undefined && data != null)
+            'data': (data as Input_PersonTypesInsertInput),
+          if (onConflict != _undefined)
+            'onConflict': (onConflict as Input_PersonTypesOnConflict?),
+        }),
+      );
+
+  CopyWith_Input_PersonTypesInsertInput<TRes> get data {
+    final local$data = _instance.data;
+    return CopyWith_Input_PersonTypesInsertInput(
+      local$data,
+      (e) => call(data: e),
+    );
+  }
+
+  CopyWith_Input_PersonTypesOnConflict<TRes> get onConflict {
+    final local$onConflict = _instance.onConflict;
+    return local$onConflict == null
+        ? CopyWith_Input_PersonTypesOnConflict.stub(_then(_instance))
+        : CopyWith_Input_PersonTypesOnConflict(
+            local$onConflict,
+            (e) => call(onConflict: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_PersonTypesObjRelInsertInput<TRes>
+    implements CopyWith_Input_PersonTypesObjRelInsertInput<TRes> {
+  _CopyWithStubImpl_Input_PersonTypesObjRelInsertInput(this._res);
+
+  TRes _res;
+
+  call({
+    Input_PersonTypesInsertInput? data,
+    Input_PersonTypesOnConflict? onConflict,
+  }) => _res;
+
+  CopyWith_Input_PersonTypesInsertInput<TRes> get data =>
+      CopyWith_Input_PersonTypesInsertInput.stub(_res);
+
+  CopyWith_Input_PersonTypesOnConflict<TRes> get onConflict =>
+      CopyWith_Input_PersonTypesOnConflict.stub(_res);
+}
+
+class Input_PersonTypesOnConflict {
+  factory Input_PersonTypesOnConflict({
+    required Enum_PersonTypesConstraint constraint,
+    List<Enum_PersonTypesUpdateColumn>? updateColumns,
+    Input_PersonTypesBoolExp? where,
+  }) => Input_PersonTypesOnConflict._({
+    r'constraint': constraint,
+    if (updateColumns != null) r'updateColumns': updateColumns,
+    if (where != null) r'where': where,
+  });
+
+  Input_PersonTypesOnConflict._(this._$data);
+
+  factory Input_PersonTypesOnConflict.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    final l$constraint = data['constraint'];
+    result$data['constraint'] = fromJson_Enum_PersonTypesConstraint(
+      (l$constraint as String),
+    );
+    if (data.containsKey('updateColumns')) {
+      final l$updateColumns = data['updateColumns'];
+      result$data['updateColumns'] = (l$updateColumns as List<dynamic>)
+          .map((e) => fromJson_Enum_PersonTypesUpdateColumn((e as String)))
+          .toList();
+    }
+    if (data.containsKey('where')) {
+      final l$where = data['where'];
+      result$data['where'] = l$where == null
+          ? null
+          : Input_PersonTypesBoolExp.fromJson(
+              (l$where as Map<String, dynamic>),
+            );
+    }
+    return Input_PersonTypesOnConflict._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_PersonTypesConstraint get constraint =>
+      (_$data['constraint'] as Enum_PersonTypesConstraint);
+
+  List<Enum_PersonTypesUpdateColumn>? get updateColumns =>
+      (_$data['updateColumns'] as List<Enum_PersonTypesUpdateColumn>?);
+
+  Input_PersonTypesBoolExp? get where =>
+      (_$data['where'] as Input_PersonTypesBoolExp?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$constraint = constraint;
+    result$data['constraint'] = toJson_Enum_PersonTypesConstraint(l$constraint);
+    if (_$data.containsKey('updateColumns')) {
+      final l$updateColumns = updateColumns;
+      result$data['updateColumns'] =
+          (l$updateColumns as List<Enum_PersonTypesUpdateColumn>)
+              .map((e) => toJson_Enum_PersonTypesUpdateColumn(e))
+              .toList();
+    }
+    if (_$data.containsKey('where')) {
+      final l$where = where;
+      result$data['where'] = l$where?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonTypesOnConflict<Input_PersonTypesOnConflict>
+  get copyWith => CopyWith_Input_PersonTypesOnConflict(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonTypesOnConflict ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$constraint = constraint;
+    final lOther$constraint = other.constraint;
+    if (l$constraint != lOther$constraint) {
+      return false;
+    }
+    final l$updateColumns = updateColumns;
+    final lOther$updateColumns = other.updateColumns;
+    if (_$data.containsKey('updateColumns') !=
+        other._$data.containsKey('updateColumns')) {
+      return false;
+    }
+    if (l$updateColumns != null && lOther$updateColumns != null) {
+      if (l$updateColumns.length != lOther$updateColumns.length) {
+        return false;
+      }
+      for (int i = 0; i < l$updateColumns.length; i++) {
+        final l$updateColumns$entry = l$updateColumns[i];
+        final lOther$updateColumns$entry = lOther$updateColumns[i];
+        if (l$updateColumns$entry != lOther$updateColumns$entry) {
+          return false;
+        }
+      }
+    } else if (l$updateColumns != lOther$updateColumns) {
+      return false;
+    }
+    final l$where = where;
+    final lOther$where = other.where;
+    if (_$data.containsKey('where') != other._$data.containsKey('where')) {
+      return false;
+    }
+    if (l$where != lOther$where) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$constraint = constraint;
+    final l$updateColumns = updateColumns;
+    final l$where = where;
+    return Object.hashAll([
+      l$constraint,
+      _$data.containsKey('updateColumns')
+          ? l$updateColumns == null
+                ? null
+                : Object.hashAll(l$updateColumns.map((v) => v))
+          : const {},
+      _$data.containsKey('where') ? l$where : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonTypesOnConflict<TRes> {
+  factory CopyWith_Input_PersonTypesOnConflict(
+    Input_PersonTypesOnConflict instance,
+    TRes Function(Input_PersonTypesOnConflict) then,
+  ) = _CopyWithImpl_Input_PersonTypesOnConflict;
+
+  factory CopyWith_Input_PersonTypesOnConflict.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonTypesOnConflict;
+
+  TRes call({
+    Enum_PersonTypesConstraint? constraint,
+    List<Enum_PersonTypesUpdateColumn>? updateColumns,
+    Input_PersonTypesBoolExp? where,
+  });
+  CopyWith_Input_PersonTypesBoolExp<TRes> get where;
+}
+
+class _CopyWithImpl_Input_PersonTypesOnConflict<TRes>
+    implements CopyWith_Input_PersonTypesOnConflict<TRes> {
+  _CopyWithImpl_Input_PersonTypesOnConflict(this._instance, this._then);
+
+  final Input_PersonTypesOnConflict _instance;
+
+  final TRes Function(Input_PersonTypesOnConflict) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? constraint = _undefined,
+    Object? updateColumns = _undefined,
+    Object? where = _undefined,
+  }) => _then(
+    Input_PersonTypesOnConflict._({
+      ..._instance._$data,
+      if (constraint != _undefined && constraint != null)
+        'constraint': (constraint as Enum_PersonTypesConstraint),
+      if (updateColumns != _undefined && updateColumns != null)
+        'updateColumns': (updateColumns as List<Enum_PersonTypesUpdateColumn>),
+      if (where != _undefined) 'where': (where as Input_PersonTypesBoolExp?),
+    }),
+  );
+
+  CopyWith_Input_PersonTypesBoolExp<TRes> get where {
+    final local$where = _instance.where;
+    return local$where == null
+        ? CopyWith_Input_PersonTypesBoolExp.stub(_then(_instance))
+        : CopyWith_Input_PersonTypesBoolExp(local$where, (e) => call(where: e));
+  }
+}
+
+class _CopyWithStubImpl_Input_PersonTypesOnConflict<TRes>
+    implements CopyWith_Input_PersonTypesOnConflict<TRes> {
+  _CopyWithStubImpl_Input_PersonTypesOnConflict(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_PersonTypesConstraint? constraint,
+    List<Enum_PersonTypesUpdateColumn>? updateColumns,
+    Input_PersonTypesBoolExp? where,
+  }) => _res;
+
+  CopyWith_Input_PersonTypesBoolExp<TRes> get where =>
+      CopyWith_Input_PersonTypesBoolExp.stub(_res);
+}
+
+class Input_PersonTypesOrderBy {
+  factory Input_PersonTypesOrderBy({
+    Enum_OrderBy? id,
+    Enum_OrderBy? isFamilyAdmin,
+    Enum_OrderBy? isHidden,
+    Enum_OrderBy? name,
+    Enum_OrderBy? order,
+    Input_PersonsAggregateOrderBy? personsAggregate,
+  }) => Input_PersonTypesOrderBy._({
+    if (id != null) r'id': id,
+    if (isFamilyAdmin != null) r'isFamilyAdmin': isFamilyAdmin,
+    if (isHidden != null) r'isHidden': isHidden,
+    if (name != null) r'name': name,
+    if (order != null) r'order': order,
+    if (personsAggregate != null) r'personsAggregate': personsAggregate,
+  });
+
+  Input_PersonTypesOrderBy._(this._$data);
+
+  factory Input_PersonTypesOrderBy.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('id')) {
+      final l$id = data['id'];
+      result$data['id'] = l$id == null
+          ? null
+          : fromJson_Enum_OrderBy((l$id as String));
+    }
+    if (data.containsKey('isFamilyAdmin')) {
+      final l$isFamilyAdmin = data['isFamilyAdmin'];
+      result$data['isFamilyAdmin'] = l$isFamilyAdmin == null
+          ? null
+          : fromJson_Enum_OrderBy((l$isFamilyAdmin as String));
+    }
+    if (data.containsKey('isHidden')) {
+      final l$isHidden = data['isHidden'];
+      result$data['isHidden'] = l$isHidden == null
+          ? null
+          : fromJson_Enum_OrderBy((l$isHidden as String));
+    }
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = l$name == null
+          ? null
+          : fromJson_Enum_OrderBy((l$name as String));
+    }
+    if (data.containsKey('order')) {
+      final l$order = data['order'];
+      result$data['order'] = l$order == null
+          ? null
+          : fromJson_Enum_OrderBy((l$order as String));
+    }
+    if (data.containsKey('personsAggregate')) {
+      final l$personsAggregate = data['personsAggregate'];
+      result$data['personsAggregate'] = l$personsAggregate == null
+          ? null
+          : Input_PersonsAggregateOrderBy.fromJson(
+              (l$personsAggregate as Map<String, dynamic>),
+            );
+    }
+    return Input_PersonTypesOrderBy._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get isFamilyAdmin => (_$data['isFamilyAdmin'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get isHidden => (_$data['isHidden'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get name => (_$data['name'] as Enum_OrderBy?);
+
+  Enum_OrderBy? get order => (_$data['order'] as Enum_OrderBy?);
+
+  Input_PersonsAggregateOrderBy? get personsAggregate =>
+      (_$data['personsAggregate'] as Input_PersonsAggregateOrderBy?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('id')) {
+      final l$id = id;
+      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
+    }
+    if (_$data.containsKey('isFamilyAdmin')) {
+      final l$isFamilyAdmin = isFamilyAdmin;
+      result$data['isFamilyAdmin'] = l$isFamilyAdmin == null
+          ? null
+          : toJson_Enum_OrderBy(l$isFamilyAdmin);
+    }
+    if (_$data.containsKey('isHidden')) {
+      final l$isHidden = isHidden;
+      result$data['isHidden'] = l$isHidden == null
+          ? null
+          : toJson_Enum_OrderBy(l$isHidden);
+    }
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name == null ? null : toJson_Enum_OrderBy(l$name);
+    }
+    if (_$data.containsKey('order')) {
+      final l$order = order;
+      result$data['order'] = l$order == null
+          ? null
+          : toJson_Enum_OrderBy(l$order);
+    }
+    if (_$data.containsKey('personsAggregate')) {
+      final l$personsAggregate = personsAggregate;
+      result$data['personsAggregate'] = l$personsAggregate?.toJson();
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonTypesOrderBy<Input_PersonTypesOrderBy> get copyWith =>
+      CopyWith_Input_PersonTypesOrderBy(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonTypesOrderBy ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
+      return false;
+    }
+    if (l$id != lOther$id) {
+      return false;
+    }
+    final l$isFamilyAdmin = isFamilyAdmin;
+    final lOther$isFamilyAdmin = other.isFamilyAdmin;
+    if (_$data.containsKey('isFamilyAdmin') !=
+        other._$data.containsKey('isFamilyAdmin')) {
+      return false;
+    }
+    if (l$isFamilyAdmin != lOther$isFamilyAdmin) {
+      return false;
+    }
+    final l$isHidden = isHidden;
+    final lOther$isHidden = other.isHidden;
+    if (_$data.containsKey('isHidden') !=
+        other._$data.containsKey('isHidden')) {
+      return false;
+    }
+    if (l$isHidden != lOther$isHidden) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    final l$order = order;
+    final lOther$order = other.order;
+    if (_$data.containsKey('order') != other._$data.containsKey('order')) {
+      return false;
+    }
+    if (l$order != lOther$order) {
+      return false;
+    }
+    final l$personsAggregate = personsAggregate;
+    final lOther$personsAggregate = other.personsAggregate;
+    if (_$data.containsKey('personsAggregate') !=
+        other._$data.containsKey('personsAggregate')) {
+      return false;
+    }
+    if (l$personsAggregate != lOther$personsAggregate) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$id = id;
+    final l$isFamilyAdmin = isFamilyAdmin;
+    final l$isHidden = isHidden;
+    final l$name = name;
+    final l$order = order;
+    final l$personsAggregate = personsAggregate;
+    return Object.hashAll([
+      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('isFamilyAdmin') ? l$isFamilyAdmin : const {},
+      _$data.containsKey('isHidden') ? l$isHidden : const {},
+      _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('order') ? l$order : const {},
+      _$data.containsKey('personsAggregate') ? l$personsAggregate : const {},
+    ]);
+  }
+}
+
+abstract class CopyWith_Input_PersonTypesOrderBy<TRes> {
+  factory CopyWith_Input_PersonTypesOrderBy(
+    Input_PersonTypesOrderBy instance,
+    TRes Function(Input_PersonTypesOrderBy) then,
+  ) = _CopyWithImpl_Input_PersonTypesOrderBy;
+
+  factory CopyWith_Input_PersonTypesOrderBy.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonTypesOrderBy;
+
+  TRes call({
+    Enum_OrderBy? id,
+    Enum_OrderBy? isFamilyAdmin,
+    Enum_OrderBy? isHidden,
+    Enum_OrderBy? name,
+    Enum_OrderBy? order,
+    Input_PersonsAggregateOrderBy? personsAggregate,
+  });
+  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate;
+}
+
+class _CopyWithImpl_Input_PersonTypesOrderBy<TRes>
+    implements CopyWith_Input_PersonTypesOrderBy<TRes> {
+  _CopyWithImpl_Input_PersonTypesOrderBy(this._instance, this._then);
+
+  final Input_PersonTypesOrderBy _instance;
+
+  final TRes Function(Input_PersonTypesOrderBy) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({
+    Object? id = _undefined,
+    Object? isFamilyAdmin = _undefined,
+    Object? isHidden = _undefined,
+    Object? name = _undefined,
+    Object? order = _undefined,
+    Object? personsAggregate = _undefined,
+  }) => _then(
+    Input_PersonTypesOrderBy._({
+      ..._instance._$data,
+      if (id != _undefined) 'id': (id as Enum_OrderBy?),
+      if (isFamilyAdmin != _undefined)
+        'isFamilyAdmin': (isFamilyAdmin as Enum_OrderBy?),
+      if (isHidden != _undefined) 'isHidden': (isHidden as Enum_OrderBy?),
+      if (name != _undefined) 'name': (name as Enum_OrderBy?),
+      if (order != _undefined) 'order': (order as Enum_OrderBy?),
+      if (personsAggregate != _undefined)
+        'personsAggregate':
+            (personsAggregate as Input_PersonsAggregateOrderBy?),
+    }),
+  );
+
+  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate {
+    final local$personsAggregate = _instance.personsAggregate;
+    return local$personsAggregate == null
+        ? CopyWith_Input_PersonsAggregateOrderBy.stub(_then(_instance))
+        : CopyWith_Input_PersonsAggregateOrderBy(
+            local$personsAggregate,
+            (e) => call(personsAggregate: e),
+          );
+  }
+}
+
+class _CopyWithStubImpl_Input_PersonTypesOrderBy<TRes>
+    implements CopyWith_Input_PersonTypesOrderBy<TRes> {
+  _CopyWithStubImpl_Input_PersonTypesOrderBy(this._res);
+
+  TRes _res;
+
+  call({
+    Enum_OrderBy? id,
+    Enum_OrderBy? isFamilyAdmin,
+    Enum_OrderBy? isHidden,
+    Enum_OrderBy? name,
+    Enum_OrderBy? order,
+    Input_PersonsAggregateOrderBy? personsAggregate,
+  }) => _res;
+
+  CopyWith_Input_PersonsAggregateOrderBy<TRes> get personsAggregate =>
+      CopyWith_Input_PersonsAggregateOrderBy.stub(_res);
+}
+
+class Input_PersonTypesPkColumnsInput {
+  factory Input_PersonTypesPkColumnsInput({required UuidValue id}) =>
+      Input_PersonTypesPkColumnsInput._({r'id': id});
+
+  Input_PersonTypesPkColumnsInput._(this._$data);
+
+  factory Input_PersonTypesPkColumnsInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    final l$id = data['id'];
+    result$data['id'] = stringToUuid(l$id);
+    return Input_PersonTypesPkColumnsInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  UuidValue get id => (_$data['id'] as UuidValue);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    final l$id = id;
+    result$data['id'] = uuidToString(l$id);
+    return result$data;
+  }
+
+  CopyWith_Input_PersonTypesPkColumnsInput<Input_PersonTypesPkColumnsInput>
+  get copyWith => CopyWith_Input_PersonTypesPkColumnsInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonTypesPkColumnsInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$id = id;
+    final lOther$id = other.id;
+    if (l$id != lOther$id) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$id = id;
+    return Object.hashAll([l$id]);
+  }
+}
+
+abstract class CopyWith_Input_PersonTypesPkColumnsInput<TRes> {
+  factory CopyWith_Input_PersonTypesPkColumnsInput(
+    Input_PersonTypesPkColumnsInput instance,
+    TRes Function(Input_PersonTypesPkColumnsInput) then,
+  ) = _CopyWithImpl_Input_PersonTypesPkColumnsInput;
+
+  factory CopyWith_Input_PersonTypesPkColumnsInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_PersonTypesPkColumnsInput;
+
+  TRes call({UuidValue? id});
+}
+
+class _CopyWithImpl_Input_PersonTypesPkColumnsInput<TRes>
+    implements CopyWith_Input_PersonTypesPkColumnsInput<TRes> {
+  _CopyWithImpl_Input_PersonTypesPkColumnsInput(this._instance, this._then);
+
+  final Input_PersonTypesPkColumnsInput _instance;
+
+  final TRes Function(Input_PersonTypesPkColumnsInput) _then;
+
+  static const _undefined = <dynamic, dynamic>{};
+
+  TRes call({Object? id = _undefined}) => _then(
+    Input_PersonTypesPkColumnsInput._({
+      ..._instance._$data,
+      if (id != _undefined && id != null) 'id': (id as UuidValue),
+    }),
+  );
+}
+
+class _CopyWithStubImpl_Input_PersonTypesPkColumnsInput<TRes>
+    implements CopyWith_Input_PersonTypesPkColumnsInput<TRes> {
+  _CopyWithStubImpl_Input_PersonTypesPkColumnsInput(this._res);
+
+  TRes _res;
+
+  call({UuidValue? id}) => _res;
+}
+
+class Input_PersonTypesSetInput {
+  factory Input_PersonTypesSetInput({String? name}) =>
+      Input_PersonTypesSetInput._({if (name != null) r'name': name});
+
+  Input_PersonTypesSetInput._(this._$data);
+
+  factory Input_PersonTypesSetInput.fromJson(Map<String, dynamic> data) {
+    final result$data = <String, dynamic>{};
+    if (data.containsKey('name')) {
+      final l$name = data['name'];
+      result$data['name'] = (l$name as String?);
+    }
+    return Input_PersonTypesSetInput._(result$data);
+  }
+
+  Map<String, dynamic> _$data;
+
+  String? get name => (_$data['name'] as String?);
+
+  Map<String, dynamic> toJson() {
+    final result$data = <String, dynamic>{};
+    if (_$data.containsKey('name')) {
+      final l$name = name;
+      result$data['name'] = l$name;
+    }
+    return result$data;
+  }
+
+  CopyWith_Input_PersonTypesSetInput<Input_PersonTypesSetInput> get copyWith =>
+      CopyWith_Input_PersonTypesSetInput(this, (i) => i);
+
+  @override
+  bool operator ==(Object other) {
+    if (identical(this, other)) {
+      return true;
+    }
+    if (other is! Input_PersonTypesSetInput ||
+        runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$name = name;
+    final lOther$name = other.name;
+    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
+      return false;
+    }
+    if (l$name != lOther$name) {
+      return false;
+    }
+    return true;
+  }
+
+  @override
+  int get hashCode {
+    final l$name = name;
+    return Object.hashAll([_$data.containsKey('name') ? l$name : const {}]);
+  }
+}
+
 abstract class CopyWith_Input_PersonTypesSetInput<TRes> {
   factory CopyWith_Input_PersonTypesSetInput(
     Input_PersonTypesSetInput instance,

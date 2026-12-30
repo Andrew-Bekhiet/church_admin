@@ -4,13 +4,17 @@ import 'package:church_admin/src/core/services/database/gql_definintions/invitat
 import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:church_admin/src/features/user_management/domain/user_update.dart';
+import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
 
 class EditUserCubit extends UserFormCubit {
@@ -32,6 +36,29 @@ class EditUserCubit extends UserFormCubit {
   }) : _userBeforeEditing = user,
        _persistedUser = user,
        super(UserDraft.fromUser(user));
+
+  @override
+  @protected
+  List<Service> mixedServicesToCorrectIn(UserDraft draft) {
+    final servicesMixedBefore = {
+      for (final service
+          in (_persistedUser.adminOn ?? const <AdminOnData>[])
+              .servicesCoveredAsWholeAndByStudyYear)
+        service.id,
+    };
+
+    return [
+      for (final service
+          in draft.adminOn
+              .where(_callerManagesUsersOfContainerIn)
+              .servicesCoveredAsWholeAndByStudyYear)
+        if (!servicesMixedBefore.contains(service.id) ||
+            draft.adminOn
+                .where((scope) => scope.service?.id == service.id)
+                .every(_callerScopesCover))
+          service,
+    ];
+  }
 
   @override
   @protected
@@ -83,13 +110,18 @@ class EditUserCubit extends UserFormCubit {
 
   List<AdminOnData> _restrictAdminOnToCallerScopes(
     List<AdminOnData> newAdminOn,
-  ) {
+  ) => [
+    ...(_persistedUser.adminOn ?? []).whereNot(
+      _callerManagesUsersOfContainerIn,
+    ),
+    ...newAdminOn.where(_callerManagesUsersOfContainerIn),
+  ];
+
+  bool _callerManagesUsersOfContainerIn(AdminOnData data) {
     final caller = _authBloc.currentUserData;
-    if (caller?.permissions.manageAllUsers ?? false) return newAdminOn;
+    if (caller?.permissions.manageAllUsers ?? false) return true;
 
-    final callerAdminOn = caller?.adminOn ?? [];
-
-    bool callerCanManage(AdminOnData data) => callerAdminOn.any(
+    return (caller?.adminOn ?? []).any(
       (scope) =>
           (data.area != null &&
               scope.area?.id == data.area?.id &&
@@ -101,11 +133,22 @@ class EditUserCubit extends UserFormCubit {
               scope.group?.id == data.group?.id &&
               (scope.groupAdminOnUsers ?? false)),
     );
+  }
 
-    return [
-      ...(_persistedUser.adminOn ?? []).where((a) => !callerCanManage(a)),
-      ...newAdminOn.where(callerCanManage),
-    ];
+  bool _callerScopesCover(AdminOnData serviceScope) {
+    final caller = _authBloc.currentUserData;
+    if (caller?.permissions.manageAllUsers ?? false) return true;
+
+    return (caller?.adminOn ?? []).any(
+      (scope) =>
+          scope.service?.id == serviceScope.service?.id &&
+          (scope.serviceAdminOnUsers ?? false) &&
+          (scope.serviceStudyYearData == null ||
+              scope.serviceStudyYearData?.order ==
+                  serviceScope.serviceStudyYearData?.order) &&
+          (scope.serviceGender == Gender.any ||
+              scope.serviceGender == serviceScope.serviceGender),
+    );
   }
 
   UserUpdate _buildUserUpdate(UserDraft draft) {

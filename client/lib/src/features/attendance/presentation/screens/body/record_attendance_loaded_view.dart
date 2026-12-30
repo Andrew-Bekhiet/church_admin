@@ -3,10 +3,10 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/load_failed_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_flat_roster.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_grouped_roster.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';
@@ -138,7 +138,9 @@ class _RecordAttendanceLoadedViewState
                               cubit.updateEntryAttendanceTime,
                         ),
                         AttendanceGrouping.studyYear => AttendanceGroupedRoster(
-                          entries: state.entries,
+                          sections: state.sections,
+                          wholeScope: state.meeting.wholeScope,
+                          isSearching: state.isSearching,
                           onToggle: cubit.toggleAttendance,
                           onChangeAttendanceTime:
                               cubit.updateEntryAttendanceTime,

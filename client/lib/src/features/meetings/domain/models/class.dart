@@ -100,6 +100,16 @@ class Class extends ViewableWithIDAndImage
   int? get studyYearToOrder =>
       studyYearTo?.order ?? serviceStudyYearTo ?? studyYearFromOrder;
 
+  List<int> get studyYearOrders => switch ((
+    studyYearFromOrder,
+    studyYearToOrder,
+  )) {
+    (final from?, final to?) => [
+      for (int order = from; order <= to; order++) order,
+    ],
+    _ => const [],
+  };
+
   bool get spansStudyYearRange => studyYearFromOrder != studyYearToOrder;
 
   String? get studyYearRangeName => switch ((studyYear, studyYearTo)) {

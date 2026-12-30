@@ -206,8 +206,20 @@ class Translations$attendance$ar_EG {
     }
   }
 
+  /// ar-EG: '(service) {خدام كل السنوات} (group) {خدام المجموعة}'
+  String wholeScopeServants({required WholeScope scope}) {
+    switch (scope) {
+      case WholeScope.service:
+        return 'خدام كل السنوات';
+      case WholeScope.group:
+        return 'خدام المجموعة';
+    }
+  }
+
   late final Translations$attendance$groupedRoster$ar_EG groupedRoster =
       Translations$attendance$groupedRoster$ar_EG._(_root);
+  late final Translations$attendance$servedStudyYears$ar_EG servedStudyYears =
+      Translations$attendance$servedStudyYears$ar_EG._(_root);
   late final Translations$attendance$loadedView$ar_EG loadedView =
       Translations$attendance$loadedView$ar_EG._(_root);
   late final Translations$attendance$appBar$ar_EG appBar =
@@ -483,6 +495,8 @@ class Translations$dataAnalysis$ar_EG {
       Translations$dataAnalysis$attendanceCard$ar_EG._(_root);
   late final Translations$dataAnalysis$singleDayKpis$ar_EG singleDayKpis =
       Translations$dataAnalysis$singleDayKpis$ar_EG._(_root);
+  late final Translations$dataAnalysis$breakdown$ar_EG breakdown =
+      Translations$dataAnalysis$breakdown$ar_EG._(_root);
 }
 
 // Path: dataChecks
@@ -2617,6 +2631,26 @@ class Translations$attendance$groupedRoster$ar_EG {
   String get noStudyYear => 'بدون سنة دراسية';
 }
 
+// Path: attendance.servedStudyYears
+class Translations$attendance$servedStudyYears$ar_EG {
+  Translations$attendance$servedStudyYears$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أيضًا في ${name: String}'
+  String alsoIn({required String name}) => 'أيضًا في ${name}';
+
+  /// ar-EG: '(few) {يخدم ${count: wholeNumber} سنوات} (other) {يخدم ${count: wholeNumber} سنة}'
+  String count({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        few: 'يخدم ${_root.$meta.types['wholeNumber']!.format(count)} سنوات',
+        other: 'يخدم ${_root.$meta.types['wholeNumber']!.format(count)} سنة',
+      );
+}
+
 // Path: attendance.loadedView
 class Translations$attendance$loadedView$ar_EG {
   Translations$attendance$loadedView$ar_EG._(this._root);
@@ -4297,6 +4331,30 @@ class Translations$dataAnalysis$singleDayKpis$ar_EG {
 
   /// ar-EG: 'أقل فصل حضورًا'
   String get lowestClass => 'أقل فصل حضورًا';
+}
+
+// Path: dataAnalysis.breakdown
+class Translations$dataAnalysis$breakdown$ar_EG {
+  Translations$dataAnalysis$breakdown$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${attended: wholeNumber} من ${expected: wholeNumber}'
+  String counts({required num attended, required num expected}) =>
+      '${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'خدام ${attended: wholeNumber} من ${expected: wholeNumber}'
+  String menServants({required num attended, required num expected}) =>
+      'خدام ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'خادمات ${attended: wholeNumber} من ${expected: wholeNumber}'
+  String womenServants({required num attended, required num expected}) =>
+      'خادمات ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'الإجمالي'
+  String get total => 'الإجمالي';
 }
 
 // Path: dataChecks.dataCheckFields
@@ -12362,6 +12420,13 @@ class Translations$userManagement$editUser$failure$ar_EG {
 
   /// ar-EG: 'برجاء إكمال البيانات المطلوبة'
   String get validation => 'برجاء إكمال البيانات المطلوبة';
+
+  /// ar-EG: 'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services: String}'
+  String mixedServiceScopes({required String services}) =>
+      'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services}';
+
+  /// ar-EG: '، '
+  String get servicesSeparator => '، ';
 
   /// ar-EG: 'هذا المخدوم مرتبط بحساب آخر بالفعل'
   String get personAlreadyLinked => 'هذا المخدوم مرتبط بحساب آخر بالفعل';
