@@ -23,22 +23,28 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
     required this._analyticsService,
   }) : super(null);
 
-  Future<bool> tryArchive(Meeting meeting) => _tryRunAndTrackUnlessBusy(
-    MeetingAction.archive,
-    meeting,
-    () => _changeArchived(meeting, isArchived: true),
-  );
+  Future<bool> tryArchive(Meeting meeting, {bool isUndo = false}) =>
+      _tryRunAndTrackUnlessBusy(
+        MeetingAction.archive,
+        meeting,
+        () => _changeArchived(meeting, isArchived: true),
+        isUndo: isUndo,
+      );
 
-  Future<bool> tryRestore(Meeting archived, {bool asDefault = false}) =>
-      _tryRunAndTrackUnlessBusy(MeetingAction.restore, archived, () async {
-        await _changeArchived(archived, isArchived: false);
-        if (asDefault) await _makeDefaultOfOwner(archived, archived.id);
-      });
+  Future<bool> tryRestore(
+    Meeting archived, {
+    bool asDefault = false,
+    bool isUndo = false,
+  }) => _tryRunAndTrackUnlessBusy(MeetingAction.restore, archived, () async {
+    await _changeArchived(archived, isArchived: false);
+    if (asDefault) await _makeDefaultOfOwner(archived, archived.id);
+  }, isUndo: isUndo);
 
   Future<bool> trySetDefault(Meeting meeting) => _tryRunAndTrackUnlessBusy(
     MeetingAction.setDefault,
     meeting,
     () => _makeDefaultOfOwner(meeting, meeting.id),
+    isUndo: false,
   );
 
   Future<bool> tryReturnDefaultTo(String previousDefaultId, Meeting meeting) =>
@@ -46,13 +52,15 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
         MeetingAction.returnDefault,
         meeting,
         () => _makeDefaultOfOwner(meeting, previousDefaultId),
+        isUndo: true,
       );
 
   Future<bool> _tryRunAndTrackUnlessBusy(
     MeetingAction action,
     Meeting meeting,
-    Future<void> Function() change,
-  ) async {
+    Future<void> Function() change, {
+    required bool isUndo,
+  }) async {
     if (_isRunning) return false;
 
     _isRunning = true;
@@ -66,7 +74,12 @@ class MeetingActionsCubit extends Cubit<MeetingAction?> {
     } finally {
       _isRunning = false;
       _analyticsService.track(
-        MeetingActionAttempt(meeting, action: action, isSuccess: isSuccess),
+        MeetingActionAttempt(
+          meeting,
+          action: action,
+          isUndo: isUndo,
+          isSuccess: isSuccess,
+        ),
       );
       if (!isClosed) emit(null);
     }

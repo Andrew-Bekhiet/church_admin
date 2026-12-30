@@ -1,9 +1,12 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -87,7 +90,12 @@ class ViewMeetingView extends ConsumerWidget {
       context: context,
       builder: (_) => ArchiveMeetingDialog(meeting: meeting),
     );
-    if (isConfirmed != true || !context.mounted) return;
+    if (isConfirmed != true) {
+      AnalyticsService.I.track(MeetingArchiveDecline(meeting));
+
+      return;
+    }
+    if (!context.mounted) return;
 
     await _runThenOfferUndoOrExplainFailure(
       context,
@@ -95,7 +103,11 @@ class ViewMeetingView extends ConsumerWidget {
       doneMessage: texts.archived,
       undo: wasDefault && !_mayEditOwner(authBloc.currentUserData)
           ? null
-          : () => actions.tryRestore(meeting, asDefault: wasDefault),
+          : () => actions.tryRestore(
+              meeting,
+              asDefault: wasDefault,
+              isUndo: true,
+            ),
     );
   }
 
@@ -106,7 +118,7 @@ class ViewMeetingView extends ConsumerWidget {
       context,
       () => actions.tryRestore(meeting),
       doneMessage: Translations.of(context).meetings.meetingActions.restored,
-      undo: () => actions.tryArchive(meeting),
+      undo: () => actions.tryArchive(meeting, isUndo: true),
     );
   }
 
@@ -173,7 +185,7 @@ class ViewMeetingView extends ConsumerWidget {
   LogRecord _recordOf(Object error, StackTrace stackTrace) => LogRecord(
     error: error,
     stackTrace: stackTrace,
-    data: {'meeting': meeting.toJson()},
+    data: meeting.identifyForReport(),
   );
 }
 

@@ -23,6 +23,7 @@ void main() {
       final event = MeetingActionAttempt(
         meeting,
         action: action,
+        isUndo: false,
         isSuccess: true,
       );
 
@@ -30,18 +31,31 @@ void main() {
       expect(event.properties, {
         'meeting_id': 'meeting-1',
         'service_id': 'service-1',
+        'is_undo': false,
         'is_success': true,
       });
     });
   }
 
-  test('an action that failed is reported as failed', () {
+  test('meeting:archive_decline says which meeting', () {
+    final event = MeetingArchiveDecline(meeting);
+
+    expect(event.name, 'meeting:archive_decline');
+    expect(event.properties, {
+      'meeting_id': 'meeting-1',
+      'service_id': 'service-1',
+    });
+  });
+
+  test('an undo that failed is reported as a failed undo', () {
     final event = MeetingActionAttempt(
       meeting,
       action: MeetingAction.archive,
+      isUndo: true,
       isSuccess: false,
     );
 
+    expect(event.properties, containsPair('is_undo', true));
     expect(event.properties, containsPair('is_success', false));
   });
 }
