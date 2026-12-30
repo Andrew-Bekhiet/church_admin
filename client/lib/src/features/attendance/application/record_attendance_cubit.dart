@@ -137,8 +137,13 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     );
   }
 
-  void changeOldDayEditing({required bool isOn}) =>
-      _changeAccess(_access.withOldDayEditing(isOn: isOn));
+  void changeOldDayEditing({required bool isOn}) {
+    final access = _access.withOldDayEditing(isOn: isOn);
+    if (access == _access) return;
+
+    _analytics.trackOldDayEditing(_meeting, isOn: isOn, day: _selectedDate);
+    _changeAccess(access);
+  }
 
   void _changeAccess(AttendanceRosterAccess access) {
     if (access == _access) return;
@@ -367,11 +372,6 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       searchQuery: _search.settledQuery,
     );
 
-    final isPresenceFilterWaitingForRecords =
-        _meetingRoster.status == RosterStatus.ready &&
-        _presenceFilter != AttendancePresenceFilter.all &&
-        !_liveAttendance.haveServerRecordsArrived;
-
     final loaded = RecordAttendanceLoaded(
       meeting: _meeting,
       selectedDate: _selectedDate,
@@ -382,17 +382,17 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,
-      rosterStatus: isPresenceFilterWaitingForRecords
-          ? RosterStatus.loading
-          : _meetingRoster.status,
+      rosterStatus: _meetingRoster.statusWhile(
+        isWaitingForRecords:
+            _presenceFilter != AttendancePresenceFilter.all &&
+            !_liveAttendance.haveServerRecordsArrived,
+      ),
       searchQuery: _search.settledQuery,
       recordedDays: _past.recordedDays,
       entries: _roster.entries,
       gutterLetters: _roster.gutterLetters,
       streakWindowDays: _streakWindowDays,
-      presentCount: _liveAttendance.haveServerRecordsArrived
-          ? allEligibleEntries.where((e) => e.attended).length
-          : null,
+      presentCount: _liveAttendance.presentCountOf(allEligibleEntries),
       eligibleCount: allEligibleEntries.length,
     );
     _analytics.maybeTrackRosterChange(state, loaded);
