@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/utils/http_error_uri_secrets_removal.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/features/auth/data/repos/user_data_wiper.dart';
@@ -20,12 +21,14 @@ class ExportOperationsStorage {
       dioClient: ref.read(dioProvider),
       fileSystem: ref.read(fileSystemProvider),
       userDataWiper: ref.read(userDataWiperProvider),
+      readAccountId: () => ref.read(authBlocProvider).currentUserData?.uid,
       loggingService: ref.read(loggingServiceProvider),
     ),
   );
 
   final Dio _dioClient;
   final FileSystem _fileSystem;
+  final String? Function() _readAccountId;
   final LoggingService _loggingService;
 
   int _deletionsCount = 0;
@@ -35,6 +38,7 @@ class ExportOperationsStorage {
   ExportOperationsStorage({
     required this._dioClient,
     required this._fileSystem,
+    required this._readAccountId,
     required this._loggingService,
     required UserDataWiper userDataWiper,
   }) {
@@ -51,8 +55,17 @@ class ExportOperationsStorage {
     final downloadUri = Uri.parse(downloadUrl);
     final File savedFile;
 
-    final exportsDir = await _maybeCreateExportsDirectory();
-    final downloadDir = await exportsDir.createTemp('.unfinished');
+    final Directory accountDir;
+    final Directory downloadDir;
+    try {
+      accountDir =
+          await _createAccountDirectoryAndMoveOldFilesIfSignedIn() ??
+          (throw const SavedExportsDeletedException());
+      downloadDir = await accountDir.createTemp('.unfinished');
+    } on FileSystemException {
+      _throwIfDeletedSince(deletionsCountBeforeRequest);
+      rethrow;
+    }
     try {
       final fileName = downloadUri.pathSegments.last;
       final download = downloadDir.childFile(fileName);
@@ -67,7 +80,12 @@ class ExportOperationsStorage {
       );
       _throwIfDeletedSince(deletionsCountBeforeRequest);
 
-      savedFile = download.renameSync(_findUnusedPathIn(exportsDir, fileName));
+      savedFile = download.renameSync(_findUnusedPathIn(accountDir, fileName));
+    } catch (error, stackTrace) {
+      Error.throwWithStackTrace(
+        error.maybeRemoveUriSecretsFromHttpError(),
+        stackTrace,
+      );
     } finally {
       await _tryDeleteDownloadDirectory(downloadDir);
     }
@@ -77,9 +95,10 @@ class ExportOperationsStorage {
   }
 
   Future<List<DataExportFile>> listSavedFiles() async {
-    final exportsDir = await _maybeCreateExportsDirectory();
+    final accountDir = await _createAccountDirectoryAndMoveOldFilesIfSignedIn();
+    if (accountDir == null) return const [];
 
-    return exportsDir
+    return accountDir
         .list()
         .whereType<File>()
         .map(DataExportFile.fromFile)
@@ -130,10 +149,30 @@ class ExportOperationsStorage {
     return path;
   }
 
-  Future<Directory> _maybeCreateExportsDirectory() async {
-    final exportsDir = await getExportsDirectory();
+  // Each account has its own directory, so that files a sign-out has not
+  // deleted yet, or could not delete, never show up for the next account. Files
+  // saved before accounts had directories do not say whose they are: they go to
+  // the account that is signed in.
+  Future<Directory?> _createAccountDirectoryAndMoveOldFilesIfSignedIn() async {
+    final accountId = _readAccountId();
+    if (accountId == null) return null;
 
-    return exportsDir.create(recursive: true);
+    final exportsDir = await getExportsDirectory();
+    final accountDir = await exportsDir
+        .childDirectory(accountId)
+        .create(recursive: true);
+    _moveFilesSavedOutsideAccountDirectories(from: exportsDir, to: accountDir);
+
+    return accountDir;
+  }
+
+  void _moveFilesSavedOutsideAccountDirectories({
+    required Directory from,
+    required Directory to,
+  }) {
+    for (final file in from.listSync().whereType<File>()) {
+      file.renameSync(_findUnusedPathIn(to, p.basename(file.path)));
+    }
   }
 
   @visibleForTesting

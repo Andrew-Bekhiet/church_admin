@@ -60,6 +60,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
       loggingService: FakeLoggingService(),
     );
 
@@ -102,6 +103,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
       loggingService: FakeLoggingService(),
     );
 
@@ -128,6 +130,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
       loggingService: FakeLoggingService(),
     );
     final bothStarted = Completer<void>();
@@ -176,6 +179,7 @@ void main() {
         dioClient: mockDio,
         fileSystem: mockFileSystem,
         userDataWiper: MockUserDataWiper(),
+        readAccountId: () => 'account-1',
         loggingService: FakeLoggingService(),
       );
       when(
@@ -215,6 +219,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
       loggingService: FakeLoggingService(),
     );
     when(
@@ -259,6 +264,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
       loggingService: FakeLoggingService(),
     );
     when(
@@ -300,6 +306,7 @@ void main() {
         dioClient: mockDio,
         fileSystem: mockFileSystem,
         userDataWiper: MockUserDataWiper(),
+        readAccountId: () => 'account-1',
         loggingService: FakeLoggingService(),
       );
       when(
@@ -334,6 +341,7 @@ void main() {
       dioClient: mockDio,
       fileSystem: mockFileSystem,
       userDataWiper: MockUserDataWiper(),
+      readAccountId: () => 'account-1',
       loggingService: FakeLoggingService(),
     );
     final exportsDirectory = await unit.getExportsDirectory();
@@ -342,10 +350,10 @@ void main() {
 
     final testFilePaths = List.generate(
       10,
-      (i) => p.join(exportsDirectory.path, 'file$i.xlsx'),
+      (i) => p.join(exportsDirectory.path, 'account-1', 'file$i.xlsx'),
     );
     for (final filePath in testFilePaths) {
-      mockFileSystem.file(filePath).createSync();
+      mockFileSystem.file(filePath).createSync(recursive: true);
     }
 
     expect(

@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/core/logging/utils/http_error_uri_secrets_removal.dart';
+import 'package:church_admin/src/core/logging/utils/uri_secrets_removal.dart';
 import 'package:dio/dio.dart';
 
 class DioLoggingInterceptor extends Interceptor {
@@ -18,7 +20,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: 'request',
           data: {
             'method': options.method,
-            'url': _formatRequestAddressForLog(options.uri),
+            'url': options.uri.removeUserInfoQueryAndFragment().toString(),
             'headers': options.headers,
             'data': options.data,
           },
@@ -38,7 +40,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: err.type.name,
           message: err.message,
           data: {'response.data': err.response?.data.toString()},
-          error: err.error ?? err,
+          error: (err.error ?? err).maybeRemoveUriSecretsFromHttpError(),
           stackTrace: err.stackTrace,
         ),
       ),
@@ -46,11 +48,4 @@ class DioLoggingInterceptor extends Interceptor {
 
     handler.next(err);
   }
-
-  String _formatRequestAddressForLog(Uri uri) => Uri(
-    scheme: uri.scheme,
-    host: uri.host,
-    port: uri.port,
-    path: uri.path,
-  ).toString();
 }
