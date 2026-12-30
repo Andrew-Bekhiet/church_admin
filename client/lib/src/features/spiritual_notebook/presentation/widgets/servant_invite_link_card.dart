@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/session_replay_mask.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:material_symbols_icons/symbols.dart';
 import 'package:material_ui/material_ui.dart';
@@ -81,18 +82,20 @@ class ServantInviteLinkCard extends StatelessWidget {
                     ),
                     image: true,
                     excludeSemantics: true,
-                    child: QrImageView(
-                      key: ServantInviteLinkCardKeys.qrCode,
-                      data: link,
-                      size: _qrSize,
-                      backgroundColor: _qrBackground,
-                      eyeStyle: const QrEyeStyle(
-                        eyeShape: QrEyeShape.square,
-                        color: _qrForeground,
-                      ),
-                      dataModuleStyle: const QrDataModuleStyle(
-                        dataModuleShape: QrDataModuleShape.square,
-                        color: _qrForeground,
+                    child: SessionReplayMask(
+                      child: QrImageView(
+                        key: ServantInviteLinkCardKeys.qrCode,
+                        data: link,
+                        size: _qrSize,
+                        backgroundColor: _qrBackground,
+                        eyeStyle: const QrEyeStyle(
+                          eyeShape: QrEyeShape.square,
+                          color: _qrForeground,
+                        ),
+                        dataModuleStyle: const QrDataModuleStyle(
+                          dataModuleShape: QrDataModuleShape.square,
+                          color: _qrForeground,
+                        ),
                       ),
                     ),
                   ),

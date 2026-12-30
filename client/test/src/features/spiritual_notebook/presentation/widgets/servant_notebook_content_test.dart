@@ -144,7 +144,10 @@ void main() {
       await pumpContent(tester);
 
       final drawn = tester.widget<LivingTree>(
-        find.byKey(ServantNotebookHeaderKeys.tree),
+        find.descendant(
+          of: find.byKey(ServantNotebookHeaderKeys.tree),
+          matching: find.byType(LivingTree),
+        ),
       );
       expect((drawn.stage, drawn.thirst), (tree.stage, tree.thirst));
       expect(find.byKey(ServantNotebookContentKeys.weekStrip), findsOneWidget);

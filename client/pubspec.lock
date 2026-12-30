@@ -2114,10 +2114,10 @@ packages:
     dependency: "direct main"
     description:
       name: posthog_flutter
-      sha256: adf44b3cb67fe1e31a32ede4adeea16b8050fcca0146a2645d528fff16d1d55e
+      sha256: c6f204afb0eac6a6eec377c495594f9ec7227f991a3d2fcb2e2e737cfa16408d
       url: "https://pub.dev"
     source: hosted
-    version: "5.58.0"
+    version: "6.7.0"
   proj4dart:
     dependency: transitive
     description:
