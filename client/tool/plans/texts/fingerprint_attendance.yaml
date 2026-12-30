@@ -1,5 +1,0 @@
-keys:
-  presentation/widgets/person_fingerprint_ids_button.dart:
-    بصمة الحضور: fingerprintAttendance.idsButton.tooltip
-  presentation/widgets/person_fingerprint_ids_sheet.dart:
-    بصمة الحضور: fingerprintAttendance.idsSheet.title

@@ -15,8 +15,10 @@ church_admin_lints:
       - draft
       - editedVersionOf
       - toAddress
+      - toMeeting
       - toObject
       - toPerson
+      - toScheduleIfCompleteFor
       - validatedBook
       - validatedEdit
       - validatedPassage

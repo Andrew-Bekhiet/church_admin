@@ -12,6 +12,7 @@ import 'package:church_admin/src/features/user_management/data/models/permission
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_already_linked_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
@@ -176,6 +177,17 @@ void main() {
           containsPair('is_success', false),
           containsPair('failure_kind', 'validation'),
         ),
+      ),
+      (
+        'a service held both as a whole and by study year fails as '
+            'mixed_service_scopes',
+        UserCreate(
+          draft,
+          UserManagementAnalyticsEvent.failedOutcomeOf(
+            const MixedServiceScopesException([]),
+          ),
+        ),
+        containsPair('failure_kind', 'mixed_service_scopes'),
       ),
       (
         'a person linked elsewhere fails as person_already_linked',

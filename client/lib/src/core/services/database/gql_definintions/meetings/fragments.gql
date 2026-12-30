@@ -6,17 +6,24 @@ fragment Meeting on HistoryMeetings {
   isArchived
   showKodasCheckbox
   autoAttendanceWeekday
+  autoAttendanceStartTime
+  autoAttendanceEndTime
+  autoCommunionStartTime
+  autoCommunionEndTime
+  autoAttendanceRecordsServants
   serviceId
   serviceGender
   serviceStudyYear
   groupId
   service {
     ...ServiceNoPhoto
+    defaultMeetingId
   }
   studyYear {
     ...StudyYear
   }
   group {
     ...GroupNoPhoto
+    defaultMeetingId
   }
 }

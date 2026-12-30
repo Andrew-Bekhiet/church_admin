@@ -7,8 +7,9 @@
 // ignore_for_file: type=lint, unused_import
 
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
 import 'package:church_admin/src/features/contacts/presentation/widgets/phone_number_menu_action.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
@@ -24,6 +25,7 @@ import 'package:church_admin/src/features/home/domain/models/home_daily_data_typ
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_error.dart';
 import 'package:church_admin/src/features/places/domain/address/address_field_error.dart';

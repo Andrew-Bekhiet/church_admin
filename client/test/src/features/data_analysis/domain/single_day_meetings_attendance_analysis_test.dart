@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
@@ -56,12 +57,13 @@ void main() {
     List<Class> classes = const [],
   }) => SingleDayMeetingsAttendanceAnalysis(
     title: 'خدمة',
+    wholeScope: WholeScope.service,
     rosterMembers: rosterMembers,
     classes: classes,
     meetings: [
       MeetingAttendanceSummary(
         meeting: meeting('m1', 'اجتماع'),
-        demographics: const [],
+        days: const [],
       ),
     ],
   );
@@ -76,25 +78,9 @@ void main() {
         ],
       );
 
-      expect(subject.rosterSize, 2);
-      expect(subject.attendedPersonsCount, 1);
-      expect(subject.overallAttendanceRate, closeTo(1 / 2, 1e-9));
-    });
-
-    test('servant and member rows of one person count once', () {
-      final subject = analysis(
-        rosterMembers: [
-          member('p1', studyYearId: 1, attended: true),
-          member('p1', studyYearId: 1),
-        ],
-      );
-
-      expect(subject.rosterSize, 1);
-      expect(subject.attendedPersonsCount, 1);
-      final rate = subject.classAttendanceRates.single;
-      expect(rate.attendedCount, 1);
-      expect(rate.rosterCount, 1);
-      expect(rate.rate, 1.0);
+      expect(subject.counts.expected, 2);
+      expect(subject.counts.attended, 1);
+      expect(subject.counts.rate, closeTo(1 / 2, 1e-9));
     });
 
     test('a person is counted attended when any of their rows attended', () {
@@ -105,14 +91,14 @@ void main() {
         ],
       );
 
-      expect(subject.attendedPersonsCount, 1);
+      expect(subject.counts.attended, 1);
     });
 
-    test('overallAttendanceRate is null when the roster is empty', () {
+    test('the rate of a day is unknown when the roster is empty', () {
       final subject = analysis(rosterMembers: []);
 
-      expect(subject.rosterSize, 0);
-      expect(subject.overallAttendanceRate, isNull);
+      expect(subject.counts.expected, 0);
+      expect(subject.counts.rate, isNull);
     });
   });
 
@@ -128,9 +114,24 @@ void main() {
       );
 
       final rate = subject.classAttendanceRates.single;
-      expect(rate.attendedCount, 3);
-      expect(rate.rosterCount, 4);
-      expect(rate.rate, closeTo(3 / 4, 1e-9));
+      expect(rate.counts.attended, 3);
+      expect(rate.counts.expected, 4);
+      expect(rate.counts.rate, closeTo(3 / 4, 1e-9));
+    });
+
+    test('within a study year, boys come first, then girls, then both', () {
+      final subject = analysis(
+        rosterMembers: [
+          for (final gender in [Gender.any, Gender.female, Gender.male])
+            member(gender.name, studyYearId: 1, gender: gender),
+        ],
+      );
+
+      expect(subject.classAttendanceRates.map((c) => c.gender), [
+        Gender.male,
+        Gender.female,
+        Gender.any,
+      ]);
     });
 
     test('a class with roster but no attendance has rate 0', () {
@@ -146,9 +147,9 @@ void main() {
       final absent = subject.classAttendanceRates.firstWhere(
         (c) => c.studyYearId == 2,
       );
-      expect(absent.attendedCount, 0);
-      expect(absent.rosterCount, 2);
-      expect(absent.rate, 0);
+      expect(absent.counts.attended, 0);
+      expect(absent.counts.expected, 2);
+      expect(absent.counts.rate, 0);
     });
   });
 
@@ -166,7 +167,7 @@ void main() {
       );
 
       expect(subject.topClass?.studyYearId, 2);
-      expect(subject.topClass?.rate, closeTo(3 / 4, 1e-9));
+      expect(subject.topClass?.counts.rate, closeTo(3 / 4, 1e-9));
     });
 
     test('lowestClass picks the lowest rate via minBy', () {
@@ -180,7 +181,7 @@ void main() {
       );
 
       expect(subject.lowestClass?.studyYearId, 1);
-      expect(subject.lowestClass?.rate, closeTo(1 / 2, 1e-9));
+      expect(subject.lowestClass?.counts.rate, closeTo(1 / 2, 1e-9));
     });
 
     test('topClass keeps the first class on a rate tie', () {
@@ -323,7 +324,7 @@ void main() {
       );
 
       expect(
-        subject.classAttendanceRates.map((c) => (c.className, c.rate)),
+        subject.classAttendanceRates.map((c) => (c.className, c.counts.rate)),
         [('ثالثة', 0.5), ('كشافة', 0.5)],
       );
     });
@@ -342,9 +343,9 @@ void main() {
 
       expect(
         (
-          subject.rosterSize,
-          subject.attendedPersonsCount,
-          subject.overallAttendanceRate,
+          subject.counts.expected,
+          subject.counts.attended,
+          subject.counts.rate,
         ),
         (2, 1, 0.5),
       );

@@ -147,6 +147,22 @@ final class AnalysisSectionToggle extends DataAnalysisAnalyticsEvent {
   const AnalysisSectionToggle(this.section, {required this.isEnabled});
 }
 
+final class AnalysisBreakdownToggle extends DataAnalysisAnalyticsEvent {
+  final AttendanceRosterAudienceView audience;
+  final bool isExpanded;
+
+  @override
+  String get objectAction => 'breakdown_toggle';
+
+  @override
+  Json get properties => {
+    'audience_view': audience.name,
+    'is_expanded': isExpanded,
+  };
+
+  const AnalysisBreakdownToggle(this.audience, {required this.isExpanded});
+}
+
 final class AnalysisPersonLastAttendedTap extends DataAnalysisAnalyticsEvent {
   final String personId;
   final String meetingId;

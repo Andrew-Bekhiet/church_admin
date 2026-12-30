@@ -6,13 +6,10 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
-import 'package:church_admin/src/core/services/theming_service.dart';
 import 'package:church_admin/src/features/advanced_search/application/advanced_queries_metadata.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
-import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
-import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
@@ -27,11 +24,11 @@ import 'package:church_admin/src/features/history/domain/models/history_tracking
 import 'package:church_admin/src/features/history/presentation/widgets/history_property.dart';
 import 'package:church_admin/src/features/meetings/domain/group_edit/group_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/owner_meetings_view.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/relationships/persons_groups.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/admin_users.dart';
-import 'package:collection/collection.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -118,7 +115,7 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
           objectsController: _personsController,
         ),
       },
-      detailsBuilder: (context, group) => SliverList(
+      detailsBuilder: (_, group) => SliverList(
         delegate: SliverChildListDelegate(
           [
             ListTile(
@@ -143,49 +140,7 @@ class _ViewGroupState extends ConsumerState<ViewGroup> {
                 null => Text(texts.viewGroup.none),
               },
             ),
-            if ([
-                  ?group.defaultMeeting,
-                  ...?group.meetings,
-                ].firstWhereOrNull((m) => !m.isArchived)
-                case final defaultMeeting?)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: FilledButton.icon(
-                  style: Theme.of(context).largeFilledButtonStyle,
-                  icon: const Icon(Symbols.productivity),
-                  label: Text(
-                    texts.meetingDetails.recordAttendance(
-                      name: defaultMeeting.name,
-                    ),
-                  ),
-                  onPressed: () {
-                    AnalyticsService.I.track(EntityAttendanceRecordOpen(group));
-                    unawaited(
-                      RecordAttendanceRoute(
-                        meeting: defaultMeeting,
-                      ).push(context),
-                    );
-                  },
-                ),
-              ),
-            ListTile(
-              title: FilledButton.icon(
-                icon: const Icon(Symbols.query_stats),
-                label: Text(texts.viewGroup.statistics),
-                onPressed: () {
-                  AnalyticsService.I.track(EntityStatisticsOpen(group));
-                  unawaited(
-                    MeetingsAnalysisRoute(
-                      title: texts.meetingDetails.statisticsTitle(
-                        name: group.name,
-                      ),
-                      initialRangePreset: PastQuarterDateTimeRangePreset(),
-                      subject: GroupAnalysisSubject(group),
-                    ).push(context),
-                  );
-                },
-              ),
-            ),
+            OwnerMeetingsView.ofGroup(group),
             HistoryProperty(
               name: texts.meetingDetails.lastDataUpdate,
               trackedAs: TrackedHistory(HistoryKind.edit, group),
