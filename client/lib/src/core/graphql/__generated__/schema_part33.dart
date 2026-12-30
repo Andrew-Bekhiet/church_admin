@@ -1961,8 +1961,11 @@ class Input_HistoryMeetingDaysBoolExp {
     Input_UuidComparisonExp? meetingId,
     Input_IntComparisonExp? personsCount,
     Input_IntComparisonExp? servantsCount,
+    Input_IntArrayComparisonExp? servedStudyYears,
     Input_StudyYearsBoolExp? studyYear,
     Input_SmallintComparisonExp? studyYearId,
+    Input_IntArrayComparisonExp? studyYearsOfServedFemales,
+    Input_IntArrayComparisonExp? studyYearsOfServedMales,
     Input_IntComparisonExp? totalCount,
   }) => Input_HistoryMeetingDaysBoolExp._({
     if ($_and != null) r'_and': $_and,
@@ -1974,8 +1977,13 @@ class Input_HistoryMeetingDaysBoolExp {
     if (meetingId != null) r'meetingId': meetingId,
     if (personsCount != null) r'personsCount': personsCount,
     if (servantsCount != null) r'servantsCount': servantsCount,
+    if (servedStudyYears != null) r'servedStudyYears': servedStudyYears,
     if (studyYear != null) r'studyYear': studyYear,
     if (studyYearId != null) r'studyYearId': studyYearId,
+    if (studyYearsOfServedFemales != null)
+      r'studyYearsOfServedFemales': studyYearsOfServedFemales,
+    if (studyYearsOfServedMales != null)
+      r'studyYearsOfServedMales': studyYearsOfServedMales,
     if (totalCount != null) r'totalCount': totalCount,
   });
 
@@ -2057,6 +2065,14 @@ class Input_HistoryMeetingDaysBoolExp {
               (l$servantsCount as Map<String, dynamic>),
             );
     }
+    if (data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = data['servedStudyYears'];
+      result$data['servedStudyYears'] = l$servedStudyYears == null
+          ? null
+          : Input_IntArrayComparisonExp.fromJson(
+              (l$servedStudyYears as Map<String, dynamic>),
+            );
+    }
     if (data.containsKey('studyYear')) {
       final l$studyYear = data['studyYear'];
       result$data['studyYear'] = l$studyYear == null
@@ -2071,6 +2087,23 @@ class Input_HistoryMeetingDaysBoolExp {
           ? null
           : Input_SmallintComparisonExp.fromJson(
               (l$studyYearId as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('studyYearsOfServedFemales')) {
+      final l$studyYearsOfServedFemales = data['studyYearsOfServedFemales'];
+      result$data['studyYearsOfServedFemales'] =
+          l$studyYearsOfServedFemales == null
+          ? null
+          : Input_IntArrayComparisonExp.fromJson(
+              (l$studyYearsOfServedFemales as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('studyYearsOfServedMales')) {
+      final l$studyYearsOfServedMales = data['studyYearsOfServedMales'];
+      result$data['studyYearsOfServedMales'] = l$studyYearsOfServedMales == null
+          ? null
+          : Input_IntArrayComparisonExp.fromJson(
+              (l$studyYearsOfServedMales as Map<String, dynamic>),
             );
     }
     if (data.containsKey('totalCount')) {
@@ -2113,11 +2146,20 @@ class Input_HistoryMeetingDaysBoolExp {
   Input_IntComparisonExp? get servantsCount =>
       (_$data['servantsCount'] as Input_IntComparisonExp?);
 
+  Input_IntArrayComparisonExp? get servedStudyYears =>
+      (_$data['servedStudyYears'] as Input_IntArrayComparisonExp?);
+
   Input_StudyYearsBoolExp? get studyYear =>
       (_$data['studyYear'] as Input_StudyYearsBoolExp?);
 
   Input_SmallintComparisonExp? get studyYearId =>
       (_$data['studyYearId'] as Input_SmallintComparisonExp?);
+
+  Input_IntArrayComparisonExp? get studyYearsOfServedFemales =>
+      (_$data['studyYearsOfServedFemales'] as Input_IntArrayComparisonExp?);
+
+  Input_IntArrayComparisonExp? get studyYearsOfServedMales =>
+      (_$data['studyYearsOfServedMales'] as Input_IntArrayComparisonExp?);
 
   Input_IntComparisonExp? get totalCount =>
       (_$data['totalCount'] as Input_IntComparisonExp?);
@@ -2160,6 +2202,10 @@ class Input_HistoryMeetingDaysBoolExp {
       final l$servantsCount = servantsCount;
       result$data['servantsCount'] = l$servantsCount?.toJson();
     }
+    if (_$data.containsKey('servedStudyYears')) {
+      final l$servedStudyYears = servedStudyYears;
+      result$data['servedStudyYears'] = l$servedStudyYears?.toJson();
+    }
     if (_$data.containsKey('studyYear')) {
       final l$studyYear = studyYear;
       result$data['studyYear'] = l$studyYear?.toJson();
@@ -2167,6 +2213,16 @@ class Input_HistoryMeetingDaysBoolExp {
     if (_$data.containsKey('studyYearId')) {
       final l$studyYearId = studyYearId;
       result$data['studyYearId'] = l$studyYearId?.toJson();
+    }
+    if (_$data.containsKey('studyYearsOfServedFemales')) {
+      final l$studyYearsOfServedFemales = studyYearsOfServedFemales;
+      result$data['studyYearsOfServedFemales'] = l$studyYearsOfServedFemales
+          ?.toJson();
+    }
+    if (_$data.containsKey('studyYearsOfServedMales')) {
+      final l$studyYearsOfServedMales = studyYearsOfServedMales;
+      result$data['studyYearsOfServedMales'] = l$studyYearsOfServedMales
+          ?.toJson();
     }
     if (_$data.containsKey('totalCount')) {
       final l$totalCount = totalCount;
@@ -2284,6 +2340,15 @@ class Input_HistoryMeetingDaysBoolExp {
     if (l$servantsCount != lOther$servantsCount) {
       return false;
     }
+    final l$servedStudyYears = servedStudyYears;
+    final lOther$servedStudyYears = other.servedStudyYears;
+    if (_$data.containsKey('servedStudyYears') !=
+        other._$data.containsKey('servedStudyYears')) {
+      return false;
+    }
+    if (l$servedStudyYears != lOther$servedStudyYears) {
+      return false;
+    }
     final l$studyYear = studyYear;
     final lOther$studyYear = other.studyYear;
     if (_$data.containsKey('studyYear') !=
@@ -2300,6 +2365,24 @@ class Input_HistoryMeetingDaysBoolExp {
       return false;
     }
     if (l$studyYearId != lOther$studyYearId) {
+      return false;
+    }
+    final l$studyYearsOfServedFemales = studyYearsOfServedFemales;
+    final lOther$studyYearsOfServedFemales = other.studyYearsOfServedFemales;
+    if (_$data.containsKey('studyYearsOfServedFemales') !=
+        other._$data.containsKey('studyYearsOfServedFemales')) {
+      return false;
+    }
+    if (l$studyYearsOfServedFemales != lOther$studyYearsOfServedFemales) {
+      return false;
+    }
+    final l$studyYearsOfServedMales = studyYearsOfServedMales;
+    final lOther$studyYearsOfServedMales = other.studyYearsOfServedMales;
+    if (_$data.containsKey('studyYearsOfServedMales') !=
+        other._$data.containsKey('studyYearsOfServedMales')) {
+      return false;
+    }
+    if (l$studyYearsOfServedMales != lOther$studyYearsOfServedMales) {
       return false;
     }
     final l$totalCount = totalCount;
@@ -2325,8 +2408,11 @@ class Input_HistoryMeetingDaysBoolExp {
     final l$meetingId = meetingId;
     final l$personsCount = personsCount;
     final l$servantsCount = servantsCount;
+    final l$servedStudyYears = servedStudyYears;
     final l$studyYear = studyYear;
     final l$studyYearId = studyYearId;
+    final l$studyYearsOfServedFemales = studyYearsOfServedFemales;
+    final l$studyYearsOfServedMales = studyYearsOfServedMales;
     final l$totalCount = totalCount;
     return Object.hashAll([
       _$data.containsKey('_and')
@@ -2346,8 +2432,15 @@ class Input_HistoryMeetingDaysBoolExp {
       _$data.containsKey('meetingId') ? l$meetingId : const {},
       _$data.containsKey('personsCount') ? l$personsCount : const {},
       _$data.containsKey('servantsCount') ? l$servantsCount : const {},
+      _$data.containsKey('servedStudyYears') ? l$servedStudyYears : const {},
       _$data.containsKey('studyYear') ? l$studyYear : const {},
       _$data.containsKey('studyYearId') ? l$studyYearId : const {},
+      _$data.containsKey('studyYearsOfServedFemales')
+          ? l$studyYearsOfServedFemales
+          : const {},
+      _$data.containsKey('studyYearsOfServedMales')
+          ? l$studyYearsOfServedMales
+          : const {},
       _$data.containsKey('totalCount') ? l$totalCount : const {},
     ]);
   }
@@ -2372,8 +2465,11 @@ abstract class CopyWith_Input_HistoryMeetingDaysBoolExp<TRes> {
     Input_UuidComparisonExp? meetingId,
     Input_IntComparisonExp? personsCount,
     Input_IntComparisonExp? servantsCount,
+    Input_IntArrayComparisonExp? servedStudyYears,
     Input_StudyYearsBoolExp? studyYear,
     Input_SmallintComparisonExp? studyYearId,
+    Input_IntArrayComparisonExp? studyYearsOfServedFemales,
+    Input_IntArrayComparisonExp? studyYearsOfServedMales,
     Input_IntComparisonExp? totalCount,
   });
   TRes $_and(
@@ -2403,451 +2499,10 @@ abstract class CopyWith_Input_HistoryMeetingDaysBoolExp<TRes> {
   CopyWith_Input_UuidComparisonExp<TRes> get meetingId;
   CopyWith_Input_IntComparisonExp<TRes> get personsCount;
   CopyWith_Input_IntComparisonExp<TRes> get servantsCount;
+  CopyWith_Input_IntArrayComparisonExp<TRes> get servedStudyYears;
   CopyWith_Input_StudyYearsBoolExp<TRes> get studyYear;
   CopyWith_Input_SmallintComparisonExp<TRes> get studyYearId;
+  CopyWith_Input_IntArrayComparisonExp<TRes> get studyYearsOfServedFemales;
+  CopyWith_Input_IntArrayComparisonExp<TRes> get studyYearsOfServedMales;
   CopyWith_Input_IntComparisonExp<TRes> get totalCount;
-}
-
-class _CopyWithImpl_Input_HistoryMeetingDaysBoolExp<TRes>
-    implements CopyWith_Input_HistoryMeetingDaysBoolExp<TRes> {
-  _CopyWithImpl_Input_HistoryMeetingDaysBoolExp(this._instance, this._then);
-
-  final Input_HistoryMeetingDaysBoolExp _instance;
-
-  final TRes Function(Input_HistoryMeetingDaysBoolExp) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? $_and = _undefined,
-    Object? $_not = _undefined,
-    Object? $_or = _undefined,
-    Object? day = _undefined,
-    Object? gender = _undefined,
-    Object? meeting = _undefined,
-    Object? meetingId = _undefined,
-    Object? personsCount = _undefined,
-    Object? servantsCount = _undefined,
-    Object? studyYear = _undefined,
-    Object? studyYearId = _undefined,
-    Object? totalCount = _undefined,
-  }) => _then(
-    Input_HistoryMeetingDaysBoolExp._({
-      ..._instance._$data,
-      if ($_and != _undefined)
-        '_and': ($_and as List<Input_HistoryMeetingDaysBoolExp>?),
-      if ($_not != _undefined)
-        '_not': ($_not as Input_HistoryMeetingDaysBoolExp?),
-      if ($_or != _undefined)
-        '_or': ($_or as List<Input_HistoryMeetingDaysBoolExp>?),
-      if (day != _undefined) 'day': (day as Input_DateComparisonExp?),
-      if (gender != _undefined)
-        'gender': (gender as Input_BooleanComparisonExp?),
-      if (meeting != _undefined)
-        'meeting': (meeting as Input_HistoryMeetingsBoolExp?),
-      if (meetingId != _undefined)
-        'meetingId': (meetingId as Input_UuidComparisonExp?),
-      if (personsCount != _undefined)
-        'personsCount': (personsCount as Input_IntComparisonExp?),
-      if (servantsCount != _undefined)
-        'servantsCount': (servantsCount as Input_IntComparisonExp?),
-      if (studyYear != _undefined)
-        'studyYear': (studyYear as Input_StudyYearsBoolExp?),
-      if (studyYearId != _undefined)
-        'studyYearId': (studyYearId as Input_SmallintComparisonExp?),
-      if (totalCount != _undefined)
-        'totalCount': (totalCount as Input_IntComparisonExp?),
-    }),
-  );
-
-  TRes $_and(
-    Iterable<Input_HistoryMeetingDaysBoolExp>? Function(
-      Iterable<
-        CopyWith_Input_HistoryMeetingDaysBoolExp<
-          Input_HistoryMeetingDaysBoolExp
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    $_and: _fn(
-      _instance.$_and?.map(
-        (e) => CopyWith_Input_HistoryMeetingDaysBoolExp(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_HistoryMeetingDaysBoolExp<TRes> get $_not {
-    final local$$_not = _instance.$_not;
-    return local$$_not == null
-        ? CopyWith_Input_HistoryMeetingDaysBoolExp.stub(_then(_instance))
-        : CopyWith_Input_HistoryMeetingDaysBoolExp(
-            local$$_not,
-            (e) => call($_not: e),
-          );
-  }
-
-  TRes $_or(
-    Iterable<Input_HistoryMeetingDaysBoolExp>? Function(
-      Iterable<
-        CopyWith_Input_HistoryMeetingDaysBoolExp<
-          Input_HistoryMeetingDaysBoolExp
-        >
-      >?,
-    )
-    _fn,
-  ) => call(
-    $_or: _fn(
-      _instance.$_or?.map(
-        (e) => CopyWith_Input_HistoryMeetingDaysBoolExp(e, (i) => i),
-      ),
-    )?.toList(),
-  );
-
-  CopyWith_Input_DateComparisonExp<TRes> get day {
-    final local$day = _instance.day;
-    return local$day == null
-        ? CopyWith_Input_DateComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_DateComparisonExp(local$day, (e) => call(day: e));
-  }
-
-  CopyWith_Input_BooleanComparisonExp<TRes> get gender {
-    final local$gender = _instance.gender;
-    return local$gender == null
-        ? CopyWith_Input_BooleanComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_BooleanComparisonExp(
-            local$gender,
-            (e) => call(gender: e),
-          );
-  }
-
-  CopyWith_Input_HistoryMeetingsBoolExp<TRes> get meeting {
-    final local$meeting = _instance.meeting;
-    return local$meeting == null
-        ? CopyWith_Input_HistoryMeetingsBoolExp.stub(_then(_instance))
-        : CopyWith_Input_HistoryMeetingsBoolExp(
-            local$meeting,
-            (e) => call(meeting: e),
-          );
-  }
-
-  CopyWith_Input_UuidComparisonExp<TRes> get meetingId {
-    final local$meetingId = _instance.meetingId;
-    return local$meetingId == null
-        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_UuidComparisonExp(
-            local$meetingId,
-            (e) => call(meetingId: e),
-          );
-  }
-
-  CopyWith_Input_IntComparisonExp<TRes> get personsCount {
-    final local$personsCount = _instance.personsCount;
-    return local$personsCount == null
-        ? CopyWith_Input_IntComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_IntComparisonExp(
-            local$personsCount,
-            (e) => call(personsCount: e),
-          );
-  }
-
-  CopyWith_Input_IntComparisonExp<TRes> get servantsCount {
-    final local$servantsCount = _instance.servantsCount;
-    return local$servantsCount == null
-        ? CopyWith_Input_IntComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_IntComparisonExp(
-            local$servantsCount,
-            (e) => call(servantsCount: e),
-          );
-  }
-
-  CopyWith_Input_StudyYearsBoolExp<TRes> get studyYear {
-    final local$studyYear = _instance.studyYear;
-    return local$studyYear == null
-        ? CopyWith_Input_StudyYearsBoolExp.stub(_then(_instance))
-        : CopyWith_Input_StudyYearsBoolExp(
-            local$studyYear,
-            (e) => call(studyYear: e),
-          );
-  }
-
-  CopyWith_Input_SmallintComparisonExp<TRes> get studyYearId {
-    final local$studyYearId = _instance.studyYearId;
-    return local$studyYearId == null
-        ? CopyWith_Input_SmallintComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_SmallintComparisonExp(
-            local$studyYearId,
-            (e) => call(studyYearId: e),
-          );
-  }
-
-  CopyWith_Input_IntComparisonExp<TRes> get totalCount {
-    final local$totalCount = _instance.totalCount;
-    return local$totalCount == null
-        ? CopyWith_Input_IntComparisonExp.stub(_then(_instance))
-        : CopyWith_Input_IntComparisonExp(
-            local$totalCount,
-            (e) => call(totalCount: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_HistoryMeetingDaysBoolExp<TRes>
-    implements CopyWith_Input_HistoryMeetingDaysBoolExp<TRes> {
-  _CopyWithStubImpl_Input_HistoryMeetingDaysBoolExp(this._res);
-
-  TRes _res;
-
-  call({
-    List<Input_HistoryMeetingDaysBoolExp>? $_and,
-    Input_HistoryMeetingDaysBoolExp? $_not,
-    List<Input_HistoryMeetingDaysBoolExp>? $_or,
-    Input_DateComparisonExp? day,
-    Input_BooleanComparisonExp? gender,
-    Input_HistoryMeetingsBoolExp? meeting,
-    Input_UuidComparisonExp? meetingId,
-    Input_IntComparisonExp? personsCount,
-    Input_IntComparisonExp? servantsCount,
-    Input_StudyYearsBoolExp? studyYear,
-    Input_SmallintComparisonExp? studyYearId,
-    Input_IntComparisonExp? totalCount,
-  }) => _res;
-
-  $_and(_fn) => _res;
-
-  CopyWith_Input_HistoryMeetingDaysBoolExp<TRes> get $_not =>
-      CopyWith_Input_HistoryMeetingDaysBoolExp.stub(_res);
-
-  $_or(_fn) => _res;
-
-  CopyWith_Input_DateComparisonExp<TRes> get day =>
-      CopyWith_Input_DateComparisonExp.stub(_res);
-
-  CopyWith_Input_BooleanComparisonExp<TRes> get gender =>
-      CopyWith_Input_BooleanComparisonExp.stub(_res);
-
-  CopyWith_Input_HistoryMeetingsBoolExp<TRes> get meeting =>
-      CopyWith_Input_HistoryMeetingsBoolExp.stub(_res);
-
-  CopyWith_Input_UuidComparisonExp<TRes> get meetingId =>
-      CopyWith_Input_UuidComparisonExp.stub(_res);
-
-  CopyWith_Input_IntComparisonExp<TRes> get personsCount =>
-      CopyWith_Input_IntComparisonExp.stub(_res);
-
-  CopyWith_Input_IntComparisonExp<TRes> get servantsCount =>
-      CopyWith_Input_IntComparisonExp.stub(_res);
-
-  CopyWith_Input_StudyYearsBoolExp<TRes> get studyYear =>
-      CopyWith_Input_StudyYearsBoolExp.stub(_res);
-
-  CopyWith_Input_SmallintComparisonExp<TRes> get studyYearId =>
-      CopyWith_Input_SmallintComparisonExp.stub(_res);
-
-  CopyWith_Input_IntComparisonExp<TRes> get totalCount =>
-      CopyWith_Input_IntComparisonExp.stub(_res);
-}
-
-class Input_HistoryMeetingDaysMaxOrderBy {
-  factory Input_HistoryMeetingDaysMaxOrderBy({
-    Enum_OrderBy? day,
-    Enum_OrderBy? meetingId,
-    Enum_OrderBy? personsCount,
-    Enum_OrderBy? servantsCount,
-    Enum_OrderBy? studyYearId,
-    Enum_OrderBy? totalCount,
-  }) => Input_HistoryMeetingDaysMaxOrderBy._({
-    if (day != null) r'day': day,
-    if (meetingId != null) r'meetingId': meetingId,
-    if (personsCount != null) r'personsCount': personsCount,
-    if (servantsCount != null) r'servantsCount': servantsCount,
-    if (studyYearId != null) r'studyYearId': studyYearId,
-    if (totalCount != null) r'totalCount': totalCount,
-  });
-
-  Input_HistoryMeetingDaysMaxOrderBy._(this._$data);
-
-  factory Input_HistoryMeetingDaysMaxOrderBy.fromJson(
-    Map<String, dynamic> data,
-  ) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('day')) {
-      final l$day = data['day'];
-      result$data['day'] = l$day == null
-          ? null
-          : fromJson_Enum_OrderBy((l$day as String));
-    }
-    if (data.containsKey('meetingId')) {
-      final l$meetingId = data['meetingId'];
-      result$data['meetingId'] = l$meetingId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$meetingId as String));
-    }
-    if (data.containsKey('personsCount')) {
-      final l$personsCount = data['personsCount'];
-      result$data['personsCount'] = l$personsCount == null
-          ? null
-          : fromJson_Enum_OrderBy((l$personsCount as String));
-    }
-    if (data.containsKey('servantsCount')) {
-      final l$servantsCount = data['servantsCount'];
-      result$data['servantsCount'] = l$servantsCount == null
-          ? null
-          : fromJson_Enum_OrderBy((l$servantsCount as String));
-    }
-    if (data.containsKey('studyYearId')) {
-      final l$studyYearId = data['studyYearId'];
-      result$data['studyYearId'] = l$studyYearId == null
-          ? null
-          : fromJson_Enum_OrderBy((l$studyYearId as String));
-    }
-    if (data.containsKey('totalCount')) {
-      final l$totalCount = data['totalCount'];
-      result$data['totalCount'] = l$totalCount == null
-          ? null
-          : fromJson_Enum_OrderBy((l$totalCount as String));
-    }
-    return Input_HistoryMeetingDaysMaxOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get day => (_$data['day'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get meetingId => (_$data['meetingId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get personsCount => (_$data['personsCount'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get servantsCount => (_$data['servantsCount'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get studyYearId => (_$data['studyYearId'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get totalCount => (_$data['totalCount'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('day')) {
-      final l$day = day;
-      result$data['day'] = l$day == null ? null : toJson_Enum_OrderBy(l$day);
-    }
-    if (_$data.containsKey('meetingId')) {
-      final l$meetingId = meetingId;
-      result$data['meetingId'] = l$meetingId == null
-          ? null
-          : toJson_Enum_OrderBy(l$meetingId);
-    }
-    if (_$data.containsKey('personsCount')) {
-      final l$personsCount = personsCount;
-      result$data['personsCount'] = l$personsCount == null
-          ? null
-          : toJson_Enum_OrderBy(l$personsCount);
-    }
-    if (_$data.containsKey('servantsCount')) {
-      final l$servantsCount = servantsCount;
-      result$data['servantsCount'] = l$servantsCount == null
-          ? null
-          : toJson_Enum_OrderBy(l$servantsCount);
-    }
-    if (_$data.containsKey('studyYearId')) {
-      final l$studyYearId = studyYearId;
-      result$data['studyYearId'] = l$studyYearId == null
-          ? null
-          : toJson_Enum_OrderBy(l$studyYearId);
-    }
-    if (_$data.containsKey('totalCount')) {
-      final l$totalCount = totalCount;
-      result$data['totalCount'] = l$totalCount == null
-          ? null
-          : toJson_Enum_OrderBy(l$totalCount);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_HistoryMeetingDaysMaxOrderBy<
-    Input_HistoryMeetingDaysMaxOrderBy
-  >
-  get copyWith => CopyWith_Input_HistoryMeetingDaysMaxOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_HistoryMeetingDaysMaxOrderBy ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$day = day;
-    final lOther$day = other.day;
-    if (_$data.containsKey('day') != other._$data.containsKey('day')) {
-      return false;
-    }
-    if (l$day != lOther$day) {
-      return false;
-    }
-    final l$meetingId = meetingId;
-    final lOther$meetingId = other.meetingId;
-    if (_$data.containsKey('meetingId') !=
-        other._$data.containsKey('meetingId')) {
-      return false;
-    }
-    if (l$meetingId != lOther$meetingId) {
-      return false;
-    }
-    final l$personsCount = personsCount;
-    final lOther$personsCount = other.personsCount;
-    if (_$data.containsKey('personsCount') !=
-        other._$data.containsKey('personsCount')) {
-      return false;
-    }
-    if (l$personsCount != lOther$personsCount) {
-      return false;
-    }
-    final l$servantsCount = servantsCount;
-    final lOther$servantsCount = other.servantsCount;
-    if (_$data.containsKey('servantsCount') !=
-        other._$data.containsKey('servantsCount')) {
-      return false;
-    }
-    if (l$servantsCount != lOther$servantsCount) {
-      return false;
-    }
-    final l$studyYearId = studyYearId;
-    final lOther$studyYearId = other.studyYearId;
-    if (_$data.containsKey('studyYearId') !=
-        other._$data.containsKey('studyYearId')) {
-      return false;
-    }
-    if (l$studyYearId != lOther$studyYearId) {
-      return false;
-    }
-    final l$totalCount = totalCount;
-    final lOther$totalCount = other.totalCount;
-    if (_$data.containsKey('totalCount') !=
-        other._$data.containsKey('totalCount')) {
-      return false;
-    }
-    if (l$totalCount != lOther$totalCount) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$day = day;
-    final l$meetingId = meetingId;
-    final l$personsCount = personsCount;
-    final l$servantsCount = servantsCount;
-    final l$studyYearId = studyYearId;
-    final l$totalCount = totalCount;
-    return Object.hashAll([
-      _$data.containsKey('day') ? l$day : const {},
-      _$data.containsKey('meetingId') ? l$meetingId : const {},
-      _$data.containsKey('personsCount') ? l$personsCount : const {},
-      _$data.containsKey('servantsCount') ? l$servantsCount : const {},
-      _$data.containsKey('studyYearId') ? l$studyYearId : const {},
-      _$data.containsKey('totalCount') ? l$totalCount : const {},
-    ]);
-  }
 }

@@ -1,0 +1,3 @@
+table:
+  name: attendance_datetime_limit
+  schema: history

@@ -10,7 +10,7 @@ import 'package:church_admin/src/features/attendance/application/record_attendan
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
-import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
@@ -81,9 +81,9 @@ final class RecordAttendanceFixture {
             : [
                 MeetingAttendanceSummary(
                   meeting: meeting,
-                  demographics: recordedDays
+                  days: recordedDays
                       .map(
-                        (d) => MeetingDayDemographicCounts(
+                        (d) => MeetingDay(
                           day: d,
                           personsCount: 1,
                           servantsCount: 0,

@@ -1,6 +1,6 @@
 import 'package:calendar_date_picker2/calendar_date_picker2.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/body/record_attendance_loaded_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/select_meeting_bottom_sheet.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';

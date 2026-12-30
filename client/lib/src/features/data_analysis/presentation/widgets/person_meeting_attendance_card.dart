@@ -6,7 +6,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/core/utils/date_time_extensions.dart';
-import 'package:church_admin/src/features/data_analysis/domain/models/class_attendance_rate.dart';
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_grid.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_kpi_tile.dart';
@@ -33,7 +33,7 @@ class PersonMeetingAttendanceCard extends ConsumerWidget {
       : analysis.meeting.name;
 
   String get _percentLabel =>
-      '${(analysis.percent * ClassAttendanceRate.percentScale).toStringAsFixed(1).replaceAll('.0', '')}%';
+      '${(analysis.percent * AttendanceCounts.percentScale).toStringAsFixed(1).replaceAll('.0', '')}%';
 
   DateTime? get _absenceSince {
     final streak = analysis.absenceStreak;

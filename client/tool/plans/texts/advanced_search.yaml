@@ -1,8 +1,0 @@
-keys:
-  presentation/screens/advanced_search_screen.dart:
-    إضافة ترتيب: advancedSearch.screen.addOrderBy
-  presentation/widgets/arrangement_sort_section.dart:
-    إضافة ترتيب: advancedSearch.arrangementSort.add
-rewritten:
-  ^ال: not a text, ArabicSpelling cuts the article
-  ل: not a text, ArabicSpelling cuts the article

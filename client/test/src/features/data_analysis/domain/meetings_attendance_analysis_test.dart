@@ -1,7 +1,6 @@
-import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -14,21 +13,15 @@ void main() {
     isArchived: false,
   );
 
-  MeetingDayDemographicCounts demographic(
-    DateTime d, {
+  MeetingDay makeMeetingDay(
+    DateTime day, {
     int persons = 0,
     int servants = 0,
-    int? studyYearId,
-    Gender gender = Gender.any,
-    String? studyYearName,
-  }) => MeetingDayDemographicCounts(
-    day: d,
+  }) => MeetingDay(
+    day: day,
     personsCount: persons,
     servantsCount: servants,
     totalCount: persons + servants,
-    studyYearId: studyYearId,
-    gender: gender,
-    studyYearName: studyYearName,
   );
 
   final d1 = DateTime(2026, 6);
@@ -36,7 +29,7 @@ void main() {
   final d3 = DateTime(2026, 6, 15);
 
   group('MeetingAttendanceSummary', () {
-    test('empty demographics yields zeroed metrics', () {
+    test('a meeting never held has zeroed metrics', () {
       final summary = MeetingAttendanceSummary(
         meeting: const Meeting(
           id: 'm1',
@@ -44,7 +37,7 @@ void main() {
           audience: MeetingAudience.onlyPersons,
           isArchived: false,
         ),
-        demographics: [],
+        days: [],
       );
 
       expect(summary.heldCount, 0);
@@ -54,14 +47,14 @@ void main() {
       expect(summary.latestDay, isNull);
     });
 
-    test('rolls up demographics into days, summed per day', () {
+    test('sums the rows of the same day into one day', () {
       final summary = MeetingAttendanceSummary(
         meeting: meeting('m1', 'اجتماع'),
-        demographics: [
-          demographic(d1, persons: 3, studyYearId: 1),
-          demographic(d1, persons: 1, servants: 1, studyYearId: 2),
-          demographic(d2, persons: 2, servants: 1),
-          demographic(d3, persons: 6, servants: 2),
+        days: [
+          makeMeetingDay(d1, persons: 3),
+          makeMeetingDay(d1, persons: 1, servants: 1),
+          makeMeetingDay(d2, persons: 2, servants: 1),
+          makeMeetingDay(d3, persons: 6, servants: 2),
         ],
       );
 
@@ -82,16 +75,16 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
-            demographics: [
-              demographic(d1, persons: 5),
-              demographic(d2, persons: 3),
+            days: [
+              makeMeetingDay(d3, persons: 4),
+              makeMeetingDay(d1, persons: 5),
             ],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
-            demographics: [
-              demographic(d1, persons: 2),
-              demographic(d3, persons: 4),
+            days: [
+              makeMeetingDay(d2, persons: 3),
+              makeMeetingDay(d1, persons: 2),
             ],
           ),
         ],
@@ -116,11 +109,11 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'أول'),
-            demographics: [demographic(d1, persons: 5, servants: 1)],
+            days: [makeMeetingDay(d1, persons: 5, servants: 1)],
           ),
           MeetingAttendanceSummary(
             meeting: meeting('m2', 'ثانٍ'),
-            demographics: [demographic(d1, persons: 2, servants: 3)],
+            days: [makeMeetingDay(d1, persons: 2, servants: 3)],
           ),
         ],
       );
@@ -137,7 +130,7 @@ void main() {
         meetings: [
           MeetingAttendanceSummary(
             meeting: meeting('m1', 'اجتماع'),
-            demographics: [demographic(d1, persons: 3)],
+            days: [makeMeetingDay(d1, persons: 3)],
           ),
         ],
       );
@@ -156,98 +149,6 @@ void main() {
       expect(analysis.latestDay, isNull);
       expect(analysis.peakDay, isNull);
       expect(analysis.hasMeetingBreakdown, isFalse);
-    });
-
-    test(
-      'demographicBreakdown sums per study year + gender across meetings',
-      () {
-        final analysis = MeetingsAttendanceAnalysis(
-          title: 'خدمة',
-          meetings: [
-            MeetingAttendanceSummary(
-              meeting: meeting('m1', 'أول'),
-              demographics: [
-                demographic(
-                  d1,
-                  persons: 5,
-                  studyYearId: 1,
-                  gender: Gender.male,
-                  studyYearName: 'أولى',
-                ),
-                demographic(
-                  d1,
-                  persons: 3,
-                  studyYearId: 2,
-                  gender: Gender.female,
-                ),
-              ],
-            ),
-            MeetingAttendanceSummary(
-              meeting: meeting('m2', 'ثانٍ'),
-              demographics: [
-                demographic(
-                  d2,
-                  persons: 2,
-                  studyYearId: 1,
-                  gender: Gender.male,
-                  studyYearName: 'أولى',
-                ),
-              ],
-            ),
-          ],
-        );
-
-        final breakdown = analysis.demographicBreakdown;
-        expect(breakdown, hasLength(2));
-        expect(breakdown.first.studyYearId, 1);
-        expect(breakdown.first.studyYearName, 'أولى');
-        expect(breakdown.first.totalCount, 7);
-        expect(breakdown.last.studyYearId, 2);
-        expect(breakdown.last.totalCount, 3);
-        expect(analysis.hasDemographicBreakdown, isTrue);
-      },
-    );
-
-    test(
-      'within a study year, boys come first, then girls, then both',
-      () {
-        final analysis = MeetingsAttendanceAnalysis(
-          title: 'خدمة',
-          meetings: [
-            MeetingAttendanceSummary(
-              meeting: meeting('m1', 'أول'),
-              demographics: [
-                for (final gender in [Gender.any, Gender.female, Gender.male])
-                  demographic(d1, persons: 1, studyYearId: 1, gender: gender),
-              ],
-            ),
-          ],
-        );
-
-        expect(analysis.demographicBreakdown.map((entry) => entry.gender), [
-          Gender.male,
-          Gender.female,
-          Gender.any,
-        ]);
-      },
-    );
-
-    test('a single demographic slice has no demographic breakdown', () {
-      final analysis = MeetingsAttendanceAnalysis(
-        title: 'فصل',
-        meetings: [
-          MeetingAttendanceSummary(
-            meeting: meeting('m1', 'اجتماع'),
-            demographics: [
-              demographic(d1, persons: 4, studyYearId: 1, gender: Gender.male),
-              demographic(d2, persons: 2, studyYearId: 1, gender: Gender.male),
-            ],
-          ),
-        ],
-      );
-
-      expect(analysis.demographicBreakdown, hasLength(1));
-      expect(analysis.hasDemographicBreakdown, isFalse);
     });
   });
 }
