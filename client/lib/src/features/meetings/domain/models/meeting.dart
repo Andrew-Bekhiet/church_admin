@@ -14,6 +14,7 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/multi_select_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/string_operator.dart';
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender_is_male_converter.dart';
 import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
@@ -140,6 +141,12 @@ class Meeting extends ViewableWithID
     if (serviceGender != Gender.any)
       t.entityKit.genderGroup(gender: serviceGender),
   ].join(' • ');
+
+  WholeScope get wholeScope {
+    final isOfService = group == null && groupId == null;
+
+    return isOfService ? WholeScope.service : WholeScope.group;
+  }
 
   @override
   String get typeName => AdvancedQueriesMetadata().meeting.name;
