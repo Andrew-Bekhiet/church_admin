@@ -14,6 +14,7 @@ enum UserPermission implements LabeledEnum {
   readAllData(icon: Symbols.visibility),
   writeAllData(icon: Symbols.edit),
   exportAllData(icon: Symbols.upload),
+  exportAllAttendance(icon: Symbols.upload_file),
   recordAllAttendance(icon: Symbols.productivity),
   recordAllServantsAttendance(icon: Symbols.productivity),
   deleteData(icon: Symbols.delete),

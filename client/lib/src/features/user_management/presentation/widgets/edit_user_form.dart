@@ -1,8 +1,8 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission_section.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
@@ -15,18 +15,23 @@ import 'package:church_admin/src/features/user_management/presentation/widgets/u
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_person_link_field.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/user_section_card.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
-class EditUserForm extends ConsumerWidget {
+class EditUserForm extends StatelessWidget {
   final UserEditIntent intent;
   final UserDraft draft;
+  final User? caller;
 
-  const EditUserForm({required this.intent, required this.draft, super.key});
+  const EditUserForm({
+    required this.intent,
+    required this.draft,
+    required this.caller,
+    super.key,
+  });
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final texts = Translations.of(context).userManagement;
     final theme = Theme.of(context);
     final cubit = context.read<UserFormCubit>();
@@ -35,8 +40,7 @@ class EditUserForm extends ConsumerWidget {
       CreateUser() => null,
     };
     final callerPermissions =
-        ref.read(authBlocProvider).currentUserData?.permissions ??
-        const PermissionsSet.empty();
+        caller?.permissions ?? const PermissionsSet.empty();
 
     return Column(
       spacing: 8,
@@ -110,6 +114,7 @@ class EditUserForm extends ConsumerWidget {
         ),
         EditAdminOnDataWidget(
           adminOn: draft.adminOn,
+          caller: caller,
           onAdminOnChanged: cubit.setAdminOn,
         ),
         const SizedBox(height: 80),

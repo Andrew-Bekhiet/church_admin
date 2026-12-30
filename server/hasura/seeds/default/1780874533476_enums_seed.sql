@@ -11,6 +11,7 @@ INSERT INTO auth.permissions (name) VALUES
 ('recoverDeleted'),
 ('deleteData'),
 ('exportAllData'),
+('exportAllAttendance'),
 ('screenCaptureNotifications'),
 ('changeDataChecks'),
 ('appMaintenance'),

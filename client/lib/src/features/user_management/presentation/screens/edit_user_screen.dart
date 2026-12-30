@@ -8,6 +8,8 @@ import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/save_refusal.dart';
 import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
@@ -68,7 +70,17 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
         body: BlocConsumer<UserFormCubit, UserFormState>(
           listener: _listenToFormState,
           builder: (_, state) => SingleChildScrollView(
-            child: EditUserForm(intent: widget.intent, draft: state.draft),
+            child: BlocBuilder<AuthBloc, AuthState>(
+              bloc: ref.read(authBlocProvider),
+              builder: (_, authState) => EditUserForm(
+                intent: widget.intent,
+                draft: state.draft,
+                caller: switch (authState.unwrapped) {
+                  AuthAuthenticated(:final userData) => userData,
+                  _ => null,
+                },
+              ),
+            ),
           ),
         ),
         floatingActionButton: BlocBuilder<UserFormCubit, UserFormState>(

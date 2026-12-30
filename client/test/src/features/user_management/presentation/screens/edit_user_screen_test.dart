@@ -1,3 +1,4 @@
+import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -5,6 +6,8 @@ import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/invitations_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/user_permissions_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
+import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
@@ -41,15 +44,28 @@ class _MockUserPermissionsDAO extends Mock implements UserPermissionsDAO {}
 class _MockInvitationsDAO extends Mock implements InvitationsDAO {}
 
 void main() {
+  const manager = User(
+    uid: 'manager',
+    name: 'مدير',
+    permissions: PermissionsSet.fromSet({UserPermission.manageAllUsers}),
+  );
+
   setUp(() {
     final authBloc = MockAuthBloc();
-    when(() => authBloc.currentUserData).thenReturn(
-      const User(
-        uid: 'manager',
-        name: 'مدير',
-        permissions: PermissionsSet.fromSet({UserPermission.manageAllUsers}),
+    whenListen(
+      authBloc,
+      const Stream<AuthState>.empty(),
+      initialState: const AuthAuthenticated(
+        authUser: AuthUser(
+          uid: 'manager-auth-id',
+          email: 'manager@example.com',
+          emailVerified: true,
+          idToken: 'token',
+        ),
+        userData: manager,
       ),
     );
+    when(() => authBloc.currentUserData).thenReturn(manager);
     final database = MockDatabaseService();
     when(() => database.users).thenReturn(_MockUsersDAO());
     when(() => database.userPermissions).thenReturn(_MockUserPermissionsDAO());

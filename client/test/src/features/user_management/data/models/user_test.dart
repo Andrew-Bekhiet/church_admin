@@ -1,7 +1,13 @@
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -58,6 +64,112 @@ void main() {
 
     test('treats a user fetched without a type as human', () {
       expect(userOfType(null).userType, UserType.human);
+    });
+  });
+
+  group('giving the permission to export attendance', () {
+    const service = Service(id: 'service', name: 'خدمة');
+    const group = Group(id: 'group', name: 'مجموعة');
+    final second = StudyYear(order: 2, name: 'ثانية ابتدائي');
+    final third = StudyYear(order: 3, name: 'ثالثة ابتدائي');
+    const ownService = AdminOnData(
+      permissionId: 'own',
+      service: service,
+      serviceAdminOnUsers: true,
+      serviceAllowExportAttendance: true,
+    );
+    const ownGroup = AdminOnData(
+      permissionId: 'own',
+      group: group,
+      groupAdminOnUsers: true,
+      groupAllowExportAttendance: true,
+    );
+    const wholeService = AdminOnData(permissionId: 'given', service: service);
+    const givenGroup = AdminOnData(permissionId: 'given', group: group);
+
+    for (final (description, own, given, canGive) in [
+      ('in the same service is allowed', ownService, wholeService, true),
+      ('in the same group is allowed', ownGroup, givenGroup, true),
+      (
+        'in another service is refused',
+        ownService,
+        const AdminOnData(
+          permissionId: 'given',
+          service: Service(id: 'other', name: 'خدمة أخرى'),
+        ),
+        false,
+      ),
+      (
+        'in another group is refused',
+        ownGroup,
+        const AdminOnData(
+          permissionId: 'given',
+          group: Group(id: 'other', name: 'مجموعة أخرى'),
+        ),
+        false,
+      ),
+      (
+        'without managing the users there is refused',
+        ownService.copyWith(serviceAdminOnUsers: false),
+        wholeService,
+        false,
+      ),
+      (
+        'without having it there is refused',
+        ownService.copyWith(serviceAllowExportAttendance: false),
+        wholeService,
+        false,
+      ),
+      (
+        'on the only study year managed is allowed',
+        ownService.copyWith(serviceStudyYearData: second),
+        wholeService.copyWith(serviceStudyYearData: second),
+        true,
+      ),
+      (
+        'on another study year is refused',
+        ownService.copyWith(serviceStudyYearData: second),
+        wholeService.copyWith(serviceStudyYearData: third),
+        false,
+      ),
+      (
+        'on every study year is refused to a manager of one',
+        ownService.copyWith(serviceStudyYearData: second),
+        wholeService,
+        false,
+      ),
+      (
+        'on boys and girls is refused to a manager of girls',
+        ownService.copyWith(serviceGender: Gender.female),
+        wholeService,
+        false,
+      ),
+    ]) {
+      test(description, () {
+        final manager = User(uid: 'manager', name: 'أمين', adminOn: [own]);
+
+        expect(
+          manager.canGiveAttendanceExportOn(
+            UserAdminScope.fromAdminOnData(given),
+          ),
+          canGive,
+        );
+      });
+    }
+
+    test('anywhere is allowed to a manager of all users', () {
+      const manager = User(
+        uid: 'manager',
+        name: 'أمين',
+        permissions: PermissionsSet.fromSet({UserPermission.manageAllUsers}),
+      );
+
+      expect(
+        manager.canGiveAttendanceExportOn(
+          UserAdminScope.fromAdminOnData(wholeService),
+        ),
+        isTrue,
+      );
     });
   });
 

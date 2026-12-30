@@ -2196,7 +2196,7 @@ class Translations$userManagement$ar_EG {
   late final Translations$userManagement$userType$ar_EG userType =
       Translations$userManagement$userType$ar_EG._(_root);
 
-  /// ar-EG: '(approved) {حساب مفعل} (manageAllUsers) {إدارة جميع الخدام} (onboardUsers) {إضافة حسابات الخدام} (readAllData) {رؤية جميع البيانات} (writeAllData) {تعديل جميع البيانات} (exportAllData) {تصدير جميع البيانات} (recordAllAttendance) {تسجيل الحضور لجميع المخدومين} (recordAllServantsAttendance) {تسجيل الحضور لجميع الخدام} (deleteData) {حذف البيانات} (recoverDeleted) {استرجاع المحذوفات} (changeDataChecks) {تعديل حالة اكتمال البيانات} (manageFingerprintIds) {إدارة أرقام البصمة} (appMaintenance) {صيانة التطبيق} (screenCaptureNotifications) {استلام إشعارات تصوير الشاشة}'
+  /// ar-EG: '(approved) {حساب مفعل} (manageAllUsers) {إدارة جميع الخدام} (onboardUsers) {إضافة حسابات الخدام} (readAllData) {رؤية جميع البيانات} (writeAllData) {تعديل جميع البيانات} (exportAllData) {تصدير جميع البيانات} (exportAllAttendance) {تصدير حضور جميع الاجتماعات} (recordAllAttendance) {تسجيل الحضور لجميع المخدومين} (recordAllServantsAttendance) {تسجيل الحضور لجميع الخدام} (deleteData) {حذف البيانات} (recoverDeleted) {استرجاع المحذوفات} (changeDataChecks) {تعديل حالة اكتمال البيانات} (manageFingerprintIds) {إدارة أرقام البصمة} (appMaintenance) {صيانة التطبيق} (screenCaptureNotifications) {استلام إشعارات تصوير الشاشة}'
   String permission({required UserPermission permission}) {
     switch (permission) {
       case UserPermission.approved:
@@ -2211,6 +2211,8 @@ class Translations$userManagement$ar_EG {
         return 'تعديل جميع البيانات';
       case UserPermission.exportAllData:
         return 'تصدير جميع البيانات';
+      case UserPermission.exportAllAttendance:
+        return 'تصدير حضور جميع الاجتماعات';
       case UserPermission.recordAllAttendance:
         return 'تسجيل الحضور لجميع المخدومين';
       case UserPermission.recordAllServantsAttendance:
@@ -11634,6 +11636,9 @@ class Translations$userManagement$adminOnDataFields$ar_EG {
   /// ar-EG: 'يمكنه تصدير بيانات الخدمة'
   String get serviceAllowExport => 'يمكنه تصدير بيانات الخدمة';
 
+  /// ar-EG: 'يمكنه تصدير حضور الخدمة'
+  String get serviceAllowExportAttendance => 'يمكنه تصدير حضور الخدمة';
+
   /// ar-EG: 'يمكنه تعديل الخدمة'
   String get serviceAllowEdit => 'يمكنه تعديل الخدمة';
 
@@ -11660,6 +11665,9 @@ class Translations$userManagement$adminOnDataFields$ar_EG {
 
   /// ar-EG: 'يمكنه تصدير بيانات المجموعة'
   String get groupAllowExport => 'يمكنه تصدير بيانات المجموعة';
+
+  /// ar-EG: 'يمكنه تصدير حضور المجموعة'
+  String get groupAllowExportAttendance => 'يمكنه تصدير حضور المجموعة';
 
   /// ar-EG: 'يمكنه تعديل المجموعة'
   String get groupAllowEdit => 'يمكنه تعديل المجموعة';
@@ -12114,6 +12122,9 @@ class Translations$userManagement$adminOnDataIndicator$ar_EG {
   /// ar-EG: 'تصدير البيانات'
   String get export => 'تصدير البيانات';
 
+  /// ar-EG: 'تصدير الحضور'
+  String get exportAttendance => 'تصدير الحضور';
+
   /// ar-EG: 'تسجيل الحضور لجميع المخدومين'
   String get recordAttendance => 'تسجيل الحضور لجميع المخدومين';
 
@@ -12193,6 +12204,13 @@ class Translations$userManagement$adminScopePermissions$ar_EG {
   /// ar-EG: 'السماح بتصدير جميع البيانات داخل ال${objectLabel: String}'
   String exportSubtitle({required String objectLabel}) =>
       'السماح بتصدير جميع البيانات داخل ال${objectLabel}';
+
+  /// ar-EG: 'تصدير الحضور'
+  String get exportAttendanceTitle => 'تصدير الحضور';
+
+  /// ar-EG: 'السماح بتصدير حضور المخدومين والخدام في ال${objectLabel: String}'
+  String exportAttendanceSubtitle({required String objectLabel}) =>
+      'السماح بتصدير حضور المخدومين والخدام في ال${objectLabel}';
 
   /// ar-EG: 'رؤية وتعديل عائلات المخدومين'
   String get writeRelatedFamiliesTitle => 'رؤية وتعديل عائلات المخدومين';

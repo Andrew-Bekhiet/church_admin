@@ -8,6 +8,7 @@ adminOnDataFields:
   serviceStudyYearData: السنة الدراسية
   serviceGender: نوع المخدومين المسؤول عنهم
   serviceAllowExport: يمكنه تصدير بيانات الخدمة
+  serviceAllowExportAttendance: يمكنه تصدير حضور الخدمة
   serviceAllowEdit: يمكنه تعديل الخدمة
   serviceAllowRecordAttendance: يمكنه تسجيل الحضور للمخدومين بالخدمة
   serviceAllowRecordServantsAttendance: يمكنه تسجيل الحضور للخدام بالخدمة
@@ -16,6 +17,7 @@ adminOnDataFields:
   classes: الفصول
   group: المجموعة
   groupAllowExport: يمكنه تصدير بيانات المجموعة
+  groupAllowExportAttendance: يمكنه تصدير حضور المجموعة
   groupAllowEdit: يمكنه تعديل المجموعة
   groupAllowRecordAttendance: يمكنه تسجيل الحضور للمخدومين بالمجموعة
   groupAllowRecordServantsAttendance: يمكنه تسجيل الحضور للخدام بالمجموعة
@@ -110,6 +112,7 @@ permission(context=UserPermission, param=permission):
   readAllData: رؤية جميع البيانات
   writeAllData: تعديل جميع البيانات
   exportAllData: تصدير جميع البيانات
+  exportAllAttendance: تصدير حضور جميع الاجتماعات
   recordAllAttendance: تسجيل الحضور لجميع المخدومين
   recordAllServantsAttendance: تسجيل الحضور لجميع الخدام
   deleteData: حذف البيانات
@@ -156,6 +159,7 @@ adminOnDataIndicator:
   writeRelatedFamilies: رؤية وتعديل عائلات المخدومين
   edit: تعديل البيانات
   export: تصدير البيانات
+  exportAttendance: تصدير الحضور
   recordAttendance: تسجيل الحضور لجميع المخدومين
   recordServantsAttendance: تسجيل الحضور لجميع الخدام
   read: رؤية البيانات
@@ -177,6 +181,8 @@ adminScopePermissions:
   recordServantsAttendanceSubtitle: "السماح بتسجيل الحضور لجميع الخدام في ال${objectLabel: String}"
   exportTitle: تصدير البيانات
   exportSubtitle: "السماح بتصدير جميع البيانات داخل ال${objectLabel: String}"
+  exportAttendanceTitle: تصدير الحضور
+  exportAttendanceSubtitle: "السماح بتصدير حضور المخدومين والخدام في ال${objectLabel: String}"
   writeRelatedFamiliesTitle: رؤية وتعديل عائلات المخدومين
   writeRelatedFamiliesSubtitle: "السماح برؤية وتعديل جميع أفراد عائلات المخدومين في ال${objectLabel: String}"
 adminScopeActions:

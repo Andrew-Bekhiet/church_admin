@@ -774,12 +774,14 @@ export async function getCallerScopeInfo(hasuraUid: string): Promise<{
                 areaAdminOnUsers
                 serviceAllowEdit
                 serviceAllowExport
+                serviceAllowExportAttendance
                 serviceAllowRecordAttendance
                 serviceAllowRecordServantsAttendance
                 serviceWriteRelatedFamilies
                 serviceAdminOnUsers
                 groupAllowEdit
                 groupAllowExport
+                groupAllowExportAttendance
                 groupAllowRecordAttendance
                 groupAllowRecordServantsAttendance
                 groupWriteRelatedFamilies

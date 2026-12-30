@@ -28,6 +28,7 @@ class UserPermissionsUpdateHelper {
       serviceGender: data.serviceGender.isMale,
       serviceAllowEdit: data.serviceAllowEdit,
       serviceAllowExport: data.serviceAllowExport,
+      serviceAllowExportAttendance: data.serviceAllowExportAttendance,
       serviceAllowRecordAttendance: data.serviceAllowRecordAttendance,
       serviceAllowRecordServantsAttendance:
           data.serviceAllowRecordServantsAttendance,
@@ -36,6 +37,7 @@ class UserPermissionsUpdateHelper {
       adminOnGroup: data.group?.id.toUuid(),
       groupAllowEdit: data.groupAllowEdit,
       groupAllowExport: data.groupAllowExport,
+      groupAllowExportAttendance: data.groupAllowExportAttendance,
       groupAllowRecordAttendance: data.groupAllowRecordAttendance,
       groupAllowRecordServantsAttendance:
           data.groupAllowRecordServantsAttendance,

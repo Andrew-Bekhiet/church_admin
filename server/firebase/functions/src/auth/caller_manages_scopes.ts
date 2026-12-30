@@ -12,12 +12,14 @@ export type AdminOnEntry = {
   areaAdminOnUsers?: boolean | null;
   serviceAllowEdit?: boolean | null;
   serviceAllowExport?: boolean | null;
+  serviceAllowExportAttendance?: boolean | null;
   serviceAllowRecordAttendance?: boolean | null;
   serviceAllowRecordServantsAttendance?: boolean | null;
   serviceWriteRelatedFamilies?: boolean | null;
   serviceAdminOnUsers?: boolean | null;
   groupAllowEdit?: boolean | null;
   groupAllowExport?: boolean | null;
+  groupAllowExportAttendance?: boolean | null;
   groupAllowRecordAttendance?: boolean | null;
   groupAllowRecordServantsAttendance?: boolean | null;
   groupWriteRelatedFamilies?: boolean | null;
@@ -37,12 +39,14 @@ const AdminOnFields = z.object({
   areaAdminOnUsers: z.boolean().optional(),
   serviceAllowEdit: z.boolean().optional(),
   serviceAllowExport: z.boolean().optional(),
+  serviceAllowExportAttendance: z.boolean().optional(),
   serviceAllowRecordAttendance: z.boolean().optional(),
   serviceAllowRecordServantsAttendance: z.boolean().optional(),
   serviceWriteRelatedFamilies: z.boolean().optional(),
   serviceAdminOnUsers: z.boolean().optional(),
   groupAllowEdit: z.boolean().optional(),
   groupAllowExport: z.boolean().optional(),
+  groupAllowExportAttendance: z.boolean().optional(),
   groupAllowRecordAttendance: z.boolean().optional(),
   groupAllowRecordServantsAttendance: z.boolean().optional(),
   groupWriteRelatedFamilies: z.boolean().optional(),

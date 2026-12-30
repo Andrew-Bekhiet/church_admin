@@ -96,6 +96,7 @@ void main() {
                 child: EditUserForm(
                   intent: UpdateUser(user: editedUser),
                   draft: state.draft,
+                  caller: authBloc.currentUserData,
                 ),
               ),
             ),

@@ -28,6 +28,7 @@ import 'package:church_admin/src/features/user_management/data/models/fcm_token.
 import 'package:church_admin/src/features/user_management/data/models/invitation.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/relationships/users_permissions_rel.dart';
+import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_preferences.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_type.dart';
@@ -111,13 +112,7 @@ class User extends ViewableWithIDAndImage
   bool get canManageSomeUsers =>
       permissions.manageAllUsers ||
       permissions.onboardUsers ||
-      (adminOn?.any(
-            (p) =>
-                (p.areaAdminOnUsers ?? false) ||
-                (p.serviceAdminOnUsers ?? false) ||
-                (p.groupAdminOnUsers ?? false),
-          ) ??
-          false);
+      (adminOn?.any((scope) => scope.allowsManagingUsers) ?? false);
 
   const User({
     required this.uid,
@@ -144,6 +139,10 @@ class User extends ViewableWithIDAndImage
 
   @override
   Map<String, dynamic> toJson() => _$UserToJson(this);
+
+  bool canGiveAttendanceExportOn(UserAdminScope scope) =>
+      permissions.manageAllUsers ||
+      (adminOn?.any((own) => own.canGiveAttendanceExportOn(scope)) ?? false);
 
   bool canEditObject(ViewableWithID object) {
     if (object case User(:final userType) when userType.isAutomated) {
