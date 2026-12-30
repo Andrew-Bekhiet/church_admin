@@ -9,12 +9,14 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
   final String label;
   final List<T> options;
   final ErrorTranslator<E> translateError;
+  final bool Function(T option)? isOptionEnabled;
 
   const AdvancedDropdownField({
     required this.field,
     required this.label,
     required this.options,
     required this.translateError,
+    this.isOptionEnabled,
     super.key,
   });
 
@@ -22,7 +24,7 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
   Widget build(BuildContext context) {
     return AdvancedFieldBuilder<T?, E>(
       field: field,
-      builder: (_, state, _) {
+      builder: (context, state, _) {
         final error = state.error;
 
         return Padding(
@@ -46,9 +48,15 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
                   for (final option in options)
                     DropdownMenuItem(
                       value: option,
+                      enabled: _isEnabled(option),
                       child: Text(
                         option.label,
                         key: AdvancedDropdownFieldKeys.optionFor(option),
+                        style: _isEnabled(option)
+                            ? null
+                            : TextTheme.of(context).titleMedium?.copyWith(
+                                color: Theme.of(context).disabledColor,
+                              ),
                       ),
                     ),
                 ],
@@ -59,6 +67,8 @@ class AdvancedDropdownField<T extends LabeledEnum, E extends Object>
       },
     );
   }
+
+  bool _isEnabled(T option) => isOptionEnabled?.call(option) ?? true;
 }
 
 abstract final class AdvancedDropdownFieldKeys extends WidgetKeys {

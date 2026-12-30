@@ -3972,8 +3972,11 @@ type HistoryMeetingDays {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYear: StudyYears
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4040,8 +4043,11 @@ input HistoryMeetingDaysBoolExp {
   meetingId: UuidComparisonExp
   personsCount: IntComparisonExp
   servantsCount: IntComparisonExp
+  servedStudyYears: IntArrayComparisonExp
   studyYear: StudyYearsBoolExp
   studyYearId: SmallintComparisonExp
+  studyYearsOfServedFemales: IntArrayComparisonExp
+  studyYearsOfServedMales: IntArrayComparisonExp
   totalCount: IntComparisonExp
 }
 
@@ -4050,7 +4056,10 @@ type HistoryMeetingDaysMaxFields {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4059,7 +4068,10 @@ input HistoryMeetingDaysMaxOrderBy {
   meetingId: OrderBy
   personsCount: OrderBy
   servantsCount: OrderBy
+  servedStudyYears: OrderBy
   studyYearId: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
   totalCount: OrderBy
 }
 
@@ -4068,7 +4080,10 @@ type HistoryMeetingDaysMinFields {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4077,7 +4092,10 @@ input HistoryMeetingDaysMinOrderBy {
   meetingId: OrderBy
   personsCount: OrderBy
   servantsCount: OrderBy
+  servedStudyYears: OrderBy
   studyYearId: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
   totalCount: OrderBy
 }
 
@@ -4088,8 +4106,11 @@ input HistoryMeetingDaysOrderBy {
   meetingId: OrderBy
   personsCount: OrderBy
   servantsCount: OrderBy
+  servedStudyYears: OrderBy
   studyYear: StudyYearsOrderBy
   studyYearId: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
   totalCount: OrderBy
 }
 
@@ -4099,7 +4120,10 @@ enum HistoryMeetingDaysSelectColumn {
   meetingId
   personsCount
   servantsCount
+  servedStudyYears
   studyYearId
+  studyYearsOfServedFemales
+  studyYearsOfServedMales
   totalCount
 }
 
@@ -4164,7 +4188,10 @@ input HistoryMeetingDaysStreamCursorValueInput {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4238,8 +4265,11 @@ type HistoryMeetingRoster {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 type HistoryMeetingRosterAggregate {
@@ -4283,8 +4313,11 @@ input HistoryMeetingRosterBoolExp {
   personId: UuidComparisonExp
   phones: StringArrayComparisonExp
   photoUpdatedAt: TimestamptzComparisonExp
+  servedStudyYears: IntArrayComparisonExp
   studyYearId: IntComparisonExp
   studyYearName: StringComparisonExp
+  studyYearsOfServedFemales: IntArrayComparisonExp
+  studyYearsOfServedMales: IntArrayComparisonExp
 }
 
 type HistoryMeetingRosterMaxFields {
@@ -4295,8 +4328,11 @@ type HistoryMeetingRosterMaxFields {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 type HistoryMeetingRosterMinFields {
@@ -4307,8 +4343,11 @@ type HistoryMeetingRosterMinFields {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 input HistoryMeetingRosterOrderBy {
@@ -4324,8 +4363,11 @@ input HistoryMeetingRosterOrderBy {
   personId: OrderBy
   phones: OrderBy
   photoUpdatedAt: OrderBy
+  servedStudyYears: OrderBy
   studyYearId: OrderBy
   studyYearName: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
 }
 
 enum HistoryMeetingRosterSelectColumn {
@@ -4338,8 +4380,11 @@ enum HistoryMeetingRosterSelectColumn {
   personId
   phones
   photoUpdatedAt
+  servedStudyYears
   studyYearId
   studyYearName
+  studyYearsOfServedFemales
+  studyYearsOfServedMales
 }
 
 type HistoryMeetingRosterStddevFields {
@@ -4372,8 +4417,11 @@ input HistoryMeetingRosterStreamCursorValueInput {
   personId: uuid
   phones: [String!]
   photoUpdatedAt: timestamptz
+  servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 type HistoryMeetingRosterSumFields {
@@ -4481,12 +4529,19 @@ enum HistoryMeetingsConstraint {
 }
 
 input HistoryMeetingsIncInput {
+  autoAttendanceWeekday: smallint
   color: bigint
 }
 
 input HistoryMeetingsInsertInput {
   attendanceHistory: HistoryAttendanceHistoryArrRelInsertInput
   audience: meeting_audience
+  autoAttendanceEndTime: time
+  autoAttendanceRecordsServants: Boolean
+  autoAttendanceStartTime: time
+  autoAttendanceWeekday: smallint
+  autoCommunionEndTime: time
+  autoCommunionStartTime: time
   color: bigint
   group: GroupsObjRelInsertInput
   groupId: uuid
@@ -4587,6 +4642,12 @@ enum HistoryMeetingsSelectColumn {
 
 input HistoryMeetingsSetInput {
   audience: meeting_audience
+  autoAttendanceEndTime: time
+  autoAttendanceRecordsServants: Boolean
+  autoAttendanceStartTime: time
+  autoAttendanceWeekday: smallint
+  autoCommunionEndTime: time
+  autoCommunionStartTime: time
   color: bigint
   isArchived: Boolean
   name: String
@@ -4643,6 +4704,12 @@ input HistoryMeetingsSumOrderBy {
 
 enum HistoryMeetingsUpdateColumn {
   audience
+  autoAttendanceEndTime
+  autoAttendanceRecordsServants
+  autoAttendanceStartTime
+  autoAttendanceWeekday
+  autoCommunionEndTime
+  autoCommunionStartTime
   color
   isArchived
   name
@@ -4910,6 +4977,20 @@ input HobbiesUpdates {
   _inc: HobbiesIncInput
   _set: HobbiesSetInput
   where: HobbiesBoolExp!
+}
+
+input IntArrayComparisonExp {
+  _containedIn: [Int!]
+  _contains: [Int!]
+  _eq: [Int!]
+  _gt: [Int!]
+  _gte: [Int!]
+  _in: [[Int!]!]
+  _isNull: Boolean
+  _lt: [Int!]
+  _lte: [Int!]
+  _neq: [Int!]
+  _nin: [[Int!]!]
 }
 
 input IntComparisonExp {

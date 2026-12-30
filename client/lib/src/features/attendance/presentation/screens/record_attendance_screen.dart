@@ -64,7 +64,11 @@ class _RecordAttendanceScreenState
           listener: (_, state) {
             if (state is! RecordAttendanceLoaded) return;
 
-            _kodasCubit.follow(meeting: state.meeting, day: state.selectedDate);
+            _kodasCubit.follow(
+              meeting: state.meeting,
+              day: state.selectedDate,
+              mode: state.mode,
+            );
           },
           child: Scaffold(
             extendBody: true,

@@ -16,10 +16,13 @@ query historyMeetingRoster(
     gender
     color
     studyYearId
-    studyYearName
     photoUpdatedAt
     blurhash
     asServant
+    servedStudyYears
+  }
+  studyYears {
+    ...StudyYear
   }
 }
 
@@ -31,8 +34,12 @@ query attendanceAnalysis(
   $dayTo: date!
   $meetingIds: [uuid!]!
   $where: [HistoryMeetingRosterBoolExp!] = []
+  $meetingsOrderBy: [HistoryMeetingsOrderBy!]!
 ) {
-  historyMeetings(where: { id: { _in: $meetingIds } }) {
+  historyMeetings(
+    where: { id: { _in: $meetingIds } }
+    orderBy: $meetingsOrderBy
+  ) {
     id
     days(
       where: { day: { _gte: $dayFrom, _lte: $dayTo } }
@@ -64,20 +71,16 @@ query meetingsAttendanceAnalysis(
   $dayFrom: date!
   $dayTo: date!
   $where: [HistoryMeetingsBoolExp!] = []
-  $demographicsWhere: [HistoryMeetingDaysBoolExp!] = []
+  $daysWhere: [HistoryMeetingDaysBoolExp!] = []
+  $orderBy: [HistoryMeetingsOrderBy!]!
 ) {
-  historyMeetings(where: { _and: $where }, orderBy: [{ name: ASC }]) {
+  historyMeetings(where: { _and: $where }, orderBy: $orderBy) {
     ...Meeting
     days(
-      where: { day: { _gte: $dayFrom, _lte: $dayTo }, _and: $demographicsWhere }
+      where: { day: { _gte: $dayFrom, _lte: $dayTo }, _and: $daysWhere }
       orderBy: { day: ASC }
     ) {
       day
-      studyYearId
-      studyYear {
-        ...StudyYear
-      }
-      gender
       personsCount
       servantsCount
       totalCount
@@ -101,21 +104,27 @@ query meetingsRosterDemographics(
     studyYearId
     studyYearName
     gender
+    servedStudyYears
+    studyYearsOfServedMales
+    studyYearsOfServedFemales
     attendanceHistory(where: { day: { _eq: $day } }) {
       id
       day
     }
+  }
+  studyYears {
+    ...StudyYear
   }
 }
 
 query personMeetings(
   $personId: uuid!
   $where: [HistoryMeetingRosterBoolExp!] = []
+  $orderBy: [HistoryMeetingRosterOrderBy!]!
 ) {
   historyMeetingRoster(
     where: { personId: { _eq: $personId }, _and: $where }
-    orderBy: [{ asServant: ASC }, { meetingId: ASC }]
-    distinctOn: [asServant, meetingId]
+    orderBy: $orderBy
   ) {
     personId
     asServant

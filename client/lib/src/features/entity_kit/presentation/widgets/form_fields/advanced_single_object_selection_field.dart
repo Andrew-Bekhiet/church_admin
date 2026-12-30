@@ -28,6 +28,7 @@ class AdvancedSingleObjectSelectionField<
   final Future<T> Function(String)? onCreateCustom;
   final bool clearable;
   final int? errorMaxLines;
+  final String? helperText;
 
   const AdvancedSingleObjectSelectionField({
     required this.field,
@@ -39,6 +40,7 @@ class AdvancedSingleObjectSelectionField<
     this.onChanged,
     this.onCreateCustom,
     this.errorMaxLines,
+    this.helperText,
     super.key,
   });
 
@@ -58,6 +60,8 @@ class AdvancedSingleObjectSelectionField<
             labelText: label,
             errorText: error == null ? null : translateError(error),
             errorMaxLines: errorMaxLines,
+            helperText: helperText,
+            helperMaxLines: 5,
             suffixIcon: clearable && selected != null && !state.readOnly
                 ? IconButton(
                     key: AdvancedSingleObjectSelectionFieldKeys.clearButton,

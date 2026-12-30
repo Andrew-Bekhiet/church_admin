@@ -1,6 +1,7 @@
 // Auto-generated schema file - includes all parts
 import 'package:church_admin/src/core/graphql/scalars/date.dart';
 import 'package:church_admin/src/core/graphql/scalars/date_range.dart';
+import 'package:church_admin/src/core/graphql/scalars/time.dart';
 import 'package:church_admin/src/core/graphql/scalars/timestamptz.dart';
 import 'package:church_admin/src/core/graphql/scalars/uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';

@@ -5,6 +5,8 @@ import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/meetings/domain/models/class.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -34,6 +36,12 @@ void main() {
   const street = Street(id: 'street-id', name: 'شارع');
   const family = Family(id: 'family-id', name: 'أسرة');
   const store = Store(id: 'store-id', name: 'محل');
+  const meeting = Meeting(
+    id: 'meeting-id',
+    name: 'اجتماع',
+    audience: MeetingAudience.personsAndServants,
+    isArchived: false,
+  );
 
   late KaiselRouter<AppRoute> router;
   late ViewableObjectService viewableObjects;
@@ -58,6 +66,11 @@ void main() {
     ('a street', street, ViewStreetRoute(id: street.id, street: street)),
     ('a family', family, ViewFamilyRoute(id: family.id, family: family)),
     ('a store', store, ViewStoreRoute(id: store.id, store: store)),
+    (
+      'a meeting',
+      meeting,
+      ViewMeetingRoute(id: meeting.id, meeting: meeting),
+    ),
     ('a user', user, ViewUserRoute(uid: user.uid, user: user)),
     (
       'a recorded-by entry',

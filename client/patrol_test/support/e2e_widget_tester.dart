@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 extension E2eWidgetTester on WidgetTester {
   static const Duration defaultTimeout = Duration(seconds: 30);
   static const Duration pollInterval = Duration(milliseconds: 100);
+  static const double _middleOfTheViewport = 0.5;
 
   Future<Finder> waitFor(
     Finder finder, {
@@ -56,7 +57,10 @@ extension E2eWidgetTester on WidgetTester {
           'Timed out after $timeout waiting to tap ${finder.toString(describeSelf: true)}',
         );
       }
-      await ensureVisible(target);
+      await Scrollable.ensureVisible(
+        element(target),
+        alignment: _middleOfTheViewport,
+      );
       await pump(pollInterval);
     }
 
