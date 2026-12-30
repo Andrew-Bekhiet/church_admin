@@ -27,6 +27,7 @@ import 'package:church_admin/src/features/attendance/domain/models/attendance_ro
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -367,26 +368,25 @@ class RecordAttendanceCubit extends Cubit<RecordAttendanceState> {
     _roster = ArrangedRoster.of(
       allEligibleEntries,
       presenceFilter: _presenceFilter,
-      grouping: _grouping,
       sort: _sort,
       searchQuery: _search.settledQuery,
     );
-
-    final isPresenceFilterWaitingForRecords =
-        _meetingRoster.status == RosterStatus.ready &&
-        _presenceFilter != AttendancePresenceFilter.all &&
-        !_liveAttendance.haveServerRecordsArrived;
 
     final loaded = RecordAttendanceLoaded(
       meeting: _meeting,
       selectedDate: _selectedDate,
       access: _access,
+      canChangeKodasVisibility: MeetingEditRights.of(
+        _authBloc.currentUserData,
+      ).mayEdit(_meeting),
       presenceFilter: _presenceFilter,
       grouping: _grouping,
       sort: _sort,
-      rosterStatus: isPresenceFilterWaitingForRecords
-          ? RosterStatus.loading
-          : _meetingRoster.status,
+      rosterStatus: _meetingRoster.statusWhile(
+        isWaitingForRecords:
+            _presenceFilter != AttendancePresenceFilter.all &&
+            !_liveAttendance.haveServerRecordsArrived,
+      ),
       searchQuery: _search.settledQuery,
       recordedDays: _past.recordedDays,
       entries: _roster.entries,

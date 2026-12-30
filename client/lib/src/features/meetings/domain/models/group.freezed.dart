@@ -41,6 +41,8 @@ mixin _$Group {
                 other.service == _this.service) &&
             (identical(other.defaultMeeting, _this.defaultMeeting) ||
                 other.defaultMeeting == _this.defaultMeeting) &&
+            (identical(other.defaultMeetingId, _this.defaultMeetingId) ||
+                other.defaultMeetingId == _this.defaultMeetingId) &&
             const DeepCollectionEquality().equals(
               other.meetings,
               _this.meetings,
@@ -71,6 +73,7 @@ mixin _$Group {
       _this.serviceId,
       _this.service,
       _this.defaultMeeting,
+      _this.defaultMeetingId,
       const DeepCollectionEquality().hash(_this.meetings),
       _this.validity,
       _this.lastEdit,
@@ -82,7 +85,7 @@ mixin _$Group {
   @override
   String toString() {
     final _this = this as Group;
-    return 'Group(id: ${_this.id}, name: ${_this.name}, color: ${_this.color}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, serviceId: ${_this.serviceId}, service: ${_this.service}, defaultMeeting: ${_this.defaultMeeting}, meetings: ${_this.meetings}, validity: ${_this.validity}, lastEdit: ${_this.lastEdit}, adminUsers: ${_this.adminUsers}, userCanEdit: ${_this.userCanEdit})';
+    return 'Group(id: ${_this.id}, name: ${_this.name}, color: ${_this.color}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, serviceId: ${_this.serviceId}, service: ${_this.service}, defaultMeeting: ${_this.defaultMeeting}, defaultMeetingId: ${_this.defaultMeetingId}, meetings: ${_this.meetings}, validity: ${_this.validity}, lastEdit: ${_this.lastEdit}, adminUsers: ${_this.adminUsers}, userCanEdit: ${_this.userCanEdit})';
   }
 }
 
@@ -101,6 +104,7 @@ abstract mixin class $GroupCopyWith<$Res> {
     String? serviceId,
     Service? service,
     Meeting? defaultMeeting,
+    String? defaultMeetingId,
     DateTimeRange<DateTime>? validity,
     List<Meeting>? meetings,
     LastRecordedByInfo? lastEdit,
@@ -133,6 +137,7 @@ class _$GroupCopyWithImpl<$Res> implements $GroupCopyWith<$Res> {
     Object? serviceId = freezed,
     Object? service = freezed,
     Object? defaultMeeting = freezed,
+    Object? defaultMeetingId = freezed,
     Object? validity = freezed,
     Object? meetings = freezed,
     Object? lastEdit = freezed,
@@ -176,6 +181,10 @@ class _$GroupCopyWithImpl<$Res> implements $GroupCopyWith<$Res> {
             ? _self.defaultMeeting
             : defaultMeeting // ignore: cast_nullable_to_non_nullable
                   as Meeting?,
+        defaultMeetingId: freezed == defaultMeetingId
+            ? _self.defaultMeetingId
+            : defaultMeetingId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         validity: freezed == validity
             ? _self.validity
             : validity // ignore: cast_nullable_to_non_nullable

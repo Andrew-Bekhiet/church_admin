@@ -22,6 +22,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
   final int streakWindowDays;
   final AttendanceRecordingMode mode;
   final ValueChanged<bool> onOldDayEditingChanged;
+  final bool canChangeKodasVisibility;
   final ValueChanged<AttendanceSorting> onSortChanged;
   final ValueChanged<AttendanceGrouping> onGroupingChanged;
   final ValueChanged<int> onStreakWindowChanged;
@@ -33,6 +34,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
     required this.streakWindowDays,
     required this.mode,
     required this.onOldDayEditingChanged,
+    required this.canChangeKodasVisibility,
     required this.onSortChanged,
     required this.onGroupingChanged,
     required this.onStreakWindowChanged,
@@ -70,7 +72,8 @@ class AttendanceOverflowMenu extends StatelessWidget {
             ),
             const PopupMenuDivider(),
           ],
-          if (mode != AttendanceRecordingMode.withoutRight)
+          if (canChangeKodasVisibility &&
+              mode != AttendanceRecordingMode.withoutRight)
             PopupMenuItem(
               key: AttendanceOverflowMenuKeys.communionSetting,
               enabled: mode.canRecordAttendance,

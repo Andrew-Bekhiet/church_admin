@@ -13,6 +13,7 @@ import 'package:church_admin/src/features/user_management/application/create_use
 import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_already_linked_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
@@ -102,7 +103,14 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
       case UserFormEditing(error: final error?):
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(_messageFor(error))));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                _messageFor(error),
+                key: EditUserScreenKeys.errorMessage,
+              ),
+            ),
+          );
 
       case UserFormEditing() || UserFormSaving():
         return;
@@ -120,6 +128,14 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
 
     return switch (error) {
       UserFormValidationError() => texts.editUser.failure.validation,
+      MixedServiceScopesException(:final services) =>
+        texts.editUser.failure.mixedServiceScopes(
+          services: services
+              .map((service) => service.name)
+              .join(
+                texts.editUser.failure.servicesSeparator,
+              ),
+        ),
       PersonAlreadyLinkedException() =>
         texts.editUser.failure.personAlreadyLinked,
       FirebaseFunctionsException(message: 'user/person-already-linked') =>
@@ -146,4 +162,5 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
 
 abstract final class EditUserScreenKeys extends WidgetKeys {
   static const Key saveButton = ValueKey((EditUserScreenKeys, #saveButton));
+  static const Key errorMessage = ValueKey((EditUserScreenKeys, #errorMessage));
 }

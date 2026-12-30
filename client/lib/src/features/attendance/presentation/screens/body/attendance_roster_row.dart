@@ -21,10 +21,12 @@ import 'package:material_ui/material_ui.dart';
 class AttendanceRosterRow extends StatelessWidget {
   final MeetingRosterEntry entry;
   final bool removeEndPadding;
+  final String? severalServedStudyYearsLabel;
 
   const AttendanceRosterRow({
     required this.entry,
     this.removeEndPadding = false,
+    this.severalServedStudyYearsLabel,
     super.key,
   });
 
@@ -110,6 +112,7 @@ class AttendanceRosterRow extends StatelessWidget {
       onTapHint: onTapHint,
       onLongPress: () => _openDetails(context),
       removeEndPadding: removeEndPadding,
+      severalServedStudyYearsLabel: severalServedStudyYearsLabel,
       trailing: Row(
         mainAxisSize: MainAxisSize.min,
         children: [if (isCommunionShown) communion, presence],

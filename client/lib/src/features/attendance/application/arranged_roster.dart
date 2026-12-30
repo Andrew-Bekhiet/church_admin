@@ -1,4 +1,3 @@
-import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_name_alphabet.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
@@ -11,14 +10,6 @@ class ArrangedRoster {
   static const _alphabet = AttendanceNameAlphabet();
   static const empty = ArrangedRoster._([], {});
 
-  static AttendanceSorting _effectiveSort(
-    AttendanceGrouping grouping,
-    AttendanceSorting sort,
-  ) => switch (grouping) {
-    AttendanceGrouping.none => sort,
-    AttendanceGrouping.studyYear => AttendanceSortingByStudyYear(then: sort),
-  };
-
   final List<MeetingRosterEntry> entries;
   final Map<String, int> _gutterIndex;
 
@@ -30,14 +21,13 @@ class ArrangedRoster {
   factory ArrangedRoster.of(
     List<MeetingRosterEntry> eligibleEntries, {
     required AttendancePresenceFilter presenceFilter,
-    required AttendanceGrouping grouping,
     required AttendanceSorting sort,
     required String searchQuery,
   }) {
     final entries = eligibleEntries
         .where(presenceFilter.matches)
         .where((entry) => entry.matchesSearch(searchQuery))
-        .sorted(_effectiveSort(grouping, sort).compare);
+        .sorted(sort.compare);
 
     return ArrangedRoster._(
       entries,

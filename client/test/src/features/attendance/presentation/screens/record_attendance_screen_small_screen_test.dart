@@ -204,6 +204,8 @@ void main() {
             audience: MeetingAudience.personsAndServants,
             isArchived: false,
             autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: TimeOfDay(hour: 11, minute: 0),
           ),
         );
 
@@ -242,6 +244,8 @@ void main() {
             audience: MeetingAudience.personsAndServants,
             isArchived: false,
             autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: TimeOfDay(hour: 11, minute: 0),
           ),
         );
 

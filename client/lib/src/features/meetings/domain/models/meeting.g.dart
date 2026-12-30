@@ -180,6 +180,8 @@ Meeting _$MeetingFromJson(Map json) => Meeting(
   serviceGender: json['serviceGender'] == null
       ? Gender.any
       : const GenderIsMaleConverter().fromJson(json['serviceGender'] as bool?),
+  autoAttendanceRecordsServants:
+      json['autoAttendanceRecordsServants'] as bool? ?? false,
   color: colorFromInt((json['color'] as num?)?.toInt()),
   serviceId: json['serviceId'] as String?,
   service: json['service'] == null
@@ -194,6 +196,22 @@ Meeting _$MeetingFromJson(Map json) => Meeting(
       ? null
       : Group.fromJson(Map<String, Object?>.from(json['group'] as Map)),
   autoAttendanceWeekday: (json['autoAttendanceWeekday'] as num?)?.toInt(),
+  autoAttendanceStartTime: _$JsonConverterFromJson<String, TimeOfDay>(
+    json['autoAttendanceStartTime'],
+    const TimeOfDayConverter().fromJson,
+  ),
+  autoAttendanceEndTime: _$JsonConverterFromJson<String, TimeOfDay>(
+    json['autoAttendanceEndTime'],
+    const TimeOfDayConverter().fromJson,
+  ),
+  autoCommunionStartTime: _$JsonConverterFromJson<String, TimeOfDay>(
+    json['autoCommunionStartTime'],
+    const TimeOfDayConverter().fromJson,
+  ),
+  autoCommunionEndTime: _$JsonConverterFromJson<String, TimeOfDay>(
+    json['autoCommunionEndTime'],
+    const TimeOfDayConverter().fromJson,
+  ),
 );
 
 Map<String, dynamic> _$MeetingToJson(Meeting instance) => <String, dynamic>{
@@ -211,6 +229,23 @@ Map<String, dynamic> _$MeetingToJson(Meeting instance) => <String, dynamic>{
   'groupId': instance.groupId,
   'group': instance.group?.toJson(),
   'autoAttendanceWeekday': instance.autoAttendanceWeekday,
+  'autoAttendanceStartTime': _$JsonConverterToJson<String, TimeOfDay>(
+    instance.autoAttendanceStartTime,
+    const TimeOfDayConverter().toJson,
+  ),
+  'autoAttendanceEndTime': _$JsonConverterToJson<String, TimeOfDay>(
+    instance.autoAttendanceEndTime,
+    const TimeOfDayConverter().toJson,
+  ),
+  'autoCommunionStartTime': _$JsonConverterToJson<String, TimeOfDay>(
+    instance.autoCommunionStartTime,
+    const TimeOfDayConverter().toJson,
+  ),
+  'autoCommunionEndTime': _$JsonConverterToJson<String, TimeOfDay>(
+    instance.autoCommunionEndTime,
+    const TimeOfDayConverter().toJson,
+  ),
+  'autoAttendanceRecordsServants': instance.autoAttendanceRecordsServants,
 };
 
 const _$MeetingAudienceEnumMap = {
@@ -218,3 +253,13 @@ const _$MeetingAudienceEnumMap = {
   MeetingAudience.onlyServants: 'onlyServants',
   MeetingAudience.personsAndServants: 'personsAndServants',
 };
+
+Value? _$JsonConverterFromJson<Json, Value>(
+  Object? json,
+  Value? Function(Json json) fromJson,
+) => json == null ? null : fromJson(json as Json);
+
+Json? _$JsonConverterToJson<Json, Value>(
+  Value? value,
+  Json? Function(Value value) toJson,
+) => value == null ? null : toJson(value);

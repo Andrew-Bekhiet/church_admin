@@ -57,8 +57,6 @@ meetingDetails:
   editTooltip: تعديل
   lastDataUpdate: أخر تحديث للبيانات
   statisticsTitle: "احصائيات ${name: String}"
-  recordAttendance: "تسجيل الحضور ل${name: String}"
-  viewAttendance: "عرض الحضور ل${name: String}"
   personsCount: "${count: wholeNumber} مخدوم"
 meetingTabs:
   classes: الفصول
@@ -74,13 +72,11 @@ viewClass:
 viewGroup:
   validity: الصلاحية
   validityRange: "من ${start: String} إلى ${end: String}"
-  statistics: احصائيات
   adminUsers: الخدام المسؤولين
   noAdminUsers: لا يوجد خدام محددين للفصل
   notFound: لم يتم العثور على المجموعة
   none: لا يوجد
 viewService:
-  statistics: الاحصائيات
   notFound: لم يتم العثور على الخدمة
 defaultMeeting:
   createTitle: إنشاء اجتماع افتراضي
@@ -93,5 +89,90 @@ studyYearRange:
   to: إلى
   pickFrom: السنة الدراسية من
   pickTo: السنة الدراسية إلى
-meetingAvatar:
-  unknownInitial: ؟
+audience(context=MeetingAudience, param=audience):
+  onlyPersons: المخدومين فقط
+  onlyServants: الخدام فقط
+  personsAndServants: المخدومين والخدام
+punchWindow:
+  start: من
+  end: إلى
+  label: "من ${start: String} إلى ${end: String}"
+defaultMeetingBadge: الافتراضي
+summaryTile:
+  punchTimes: "${weekday: String}، ${window: String}"
+meetingsBar:
+  recordAttendance: تسجيل الحضور
+  viewAttendance: عرض الحضور
+  statistics: الاحصائيات
+  meetings: الاجتماعات
+  meetingsCount: "الاجتماعات (${count: wholeNumber})"
+  add: إضافة اجتماع
+  archivedCount: "اجتماعات مؤرشفة (${count: wholeNumber})"
+viewMeeting:
+  title: تفاصيل الاجتماع
+  edit: تعديل
+  notFound: لم يتم العثور على الاجتماع
+  loadFailed: تعذر تحميل الاجتماع
+archivedNotice: اجتماع مؤرشف
+factsCard:
+  audience: من يحضر الاجتماع
+  group: المجموعة
+  service: الخدمة
+  studyYear: السنة الدراسية
+  allStudyYears: كل السنوات
+  gender: النوع
+  noOwner: لا يوجد
+recordingCard:
+  showsCommunionCheckbox: تسجيل التناول بجانب الحضور
+  autoAttendance: التسجيل التلقائي بالبصمة
+  autoAttendanceOff: غير مفعّل
+  weekdayInCairoTime: "${weekday: String}، بتوقيت القاهرة"
+  attendanceWindow: وقت بصمة الحضور
+  communionWindow: وقت بصمة التناول
+  noCommunionWindow: لا يوجد
+  recordsServants: تسجيل حضور الخدام بالبصمة
+  'yes': نعم
+  'no': لا
+editMeeting:
+  createTitle: اجتماع جديد
+  editTitle: تعديل الاجتماع
+  name: الاسم
+  nameHint: اسم الاجتماع
+  audience: من يحضر الاجتماع
+  studyYear: السنة الدراسية
+  studyYearHint: "اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service: String}"
+editMeetingError(context=MeetingEditError, param=error):
+  nameRequired: برجاء إدخال اسم الاجتماع
+  studyYearRequired: اختر السنة الدراسية
+  weekdayRequired: اختر يوم الاجتماع
+  windowTimesRequired: أدخل وقت البداية ووقت النهاية
+  windowMustEndAfterItStarts: وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم
+  communionOverlapsAttendance: وقت التناول لا يمكن أن يتداخل مع وقت الحضور
+editAutoAttendance:
+  enable: تفعيل التسجيل التلقائي بالبصمة
+  scheduleRemoval: سيُحذف الموعد عند الحفظ
+  turnOffRefusal: إيقافه يحتاج صلاحية تسجيل كل من يشملهم
+  allTimesInCairoTime: كل المواعيد بتوقيت القاهرة
+  weekday: يوم الاجتماع
+  attendanceWindow: وقت بصمة الحضور
+  communionWindow: وقت بصمة التناول
+  recordsCommunion: تسجيل التناول بالبصمة أيضًا
+  recordsServants: تسجيل حضور الخدام بالبصمة أيضًا
+meetingActions:
+  archive: أرشفة الاجتماع
+  archived: تمت أرشفة الاجتماع
+  restore: إلغاء الأرشفة
+  restored: تم إلغاء أرشفة الاجتماع
+  setDefault: جعله الافتراضي
+  becameDefaultOfGroup: "أصبح ${name: String} الاجتماع الافتراضي للمجموعة"
+  becameDefaultOfService: "أصبح ${name: String} الاجتماع الافتراضي للخدمة"
+  undo: تراجع
+  undoFailed: تعذر التراجع
+archiveDialog:
+  title: هل تريد أرشفة الاجتماع؟
+  hidden: لن يظهر عند تسجيل الحضور.
+  hiddenAndStopsAutoAttendance: لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.
+  canBeRestored: يمكنك إلغاء الأرشفة في أي وقت.
+  serviceLosesDefault: ستبقى الخدمة بدون اجتماع افتراضي.
+  groupLosesDefault: ستبقى المجموعة بدون اجتماع افتراضي.
+  confirm: أرشفة
