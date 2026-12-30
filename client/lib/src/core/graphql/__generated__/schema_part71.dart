@@ -1,6 +1,69 @@
 // Part 71 of the schema
 part of "schema.graphql.dart";
 
+String toJson_Enum_PersonsTagsConstraint(Enum_PersonsTagsConstraint e) {
+  switch (e) {
+    case Enum_PersonsTagsConstraint.persons_tags_pkey:
+      return r'persons_tags_pkey';
+    case Enum_PersonsTagsConstraint.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_PersonsTagsConstraint fromJson_Enum_PersonsTagsConstraint(String value) {
+  switch (value) {
+    case r'persons_tags_pkey':
+      return Enum_PersonsTagsConstraint.persons_tags_pkey;
+    default:
+      return Enum_PersonsTagsConstraint.$unknown;
+  }
+}
+
+enum Enum_PersonsTagsSelectColumn {
+  personId,
+  tagId,
+  $unknown;
+
+  factory Enum_PersonsTagsSelectColumn.fromJson(String value) =>
+      fromJson_Enum_PersonsTagsSelectColumn(value);
+
+  String toJson() => toJson_Enum_PersonsTagsSelectColumn(this);
+}
+
+String toJson_Enum_PersonsTagsSelectColumn(Enum_PersonsTagsSelectColumn e) {
+  switch (e) {
+    case Enum_PersonsTagsSelectColumn.personId:
+      return r'personId';
+    case Enum_PersonsTagsSelectColumn.tagId:
+      return r'tagId';
+    case Enum_PersonsTagsSelectColumn.$unknown:
+      return r'$unknown';
+  }
+}
+
+Enum_PersonsTagsSelectColumn fromJson_Enum_PersonsTagsSelectColumn(
+  String value,
+) {
+  switch (value) {
+    case r'personId':
+      return Enum_PersonsTagsSelectColumn.personId;
+    case r'tagId':
+      return Enum_PersonsTagsSelectColumn.tagId;
+    default:
+      return Enum_PersonsTagsSelectColumn.$unknown;
+  }
+}
+
+enum Enum_PersonsTagsUpdateColumn {
+  $_PLACEHOLDER,
+  $unknown;
+
+  factory Enum_PersonsTagsUpdateColumn.fromJson(String value) =>
+      fromJson_Enum_PersonsTagsUpdateColumn(value);
+
+  String toJson() => toJson_Enum_PersonsTagsUpdateColumn(this);
+}
+
 String toJson_Enum_PersonsTagsUpdateColumn(Enum_PersonsTagsUpdateColumn e) {
   switch (e) {
     case Enum_PersonsTagsUpdateColumn.$_PLACEHOLDER:

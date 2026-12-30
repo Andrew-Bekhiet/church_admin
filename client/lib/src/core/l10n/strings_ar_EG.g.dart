@@ -59,6 +59,8 @@ class Translations with BaseTranslations<AppLocale, Translations> {
       Translations$advancedSearch$ar_EG._(_root);
   late final Translations$attendance$ar_EG attendance =
       Translations$attendance$ar_EG._(_root);
+  late final Translations$attendanceExport$ar_EG attendanceExport =
+      Translations$attendanceExport$ar_EG._(_root);
   late final Translations$auth$ar_EG auth = Translations$auth$ar_EG._(_root);
   late final Translations$bulkActions$ar_EG bulkActions =
       Translations$bulkActions$ar_EG._(_root);
@@ -206,10 +208,26 @@ class Translations$attendance$ar_EG {
     }
   }
 
+  /// ar-EG: '(service) {خدام كل السنوات} (group) {خدام المجموعة}'
+  String wholeScopeServants({required WholeScope scope}) {
+    switch (scope) {
+      case WholeScope.service:
+        return 'خدام كل السنوات';
+      case WholeScope.group:
+        return 'خدام المجموعة';
+    }
+  }
+
   late final Translations$attendance$groupedRoster$ar_EG groupedRoster =
       Translations$attendance$groupedRoster$ar_EG._(_root);
+  late final Translations$attendance$servedStudyYears$ar_EG servedStudyYears =
+      Translations$attendance$servedStudyYears$ar_EG._(_root);
   late final Translations$attendance$loadedView$ar_EG loadedView =
       Translations$attendance$loadedView$ar_EG._(_root);
+  late final Translations$attendance$rosterRow$ar_EG rosterRow =
+      Translations$attendance$rosterRow$ar_EG._(_root);
+  late final Translations$attendance$viewOnlyChip$ar_EG viewOnlyChip =
+      Translations$attendance$viewOnlyChip$ar_EG._(_root);
   late final Translations$attendance$appBar$ar_EG appBar =
       Translations$attendance$appBar$ar_EG._(_root);
   late final Translations$attendance$overflowMenu$ar_EG overflowMenu =
@@ -222,10 +240,35 @@ class Translations$attendance$ar_EG {
       Translations$attendance$meetingPicker$ar_EG._(_root);
   late final Translations$attendance$groupHeader$ar_EG groupHeader =
       Translations$attendance$groupHeader$ar_EG._(_root);
-  late final Translations$attendance$personCard$ar_EG personCard =
-      Translations$attendance$personCard$ar_EG._(_root);
+  late final Translations$attendance$presenceToggle$ar_EG presenceToggle =
+      Translations$attendance$presenceToggle$ar_EG._(_root);
+  late final Translations$attendance$presenceMark$ar_EG presenceMark =
+      Translations$attendance$presenceMark$ar_EG._(_root);
+  late final Translations$attendance$communionMark$ar_EG communionMark =
+      Translations$attendance$communionMark$ar_EG._(_root);
   late final Translations$attendance$trackRecord$ar_EG trackRecord =
       Translations$attendance$trackRecord$ar_EG._(_root);
+}
+
+// Path: attendanceExport
+class Translations$attendanceExport$ar_EG {
+  Translations$attendanceExport$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+  late final Translations$attendanceExport$screen$ar_EG screen =
+      Translations$attendanceExport$screen$ar_EG._(_root);
+  late final Translations$attendanceExport$options$ar_EG options =
+      Translations$attendanceExport$options$ar_EG._(_root);
+  late final Translations$attendanceExport$period$ar_EG period =
+      Translations$attendanceExport$period$ar_EG._(_root);
+  late final Translations$attendanceExport$forecast$ar_EG forecast =
+      Translations$attendanceExport$forecast$ar_EG._(_root);
+  late final Translations$attendanceExport$completed$ar_EG completed =
+      Translations$attendanceExport$completed$ar_EG._(_root);
+  late final Translations$attendanceExport$failed$ar_EG failed =
+      Translations$attendanceExport$failed$ar_EG._(_root);
 }
 
 // Path: auth
@@ -393,6 +436,8 @@ class Translations$core$ar_EG {
       Translations$core$splash$ar_EG._(_root);
   late final Translations$core$confirmationDialog$ar_EG confirmationDialog =
       Translations$core$confirmationDialog$ar_EG._(_root);
+  late final Translations$core$loadFailedView$ar_EG loadFailedView =
+      Translations$core$loadFailedView$ar_EG._(_root);
   late final Translations$core$searchField$ar_EG searchField =
       Translations$core$searchField$ar_EG._(_root);
   late final Translations$core$elapsedTime$ar_EG elapsedTime =
@@ -481,6 +526,8 @@ class Translations$dataAnalysis$ar_EG {
       Translations$dataAnalysis$attendanceCard$ar_EG._(_root);
   late final Translations$dataAnalysis$singleDayKpis$ar_EG singleDayKpis =
       Translations$dataAnalysis$singleDayKpis$ar_EG._(_root);
+  late final Translations$dataAnalysis$breakdown$ar_EG breakdown =
+      Translations$dataAnalysis$breakdown$ar_EG._(_root);
 }
 
 // Path: dataChecks
@@ -970,8 +1017,66 @@ class Translations$meetings$ar_EG {
       Translations$meetings$defaultMeeting$ar_EG._(_root);
   late final Translations$meetings$studyYearRange$ar_EG studyYearRange =
       Translations$meetings$studyYearRange$ar_EG._(_root);
-  late final Translations$meetings$meetingAvatar$ar_EG meetingAvatar =
-      Translations$meetings$meetingAvatar$ar_EG._(_root);
+
+  /// ar-EG: '(onlyPersons) {المخدومين فقط} (onlyServants) {الخدام فقط} (personsAndServants) {المخدومين والخدام}'
+  String audience({required MeetingAudience audience}) {
+    switch (audience) {
+      case MeetingAudience.onlyPersons:
+        return 'المخدومين فقط';
+      case MeetingAudience.onlyServants:
+        return 'الخدام فقط';
+      case MeetingAudience.personsAndServants:
+        return 'المخدومين والخدام';
+    }
+  }
+
+  late final Translations$meetings$punchWindow$ar_EG punchWindow =
+      Translations$meetings$punchWindow$ar_EG._(_root);
+
+  /// ar-EG: 'الافتراضي'
+  String get defaultMeetingBadge => 'الافتراضي';
+
+  late final Translations$meetings$summaryTile$ar_EG summaryTile =
+      Translations$meetings$summaryTile$ar_EG._(_root);
+  late final Translations$meetings$meetingsBar$ar_EG meetingsBar =
+      Translations$meetings$meetingsBar$ar_EG._(_root);
+  late final Translations$meetings$viewMeeting$ar_EG viewMeeting =
+      Translations$meetings$viewMeeting$ar_EG._(_root);
+
+  /// ar-EG: 'اجتماع مؤرشف'
+  String get archivedNotice => 'اجتماع مؤرشف';
+
+  late final Translations$meetings$factsCard$ar_EG factsCard =
+      Translations$meetings$factsCard$ar_EG._(_root);
+  late final Translations$meetings$recordingCard$ar_EG recordingCard =
+      Translations$meetings$recordingCard$ar_EG._(_root);
+  late final Translations$meetings$editMeeting$ar_EG editMeeting =
+      Translations$meetings$editMeeting$ar_EG._(_root);
+
+  /// ar-EG: '(nameRequired) {برجاء إدخال اسم الاجتماع} (studyYearRequired) {اختر السنة الدراسية} (weekdayRequired) {اختر يوم الاجتماع} (windowTimesRequired) {أدخل وقت البداية ووقت النهاية} (windowMustEndAfterItStarts) {وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم} (communionOverlapsAttendance) {وقت التناول لا يمكن أن يتداخل مع وقت الحضور}'
+  String editMeetingError({required MeetingEditError error}) {
+    switch (error) {
+      case MeetingEditError.nameRequired:
+        return 'برجاء إدخال اسم الاجتماع';
+      case MeetingEditError.studyYearRequired:
+        return 'اختر السنة الدراسية';
+      case MeetingEditError.weekdayRequired:
+        return 'اختر يوم الاجتماع';
+      case MeetingEditError.windowTimesRequired:
+        return 'أدخل وقت البداية ووقت النهاية';
+      case MeetingEditError.windowMustEndAfterItStarts:
+        return 'وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم';
+      case MeetingEditError.communionOverlapsAttendance:
+        return 'وقت التناول لا يمكن أن يتداخل مع وقت الحضور';
+    }
+  }
+
+  late final Translations$meetings$editAutoAttendance$ar_EG editAutoAttendance =
+      Translations$meetings$editAutoAttendance$ar_EG._(_root);
+  late final Translations$meetings$meetingActions$ar_EG meetingActions =
+      Translations$meetings$meetingActions$ar_EG._(_root);
+  late final Translations$meetings$archiveDialog$ar_EG archiveDialog =
+      Translations$meetings$archiveDialog$ar_EG._(_root);
 }
 
 // Path: messageTemplates
@@ -2118,7 +2223,7 @@ class Translations$userManagement$ar_EG {
   late final Translations$userManagement$userType$ar_EG userType =
       Translations$userManagement$userType$ar_EG._(_root);
 
-  /// ar-EG: '(approved) {حساب مفعل} (manageAllUsers) {إدارة جميع الخدام} (onboardUsers) {إضافة حسابات الخدام} (readAllData) {رؤية جميع البيانات} (writeAllData) {تعديل جميع البيانات} (exportAllData) {تصدير جميع البيانات} (recordAllAttendance) {تسجيل الحضور لجميع المخدومين} (recordAllServantsAttendance) {تسجيل الحضور لجميع الخدام} (deleteData) {حذف البيانات} (recoverDeleted) {استرجاع المحذوفات} (changeDataChecks) {تعديل حالة اكتمال البيانات} (manageFingerprintIds) {إدارة أرقام البصمة} (appMaintenance) {صيانة التطبيق} (screenCaptureNotifications) {استلام إشعارات تصوير الشاشة}'
+  /// ar-EG: '(approved) {حساب مفعل} (manageAllUsers) {إدارة جميع الخدام} (onboardUsers) {إضافة حسابات الخدام} (readAllData) {رؤية جميع البيانات} (writeAllData) {تعديل جميع البيانات} (exportAllData) {تصدير جميع البيانات} (exportAllAttendance) {تصدير حضور جميع الاجتماعات} (recordAllAttendance) {تسجيل الحضور لجميع المخدومين} (recordAllServantsAttendance) {تسجيل الحضور لجميع الخدام} (deleteData) {حذف البيانات} (recoverDeleted) {استرجاع المحذوفات} (changeDataChecks) {تعديل حالة اكتمال البيانات} (manageFingerprintIds) {إدارة أرقام البصمة} (appMaintenance) {صيانة التطبيق} (screenCaptureNotifications) {استلام إشعارات تصوير الشاشة}'
   String permission({required UserPermission permission}) {
     switch (permission) {
       case UserPermission.approved:
@@ -2133,6 +2238,8 @@ class Translations$userManagement$ar_EG {
         return 'تعديل جميع البيانات';
       case UserPermission.exportAllData:
         return 'تصدير جميع البيانات';
+      case UserPermission.exportAllAttendance:
+        return 'تصدير حضور جميع الاجتماعات';
       case UserPermission.recordAllAttendance:
         return 'تسجيل الحضور لجميع المخدومين';
       case UserPermission.recordAllServantsAttendance:
@@ -2517,6 +2624,9 @@ class Translations$attendance$failure$ar_EG {
   /// ar-EG: 'تعذر حفظ التناول، حاول مرة أخرى'
   String get communionNotSaved => 'تعذر حفظ التناول، حاول مرة أخرى';
 
+  /// ar-EG: 'لم تعد لديك صلاحية تسجيل الحضور'
+  String get recordingRightLost => 'لم تعد لديك صلاحية تسجيل الحضور';
+
   /// ar-EG: 'تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى'
   String get communionSettingNotChanged =>
       'تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى';
@@ -2563,6 +2673,26 @@ class Translations$attendance$groupedRoster$ar_EG {
   String get noStudyYear => 'بدون سنة دراسية';
 }
 
+// Path: attendance.servedStudyYears
+class Translations$attendance$servedStudyYears$ar_EG {
+  Translations$attendance$servedStudyYears$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أيضًا في ${name: String}'
+  String alsoIn({required String name}) => 'أيضًا في ${name}';
+
+  /// ar-EG: '(few) {يخدم ${count: wholeNumber} سنوات} (other) {يخدم ${count: wholeNumber} سنة}'
+  String count({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        few: 'يخدم ${_root.$meta.types['wholeNumber']!.format(count)} سنوات',
+        other: 'يخدم ${_root.$meta.types['wholeNumber']!.format(count)} سنة',
+      );
+}
+
 // Path: attendance.loadedView
 class Translations$attendance$loadedView$ar_EG {
   Translations$attendance$loadedView$ar_EG._(this._root);
@@ -2574,11 +2704,42 @@ class Translations$attendance$loadedView$ar_EG {
   /// ar-EG: 'تعذر تحميل قائمة الحضور'
   String get loadFailed => 'تعذر تحميل قائمة الحضور';
 
-  /// ar-EG: 'إعادة المحاولة'
-  String get retry => 'إعادة المحاولة';
-
   /// ar-EG: 'لا يوجد مخدومين'
   String get noPersons => 'لا يوجد مخدومين';
+
+  /// ar-EG: 'يمكنك الآن تعديل حضور هذا اليوم'
+  String get oldDayEditingStarted => 'يمكنك الآن تعديل حضور هذا اليوم';
+}
+
+// Path: attendance.rosterRow
+class Translations$attendance$rosterRow$ar_EG {
+  Translations$attendance$rosterRow$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فتح البيانات'
+  String get openDetailsHint => 'فتح البيانات';
+}
+
+// Path: attendance.viewOnlyChip
+class Translations$attendance$viewOnlyChip$ar_EG {
+  Translations$attendance$viewOnlyChip$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'للعرض'
+  String get label => 'للعرض';
+
+  /// ar-EG: 'للعرض فقط، ليست لديك صلاحية تسجيل الحضور'
+  String get withoutRight => 'للعرض فقط، ليست لديك صلاحية تسجيل الحضور';
+
+  /// ar-EG: 'للعرض فقط. للتعديل، اختر «تعديل حضور هذا اليوم» من القائمة'
+  String get oldDay =>
+      'للعرض فقط. للتعديل، اختر «${_root.attendance.overflowMenu.startOldDayEditing}» من القائمة';
 }
 
 // Path: attendance.appBar
@@ -2602,11 +2763,21 @@ class Translations$attendance$overflowMenu$ar_EG {
 
   // Translations
 
+  /// ar-EG: 'تعديل حضور هذا اليوم'
+  String get startOldDayEditing => 'تعديل حضور هذا اليوم';
+
+  /// ar-EG: 'إنهاء التعديل'
+  String get endOldDayEditing => 'إنهاء التعديل';
+
   /// ar-EG: 'تسجيل التناول'
   String get recordCommunion => 'تسجيل التناول';
 
   /// ar-EG: 'بجانب الحضور لهذا الاجتماع'
   String get recordCommunionHint => 'بجانب الحضور لهذا الاجتماع';
+
+  /// ar-EG: 'اختر «تعديل حضور هذا اليوم» أولًا لتغييره'
+  String get recordCommunionNeedsEditing =>
+      'اختر «${_root.attendance.overflowMenu.startOldDayEditing}» أولًا لتغييره';
 
   /// ar-EG: 'تقسيم حسب السنة الدراسية'
   String get groupByStudyYear => 'تقسيم حسب السنة الدراسية';
@@ -2638,6 +2809,9 @@ class Translations$attendance$overflowMenu$ar_EG {
 
   /// ar-EG: 'احصائيات الحضور'
   String get analysis => 'احصائيات الحضور';
+
+  /// ar-EG: 'تصدير الحضور'
+  String get exportAttendance => 'تصدير الحضور';
 }
 
 // Path: attendance.searchBar
@@ -2700,11 +2874,15 @@ class Translations$attendance$groupHeader$ar_EG {
     required num total,
   }) =>
       '${_root.$meta.types['wholeNumber']!.format(present)} حاضر | ${_root.$meta.types['wholeNumber']!.format(absent)} غائب | ${_root.$meta.types['wholeNumber']!.format(total)} الكل';
+
+  /// ar-EG: '– حاضر | – غائب | ${total: wholeNumber} الكل'
+  String countsBeforeRecordsArrive({required num total}) =>
+      '– حاضر | – غائب | ${_root.$meta.types['wholeNumber']!.format(total)} الكل';
 }
 
-// Path: attendance.personCard
-class Translations$attendance$personCard$ar_EG {
-  Translations$attendance$personCard$ar_EG._(this._root);
+// Path: attendance.presenceToggle
+class Translations$attendance$presenceToggle$ar_EG {
+  Translations$attendance$presenceToggle$ar_EG._(this._root);
 
   final Translations _root; // ignore: unused_field
 
@@ -2715,6 +2893,36 @@ class Translations$attendance$personCard$ar_EG {
 
   /// ar-EG: 'حضور ${name: String}'
   String semantics({required String name}) => 'حضور ${name}';
+}
+
+// Path: attendance.presenceMark
+class Translations$attendance$presenceMark$ar_EG {
+  Translations$attendance$presenceMark$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'غائب'
+  String get absent => 'غائب';
+
+  /// ar-EG: 'حاضر، ${time: String}'
+  String presentAt({required String time}) => 'حاضر، ${time}';
+}
+
+// Path: attendance.communionMark
+class Translations$attendance$communionMark$ar_EG {
+  Translations$attendance$communionMark$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تناول'
+  String get taken => 'تناول';
+
+  /// ar-EG: 'لم يُسجَّل تناول'
+  String get notRecorded => 'لم يُسجَّل تناول';
 }
 
 // Path: attendance.trackRecord
@@ -2742,6 +2950,211 @@ class Translations$attendance$trackRecord$ar_EG {
   /// ar-EG: 'منذ ${weeks: wholeNumber} أسبوع'
   String weeksAgo({required num weeks}) =>
       'منذ ${_root.$meta.types['wholeNumber']!.format(weeks)} أسبوع';
+}
+
+// Path: attendanceExport.screen
+class Translations$attendanceExport$screen$ar_EG {
+  Translations$attendanceExport$screen$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تصدير الحضور'
+  String get title => 'تصدير الحضور';
+}
+
+// Path: attendanceExport.options
+class Translations$attendanceExport$options$ar_EG {
+  Translations$attendanceExport$options$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الفئة'
+  String get audienceTitle => 'الفئة';
+
+  /// ar-EG: 'السنوات الدراسية'
+  String get studyYearsTitle => 'السنوات الدراسية';
+
+  /// ar-EG: 'الكل'
+  String get allStudyYears => 'الكل';
+
+  /// ar-EG: 'النوع'
+  String get genderTitle => 'النوع';
+
+  /// ar-EG: '(onlyPersons) {المخدومين} (onlyServants) {الخدام} (personsAndServants) {الكل}'
+  String audience({required MeetingAudience audience}) {
+    switch (audience) {
+      case MeetingAudience.onlyPersons:
+        return 'المخدومين';
+      case MeetingAudience.onlyServants:
+        return 'الخدام';
+      case MeetingAudience.personsAndServants:
+        return 'الكل';
+    }
+  }
+}
+
+// Path: attendanceExport.period
+class Translations$attendanceExport$period$ar_EG {
+  Translations$attendanceExport$period$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'الفترة'
+  String get label => 'الفترة';
+
+  /// ar-EG: 'من ${start: String} إلى ${end: String}'
+  String range({required String start, required String end}) =>
+      'من ${start}\nإلى ${end}';
+}
+
+// Path: attendanceExport.forecast
+class Translations$attendanceExport$forecast$ar_EG {
+  Translations$attendanceExport$forecast$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'جاري حساب ما سيضمه الملف...'
+  String get counting => 'جاري حساب ما سيضمه الملف...';
+
+  /// ar-EG: '، '
+  String get separator => '، ';
+
+  /// ar-EG: '(one) {يوم اجتماع واحد} (two) {يومين اجتماع} (few) {${count: wholeNumber} أيام اجتماع} (other) {${count: wholeNumber} يوم اجتماع}'
+  String heldDays({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        one: 'يوم اجتماع واحد',
+        two: 'يومين اجتماع',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} أيام اجتماع',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} يوم اجتماع',
+      );
+
+  /// ar-EG: 'مخدومين ليسوا في الكشف الآن'
+  String get onlyFormerPersons => 'مخدومين ليسوا في الكشف الآن';
+
+  /// ar-EG: '(zero) {بدون مخدومين} (one) {مخدوم واحد} (two) {مخدومَين} (few) {${count: wholeNumber} مخدومين} (many) {${count: wholeNumber} مخدومًا} (other) {${count: wholeNumber} مخدوم}'
+  String persons({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        zero: 'بدون مخدومين',
+        one: 'مخدوم واحد',
+        two: 'مخدومَين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومين',
+        many: '${_root.$meta.types['wholeNumber']!.format(count)} مخدومًا',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم',
+      );
+
+  /// ar-EG: '(zero) {بدون خدام} (one) {خادم واحد} (two) {خادمَين} (few) {${count: wholeNumber} خدام} (many) {${count: wholeNumber} خادمًا} (other) {${count: wholeNumber} خادم}'
+  String servants({required num count}) =>
+      (_root.$meta.cardinalResolver ?? PluralResolvers.cardinal('ar'))(
+        count,
+        zero: 'بدون خدام',
+        one: 'خادم واحد',
+        two: 'خادمَين',
+        few: '${_root.$meta.types['wholeNumber']!.format(count)} خدام',
+        many: '${_root.$meta.types['wholeNumber']!.format(count)} خادمًا',
+        other: '${_root.$meta.types['wholeNumber']!.format(count)} خادم',
+      );
+
+  /// ar-EG: 'والخدام'
+  String get uncountedServants => 'والخدام';
+
+  /// ar-EG: 'تعذر حساب ما سيضمه الملف'
+  String get countFailed => 'تعذر حساب ما سيضمه الملف';
+
+  /// ar-EG: 'يمكنك التصدير على أي حال'
+  String get countFailedHint => 'يمكنك التصدير على أي حال';
+
+  /// ar-EG: 'الفترة أطول من سنة'
+  String get periodTooLong => 'الفترة أطول من سنة';
+
+  /// ar-EG: 'اختر فترة لا تزيد عن سنة للمتابعة'
+  String get periodTooLongHint => 'اختر فترة لا تزيد عن سنة للمتابعة';
+
+  /// ar-EG: 'لا يوجد حضور مسجل في هذه الفترة'
+  String get withoutDays => 'لا يوجد حضور مسجل في هذه الفترة';
+
+  /// ar-EG: 'اختر فترة أخرى للمتابعة'
+  String get withoutDaysHint => 'اختر فترة أخرى للمتابعة';
+
+  /// ar-EG: 'لا يوجد أحد بهذه الاختيارات'
+  String get withoutPeople => 'لا يوجد أحد بهذه الاختيارات';
+
+  /// ar-EG: 'غيّر السنة الدراسية أو النوع للمتابعة'
+  String get withoutPeopleFilteredHint =>
+      'غيّر السنة الدراسية أو النوع للمتابعة';
+
+  /// ar-EG: 'بدء التصدير'
+  String get start => 'بدء التصدير';
+}
+
+// Path: attendanceExport.completed
+class Translations$attendanceExport$completed$ar_EG {
+  Translations$attendanceExport$completed$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تم تصدير الحضور بنجاح'
+  String get title => 'تم تصدير الحضور بنجاح';
+
+  /// ar-EG: 'فتح الملف'
+  String get open => 'فتح الملف';
+
+  /// ar-EG: 'مشاركة الملف'
+  String get share => 'مشاركة الملف';
+
+  /// ar-EG: 'تصدير ملف آخر'
+  String get exportAnother => 'تصدير ملف آخر';
+
+  /// ar-EG: 'تعذر فتح الملف. تأكد من وجود تطبيق يفتح ملفات Excel، أو شارك الملف.'
+  String get notOpened =>
+      'تعذر فتح الملف. تأكد من وجود تطبيق يفتح ملفات Excel، أو شارك الملف.';
+}
+
+// Path: attendanceExport.failed
+class Translations$attendanceExport$failed$ar_EG {
+  Translations$attendanceExport$failed$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تعذر تصدير الحضور'
+  String get title => 'تعذر تصدير الحضور';
+
+  /// ar-EG: '(offline) {تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى. اختياراتك محفوظة.} (timedOut) {استغرق تجهيز الملف وقتًا أطول من المسموح. اختر فترة أقصر ثم حاول مرة أخرى.} (permissionDenied) {ليس لديك صلاحية تصدير حضور هذا الاجتماع.} (noAttendanceDays) {حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.} (noMatchingPeople) {حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.} (unknown) {حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.}'
+  String details({required AttendanceExportFailure failure}) {
+    switch (failure) {
+      case AttendanceExportFailure.offline:
+        return 'تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.\nاختياراتك محفوظة.';
+      case AttendanceExportFailure.timedOut:
+        return 'استغرق تجهيز الملف وقتًا أطول من المسموح.\nاختر فترة أقصر ثم حاول مرة أخرى.';
+      case AttendanceExportFailure.permissionDenied:
+        return 'ليس لديك صلاحية تصدير حضور هذا الاجتماع.';
+      case AttendanceExportFailure.noAttendanceDays:
+        return 'حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.';
+      case AttendanceExportFailure.noMatchingPeople:
+        return 'حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.';
+      case AttendanceExportFailure.unknown:
+        return 'حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.';
+    }
+  }
+
+  /// ar-EG: 'إعادة المحاولة'
+  String get retry => 'إعادة المحاولة';
+
+  /// ar-EG: 'تعديل الاختيارات'
+  String get editOptions => 'تعديل الاختيارات';
 }
 
 // Path: auth.loading
@@ -3799,6 +4212,18 @@ class Translations$core$confirmationDialog$ar_EG {
   String get cancel => 'إلغاء';
 }
 
+// Path: core.loadFailedView
+class Translations$core$loadFailedView$ar_EG {
+  Translations$core$loadFailedView$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إعادة المحاولة'
+  String get retry => 'إعادة المحاولة';
+}
+
 // Path: core.searchField
 class Translations$core$searchField$ar_EG {
   Translations$core$searchField$ar_EG._(this._root);
@@ -3939,6 +4364,9 @@ class Translations$dataAnalysis$meetingsScreen$ar_EG {
 
   // Translations
 
+  /// ar-EG: 'تصدير الحضور'
+  String get exportAttendance => 'تصدير الحضور';
+
   /// ar-EG: 'تقسيم البيانات:'
   String get splitBy => 'تقسيم البيانات:';
 
@@ -4022,6 +4450,9 @@ class Translations$dataAnalysis$rangeSelector$ar_EG {
 
   /// ar-EG: 'اليوم'
   String get today => 'اليوم';
+
+  /// ar-EG: 'يوم واحد'
+  String get singleDay => 'يوم واحد';
 
   /// ar-EG: 'الشهر الماضي'
   String get pastMonth => 'الشهر الماضي';
@@ -4234,6 +4665,30 @@ class Translations$dataAnalysis$singleDayKpis$ar_EG {
 
   /// ar-EG: 'أقل فصل حضورًا'
   String get lowestClass => 'أقل فصل حضورًا';
+}
+
+// Path: dataAnalysis.breakdown
+class Translations$dataAnalysis$breakdown$ar_EG {
+  Translations$dataAnalysis$breakdown$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${attended: wholeNumber} من ${expected: wholeNumber}'
+  String counts({required num attended, required num expected}) =>
+      '${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'خدام ${attended: wholeNumber} من ${expected: wholeNumber}'
+  String menServants({required num attended, required num expected}) =>
+      'خدام ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'خادمات ${attended: wholeNumber} من ${expected: wholeNumber}'
+  String womenServants({required num attended, required num expected}) =>
+      'خادمات ${_root.$meta.types['wholeNumber']!.format(attended)} من ${_root.$meta.types['wholeNumber']!.format(expected)}';
+
+  /// ar-EG: 'الإجمالي'
+  String get total => 'الإجمالي';
 }
 
 // Path: dataChecks.dataCheckFields
@@ -5902,9 +6357,6 @@ class Translations$meetings$meetingDetails$ar_EG {
   /// ar-EG: 'احصائيات ${name: String}'
   String statisticsTitle({required String name}) => 'احصائيات ${name}';
 
-  /// ar-EG: 'تسجيل الحضور ل${name: String}'
-  String recordAttendance({required String name}) => 'تسجيل الحضور ل${name}';
-
   /// ar-EG: '${count: wholeNumber} مخدوم'
   String personsCount({required num count}) =>
       '${_root.$meta.types['wholeNumber']!.format(count)} مخدوم';
@@ -5976,9 +6428,6 @@ class Translations$meetings$viewGroup$ar_EG {
   String validityRange({required String start, required String end}) =>
       'من ${start} إلى ${end}';
 
-  /// ar-EG: 'احصائيات'
-  String get statistics => 'احصائيات';
-
   /// ar-EG: 'الخدام المسؤولين'
   String get adminUsers => 'الخدام المسؤولين';
 
@@ -5999,9 +6448,6 @@ class Translations$meetings$viewService$ar_EG {
   final Translations _root; // ignore: unused_field
 
   // Translations
-
-  /// ar-EG: 'الاحصائيات'
-  String get statistics => 'الاحصائيات';
 
   /// ar-EG: 'لم يتم العثور على الخدمة'
   String get notFound => 'لم يتم العثور على الخدمة';
@@ -6052,16 +6498,295 @@ class Translations$meetings$studyYearRange$ar_EG {
   String get pickTo => 'السنة الدراسية إلى';
 }
 
-// Path: meetings.meetingAvatar
-class Translations$meetings$meetingAvatar$ar_EG {
-  Translations$meetings$meetingAvatar$ar_EG._(this._root);
+// Path: meetings.punchWindow
+class Translations$meetings$punchWindow$ar_EG {
+  Translations$meetings$punchWindow$ar_EG._(this._root);
 
   final Translations _root; // ignore: unused_field
 
   // Translations
 
-  /// ar-EG: '؟'
-  String get unknownInitial => '؟';
+  /// ar-EG: 'من'
+  String get start => 'من';
+
+  /// ar-EG: 'إلى'
+  String get end => 'إلى';
+
+  /// ar-EG: 'من ${start: String} إلى ${end: String}'
+  String label({required String start, required String end}) =>
+      'من ${start} إلى ${end}';
+}
+
+// Path: meetings.summaryTile
+class Translations$meetings$summaryTile$ar_EG {
+  Translations$meetings$summaryTile$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${weekday: String}، ${window: String}'
+  String punchTimes({required String weekday, required String window}) =>
+      '${weekday}، ${window}';
+}
+
+// Path: meetings.meetingsBar
+class Translations$meetings$meetingsBar$ar_EG {
+  Translations$meetings$meetingsBar$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تسجيل الحضور'
+  String get recordAttendance => 'تسجيل الحضور';
+
+  /// ar-EG: 'عرض الحضور'
+  String get viewAttendance => 'عرض الحضور';
+
+  /// ar-EG: 'الاحصائيات'
+  String get statistics => 'الاحصائيات';
+
+  /// ar-EG: 'الاجتماعات'
+  String get meetings => 'الاجتماعات';
+
+  /// ar-EG: 'الاجتماعات (${count: wholeNumber})'
+  String meetingsCount({required num count}) =>
+      'الاجتماعات (${_root.$meta.types['wholeNumber']!.format(count)})';
+
+  /// ar-EG: 'إضافة اجتماع'
+  String get add => 'إضافة اجتماع';
+
+  /// ar-EG: 'اجتماعات مؤرشفة (${count: wholeNumber})'
+  String archivedCount({required num count}) =>
+      'اجتماعات مؤرشفة (${_root.$meta.types['wholeNumber']!.format(count)})';
+}
+
+// Path: meetings.viewMeeting
+class Translations$meetings$viewMeeting$ar_EG {
+  Translations$meetings$viewMeeting$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تفاصيل الاجتماع'
+  String get title => 'تفاصيل الاجتماع';
+
+  /// ar-EG: 'تعديل'
+  String get edit => 'تعديل';
+
+  /// ar-EG: 'لم يتم العثور على الاجتماع'
+  String get notFound => 'لم يتم العثور على الاجتماع';
+
+  /// ar-EG: 'تعذر تحميل الاجتماع'
+  String get loadFailed => 'تعذر تحميل الاجتماع';
+}
+
+// Path: meetings.factsCard
+class Translations$meetings$factsCard$ar_EG {
+  Translations$meetings$factsCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'من يحضر الاجتماع'
+  String get audience => 'من يحضر الاجتماع';
+
+  /// ar-EG: 'المجموعة'
+  String get group => 'المجموعة';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'كل السنوات'
+  String get allStudyYears => 'كل السنوات';
+
+  /// ar-EG: 'النوع'
+  String get gender => 'النوع';
+
+  /// ar-EG: 'لا يوجد'
+  String get noOwner => 'لا يوجد';
+}
+
+// Path: meetings.recordingCard
+class Translations$meetings$recordingCard$ar_EG {
+  Translations$meetings$recordingCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تسجيل التناول بجانب الحضور'
+  String get showsCommunionCheckbox => 'تسجيل التناول بجانب الحضور';
+
+  /// ar-EG: 'التسجيل التلقائي بالبصمة'
+  String get autoAttendance => 'التسجيل التلقائي بالبصمة';
+
+  /// ar-EG: 'غير مفعّل'
+  String get autoAttendanceOff => 'غير مفعّل';
+
+  /// ar-EG: '${weekday: String}، بتوقيت القاهرة'
+  String weekdayInCairoTime({required String weekday}) =>
+      '${weekday}، بتوقيت القاهرة';
+
+  /// ar-EG: 'وقت بصمة الحضور'
+  String get attendanceWindow => 'وقت بصمة الحضور';
+
+  /// ar-EG: 'وقت بصمة التناول'
+  String get communionWindow => 'وقت بصمة التناول';
+
+  /// ar-EG: 'لا يوجد'
+  String get noCommunionWindow => 'لا يوجد';
+
+  /// ar-EG: 'تسجيل حضور الخدام بالبصمة'
+  String get recordsServants => 'تسجيل حضور الخدام بالبصمة';
+
+  /// ar-EG: 'نعم'
+  String get yes => 'نعم';
+
+  /// ar-EG: 'لا'
+  String get no => 'لا';
+}
+
+// Path: meetings.editMeeting
+class Translations$meetings$editMeeting$ar_EG {
+  Translations$meetings$editMeeting$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'اجتماع جديد'
+  String get createTitle => 'اجتماع جديد';
+
+  /// ar-EG: 'تعديل الاجتماع'
+  String get editTitle => 'تعديل الاجتماع';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'اسم الاجتماع'
+  String get nameHint => 'اسم الاجتماع';
+
+  /// ar-EG: 'من يحضر الاجتماع'
+  String get audience => 'من يحضر الاجتماع';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service: String}'
+  String studyYearHint({required String service}) =>
+      'اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service}';
+}
+
+// Path: meetings.editAutoAttendance
+class Translations$meetings$editAutoAttendance$ar_EG {
+  Translations$meetings$editAutoAttendance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تفعيل التسجيل التلقائي بالبصمة'
+  String get enable => 'تفعيل التسجيل التلقائي بالبصمة';
+
+  /// ar-EG: 'سيُحذف الموعد عند الحفظ'
+  String get scheduleRemoval => 'سيُحذف الموعد عند الحفظ';
+
+  /// ar-EG: 'إيقافه يحتاج صلاحية تسجيل كل من يشملهم'
+  String get turnOffRefusal => 'إيقافه يحتاج صلاحية تسجيل كل من يشملهم';
+
+  /// ar-EG: 'كل المواعيد بتوقيت القاهرة'
+  String get allTimesInCairoTime => 'كل المواعيد بتوقيت القاهرة';
+
+  /// ar-EG: 'يوم الاجتماع'
+  String get weekday => 'يوم الاجتماع';
+
+  /// ar-EG: 'وقت بصمة الحضور'
+  String get attendanceWindow => 'وقت بصمة الحضور';
+
+  /// ar-EG: 'وقت بصمة التناول'
+  String get communionWindow => 'وقت بصمة التناول';
+
+  /// ar-EG: 'تسجيل التناول بالبصمة أيضًا'
+  String get recordsCommunion => 'تسجيل التناول بالبصمة أيضًا';
+
+  /// ar-EG: 'تسجيل حضور الخدام بالبصمة أيضًا'
+  String get recordsServants => 'تسجيل حضور الخدام بالبصمة أيضًا';
+}
+
+// Path: meetings.meetingActions
+class Translations$meetings$meetingActions$ar_EG {
+  Translations$meetings$meetingActions$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أرشفة الاجتماع'
+  String get archive => 'أرشفة الاجتماع';
+
+  /// ar-EG: 'تمت أرشفة الاجتماع'
+  String get archived => 'تمت أرشفة الاجتماع';
+
+  /// ar-EG: 'إلغاء الأرشفة'
+  String get restore => 'إلغاء الأرشفة';
+
+  /// ar-EG: 'تم إلغاء أرشفة الاجتماع'
+  String get restored => 'تم إلغاء أرشفة الاجتماع';
+
+  /// ar-EG: 'جعله الافتراضي'
+  String get setDefault => 'جعله الافتراضي';
+
+  /// ar-EG: 'أصبح ${name: String} الاجتماع الافتراضي للمجموعة'
+  String becameDefaultOfGroup({required String name}) =>
+      'أصبح ${name} الاجتماع الافتراضي للمجموعة';
+
+  /// ar-EG: 'أصبح ${name: String} الاجتماع الافتراضي للخدمة'
+  String becameDefaultOfService({required String name}) =>
+      'أصبح ${name} الاجتماع الافتراضي للخدمة';
+
+  /// ar-EG: 'تراجع'
+  String get undo => 'تراجع';
+
+  /// ar-EG: 'تعذر التراجع'
+  String get undoFailed => 'تعذر التراجع';
+}
+
+// Path: meetings.archiveDialog
+class Translations$meetings$archiveDialog$ar_EG {
+  Translations$meetings$archiveDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'هل تريد أرشفة الاجتماع؟'
+  String get title => 'هل تريد أرشفة الاجتماع؟';
+
+  /// ar-EG: 'لن يظهر عند تسجيل الحضور.'
+  String get hidden => 'لن يظهر عند تسجيل الحضور.';
+
+  /// ar-EG: 'لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.'
+  String get hiddenAndStopsAutoAttendance =>
+      'لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.';
+
+  /// ar-EG: 'يمكنك إلغاء الأرشفة في أي وقت.'
+  String get canBeRestored => 'يمكنك إلغاء الأرشفة في أي وقت.';
+
+  /// ar-EG: 'ستبقى الخدمة بدون اجتماع افتراضي.'
+  String get serviceLosesDefault => 'ستبقى الخدمة بدون اجتماع افتراضي.';
+
+  /// ar-EG: 'ستبقى المجموعة بدون اجتماع افتراضي.'
+  String get groupLosesDefault => 'ستبقى المجموعة بدون اجتماع افتراضي.';
+
+  /// ar-EG: 'أرشفة'
+  String get confirm => 'أرشفة';
 }
 
 // Path: messageTemplates.field
@@ -11191,6 +11916,9 @@ class Translations$userManagement$adminOnDataFields$ar_EG {
   /// ar-EG: 'يمكنه تصدير بيانات الخدمة'
   String get serviceAllowExport => 'يمكنه تصدير بيانات الخدمة';
 
+  /// ar-EG: 'يمكنه تصدير حضور الخدمة'
+  String get serviceAllowExportAttendance => 'يمكنه تصدير حضور الخدمة';
+
   /// ar-EG: 'يمكنه تعديل الخدمة'
   String get serviceAllowEdit => 'يمكنه تعديل الخدمة';
 
@@ -11217,6 +11945,9 @@ class Translations$userManagement$adminOnDataFields$ar_EG {
 
   /// ar-EG: 'يمكنه تصدير بيانات المجموعة'
   String get groupAllowExport => 'يمكنه تصدير بيانات المجموعة';
+
+  /// ar-EG: 'يمكنه تصدير حضور المجموعة'
+  String get groupAllowExportAttendance => 'يمكنه تصدير حضور المجموعة';
 
   /// ar-EG: 'يمكنه تعديل المجموعة'
   String get groupAllowEdit => 'يمكنه تعديل المجموعة';
@@ -11671,6 +12402,9 @@ class Translations$userManagement$adminOnDataIndicator$ar_EG {
   /// ar-EG: 'تصدير البيانات'
   String get export => 'تصدير البيانات';
 
+  /// ar-EG: 'تصدير الحضور'
+  String get exportAttendance => 'تصدير الحضور';
+
   /// ar-EG: 'تسجيل الحضور لجميع المخدومين'
   String get recordAttendance => 'تسجيل الحضور لجميع المخدومين';
 
@@ -11750,6 +12484,13 @@ class Translations$userManagement$adminScopePermissions$ar_EG {
   /// ar-EG: 'السماح بتصدير جميع البيانات داخل ال${objectLabel: String}'
   String exportSubtitle({required String objectLabel}) =>
       'السماح بتصدير جميع البيانات داخل ال${objectLabel}';
+
+  /// ar-EG: 'تصدير الحضور'
+  String get exportAttendanceTitle => 'تصدير الحضور';
+
+  /// ar-EG: 'السماح بتصدير حضور المخدومين والخدام في ال${objectLabel: String}'
+  String exportAttendanceSubtitle({required String objectLabel}) =>
+      'السماح بتصدير حضور المخدومين والخدام في ال${objectLabel}';
 
   /// ar-EG: 'رؤية وتعديل عائلات المخدومين'
   String get writeRelatedFamiliesTitle => 'رؤية وتعديل عائلات المخدومين';
@@ -12125,6 +12866,13 @@ class Translations$userManagement$editUser$failure$ar_EG {
 
   /// ar-EG: 'برجاء إكمال البيانات المطلوبة'
   String get validation => 'برجاء إكمال البيانات المطلوبة';
+
+  /// ar-EG: 'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services: String}'
+  String mixedServiceScopes({required String services}) =>
+      'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة محددة في نفس الخدمة. احذف إحداهما من: ${services}';
+
+  /// ar-EG: '، '
+  String get servicesSeparator => '، ';
 
   /// ar-EG: 'هذا المخدوم مرتبط بحساب آخر بالفعل'
   String get personAlreadyLinked => 'هذا المخدوم مرتبط بحساب آخر بالفعل';

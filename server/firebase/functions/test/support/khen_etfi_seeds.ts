@@ -153,12 +153,19 @@ export type AdminOnFixture =
 
 export interface ServantAssignmentFixture {
   allowEdit?: boolean;
+  allowExport?: boolean;
+  allowExportAttendance?: boolean;
   adminOnUsers?: boolean;
 }
 
 function adminOnColumnValuesOf(
   adminOn: AdminOnFixture,
-  { allowEdit = false, adminOnUsers = false }: ServantAssignmentFixture,
+  {
+    allowEdit = false,
+    allowExport = false,
+    allowExportAttendance = false,
+    adminOnUsers = false,
+  }: ServantAssignmentFixture,
 ): Record<string, string> {
   const sqlBoolean = (value: boolean | null | undefined) => (value == null ? "null" : String(value));
   const isService = "serviceId" in adminOn;
@@ -171,12 +178,17 @@ function adminOnColumnValuesOf(
     service_gender: isService ? sqlBoolean(adminOn.serviceGender) : "null",
     service_study_year: isService ? String(adminOn.serviceStudyYear ?? "null") : "null",
     service_allow_edit: scopedFlag(isService, allowEdit),
+    service_allow_export: scopedFlag(isService, allowExport),
+    service_allow_export_attendance: scopedFlag(isService, allowExportAttendance),
     service_admin_on_users: scopedFlag(isService, adminOnUsers),
     admin_on_group: isGroup ? `'${adminOn.groupId}'` : "null",
     group_allow_edit: scopedFlag(isGroup, allowEdit),
+    group_allow_export: scopedFlag(isGroup, allowExport),
+    group_allow_export_attendance: scopedFlag(isGroup, allowExportAttendance),
     group_admin_on_users: scopedFlag(isGroup, adminOnUsers),
     admin_on_area: isArea ? `'${adminOn.areaId}'` : "null",
     area_allow_edit: scopedFlag(isArea, allowEdit),
+    area_allow_export: scopedFlag(isArea, allowExport),
     area_admin_on_users: scopedFlag(isArea, adminOnUsers),
   };
 }

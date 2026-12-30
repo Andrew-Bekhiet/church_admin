@@ -12,11 +12,13 @@ import 'package:material_ui/material_ui.dart';
 class AdminScopePermissionCheckboxes extends ConsumerWidget {
   final UserAdminScope userAdminScope;
   final String objectLabel;
+  final bool canGiveAttendanceExport;
   final void Function(UserAdminScope) onChanged;
 
   const AdminScopePermissionCheckboxes({
     required this.userAdminScope,
     required this.objectLabel,
+    required this.canGiveAttendanceExport,
     required this.onChanged,
     super.key,
   });
@@ -103,6 +105,24 @@ class AdminScopePermissionCheckboxes extends ConsumerWidget {
         ),
         if (userAdminScope.object case Service() || Group())
           CheckboxListTile(
+            key: AdminScopePermissionCheckboxesKeys.exportAttendanceCheckbox,
+            dense: true,
+            enabled:
+                canGiveAttendanceExport ||
+                (userAdminScope.canExportAttendance ?? false),
+            secondary: Icon(UserPermission.exportAllAttendance.icon),
+            title: Text(texts.adminScopePermissions.exportAttendanceTitle),
+            subtitle: Text(
+              texts.adminScopePermissions.exportAttendanceSubtitle(
+                objectLabel: objectLabel,
+              ),
+            ),
+            value: userAdminScope.canExportAttendance,
+            onChanged: (value) =>
+                onChanged(userAdminScope.copyWith(canExportAttendance: value)),
+          ),
+        if (userAdminScope.object case Service() || Group())
+          CheckboxListTile(
             dense: true,
             secondary: Icon(
               ref
@@ -126,6 +146,10 @@ class AdminScopePermissionCheckboxes extends ConsumerWidget {
 }
 
 abstract final class AdminScopePermissionCheckboxesKeys extends WidgetKeys {
+  static const Key exportAttendanceCheckbox = ValueKey((
+    AdminScopePermissionCheckboxesKeys,
+    #exportAttendanceCheckbox,
+  ));
   static const Key manageUsersCheckbox = ValueKey((
     AdminScopePermissionCheckboxesKeys,
     #manageUsersCheckbox,

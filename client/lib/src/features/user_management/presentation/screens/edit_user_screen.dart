@@ -8,11 +8,14 @@ import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
+import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/save_refusal.dart';
 import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/edit_user_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_already_linked_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
@@ -67,7 +70,17 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
         body: BlocConsumer<UserFormCubit, UserFormState>(
           listener: _listenToFormState,
           builder: (_, state) => SingleChildScrollView(
-            child: EditUserForm(intent: widget.intent, draft: state.draft),
+            child: BlocBuilder<AuthBloc, AuthState>(
+              bloc: ref.read(authBlocProvider),
+              builder: (_, authState) => EditUserForm(
+                intent: widget.intent,
+                draft: state.draft,
+                caller: switch (authState.unwrapped) {
+                  AuthAuthenticated(:final userData) => userData,
+                  _ => null,
+                },
+              ),
+            ),
           ),
         ),
         floatingActionButton: BlocBuilder<UserFormCubit, UserFormState>(
@@ -102,7 +115,14 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
       case UserFormEditing(error: final error?):
         ScaffoldMessenger.of(context)
           ..hideCurrentSnackBar()
-          ..showSnackBar(SnackBar(content: Text(_messageFor(error))));
+          ..showSnackBar(
+            SnackBar(
+              content: Text(
+                _messageFor(error),
+                key: EditUserScreenKeys.errorMessage,
+              ),
+            ),
+          );
 
       case UserFormEditing() || UserFormSaving():
         return;
@@ -120,6 +140,14 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
 
     return switch (error) {
       UserFormValidationError() => texts.editUser.failure.validation,
+      MixedServiceScopesException(:final services) =>
+        texts.editUser.failure.mixedServiceScopes(
+          services: services
+              .map((service) => service.name)
+              .join(
+                texts.editUser.failure.servicesSeparator,
+              ),
+        ),
       PersonAlreadyLinkedException() =>
         texts.editUser.failure.personAlreadyLinked,
       FirebaseFunctionsException(message: 'user/person-already-linked') =>
@@ -146,4 +174,5 @@ class _EditUserScreenState extends ConsumerState<EditUserScreen> {
 
 abstract final class EditUserScreenKeys extends WidgetKeys {
   static const Key saveButton = ValueKey((EditUserScreenKeys, #saveButton));
+  static const Key errorMessage = ValueKey((EditUserScreenKeys, #errorMessage));
 }

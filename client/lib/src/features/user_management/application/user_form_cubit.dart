@@ -5,11 +5,14 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:church_admin/src/features/user_management/domain/user_form_validation_error.dart';
@@ -79,8 +82,7 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
     if (state is! UserFormEditing) return;
 
     final draft = state.draft;
-    if (!draft.isValid) {
-      const validationError = UserFormValidationError();
+    if (_validationErrorOf(draft) case final validationError?) {
       _analyticsService.track(
         saveEventOf(
           draft,
@@ -121,11 +123,24 @@ abstract class UserFormCubit extends Cubit<UserFormState> {
     }
   }
 
+  Exception? _validationErrorOf(UserDraft draft) {
+    if (!draft.isValid) return const UserFormValidationError();
+
+    return switch (mixedServicesToCorrectIn(draft)) {
+      [] => null,
+      final services => MixedServiceScopesException(services),
+    };
+  }
+
   void _emitEditing(UserDraft draft) {
     if (state is! UserFormEditing) return;
 
     emit(UserFormEditing(draft));
   }
+
+  @protected
+  List<Service> mixedServicesToCorrectIn(UserDraft draft) =>
+      draft.adminOn.servicesCoveredAsWholeAndByStudyYear;
 
   @protected
   Future<String> persist(UserDraft draft);

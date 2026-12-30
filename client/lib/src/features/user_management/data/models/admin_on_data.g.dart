@@ -117,6 +117,20 @@ class AdminOnDataFields {
     },
   );
 
+  final FieldMetadata<bool> serviceAllowExportAttendance = FieldMetadata<bool>(
+    getValue: (obj) =>
+        obj is AdminOnData ? obj.serviceAllowExportAttendance : null,
+    parentType: AdminOnData,
+    name: 'serviceAllowExportAttendance',
+    label: t.userManagement.adminOnDataFields.serviceAllowExportAttendance,
+    isCodeOnly: false,
+    operators: {
+      ...BooleanOperator.values,
+      PrimitiveOperator.isNull,
+      PrimitiveOperator.isNotNull,
+    },
+  );
+
   final FieldMetadata<bool> serviceAllowEdit = FieldMetadata<bool>(
     getValue: (obj) => obj is AdminOnData ? obj.serviceAllowEdit : null,
     parentType: AdminOnData,
@@ -223,6 +237,20 @@ class AdminOnDataFields {
     },
   );
 
+  final FieldMetadata<bool> groupAllowExportAttendance = FieldMetadata<bool>(
+    getValue: (obj) =>
+        obj is AdminOnData ? obj.groupAllowExportAttendance : null,
+    parentType: AdminOnData,
+    name: 'groupAllowExportAttendance',
+    label: t.userManagement.adminOnDataFields.groupAllowExportAttendance,
+    isCodeOnly: false,
+    operators: {
+      ...BooleanOperator.values,
+      PrimitiveOperator.isNull,
+      PrimitiveOperator.isNotNull,
+    },
+  );
+
   final FieldMetadata<bool> groupAllowEdit = FieldMetadata<bool>(
     getValue: (obj) => obj is AdminOnData ? obj.groupAllowEdit : null,
     parentType: AdminOnData,
@@ -317,6 +345,7 @@ class AdminOnDataFields {
     serviceStudyYearData,
     serviceGender,
     serviceAllowExport,
+    serviceAllowExportAttendance,
     serviceAllowEdit,
     serviceAllowRecordAttendance,
     serviceAllowRecordServantsAttendance,
@@ -325,6 +354,7 @@ class AdminOnDataFields {
     classes,
     group,
     groupAllowExport,
+    groupAllowExportAttendance,
     groupAllowEdit,
     groupAllowRecordAttendance,
     groupAllowRecordServantsAttendance,
@@ -342,6 +372,7 @@ class AdminOnDataFields {
     'serviceStudyYearData': serviceStudyYearData,
     'serviceGender': serviceGender,
     'serviceAllowExport': serviceAllowExport,
+    'serviceAllowExportAttendance': serviceAllowExportAttendance,
     'serviceAllowEdit': serviceAllowEdit,
     'serviceAllowRecordAttendance': serviceAllowRecordAttendance,
     'serviceAllowRecordServantsAttendance':
@@ -351,6 +382,7 @@ class AdminOnDataFields {
     'classes': classes,
     'group': group,
     'groupAllowExport': groupAllowExport,
+    'groupAllowExportAttendance': groupAllowExportAttendance,
     'groupAllowEdit': groupAllowEdit,
     'groupAllowRecordAttendance': groupAllowRecordAttendance,
     'groupAllowRecordServantsAttendance': groupAllowRecordServantsAttendance,
@@ -389,6 +421,7 @@ AdminOnData _$AdminOnDataFromJson(Map json) => AdminOnData(
           Map<String, Object?>.from(json['serviceStudyYearData'] as Map),
         ),
   serviceAllowExport: json['serviceAllowExport'] as bool?,
+  serviceAllowExportAttendance: json['serviceAllowExportAttendance'] as bool?,
   serviceAllowEdit: json['serviceAllowEdit'] as bool?,
   serviceAllowRecordAttendance: json['serviceAllowRecordAttendance'] as bool?,
   serviceAllowRecordServantsAttendance:
@@ -399,6 +432,7 @@ AdminOnData _$AdminOnDataFromJson(Map json) => AdminOnData(
       ? null
       : Group.fromJson(Map<String, Object?>.from(json['group'] as Map)),
   groupAllowExport: json['groupAllowExport'] as bool?,
+  groupAllowExportAttendance: json['groupAllowExportAttendance'] as bool?,
   groupAllowEdit: json['groupAllowEdit'] as bool?,
   groupAllowRecordAttendance: json['groupAllowRecordAttendance'] as bool?,
   groupAllowRecordServantsAttendance:
@@ -422,6 +456,7 @@ Map<String, dynamic> _$AdminOnDataToJson(
   'serviceStudyYearData': instance.serviceStudyYearData?.toJson(),
   'serviceGender': const GenderIsMaleConverter().toJson(instance.serviceGender),
   'serviceAllowExport': instance.serviceAllowExport,
+  'serviceAllowExportAttendance': instance.serviceAllowExportAttendance,
   'serviceAllowEdit': instance.serviceAllowEdit,
   'serviceAllowRecordAttendance': instance.serviceAllowRecordAttendance,
   'serviceAllowRecordServantsAttendance':
@@ -431,6 +466,7 @@ Map<String, dynamic> _$AdminOnDataToJson(
   'classes': instance.classes.map((e) => e.toJson()).toList(),
   'group': instance.group?.toJson(),
   'groupAllowExport': instance.groupAllowExport,
+  'groupAllowExportAttendance': instance.groupAllowExportAttendance,
   'groupAllowEdit': instance.groupAllowEdit,
   'groupAllowRecordAttendance': instance.groupAllowRecordAttendance,
   'groupAllowRecordServantsAttendance':

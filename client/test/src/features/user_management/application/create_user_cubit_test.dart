@@ -4,13 +4,18 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/analytics/domain/models/attempt_outcome.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/user_management/application/create_user_cubit.dart';
+import 'package:church_admin/src/features/user_management/application/user_form_cubit.dart';
 import 'package:church_admin/src/features/user_management/application/user_form_state.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/domain/create_user_request.dart';
 import 'package:church_admin/src/features/user_management/domain/invitation_choice.dart';
+import 'package:church_admin/src/features/user_management/domain/mixed_service_scopes_exception.dart';
 import 'package:church_admin/src/features/user_management/domain/person_link.dart';
 import 'package:church_admin/src/features/user_management/domain/user_draft.dart';
 import 'package:church_admin/src/features/user_management/domain/user_form_validation_error.dart';
@@ -119,6 +124,67 @@ void main() {
         ),
       ],
     );
+
+    group('a new servant on a service', () {
+      const sundaySchool = Service(id: 's1', name: 'مدارس الأحد');
+      const youth = Service(id: 's2', name: 'خدمة الشباب');
+      final third = StudyYear(order: 3, name: 'ثالثة ابتدائي');
+      final fourth = StudyYear(order: 4, name: 'رابعة ابتدائي');
+
+      UserFormCubit cubitWith(List<AdminOnData> adminOn) =>
+          buildCubit(initial: validDraft.copyWith(adminOn: adminOn));
+
+      setUp(
+        () => when(
+          () => functions.createUser(any()),
+        ).thenAnswer((_) async => 'new-uid'),
+      );
+
+      blocTest<UserFormCubit, UserFormState>(
+        'and one of its study years is refused, naming that service only',
+        build: () => cubitWith([
+          AdminOnData(
+            permissionId: '',
+            service: sundaySchool,
+            serviceStudyYearData: third,
+            serviceGender: Gender.male,
+          ),
+          const AdminOnData(
+            permissionId: '',
+            service: sundaySchool,
+            serviceGender: Gender.female,
+          ),
+          const AdminOnData(permissionId: '', service: youth),
+        ]),
+        act: (cubit) => cubit.save(),
+        expect: () => [
+          isA<UserFormEditing>().having(
+            (state) => state.error,
+            'error',
+            isA<MixedServiceScopesException>().having(
+              (error) => error.services,
+              'services',
+              [sundaySchool],
+            ),
+          ),
+        ],
+      );
+
+      blocTest<UserFormCubit, UserFormState>(
+        'may serve several of its study years and the whole of another',
+        build: () => cubitWith([
+          for (final studyYear in [third, fourth])
+            AdminOnData(
+              permissionId: '',
+              service: sundaySchool,
+              serviceStudyYearData: studyYear,
+            ),
+          const AdminOnData(permissionId: '', service: youth),
+        ]),
+        act: (cubit) => cubit.save(),
+        expect: () => [isA<UserFormSaving>(), isA<UserFormSaved>()],
+      );
+    });
 
     blocTest<CreateUserCubit, UserFormState>(
       'saving a complete form creates the user and reports the new uid',

@@ -17,7 +17,7 @@ sealed class AnalysisRangeEvent extends DataAnalysisAnalyticsEvent {
       PastMonthDateTimeRangePreset() => 'pastMonth',
       PastQuarterDateTimeRangePreset() => 'pastQuarter',
       PastYearDateTimeRangePreset() => 'pastYear',
-      CustomDateTimeRangePreset() => 'custom',
+      SingleDayDateTimeRangePreset() || CustomDateTimeRangePreset() => 'custom',
     },
     'range_days': rangePreset.range.inclusiveCalendarDays,
   };
@@ -145,6 +145,22 @@ final class AnalysisSectionToggle extends DataAnalysisAnalyticsEvent {
   Json get properties => {'section': section.name, 'is_enabled': isEnabled};
 
   const AnalysisSectionToggle(this.section, {required this.isEnabled});
+}
+
+final class AnalysisBreakdownToggle extends DataAnalysisAnalyticsEvent {
+  final AttendanceRosterAudienceView audience;
+  final bool isExpanded;
+
+  @override
+  String get objectAction => 'breakdown_toggle';
+
+  @override
+  Json get properties => {
+    'audience_view': audience.name,
+    'is_expanded': isExpanded,
+  };
+
+  const AnalysisBreakdownToggle(this.audience, {required this.isExpanded});
 }
 
 final class AnalysisPersonLastAttendedTap extends DataAnalysisAnalyticsEvent {

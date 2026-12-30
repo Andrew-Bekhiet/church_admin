@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 class ConfirmationDialog extends StatelessWidget {
   final String title;
   final String? explanation;
+  final Widget? warning;
   final String confirmLabel;
   final String? cancelLabel;
   final bool isDestructive;
@@ -24,6 +25,7 @@ class ConfirmationDialog extends StatelessWidget {
     this.cancelLabel,
     this.field,
     this.onConfirm,
+    this.warning,
     super.key,
   });
 
@@ -34,8 +36,8 @@ class ConfirmationDialog extends StatelessWidget {
     return AlertDialog(
       scrollable: true,
       title: Text(title, key: ConfirmationDialogKeys.title),
-      content: switch ((explanation, field)) {
-        (null, null) => null,
+      content: switch ((explanation, field, warning)) {
+        (null, null, null) => null,
         _ => Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -44,6 +46,7 @@ class ConfirmationDialog extends StatelessWidget {
             if (explanation case final explanation?)
               Text(explanation, key: ConfirmationDialogKeys.explanation),
             ?field,
+            ?warning,
           ],
         ),
       },

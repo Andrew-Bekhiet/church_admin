@@ -162,18 +162,25 @@ void main() {
     expect(find.byKey(EditPersonSaveButtonKeys.saveButton), findsOneWidget);
   });
 
-  testWidgets('a failed save is reported with the person that was sent', (
-    tester,
-  ) async {
+  testWidgets('a failed save is reported with the names of the fields that '
+      'changed, without their values', (tester) async {
     harness.persons.saveError = Exception('connection lost');
     await harness.open(tester, UpdatePerson(person: person));
 
+    await tester.enterText(
+      find.byKey(PersonEditIdentitySectionKeys.nameField),
+      'اسم جديد',
+    );
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
     expect(
-      harness.logging.reportedErrors.single.data?['newObject'],
-      containsPair('id', person.id),
+      harness.logging.reportedErrors.single.data,
+      {
+        'objectType': 'Person',
+        'objectId': person.id,
+        'changedFields': ['name'],
+      },
     );
   });
 }

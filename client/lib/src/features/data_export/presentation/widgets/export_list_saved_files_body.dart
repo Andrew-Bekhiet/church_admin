@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -84,10 +85,12 @@ class ExportListSavedFilesBody extends StatelessWidget {
                 ),
               ),
               title: Text(
-                lastModifiedLabel,
-                maxLines: 1,
+                file.title ?? lastModifiedLabel,
+                key: ExportListSavedFilesBodyKeys.titleFor(file),
+                maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
+              subtitle: file.title == null ? null : Text(lastModifiedLabel),
               trailing: Icon(
                 Symbols.open_in_new,
                 color: colorScheme.onSurfaceVariant,
@@ -98,4 +101,9 @@ class ExportListSavedFilesBody extends StatelessWidget {
       },
     );
   }
+}
+
+abstract final class ExportListSavedFilesBodyKeys extends WidgetKeys {
+  static Key titleFor(DataExportFile file) =>
+      ValueKey((ExportListSavedFilesBodyKeys, #titleFor, file.path));
 }

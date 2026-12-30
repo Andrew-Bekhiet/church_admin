@@ -1,15 +1,13 @@
 import 'package:advanced_forms/advanced_forms.dart';
-import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/date_range_picker.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_input_field.dart';
-import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
-  static const double _dialogHeight = 410;
-  static const double _dialogMargin = 16;
   static final DateFormat _dateFormat = DateFormat('yyyy/M/d');
 
   final AdvancedFieldController<DateTimeRange?, E> field;
@@ -38,6 +36,7 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
         final error = state.error;
 
         return TappableInputField<DateTimeRange?>(
+          key: AdvancedDateRangeFieldKeys.self,
           value: range,
           isEmpty: range == null,
           focusNode: field.focusNode,
@@ -81,24 +80,18 @@ class AdvancedDateRangeField<E extends Object> extends StatelessWidget {
   }
 
   Future<void> _pickRange(BuildContext context) async {
-    final picked = await showCalendarDatePicker2Dialog(
-      context: context,
-      dialogSize: Size(
-        MediaQuery.widthOf(context) - _dialogMargin,
-        _dialogHeight,
-      ),
-      config: CalendarDatePicker2WithActionButtonsConfig(
-        calendarType: CalendarDatePicker2Type.range,
-        firstDate: firstDate,
-        lastDate: lastDate,
-      ),
-      value: [field.fieldValue?.start, field.fieldValue?.end],
+    final range = await DateRangePicker.show(
+      context,
+      initialRange: field.fieldValue,
+      firstDate: firstDate,
+      lastDate: lastDate,
     );
-    final pickedDates = picked?.nonNulls.toList() ?? const [];
-    final hasBothEnds = pickedDates.length > 1;
-    if (!hasBothEnds || field.isDisposed) return;
+    if (range == null || field.isDisposed) return;
 
-    final range = DateTimeRange(start: pickedDates.min, end: pickedDates.max);
     if (range != field.fieldValue) field.setValue(range);
   }
+}
+
+abstract final class AdvancedDateRangeFieldKeys extends WidgetKeys {
+  static const Key self = ValueKey((AdvancedDateRangeFieldKeys, #self));
 }

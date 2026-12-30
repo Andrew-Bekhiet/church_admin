@@ -10,17 +10,21 @@ import 'package:church_admin/src/features/attendance/application/record_attendan
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
-import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/history/data/models/last_recorded_by_info.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
+import 'package:clock/clock.dart';
 import 'package:fake_async/fake_async.dart';
+import 'package:flutter_test/flutter_test.dart' show pumpEventQueue;
 import 'package:material_ui/material_ui.dart' show VoidCallback;
 import 'package:mocktail/mocktail.dart';
 import 'package:rxdart/rxdart.dart';
@@ -32,6 +36,9 @@ final class RecordAttendanceFixture {
   static const String meetingId = 'meeting-1';
   static const String otherMeetingId = 'meeting-2';
   static const String serviceId = 'service-1';
+
+  static final DateTime today = DateTime(2026, 7, 2);
+  static final Clock clockOnToday = Clock.fixed(DateTime.utc(2026, 7, 2, 10));
 
   static Future<RecordAttendanceLoaded> readyRoster(
     RecordAttendanceCubit cubit,
@@ -55,6 +62,7 @@ final class RecordAttendanceFixture {
       StreamController<List<AttendanceRecord>>.broadcast();
   final presentCountController = StreamController<int?>.broadcast();
   final eligibleCountController = StreamController<int?>.broadcast();
+  final _userChanges = StreamController<User?>.broadcast();
 
   Meeting meeting = RecordAttendanceFixture.makeMeeting();
   User? user = RecordAttendanceFixture.userWithPersonsOnlyRecordRights();
@@ -67,13 +75,11 @@ final class RecordAttendanceFixture {
 
   RecordAttendanceFixture() {
     when(() => authBloc.currentUserData).thenAnswer((_) => user);
-
     when(
-      () => dao.getMeetingsAttendanceAnalysis(
-        subject: any(named: 'subject'),
-        range: any(named: 'range'),
-      ),
-    ).thenAnswer(
+      () => authBloc.userDataStream,
+    ).thenAnswer((_) => _userChanges.stream.startWith(user));
+
+    when(() => dao.getFullAttendanceAnalysis(any())).thenAnswer(
       (_) async => MeetingsAttendanceAnalysis(
         title: meeting.name,
         meetings: recordedDays.isEmpty
@@ -81,9 +87,9 @@ final class RecordAttendanceFixture {
             : [
                 MeetingAttendanceSummary(
                   meeting: meeting,
-                  demographics: recordedDays
+                  days: recordedDays
                       .map(
-                        (d) => MeetingDayDemographicCounts(
+                        (d) => MeetingDay(
                           day: d,
                           personsCount: 1,
                           servantsCount: 0,
@@ -139,15 +145,35 @@ final class RecordAttendanceFixture {
     ).thenAnswer((_) async => const []);
   }
 
-  RecordAttendanceCubit createCubit() => RecordAttendanceCubit(
-    meeting: meeting,
-    initialDate: DateTime(2026, 7, 2),
-    dao: dao,
-    authBloc: authBloc,
-    presenter: presenter,
-    analyticsService: AnalyticsService([analytics], FakeLoggingService()),
-    loggingService: FakeLoggingService(),
-  );
+  RecordAttendanceCubit createCubit({DateTime? initialDate, Clock? clock}) =>
+      withClock(
+        clock ?? clockOnToday,
+        () => RecordAttendanceCubit(
+          meeting: meeting,
+          initialDate: initialDate ?? today,
+          dao: dao,
+          authBloc: authBloc,
+          presenter: presenter,
+          analyticsService: AnalyticsService([analytics], FakeLoggingService()),
+          loggingService: FakeLoggingService(),
+        ),
+      );
+
+  Future<void> pickDay(
+    RecordAttendanceCubit cubit,
+    DateTime day, {
+    required List<AttendanceRecord> records,
+  }) async {
+    withClock(clockOnToday, () => cubit.selectDate(day));
+    attendanceController.add(records);
+    await pumpEventQueue();
+  }
+
+  Future<void> refreshUser(User? refreshed) async {
+    user = refreshed;
+    _userChanges.add(refreshed);
+    await pumpEventQueue();
+  }
 
   void typeSearchUntilSettled(
     RecordAttendanceCubit cubit,
@@ -165,6 +191,7 @@ final class RecordAttendanceFixture {
   static Meeting makeMeeting({
     String id = meetingId,
     MeetingAudience audience = MeetingAudience.onlyPersons,
+    String serviceId = RecordAttendanceFixture.serviceId,
   }) => Meeting(
     id: id,
     name: 'Test Meeting',
@@ -191,14 +218,39 @@ final class RecordAttendanceFixture {
     phones: phones,
   );
 
-  static AttendanceRecord makeRecord(String personId, {String id = 'att-1'}) =>
-      AttendanceRecord(
-        id: id,
-        meetingId: meetingId,
-        personId: personId,
-        datetime: DateTime(2026, 7, 2, 10),
-        asServant: false,
-      );
+  static AttendanceRecord makeRecord(
+    String personId, {
+    String id = 'att-1',
+    bool asServant = false,
+  }) => AttendanceRecord(
+    id: id,
+    meetingId: meetingId,
+    personId: personId,
+    datetime: DateTime(2026, 7, 2, 10),
+    asServant: asServant,
+  );
+
+  static User userWithoutRecordRights() => userWithPermissions({
+    UserPermission.readAllData,
+  });
+
+  static User userRecordingPersonsOf(String serviceId) => User(
+    uid: 'uid',
+    name: 'User',
+    adminOn: [
+      AdminOnData(
+        permissionId: 'scope-$serviceId',
+        service: Service(id: serviceId, name: 'Service'),
+        serviceAllowRecordAttendance: true,
+      ),
+    ],
+  );
+
+  static User userWithPermissions(Set<UserPermission> permissions) => User(
+    uid: 'uid',
+    name: 'User',
+    permissions: PermissionsSet.fromSet(permissions),
+  );
 
   static User userWithPersonsOnlyRecordRights() => User(
     uid: 'uid',
@@ -239,6 +291,8 @@ final class MockAuthBloc extends Mock implements AuthBloc {}
 final class FakeAttendanceUndoPresenter implements AttendanceUndoPresenter {
   final List<String> shownErrors = [];
   final List<VoidCallback> _undos = [];
+
+  bool get hasOfferedUndo => _undos.isNotEmpty;
 
   @override
   void showUndo({
