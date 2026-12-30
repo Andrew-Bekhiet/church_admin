@@ -95,6 +95,9 @@ A recurring gathering of a service or group whose attendance is recorded. It may
 Everyone expected at a meeting: the persons in its service or group who fall within its narrowing, and the servants whose scope covers it, approved or not.
 _Avoid_: attendee list, eligible list
 
+**Recordable roster**:
+The part of a meeting's roster whose attendance a servant may record. The right to record servants covers every servant on the roster, and the separate right to record persons covers every person on it, or, when it comes from a service scope, only those in the scope's own study year and gender.
+
 **Communion**:
 A person taking communion, recorded with when it happened.
 _Avoid_: Kodas (legacy name, to be migrated)
