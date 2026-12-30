@@ -13,6 +13,9 @@ import 'fake_object_writes.dart';
 class FakeServicesDAO extends Fake
     with FakeObjectWrites<Service>
     implements ServicesDAO {
+  final Map<String, String> defaultMeetingIdByServiceId = {};
+  Object? defaultMeetingError;
+
   List<Service> pickableServices = const [];
 
   @override
@@ -29,4 +32,14 @@ class FakeServicesDAO extends Fake
     factory: (_) =>
         Stream.value(PaginatableStreamResponse(data: pickableServices)),
   );
+
+  @override
+  Future<void> changeDefaultMeeting({
+    required String serviceId,
+    required String defaultMeetingId,
+  }) async {
+    await saveGate?.future;
+    if (defaultMeetingError case final error?) throw error;
+    defaultMeetingIdByServiceId[serviceId] = defaultMeetingId;
+  }
 }

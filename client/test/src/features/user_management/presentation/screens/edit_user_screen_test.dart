@@ -1,5 +1,3 @@
-import 'dart:async';
-
 import 'package:bloc_test/bloc_test.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/providers.dart';
@@ -10,21 +8,33 @@ import 'package:church_admin/src/core/services/database/gql_definintions/user_pe
 import 'package:church_admin/src/core/services/database/gql_definintions/users_dao.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/i_image.dart';
+import 'package:church_admin/src/features/families/domain/models/family.dart';
+import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
 import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_permission.dart';
 import 'package:church_admin/src/features/user_management/domain/user_edit_intent.dart';
 import 'package:church_admin/src/features/user_management/presentation/screens/edit_user_screen.dart';
-import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_form.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/admin_scope_action_buttons.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_admin_scope_widget.dart';
+import 'package:church_admin/src/features/user_management/presentation/widgets/service_admin_scope_fields.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
 import '../../../../fakes/mock_database_service.dart';
+import '../../../../fakes/mock_image_url_cache_service.dart';
+import '../../../../fakes/mock_viewable_object_service.dart';
 import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../material_ui_test_app.dart';
+import '../../../../shown_texts.dart';
 import '../../../../utils.dart';
 
 class _MockUsersDAO extends Mock implements UsersDAO {}
@@ -34,98 +44,115 @@ class _MockUserPermissionsDAO extends Mock implements UserPermissionsDAO {}
 class _MockInvitationsDAO extends Mock implements InvitationsDAO {}
 
 void main() {
-  final exportAttendance = find.byKey(
-    EditUserFormKeys.permission(UserPermission.exportAllAttendance),
+  const manager = User(
+    uid: 'manager',
+    name: 'مدير',
+    permissions: PermissionsSet.fromSet({UserPermission.manageAllUsers}),
   );
 
-  AuthAuthenticated signedInWith(Set<UserPermission> permissions) =>
-      AuthAuthenticated(
-        authUser: const AuthUser(
-          uid: 'caller-auth-id',
-          email: 'caller@example.com',
+  setUp(() {
+    final authBloc = MockAuthBloc();
+    whenListen(
+      authBloc,
+      const Stream<AuthState>.empty(),
+      initialState: const AuthAuthenticated(
+        authUser: AuthUser(
+          uid: 'manager-auth-id',
+          email: 'manager@example.com',
           emailVerified: true,
           idToken: 'token',
         ),
-        userData: User(
-          uid: 'caller-id',
-          name: 'أمين الخدمة',
-          permissions: PermissionsSet.fromSet(permissions),
-        ),
-      );
-  final withoutExport = signedInWith({UserPermission.approved});
-  final withExport = signedInWith({
-    UserPermission.approved,
-    UserPermission.exportAllAttendance,
-  });
-
-  late StreamController<AuthState> authStates;
-
-  setUp(() => authStates = StreamController.broadcast());
-  tearDown(() => authStates.close());
-  tearDown(defaultTearDown);
-
-  Future<void> openEditorSignedInAs(
-    WidgetTester tester,
-    AuthState initialAuthState,
-  ) async {
-    final authBloc = MockAuthBloc();
-    whenListen(authBloc, authStates.stream, initialState: initialAuthState);
+        userData: manager,
+      ),
+    );
+    when(() => authBloc.currentUserData).thenReturn(manager);
     final database = MockDatabaseService();
     when(() => database.users).thenReturn(_MockUsersDAO());
     when(() => database.userPermissions).thenReturn(_MockUserPermissionsDAO());
     when(() => database.invitations).thenReturn(_MockInvitationsDAO());
-    final logging = FakeLoggingService();
+    final viewableObjects = MockViewableObjectService();
+    when(
+      () => viewableObjects.getDefaultIconFor<IImage>(any()),
+    ).thenReturn(Symbols.groups);
+    when(
+      viewableObjects.getDefaultIconFor<Family>,
+    ).thenReturn(Symbols.diversity_1);
+
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
-      databaseServiceProvider.overrideWithValue(database),
-      loggingServiceProvider.overrideWithValue(logging),
       analyticsServiceProvider.overrideWithValue(
-        AnalyticsService([RecordingAnalyticsProvider()], logging),
+        AnalyticsService([RecordingAnalyticsProvider()], FakeLoggingService()),
       ),
+      databaseServiceProvider.overrideWithValue(database),
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-    ]);
-
-    await tester.pumpWidget(
-      MaterialUiTestApp.withThemeAndLocale(
-        child: const EditUserScreen(
-          intent: UpdateUser(
-            user: User(
-              uid: 'edited-id',
-              name: 'الخادم المعدَّل',
-              authId: 'edited-auth-id',
-              email: 'edited@example.com',
-            ),
-          ),
-        ),
+      imageUrlCacheServiceProvider.overrideWithValue(
+        MockImageUrlCacheService(),
       ),
+      viewableObjectServiceProvider.overrideWithValue(viewableObjects),
+      loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+    ]);
+  });
+  tearDown(defaultTearDown);
+
+  const sundaySchool = Service(id: 's1', name: 'مدارس الأحد');
+  final thirdPrimary = StudyYear(order: 3, name: 'ثالثة ابتدائي');
+  final servantOfAMix = User(
+    uid: 'u1',
+    name: 'مينا',
+    authId: 'auth-1',
+    person: Person(id: 'p1', name: 'مينا'),
+    adminOn: [
+      const AdminOnData(permissionId: 'whole', service: sundaySchool),
+      AdminOnData(
+        permissionId: 'third',
+        service: sundaySchool,
+        serviceStudyYearData: thirdPrimary,
+      ),
+    ],
+  );
+  final scopeCards = find.byKey(
+    EditUserAdminScopeWidgetKeys.scope(sundaySchool.id),
+    skipOffstage: false,
+  );
+
+  Future<void> openFormOf(WidgetTester tester, User servant) =>
+      tester.pumpWidget(
+        MaterialUiTestApp.withThemeAndLocale(
+          child: EditUserScreen(intent: UpdateUser(user: servant)),
+        ),
+      );
+
+  testWidgets('a servant who has a service both as a whole and by study year '
+      'opens, and saving names the service to correct', (tester) async {
+    await openFormOf(tester, servantOfAMix);
+    expect(scopeCards, findsNWidgets(2));
+
+    await tester.tap(find.byKey(EditUserScreenKeys.saveButton));
+    await tester.pump();
+
+    expect(
+      tester.textIn(find.byKey(EditUserScreenKeys.errorMessage)),
+      'لا يمكن الجمع بين أمانة على جميع السنوات الدراسية وأمانة على سنة '
+      'محددة في نفس الخدمة. احذف إحداهما من: ${sundaySchool.name}',
     );
-  }
-
-  Future<void> receiveAuthState(WidgetTester tester, AuthState state) async {
-    authStates.add(state);
-    await tester.pump();
-    await tester.pump();
-  }
-
-  testWidgets('a permission the caller is given or loses while the editor is '
-      'open appears and disappears', (tester) async {
-    await openEditorSignedInAs(tester, withoutExport);
-    expect(exportAttendance, findsNothing);
-
-    await receiveAuthState(tester, withExport);
-    expect(exportAttendance, findsOneWidget);
-
-    await receiveAuthState(tester, withoutExport);
-    expect(exportAttendance, findsNothing);
   });
 
-  testWidgets('renewing the sign-in keeps the permissions that are offered', (
-    tester,
-  ) async {
-    await openEditorSignedInAs(tester, withExport);
+  testWidgets('removing the scope of a whole service leaves the card of the '
+      'study year showing that study year', (tester) async {
+    await openFormOf(tester, servantOfAMix);
+    await tester.ensureVisible(scopeCards.first);
+    await tester.tap(scopeCards.first);
+    await tester.pumpAndSettle();
 
-    await receiveAuthState(tester, AuthLoading(previousState: withExport));
+    final deleteButton = find.byKey(AdminScopeActionButtonsKeys.deleteButton);
+    await tester.ensureVisible(deleteButton);
+    await tester.tap(deleteButton);
+    await tester.pumpAndSettle();
 
-    expect(exportAttendance, findsOneWidget);
+    expect(scopeCards, findsOne);
+    expect(
+      tester.textIn(find.byKey(ServiceAdminScopeFieldsKeys.studyYearLabel)),
+      thirdPrimary.name,
+    );
   });
 }

@@ -5,13 +5,15 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/presentation/screens/select_meeting_bottom_sheet.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_audience_toggle.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_date_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_overflow_menu.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/centered_unless_crowded_title_row.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_selector_button.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
@@ -20,6 +22,7 @@ import 'package:church_admin/src/features/fingerprint_attendance/application/fin
 import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendanceAppBar extends StatelessWidget {
@@ -32,7 +35,10 @@ class AttendanceAppBar extends StatelessWidget {
   final AttendanceGrouping grouping;
   final int streakWindowDays;
   final bool canToggleAudience;
+  final bool canChangeKodasVisibility;
   final Set<DateTime> recordedDays;
+  final AttendanceRecordingMode mode;
+  final ValueChanged<bool> onOldDayEditingChanged;
 
   const AttendanceAppBar({
     required this.meeting,
@@ -42,12 +48,16 @@ class AttendanceAppBar extends StatelessWidget {
     required this.grouping,
     required this.streakWindowDays,
     required this.canToggleAudience,
+    required this.mode,
+    required this.onOldDayEditingChanged,
+    required this.canChangeKodasVisibility,
     this.recordedDays = const {},
     super.key,
   });
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance;
     final cubit = context.read<RecordAttendanceCubit>();
 
     return SliverAppBar(
@@ -70,15 +80,35 @@ class AttendanceAppBar extends StatelessWidget {
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (meeting.hasAutoAttendanceSchedule)
-                  FingerprintLastSyncIndicator(
-                    state: context.watch<FingerprintLastSyncCubit>().state,
-                  ),
+                ?switch (mode) {
+                  AttendanceRecordingMode.withoutRight =>
+                    AttendanceViewOnlyChip(
+                      icon: Symbols.lock,
+                      explanation: texts.viewOnlyChip.withoutRight,
+                    ),
+                  AttendanceRecordingMode.viewingOldDay =>
+                    AttendanceViewOnlyChip(
+                      icon: Symbols.visibility,
+                      explanation: texts.viewOnlyChip.oldDay,
+                    ),
+                  AttendanceRecordingMode.recording ||
+                  AttendanceRecordingMode.editingOldDay
+                      when meeting.hasAutoAttendanceSchedule =>
+                    FingerprintLastSyncIndicator(
+                      state: context.watch<FingerprintLastSyncCubit>().state,
+                    ),
+                  AttendanceRecordingMode.recording ||
+                  AttendanceRecordingMode.editingOldDay => null,
+                },
                 AttendanceOverflowMenu(
+                  key: AttendanceAppBarKeys.overflowMenu,
                   openAnalysis: () => _openAnalysis(context, cubit),
                   sorting: sorting,
                   grouping: grouping,
                   streakWindowDays: streakWindowDays,
+                  mode: mode,
+                  onOldDayEditingChanged: onOldDayEditingChanged,
+                  canChangeKodasVisibility: canChangeKodasVisibility,
                   onSortChanged: cubit.changeSorting,
                   onGroupingChanged: cubit.changeGrouping,
                   onStreakWindowChanged: cubit.changeStreakWindow,
@@ -158,5 +188,9 @@ abstract final class AttendanceAppBarKeys extends WidgetKeys {
   static const Key audienceToggle = ValueKey((
     AttendanceAppBarKeys,
     #audienceToggle,
+  ));
+  static const Key overflowMenu = ValueKey((
+    AttendanceAppBarKeys,
+    #overflowMenu,
   ));
 }

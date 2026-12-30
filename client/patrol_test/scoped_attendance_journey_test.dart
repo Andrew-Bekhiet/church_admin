@@ -1,5 +1,5 @@
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -162,7 +162,7 @@ void main() {
         meetingId: seed.servantsRightsMeetingId,
       );
 
-      step('a scope without the record attendance flag is refused');
+      step('a scope without the record attendance flag only views');
       await robot.switchToMeeting(seed.notRecordableMeetingId);
       expect(
         await robot.offeredPersonIds(
@@ -171,7 +171,8 @@ void main() {
         ),
         {seed.notRecordablePersonId},
       );
-      await robot.tryMarkingPresentAndWaitForRefusal(
+      expect(robot.isViewOnly, isTrue);
+      await robot.roundTripThroughPerson(
         seed.notRecordablePersonId,
         asServant: false,
       );

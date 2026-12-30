@@ -11,6 +11,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/meeting
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendance_analysis_queries.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendee_demographic_day.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
@@ -93,9 +94,9 @@ class MeetingsDAO extends DAOBase<Meeting>
     $set: newObject.toUpdateInput(oldMeeting: oldObject),
   ).toJson();
 
-  Future<Meeting?> archiveMeeting({
+  Future<Meeting?> changeArchived({
     required String meetingId,
-    bool isArchived = true,
+    required bool isArchived,
   }) {
     return graphQLClient.mutateAndReturnParsedNullable(
       MutationOptions(
@@ -135,9 +136,15 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    return result.historyMeetingRoster
-        .map(MeetingRosterEntry.fromQueryResult)
-        .toList();
+    final studyYearsByOrder = result.studyYears.byOrder;
+
+    return [
+      for (final row in result.historyMeetingRoster)
+        MeetingRosterEntry.fromQueryResult(
+          row,
+          studyYearsByOrder: studyYearsByOrder,
+        ),
+    ];
   }
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({

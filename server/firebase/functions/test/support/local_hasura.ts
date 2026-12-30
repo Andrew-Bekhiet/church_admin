@@ -70,14 +70,32 @@ export async function seedService(): Promise<string> {
   return serviceId;
 }
 
+export interface PartOfService {
+  studyYear?: number;
+  isMale?: boolean;
+}
+
 export async function seedMeetingWithoutSchedule(
   serviceId: string,
+  heldFor: PartOfService = {},
 ): Promise<string> {
   const meetingId = randomUUID();
 
   await runSql(
-    `insert into history.meetings (id, name, service_id)
-     values ('${meetingId}', 'meeting ${meetingId}', '${serviceId}');`,
+    `insert into history.meetings (id, name, service_id, service_study_year, service_gender)
+     values ('${meetingId}', 'meeting ${meetingId}', '${serviceId}',
+       ${heldFor.studyYear ?? "null"}, ${heldFor.isMale ?? "null"});`,
+  );
+
+  return meetingId;
+}
+
+export async function seedMeetingOfGroup(groupId: string): Promise<string> {
+  const meetingId = randomUUID();
+
+  await runSql(
+    `insert into history.meetings (id, name, group_id)
+     values ('${meetingId}', 'meeting ${meetingId}', '${groupId}');`,
   );
 
   return meetingId;
@@ -148,25 +166,59 @@ export async function seedMemberWithEmployeeCode(serviceId: string): Promise<See
   return { personId, employeeCode: await linkNewEmployeeCode(personId) };
 }
 
-export async function makeServantOf(
-  serviceId: string,
-  personId: string,
-): Promise<string> {
+async function linkNewUserTo(personId: string): Promise<string> {
   const uid = await seedHumanUser();
 
   await runSql(
-    `insert into auth.users_admin_on (uid, admin_on_service) values ('${uid}', '${serviceId}');
-     update public.persons set uid = '${uid}' where id = '${personId}';`,
+    `update public.persons set uid = '${uid}' where id = '${personId}';`,
   );
 
   return uid;
 }
 
-export async function seedServantOnlyOn(serviceId: string): Promise<SeededPerson> {
+export async function makeServantOf(
+  serviceId: string,
+  personId: string,
+  servedParts: PartOfService[] = [{}],
+): Promise<string> {
+  const uid = await linkNewUserTo(personId);
+  const scopes = servedParts.map(({ studyYear, isMale }) =>
+    `('${uid}', '${serviceId}', ${studyYear ?? "null"}, ${isMale ?? "null"})`
+  );
+
+  await runSql(
+    `insert into auth.users_admin_on (uid, admin_on_service, service_study_year, service_gender)
+     values ${scopes.join(", ")};`,
+  );
+
+  return uid;
+}
+
+export async function makeServantOfGroup(
+  groupId: string,
+  personId: string,
+): Promise<string> {
+  const uid = await linkNewUserTo(personId);
+
+  await runSql(
+    `insert into auth.users_admin_on (uid, admin_on_group) values ('${uid}', '${groupId}');`,
+  );
+
+  return uid;
+}
+
+export async function removeEveryScopeOf(uid: string): Promise<void> {
+  await runSql(`delete from auth.users_admin_on where uid = '${uid}';`);
+}
+
+export async function seedServantOnlyOn(
+  serviceId: string,
+  servedParts?: PartOfService[],
+): Promise<SeededPerson> {
   const otherServiceId = await seedService();
   const servant = await seedMemberWithEmployeeCode(otherServiceId);
 
-  await makeServantOf(serviceId, servant.personId);
+  await makeServantOf(serviceId, servant.personId, servedParts);
 
   return servant;
 }
@@ -180,13 +232,13 @@ export async function softDeletePerson(personId: string): Promise<void> {
 export async function recordAttendanceByHand(record: {
   meetingId: string;
   personId: string;
+  asServant?: boolean;
   at: string;
   recordedBy: string;
-  asServant?: boolean;
 }): Promise<void> {
   await runSql(
-    `insert into history.attendance_history (meeting_id, person_id, datetime, recorded_by, as_servant)
-     values ('${record.meetingId}', '${record.personId}', '${record.at}', '${record.recordedBy}', ${record.asServant ?? false});`,
+    `insert into history.attendance_history (meeting_id, person_id, as_servant, datetime, recorded_by)
+     values ('${record.meetingId}', '${record.personId}', ${record.asServant ?? false}, '${record.at}', '${record.recordedBy}');`,
   );
 }
 

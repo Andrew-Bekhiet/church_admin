@@ -24,28 +24,28 @@ class SingleDayKpisSummaryGrid extends StatelessWidget {
         AttendanceKpiTile(
           icon: const Icon(Symbols.percent),
           label: texts.singleDayKpis.rate,
-          value: analysis.overallAttendanceRateLabel,
+          value: analysis.counts.rateLabel,
           emphasized: true,
         ),
         AttendanceKpiTile(
           key: SingleDayKpisSummaryGridKeys.attendedTile,
           icon: const Icon(Symbols.groups),
           label: texts.singleDayKpis.total,
-          value: analysis.attendedPersonsCount.toString(),
-          caption: texts.singleDayKpis.outOf(count: analysis.rosterSize),
+          value: analysis.counts.attended.toString(),
+          caption: texts.singleDayKpis.outOf(count: analysis.counts.expected),
         ),
         if (analysis.hasClassRanking) ...[
           AttendanceKpiTile(
             icon: const Icon(Symbols.workspace_premium),
             label: texts.singleDayKpis.topClass,
             value: topClass?.displayNameIn(Translations.of(context)) ?? '—',
-            caption: topClass?.ratePercentLabel,
+            caption: topClass?.counts.rateLabel,
           ),
           AttendanceKpiTile(
             icon: const Icon(Symbols.trending_down),
             label: texts.singleDayKpis.lowestClass,
             value: lowestClass?.displayNameIn(Translations.of(context)) ?? '—',
-            caption: lowestClass?.ratePercentLabel,
+            caption: lowestClass?.counts.rateLabel,
           ),
         ],
       ],
