@@ -6,7 +6,9 @@ import 'package:church_admin/src/features/attendance/application/attendance_sort
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/application/sorting_direction.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:mocktail/mocktail.dart';
@@ -199,5 +201,59 @@ void main() {
         ],
       ),
     );
+
+    group('the audience shown', () {
+      setUp(
+        () => f
+          ..meeting = RecordAttendanceFixture.makeMeeting(
+            audience: MeetingAudience.personsAndServants,
+          )
+          ..user = RecordAttendanceFixture.userWithBothRecordRights(),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is tracked when the servant switches it',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit.toggleAudience();
+        },
+        verify: (_) => expect(
+          f.analytics.trackedEventsOf<AttendanceAudienceViewToggle>(),
+          [
+            isA<AttendanceAudienceViewToggle>().having(
+              (event) => event.properties,
+              'properties',
+              AttendanceAudienceViewToggle(
+                f.meeting,
+                AttendanceRosterAudienceView.servants,
+              ).properties,
+            ),
+          ],
+        ),
+      );
+
+      blocTest<RecordAttendanceCubit, RecordAttendanceState>(
+        'is not tracked as switched when losing a right changes it',
+        build: () => f.createCubit(),
+        act: (cubit) async {
+          await RecordAttendanceFixture.readyRoster(cubit);
+          cubit.toggleAudience();
+          await f.refreshUser(
+            RecordAttendanceFixture.userWithPersonsOnlyRecordRights(),
+          );
+        },
+        verify: (cubit) {
+          expect(
+            (cubit.state as RecordAttendanceLoaded).audienceView,
+            AttendanceRosterAudienceView.persons,
+          );
+          expect(
+            f.analytics.trackedEventsOf<AttendanceAudienceViewToggle>(),
+            hasLength(1),
+          );
+        },
+      );
+    });
   });
 }

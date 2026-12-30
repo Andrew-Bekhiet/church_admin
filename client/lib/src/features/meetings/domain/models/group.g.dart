@@ -185,6 +185,7 @@ Group _$GroupFromJson(Map json) => Group(
       : Meeting.fromJson(
           Map<String, Object?>.from(json['defaultMeeting'] as Map),
         ),
+  defaultMeetingId: json['defaultMeetingId'] as String?,
   validity: dateRangeFromString(json['validity']),
   meetings: (json['meetings'] as List<dynamic>?)
       ?.map((e) => Meeting.fromJson(Map<String, Object?>.from(e as Map)))
@@ -209,6 +210,7 @@ Map<String, dynamic> _$GroupToJson(Group instance) => <String, dynamic>{
   'serviceId': instance.serviceId,
   'service': instance.service?.toJson(),
   'defaultMeeting': instance.defaultMeeting?.toJson(),
+  'defaultMeetingId': instance.defaultMeetingId,
   'meetings': instance.meetings?.map((e) => e.toJson()).toList(),
   'validity': dateRangeToString(instance.validity),
   'lastEdit': instance.lastEdit?.toJson(),

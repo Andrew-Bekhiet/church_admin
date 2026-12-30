@@ -86,3 +86,8 @@ singleDayKpis:
   outOf: "من أصل ${count: wholeNumber}"
   topClass: أعلى فصل حضورًا
   lowestClass: أقل فصل حضورًا
+breakdown:
+  counts: "${attended: wholeNumber} من ${expected: wholeNumber}"
+  menServants: "خدام ${attended: wholeNumber} من ${expected: wholeNumber}"
+  womenServants: "خادمات ${attended: wholeNumber} من ${expected: wholeNumber}"
+  total: الإجمالي
