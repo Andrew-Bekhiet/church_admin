@@ -4,6 +4,7 @@ import 'package:church_admin/src/features/meetings/domain/models/study_year.dart
 import 'package:church_admin/src/features/people/application/person_edit/person_form_section.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
 import 'package:church_admin/src/features/people/domain/models/discipline.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_answer.dart';
 import 'package:church_admin/src/features/people/domain/models/discipline_links.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
@@ -63,6 +64,15 @@ class PersonWorkFormController extends AdvancedFormController
   bool get asksForDiscipline =>
       _editedPerson.canHaveDiscipline &&
       (!heldLinks.isEmpty || discipline.fieldValue != null);
+
+  DisciplineAnswer get disciplineAnswer =>
+      switch ((_person.discipline?.id, discipline.fieldValue?.id)) {
+        _ when !asksForDiscipline => DisciplineAnswer.notAsked,
+        (null, null) => DisciplineAnswer.leftEmpty,
+        (_, null) => DisciplineAnswer.removed,
+        (final before, final now) when before == now => DisciplineAnswer.kept,
+        _ => DisciplineAnswer.chosen,
+      };
 
   Person get _editedPerson => editedVersionOf(_person);
 

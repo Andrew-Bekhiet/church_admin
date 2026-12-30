@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_answer.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_save_outcome.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -19,6 +20,7 @@ void main() {
         entity: person,
         isCreate: true,
         outcome: PersonSaved(person: person, movedOutOfSight: false),
+        disciplineAnswer: DisciplineAnswer.leftEmpty,
         formOpenDuration: formOpenDuration,
       ),
       name: 'data_entry:object_save_attempt',
@@ -27,6 +29,7 @@ void main() {
         'person_id': person.id,
         'is_create': true,
         'outcome': 'saved',
+        'discipline_answer': 'leftEmpty',
         'form_open_duration_seconds': formOpenDuration.inSeconds,
       },
     ),
@@ -103,6 +106,7 @@ void main() {
         entity: person,
         isCreate: true,
         outcome: outcome,
+        disciplineAnswer: DisciplineAnswer.notAsked,
         formOpenDuration: Duration.zero,
       );
 

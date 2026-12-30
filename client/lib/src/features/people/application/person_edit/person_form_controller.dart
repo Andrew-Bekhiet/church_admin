@@ -20,6 +20,7 @@ import 'package:church_admin/src/features/people/application/person_edit/person_
 import 'package:church_admin/src/features/people/application/person_edit/person_memberships_form_controller.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_pastoral_dates_form_controller.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_work_form_controller.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_answer.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/memberships_load_state.dart';
@@ -215,10 +216,11 @@ class PersonFormController extends AdvancedFormController {
   Future<PersonSaveOutcome> submit({
     Future<bool> Function()? confirmMoveOutOfSight,
   }) async {
+    final disciplineAnswer = work.disciplineAnswer;
     final outcome = await _submitOnce(
       confirmMoveOutOfSight: confirmMoveOutOfSight,
     );
-    _maybeTrackSaveAttempt(outcome);
+    _maybeTrackSaveAttempt(outcome, disciplineAnswer);
 
     return outcome;
   }
@@ -340,7 +342,10 @@ class PersonFormController extends AdvancedFormController {
     return PersonSaved(person: saved, movedOutOfSight: movedOutOfSight);
   }
 
-  void _maybeTrackSaveAttempt(PersonSaveOutcome outcome) {
+  void _maybeTrackSaveAttempt(
+    PersonSaveOutcome outcome,
+    DisciplineAnswer disciplineAnswer,
+  ) {
     if (outcome is SaveAlreadyInProgress) return;
 
     _analyticsService.track(
@@ -349,6 +354,7 @@ class PersonFormController extends AdvancedFormController {
         isCreate: isCreate,
         formOpenDuration: _sinceFormOpened.elapsed,
         outcome: outcome,
+        disciplineAnswer: disciplineAnswer,
       ),
     );
   }

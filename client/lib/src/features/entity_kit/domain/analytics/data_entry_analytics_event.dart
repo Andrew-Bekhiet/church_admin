@@ -34,6 +34,7 @@ sealed class ObjectSaveAttempt extends DataEntryAnalyticsEvent {
 
 final class PersonSaveAttempt extends ObjectSaveAttempt {
   final PersonSaveOutcome outcome;
+  final DisciplineAnswer disciplineAnswer;
 
   @override
   String get outcomeName => switch (outcome) {
@@ -48,8 +49,15 @@ final class PersonSaveAttempt extends ObjectSaveAttempt {
     SaveAlreadyInProgress() => 'alreadyInProgress',
   };
 
+  @override
+  Json get properties => {
+    ...super.properties,
+    'discipline_answer': disciplineAnswer.name,
+  };
+
   PersonSaveAttempt({
     required this.outcome,
+    required this.disciplineAnswer,
     required super.entity,
     required super.isCreate,
     required super.formOpenDuration,
