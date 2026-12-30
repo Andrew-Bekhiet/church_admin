@@ -43,7 +43,7 @@ The families and groups a servant administers. The servant's permissions apply w
 _Also_: admin-on (the same concept)
 
 **Served study years**:
-The study years a servant's scope covers in a service. A servant serves either the whole service or specific study years, never both in one service.
+The study years a servant's scope covers in a service. A servant serves either the whole service or specific study years, never both in one service. On the roster of a meeting narrowed to a study year or a gender, only the parts of the scope that the narrowing reaches count. A servant counts in a class when their scope names one of its study years, for the gender the class serves. Servants of the whole service count only in the service.
 
 **Super admin**:
 A servant who holds read-all, write-all or manage-servants. It is derived from those permissions and never granted directly.
@@ -101,6 +101,9 @@ _Avoid_: deleted meeting
 **Roster**:
 Everyone expected at a meeting: the persons in its service or group who fall within its narrowing, and the servants whose scope covers it, approved or not.
 _Avoid_: attendee list, eligible list
+
+**Recordable roster**:
+The part of a meeting's roster whose attendance a servant may record. The right to record servants covers every servant on the roster, and the separate right to record persons covers every person on it, or, when it comes from a service scope, only those in the scope's own study year and gender.
 
 **Communion**:
 A person taking communion, recorded with when it happened.
