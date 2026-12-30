@@ -17,4 +17,4 @@ dev_dependencies:
   analyzer_testing: any
   solid_lints: ^2.0.0
   test: ^1.26.0
-  test_reflective_loader: ^0.4.0
+  test_reflective_loader: ^0.6.0
