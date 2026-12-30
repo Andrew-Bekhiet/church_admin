@@ -1,6 +1,8 @@
 import 'package:church_admin/src/features/attendance/application/attendance_grouping.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_access.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
@@ -22,7 +24,7 @@ enum RosterStatus { loading, ready, error }
 final class RecordAttendanceLoaded extends RecordAttendanceState {
   final Meeting meeting;
   final DateTime selectedDate;
-  final AttendanceRosterAudienceView audienceView;
+  final AttendanceRosterAccess access;
   final AttendancePresenceFilter presenceFilter;
   final AttendanceGrouping grouping;
   final AttendanceSorting sort;
@@ -36,9 +38,14 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   final int? presentCount;
   final int? eligibleCount;
 
-  final bool canToggleAudience;
   final bool canChangeKodasVisibility;
   final Set<DateTime> recordedDays;
+
+  AttendanceRosterAudienceView get audienceView => access.audienceView;
+  bool get canToggleAudience => access.canToggleAudience;
+  AttendanceRecordingMode get mode => access.mode;
+
+  bool get haveDayRecordsArrived => presentCount != null;
 
   int? get absentCount => switch ((presentCount, eligibleCount)) {
     (final present?, final eligible?) => (eligible - present).clamp(
@@ -64,13 +71,12 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   List<Object?> get props => [
     meeting,
     selectedDate,
-    audienceView,
+    access,
     presenceFilter,
     grouping,
     sort,
     rosterStatus,
     searchQuery,
-    canToggleAudience,
     canChangeKodasVisibility,
     recordedDays,
     entries,
@@ -83,8 +89,7 @@ final class RecordAttendanceLoaded extends RecordAttendanceState {
   const RecordAttendanceLoaded({
     required this.meeting,
     required this.selectedDate,
-    required this.audienceView,
-    required this.canToggleAudience,
+    required this.access,
     required this.canChangeKodasVisibility,
     required this.presenceFilter,
     required this.grouping,

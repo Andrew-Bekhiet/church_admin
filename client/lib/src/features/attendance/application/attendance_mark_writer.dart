@@ -10,7 +10,24 @@ class AttendanceMarkWriter {
 
   const AttendanceMarkWriter(this._dao);
 
-  Future<void> markPresent(
+  Future<void> save(
+    MeetingRosterEntry entry, {
+    required Meeting meeting,
+    required bool asServant,
+    required DateTime? attendanceTime,
+    required AttendanceUndoPresenter presenter,
+  }) => switch (attendanceTime) {
+    null => _markAbsent(entry, presenter: presenter),
+    final datetime => _markPresent(
+      entry,
+      meeting: meeting,
+      asServant: asServant,
+      datetime: datetime,
+      presenter: presenter,
+    ),
+  };
+
+  Future<void> _markPresent(
     MeetingRosterEntry entry, {
     required Meeting meeting,
     required bool asServant,
@@ -31,7 +48,7 @@ class AttendanceMarkWriter {
     );
   }
 
-  Future<void> markAbsent(
+  Future<void> _markAbsent(
     MeetingRosterEntry entry, {
     required AttendanceUndoPresenter presenter,
   }) async {

@@ -5,11 +5,13 @@ import 'package:church_admin/src/features/attendance/presentation/screens/body/r
 import 'package:church_admin/src/features/attendance/presentation/screens/select_meeting_bottom_sheet.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_app_bar.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_list_tile.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/viewable_object_card.dart';
 import 'package:church_admin/src/features/home/domain/models/home_tab.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_header.dart';
+import 'package:church_admin/src/features/people/presentation/screens/view_object_details/view_person.dart';
 import 'package:church_admin/src/features/user_management/domain/models/home_mode.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -27,6 +29,9 @@ class RecordAttendanceRobot {
 
   bool get canSwitchAudience =>
       find.byKey(AttendanceAppBarKeys.audienceToggle).evaluate().isNotEmpty;
+
+  bool get isViewOnly =>
+      find.byKey(AttendanceViewOnlyChipKeys.self).evaluate().isNotEmpty;
 
   Finder get _monthArrows =>
       find.descendant(of: _datePicker, matching: find.byType(IconButton));
@@ -140,22 +145,17 @@ class RecordAttendanceRobot {
     );
   }
 
-  /// Ends once the optimistic mark, applied before the save is sent, has been
-  /// rolled back, so the save has been answered.
-  Future<void> tryMarkingPresentAndWaitForRefusal(
+  Future<void> roundTripThroughPerson(
     String personId, {
     required bool asServant,
   }) async {
-    await tester.tapOn(_cardOf(personId, asServant: asServant));
-    await tester.waitFor(
-      find.byWidgetPredicate(
-        (widget) =>
-            widget is AttendancePersonCard &&
-            widget.entry.person.id == personId &&
-            widget.entry.asServant == asServant &&
-            !widget.entry.attended,
-      ),
+    final personScreen = find.byWidgetPredicate(
+      (widget) => widget is ViewPerson && widget.personId == personId,
     );
+    await tester.tapOn(_cardOf(personId, asServant: asServant));
+    await tester.waitFor(personScreen);
+    await tester.tapOn(find.byType(BackButton).hitTestable());
+    await tester.waitForAbsent(personScreen);
   }
 
   Future<void> openDatePicker() async {

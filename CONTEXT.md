@@ -102,6 +102,10 @@ _Avoid_: deleted meeting
 Everyone expected at a meeting: the persons in its service or group who fall within its narrowing, and the servants whose scope covers it, approved or not.
 _Avoid_: attendee list, eligible list
 
+**View-only mode**:
+A roster that shows attendance without letting the servant record it, labelled «للعرض فقط». It applies when the servant holds no recording right for the persons or servants shown, and by default to a day more than 7 days ago, where a servant with the right can switch editing on.
+_Avoid_: read-only mode, locked roster
+
 **Recordable roster**:
 The part of a meeting's roster whose attendance a servant may record. The right to record servants covers every servant on the roster, and the separate right to record persons covers every person on it, or, when it comes from a service scope, only those in the scope's own study year and gender.
 

@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/graphql/scalars/color.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years/__generated__/fragments.gql.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/contacts/utils/phone_number_format.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
@@ -74,5 +75,16 @@ class MeetingRosterEntry with _$MeetingRosterEntry {
           _studyYearOf(order, studyYearsByOrder),
       ],
     );
+  }
+
+  bool matchesSearch(String query) {
+    if (query.isEmpty) return true;
+
+    final personName = person.name.toLowerCase().trim();
+    final phoneFragment = PhoneNumberFormat.normalizeForSearch(query);
+
+    return personName.contains(query) ||
+        phoneFragment.isNotEmpty &&
+            phones.any((phone) => phone.contains(phoneFragment));
   }
 }

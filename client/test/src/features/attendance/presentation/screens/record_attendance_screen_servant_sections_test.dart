@@ -79,7 +79,7 @@ abstract final class _ServantSectionsScreen {
       ),
     );
     fixture.attendanceController.add(const []);
-    await tester.pumpAndSettle();
+    await tester.pumpAndSettle(RecordAttendanceCubit.searchDebounce);
   }
 
   static Future<void> searchFor(WidgetTester tester, String query) async {

@@ -5,7 +5,9 @@ import 'package:church_admin/src/features/attendance/application/attendance_pres
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_undoable_change.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
+import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_access.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
@@ -59,8 +61,15 @@ void main() {
       RecordAttendanceLoaded(
         meeting: serviceMeeting,
         selectedDate: DateTime(2026, 10, 23),
-        audienceView: AttendanceRosterAudienceView.servants,
-        canToggleAudience: true,
+        access: const AttendanceRosterAccess(
+          rights: AttendanceRecordRights(
+            meeting: serviceMeeting,
+            canRecordPersons: true,
+            canRecordServants: true,
+          ),
+          audienceView: AttendanceRosterAudienceView.servants,
+          isDayOld: false,
+        ),
         canChangeKodasVisibility: true,
         presenceFilter: AttendancePresenceFilter.absent,
         grouping: AttendanceGrouping.studyYear,

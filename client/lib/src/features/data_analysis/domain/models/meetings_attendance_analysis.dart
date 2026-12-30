@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/utils/meeting_day_aggregation.dart';
+import 'package:material_ui/material_ui.dart' show DateUtils;
 
 class MeetingsAttendanceAnalysis {
   final String title;
@@ -19,6 +20,11 @@ class MeetingsAttendanceAnalysis {
     0,
     (sum, m) => sum + m.totalAttendances,
   );
+
+  Set<DateTime> get attendedDays => {
+    for (final day in aggregateDays)
+      if (day.totalCount > 0) DateUtils.dateOnly(day.day),
+  };
 
   int get heldCount => aggregateDays.length;
 

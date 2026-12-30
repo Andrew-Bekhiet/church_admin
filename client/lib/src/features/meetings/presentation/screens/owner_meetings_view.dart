@@ -78,7 +78,7 @@ class OwnerMeetingsView extends ConsumerWidget {
       AttendanceRecordRights.resolve(
         user: user,
         meeting: meeting,
-      ).canRecordSomeoneAt(meeting);
+      ).canRecordSomeone;
 
   void _trackAndOpenAttendance(BuildContext context, Meeting meeting) {
     AnalyticsService.I.track(EntityAttendanceRecordOpen(owner));

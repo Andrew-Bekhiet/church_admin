@@ -2,9 +2,10 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
+import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
-import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/body/attendance_roster_row.dart';
 import 'package:church_admin/src/features/attendance/presentation/utils/attendance_roster_section_title.dart';
 import 'package:church_admin/src/features/attendance/presentation/utils/several_served_study_years.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_group_header.dart';
@@ -17,15 +18,11 @@ class AttendanceGroupedRoster extends StatefulWidget {
   final List<AttendanceRosterSection> sections;
   final WholeScope wholeScope;
   final bool isSearching;
-  final ValueChanged<MeetingRosterEntry> onToggle;
-  final void Function(MeetingRosterEntry, TimeOfDay) onChangeAttendanceTime;
 
   const AttendanceGroupedRoster({
     required this.sections,
     required this.wholeScope,
     required this.isSearching,
-    required this.onToggle,
-    required this.onChangeAttendanceTime,
     super.key,
   });
 
@@ -39,6 +36,13 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
 
   @override
   Widget build(BuildContext context) {
+    final haveDayRecordsArrived = context.select<RecordAttendanceCubit, bool>(
+      (cubit) => switch (cubit.state) {
+        RecordAttendanceLoaded(:final haveDayRecordsArrived) =>
+          haveDayRecordsArrived,
+        RecordAttendanceLoading() => false,
+      },
+    );
     final texts = Translations.of(context);
 
     return SliverMainAxisGroup(
@@ -62,8 +66,10 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
                     texts,
                     wholeScope: widget.wholeScope,
                   ),
-                  presentCount: presentCount,
-                  absentCount: entries.length - presentCount,
+                  presentCount: haveDayRecordsArrived ? presentCount : null,
+                  absentCount: haveDayRecordsArrived
+                      ? entries.length - presentCount
+                      : null,
                   totalCount: entries.length,
                   collapsed: _isShownCollapsed(key),
                   onTap: widget.isSearching
@@ -81,20 +87,14 @@ class _AttendanceGroupedRosterState extends State<AttendanceGroupedRoster> {
 
                   return HeroMode(
                     enabled: isListedOnce,
-                    child: AttendancePersonCard(
-                      key: AttendancePersonCardKeys.entry(
-                        entry.person.id,
-                        asServant: entry.asServant,
-                      ),
+                    child: AttendanceRosterRow(
+                      key: ValueKey((entry.person.id, entry.asServant)),
                       entry: entry,
                       severalServedStudyYearsLabel: entry
                           .severalServedStudyYearsIn(
                             texts,
                             listedUnder: studyYear,
                           ),
-                      onToggle: widget.onToggle,
-                      onChangeAttendanceTime: (time) =>
-                          widget.onChangeAttendanceTime(entry, time),
                     ),
                   );
                 },

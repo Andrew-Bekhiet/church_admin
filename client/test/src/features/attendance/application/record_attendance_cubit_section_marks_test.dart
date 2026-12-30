@@ -64,6 +64,8 @@ void main() {
       build: () => f.createCubit(),
       act: (cubit) async {
         final ready = await RecordAttendanceFixture.readyRoster(cubit);
+        f.attendanceController.add(const []);
+        await pumpEventQueue();
 
         await cubit.toggleAttendance(ready.sections.last.entries.last);
       },

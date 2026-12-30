@@ -222,6 +222,10 @@ class Translations$attendance$ar_EG {
       Translations$attendance$servedStudyYears$ar_EG._(_root);
   late final Translations$attendance$loadedView$ar_EG loadedView =
       Translations$attendance$loadedView$ar_EG._(_root);
+  late final Translations$attendance$rosterRow$ar_EG rosterRow =
+      Translations$attendance$rosterRow$ar_EG._(_root);
+  late final Translations$attendance$viewOnlyChip$ar_EG viewOnlyChip =
+      Translations$attendance$viewOnlyChip$ar_EG._(_root);
   late final Translations$attendance$appBar$ar_EG appBar =
       Translations$attendance$appBar$ar_EG._(_root);
   late final Translations$attendance$overflowMenu$ar_EG overflowMenu =
@@ -234,8 +238,12 @@ class Translations$attendance$ar_EG {
       Translations$attendance$meetingPicker$ar_EG._(_root);
   late final Translations$attendance$groupHeader$ar_EG groupHeader =
       Translations$attendance$groupHeader$ar_EG._(_root);
-  late final Translations$attendance$personCard$ar_EG personCard =
-      Translations$attendance$personCard$ar_EG._(_root);
+  late final Translations$attendance$presenceToggle$ar_EG presenceToggle =
+      Translations$attendance$presenceToggle$ar_EG._(_root);
+  late final Translations$attendance$presenceMark$ar_EG presenceMark =
+      Translations$attendance$presenceMark$ar_EG._(_root);
+  late final Translations$attendance$communionMark$ar_EG communionMark =
+      Translations$attendance$communionMark$ar_EG._(_root);
   late final Translations$attendance$trackRecord$ar_EG trackRecord =
       Translations$attendance$trackRecord$ar_EG._(_root);
 }
@@ -2587,6 +2595,9 @@ class Translations$attendance$failure$ar_EG {
   /// ar-EG: 'تعذر حفظ التناول، حاول مرة أخرى'
   String get communionNotSaved => 'تعذر حفظ التناول، حاول مرة أخرى';
 
+  /// ar-EG: 'لم تعد لديك صلاحية تسجيل الحضور'
+  String get recordingRightLost => 'لم تعد لديك صلاحية تسجيل الحضور';
+
   /// ar-EG: 'تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى'
   String get communionSettingNotChanged =>
       'تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى';
@@ -2666,6 +2677,40 @@ class Translations$attendance$loadedView$ar_EG {
 
   /// ar-EG: 'لا يوجد مخدومين'
   String get noPersons => 'لا يوجد مخدومين';
+
+  /// ar-EG: 'يمكنك الآن تعديل حضور هذا اليوم'
+  String get oldDayEditingStarted => 'يمكنك الآن تعديل حضور هذا اليوم';
+}
+
+// Path: attendance.rosterRow
+class Translations$attendance$rosterRow$ar_EG {
+  Translations$attendance$rosterRow$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'فتح البيانات'
+  String get openDetailsHint => 'فتح البيانات';
+}
+
+// Path: attendance.viewOnlyChip
+class Translations$attendance$viewOnlyChip$ar_EG {
+  Translations$attendance$viewOnlyChip$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'للعرض'
+  String get label => 'للعرض';
+
+  /// ar-EG: 'للعرض فقط، ليست لديك صلاحية تسجيل الحضور'
+  String get withoutRight => 'للعرض فقط، ليست لديك صلاحية تسجيل الحضور';
+
+  /// ar-EG: 'للعرض فقط. للتعديل، اختر «تعديل حضور هذا اليوم» من القائمة'
+  String get oldDay =>
+      'للعرض فقط. للتعديل، اختر «${_root.attendance.overflowMenu.startOldDayEditing}» من القائمة';
 }
 
 // Path: attendance.appBar
@@ -2689,11 +2734,21 @@ class Translations$attendance$overflowMenu$ar_EG {
 
   // Translations
 
+  /// ar-EG: 'تعديل حضور هذا اليوم'
+  String get startOldDayEditing => 'تعديل حضور هذا اليوم';
+
+  /// ar-EG: 'إنهاء التعديل'
+  String get endOldDayEditing => 'إنهاء التعديل';
+
   /// ar-EG: 'تسجيل التناول'
   String get recordCommunion => 'تسجيل التناول';
 
   /// ar-EG: 'بجانب الحضور لهذا الاجتماع'
   String get recordCommunionHint => 'بجانب الحضور لهذا الاجتماع';
+
+  /// ar-EG: 'اختر «تعديل حضور هذا اليوم» أولًا لتغييره'
+  String get recordCommunionNeedsEditing =>
+      'اختر «${_root.attendance.overflowMenu.startOldDayEditing}» أولًا لتغييره';
 
   /// ar-EG: 'تقسيم حسب السنة الدراسية'
   String get groupByStudyYear => 'تقسيم حسب السنة الدراسية';
@@ -2787,11 +2842,15 @@ class Translations$attendance$groupHeader$ar_EG {
     required num total,
   }) =>
       '${_root.$meta.types['wholeNumber']!.format(present)} حاضر | ${_root.$meta.types['wholeNumber']!.format(absent)} غائب | ${_root.$meta.types['wholeNumber']!.format(total)} الكل';
+
+  /// ar-EG: '– حاضر | – غائب | ${total: wholeNumber} الكل'
+  String countsBeforeRecordsArrive({required num total}) =>
+      '– حاضر | – غائب | ${_root.$meta.types['wholeNumber']!.format(total)} الكل';
 }
 
-// Path: attendance.personCard
-class Translations$attendance$personCard$ar_EG {
-  Translations$attendance$personCard$ar_EG._(this._root);
+// Path: attendance.presenceToggle
+class Translations$attendance$presenceToggle$ar_EG {
+  Translations$attendance$presenceToggle$ar_EG._(this._root);
 
   final Translations _root; // ignore: unused_field
 
@@ -2802,6 +2861,36 @@ class Translations$attendance$personCard$ar_EG {
 
   /// ar-EG: 'حضور ${name: String}'
   String semantics({required String name}) => 'حضور ${name}';
+}
+
+// Path: attendance.presenceMark
+class Translations$attendance$presenceMark$ar_EG {
+  Translations$attendance$presenceMark$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'غائب'
+  String get absent => 'غائب';
+
+  /// ar-EG: 'حاضر، ${time: String}'
+  String presentAt({required String time}) => 'حاضر، ${time}';
+}
+
+// Path: attendance.communionMark
+class Translations$attendance$communionMark$ar_EG {
+  Translations$attendance$communionMark$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تناول'
+  String get taken => 'تناول';
+
+  /// ar-EG: 'لم يُسجَّل تناول'
+  String get notRecorded => 'لم يُسجَّل تناول';
 }
 
 // Path: attendance.trackRecord

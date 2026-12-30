@@ -59,8 +59,6 @@ void main() {
                     sections: [servantsOfWholeService, servantsOfThirdPrimary],
                     wholeScope: WholeScope.service,
                     isSearching: false,
-                    onToggle: (_) {},
-                    onChangeAttendanceTime: (_, _) {},
                   ),
                 ],
               ),

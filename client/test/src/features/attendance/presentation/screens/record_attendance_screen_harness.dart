@@ -168,15 +168,16 @@ class RecordAttendanceScreenHarness {
     ]);
   }
 
-  void signInWith(Set<UserPermission> permissions, {AdminOnData? adminOn}) =>
-      when(() => authBloc.currentUserData).thenReturn(
-        User(
-          uid: 'uid',
-          name: 'مستخدم',
-          permissions: PermissionsSet.fromSet(permissions),
-          adminOn: [?adminOn],
-        ),
-      );
+  void signInWith(Set<UserPermission> permissions, {AdminOnData? adminOn}) {
+    final user = User(
+      uid: 'uid',
+      name: 'مستخدم',
+      permissions: PermissionsSet.fromSet(permissions),
+      adminOn: [?adminOn],
+    );
+    when(() => authBloc.currentUserData).thenReturn(user);
+    when(() => authBloc.userDataStream).thenAnswer((_) => Stream.value(user));
+  }
 
   Future<void> openScreenOf(WidgetTester tester, Meeting meeting) async {
     await tester.pumpWidget(
