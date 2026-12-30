@@ -984,8 +984,6 @@ class Translations$meetings$ar_EG {
       Translations$meetings$defaultMeeting$ar_EG._(_root);
   late final Translations$meetings$studyYearRange$ar_EG studyYearRange =
       Translations$meetings$studyYearRange$ar_EG._(_root);
-  late final Translations$meetings$meetingAvatar$ar_EG meetingAvatar =
-      Translations$meetings$meetingAvatar$ar_EG._(_root);
 }
 
 // Path: messageTemplates
@@ -6104,18 +6102,6 @@ class Translations$meetings$studyYearRange$ar_EG {
 
   /// ar-EG: 'السنة الدراسية إلى'
   String get pickTo => 'السنة الدراسية إلى';
-}
-
-// Path: meetings.meetingAvatar
-class Translations$meetings$meetingAvatar$ar_EG {
-  Translations$meetings$meetingAvatar$ar_EG._(this._root);
-
-  final Translations _root; // ignore: unused_field
-
-  // Translations
-
-  /// ar-EG: '؟'
-  String get unknownInitial => '؟';
 }
 
 // Path: messageTemplates.field
