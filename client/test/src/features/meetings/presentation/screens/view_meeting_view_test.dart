@@ -57,11 +57,7 @@ void main() {
     UserPermission.readAllData,
     UserPermission.recordAllAttendance,
   };
-  const recorderAndServiceEditor = {
-    UserPermission.readAllData,
-    UserPermission.recordAllAttendance,
-    UserPermission.writeAllData,
-  };
+  const recorderAndServiceEditor = {...recorder, UserPermission.writeAllData};
 
   final archiveButton = find.byKey(ViewMeetingDetailsKeys.archiveButton);
   final restoreButton = find.byKey(ViewMeetingDetailsKeys.restoreButton);
@@ -353,9 +349,8 @@ void main() {
     expect(undoButton, findsNothing);
   });
 
-  testWidgets('a failed archive is explained and reports no success', (
-    tester,
-  ) async {
+  testWidgets('a failed archive is explained, shows no success and is reported '
+      'without details', (tester) async {
     meetings.updatesFindNothing = true;
     await pumpMeetingViewWithPermissions(
       tester,
@@ -367,6 +362,10 @@ void main() {
 
     expect(find.byKey(CAErrorDialogKeys.dismissButton), findsOneWidget);
     expect(find.byKey(ViewMeetingViewKeys.doneMessage), findsNothing);
+    expect(logging.reportedErrors.single.data, {
+      'objectType': 'Meeting',
+      'objectId': fridayMeeting.id,
+    });
   });
 
   testWidgets('deciding against an archive is reported', (tester) async {

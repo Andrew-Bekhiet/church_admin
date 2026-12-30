@@ -89,9 +89,8 @@ void main() {
     expect(harness.routeStack.last, createInPrimary);
   });
 
-  testWidgets('a failed save is explained and keeps the form open', (
-    tester,
-  ) async {
+  testWidgets('a failed save is explained, keeps the form open and is reported '
+      'without the values of its fields', (tester) async {
     harness.meetingsDAO.updatesFindNothing = true;
     await harness.open(tester, editSundaySchool);
 
@@ -101,6 +100,11 @@ void main() {
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
     expect(harness.routeStack.last, editSundaySchool);
+    expect(harness.logging.reportedErrors.single.data, {
+      'objectType': 'Meeting',
+      'objectId': sundaySchool.id,
+      'changedFields': ['name'],
+    });
   });
 
   testWidgets('leaving with unsaved changes asks before discarding them', (

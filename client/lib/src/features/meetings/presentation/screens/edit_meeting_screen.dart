@@ -8,6 +8,7 @@ import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/discard_changes_guard.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/edit_object_scaffold.dart';
@@ -94,10 +95,9 @@ class _EditMeetingScreenState extends ConsumerState<EditMeetingScreen> {
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'initialMeeting': _form.savedMeeting?.toJson(),
-              'newMeeting': attemptedObject.toJson(),
-            },
+            data: attemptedObject.describeChangeForReport(
+              from: _form.savedMeeting,
+            ),
           ),
         );
 

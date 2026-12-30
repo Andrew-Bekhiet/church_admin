@@ -6,6 +6,7 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/auth/application/bloc/auth_bloc.dart';
@@ -184,7 +185,7 @@ class ViewMeetingView extends ConsumerWidget {
   LogRecord _recordOf(Object error, StackTrace stackTrace) => LogRecord(
     error: error,
     stackTrace: stackTrace,
-    data: {'meeting': meeting.toJson()},
+    data: meeting.identifyForReport(),
   );
 }
 
