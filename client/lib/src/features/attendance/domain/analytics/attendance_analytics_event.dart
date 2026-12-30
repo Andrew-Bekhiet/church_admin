@@ -174,7 +174,6 @@ sealed class AttendanceSortingAnalyticsEvent extends AttendanceAnalyticsEvent {
     AttendanceSortingByTime() => 'attendanceTime',
     AttendanceSortingByStreak() => 'streak',
     AttendanceSortingByLastAttendanceTime() => 'lastAttendanceTime',
-    AttendanceSortingByStudyYear() => 'studyYear',
     _ => 'id',
   };
 
@@ -220,8 +219,8 @@ final class AttendanceGroupingToggle extends AttendanceAnalyticsEvent {
 }
 
 final class AttendanceSectionToggle extends AttendanceAnalyticsEvent {
+  final AttendanceRosterSection section;
   final bool isCollapsed;
-  final int sectionPersonCount;
 
   @override
   String get objectAction => 'section_toggle';
@@ -230,13 +229,17 @@ final class AttendanceSectionToggle extends AttendanceAnalyticsEvent {
   Json get properties => {
     ...super.properties,
     'is_collapsed': isCollapsed,
-    'section_person_count': sectionPersonCount,
+    'section_person_count': section.entries.length,
+    'audience_view': section.ofServants
+        ? AttendanceRosterAudienceView.servants.name
+        : AttendanceRosterAudienceView.persons.name,
+    'has_study_year': section.studyYear != null,
   };
 
   AttendanceSectionToggle(
     super.meeting, {
+    required this.section,
     required this.isCollapsed,
-    required this.sectionPersonCount,
   });
 }
 

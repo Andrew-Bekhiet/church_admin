@@ -1,6 +1,0 @@
-stays:
-  data/verses.dart: the verses themselves, one drawn for a day
-  data/sayings.dart: the sayings themselves, one drawn for a day
-  data/sneksar.dart: the Synaxarium itself, one entry for each day
-rewritten:
-  "{}، ...": the separator, then three dots

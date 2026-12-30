@@ -9,6 +9,7 @@ import 'package:church_admin/src/core/services/router/route_not_found_exception.
 import 'package:church_admin/src/features/families/domain/family_edit/family_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/class_edit/class_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/group_edit/group_edit_intent.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/service_edit/service_edit_intent.dart';
 import 'package:church_admin/src/features/people/domain/person_edit/person_edit_intent.dart';
 import 'package:church_admin/src/features/places/domain/area_edit/area_edit_intent.dart';
@@ -41,6 +42,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       ViewFamilyRoute(:final id) ||
       ViewStreetRoute(:final id) ||
       ViewStoreRoute(:final id) ||
+      ViewMeetingRoute(:final id) ||
       ViewUserRoute(uid: final id) ||
       EditPersonRoute(intent: UpdatePerson(person: ID(:final id))) ||
       EditAreaRoute(intent: UpdateArea(area: ID(:final id))) ||
@@ -50,6 +52,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       EditFamilyRoute(intent: UpdateFamily(family: ID(:final id))) ||
       EditStreetRoute(intent: UpdateStreet(street: ID(:final id))) ||
       EditStoreRoute(intent: UpdateStore(store: ID(:final id))) ||
+      EditMeetingRoute(intent: UpdateMeeting(meeting: ID(:final id))) ||
       EditUserRoute(intent: UpdateUser(user: User(uid: final id))) ||
       PersonAnalysisRoute(person: ID(:final id)) ||
       UserAnalysisRoute(user: User(uid: final id)) => Uri(
@@ -112,6 +115,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       EditFamilyRoute() ||
       EditStreetRoute() ||
       EditStoreRoute() ||
+      EditMeetingRoute() ||
       EditUserRoute() => Uri(path: screen.path),
     };
   }
@@ -193,6 +197,8 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
         ViewStreetRoute(id: id),
       (ViewStoreRoute.routePath || EditStoreRoute.routePath, final id?) =>
         ViewStoreRoute(id: id),
+      (ViewMeetingRoute.routePath || EditMeetingRoute.routePath, final id?) =>
+        ViewMeetingRoute(id: id),
       (
         ViewUserRoute.routePath ||
             EditUserRoute.routePath ||
@@ -216,6 +222,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
             UserAnalysisRoute.routePath ||
             MeetingsAnalysisRoute.routePath ||
             RecordAttendanceRoute.routePath ||
+            EditMeetingRoute.routePath ||
             ServantMemberRoute.routePath ||
             ServantMemberLookupRoute.routePath ||
             CohortAnswersRoute.routePath ||

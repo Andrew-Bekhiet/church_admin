@@ -71,11 +71,16 @@ void main() {
   MeetingsDAO createMeetingsDao({
     List<Meeting> meetings = const [],
     List<OrderingMeetingsRosterRow> rosterRows = const [],
+    Map<String, List<DateTime>> heldDaysByMeetingId = const {},
   }) => MeetingsDAO(
     db: DatabaseService(
       DBGraphQLClient(
         connectivityStream: connectivity,
-        link: OrderingMeetingsLink(meetings: meetings, rosterRows: rosterRows),
+        link: OrderingMeetingsLink(
+          meetings: meetings,
+          rosterRows: rosterRows,
+          heldDaysByMeetingId: heldDaysByMeetingId,
+        ),
         cache: GraphQLCache(),
         autoChangeFetchPolicy: false,
       ),
@@ -379,9 +384,12 @@ void main() {
         createGroup('كورال'),
       );
 
+      final heldDays = [DateTime(2026, 7, 3), DateTime(2026, 7, 10)];
+
       final analyses =
           await createMeetingsDao(
             meetings: [readableMeeting],
+            heldDaysByMeetingId: {readableMeeting.id: heldDays},
             rosterRows: [
               for (final meeting in [unreadableMeeting, readableMeeting])
                 (personId: personId, meeting: meeting, asServant: true),
@@ -396,6 +404,7 @@ void main() {
         [for (final analysis in analyses) analysis.meeting.name],
         [readableMeeting.name, unreadableMeeting.name],
       );
+      expect(analyses.first.heldDays, heldDays);
       expect(analyses.last.heldDays, isEmpty);
     },
   );

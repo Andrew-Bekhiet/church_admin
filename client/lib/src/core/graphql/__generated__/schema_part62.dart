@@ -2330,15 +2330,15 @@ class _CopyWithStubImpl_Input_TagsUpdates<TRes>
 
 class Input_TimeComparisonExp {
   factory Input_TimeComparisonExp({
-    DateTime? $_eq,
-    DateTime? $_gt,
-    DateTime? $_gte,
-    List<DateTime>? $_in,
+    TimeOfDay? $_eq,
+    TimeOfDay? $_gt,
+    TimeOfDay? $_gte,
+    List<TimeOfDay>? $_in,
     bool? $_isNull,
-    DateTime? $_lt,
-    DateTime? $_lte,
-    DateTime? $_neq,
-    List<DateTime>? $_nin,
+    TimeOfDay? $_lt,
+    TimeOfDay? $_lte,
+    TimeOfDay? $_neq,
+    List<TimeOfDay>? $_nin,
   }) => Input_TimeComparisonExp._({
     if ($_eq != null) r'_eq': $_eq,
     if ($_gt != null) r'_gt': $_gt,
@@ -2357,20 +2357,20 @@ class Input_TimeComparisonExp {
     final result$data = <String, dynamic>{};
     if (data.containsKey('_eq')) {
       final l$$_eq = data['_eq'];
-      result$data['_eq'] = l$$_eq == null ? null : tstzFromString(l$$_eq);
+      result$data['_eq'] = l$$_eq == null ? null : timeFromString(l$$_eq);
     }
     if (data.containsKey('_gt')) {
       final l$$_gt = data['_gt'];
-      result$data['_gt'] = l$$_gt == null ? null : tstzFromString(l$$_gt);
+      result$data['_gt'] = l$$_gt == null ? null : timeFromString(l$$_gt);
     }
     if (data.containsKey('_gte')) {
       final l$$_gte = data['_gte'];
-      result$data['_gte'] = l$$_gte == null ? null : tstzFromString(l$$_gte);
+      result$data['_gte'] = l$$_gte == null ? null : timeFromString(l$$_gte);
     }
     if (data.containsKey('_in')) {
       final l$$_in = data['_in'];
       result$data['_in'] = (l$$_in as List<dynamic>?)
-          ?.map((e) => tstzFromString(e))
+          ?.map((e) => timeFromString(e))
           .toList();
     }
     if (data.containsKey('_isNull')) {
@@ -2379,20 +2379,20 @@ class Input_TimeComparisonExp {
     }
     if (data.containsKey('_lt')) {
       final l$$_lt = data['_lt'];
-      result$data['_lt'] = l$$_lt == null ? null : tstzFromString(l$$_lt);
+      result$data['_lt'] = l$$_lt == null ? null : timeFromString(l$$_lt);
     }
     if (data.containsKey('_lte')) {
       final l$$_lte = data['_lte'];
-      result$data['_lte'] = l$$_lte == null ? null : tstzFromString(l$$_lte);
+      result$data['_lte'] = l$$_lte == null ? null : timeFromString(l$$_lte);
     }
     if (data.containsKey('_neq')) {
       final l$$_neq = data['_neq'];
-      result$data['_neq'] = l$$_neq == null ? null : tstzFromString(l$$_neq);
+      result$data['_neq'] = l$$_neq == null ? null : timeFromString(l$$_neq);
     }
     if (data.containsKey('_nin')) {
       final l$$_nin = data['_nin'];
       result$data['_nin'] = (l$$_nin as List<dynamic>?)
-          ?.map((e) => tstzFromString(e))
+          ?.map((e) => timeFromString(e))
           .toList();
     }
     return Input_TimeComparisonExp._(result$data);
@@ -2400,41 +2400,41 @@ class Input_TimeComparisonExp {
 
   Map<String, dynamic> _$data;
 
-  DateTime? get $_eq => (_$data['_eq'] as DateTime?);
+  TimeOfDay? get $_eq => (_$data['_eq'] as TimeOfDay?);
 
-  DateTime? get $_gt => (_$data['_gt'] as DateTime?);
+  TimeOfDay? get $_gt => (_$data['_gt'] as TimeOfDay?);
 
-  DateTime? get $_gte => (_$data['_gte'] as DateTime?);
+  TimeOfDay? get $_gte => (_$data['_gte'] as TimeOfDay?);
 
-  List<DateTime>? get $_in => (_$data['_in'] as List<DateTime>?);
+  List<TimeOfDay>? get $_in => (_$data['_in'] as List<TimeOfDay>?);
 
   bool? get $_isNull => (_$data['_isNull'] as bool?);
 
-  DateTime? get $_lt => (_$data['_lt'] as DateTime?);
+  TimeOfDay? get $_lt => (_$data['_lt'] as TimeOfDay?);
 
-  DateTime? get $_lte => (_$data['_lte'] as DateTime?);
+  TimeOfDay? get $_lte => (_$data['_lte'] as TimeOfDay?);
 
-  DateTime? get $_neq => (_$data['_neq'] as DateTime?);
+  TimeOfDay? get $_neq => (_$data['_neq'] as TimeOfDay?);
 
-  List<DateTime>? get $_nin => (_$data['_nin'] as List<DateTime>?);
+  List<TimeOfDay>? get $_nin => (_$data['_nin'] as List<TimeOfDay>?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
     if (_$data.containsKey('_eq')) {
       final l$$_eq = $_eq;
-      result$data['_eq'] = l$$_eq == null ? null : tstzToString(l$$_eq);
+      result$data['_eq'] = l$$_eq == null ? null : timeToString(l$$_eq);
     }
     if (_$data.containsKey('_gt')) {
       final l$$_gt = $_gt;
-      result$data['_gt'] = l$$_gt == null ? null : tstzToString(l$$_gt);
+      result$data['_gt'] = l$$_gt == null ? null : timeToString(l$$_gt);
     }
     if (_$data.containsKey('_gte')) {
       final l$$_gte = $_gte;
-      result$data['_gte'] = l$$_gte == null ? null : tstzToString(l$$_gte);
+      result$data['_gte'] = l$$_gte == null ? null : timeToString(l$$_gte);
     }
     if (_$data.containsKey('_in')) {
       final l$$_in = $_in;
-      result$data['_in'] = l$$_in?.map((e) => tstzToString(e)).toList();
+      result$data['_in'] = l$$_in?.map((e) => timeToString(e)).toList();
     }
     if (_$data.containsKey('_isNull')) {
       final l$$_isNull = $_isNull;
@@ -2442,19 +2442,19 @@ class Input_TimeComparisonExp {
     }
     if (_$data.containsKey('_lt')) {
       final l$$_lt = $_lt;
-      result$data['_lt'] = l$$_lt == null ? null : tstzToString(l$$_lt);
+      result$data['_lt'] = l$$_lt == null ? null : timeToString(l$$_lt);
     }
     if (_$data.containsKey('_lte')) {
       final l$$_lte = $_lte;
-      result$data['_lte'] = l$$_lte == null ? null : tstzToString(l$$_lte);
+      result$data['_lte'] = l$$_lte == null ? null : timeToString(l$$_lte);
     }
     if (_$data.containsKey('_neq')) {
       final l$$_neq = $_neq;
-      result$data['_neq'] = l$$_neq == null ? null : tstzToString(l$$_neq);
+      result$data['_neq'] = l$$_neq == null ? null : timeToString(l$$_neq);
     }
     if (_$data.containsKey('_nin')) {
       final l$$_nin = $_nin;
-      result$data['_nin'] = l$$_nin?.map((e) => tstzToString(e)).toList();
+      result$data['_nin'] = l$$_nin?.map((e) => timeToString(e)).toList();
     }
     return result$data;
   }
