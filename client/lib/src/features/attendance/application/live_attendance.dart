@@ -41,4 +41,8 @@ final class LiveAttendance
         personAttendanceAnalysis: personsAnalyses[entry.person.id],
       ),
   ];
+
+  /// Null until the records of the day arrive.
+  int? presentCountOf(List<MeetingRosterEntry> entries) =>
+      haveServerRecordsArrived ? entries.where((e) => e.attended).length : null;
 }
