@@ -1,5 +1,0 @@
-lib/src/church_admin_app.dart -> lib/src/app/church_admin_app.dart
-lib/src/features/data_export/cubit -> lib/src/features/data_export/application
-lib/src/features/entity_kit/presentation/viewable_object_list_controller.dart -> lib/src/features/entity_kit/application/viewable_object_list_controller.dart
-lib/src/features/home/domain/models/home_mode.dart -> lib/src/features/user_management/domain/models/home_mode.dart
-test/src/features/data_export/cubit -> test/src/features/data_export/application
