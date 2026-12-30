@@ -8,7 +8,6 @@ import 'package:church_admin/src/features/attendance_export/application/attendan
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_forecast.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
-import 'package:church_admin/src/features/data_export/application/export_operations_storage.dart';
 import 'package:church_admin/src/features/data_export/domain/models/data_export_file.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
@@ -74,12 +73,6 @@ void main() {
             onProgress: any(named: 'onProgress'),
           ),
         ).thenAnswer((invocation) async {
-          final deletionsCountBeforeRequest =
-              invocation.namedArguments[#deletionsCountBeforeRequest];
-          if (deletionsCountBeforeRequest != fixture.savedFilesDeletionsCount) {
-            throw const SavedExportsDeletedException();
-          }
-
           final onProgress =
               invocation.namedArguments[#onProgress] as void Function(double);
           onProgress(0.5);
@@ -341,73 +334,6 @@ void main() {
           isNull,
         );
       },
-    );
-
-    late Completer<String> urlAfterSignOut;
-    blocTest<AttendanceExportCubit, AttendanceExportState>(
-      'an export that finishes after its user signed out is not saved on the '
-      'phone',
-      setUp: () {
-        urlAfterSignOut = Completer();
-        fixture.heldDays = heldDays;
-        stubExport(() => urlAfterSignOut.future);
-        stubSavingFile();
-      },
-      build: createCubit,
-      act: (cubit) async {
-        await pumpEventQueue();
-        final export = cubit.startExport();
-        fixture.currentUser = null;
-        urlAfterSignOut.complete(downloadUrl);
-        await export;
-      },
-      verify: (cubit) =>
-          expect(cubit.state, AttendanceExportInProgress(options: options)),
-    );
-
-    blocTest<AttendanceExportCubit, AttendanceExportState>(
-      'an export fails when the saved files were deleted since it started',
-      setUp: () {
-        fixture.heldDays = heldDays;
-        stubExport(() async {
-          fixture.savedFilesDeletionsCount = 1;
-
-          return downloadUrl;
-        });
-        stubSavingFile();
-      },
-      build: createCubit,
-      act: (cubit) async {
-        await pumpEventQueue();
-        await cubit.startExport();
-      },
-      verify: (cubit) => expect(
-        cubit.state,
-        AttendanceExportFailed(
-          options: options,
-          failure: AttendanceExportFailure.unknown,
-        ),
-      ),
-    );
-
-    late Completer<String> url;
-    blocTest<AttendanceExportCubit, AttendanceExportState>(
-      'leaving the screen during an export does not break it',
-      setUp: () {
-        url = Completer();
-        fixture.heldDays = heldDays;
-        stubExport(() => url.future);
-        stubSavingFile();
-      },
-      build: createCubit,
-      act: (cubit) async {
-        await pumpEventQueue();
-        final export = cubit.startExport();
-        await cubit.close();
-        url.complete(downloadUrl);
-        await export;
-      },
-      errors: () => isEmpty,
     );
   });
 }

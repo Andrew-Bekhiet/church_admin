@@ -17,6 +17,9 @@ class AttendanceOverflowMenu extends StatelessWidget {
   static const List<int> _streakWindowOptions = [30, 60, 90];
 
   final VoidCallback openAnalysis;
+
+  /// Null when the servant may not export this meeting.
+  final VoidCallback? openExport;
   final AttendanceSorting sorting;
   final AttendanceGrouping grouping;
   final int streakWindowDays;
@@ -29,6 +32,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
 
   const AttendanceOverflowMenu({
     required this.openAnalysis,
+    required this.openExport,
     required this.sorting,
     required this.grouping,
     required this.streakWindowDays,
@@ -46,6 +50,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
     final texts = Translations.of(context).attendance;
 
     return PopupMenuButton<void>(
+      key: AttendanceOverflowMenuKeys.self,
       style: const ButtonStyle(tapTargetSize: MaterialTapTargetSize.shrinkWrap),
       borderRadius: BorderRadius.circular(12),
       icon: const Icon(Symbols.more_vert),
@@ -202,6 +207,16 @@ class AttendanceOverflowMenu extends StatelessWidget {
               title: Text(texts.overflowMenu.analysis),
             ),
           ),
+          if (openExport case final openExport?)
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.export,
+              onTap: openExport,
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(Symbols.upload_file),
+                title: Text(texts.overflowMenu.exportAttendance),
+              ),
+            ),
         ];
       },
     );
@@ -209,6 +224,7 @@ class AttendanceOverflowMenu extends StatelessWidget {
 }
 
 abstract final class AttendanceOverflowMenuKeys extends WidgetKeys {
+  static const Key self = ValueKey((AttendanceOverflowMenuKeys, #self));
   static const Key communionSetting = ValueKey((
     AttendanceOverflowMenuKeys,
     #communionSetting,
@@ -217,4 +233,5 @@ abstract final class AttendanceOverflowMenuKeys extends WidgetKeys {
     AttendanceOverflowMenuKeys,
     #oldDayEditing,
   ));
+  static const Key export = ValueKey((AttendanceOverflowMenuKeys, #export));
 }

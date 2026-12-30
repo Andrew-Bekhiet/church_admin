@@ -1,6 +1,10 @@
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/providers.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
+import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendee_demographic_day.dart';
+import 'package:church_admin/src/core/services/share_service.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/attendance_export/application/attendance_export_cubit.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
@@ -22,12 +26,21 @@ import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:mocktail/mocktail.dart';
 
 import '../../../fakes/fake_logging_service.dart';
+import '../../../fakes/mock_auth_bloc.dart';
+import '../../../fakes/mock_database_service.dart';
 import '../../../fakes/mock_functions_service.dart';
 import '../../../fakes/mock_meetings_dao.dart';
 import '../../../fakes/recording_analytics_provider.dart';
 
 class MockExportOperationsStorage extends Mock
     implements ExportOperationsStorage {}
+
+class RecordingShareService extends Fake implements ShareService {
+  final sharedPaths = <String>[];
+
+  @override
+  Future<void> shareFile(String path) async => sharedPaths.add(path);
+}
 
 class MockConnectivityService extends Mock implements ConnectivityService {}
 
@@ -86,12 +99,28 @@ class AttendanceExportFixture {
         ),
       );
 
+  final database = MockDatabaseService();
   final meetingsDao = MockMeetingsDAO();
   final functionsService = MockFunctionsService();
   final exportOperationsStorage = MockExportOperationsStorage();
   final connectivityService = MockConnectivityService();
+  final authBloc = MockAuthBloc();
+  final shareService = RecordingShareService();
   final analytics = RecordingAnalyticsProvider();
   final logging = FakeLoggingService();
+
+  late final overrides = [
+    databaseServiceProvider.overrideWithValue(database),
+    functionsServiceProvider.overrideWithValue(functionsService),
+    ExportOperationsStorage.provider.overrideWithValue(exportOperationsStorage),
+    connectivityServiceProvider.overrideWithValue(connectivityService),
+    authBlocProvider.overrideWithValue(authBloc),
+    shareServiceProvider.overrideWithValue(shareService),
+    analyticsServiceProvider.overrideWithValue(
+      AnalyticsService([analytics], logging),
+    ),
+    loggingServiceProvider.overrideWithValue(logging),
+  ];
 
   Set<DateTime> heldDays = {};
   List<AttendeeDemographicDay> attendeeDemographicDays = [];
@@ -111,6 +140,8 @@ class AttendanceExportFixture {
       ),
     );
 
+    when(() => database.meetings).thenReturn(meetingsDao);
+    when(() => authBloc.currentUserData).thenAnswer((_) => currentUser);
     when(
       () => meetingsDao.getMeetingRoster(
         meetingId: any(named: 'meetingId'),
@@ -145,6 +176,7 @@ class AttendanceExportFixture {
     functionsService: functionsService,
     exportOperationsStorage: exportOperationsStorage,
     connectivityService: connectivityService,
+    shareService: shareService,
     readCurrentUser: () => currentUser,
     analyticsService: AnalyticsService([analytics], logging),
     loggingService: logging,

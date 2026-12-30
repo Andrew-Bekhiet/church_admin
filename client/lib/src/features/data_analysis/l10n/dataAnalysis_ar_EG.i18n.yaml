@@ -22,6 +22,7 @@ lastTime:
 classes:
   unspecified: غير محدد
 meetingsScreen:
+  exportAttendance: تصدير الحضور
   splitBy: "تقسيم البيانات:"
   loadFailed: "تعذر تحميل الاحصائيات: ${error: Object}"
   retry: إعادة المحاولة
@@ -39,6 +40,7 @@ rangeSelector:
   title: تحليل الحضور خلال الفترة
   subtitle: "${start: String}\nإلى ${end: String}"
   today: اليوم
+  singleDay: يوم واحد
   pastMonth: الشهر الماضي
   pastQuarter: الـ٣ شهور الماضية
   pastYear: العام الماضي

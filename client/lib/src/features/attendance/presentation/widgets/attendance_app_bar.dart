@@ -16,11 +16,13 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/attend
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/centered_unless_crowded_title_row.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_selector_button.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_cubit.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/presentation/widgets/fingerprint_last_sync_indicator.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
@@ -35,6 +37,7 @@ class AttendanceAppBar extends StatelessWidget {
   final AttendanceGrouping grouping;
   final int streakWindowDays;
   final bool canToggleAudience;
+  final bool canExportAttendance;
   final bool canChangeKodasVisibility;
   final Set<DateTime> recordedDays;
   final AttendanceRecordingMode mode;
@@ -48,6 +51,7 @@ class AttendanceAppBar extends StatelessWidget {
     required this.grouping,
     required this.streakWindowDays,
     required this.canToggleAudience,
+    required this.canExportAttendance,
     required this.mode,
     required this.onOldDayEditingChanged,
     required this.canChangeKodasVisibility,
@@ -103,6 +107,9 @@ class AttendanceAppBar extends StatelessWidget {
                 AttendanceOverflowMenu(
                   key: AttendanceAppBarKeys.overflowMenu,
                   openAnalysis: () => _openAnalysis(context, cubit),
+                  openExport: canExportAttendance
+                      ? () => _openExport(context)
+                      : null,
                   sorting: sorting,
                   grouping: grouping,
                   streakWindowDays: streakWindowDays,
@@ -157,13 +164,23 @@ class AttendanceAppBar extends StatelessWidget {
     cubit.switchMeeting(selected);
   }
 
+  void _openExport(BuildContext context) => unawaited(
+    AttendanceExportRoute(
+      meeting: meeting,
+      initialOptions: AttendanceExportOptions(
+        period: SingleDayDateTimeRangePreset(day: selectedDate),
+        audience: audienceView.asServant
+            ? MeetingAudience.onlyServants
+            : MeetingAudience.onlyPersons,
+      ),
+    ).push(context),
+  );
+
   void _openAnalysis(BuildContext context, RecordAttendanceCubit cubit) {
     final selectedDay = DateUtils.dateOnly(selectedDate);
     final rangePreset = selectedDay == DateUtils.dateOnly(DateTime.now())
         ? TodayDateTimeRangePreset()
-        : CustomDateTimeRangePreset(
-            range: DateTimeRange(start: selectedDay, end: selectedDay),
-          );
+        : SingleDayDateTimeRangePreset(day: selectedDay);
 
     cubit.trackForCurrentMeeting(
       (meeting) => AttendanceAnalysisOpen(meeting, rangePreset),

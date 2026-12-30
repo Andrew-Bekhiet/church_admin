@@ -60,6 +60,7 @@ overflowMenu:
   streakWindow: فترة المواظبة وتاريخ آخر الحضور
   days: "${days: wholeNumber} يوم"
   analysis: احصائيات الحضور
+  exportAttendance: تصدير الحضور
 searchBar:
   hint: بحث بالاسم أو رقم الهاتف ...
 communionToggle:

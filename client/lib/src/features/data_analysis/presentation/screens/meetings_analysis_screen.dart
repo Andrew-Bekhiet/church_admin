@@ -3,7 +3,12 @@ import 'dart:async';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_rights.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_cubit.dart';
 import 'package:church_admin/src/features/data_analysis/application/meetings_analysis_state.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/attendance_granularity.dart';
@@ -14,8 +19,10 @@ import 'package:church_admin/src/features/data_analysis/presentation/widgets/att
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/meetings_attendance_view.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_attendance_view.dart';
 import 'package:church_admin/src/features/data_analysis/utils/date_time_range_single_day.dart';
+import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MeetingsAnalysisScreen extends ConsumerStatefulWidget {
@@ -60,7 +67,25 @@ class _MeetingsAnalysisScreenState
         analyticsService: AnalyticsService.I,
       ),
       child: Scaffold(
-        appBar: AppBar(title: Text(widget.title)),
+        appBar: AppBar(
+          title: Text(widget.title),
+          actions: [
+            if (widget.subject
+                case MeetingAnalysisSubject(
+                  :final meeting,
+                )
+                when AttendanceExportRights.resolve(
+                  user: ref.read(authBlocProvider).currentUserData,
+                  meeting: meeting,
+                ).canExport)
+              IconButton(
+                key: MeetingsAnalysisScreenKeys.export,
+                tooltip: texts.meetingsScreen.exportAttendance,
+                icon: const Icon(Symbols.upload_file),
+                onPressed: () => _openExport(context, meeting),
+              ),
+          ],
+        ),
         body: SingleChildScrollView(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -172,8 +197,22 @@ class _MeetingsAnalysisScreenState
     setState(() => _granularity = granularity);
   }
 
+  void _openExport(BuildContext context, Meeting meeting) => unawaited(
+    AttendanceExportRoute(
+      meeting: meeting,
+      initialOptions: AttendanceExportOptions(
+        period: _rangePreset,
+        audience: meeting.audience,
+      ),
+    ).push(context),
+  );
+
   void _retry(BuildContext context) {
     AnalyticsService.I.track(const AnalysisRetryTap());
     unawaited(context.read<MeetingsAnalysisCubit>().load(_rangePreset));
   }
+}
+
+abstract final class MeetingsAnalysisScreenKeys extends WidgetKeys {
+  static const Key export = ValueKey((MeetingsAnalysisScreenKeys, #export));
 }

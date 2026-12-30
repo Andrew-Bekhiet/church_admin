@@ -7,6 +7,7 @@ import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/connectivity_service.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
+import 'package:church_admin/src/core/services/share_service.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/attendance_export/application/attendance_export_state.dart';
 import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
@@ -34,6 +35,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   final MeetingsDAO _meetingsDao;
   final FunctionsService _functionsService;
   final ExportOperationsStorage _exportOperationsStorage;
+  final ShareService _shareService;
   final ConnectivityService _connectivityService;
   final User? Function() _readCurrentUser;
   final AnalyticsService _analyticsService;
@@ -63,6 +65,7 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     required this._meetingsDao,
     required this._functionsService,
     required this._exportOperationsStorage,
+    required this._shareService,
     required this._connectivityService,
     required this._analyticsService,
     required this._loggingService,
@@ -162,11 +165,35 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
     }
   }
 
-  void editOptions() => _emitChoosing();
+  void editOptions() {
+    if (state is AttendanceExportInProgress) return;
 
-  void openFile(DataExportFile file) {
+    _emitChoosing();
+  }
+
+  /// Whether an app opened the file.
+  Future<bool> tryOpenFile(DataExportFile file) async {
     _analyticsService.track(const AttendanceExportFileOpen());
-    unawaited(OpenFile.open(file.path));
+
+    try {
+      final result = await OpenFile.open(file.path);
+
+      return result.type == ResultType.done;
+    } catch (error, stackTrace) {
+      _log(error, stackTrace);
+
+      return false;
+    }
+  }
+
+  Future<void> shareFile(DataExportFile file) async {
+    _analyticsService.track(const AttendanceExportFileShare());
+
+    try {
+      await _shareService.shareFile(file.path);
+    } catch (error, stackTrace) {
+      _log(error, stackTrace);
+    }
   }
 
   Future<AttendanceExportFailure> _failureBehind(Object error) async {
@@ -185,6 +212,8 @@ class AttendanceExportCubit extends Cubit<AttendanceExportState> {
   }
 
   void _changeOptions(AttendanceExportOptions options) {
+    if (state is AttendanceExportInProgress) return;
+
     _options = options.canBeFilteredIn(meeting)
         ? options
         : options.copyWith(studyYears: const {}, gender: Gender.any);

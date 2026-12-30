@@ -5,6 +5,7 @@ import 'package:church_admin/src/core/widgets/date_range_picker.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/custom_range_pick_outcome.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/utils/date_time_range_preset_label.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -22,68 +23,68 @@ class AttendanceRangeSelectorTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).dataAnalysis;
+    final texts = Translations.of(context);
     final dateFormat = DateFormat.yMMMEd('ar-EG');
     final textTheme = TextTheme.of(context);
+    final customPreset = CustomDateTimeRangePreset(range: _range);
 
     return ListTile(
-      title: Text(texts.rangeSelector.title, style: textTheme.titleMedium),
+      title: Text(
+        texts.dataAnalysis.rangeSelector.title,
+        style: textTheme.titleMedium,
+      ),
       subtitle: Text(
-        texts.rangeSelector.subtitle(
+        texts.dataAnalysis.rangeSelector.subtitle(
           start: dateFormat.format(_range.start),
           end: dateFormat.format(_range.end),
         ),
         style: textTheme.bodyMedium,
       ),
-      trailing: DropdownMenu<DateTimeRangePreset?>(
+      trailing: DropdownMenu<DateTimeRangePreset>(
         key: AttendanceRangeSelectorTileKeys.period,
         width: 200,
-        initialSelection: preset,
+        initialSelection: switch (preset) {
+          SingleDayDateTimeRangePreset() ||
+          CustomDateTimeRangePreset() => customPreset,
+          _ => preset,
+        },
         selectOnly: true,
         textStyle: textTheme.titleMedium,
         onSelected: (selectedPreset) async {
-          // Both the picker entry (null when a standard preset is selected) and
-          // the currently-selected custom preset re-open the date picker.
-          if (selectedPreset == null ||
-              selectedPreset is CustomDateTimeRangePreset) {
-            await _pickCustomRange(context);
+          switch (selectedPreset) {
+            case null:
+              return;
 
-            return;
+            case CustomDateTimeRangePreset():
+              await _pickCustomRange(context);
+
+            default:
+              _maybeTrackRangeSelect(selectedPreset);
+              onChanged(selectedPreset);
           }
-
-          _maybeTrackRangeSelect(selectedPreset);
-          onChanged(selectedPreset);
         },
-        dropdownMenuEntries: [
-          DropdownMenuEntry(
-            value: TodayDateTimeRangePreset(),
-            label: texts.rangeSelector.today,
-          ),
-          DropdownMenuEntry(
-            value: PastMonthDateTimeRangePreset(),
-            label: texts.rangeSelector.pastMonth,
-          ),
-          DropdownMenuEntry(
-            value: PastQuarterDateTimeRangePreset(),
-            label: texts.rangeSelector.pastQuarter,
-          ),
-          DropdownMenuEntry(
-            value: PastYearDateTimeRangePreset(),
-            label: texts.rangeSelector.pastYear,
-          ),
-          DropdownMenuEntry(
-            // Carrying the active custom preset makes this entry match
-            // `initialSelection` so it renders as selected; a standard preset
-            // leaves it null so tapping it opens the picker.
-            value: preset is CustomDateTimeRangePreset ? preset : null,
-            label: texts.rangeSelector.custom,
-            labelWidget: Text(
-              texts.rangeSelector.custom,
-              key: AttendanceRangeSelectorTileKeys.customOption,
-            ),
-            leadingIcon: const Icon(Icons.date_range, size: 18),
-          ),
-        ],
+        dropdownMenuEntries:
+            [
+              TodayDateTimeRangePreset(),
+              PastMonthDateTimeRangePreset(),
+              PastQuarterDateTimeRangePreset(),
+              PastYearDateTimeRangePreset(),
+              customPreset,
+            ].map((option) {
+              final isCustomPreset = option is CustomDateTimeRangePreset;
+
+              return DropdownMenuEntry(
+                value: option,
+                label: option.labelIn(texts),
+                labelWidget: Text(
+                  option.labelIn(texts),
+                  key: AttendanceRangeSelectorTileKeys.optionFor(option),
+                ),
+                leadingIcon: isCustomPreset
+                    ? const Icon(Icons.date_range, size: 18)
+                    : null,
+              );
+            }).toList(),
       ),
     );
   }
@@ -118,8 +119,10 @@ abstract final class AttendanceRangeSelectorTileKeys extends WidgetKeys {
     AttendanceRangeSelectorTileKeys,
     #period,
   ));
-  static const Key customOption = ValueKey((
+
+  static Key optionFor(DateTimeRangePreset preset) => ValueKey((
     AttendanceRangeSelectorTileKeys,
-    #customOption,
+    #optionFor,
+    preset.runtimeType,
   ));
 }

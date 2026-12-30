@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/utils/globals.dart';
 import 'package:church_admin/src/core/widgets/load_failed_view.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
@@ -16,21 +17,23 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/attend
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_letter_gutter.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_person_card.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_bar.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_rights.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-class RecordAttendanceLoadedView extends StatefulWidget {
+class RecordAttendanceLoadedView extends ConsumerStatefulWidget {
   final RecordAttendanceLoaded state;
 
   const RecordAttendanceLoadedView({required this.state, super.key});
 
   @override
-  State<RecordAttendanceLoadedView> createState() =>
+  ConsumerState<RecordAttendanceLoadedView> createState() =>
       _RecordAttendanceLoadedViewState();
 }
 
 class _RecordAttendanceLoadedViewState
-    extends State<RecordAttendanceLoadedView> {
+    extends ConsumerState<RecordAttendanceLoadedView> {
   static void _jumpToLetter(ScrollController controller, int index) {
     if (index < 0 || !controller.hasClients) return;
 
@@ -88,6 +91,10 @@ class _RecordAttendanceLoadedViewState
           grouping: state.grouping,
           streakWindowDays: state.streakWindowDays,
           canToggleAudience: state.canToggleAudience,
+          canExportAttendance: AttendanceExportRights.resolve(
+            user: ref.read(authBlocProvider).currentUserData,
+            meeting: state.meeting,
+          ).canExport,
           canChangeKodasVisibility: state.canChangeKodasVisibility,
           recordedDays: state.recordedDays,
           mode: state.mode,

@@ -86,6 +86,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
       AdvancedSearchRoute() ||
       MeetingsAnalysisRoute() ||
       RecordAttendanceRoute() ||
+      AttendanceExportRoute() ||
       ServantNotebookRoute() ||
       OwnAnswersRoute() ||
       ServantAccountRoute() ||
@@ -223,6 +224,7 @@ class AppRouteUrlCodec extends KaiselStackCodec<AppRoute> {
             MeetingsAnalysisRoute.routePath ||
             RecordAttendanceRoute.routePath ||
             EditMeetingRoute.routePath ||
+            AttendanceExportRoute.routePath ||
             ServantMemberRoute.routePath ||
             ServantMemberLookupRoute.routePath ||
             CohortAnswersRoute.routePath ||

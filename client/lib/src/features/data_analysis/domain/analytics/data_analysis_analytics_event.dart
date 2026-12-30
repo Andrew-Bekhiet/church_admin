@@ -17,7 +17,7 @@ sealed class AnalysisRangeEvent extends DataAnalysisAnalyticsEvent {
       PastMonthDateTimeRangePreset() => 'pastMonth',
       PastQuarterDateTimeRangePreset() => 'pastQuarter',
       PastYearDateTimeRangePreset() => 'pastYear',
-      CustomDateTimeRangePreset() => 'custom',
+      SingleDayDateTimeRangePreset() || CustomDateTimeRangePreset() => 'custom',
     },
     'range_days': rangePreset.range.inclusiveCalendarDays,
   };

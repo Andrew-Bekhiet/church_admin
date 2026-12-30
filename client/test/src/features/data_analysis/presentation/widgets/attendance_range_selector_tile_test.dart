@@ -17,9 +17,11 @@ import '../../../../utils.dart';
 
 void main() {
   group('choosing a custom period for the analysis', () {
-    final shownRange = DateTimeRange(
-      start: DateTime(2026, 2, 10),
-      end: DateTime(2026, 2, 12),
+    final shown = CustomDateTimeRangePreset(
+      range: DateTimeRange(
+        start: DateTime(2026, 2, 10),
+        end: DateTime(2026, 2, 12),
+      ),
     );
     late RecordingAnalyticsProvider analytics;
     late List<DateTimeRange> chosenRanges;
@@ -45,7 +47,7 @@ void main() {
             child: MaterialApp(
               home: Scaffold(
                 body: AttendanceRangeSelectorTile(
-                  preset: CustomDateTimeRangePreset(range: shownRange),
+                  preset: shown,
                   onChanged: (preset) => chosenRanges.add(preset.range),
                 ),
               ),
@@ -56,7 +58,7 @@ void main() {
       await tester.tap(find.byKey(AttendanceRangeSelectorTileKeys.period));
       await tester.pumpAndSettle();
       await tester.tap(
-        find.byKey(AttendanceRangeSelectorTileKeys.customOption).last,
+        find.byKey(AttendanceRangeSelectorTileKeys.optionFor(shown)).last,
       );
       await tester.pumpAndSettle();
     }
