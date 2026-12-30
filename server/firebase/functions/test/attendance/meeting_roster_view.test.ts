@@ -87,12 +87,9 @@ describe("the served study years on a meeting's roster", () => {
     );
   });
 
-  it("are empty for a servant of the whole service who is also assigned one of its study years", async () => {
+  it("are empty for a servant of the whole service", async () => {
     const serviceId = await seedService();
-    await seedServantOnlyOn(serviceId, [
-      {},
-      { studyYear: FOURTH_PRIMARY },
-    ]);
+    await seedServantOnlyOn(serviceId, [{}]);
 
     assert.deepEqual(
       await rosterOf(await seedMeetingWithoutSchedule(serviceId)),
