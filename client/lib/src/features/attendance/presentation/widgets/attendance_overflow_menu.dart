@@ -6,6 +6,7 @@ import 'package:church_admin/src/features/attendance/application/attendance_grou
 import 'package:church_admin/src/features/attendance/application/attendance_sorting.dart';
 import 'package:church_admin/src/features/attendance/application/record_kodas_cubit.dart';
 import 'package:church_admin/src/features/attendance/application/sorting_direction.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_sorting_menu_item.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/kodas_chalice_icon.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -22,6 +23,9 @@ class AttendanceOverflowMenu extends StatelessWidget {
   final AttendanceSorting sorting;
   final AttendanceGrouping grouping;
   final int streakWindowDays;
+  final AttendanceRecordingMode mode;
+  final ValueChanged<bool> onOldDayEditingChanged;
+  final bool canChangeKodasVisibility;
   final ValueChanged<AttendanceSorting> onSortChanged;
   final ValueChanged<AttendanceGrouping> onGroupingChanged;
   final ValueChanged<int> onStreakWindowChanged;
@@ -32,6 +36,9 @@ class AttendanceOverflowMenu extends StatelessWidget {
     required this.sorting,
     required this.grouping,
     required this.streakWindowDays,
+    required this.mode,
+    required this.onOldDayEditingChanged,
+    required this.canChangeKodasVisibility,
     required this.onSortChanged,
     required this.onGroupingChanged,
     required this.onStreakWindowChanged,
@@ -49,28 +56,59 @@ class AttendanceOverflowMenu extends StatelessWidget {
       icon: const Icon(Symbols.more_vert),
       itemBuilder: (context) {
         final kodasState = context.read<RecordKodasCubit>().state;
+        final isEditingOldDay = mode == AttendanceRecordingMode.editingOldDay;
 
         return [
-          PopupMenuItem(
-            onTap: () => unawaited(
-              context.read<RecordKodasCubit>().changeVisibility(
-                visible: !kodasState.isVisible,
+          if (mode.offersOldDayEditing) ...[
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.oldDayEditing,
+              onTap: () => onOldDayEditingChanged(!isEditingOldDay),
+              child: ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: Icon(
+                  isEditingOldDay ? Symbols.edit_off : Symbols.edit,
+                ),
+                title: Text(
+                  isEditingOldDay
+                      ? texts.overflowMenu.endOldDayEditing
+                      : texts.overflowMenu.startOldDayEditing,
+                ),
               ),
             ),
-            child: ListTile(
-              contentPadding: EdgeInsets.zero,
-              leading: const KodasChaliceIcon(),
-              title: Text(texts.overflowMenu.recordCommunion),
-              subtitle: Text(texts.overflowMenu.recordCommunionHint),
-              trailing: Visibility(
-                visible: kodasState.isVisible,
-                maintainAnimation: true,
-                maintainSize: true,
-                maintainState: true,
-                child: const Icon(Symbols.check),
+            const PopupMenuDivider(),
+          ],
+          if (canChangeKodasVisibility &&
+              mode != AttendanceRecordingMode.withoutRight)
+            PopupMenuItem(
+              key: AttendanceOverflowMenuKeys.communionSetting,
+              enabled: mode.canRecordAttendance,
+              onTap: () => unawaited(
+                context.read<RecordKodasCubit>().changeVisibility(
+                  visible: !kodasState.isVisible,
+                ),
+              ),
+              child: ListTile(
+                enabled: mode.canRecordAttendance,
+                contentPadding: EdgeInsets.zero,
+                leading: const KodasChaliceIcon(),
+                title: Text(texts.overflowMenu.recordCommunion),
+                subtitle: mode.canRecordAttendance
+                    ? Text(texts.overflowMenu.recordCommunionHint)
+                    : Text(
+                        texts.overflowMenu.recordCommunionNeedsEditing,
+                        style: TextStyle(
+                          color: ColorScheme.of(context).onSurfaceVariant,
+                        ),
+                      ),
+                trailing: Visibility(
+                  visible: kodasState.isVisible,
+                  maintainAnimation: true,
+                  maintainSize: true,
+                  maintainState: true,
+                  child: const Icon(Symbols.check),
+                ),
               ),
             ),
-          ),
           PopupMenuItem(
             onTap: () => onGroupingChanged(grouping.toggled),
             child: ListTile(
@@ -187,5 +225,13 @@ class AttendanceOverflowMenu extends StatelessWidget {
 
 abstract final class AttendanceOverflowMenuKeys extends WidgetKeys {
   static const Key self = ValueKey((AttendanceOverflowMenuKeys, #self));
+  static const Key communionSetting = ValueKey((
+    AttendanceOverflowMenuKeys,
+    #communionSetting,
+  ));
+  static const Key oldDayEditing = ValueKey((
+    AttendanceOverflowMenuKeys,
+    #oldDayEditing,
+  ));
   static const Key export = ValueKey((AttendanceOverflowMenuKeys, #export));
 }

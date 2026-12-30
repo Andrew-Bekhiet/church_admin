@@ -4,16 +4,16 @@ import 'package:material_ui/material_ui.dart';
 
 class AttendanceGroupHeader extends StatelessWidget {
   final String groupName;
-  final int presentCount;
-  final int absentCount;
+  final int? presentCount;
+  final int? absentCount;
   final int totalCount;
   final bool collapsed;
   final VoidCallback? onTap;
 
   const AttendanceGroupHeader({
     required this.groupName,
-    this.presentCount = 0,
-    this.absentCount = 0,
+    required this.presentCount,
+    required this.absentCount,
     this.totalCount = 0,
     this.collapsed = false,
     this.onTap,
@@ -22,6 +22,7 @@ class AttendanceGroupHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final texts = Translations.of(context).attendance.groupHeader;
     final theme = Theme.of(context);
 
     return Material(
@@ -42,11 +43,14 @@ class AttendanceGroupHeader extends StatelessWidget {
                 child: Text(groupName, style: theme.textTheme.titleSmall),
               ),
               Text(
-                Translations.of(context).attendance.groupHeader.counts(
-                  present: presentCount,
-                  absent: absentCount,
-                  total: totalCount,
-                ),
+                switch ((presentCount, absentCount)) {
+                  (final present?, final absent?) => texts.counts(
+                    present: present,
+                    absent: absent,
+                    total: totalCount,
+                  ),
+                  _ => texts.countsBeforeRecordsArrive(total: totalCount),
+                },
                 key: AttendanceGroupHeaderKeys.counts,
                 style: theme.textTheme.bodySmall?.copyWith(
                   color: theme.colorScheme.onSurface,

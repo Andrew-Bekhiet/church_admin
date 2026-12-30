@@ -1,5 +1,6 @@
 import 'dart:ui' show Color;
 
+import 'package:church_admin/src/features/data_analysis/domain/models/attendance_counts.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 
 /// Attendance for one class (study year + gender) on a single day: how many of
@@ -9,31 +10,18 @@ import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 /// real name and colour; otherwise the class is described by its study year and
 /// gender.
 class ClassAttendanceRate {
-  static const int percentScale = 100;
-
-  static String formatRate(double? rate) =>
-      rate == null ? '—' : '${(rate * percentScale).toStringAsFixed(0)}%';
-
   final int? studyYearId;
   final String? studyYearName;
   final Gender gender;
-  final int attendedCount;
-  final int rosterCount;
+  final AttendanceCounts counts;
   final String? className;
   final Color? classColor;
-
-  /// Null when [rosterCount] is zero (an attendee whose class has no roster
-  /// member — the division is undefined rather than 100%).
-  double? get rate => rosterCount == 0 ? null : attendedCount / rosterCount;
-
-  String get ratePercentLabel => formatRate(rate);
 
   const ClassAttendanceRate({
     required this.studyYearId,
     required this.studyYearName,
     required this.gender,
-    required this.attendedCount,
-    required this.rosterCount,
+    required this.counts,
     this.className,
     this.classColor,
   });
