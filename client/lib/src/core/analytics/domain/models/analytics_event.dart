@@ -59,6 +59,7 @@ import 'package:church_admin/src/features/maps/data/models/spatial.dart';
 import 'package:church_admin/src/features/maps/domain/models/geomap_options.dart';
 import 'package:church_admin/src/features/maps/domain/models/location_link_input_kind.dart';
 import 'package:church_admin/src/features/maps/domain/models/location_set_method.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_action.dart';
 import 'package:church_admin/src/features/notifications/domain/models/notification.dart';
@@ -111,6 +112,8 @@ part 'package:church_admin/src/features/local_auth/domain/analytics/local_auth_a
 part 'package:church_admin/src/features/maps/domain/analytics/location_analytics_event.dart';
 part 'package:church_admin/src/features/maps/domain/analytics/maps_analytics_event.dart';
 part 'package:church_admin/src/features/meetings/domain/analytics/meeting_action_attempt.dart';
+part 'package:church_admin/src/features/meetings/domain/analytics/meeting_archive_decline.dart';
+part 'package:church_admin/src/features/meetings/domain/analytics/meeting_save_attempt.dart';
 part 'package:church_admin/src/features/notifications/domain/analytics/notification_analytics_event.dart';
 part 'package:church_admin/src/features/people/domain/analytics/picker_analytics_event.dart';
 part 'package:church_admin/src/features/places/domain/analytics/address_analytics_event.dart';

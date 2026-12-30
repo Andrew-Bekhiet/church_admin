@@ -66,6 +66,7 @@ class OwnerMeetingsView extends ConsumerWidget {
           ),
       onOpenAttendance: (meeting) => _trackAndOpenAttendance(context, meeting),
       onOpenStatistics: () => _trackAndOpenStatistics(context),
+      onOpenList: _trackListOpen,
       onMeetingTap: (meeting) => _openMeeting(context, meeting),
       onAddMeeting: mayAddMeeting
           ? () => _trackCreateTapAndOpenMeetingEditor(context)
@@ -106,6 +107,10 @@ class OwnerMeetingsView extends ConsumerWidget {
       ).push(context),
     );
   }
+
+  void _trackListOpen({required bool isArchived}) => AnalyticsService.I.track(
+    EntityMeetingsListOpen(owner, isArchived: isArchived),
+  );
 
   void _openMeeting(BuildContext context, Meeting meeting) => unawaited(
     ViewMeetingRoute(id: meeting.id, meeting: meeting).push(context),

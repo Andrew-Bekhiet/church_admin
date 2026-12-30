@@ -1,3 +1,5 @@
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
+import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
@@ -22,6 +24,7 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../fakes/fake_logging_service.dart';
 import '../../../../fakes/mock_auth_bloc.dart';
+import '../../../../fakes/recording_analytics_provider.dart';
 import '../../../../router_test_app.dart';
 import '../../../../utils.dart';
 
@@ -59,6 +62,7 @@ void main() {
 
   late MockAuthBloc authBloc;
   late KaiselRouterConfig<AppRoute> router;
+  late RecordingAnalyticsProvider analytics;
 
   void signInWith(Set<UserPermission> permissions) =>
       when(() => authBloc.currentUserData).thenReturn(
@@ -71,6 +75,7 @@ void main() {
 
   setUp(() {
     authBloc = MockAuthBloc();
+    analytics = RecordingAnalyticsProvider();
     signInWith(const {
       UserPermission.readAllData,
       UserPermission.recordAllAttendance,
@@ -78,6 +83,9 @@ void main() {
     initGlobalProviderContainer([
       authBlocProvider.overrideWithValue(authBloc),
       loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      analyticsServiceProvider.overrideWithValue(
+        AnalyticsService([analytics], FakeLoggingService()),
+      ),
     ]);
   });
   tearDown(defaultTearDown);
@@ -230,6 +238,35 @@ void main() {
       );
     });
   }
+
+  testWidgets('opening the list of meetings, then its archived part, is '
+      'reported, and closing it is not', (tester) async {
+    await pump(
+      tester,
+      OwnerMeetingsView.ofService(
+        service.copyWith(meetings: const [meeting, archivedMeeting]),
+      ),
+    );
+
+    final meetingsHeader = find.byKey(MeetingsBarHeaderKeys.meetings);
+    final archivedHeader = find.byKey(MeetingsBarListKeys.archivedHeader);
+    for (final header in [
+      meetingsHeader,
+      archivedHeader,
+      archivedHeader,
+      meetingsHeader,
+    ]) {
+      await tester.tap(header);
+      await tester.pumpAndSettle();
+    }
+
+    expect(
+      analytics.trackedEventsOf<EntityMeetingsListOpen>().map(
+        (event) => event.isArchived,
+      ),
+      [false, true],
+    );
+  });
 
   testWidgets('without an active meeting there is no attendance to record', (
     tester,

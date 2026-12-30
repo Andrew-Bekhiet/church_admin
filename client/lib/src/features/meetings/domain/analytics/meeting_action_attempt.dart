@@ -2,6 +2,7 @@ part of 'package:church_admin/src/core/analytics/domain/models/analytics_event.d
 
 final class MeetingActionAttempt extends MeetingAnalyticsEvent {
   final MeetingAction action;
+  final bool isUndo;
   final bool isSuccess;
 
   @override
@@ -16,11 +17,16 @@ final class MeetingActionAttempt extends MeetingAnalyticsEvent {
   };
 
   @override
-  Json get properties => {...super.properties, 'is_success': isSuccess};
+  Json get properties => {
+    ...super.properties,
+    'is_undo': isUndo,
+    'is_success': isSuccess,
+  };
 
   MeetingActionAttempt(
     super.meeting, {
     required this.action,
+    required this.isUndo,
     required this.isSuccess,
   });
 }

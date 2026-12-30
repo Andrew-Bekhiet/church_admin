@@ -81,6 +81,9 @@ class MeetingFormController extends AdvancedFormController {
   AutoAttendanceSchedule get _draftSchedule =>
       autoAttendance.draftFor(_chosenAudience);
 
+  AutoAttendanceSchedule? get chosenSchedule =>
+      isAutoAttendanceEnabled.fieldValue ? _draftSchedule : null;
+
   bool get mayTurnOnAutoAttendance => _maySave(schedule: _draftSchedule);
 
   bool get mayTurnOffAutoAttendance => _mayStopRecordingsMissingFrom(null);
