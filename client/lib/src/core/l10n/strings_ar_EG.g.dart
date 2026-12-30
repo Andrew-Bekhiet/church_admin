@@ -405,6 +405,8 @@ class Translations$core$ar_EG {
       Translations$core$splash$ar_EG._(_root);
   late final Translations$core$confirmationDialog$ar_EG confirmationDialog =
       Translations$core$confirmationDialog$ar_EG._(_root);
+  late final Translations$core$loadFailedView$ar_EG loadFailedView =
+      Translations$core$loadFailedView$ar_EG._(_root);
   late final Translations$core$searchField$ar_EG searchField =
       Translations$core$searchField$ar_EG._(_root);
   late final Translations$core$elapsedTime$ar_EG elapsedTime =
@@ -1007,6 +1009,16 @@ class Translations$meetings$ar_EG {
       Translations$meetings$summaryTile$ar_EG._(_root);
   late final Translations$meetings$meetingsBar$ar_EG meetingsBar =
       Translations$meetings$meetingsBar$ar_EG._(_root);
+  late final Translations$meetings$viewMeeting$ar_EG viewMeeting =
+      Translations$meetings$viewMeeting$ar_EG._(_root);
+
+  /// ar-EG: 'اجتماع مؤرشف'
+  String get archivedNotice => 'اجتماع مؤرشف';
+
+  late final Translations$meetings$factsCard$ar_EG factsCard =
+      Translations$meetings$factsCard$ar_EG._(_root);
+  late final Translations$meetings$recordingCard$ar_EG recordingCard =
+      Translations$meetings$recordingCard$ar_EG._(_root);
 }
 
 // Path: messageTemplates
@@ -2625,9 +2637,6 @@ class Translations$attendance$loadedView$ar_EG {
   /// ar-EG: 'تعذر تحميل قائمة الحضور'
   String get loadFailed => 'تعذر تحميل قائمة الحضور';
 
-  /// ar-EG: 'إعادة المحاولة'
-  String get retry => 'إعادة المحاولة';
-
   /// ar-EG: 'لا يوجد مخدومين'
   String get noPersons => 'لا يوجد مخدومين';
 }
@@ -3848,6 +3857,18 @@ class Translations$core$confirmationDialog$ar_EG {
 
   /// ar-EG: 'إلغاء'
   String get cancel => 'إلغاء';
+}
+
+// Path: core.loadFailedView
+class Translations$core$loadFailedView$ar_EG {
+  Translations$core$loadFailedView$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'إعادة المحاولة'
+  String get retry => 'إعادة المحاولة';
 }
 
 // Path: core.searchField
@@ -6171,6 +6192,94 @@ class Translations$meetings$meetingsBar$ar_EG {
   /// ar-EG: 'اجتماعات مؤرشفة (${count: wholeNumber})'
   String archivedCount({required num count}) =>
       'اجتماعات مؤرشفة (${_root.$meta.types['wholeNumber']!.format(count)})';
+}
+
+// Path: meetings.viewMeeting
+class Translations$meetings$viewMeeting$ar_EG {
+  Translations$meetings$viewMeeting$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تفاصيل الاجتماع'
+  String get title => 'تفاصيل الاجتماع';
+
+  /// ar-EG: 'لم يتم العثور على الاجتماع'
+  String get notFound => 'لم يتم العثور على الاجتماع';
+
+  /// ar-EG: 'تعذر تحميل الاجتماع'
+  String get loadFailed => 'تعذر تحميل الاجتماع';
+}
+
+// Path: meetings.factsCard
+class Translations$meetings$factsCard$ar_EG {
+  Translations$meetings$factsCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'من يحضر الاجتماع'
+  String get audience => 'من يحضر الاجتماع';
+
+  /// ar-EG: 'المجموعة'
+  String get group => 'المجموعة';
+
+  /// ar-EG: 'الخدمة'
+  String get service => 'الخدمة';
+
+  /// ar-EG: 'السنة الدراسية'
+  String get studyYear => 'السنة الدراسية';
+
+  /// ar-EG: 'كل السنوات'
+  String get allStudyYears => 'كل السنوات';
+
+  /// ar-EG: 'النوع'
+  String get gender => 'النوع';
+
+  /// ar-EG: 'لا يوجد'
+  String get noOwner => 'لا يوجد';
+}
+
+// Path: meetings.recordingCard
+class Translations$meetings$recordingCard$ar_EG {
+  Translations$meetings$recordingCard$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تسجيل التناول بجانب الحضور'
+  String get showsCommunionCheckbox => 'تسجيل التناول بجانب الحضور';
+
+  /// ar-EG: 'التسجيل التلقائي بالبصمة'
+  String get autoAttendance => 'التسجيل التلقائي بالبصمة';
+
+  /// ar-EG: 'غير مفعّل'
+  String get autoAttendanceOff => 'غير مفعّل';
+
+  /// ar-EG: '${weekday: String}، بتوقيت القاهرة'
+  String weekdayInCairoTime({required String weekday}) =>
+      '${weekday}، بتوقيت القاهرة';
+
+  /// ar-EG: 'وقت بصمة الحضور'
+  String get attendanceWindow => 'وقت بصمة الحضور';
+
+  /// ar-EG: 'وقت بصمة التناول'
+  String get communionWindow => 'وقت بصمة التناول';
+
+  /// ar-EG: 'لا يوجد'
+  String get noCommunionWindow => 'لا يوجد';
+
+  /// ar-EG: 'تسجيل حضور الخدام بالبصمة'
+  String get recordsServants => 'تسجيل حضور الخدام بالبصمة';
+
+  /// ar-EG: 'نعم'
+  String get yes => 'نعم';
+
+  /// ar-EG: 'لا'
+  String get no => 'لا';
 }
 
 // Path: messageTemplates.field

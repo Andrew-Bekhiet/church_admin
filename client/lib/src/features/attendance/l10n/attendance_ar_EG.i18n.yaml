@@ -33,7 +33,6 @@ servedStudyYears:
     other: "يخدم ${count: wholeNumber} سنة"
 loadedView:
   loadFailed: تعذر تحميل قائمة الحضور
-  retry: إعادة المحاولة
   noPersons: لا يوجد مخدومين
 appBar:
   analysisTitle: "احصائيات ${meetingName: String}"

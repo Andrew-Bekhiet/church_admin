@@ -45,13 +45,14 @@ void main() {
     autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 30),
   );
 
-  Future<List<Meeting>> pumpBar(
+  Future<({List<Meeting> attendanceOpened, List<Meeting> tapped})> pumpBar(
     WidgetTester tester,
     List<Meeting>? meetings, {
     Meeting? attendanceMeeting,
     TextScaler? textScaler,
   }) async {
-    final opened = <Meeting>[];
+    final attendanceOpened = <Meeting>[];
+    final tapped = <Meeting>[];
     await tester.pumpWidget(
       MaterialUiTestApp.withThemeAndLocale(
         child: Builder(
@@ -62,8 +63,9 @@ void main() {
                 meetings: meetings,
                 attendanceMeeting: attendanceMeeting,
                 canRecordAttendance: true,
-                onOpenAttendance: opened.add,
+                onOpenAttendance: attendanceOpened.add,
                 onOpenStatistics: () {},
+                onMeetingTap: tapped.add,
               ),
             ),
           ),
@@ -71,7 +73,7 @@ void main() {
       ),
     );
 
-    return opened;
+    return (attendanceOpened: attendanceOpened, tapped: tapped);
   }
 
   Future<void> openList(WidgetTester tester) async {
@@ -81,6 +83,17 @@ void main() {
 
   String textOf(WidgetTester tester, Key key) =>
       tester.widget<Text>(find.byKey(key)).data!;
+
+  testWidgets('tapping a listed meeting opens that meeting', (tester) async {
+    final opened = await pumpBar(tester, [sundaySchool, fourthGradeBoys]);
+    await openList(tester);
+
+    await tester.tap(
+      find.byKey(MeetingSummaryTileKeys.selfFor(fourthGradeBoys.id)),
+    );
+
+    expect(opened.tapped, [fourthGradeBoys]);
+  });
 
   testWidgets('archived meetings can be listed when no meeting is active', (
     tester,
@@ -115,7 +128,7 @@ void main() {
 
     await tester.tap(find.byKey(MeetingsBarHeaderKeys.attendance));
 
-    expect(opened, [sundaySchool]);
+    expect(opened.attendanceOpened, [sundaySchool]);
   });
 
   testWidgets('only the default meeting carries the default badge', (
@@ -221,6 +234,7 @@ void main() {
               canRecordAttendance: false,
               onOpenAttendance: (_) {},
               onOpenStatistics: () {},
+              onMeetingTap: (_) {},
             ),
             const SizedBox(height: 5000),
           ],

@@ -105,3 +105,27 @@ meetingsBar:
   meetings: الاجتماعات
   meetingsCount: "الاجتماعات (${count: wholeNumber})"
   archivedCount: "اجتماعات مؤرشفة (${count: wholeNumber})"
+viewMeeting:
+  title: تفاصيل الاجتماع
+  notFound: لم يتم العثور على الاجتماع
+  loadFailed: تعذر تحميل الاجتماع
+archivedNotice: اجتماع مؤرشف
+factsCard:
+  audience: من يحضر الاجتماع
+  group: المجموعة
+  service: الخدمة
+  studyYear: السنة الدراسية
+  allStudyYears: كل السنوات
+  gender: النوع
+  noOwner: لا يوجد
+recordingCard:
+  showsCommunionCheckbox: تسجيل التناول بجانب الحضور
+  autoAttendance: التسجيل التلقائي بالبصمة
+  autoAttendanceOff: غير مفعّل
+  weekdayInCairoTime: "${weekday: String}، بتوقيت القاهرة"
+  attendanceWindow: وقت بصمة الحضور
+  communionWindow: وقت بصمة التناول
+  noCommunionWindow: لا يوجد
+  recordsServants: تسجيل حضور الخدام بالبصمة
+  'yes': نعم
+  'no': لا

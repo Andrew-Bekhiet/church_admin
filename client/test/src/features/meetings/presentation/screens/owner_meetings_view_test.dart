@@ -8,6 +8,7 @@ import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/presentation/screens/owner_meetings_view.dart';
+import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_summary_tile.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_attendance_button.dart';
 import 'package:church_admin/src/features/meetings/presentation/widgets/meetings_bar_header.dart';
 import 'package:church_admin/src/features/user_management/data/models/permissions_set.dart';
@@ -123,6 +124,22 @@ void main() {
       expect(
         router.router.stack.last,
         const RecordAttendanceRoute(meeting: meeting),
+      );
+    });
+
+    testWidgets("tapping a meeting of the $owner opens that meeting's page", (
+      tester,
+    ) async {
+      await pump(tester, view);
+      await tester.tap(find.byKey(MeetingsBarHeaderKeys.meetings));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.byKey(MeetingSummaryTileKeys.selfFor(meeting.id)));
+      await tester.pumpAndSettle();
+
+      expect(
+        router.router.stack.last,
+        ViewMeetingRoute(id: meeting.id, meeting: meeting),
       );
     });
 

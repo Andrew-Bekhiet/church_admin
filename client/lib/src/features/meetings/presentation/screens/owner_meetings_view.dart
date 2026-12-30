@@ -56,6 +56,7 @@ class OwnerMeetingsView extends ConsumerWidget {
           ),
       onOpenAttendance: (meeting) => _trackAndOpenAttendance(context, meeting),
       onOpenStatistics: () => _trackAndOpenStatistics(context),
+      onMeetingTap: (meeting) => _openMeeting(context, meeting),
     );
   }
 
@@ -81,4 +82,8 @@ class OwnerMeetingsView extends ConsumerWidget {
       ).push(context),
     );
   }
+
+  void _openMeeting(BuildContext context, Meeting meeting) => unawaited(
+    ViewMeetingRoute(id: meeting.id, meeting: meeting).push(context),
+  );
 }

@@ -126,6 +126,8 @@ class Meeting extends ViewableWithID
     _ => null,
   };
 
+  bool get isOfGroup => groupId != null;
+
   bool get isDefault =>
       (service?.defaultMeetingId ?? group?.defaultMeetingId) == id;
 
