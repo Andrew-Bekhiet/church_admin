@@ -1,5 +1,5 @@
 import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
-import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -17,8 +17,8 @@ class AnalysisMeetingColorsHarness {
     required DateTime day,
   }) => MeetingAttendanceSummary(
     meeting: meeting,
-    demographics: [
-      MeetingDayDemographicCounts(
+    days: [
+      MeetingDay(
         day: day,
         personsCount: 1,
         servantsCount: 0,

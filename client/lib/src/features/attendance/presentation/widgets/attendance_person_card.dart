@@ -15,6 +15,7 @@ import 'package:church_admin/src/features/attendance/presentation/widgets/attend
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/image_object_widget.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart' hide TextDirection;
+import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 class AttendancePersonCard extends StatelessWidget {
@@ -32,6 +33,8 @@ class AttendancePersonCard extends StatelessWidget {
     vertical: _cardVerticalPadding,
   );
 
+  static const double _threeLinesHeight = 61;
+
   static const double kCardExtent = 78;
 
   final MeetingRosterEntry entry;
@@ -39,11 +42,16 @@ class AttendancePersonCard extends StatelessWidget {
   final ValueChanged<TimeOfDay> onChangeAttendanceTime;
   final bool removeEndPadding;
 
+  /// Drawn only where the text size lets a third line fit in [kCardExtent], and
+  /// always read out.
+  final String? severalServedStudyYearsLabel;
+
   const AttendancePersonCard({
     required this.entry,
     required this.onToggle,
     required this.onChangeAttendanceTime,
     this.removeEndPadding = false,
+    this.severalServedStudyYearsLabel,
     super.key,
   });
 
@@ -59,6 +67,10 @@ class AttendancePersonCard extends StatelessWidget {
 
     final minTileHeight =
         kCardExtent - _cardMargin.vertical - _contentPadding.vertical;
+    final thirdLineFits =
+        MediaQuery.textScalerOf(context).scale(1) * _threeLinesHeight <=
+        minTileHeight;
+    final thirdLine = thirdLineFits ? severalServedStudyYearsLabel : null;
 
     return Card(
       margin: _cardMargin.copyWith(end: removeEndPadding ? 0 : null),
@@ -67,6 +79,7 @@ class AttendancePersonCard extends StatelessWidget {
       color: colorScheme.surfaceContainerLow,
       child: ListTile(
         minTileHeight: minTileHeight,
+        minVerticalPadding: thirdLine == null ? null : 0,
         contentPadding: _contentPadding,
         onTap: () => _toggle(context),
         onLongPress: () => _openDetails(context),
@@ -77,15 +90,47 @@ class AttendancePersonCard extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
         ),
-        subtitle: AttendancePersonTrackRecordLine(
-          analysis: entry.personAttendanceAnalysis,
-          staleWeeks: _staleWeeks,
+        subtitle: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              label: thirdLineFits ? null : severalServedStudyYearsLabel,
+              child: AttendancePersonTrackRecordLine(
+                analysis: entry.personAttendanceAnalysis,
+                staleWeeks: _staleWeeks,
+              ),
+            ),
+            if (thirdLine != null)
+              Row(
+                key: AttendancePersonCardKeys.severalServedStudyYears,
+                spacing: 4,
+                children: [
+                  Icon(
+                    Symbols.school,
+                    size: 15,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  Expanded(
+                    child: Text(
+                      thirdLine,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextTheme.of(context).bodySmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+          ],
         ),
         trailing: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (recordsKodas) AttendanceKodasToggle(person: entry.person),
             AttendanceLabelledToggle(
+              key: AttendancePersonCardKeys.attendanceToggle,
               selected: present,
               label: switch (attendanceTime) {
                 final time? => DateFormat.jm('ar').format(time),
@@ -139,6 +184,14 @@ class AttendancePersonCard extends StatelessWidget {
 }
 
 abstract final class AttendancePersonCardKeys extends WidgetKeys {
+  static const Key attendanceToggle = ValueKey((
+    AttendancePersonCardKeys,
+    #attendanceToggle,
+  ));
+  static const Key severalServedStudyYears = ValueKey((
+    AttendancePersonCardKeys,
+    #severalServedStudyYears,
+  ));
   static Key entry(String personId, {required bool asServant}) =>
       ValueKey((AttendancePersonCardKeys, #entry, personId, asServant));
 }

@@ -1,3 +1,4 @@
+import 'package:church_admin/src/features/attendance/domain/models/whole_scope.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
@@ -40,6 +41,7 @@ void main() {
         SingleDayAttendanceView(
           analysis: SingleDayMeetingsAttendanceAnalysis(
             title: 'خدمة',
+            wholeScope: WholeScope.service,
             rosterMembers: const [],
             meetings: [
               harness.makeOneDaySummary(

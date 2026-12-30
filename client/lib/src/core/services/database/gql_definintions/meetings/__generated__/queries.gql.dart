@@ -243,10 +243,14 @@ class _CopyWithStubImpl_Variables_Query_historyMeetingRoster<TRes>
 }
 
 class Query_historyMeetingRoster {
-  Query_historyMeetingRoster({required this.historyMeetingRoster});
+  Query_historyMeetingRoster({
+    required this.historyMeetingRoster,
+    required this.studyYears,
+  });
 
   factory Query_historyMeetingRoster.fromJson(Map<String, dynamic> json) {
     final l$historyMeetingRoster = json['historyMeetingRoster'];
+    final l$studyYears = json['studyYears'];
     return Query_historyMeetingRoster(
       historyMeetingRoster: (l$historyMeetingRoster as List<dynamic>)
           .map(
@@ -255,11 +259,16 @@ class Query_historyMeetingRoster {
             ),
           )
           .toList(),
+      studyYears: (l$studyYears as List<dynamic>)
+          .map((e) => Fragment_StudyYear.fromJson((e as Map<String, dynamic>)))
+          .toList(),
     );
   }
 
   final List<Query_historyMeetingRoster_historyMeetingRoster>
   historyMeetingRoster;
+
+  final List<Fragment_StudyYear> studyYears;
 
   Map<String, dynamic> toJson() {
     final _resultData = <String, dynamic>{};
@@ -267,14 +276,18 @@ class Query_historyMeetingRoster {
     _resultData['historyMeetingRoster'] = l$historyMeetingRoster
         .map((e) => e.toJson())
         .toList();
+    final l$studyYears = studyYears;
+    _resultData['studyYears'] = l$studyYears.map((e) => e.toJson()).toList();
     return _resultData;
   }
 
   @override
   int get hashCode {
     final l$historyMeetingRoster = historyMeetingRoster;
+    final l$studyYears = studyYears;
     return Object.hashAll([
       Object.hashAll(l$historyMeetingRoster.map((v) => v)),
+      Object.hashAll(l$studyYears.map((v) => v)),
     ]);
   }
 
@@ -299,6 +312,18 @@ class Query_historyMeetingRoster {
         return false;
       }
     }
+    final l$studyYears = studyYears;
+    final lOther$studyYears = other.studyYears;
+    if (l$studyYears.length != lOther$studyYears.length) {
+      return false;
+    }
+    for (int i = 0; i < l$studyYears.length; i++) {
+      final l$studyYears$entry = l$studyYears[i];
+      final lOther$studyYears$entry = lOther$studyYears[i];
+      if (l$studyYears$entry != lOther$studyYears$entry) {
+        return false;
+      }
+    }
     return true;
   }
 }
@@ -320,6 +345,7 @@ abstract class CopyWith_Query_historyMeetingRoster<TRes> {
 
   TRes call({
     List<Query_historyMeetingRoster_historyMeetingRoster>? historyMeetingRoster,
+    List<Fragment_StudyYear>? studyYears,
   });
   TRes historyMeetingRoster(
     Iterable<Query_historyMeetingRoster_historyMeetingRoster> Function(
@@ -328,6 +354,12 @@ abstract class CopyWith_Query_historyMeetingRoster<TRes> {
           Query_historyMeetingRoster_historyMeetingRoster
         >
       >,
+    )
+    _fn,
+  );
+  TRes studyYears(
+    Iterable<Fragment_StudyYear> Function(
+      Iterable<CopyWith_Fragment_StudyYear<Fragment_StudyYear>>,
     )
     _fn,
   );
@@ -343,13 +375,19 @@ class _CopyWithImpl_Query_historyMeetingRoster<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? historyMeetingRoster = _undefined}) => _then(
+  TRes call({
+    Object? historyMeetingRoster = _undefined,
+    Object? studyYears = _undefined,
+  }) => _then(
     Query_historyMeetingRoster(
       historyMeetingRoster:
           historyMeetingRoster == _undefined || historyMeetingRoster == null
           ? _instance.historyMeetingRoster
           : (historyMeetingRoster
                 as List<Query_historyMeetingRoster_historyMeetingRoster>),
+      studyYears: studyYears == _undefined || studyYears == null
+          ? _instance.studyYears
+          : (studyYears as List<Fragment_StudyYear>),
     ),
   );
 
@@ -372,6 +410,17 @@ class _CopyWithImpl_Query_historyMeetingRoster<TRes>
       ),
     ).toList(),
   );
+
+  TRes studyYears(
+    Iterable<Fragment_StudyYear> Function(
+      Iterable<CopyWith_Fragment_StudyYear<Fragment_StudyYear>>,
+    )
+    _fn,
+  ) => call(
+    studyYears: _fn(
+      _instance.studyYears.map((e) => CopyWith_Fragment_StudyYear(e, (i) => i)),
+    ).toList(),
+  );
 }
 
 class _CopyWithStubImpl_Query_historyMeetingRoster<TRes>
@@ -382,9 +431,12 @@ class _CopyWithStubImpl_Query_historyMeetingRoster<TRes>
 
   call({
     List<Query_historyMeetingRoster_historyMeetingRoster>? historyMeetingRoster,
+    List<Fragment_StudyYear>? studyYears,
   }) => _res;
 
   historyMeetingRoster(_fn) => _res;
+
+  studyYears(_fn) => _res;
 }
 
 const documentNodeQueryhistoryMeetingRoster = DocumentNode(
@@ -544,13 +596,6 @@ const documentNodeQueryhistoryMeetingRoster = DocumentNode(
                   selectionSet: null,
                 ),
                 FieldNode(
-                  name: NameNode(value: 'studyYearName'),
-                  alias: null,
-                  arguments: [],
-                  directives: [],
-                  selectionSet: null,
-                ),
-                FieldNode(
                   name: NameNode(value: 'photoUpdatedAt'),
                   alias: null,
                   arguments: [],
@@ -572,6 +617,34 @@ const documentNodeQueryhistoryMeetingRoster = DocumentNode(
                   selectionSet: null,
                 ),
                 FieldNode(
+                  name: NameNode(value: 'servedStudyYears'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+                FieldNode(
+                  name: NameNode(value: '__typename'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+              ],
+            ),
+          ),
+          FieldNode(
+            name: NameNode(value: 'studyYears'),
+            alias: null,
+            arguments: [],
+            directives: [],
+            selectionSet: SelectionSetNode(
+              selections: [
+                FragmentSpreadNode(
+                  name: NameNode(value: 'StudyYear'),
+                  directives: [],
+                ),
+                FieldNode(
                   name: NameNode(value: '__typename'),
                   alias: null,
                   arguments: [],
@@ -584,6 +657,7 @@ const documentNodeQueryhistoryMeetingRoster = DocumentNode(
         ],
       ),
     ),
+    fragmentDefinitionStudyYear,
   ],
 );
 
@@ -596,10 +670,10 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     this.gender,
     this.color,
     this.studyYearId,
-    this.studyYearName,
     this.photoUpdatedAt,
     this.blurhash,
     this.asServant,
+    this.servedStudyYears,
     this.$__typename = 'HistoryMeetingRoster',
   });
 
@@ -613,10 +687,10 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     final l$gender = json['gender'];
     final l$color = json['color'];
     final l$studyYearId = json['studyYearId'];
-    final l$studyYearName = json['studyYearName'];
     final l$photoUpdatedAt = json['photoUpdatedAt'];
     final l$blurhash = json['blurhash'];
     final l$asServant = json['asServant'];
+    final l$servedStudyYears = json['servedStudyYears'];
     final l$$__typename = json['__typename'];
     return Query_historyMeetingRoster_historyMeetingRoster(
       personId: l$personId == null ? null : stringToUuid(l$personId),
@@ -626,12 +700,14 @@ class Query_historyMeetingRoster_historyMeetingRoster {
       gender: (l$gender as bool?),
       color: (l$color as int?),
       studyYearId: (l$studyYearId as int?),
-      studyYearName: (l$studyYearName as String?),
       photoUpdatedAt: l$photoUpdatedAt == null
           ? null
           : tstzFromString(l$photoUpdatedAt),
       blurhash: (l$blurhash as String?),
       asServant: (l$asServant as bool?),
+      servedStudyYears: (l$servedStudyYears as List<dynamic>?)
+          ?.map((e) => (e as int))
+          .toList(),
       $__typename: (l$$__typename as String),
     );
   }
@@ -650,13 +726,13 @@ class Query_historyMeetingRoster_historyMeetingRoster {
 
   final int? studyYearId;
 
-  final String? studyYearName;
-
   final DateTime? photoUpdatedAt;
 
   final String? blurhash;
 
   final bool? asServant;
+
+  final List<int>? servedStudyYears;
 
   final String $__typename;
 
@@ -680,8 +756,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     _resultData['color'] = l$color;
     final l$studyYearId = studyYearId;
     _resultData['studyYearId'] = l$studyYearId;
-    final l$studyYearName = studyYearName;
-    _resultData['studyYearName'] = l$studyYearName;
     final l$photoUpdatedAt = photoUpdatedAt;
     _resultData['photoUpdatedAt'] = l$photoUpdatedAt == null
         ? null
@@ -690,6 +764,10 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     _resultData['blurhash'] = l$blurhash;
     final l$asServant = asServant;
     _resultData['asServant'] = l$asServant;
+    final l$servedStudyYears = servedStudyYears;
+    _resultData['servedStudyYears'] = l$servedStudyYears
+        ?.map((e) => e)
+        .toList();
     final l$$__typename = $__typename;
     _resultData['__typename'] = l$$__typename;
     return _resultData;
@@ -704,10 +782,10 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     final l$gender = gender;
     final l$color = color;
     final l$studyYearId = studyYearId;
-    final l$studyYearName = studyYearName;
     final l$photoUpdatedAt = photoUpdatedAt;
     final l$blurhash = blurhash;
     final l$asServant = asServant;
+    final l$servedStudyYears = servedStudyYears;
     final l$$__typename = $__typename;
     return Object.hashAll([
       l$personId,
@@ -717,10 +795,12 @@ class Query_historyMeetingRoster_historyMeetingRoster {
       l$gender,
       l$color,
       l$studyYearId,
-      l$studyYearName,
       l$photoUpdatedAt,
       l$blurhash,
       l$asServant,
+      l$servedStudyYears == null
+          ? null
+          : Object.hashAll(l$servedStudyYears.map((v) => v)),
       l$$__typename,
     ]);
   }
@@ -780,11 +860,6 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     if (l$studyYearId != lOther$studyYearId) {
       return false;
     }
-    final l$studyYearName = studyYearName;
-    final lOther$studyYearName = other.studyYearName;
-    if (l$studyYearName != lOther$studyYearName) {
-      return false;
-    }
     final l$photoUpdatedAt = photoUpdatedAt;
     final lOther$photoUpdatedAt = other.photoUpdatedAt;
     if (l$photoUpdatedAt != lOther$photoUpdatedAt) {
@@ -798,6 +873,22 @@ class Query_historyMeetingRoster_historyMeetingRoster {
     final l$asServant = asServant;
     final lOther$asServant = other.asServant;
     if (l$asServant != lOther$asServant) {
+      return false;
+    }
+    final l$servedStudyYears = servedStudyYears;
+    final lOther$servedStudyYears = other.servedStudyYears;
+    if (l$servedStudyYears != null && lOther$servedStudyYears != null) {
+      if (l$servedStudyYears.length != lOther$servedStudyYears.length) {
+        return false;
+      }
+      for (int i = 0; i < l$servedStudyYears.length; i++) {
+        final l$servedStudyYears$entry = l$servedStudyYears[i];
+        final lOther$servedStudyYears$entry = lOther$servedStudyYears[i];
+        if (l$servedStudyYears$entry != lOther$servedStudyYears$entry) {
+          return false;
+        }
+      }
+    } else if (l$servedStudyYears != lOther$servedStudyYears) {
       return false;
     }
     final l$$__typename = $__typename;
@@ -836,10 +927,10 @@ abstract class CopyWith_Query_historyMeetingRoster_historyMeetingRoster<TRes> {
     bool? gender,
     int? color,
     int? studyYearId,
-    String? studyYearName,
     DateTime? photoUpdatedAt,
     String? blurhash,
     bool? asServant,
+    List<int>? servedStudyYears,
     String? $__typename,
   });
 }
@@ -865,10 +956,10 @@ class _CopyWithImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
     Object? gender = _undefined,
     Object? color = _undefined,
     Object? studyYearId = _undefined,
-    Object? studyYearName = _undefined,
     Object? photoUpdatedAt = _undefined,
     Object? blurhash = _undefined,
     Object? asServant = _undefined,
+    Object? servedStudyYears = _undefined,
     Object? $__typename = _undefined,
   }) => _then(
     Query_historyMeetingRoster_historyMeetingRoster(
@@ -887,9 +978,6 @@ class _CopyWithImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
       studyYearId: studyYearId == _undefined
           ? _instance.studyYearId
           : (studyYearId as int?),
-      studyYearName: studyYearName == _undefined
-          ? _instance.studyYearName
-          : (studyYearName as String?),
       photoUpdatedAt: photoUpdatedAt == _undefined
           ? _instance.photoUpdatedAt
           : (photoUpdatedAt as DateTime?),
@@ -899,6 +987,9 @@ class _CopyWithImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
       asServant: asServant == _undefined
           ? _instance.asServant
           : (asServant as bool?),
+      servedStudyYears: servedStudyYears == _undefined
+          ? _instance.servedStudyYears
+          : (servedStudyYears as List<int>?),
       $__typename: $__typename == _undefined || $__typename == null
           ? _instance.$__typename
           : ($__typename as String),
@@ -920,10 +1011,10 @@ class _CopyWithStubImpl_Query_historyMeetingRoster_historyMeetingRoster<TRes>
     bool? gender,
     int? color,
     int? studyYearId,
-    String? studyYearName,
     DateTime? photoUpdatedAt,
     String? blurhash,
     bool? asServant,
+    List<int>? servedStudyYears,
     String? $__typename,
   }) => _res;
 }
@@ -2464,13 +2555,13 @@ class Variables_Query_meetingsAttendanceAnalysis {
     required DateTime dayFrom,
     required DateTime dayTo,
     List<Input_HistoryMeetingsBoolExp>? where,
-    List<Input_HistoryMeetingDaysBoolExp>? demographicsWhere,
+    List<Input_HistoryMeetingDaysBoolExp>? daysWhere,
     required List<Input_HistoryMeetingsOrderBy> orderBy,
   }) => Variables_Query_meetingsAttendanceAnalysis._({
     r'dayFrom': dayFrom,
     r'dayTo': dayTo,
     if (where != null) r'where': where,
-    if (demographicsWhere != null) r'demographicsWhere': demographicsWhere,
+    if (daysWhere != null) r'daysWhere': daysWhere,
     r'orderBy': orderBy,
   });
 
@@ -2494,9 +2585,9 @@ class Variables_Query_meetingsAttendanceAnalysis {
           )
           .toList();
     }
-    if (data.containsKey('demographicsWhere')) {
-      final l$demographicsWhere = data['demographicsWhere'];
-      result$data['demographicsWhere'] = (l$demographicsWhere as List<dynamic>?)
+    if (data.containsKey('daysWhere')) {
+      final l$daysWhere = data['daysWhere'];
+      result$data['daysWhere'] = (l$daysWhere as List<dynamic>?)
           ?.map(
             (e) => Input_HistoryMeetingDaysBoolExp.fromJson(
               (e as Map<String, dynamic>),
@@ -2524,8 +2615,8 @@ class Variables_Query_meetingsAttendanceAnalysis {
   List<Input_HistoryMeetingsBoolExp>? get where =>
       (_$data['where'] as List<Input_HistoryMeetingsBoolExp>?);
 
-  List<Input_HistoryMeetingDaysBoolExp>? get demographicsWhere =>
-      (_$data['demographicsWhere'] as List<Input_HistoryMeetingDaysBoolExp>?);
+  List<Input_HistoryMeetingDaysBoolExp>? get daysWhere =>
+      (_$data['daysWhere'] as List<Input_HistoryMeetingDaysBoolExp>?);
 
   List<Input_HistoryMeetingsOrderBy> get orderBy =>
       (_$data['orderBy'] as List<Input_HistoryMeetingsOrderBy>);
@@ -2540,11 +2631,9 @@ class Variables_Query_meetingsAttendanceAnalysis {
       final l$where = where;
       result$data['where'] = l$where?.map((e) => e.toJson()).toList();
     }
-    if (_$data.containsKey('demographicsWhere')) {
-      final l$demographicsWhere = demographicsWhere;
-      result$data['demographicsWhere'] = l$demographicsWhere
-          ?.map((e) => e.toJson())
-          .toList();
+    if (_$data.containsKey('daysWhere')) {
+      final l$daysWhere = daysWhere;
+      result$data['daysWhere'] = l$daysWhere?.map((e) => e.toJson()).toList();
     }
     final l$orderBy = orderBy;
     result$data['orderBy'] = l$orderBy.map((e) => e.toJson()).toList();
@@ -2595,24 +2684,24 @@ class Variables_Query_meetingsAttendanceAnalysis {
     } else if (l$where != lOther$where) {
       return false;
     }
-    final l$demographicsWhere = demographicsWhere;
-    final lOther$demographicsWhere = other.demographicsWhere;
-    if (_$data.containsKey('demographicsWhere') !=
-        other._$data.containsKey('demographicsWhere')) {
+    final l$daysWhere = daysWhere;
+    final lOther$daysWhere = other.daysWhere;
+    if (_$data.containsKey('daysWhere') !=
+        other._$data.containsKey('daysWhere')) {
       return false;
     }
-    if (l$demographicsWhere != null && lOther$demographicsWhere != null) {
-      if (l$demographicsWhere.length != lOther$demographicsWhere.length) {
+    if (l$daysWhere != null && lOther$daysWhere != null) {
+      if (l$daysWhere.length != lOther$daysWhere.length) {
         return false;
       }
-      for (int i = 0; i < l$demographicsWhere.length; i++) {
-        final l$demographicsWhere$entry = l$demographicsWhere[i];
-        final lOther$demographicsWhere$entry = lOther$demographicsWhere[i];
-        if (l$demographicsWhere$entry != lOther$demographicsWhere$entry) {
+      for (int i = 0; i < l$daysWhere.length; i++) {
+        final l$daysWhere$entry = l$daysWhere[i];
+        final lOther$daysWhere$entry = lOther$daysWhere[i];
+        if (l$daysWhere$entry != lOther$daysWhere$entry) {
           return false;
         }
       }
-    } else if (l$demographicsWhere != lOther$demographicsWhere) {
+    } else if (l$daysWhere != lOther$daysWhere) {
       return false;
     }
     final l$orderBy = orderBy;
@@ -2635,7 +2724,7 @@ class Variables_Query_meetingsAttendanceAnalysis {
     final l$dayFrom = dayFrom;
     final l$dayTo = dayTo;
     final l$where = where;
-    final l$demographicsWhere = demographicsWhere;
+    final l$daysWhere = daysWhere;
     final l$orderBy = orderBy;
     return Object.hashAll([
       l$dayFrom,
@@ -2645,10 +2734,10 @@ class Variables_Query_meetingsAttendanceAnalysis {
                 ? null
                 : Object.hashAll(l$where.map((v) => v))
           : const {},
-      _$data.containsKey('demographicsWhere')
-          ? l$demographicsWhere == null
+      _$data.containsKey('daysWhere')
+          ? l$daysWhere == null
                 ? null
-                : Object.hashAll(l$demographicsWhere.map((v) => v))
+                : Object.hashAll(l$daysWhere.map((v) => v))
           : const {},
       Object.hashAll(l$orderBy.map((v) => v)),
     ]);
@@ -2668,7 +2757,7 @@ abstract class CopyWith_Variables_Query_meetingsAttendanceAnalysis<TRes> {
     DateTime? dayFrom,
     DateTime? dayTo,
     List<Input_HistoryMeetingsBoolExp>? where,
-    List<Input_HistoryMeetingDaysBoolExp>? demographicsWhere,
+    List<Input_HistoryMeetingDaysBoolExp>? daysWhere,
     List<Input_HistoryMeetingsOrderBy>? orderBy,
   });
 }
@@ -2690,7 +2779,7 @@ class _CopyWithImpl_Variables_Query_meetingsAttendanceAnalysis<TRes>
     Object? dayFrom = _undefined,
     Object? dayTo = _undefined,
     Object? where = _undefined,
-    Object? demographicsWhere = _undefined,
+    Object? daysWhere = _undefined,
     Object? orderBy = _undefined,
   }) => _then(
     Variables_Query_meetingsAttendanceAnalysis._({
@@ -2700,9 +2789,8 @@ class _CopyWithImpl_Variables_Query_meetingsAttendanceAnalysis<TRes>
       if (dayTo != _undefined && dayTo != null) 'dayTo': (dayTo as DateTime),
       if (where != _undefined)
         'where': (where as List<Input_HistoryMeetingsBoolExp>?),
-      if (demographicsWhere != _undefined)
-        'demographicsWhere':
-            (demographicsWhere as List<Input_HistoryMeetingDaysBoolExp>?),
+      if (daysWhere != _undefined)
+        'daysWhere': (daysWhere as List<Input_HistoryMeetingDaysBoolExp>?),
       if (orderBy != _undefined && orderBy != null)
         'orderBy': (orderBy as List<Input_HistoryMeetingsOrderBy>),
     }),
@@ -2719,7 +2807,7 @@ class _CopyWithStubImpl_Variables_Query_meetingsAttendanceAnalysis<TRes>
     DateTime? dayFrom,
     DateTime? dayTo,
     List<Input_HistoryMeetingsBoolExp>? where,
-    List<Input_HistoryMeetingDaysBoolExp>? demographicsWhere,
+    List<Input_HistoryMeetingDaysBoolExp>? daysWhere,
     List<Input_HistoryMeetingsOrderBy>? orderBy,
   }) => _res;
 }
@@ -2896,7 +2984,7 @@ const documentNodeQuerymeetingsAttendanceAnalysis = DocumentNode(
           directives: [],
         ),
         VariableDefinitionNode(
-          variable: VariableNode(name: NameNode(value: 'demographicsWhere')),
+          variable: VariableNode(name: NameNode(value: 'daysWhere')),
           type: ListTypeNode(
             type: NamedTypeNode(
               name: NameNode(value: 'HistoryMeetingDaysBoolExp'),
@@ -2980,7 +3068,7 @@ const documentNodeQuerymeetingsAttendanceAnalysis = DocumentNode(
                           ObjectFieldNode(
                             name: NameNode(value: '_and'),
                             value: VariableNode(
-                              name: NameNode(value: 'demographicsWhere'),
+                              name: NameNode(value: 'daysWhere'),
                             ),
                           ),
                         ],
@@ -3003,41 +3091,6 @@ const documentNodeQuerymeetingsAttendanceAnalysis = DocumentNode(
                     selections: [
                       FieldNode(
                         name: NameNode(value: 'day'),
-                        alias: null,
-                        arguments: [],
-                        directives: [],
-                        selectionSet: null,
-                      ),
-                      FieldNode(
-                        name: NameNode(value: 'studyYearId'),
-                        alias: null,
-                        arguments: [],
-                        directives: [],
-                        selectionSet: null,
-                      ),
-                      FieldNode(
-                        name: NameNode(value: 'studyYear'),
-                        alias: null,
-                        arguments: [],
-                        directives: [],
-                        selectionSet: SelectionSetNode(
-                          selections: [
-                            FragmentSpreadNode(
-                              name: NameNode(value: 'StudyYear'),
-                              directives: [],
-                            ),
-                            FieldNode(
-                              name: NameNode(value: '__typename'),
-                              alias: null,
-                              arguments: [],
-                              directives: [],
-                              selectionSet: null,
-                            ),
-                          ],
-                        ),
-                      ),
-                      FieldNode(
-                        name: NameNode(value: 'gender'),
                         alias: null,
                         arguments: [],
                         directives: [],
@@ -3599,9 +3652,6 @@ class _CopyWithStubImpl_Query_meetingsAttendanceAnalysis_historyMeetings<TRes>
 class Query_meetingsAttendanceAnalysis_historyMeetings_days {
   Query_meetingsAttendanceAnalysis_historyMeetings_days({
     this.day,
-    this.studyYearId,
-    this.studyYear,
-    this.gender,
     this.personsCount,
     this.servantsCount,
     this.totalCount,
@@ -3612,20 +3662,12 @@ class Query_meetingsAttendanceAnalysis_historyMeetings_days {
     Map<String, dynamic> json,
   ) {
     final l$day = json['day'];
-    final l$studyYearId = json['studyYearId'];
-    final l$studyYear = json['studyYear'];
-    final l$gender = json['gender'];
     final l$personsCount = json['personsCount'];
     final l$servantsCount = json['servantsCount'];
     final l$totalCount = json['totalCount'];
     final l$$__typename = json['__typename'];
     return Query_meetingsAttendanceAnalysis_historyMeetings_days(
       day: l$day == null ? null : dateFromString(l$day),
-      studyYearId: (l$studyYearId as int?),
-      studyYear: l$studyYear == null
-          ? null
-          : Fragment_StudyYear.fromJson((l$studyYear as Map<String, dynamic>)),
-      gender: (l$gender as bool?),
       personsCount: (l$personsCount as int?),
       servantsCount: (l$servantsCount as int?),
       totalCount: (l$totalCount as int?),
@@ -3634,12 +3676,6 @@ class Query_meetingsAttendanceAnalysis_historyMeetings_days {
   }
 
   final DateTime? day;
-
-  final int? studyYearId;
-
-  final Fragment_StudyYear? studyYear;
-
-  final bool? gender;
 
   final int? personsCount;
 
@@ -3653,12 +3689,6 @@ class Query_meetingsAttendanceAnalysis_historyMeetings_days {
     final _resultData = <String, dynamic>{};
     final l$day = day;
     _resultData['day'] = l$day == null ? null : dateToString(l$day);
-    final l$studyYearId = studyYearId;
-    _resultData['studyYearId'] = l$studyYearId;
-    final l$studyYear = studyYear;
-    _resultData['studyYear'] = l$studyYear?.toJson();
-    final l$gender = gender;
-    _resultData['gender'] = l$gender;
     final l$personsCount = personsCount;
     _resultData['personsCount'] = l$personsCount;
     final l$servantsCount = servantsCount;
@@ -3673,18 +3703,12 @@ class Query_meetingsAttendanceAnalysis_historyMeetings_days {
   @override
   int get hashCode {
     final l$day = day;
-    final l$studyYearId = studyYearId;
-    final l$studyYear = studyYear;
-    final l$gender = gender;
     final l$personsCount = personsCount;
     final l$servantsCount = servantsCount;
     final l$totalCount = totalCount;
     final l$$__typename = $__typename;
     return Object.hashAll([
       l$day,
-      l$studyYearId,
-      l$studyYear,
-      l$gender,
       l$personsCount,
       l$servantsCount,
       l$totalCount,
@@ -3704,21 +3728,6 @@ class Query_meetingsAttendanceAnalysis_historyMeetings_days {
     final l$day = day;
     final lOther$day = other.day;
     if (l$day != lOther$day) {
-      return false;
-    }
-    final l$studyYearId = studyYearId;
-    final lOther$studyYearId = other.studyYearId;
-    if (l$studyYearId != lOther$studyYearId) {
-      return false;
-    }
-    final l$studyYear = studyYear;
-    final lOther$studyYear = other.studyYear;
-    if (l$studyYear != lOther$studyYear) {
-      return false;
-    }
-    final l$gender = gender;
-    final lOther$gender = other.gender;
-    if (l$gender != lOther$gender) {
       return false;
     }
     final l$personsCount = personsCount;
@@ -3771,15 +3780,11 @@ abstract class CopyWith_Query_meetingsAttendanceAnalysis_historyMeetings_days<
 
   TRes call({
     DateTime? day,
-    int? studyYearId,
-    Fragment_StudyYear? studyYear,
-    bool? gender,
     int? personsCount,
     int? servantsCount,
     int? totalCount,
     String? $__typename,
   });
-  CopyWith_Fragment_StudyYear<TRes> get studyYear;
 }
 
 class _CopyWithImpl_Query_meetingsAttendanceAnalysis_historyMeetings_days<TRes>
@@ -3799,9 +3804,6 @@ class _CopyWithImpl_Query_meetingsAttendanceAnalysis_historyMeetings_days<TRes>
 
   TRes call({
     Object? day = _undefined,
-    Object? studyYearId = _undefined,
-    Object? studyYear = _undefined,
-    Object? gender = _undefined,
     Object? personsCount = _undefined,
     Object? servantsCount = _undefined,
     Object? totalCount = _undefined,
@@ -3809,13 +3811,6 @@ class _CopyWithImpl_Query_meetingsAttendanceAnalysis_historyMeetings_days<TRes>
   }) => _then(
     Query_meetingsAttendanceAnalysis_historyMeetings_days(
       day: day == _undefined ? _instance.day : (day as DateTime?),
-      studyYearId: studyYearId == _undefined
-          ? _instance.studyYearId
-          : (studyYearId as int?),
-      studyYear: studyYear == _undefined
-          ? _instance.studyYear
-          : (studyYear as Fragment_StudyYear?),
-      gender: gender == _undefined ? _instance.gender : (gender as bool?),
       personsCount: personsCount == _undefined
           ? _instance.personsCount
           : (personsCount as int?),
@@ -3830,16 +3825,6 @@ class _CopyWithImpl_Query_meetingsAttendanceAnalysis_historyMeetings_days<TRes>
           : ($__typename as String),
     ),
   );
-
-  CopyWith_Fragment_StudyYear<TRes> get studyYear {
-    final local$studyYear = _instance.studyYear;
-    return local$studyYear == null
-        ? CopyWith_Fragment_StudyYear.stub(_then(_instance))
-        : CopyWith_Fragment_StudyYear(
-            local$studyYear,
-            (e) => call(studyYear: e),
-          );
-  }
 }
 
 class _CopyWithStubImpl_Query_meetingsAttendanceAnalysis_historyMeetings_days<
@@ -3855,17 +3840,11 @@ class _CopyWithStubImpl_Query_meetingsAttendanceAnalysis_historyMeetings_days<
 
   call({
     DateTime? day,
-    int? studyYearId,
-    Fragment_StudyYear? studyYear,
-    bool? gender,
     int? personsCount,
     int? servantsCount,
     int? totalCount,
     String? $__typename,
   }) => _res;
-
-  CopyWith_Fragment_StudyYear<TRes> get studyYear =>
-      CopyWith_Fragment_StudyYear.stub(_res);
 }
 
 class Variables_Query_meetingsRosterDemographics {
@@ -4080,10 +4059,14 @@ class _CopyWithStubImpl_Variables_Query_meetingsRosterDemographics<TRes>
 }
 
 class Query_meetingsRosterDemographics {
-  Query_meetingsRosterDemographics({required this.historyMeetingRoster});
+  Query_meetingsRosterDemographics({
+    required this.historyMeetingRoster,
+    required this.studyYears,
+  });
 
   factory Query_meetingsRosterDemographics.fromJson(Map<String, dynamic> json) {
     final l$historyMeetingRoster = json['historyMeetingRoster'];
+    final l$studyYears = json['studyYears'];
     return Query_meetingsRosterDemographics(
       historyMeetingRoster: (l$historyMeetingRoster as List<dynamic>)
           .map(
@@ -4093,11 +4076,16 @@ class Query_meetingsRosterDemographics {
                 ),
           )
           .toList(),
+      studyYears: (l$studyYears as List<dynamic>)
+          .map((e) => Fragment_StudyYear.fromJson((e as Map<String, dynamic>)))
+          .toList(),
     );
   }
 
   final List<Query_meetingsRosterDemographics_historyMeetingRoster>
   historyMeetingRoster;
+
+  final List<Fragment_StudyYear> studyYears;
 
   Map<String, dynamic> toJson() {
     final _resultData = <String, dynamic>{};
@@ -4105,14 +4093,18 @@ class Query_meetingsRosterDemographics {
     _resultData['historyMeetingRoster'] = l$historyMeetingRoster
         .map((e) => e.toJson())
         .toList();
+    final l$studyYears = studyYears;
+    _resultData['studyYears'] = l$studyYears.map((e) => e.toJson()).toList();
     return _resultData;
   }
 
   @override
   int get hashCode {
     final l$historyMeetingRoster = historyMeetingRoster;
+    final l$studyYears = studyYears;
     return Object.hashAll([
       Object.hashAll(l$historyMeetingRoster.map((v) => v)),
+      Object.hashAll(l$studyYears.map((v) => v)),
     ]);
   }
 
@@ -4134,6 +4126,18 @@ class Query_meetingsRosterDemographics {
       final l$historyMeetingRoster$entry = l$historyMeetingRoster[i];
       final lOther$historyMeetingRoster$entry = lOther$historyMeetingRoster[i];
       if (l$historyMeetingRoster$entry != lOther$historyMeetingRoster$entry) {
+        return false;
+      }
+    }
+    final l$studyYears = studyYears;
+    final lOther$studyYears = other.studyYears;
+    if (l$studyYears.length != lOther$studyYears.length) {
+      return false;
+    }
+    for (int i = 0; i < l$studyYears.length; i++) {
+      final l$studyYears$entry = l$studyYears[i];
+      final lOther$studyYears$entry = lOther$studyYears[i];
+      if (l$studyYears$entry != lOther$studyYears$entry) {
         return false;
       }
     }
@@ -4159,6 +4163,7 @@ abstract class CopyWith_Query_meetingsRosterDemographics<TRes> {
   TRes call({
     List<Query_meetingsRosterDemographics_historyMeetingRoster>?
     historyMeetingRoster,
+    List<Fragment_StudyYear>? studyYears,
   });
   TRes historyMeetingRoster(
     Iterable<Query_meetingsRosterDemographics_historyMeetingRoster> Function(
@@ -4167,6 +4172,12 @@ abstract class CopyWith_Query_meetingsRosterDemographics<TRes> {
           Query_meetingsRosterDemographics_historyMeetingRoster
         >
       >,
+    )
+    _fn,
+  );
+  TRes studyYears(
+    Iterable<Fragment_StudyYear> Function(
+      Iterable<CopyWith_Fragment_StudyYear<Fragment_StudyYear>>,
     )
     _fn,
   );
@@ -4182,13 +4193,19 @@ class _CopyWithImpl_Query_meetingsRosterDemographics<TRes>
 
   static const _undefined = <dynamic, dynamic>{};
 
-  TRes call({Object? historyMeetingRoster = _undefined}) => _then(
+  TRes call({
+    Object? historyMeetingRoster = _undefined,
+    Object? studyYears = _undefined,
+  }) => _then(
     Query_meetingsRosterDemographics(
       historyMeetingRoster:
           historyMeetingRoster == _undefined || historyMeetingRoster == null
           ? _instance.historyMeetingRoster
           : (historyMeetingRoster
                 as List<Query_meetingsRosterDemographics_historyMeetingRoster>),
+      studyYears: studyYears == _undefined || studyYears == null
+          ? _instance.studyYears
+          : (studyYears as List<Fragment_StudyYear>),
     ),
   );
 
@@ -4211,6 +4228,17 @@ class _CopyWithImpl_Query_meetingsRosterDemographics<TRes>
       ),
     ).toList(),
   );
+
+  TRes studyYears(
+    Iterable<Fragment_StudyYear> Function(
+      Iterable<CopyWith_Fragment_StudyYear<Fragment_StudyYear>>,
+    )
+    _fn,
+  ) => call(
+    studyYears: _fn(
+      _instance.studyYears.map((e) => CopyWith_Fragment_StudyYear(e, (i) => i)),
+    ).toList(),
+  );
 }
 
 class _CopyWithStubImpl_Query_meetingsRosterDemographics<TRes>
@@ -4222,9 +4250,12 @@ class _CopyWithStubImpl_Query_meetingsRosterDemographics<TRes>
   call({
     List<Query_meetingsRosterDemographics_historyMeetingRoster>?
     historyMeetingRoster,
+    List<Fragment_StudyYear>? studyYears,
   }) => _res;
 
   historyMeetingRoster(_fn) => _res;
+
+  studyYears(_fn) => _res;
 }
 
 const documentNodeQuerymeetingsRosterDemographics = DocumentNode(
@@ -4381,6 +4412,27 @@ const documentNodeQuerymeetingsRosterDemographics = DocumentNode(
                   selectionSet: null,
                 ),
                 FieldNode(
+                  name: NameNode(value: 'servedStudyYears'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+                FieldNode(
+                  name: NameNode(value: 'studyYearsOfServedMales'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+                FieldNode(
+                  name: NameNode(value: 'studyYearsOfServedFemales'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+                FieldNode(
                   name: NameNode(value: 'attendanceHistory'),
                   alias: null,
                   arguments: [
@@ -4442,9 +4494,31 @@ const documentNodeQuerymeetingsRosterDemographics = DocumentNode(
               ],
             ),
           ),
+          FieldNode(
+            name: NameNode(value: 'studyYears'),
+            alias: null,
+            arguments: [],
+            directives: [],
+            selectionSet: SelectionSetNode(
+              selections: [
+                FragmentSpreadNode(
+                  name: NameNode(value: 'StudyYear'),
+                  directives: [],
+                ),
+                FieldNode(
+                  name: NameNode(value: '__typename'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: null,
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     ),
+    fragmentDefinitionStudyYear,
   ],
 );
 
@@ -4456,6 +4530,9 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
     this.studyYearId,
     this.studyYearName,
     this.gender,
+    this.servedStudyYears,
+    this.studyYearsOfServedMales,
+    this.studyYearsOfServedFemales,
     required this.attendanceHistory,
     this.$__typename = 'HistoryMeetingRoster',
   });
@@ -4469,6 +4546,9 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
     final l$studyYearId = json['studyYearId'];
     final l$studyYearName = json['studyYearName'];
     final l$gender = json['gender'];
+    final l$servedStudyYears = json['servedStudyYears'];
+    final l$studyYearsOfServedMales = json['studyYearsOfServedMales'];
+    final l$studyYearsOfServedFemales = json['studyYearsOfServedFemales'];
     final l$attendanceHistory = json['attendanceHistory'];
     final l$$__typename = json['__typename'];
     return Query_meetingsRosterDemographics_historyMeetingRoster(
@@ -4478,6 +4558,15 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
       studyYearId: (l$studyYearId as int?),
       studyYearName: (l$studyYearName as String?),
       gender: (l$gender as bool?),
+      servedStudyYears: (l$servedStudyYears as List<dynamic>?)
+          ?.map((e) => (e as int))
+          .toList(),
+      studyYearsOfServedMales: (l$studyYearsOfServedMales as List<dynamic>?)
+          ?.map((e) => (e as int))
+          .toList(),
+      studyYearsOfServedFemales: (l$studyYearsOfServedFemales as List<dynamic>?)
+          ?.map((e) => (e as int))
+          .toList(),
       attendanceHistory: (l$attendanceHistory as List<dynamic>)
           .map(
             (e) =>
@@ -4501,6 +4590,12 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
   final String? studyYearName;
 
   final bool? gender;
+
+  final List<int>? servedStudyYears;
+
+  final List<int>? studyYearsOfServedMales;
+
+  final List<int>? studyYearsOfServedFemales;
 
   final List<
     Query_meetingsRosterDemographics_historyMeetingRoster_attendanceHistory
@@ -4527,6 +4622,18 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
     _resultData['studyYearName'] = l$studyYearName;
     final l$gender = gender;
     _resultData['gender'] = l$gender;
+    final l$servedStudyYears = servedStudyYears;
+    _resultData['servedStudyYears'] = l$servedStudyYears
+        ?.map((e) => e)
+        .toList();
+    final l$studyYearsOfServedMales = studyYearsOfServedMales;
+    _resultData['studyYearsOfServedMales'] = l$studyYearsOfServedMales
+        ?.map((e) => e)
+        .toList();
+    final l$studyYearsOfServedFemales = studyYearsOfServedFemales;
+    _resultData['studyYearsOfServedFemales'] = l$studyYearsOfServedFemales
+        ?.map((e) => e)
+        .toList();
     final l$attendanceHistory = attendanceHistory;
     _resultData['attendanceHistory'] = l$attendanceHistory
         .map((e) => e.toJson())
@@ -4544,6 +4651,9 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
     final l$studyYearId = studyYearId;
     final l$studyYearName = studyYearName;
     final l$gender = gender;
+    final l$servedStudyYears = servedStudyYears;
+    final l$studyYearsOfServedMales = studyYearsOfServedMales;
+    final l$studyYearsOfServedFemales = studyYearsOfServedFemales;
     final l$attendanceHistory = attendanceHistory;
     final l$$__typename = $__typename;
     return Object.hashAll([
@@ -4553,6 +4663,15 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
       l$studyYearId,
       l$studyYearName,
       l$gender,
+      l$servedStudyYears == null
+          ? null
+          : Object.hashAll(l$servedStudyYears.map((v) => v)),
+      l$studyYearsOfServedMales == null
+          ? null
+          : Object.hashAll(l$studyYearsOfServedMales.map((v) => v)),
+      l$studyYearsOfServedFemales == null
+          ? null
+          : Object.hashAll(l$studyYearsOfServedFemales.map((v) => v)),
       Object.hashAll(l$attendanceHistory.map((v) => v)),
       l$$__typename,
     ]);
@@ -4595,6 +4714,64 @@ class Query_meetingsRosterDemographics_historyMeetingRoster {
     final l$gender = gender;
     final lOther$gender = other.gender;
     if (l$gender != lOther$gender) {
+      return false;
+    }
+    final l$servedStudyYears = servedStudyYears;
+    final lOther$servedStudyYears = other.servedStudyYears;
+    if (l$servedStudyYears != null && lOther$servedStudyYears != null) {
+      if (l$servedStudyYears.length != lOther$servedStudyYears.length) {
+        return false;
+      }
+      for (int i = 0; i < l$servedStudyYears.length; i++) {
+        final l$servedStudyYears$entry = l$servedStudyYears[i];
+        final lOther$servedStudyYears$entry = lOther$servedStudyYears[i];
+        if (l$servedStudyYears$entry != lOther$servedStudyYears$entry) {
+          return false;
+        }
+      }
+    } else if (l$servedStudyYears != lOther$servedStudyYears) {
+      return false;
+    }
+    final l$studyYearsOfServedMales = studyYearsOfServedMales;
+    final lOther$studyYearsOfServedMales = other.studyYearsOfServedMales;
+    if (l$studyYearsOfServedMales != null &&
+        lOther$studyYearsOfServedMales != null) {
+      if (l$studyYearsOfServedMales.length !=
+          lOther$studyYearsOfServedMales.length) {
+        return false;
+      }
+      for (int i = 0; i < l$studyYearsOfServedMales.length; i++) {
+        final l$studyYearsOfServedMales$entry = l$studyYearsOfServedMales[i];
+        final lOther$studyYearsOfServedMales$entry =
+            lOther$studyYearsOfServedMales[i];
+        if (l$studyYearsOfServedMales$entry !=
+            lOther$studyYearsOfServedMales$entry) {
+          return false;
+        }
+      }
+    } else if (l$studyYearsOfServedMales != lOther$studyYearsOfServedMales) {
+      return false;
+    }
+    final l$studyYearsOfServedFemales = studyYearsOfServedFemales;
+    final lOther$studyYearsOfServedFemales = other.studyYearsOfServedFemales;
+    if (l$studyYearsOfServedFemales != null &&
+        lOther$studyYearsOfServedFemales != null) {
+      if (l$studyYearsOfServedFemales.length !=
+          lOther$studyYearsOfServedFemales.length) {
+        return false;
+      }
+      for (int i = 0; i < l$studyYearsOfServedFemales.length; i++) {
+        final l$studyYearsOfServedFemales$entry =
+            l$studyYearsOfServedFemales[i];
+        final lOther$studyYearsOfServedFemales$entry =
+            lOther$studyYearsOfServedFemales[i];
+        if (l$studyYearsOfServedFemales$entry !=
+            lOther$studyYearsOfServedFemales$entry) {
+          return false;
+        }
+      }
+    } else if (l$studyYearsOfServedFemales !=
+        lOther$studyYearsOfServedFemales) {
       return false;
     }
     final l$attendanceHistory = attendanceHistory;
@@ -4649,6 +4826,9 @@ abstract class CopyWith_Query_meetingsRosterDemographics_historyMeetingRoster<
     int? studyYearId,
     String? studyYearName,
     bool? gender,
+    List<int>? servedStudyYears,
+    List<int>? studyYearsOfServedMales,
+    List<int>? studyYearsOfServedFemales,
     List<
       Query_meetingsRosterDemographics_historyMeetingRoster_attendanceHistory
     >?
@@ -4692,6 +4872,9 @@ class _CopyWithImpl_Query_meetingsRosterDemographics_historyMeetingRoster<TRes>
     Object? studyYearId = _undefined,
     Object? studyYearName = _undefined,
     Object? gender = _undefined,
+    Object? servedStudyYears = _undefined,
+    Object? studyYearsOfServedMales = _undefined,
+    Object? studyYearsOfServedFemales = _undefined,
     Object? attendanceHistory = _undefined,
     Object? $__typename = _undefined,
   }) => _then(
@@ -4712,6 +4895,15 @@ class _CopyWithImpl_Query_meetingsRosterDemographics_historyMeetingRoster<TRes>
           ? _instance.studyYearName
           : (studyYearName as String?),
       gender: gender == _undefined ? _instance.gender : (gender as bool?),
+      servedStudyYears: servedStudyYears == _undefined
+          ? _instance.servedStudyYears
+          : (servedStudyYears as List<int>?),
+      studyYearsOfServedMales: studyYearsOfServedMales == _undefined
+          ? _instance.studyYearsOfServedMales
+          : (studyYearsOfServedMales as List<int>?),
+      studyYearsOfServedFemales: studyYearsOfServedFemales == _undefined
+          ? _instance.studyYearsOfServedFemales
+          : (studyYearsOfServedFemales as List<int>?),
       attendanceHistory:
           attendanceHistory == _undefined || attendanceHistory == null
           ? _instance.attendanceHistory
@@ -4768,6 +4960,9 @@ class _CopyWithStubImpl_Query_meetingsRosterDemographics_historyMeetingRoster<
     int? studyYearId,
     String? studyYearName,
     bool? gender,
+    List<int>? servedStudyYears,
+    List<int>? studyYearsOfServedMales,
+    List<int>? studyYearsOfServedFemales,
     List<
       Query_meetingsRosterDemographics_historyMeetingRoster_attendanceHistory
     >?
