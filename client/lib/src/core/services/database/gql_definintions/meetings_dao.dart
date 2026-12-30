@@ -8,6 +8,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/meeting
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendance_analysis_queries.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
@@ -29,6 +30,8 @@ class MeetingsDAO extends DAOBase<Meeting>
         CreatableDAO<Meeting>,
         UpdatableDAO<Meeting>,
         AttendanceAnalysisQueries {
+  static const int _listedMeetingsLimit = 500;
+
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
       const StreamAllConfig(
@@ -60,6 +63,18 @@ class MeetingsDAO extends DAOBase<Meeting>
   StreamCountConfig<Meeting>? get baseStreamCountConfig => null;
 
   MeetingsDAO({required super.db}) : super(fromJson: Meeting.fromJson);
+
+  PaginatableStreamBase<Meeting> streamAllInListingOrder() =>
+      streamAllWithConfig(
+        streamAllConfig: baseStreamAllConfig.copyWith(
+          transformRequest: (request) =>
+              Variables_Subscription_watchAllMeetings(
+                orderBy: MeetingsListingOrder.forMeetings,
+                limit: request.pageSize + 1,
+              ).toJson(),
+        ),
+        overrideTotalLimit: _listedMeetingsLimit,
+      );
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
@@ -226,6 +241,7 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Query_personMeetings(
           personId: personId.toUuid(),
           where: where,
+          orderBy: MeetingsListingOrder.forRoster,
         ).toJson(),
         parserFn: Query_personMeetings.fromJson,
       ),

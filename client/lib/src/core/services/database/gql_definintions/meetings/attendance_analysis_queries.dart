@@ -2,6 +2,7 @@ import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart'
 import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_analysis_filters.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
@@ -10,6 +11,7 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meetings_a
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:collection/collection.dart';
 import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:uuid/uuid.dart' show UuidValue;
@@ -42,14 +44,25 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
         meeting.id.uuid: meeting.days.map((d) => d.day).nonNulls.toList(),
     };
 
+    final rosterRowsByMeetingId = result.historyMeetingRoster.groupListsBy(
+      (row) => row.meetingId?.uuid,
+    );
+    final meetingIdsReadableFirst = {
+      ...heldDaysByMeetingId.keys,
+      ...meetingsById.keys,
+    };
+
     return [
-      for (final row in result.historyMeetingRoster)
-        if (meetingsById[row.meetingId?.uuid] case final meeting?)
-          PersonMeetingAttendanceAnalysis.fromQueryResult(
-            row,
-            meeting,
-            heldDaysByMeetingId[meeting.id] ?? const [],
-          ),
+      for (final meetingId in meetingIdsReadableFirst)
+        if (meetingsById[meetingId] case final meeting?)
+          for (final row
+              in rosterRowsByMeetingId[meetingId] ??
+                  const <Query_attendanceAnalysis_historyMeetingRoster>[])
+            PersonMeetingAttendanceAnalysis.fromQueryResult(
+              row,
+              meeting,
+              heldDaysByMeetingId[meetingId] ?? const [],
+            ),
     ];
   }
 
@@ -68,6 +81,7 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
           dayTo: range.end,
           where: filters.meetingsWhere,
           daysWhere: filters.daysWhere,
+          orderBy: MeetingsListingOrder.forMeetings,
         ).toJson(),
         parserFn: Query_meetingsAttendanceAnalysis.fromJson,
       ),
@@ -161,6 +175,7 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
           dayTo: range.end,
           meetingIds: meetingIds,
           where: where,
+          meetingsOrderBy: MeetingsListingOrder.forMeetings,
         ).toJson(),
         parserFn: Query_attendanceAnalysis.fromJson,
       ),
