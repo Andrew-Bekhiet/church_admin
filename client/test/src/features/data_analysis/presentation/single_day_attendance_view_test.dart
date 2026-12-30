@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
@@ -42,9 +42,9 @@ void main() {
           audience: MeetingAudience.onlyPersons,
           isArchived: false,
         ),
-        demographics: [
+        days: [
           if (totalCount > 0)
-            MeetingDayDemographicCounts(
+            MeetingDay(
               day: day,
               personsCount: totalCount,
               servantsCount: 0,

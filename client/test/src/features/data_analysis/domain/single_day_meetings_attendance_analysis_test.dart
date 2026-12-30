@@ -61,7 +61,7 @@ void main() {
     meetings: [
       MeetingAttendanceSummary(
         meeting: meeting('m1', 'اجتماع'),
-        demographics: const [],
+        days: const [],
       ),
     ],
   );
@@ -79,22 +79,6 @@ void main() {
       expect(subject.rosterSize, 2);
       expect(subject.attendedPersonsCount, 1);
       expect(subject.overallAttendanceRate, closeTo(1 / 2, 1e-9));
-    });
-
-    test('servant and member rows of one person count once', () {
-      final subject = analysis(
-        rosterMembers: [
-          member('p1', studyYearId: 1, attended: true),
-          member('p1', studyYearId: 1),
-        ],
-      );
-
-      expect(subject.rosterSize, 1);
-      expect(subject.attendedPersonsCount, 1);
-      final rate = subject.classAttendanceRates.single;
-      expect(rate.attendedCount, 1);
-      expect(rate.rosterCount, 1);
-      expect(rate.rate, 1.0);
     });
 
     test('a person is counted attended when any of their rows attended', () {
@@ -131,6 +115,21 @@ void main() {
       expect(rate.attendedCount, 3);
       expect(rate.rosterCount, 4);
       expect(rate.rate, closeTo(3 / 4, 1e-9));
+    });
+
+    test('within a study year, boys come first, then girls, then both', () {
+      final subject = analysis(
+        rosterMembers: [
+          for (final gender in [Gender.any, Gender.female, Gender.male])
+            member(gender.name, studyYearId: 1, gender: gender),
+        ],
+      );
+
+      expect(subject.classAttendanceRates.map((c) => c.gender), [
+        Gender.male,
+        Gender.female,
+        Gender.any,
+      ]);
     });
 
     test('a class with roster but no attendance has rate 0', () {

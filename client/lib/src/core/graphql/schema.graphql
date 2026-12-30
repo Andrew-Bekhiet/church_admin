@@ -3972,8 +3972,11 @@ type HistoryMeetingDays {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYear: StudyYears
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4040,8 +4043,11 @@ input HistoryMeetingDaysBoolExp {
   meetingId: UuidComparisonExp
   personsCount: IntComparisonExp
   servantsCount: IntComparisonExp
+  servedStudyYears: IntArrayComparisonExp
   studyYear: StudyYearsBoolExp
   studyYearId: SmallintComparisonExp
+  studyYearsOfServedFemales: IntArrayComparisonExp
+  studyYearsOfServedMales: IntArrayComparisonExp
   totalCount: IntComparisonExp
 }
 
@@ -4050,7 +4056,10 @@ type HistoryMeetingDaysMaxFields {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4059,7 +4068,10 @@ input HistoryMeetingDaysMaxOrderBy {
   meetingId: OrderBy
   personsCount: OrderBy
   servantsCount: OrderBy
+  servedStudyYears: OrderBy
   studyYearId: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
   totalCount: OrderBy
 }
 
@@ -4068,7 +4080,10 @@ type HistoryMeetingDaysMinFields {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4077,7 +4092,10 @@ input HistoryMeetingDaysMinOrderBy {
   meetingId: OrderBy
   personsCount: OrderBy
   servantsCount: OrderBy
+  servedStudyYears: OrderBy
   studyYearId: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
   totalCount: OrderBy
 }
 
@@ -4088,8 +4106,11 @@ input HistoryMeetingDaysOrderBy {
   meetingId: OrderBy
   personsCount: OrderBy
   servantsCount: OrderBy
+  servedStudyYears: OrderBy
   studyYear: StudyYearsOrderBy
   studyYearId: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
   totalCount: OrderBy
 }
 
@@ -4099,7 +4120,10 @@ enum HistoryMeetingDaysSelectColumn {
   meetingId
   personsCount
   servantsCount
+  servedStudyYears
   studyYearId
+  studyYearsOfServedFemales
+  studyYearsOfServedMales
   totalCount
 }
 
@@ -4164,7 +4188,10 @@ input HistoryMeetingDaysStreamCursorValueInput {
   meetingId: uuid
   personsCount: Int
   servantsCount: Int
+  servedStudyYears: [Int!]
   studyYearId: smallint
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
   totalCount: Int
 }
 
@@ -4241,6 +4268,8 @@ type HistoryMeetingRoster {
   servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 type HistoryMeetingRosterAggregate {
@@ -4287,6 +4316,8 @@ input HistoryMeetingRosterBoolExp {
   servedStudyYears: IntArrayComparisonExp
   studyYearId: IntComparisonExp
   studyYearName: StringComparisonExp
+  studyYearsOfServedFemales: IntArrayComparisonExp
+  studyYearsOfServedMales: IntArrayComparisonExp
 }
 
 type HistoryMeetingRosterMaxFields {
@@ -4300,6 +4331,8 @@ type HistoryMeetingRosterMaxFields {
   servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 type HistoryMeetingRosterMinFields {
@@ -4313,6 +4346,8 @@ type HistoryMeetingRosterMinFields {
   servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 input HistoryMeetingRosterOrderBy {
@@ -4331,6 +4366,8 @@ input HistoryMeetingRosterOrderBy {
   servedStudyYears: OrderBy
   studyYearId: OrderBy
   studyYearName: OrderBy
+  studyYearsOfServedFemales: OrderBy
+  studyYearsOfServedMales: OrderBy
 }
 
 enum HistoryMeetingRosterSelectColumn {
@@ -4346,6 +4383,8 @@ enum HistoryMeetingRosterSelectColumn {
   servedStudyYears
   studyYearId
   studyYearName
+  studyYearsOfServedFemales
+  studyYearsOfServedMales
 }
 
 type HistoryMeetingRosterStddevFields {
@@ -4381,6 +4420,8 @@ input HistoryMeetingRosterStreamCursorValueInput {
   servedStudyYears: [Int!]
   studyYearId: Int
   studyYearName: String
+  studyYearsOfServedFemales: [Int!]
+  studyYearsOfServedMales: [Int!]
 }
 
 type HistoryMeetingRosterSumFields {

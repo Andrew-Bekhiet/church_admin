@@ -8,6 +8,7 @@ import 'package:church_admin/src/core/services/database/gql_definintions/meeting
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendance_analysis_queries.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
@@ -118,18 +119,15 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    final studyYearsByOrder = {
-      for (final studyYear in result.studyYears) studyYear.order: studyYear,
-    };
+    final studyYearsByOrder = result.studyYears.byOrder;
 
-    return result.historyMeetingRoster
-        .map(
-          (row) => MeetingRosterEntry.fromQueryResult(
-            row,
-            studyYearsByOrder: studyYearsByOrder,
-          ),
-        )
-        .toList();
+    return [
+      for (final row in result.historyMeetingRoster)
+        MeetingRosterEntry.fromQueryResult(
+          row,
+          studyYearsByOrder: studyYearsByOrder,
+        ),
+    ];
   }
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({
