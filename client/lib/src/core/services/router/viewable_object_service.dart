@@ -114,6 +114,16 @@ class ViewableObjectService {
           ),
         );
 
+      case final Meeting meeting:
+        unawaited(
+          router.push(
+            ViewMeetingRoute(
+              id: object.id,
+              meeting: meeting,
+            ),
+          ),
+        );
+
       case final User user:
         unawaited(
           router.push(

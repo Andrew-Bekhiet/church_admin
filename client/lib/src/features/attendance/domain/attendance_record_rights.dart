@@ -28,6 +28,8 @@ final class AttendanceRecordRights with Equatable {
     return AttendanceRosterAudienceView.persons;
   }
 
+  bool get canRecordSomeone => canRecord(initialView);
+
   @override
   List<Object?> get props => [meeting, canRecordPersons, canRecordServants];
 
@@ -42,12 +44,8 @@ final class AttendanceRecordRights with Equatable {
     required Meeting meeting,
   }) {
     final permissions = user?.permissions;
-    final canReadAll = permissions?.readAllData ?? false;
-
-    bool canRecordPersons =
-        canReadAll && (permissions?.recordAllAttendance ?? false);
-    bool canRecordServants =
-        canReadAll && (permissions?.recordAllServantsAttendance ?? false);
+    bool canRecordPersons = permissions?.canRecordAllPersons ?? false;
+    bool canRecordServants = permissions?.canRecordAllServants ?? false;
 
     for (final adminOn in user?.adminOn ?? const <AdminOnData>[]) {
       final scope = RecordAttendanceScope.fromAdminOnData(adminOn);

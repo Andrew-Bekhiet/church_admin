@@ -1,6 +1,8 @@
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/punch_window.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -29,6 +31,19 @@ Meeting _meeting({
 );
 
 void main() {
+  const fridayMorning = AutoAttendanceSchedule(
+    weekday: DateTime.friday,
+    attendanceWindow: PunchWindow(
+      start: TimeOfDay(hour: 9, minute: 0),
+      end: TimeOfDay(hour: 11, minute: 0),
+    ),
+    communionWindow: PunchWindow(
+      start: TimeOfDay(hour: 7, minute: 0),
+      end: TimeOfDay(hour: 8, minute: 0),
+    ),
+    recordsServants: true,
+  );
+
   group('MeetingAudience', () {
     test('enum names match expected JSON string values', () {
       expect(MeetingAudience.onlyPersons.name, 'onlyPersons');
@@ -142,6 +157,31 @@ void main() {
       expect(input.serviceId, isNull);
       expect(input.color, isNull);
     });
+
+    test('includes the whole schedule of a new meeting', () {
+      final input = _meeting()
+          .withAutoAttendanceSchedule(fridayMorning)
+          .toInsertInput();
+
+      expect(
+        (
+          input.autoAttendanceWeekday,
+          input.autoAttendanceStartTime,
+          input.autoAttendanceEndTime,
+          input.autoCommunionStartTime,
+          input.autoCommunionEndTime,
+          input.autoAttendanceRecordsServants,
+        ),
+        (
+          fridayMorning.weekday,
+          fridayMorning.attendanceWindow.start,
+          fridayMorning.attendanceWindow.end,
+          fridayMorning.communionWindow?.start,
+          fridayMorning.communionWindow?.end,
+          true,
+        ),
+      );
+    });
   });
 
   group('Meeting.toUpdateInput', () {
@@ -175,6 +215,46 @@ void main() {
       final updated = _meeting(showKodasCheckbox: false);
       final input = updated.toUpdateInput(oldMeeting: original);
       expect(input.showKodasCheckbox, isFalse);
+    });
+
+    test('includes the whole schedule when one is set', () {
+      final input = original
+          .withAutoAttendanceSchedule(fridayMorning)
+          .toUpdateInput(oldMeeting: original);
+
+      expect(
+        (
+          input.autoAttendanceWeekday,
+          input.autoAttendanceStartTime,
+          input.autoAttendanceEndTime,
+          input.autoCommunionStartTime,
+          input.autoCommunionEndTime,
+          input.autoAttendanceRecordsServants,
+        ),
+        (
+          fridayMorning.weekday,
+          fridayMorning.attendanceWindow.start,
+          fridayMorning.attendanceWindow.end,
+          fridayMorning.communionWindow?.start,
+          fridayMorning.communionWindow?.end,
+          true,
+        ),
+      );
+    });
+
+    test('clears every schedule column when the schedule is removed', () {
+      final input = original.toUpdateInput(
+        oldMeeting: original.withAutoAttendanceSchedule(fridayMorning),
+      );
+
+      expect(input.toJson(), {
+        'autoAttendanceWeekday': null,
+        'autoAttendanceStartTime': null,
+        'autoAttendanceEndTime': null,
+        'autoCommunionStartTime': null,
+        'autoCommunionEndTime': null,
+        'autoAttendanceRecordsServants': false,
+      });
     });
 
     test('returns empty input when nothing changed', () {

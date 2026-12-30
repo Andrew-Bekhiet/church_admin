@@ -27,6 +27,8 @@ void main() {
     audience: MeetingAudience.onlyPersons,
     isArchived: false,
     autoAttendanceWeekday: DateTime.friday,
+    autoAttendanceStartTime: TimeOfDay(hour: 9, minute: 0),
+    autoAttendanceEndTime: TimeOfDay(hour: 11, minute: 0),
   );
   final mina = Person(id: 'mina', name: 'مينا');
 

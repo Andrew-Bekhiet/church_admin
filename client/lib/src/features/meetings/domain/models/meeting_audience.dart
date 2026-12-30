@@ -1,10 +1,15 @@
+import 'package:church_admin/src/core/domain/entity/labeled_enum.dart';
+import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:json_annotation/json_annotation.dart';
 
 @JsonEnum()
-enum MeetingAudience {
+enum MeetingAudience implements LabeledEnum {
   onlyPersons,
   onlyServants,
   personsAndServants;
+
+  @override
+  String get label => t.meetings.audience(audience: this);
 
   bool get includesPersons =>
       this == MeetingAudience.onlyPersons ||

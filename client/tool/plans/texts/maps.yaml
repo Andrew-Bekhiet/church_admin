@@ -1,9 +1,0 @@
-keys:
-  presentation/widgets/edit_object_location_map.dart:
-    حفظ: maps.editObjectLocation.save
-    "تعديل {}": maps.editObjectLocation.title
-  presentation/widgets/edit_object_points_map.dart:
-    حفظ: maps.editObjectPoints.save
-    "تعديل {}": maps.editObjectPoints.title
-rewritten:
-  '[\s,،]+': not a text, takes its comma from ArabicSpelling

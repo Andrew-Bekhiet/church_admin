@@ -9,11 +9,15 @@ import 'package:church_admin/src/features/attendance/domain/attendance_record_ri
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_access.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
+import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
+import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:clock/clock.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
@@ -66,6 +70,7 @@ void main() {
           audienceView: AttendanceRosterAudienceView.servants,
           isDayOld: false,
         ),
+        canChangeKodasVisibility: true,
         presenceFilter: AttendancePresenceFilter.absent,
         grouping: AttendanceGrouping.studyYear,
         sort: AttendanceSorting.byAttendanceTime(),
@@ -225,20 +230,6 @@ void main() {
             },
           ),
           (
-            AttendanceSortChange(
-              standaloneMeeting,
-              const AttendanceSortingByStudyYear(
-                then: AttendanceSortingByName(),
-              ),
-            ),
-            'attendance:sort_change',
-            {
-              'meeting_id': standaloneMeetingId,
-              'sort_type': 'studyYear',
-              'sort_direction': 'ascending',
-            },
-          ),
-          (
             AttendanceSortReverse(
               standaloneMeeting,
               AttendanceSorting.byAttendanceStreak().withReversedDirection(),
@@ -273,14 +264,46 @@ void main() {
           (
             AttendanceSectionToggle(
               standaloneMeeting,
+              section: AttendanceRosterSection(
+                ofServants: true,
+                studyYear: null,
+                entries: [
+                  MeetingRosterEntry(
+                    asServant: true,
+                    person: Person(id: person1Id, name: 'مينا'),
+                    attendanceRecord: null,
+                    personAttendanceAnalysis: null,
+                  ),
+                ],
+              ),
               isCollapsed: true,
-              sectionPersonCount: 12,
             ),
             'attendance:section_toggle',
             {
               'meeting_id': standaloneMeetingId,
               'is_collapsed': true,
-              'section_person_count': 12,
+              'section_person_count': 1,
+              'audience_view': 'servants',
+              'has_study_year': false,
+            },
+          ),
+          (
+            AttendanceSectionToggle(
+              standaloneMeeting,
+              section: AttendanceRosterSection(
+                ofServants: false,
+                studyYear: StudyYear(order: 3, name: 'ثالثة ابتدائي'),
+                entries: const [],
+              ),
+              isCollapsed: false,
+            ),
+            'attendance:section_toggle',
+            {
+              'meeting_id': standaloneMeetingId,
+              'is_collapsed': false,
+              'section_person_count': 0,
+              'audience_view': 'persons',
+              'has_study_year': true,
             },
           ),
           (

@@ -11,6 +11,61 @@ void main() {
     isArchived: false,
   );
 
+  for (final (
+        description,
+        canRecordPersons,
+        canRecordServants,
+        audience,
+        canRecordSomeone,
+      )
+      in [
+        (
+          'the persons right lets someone be recorded at a meeting of persons',
+          true,
+          false,
+          MeetingAudience.onlyPersons,
+          true,
+        ),
+        (
+          'the persons right does not let anyone be recorded at a meeting of servants',
+          true,
+          false,
+          MeetingAudience.onlyServants,
+          false,
+        ),
+        (
+          'the servants right does not let anyone be recorded at a meeting of persons',
+          false,
+          true,
+          MeetingAudience.onlyPersons,
+          false,
+        ),
+        (
+          'the persons right lets someone be recorded at a meeting of both',
+          true,
+          false,
+          MeetingAudience.personsAndServants,
+          true,
+        ),
+        (
+          'the servants right lets someone be recorded at a meeting of both',
+          false,
+          true,
+          MeetingAudience.personsAndServants,
+          true,
+        ),
+      ]) {
+    test(description, () {
+      final rights = AttendanceRecordRights(
+        meeting: meetingFor(audience),
+        canRecordPersons: canRecordPersons,
+        canRecordServants: canRecordServants,
+      );
+
+      expect(rights.canRecordSomeone, canRecordSomeone);
+    });
+  }
+
   for (final (audience, canToggleAudience) in [
     (MeetingAudience.onlyPersons, false),
     (MeetingAudience.onlyServants, false),

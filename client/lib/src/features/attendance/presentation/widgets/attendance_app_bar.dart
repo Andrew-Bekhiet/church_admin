@@ -9,13 +9,13 @@ import 'package:church_admin/src/features/attendance/application/attendance_sort
 import 'package:church_admin/src/features/attendance/application/record_attendance_cubit.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/presentation/screens/select_meeting_bottom_sheet.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_audience_toggle.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_date_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_overflow_menu.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_view_only_chip.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/centered_unless_crowded_title_row.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_selector_button.dart';
-import 'package:church_admin/src/features/attendance/presentation/widgets/select_meeting_bottom_sheet.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/date_time_range_preset.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/fingerprint_attendance/application/fingerprint_last_sync_cubit.dart';
@@ -35,6 +35,7 @@ class AttendanceAppBar extends StatelessWidget {
   final AttendanceGrouping grouping;
   final int streakWindowDays;
   final bool canToggleAudience;
+  final bool canChangeKodasVisibility;
   final Set<DateTime> recordedDays;
   final AttendanceRecordingMode mode;
   final ValueChanged<bool> onOldDayEditingChanged;
@@ -49,6 +50,7 @@ class AttendanceAppBar extends StatelessWidget {
     required this.canToggleAudience,
     required this.mode,
     required this.onOldDayEditingChanged,
+    required this.canChangeKodasVisibility,
     this.recordedDays = const {},
     super.key,
   });
@@ -106,6 +108,7 @@ class AttendanceAppBar extends StatelessWidget {
                   streakWindowDays: streakWindowDays,
                   mode: mode,
                   onOldDayEditingChanged: onOldDayEditingChanged,
+                  canChangeKodasVisibility: canChangeKodasVisibility,
                   onSortChanged: cubit.changeSorting,
                   onGroupingChanged: cubit.changeGrouping,
                   onStreakWindowChanged: cubit.changeStreakWindow,
