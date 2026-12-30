@@ -7,6 +7,7 @@ import 'package:church_admin/src/features/attendance/application/attendance_undo
 import 'package:church_admin/src/features/attendance/application/record_attendance_state.dart';
 import 'package:church_admin/src/features/attendance/domain/attendance_record_rights.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_access.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_section.dart';
@@ -153,6 +154,38 @@ void main() {
               'meeting_id': standaloneMeetingId,
               'date': changedDayIso,
               'has_records_on_day': true,
+            },
+          ),
+          (
+            withClock(
+              today,
+              () => AttendanceViewOnlyShow(
+                standaloneMeeting,
+                reason: AttendanceRecordingMode.withoutRight,
+                day: DateTime(2026, 10, 23),
+              ),
+            ),
+            'attendance:view_only_show',
+            {
+              'meeting_id': standaloneMeetingId,
+              'reason': 'withoutRight',
+              'days_ago': 0,
+            },
+          ),
+          (
+            withClock(
+              today,
+              () => AttendanceOldDayEditingToggle(
+                standaloneMeeting,
+                isOn: true,
+                day: changedDay,
+              ),
+            ),
+            'attendance:old_day_editing_toggle',
+            {
+              'meeting_id': standaloneMeetingId,
+              'is_on': true,
+              'days_ago': 16,
             },
           ),
           (
