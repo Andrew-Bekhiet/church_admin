@@ -10,6 +10,7 @@ import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/contacts/application/family_roles_cubit.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/functions_photo_uploader.dart';
@@ -189,7 +190,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
             LogRecord(
               error: error,
               stackTrace: stackTrace,
-              data: {'objectType': 'Person', 'newObject': person.toJson()},
+              data: person.identifyForReport(),
             ),
           ),
         );
@@ -209,11 +210,9 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'objectType': 'Person',
-              'initialObject': _form.savedPerson?.toJson(),
-              'newObject': attemptedPerson.toJson(),
-            },
+            data: attemptedPerson.describeChangeForReport(
+              from: _form.savedPerson,
+            ),
           ),
         );
 
@@ -337,10 +336,7 @@ class _EditPersonScreenState extends ConsumerState<EditPersonScreen> {
         LogRecord(
           error: error,
           stackTrace: stackTrace,
-          data: {
-            'objectType': 'Person',
-            'initialObject': _form.savedPerson?.toJson(),
-          },
+          data: _form.savedPerson?.identifyForReport(),
         ),
       );
 
