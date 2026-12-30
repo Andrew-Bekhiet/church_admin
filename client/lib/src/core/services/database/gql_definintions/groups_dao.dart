@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/application/paginatable_stream/paginatable_stream_request.dart';
+import 'package:church_admin/src/core/graphql/__generated__/schema.graphql.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/full_crud_dao.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao_parameters.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/groups/__generated__/mutations.gql.dart';
@@ -13,7 +14,9 @@ import 'package:church_admin/src/core/services/database/methods_templates/update
 import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/core/utils/typedefs.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/order_by.dart';
+import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_update_not_saved_exception.dart';
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
+import 'package:graphql_flutter/graphql_flutter.dart' show MutationOptions;
 import 'package:uuid/uuid.dart' show UuidValue;
 
 class GroupsDAO extends FullCRUDDAO<Group> {
@@ -68,6 +71,26 @@ class GroupsDAO extends FullCRUDDAO<Group> {
             ]
           : null,
     );
+  }
+
+  Future<void> changeDefaultMeeting({
+    required String groupId,
+    required String defaultMeetingId,
+  }) async {
+    final saved = await graphQLClient.mutateAndReturnParsedNullable(
+      MutationOptions(
+        document: documentNodeMutationupdateGroup,
+        operationName: 'updateGroup',
+        variables: Variables_Mutation_updateGroup(
+          groupId: groupId.toUuid(),
+          newGroup: Input_GroupsSetInput(
+            defaultMeetingId: defaultMeetingId.toUuid(),
+          ),
+        ).toJson(),
+        parserFn: (data) => db.parser.parseSingleOrNull(data, fromJson),
+      ),
+    );
+    if (saved == null) throw ObjectUpdateNotSavedException(groupId);
   }
 
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>

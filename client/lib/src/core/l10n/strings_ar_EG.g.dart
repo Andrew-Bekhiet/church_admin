@@ -1042,6 +1042,10 @@ class Translations$meetings$ar_EG {
 
   late final Translations$meetings$editAutoAttendance$ar_EG editAutoAttendance =
       Translations$meetings$editAutoAttendance$ar_EG._(_root);
+  late final Translations$meetings$meetingActions$ar_EG meetingActions =
+      Translations$meetings$meetingActions$ar_EG._(_root);
+  late final Translations$meetings$archiveDialog$ar_EG archiveDialog =
+      Translations$meetings$archiveDialog$ar_EG._(_root);
 }
 
 // Path: messageTemplates
@@ -6382,6 +6386,75 @@ class Translations$meetings$editAutoAttendance$ar_EG {
 
   /// ar-EG: 'تسجيل حضور الخدام بالبصمة أيضًا'
   String get recordsServants => 'تسجيل حضور الخدام بالبصمة أيضًا';
+}
+
+// Path: meetings.meetingActions
+class Translations$meetings$meetingActions$ar_EG {
+  Translations$meetings$meetingActions$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'أرشفة الاجتماع'
+  String get archive => 'أرشفة الاجتماع';
+
+  /// ar-EG: 'تمت أرشفة الاجتماع'
+  String get archived => 'تمت أرشفة الاجتماع';
+
+  /// ar-EG: 'إلغاء الأرشفة'
+  String get restore => 'إلغاء الأرشفة';
+
+  /// ar-EG: 'تم إلغاء أرشفة الاجتماع'
+  String get restored => 'تم إلغاء أرشفة الاجتماع';
+
+  /// ar-EG: 'جعله الافتراضي'
+  String get setDefault => 'جعله الافتراضي';
+
+  /// ar-EG: 'أصبح ${name: String} الاجتماع الافتراضي للمجموعة'
+  String becameDefaultOfGroup({required String name}) =>
+      'أصبح ${name} الاجتماع الافتراضي للمجموعة';
+
+  /// ar-EG: 'أصبح ${name: String} الاجتماع الافتراضي للخدمة'
+  String becameDefaultOfService({required String name}) =>
+      'أصبح ${name} الاجتماع الافتراضي للخدمة';
+
+  /// ar-EG: 'تراجع'
+  String get undo => 'تراجع';
+
+  /// ar-EG: 'تعذر التراجع'
+  String get undoFailed => 'تعذر التراجع';
+}
+
+// Path: meetings.archiveDialog
+class Translations$meetings$archiveDialog$ar_EG {
+  Translations$meetings$archiveDialog$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'هل تريد أرشفة الاجتماع؟'
+  String get title => 'هل تريد أرشفة الاجتماع؟';
+
+  /// ar-EG: 'لن يظهر عند تسجيل الحضور.'
+  String get hidden => 'لن يظهر عند تسجيل الحضور.';
+
+  /// ar-EG: 'لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.'
+  String get hiddenAndStopsAutoAttendance =>
+      'لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.';
+
+  /// ar-EG: 'يمكنك إلغاء الأرشفة في أي وقت.'
+  String get canBeRestored => 'يمكنك إلغاء الأرشفة في أي وقت.';
+
+  /// ar-EG: 'ستبقى الخدمة بدون اجتماع افتراضي.'
+  String get serviceLosesDefault => 'ستبقى الخدمة بدون اجتماع افتراضي.';
+
+  /// ar-EG: 'ستبقى المجموعة بدون اجتماع افتراضي.'
+  String get groupLosesDefault => 'ستبقى المجموعة بدون اجتماع افتراضي.';
+
+  /// ar-EG: 'أرشفة'
+  String get confirm => 'أرشفة';
 }
 
 // Path: messageTemplates.field

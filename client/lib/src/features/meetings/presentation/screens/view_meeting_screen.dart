@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
@@ -7,12 +8,13 @@ import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/widgets/load_failed_view.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_actions_cubit.dart';
 import 'package:church_admin/src/features/meetings/application/view_meeting_cubit.dart';
 import 'package:church_admin/src/features/meetings/application/view_meeting_state.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_rights.dart';
-import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_details.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/view_meeting_view.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
@@ -28,13 +30,25 @@ class ViewMeetingScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final texts = Translations.of(context).meetings.viewMeeting;
 
-    return BlocProvider(
-      create: (_) => ViewMeetingCubit(
-        meetingId: id,
-        meetings: ref.read(databaseServiceProvider).meetings,
-        loggingService: LoggingService.I,
-        meeting: meeting,
-      ),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider(
+          create: (_) => ViewMeetingCubit(
+            meetingId: id,
+            meetings: ref.read(databaseServiceProvider).meetings,
+            loggingService: LoggingService.I,
+            meeting: meeting,
+          ),
+        ),
+        BlocProvider(
+          create: (_) => MeetingActionsCubit(
+            meetings: ref.read(databaseServiceProvider).meetings,
+            services: ref.read(databaseServiceProvider).services,
+            groups: ref.read(databaseServiceProvider).groups,
+            analyticsService: AnalyticsService.I,
+          ),
+        ),
+      ],
       child: BlocBuilder<ViewMeetingCubit, ViewMeetingState>(
         builder: (context, state) => Scaffold(
           appBar: AppBar(
@@ -64,7 +78,7 @@ class ViewMeetingScreen extends ConsumerWidget {
               ),
             ),
 
-            ViewMeetingShown(:final meeting) => ViewMeetingDetails(
+            ViewMeetingShown(:final meeting) => ViewMeetingView(
               meeting: meeting,
             ),
 

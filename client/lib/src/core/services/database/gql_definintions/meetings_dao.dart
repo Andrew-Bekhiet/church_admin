@@ -92,9 +92,9 @@ class MeetingsDAO extends DAOBase<Meeting>
     $set: newObject.toUpdateInput(oldMeeting: oldObject),
   ).toJson();
 
-  Future<Meeting?> archiveMeeting({
+  Future<Meeting?> changeArchived({
     required String meetingId,
-    bool isArchived = true,
+    required bool isArchived,
   }) {
     return graphQLClient.mutateAndReturnParsedNullable(
       MutationOptions(

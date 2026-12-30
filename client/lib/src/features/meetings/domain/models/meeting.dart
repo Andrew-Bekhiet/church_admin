@@ -128,8 +128,12 @@ class Meeting extends ViewableWithID
 
   bool get isOfGroup => groupId != null;
 
-  bool get isDefault =>
-      (service?.defaultMeetingId ?? group?.defaultMeetingId) == id;
+  ViewableWithID? get owner => service ?? group;
+
+  String? get defaultMeetingIdOfOwner =>
+      service?.defaultMeetingId ?? group?.defaultMeetingId;
+
+  bool get isDefault => defaultMeetingIdOfOwner == id;
 
   String get whoAttends => [
     audience.label,

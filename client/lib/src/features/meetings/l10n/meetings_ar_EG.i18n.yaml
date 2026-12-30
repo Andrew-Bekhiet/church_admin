@@ -158,3 +158,21 @@ editAutoAttendance:
   communionWindow: وقت بصمة التناول
   recordsCommunion: تسجيل التناول بالبصمة أيضًا
   recordsServants: تسجيل حضور الخدام بالبصمة أيضًا
+meetingActions:
+  archive: أرشفة الاجتماع
+  archived: تمت أرشفة الاجتماع
+  restore: إلغاء الأرشفة
+  restored: تم إلغاء أرشفة الاجتماع
+  setDefault: جعله الافتراضي
+  becameDefaultOfGroup: "أصبح ${name: String} الاجتماع الافتراضي للمجموعة"
+  becameDefaultOfService: "أصبح ${name: String} الاجتماع الافتراضي للخدمة"
+  undo: تراجع
+  undoFailed: تعذر التراجع
+archiveDialog:
+  title: هل تريد أرشفة الاجتماع؟
+  hidden: لن يظهر عند تسجيل الحضور.
+  hiddenAndStopsAutoAttendance: لن يظهر عند تسجيل الحضور، وسيتوقف التسجيل التلقائي بالبصمة.
+  canBeRestored: يمكنك إلغاء الأرشفة في أي وقت.
+  serviceLosesDefault: ستبقى الخدمة بدون اجتماع افتراضي.
+  groupLosesDefault: ستبقى المجموعة بدون اجتماع افتراضي.
+  confirm: أرشفة
