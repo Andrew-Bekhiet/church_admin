@@ -125,16 +125,19 @@ jobs:
           # Verify gains
           df -h /
 
-      - name: 🛠️ Prepare Shorebird build
-        id: prepare
-        uses: ./.github/actions/prepare-shorebird-build
-
+      # Before anything adds files: the cache key hashes every Gradle file in the
+      # workspace, and has to equal the key that scheduled-e2e.yml saved.
       - name: ☕ Set Up Java
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           cache: "gradle"
+          cache-read-only: true
           distribution: "temurin"
           java-version: "17"
+
+      - name: 🛠️ Prepare Shorebird build
+        id: prepare
+        uses: ./.github/actions/prepare-shorebird-build
 
       - name: 🔓 Decode and save android secrets
         env:

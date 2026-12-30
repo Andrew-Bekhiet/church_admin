@@ -26,7 +26,6 @@ runs:
     - name: 🐦 Setup Shorebird
       uses: shorebirdtech/setup-shorebird@81279ceaa0a4a77bca442ec3ceab14fa3ea5f7e9 # main
       with:
-        cache: true
         flutter-version: ${{ steps.setup-flutter.outputs.version }}
 
     - name: 📦 Populate the Flutter tool's cache of binary artifacts
