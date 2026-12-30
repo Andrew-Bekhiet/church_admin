@@ -1,8 +1,8 @@
-import 'package:calendar_date_picker2/calendar_date_picker2.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/date_range_picker.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/tappable_form_field.dart';
 import 'package:church_admin/src/features/entity_kit/utils/clearable_date_field_decoration.dart';
-import 'package:collection/collection.dart';
 import 'package:intl/intl.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -40,6 +40,7 @@ class DateTimeRangeField extends StatelessWidget {
     final texts = Translations.of(context).entityKit;
 
     return TappableFormField<DateTimeRange?>(
+      key: DateTimeRangeFieldKeys.self,
       labelText: label,
       initialValue: initialValue,
       focusNode: focusNode,
@@ -48,34 +49,17 @@ class DateTimeRangeField extends StatelessWidget {
       onTap: (state) async {
         final focusScope = FocusScope.of(context);
 
-        final rslt = await showCalendarDatePicker2Dialog(
-          context: context,
-          dialogSize: Size(
-            MediaQuery.widthOf(context) - 16,
-            410,
-          ),
-          config: CalendarDatePicker2WithActionButtonsConfig(
-            calendarType: CalendarDatePicker2Type.range,
-            firstDate: startFirstDate ?? DateTime(2000),
-            lastDate: DateTime.now(),
-          ),
-          value: [state.value?.start, state.value?.end],
+        final newValue = await DateRangePicker.show(
+          context,
+          initialRange: state.value,
+          firstDate: startFirstDate ?? DateTime(2000),
+          lastDate: DateTime.now(),
         );
-        if (rslt == null) return;
+        if (newValue == null || newValue == state.value) return;
 
-        final selectedDates = rslt.nonNulls.toList();
-        if (selectedDates.length < 2) return;
-
-        final newValue = DateTimeRange(
-          start: selectedDates.min,
-          end: selectedDates.max,
-        );
-
-        if (newValue != state.value) {
-          state.didChange(newValue);
-          onChanged?.call(newValue);
-          if (nullable) focusScope.nextFocus();
-        }
+        state.didChange(newValue);
+        onChanged?.call(newValue);
+        if (nullable) focusScope.nextFocus();
       },
       decoration: (_, state) => ClearableDateFieldDecoration.build(
         label: label,
@@ -116,4 +100,8 @@ class DateTimeRangeField extends StatelessWidget {
               : null,
     );
   }
+}
+
+abstract final class DateTimeRangeFieldKeys extends WidgetKeys {
+  static const Key self = ValueKey((DateTimeRangeFieldKeys, #self));
 }
