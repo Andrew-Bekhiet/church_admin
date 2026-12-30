@@ -1022,15 +1022,26 @@ class Translations$meetings$ar_EG {
   late final Translations$meetings$editMeeting$ar_EG editMeeting =
       Translations$meetings$editMeeting$ar_EG._(_root);
 
-  /// ar-EG: '(nameRequired) {برجاء إدخال اسم الاجتماع} (studyYearRequired) {اختر السنة الدراسية}'
+  /// ar-EG: '(nameRequired) {برجاء إدخال اسم الاجتماع} (studyYearRequired) {اختر السنة الدراسية} (weekdayRequired) {اختر يوم الاجتماع} (windowTimesRequired) {أدخل وقت البداية ووقت النهاية} (windowMustEndAfterItStarts) {وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم} (communionOverlapsAttendance) {وقت التناول لا يمكن أن يتداخل مع وقت الحضور}'
   String editMeetingError({required MeetingEditError error}) {
     switch (error) {
       case MeetingEditError.nameRequired:
         return 'برجاء إدخال اسم الاجتماع';
       case MeetingEditError.studyYearRequired:
         return 'اختر السنة الدراسية';
+      case MeetingEditError.weekdayRequired:
+        return 'اختر يوم الاجتماع';
+      case MeetingEditError.windowTimesRequired:
+        return 'أدخل وقت البداية ووقت النهاية';
+      case MeetingEditError.windowMustEndAfterItStarts:
+        return 'وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم';
+      case MeetingEditError.communionOverlapsAttendance:
+        return 'وقت التناول لا يمكن أن يتداخل مع وقت الحضور';
     }
   }
+
+  late final Translations$meetings$editAutoAttendance$ar_EG editAutoAttendance =
+      Translations$meetings$editAutoAttendance$ar_EG._(_root);
 }
 
 // Path: messageTemplates
@@ -6159,6 +6170,12 @@ class Translations$meetings$punchWindow$ar_EG {
 
   // Translations
 
+  /// ar-EG: 'من'
+  String get start => 'من';
+
+  /// ar-EG: 'إلى'
+  String get end => 'إلى';
+
   /// ar-EG: 'من ${start: String} إلى ${end: String}'
   String label({required String start, required String end}) =>
       'من ${start} إلى ${end}';
@@ -6329,6 +6346,42 @@ class Translations$meetings$editMeeting$ar_EG {
   /// ar-EG: 'اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service: String}'
   String studyYearHint({required String service}) =>
       'اتركها فارغة إذا كان الاجتماع لكل السنوات الدراسية في ${service}';
+}
+
+// Path: meetings.editAutoAttendance
+class Translations$meetings$editAutoAttendance$ar_EG {
+  Translations$meetings$editAutoAttendance$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'تفعيل التسجيل التلقائي بالبصمة'
+  String get enable => 'تفعيل التسجيل التلقائي بالبصمة';
+
+  /// ar-EG: 'سيُحذف الموعد عند الحفظ'
+  String get scheduleRemoval => 'سيُحذف الموعد عند الحفظ';
+
+  /// ar-EG: 'إيقافه يحتاج صلاحية تسجيل كل من يشملهم'
+  String get turnOffRefusal => 'إيقافه يحتاج صلاحية تسجيل كل من يشملهم';
+
+  /// ar-EG: 'كل المواعيد بتوقيت القاهرة'
+  String get allTimesInCairoTime => 'كل المواعيد بتوقيت القاهرة';
+
+  /// ar-EG: 'يوم الاجتماع'
+  String get weekday => 'يوم الاجتماع';
+
+  /// ar-EG: 'وقت بصمة الحضور'
+  String get attendanceWindow => 'وقت بصمة الحضور';
+
+  /// ar-EG: 'وقت بصمة التناول'
+  String get communionWindow => 'وقت بصمة التناول';
+
+  /// ar-EG: 'تسجيل التناول بالبصمة أيضًا'
+  String get recordsCommunion => 'تسجيل التناول بالبصمة أيضًا';
+
+  /// ar-EG: 'تسجيل حضور الخدام بالبصمة أيضًا'
+  String get recordsServants => 'تسجيل حضور الخدام بالبصمة أيضًا';
 }
 
 // Path: messageTemplates.field

@@ -18,6 +18,7 @@ church_admin_lints:
       - toMeeting
       - toObject
       - toPerson
+      - toScheduleIfCompleteFor
       - validatedBook
       - validatedEdit
       - validatedPassage

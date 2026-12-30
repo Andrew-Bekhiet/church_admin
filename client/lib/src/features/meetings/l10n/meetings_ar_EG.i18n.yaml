@@ -94,6 +94,8 @@ audience(context=MeetingAudience, param=audience):
   onlyServants: الخدام فقط
   personsAndServants: المخدومين والخدام
 punchWindow:
+  start: من
+  end: إلى
   label: "من ${start: String} إلى ${end: String}"
 defaultMeetingBadge: الافتراضي
 summaryTile:
@@ -142,3 +144,17 @@ editMeeting:
 editMeetingError(context=MeetingEditError, param=error):
   nameRequired: برجاء إدخال اسم الاجتماع
   studyYearRequired: اختر السنة الدراسية
+  weekdayRequired: اختر يوم الاجتماع
+  windowTimesRequired: أدخل وقت البداية ووقت النهاية
+  windowMustEndAfterItStarts: وقت النهاية يجب أن يكون بعد وقت البداية في نفس اليوم
+  communionOverlapsAttendance: وقت التناول لا يمكن أن يتداخل مع وقت الحضور
+editAutoAttendance:
+  enable: تفعيل التسجيل التلقائي بالبصمة
+  scheduleRemoval: سيُحذف الموعد عند الحفظ
+  turnOffRefusal: إيقافه يحتاج صلاحية تسجيل كل من يشملهم
+  allTimesInCairoTime: كل المواعيد بتوقيت القاهرة
+  weekday: يوم الاجتماع
+  attendanceWindow: وقت بصمة الحضور
+  communionWindow: وقت بصمة التناول
+  recordsCommunion: تسجيل التناول بالبصمة أيضًا
+  recordsServants: تسجيل حضور الخدام بالبصمة أيضًا

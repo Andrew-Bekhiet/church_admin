@@ -295,6 +295,54 @@ void main() {
       expect(form.wasModified, isFalse);
     });
 
+    for (final (description, audience, recordsServants) in const [
+      (
+        'for servants alone that does not record them',
+        MeetingAudience.onlyServants,
+        false,
+      ),
+      (
+        'for persons alone whose servants setting was left on',
+        MeetingAudience.onlyPersons,
+        true,
+      ),
+    ]) {
+      test('keeps a schedule $description when only its name is edited', () {
+        final scheduled = sundaySchool.copyWith(
+          audience: audience,
+          autoAttendanceWeekday: DateTime.friday,
+          autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+          autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          autoAttendanceRecordsServants: recordsServants,
+        );
+        final form = createFormFor(
+          UpdateMeeting(meeting: scheduled),
+          permissions: recordsEveryone,
+        );
+
+        form.name.setValue('اجتماع الجمعة');
+
+        expect(form.toMeeting(), scheduled.copyWith(name: 'اجتماع الجمعة'));
+      });
+    }
+
+    test('changed to servants alone records them from fingerprints', () {
+      final form = createFormFor(
+        UpdateMeeting(
+          meeting: sundaySchool.copyWith(
+            autoAttendanceWeekday: DateTime.friday,
+            autoAttendanceStartTime: const TimeOfDay(hour: 9, minute: 0),
+            autoAttendanceEndTime: const TimeOfDay(hour: 11, minute: 0),
+          ),
+        ),
+        permissions: recordsEveryone,
+      );
+
+      form.audience.setValue(MeetingAudience.onlyServants);
+
+      expect(form.toMeeting().autoAttendanceRecordsServants, isTrue);
+    });
+
     test('takes the edited name, audience, colour and communion setting', () {
       final form = createFormFor(editing, permissions: recordsEveryone);
       form.name.setValue(' اجتماع الجمعة ');

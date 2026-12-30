@@ -7,6 +7,8 @@ import 'package:church_admin/src/features/advanced_search/domain/models/operator
 import 'package:church_admin/src/features/entity_kit/application/object_edit/person_form_values.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
+import 'package:church_admin/src/features/meetings/application/meeting_edit/auto_attendance_form_controller.dart';
+import 'package:church_admin/src/features/meetings/domain/models/auto_attendance_schedule.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
@@ -64,7 +66,68 @@ class MeetingFormController extends AdvancedFormController {
         initialValue: initialMeeting.showKodasCheckbox,
       );
 
+  late final isAutoAttendanceEnabled =
+      AdvancedBooleanFieldController<MeetingEditError>(
+        initialValue: savedMeeting?.autoAttendanceSchedule != null,
+      );
+  late final AutoAttendanceFormController autoAttendance =
+      AutoAttendanceFormController(
+        savedSchedule: savedMeeting?.autoAttendanceSchedule,
+        savedAudience: savedMeeting?.audience,
+      );
+
   Gender? _genderBeforeNarrowing;
+
+  AutoAttendanceSchedule get _draftSchedule =>
+      autoAttendance.draftFor(_chosenAudience);
+
+  bool get mayTurnOnAutoAttendance => _maySave(schedule: _draftSchedule);
+
+  bool get mayTurnOffAutoAttendance => _mayStopRecordingsMissingFrom(null);
+
+  bool get mayMoveWeekday => _maySave(
+    schedule: _draftSchedule.copyWith(
+      weekday: AutoAttendanceFormController.neverSavedWeekday,
+    ),
+  );
+
+  bool get mayMoveAttendanceWindow => _maySave(
+    schedule: _draftSchedule.copyWith(
+      attendanceWindow: AutoAttendanceFormController.neverSavedWindow,
+    ),
+  );
+
+  bool get mayMoveCommunionWindow => _maySave(
+    schedule: _draftSchedule.copyWith(
+      communionWindow: AutoAttendanceFormController.neverSavedWindow,
+    ),
+  );
+
+  bool get mayRecordCommunionFromPunches => _maySave(
+    schedule: _draftSchedule.copyWith(
+      communionWindow: autoAttendance.draftCommunionWindow,
+    ),
+  );
+
+  bool get mayStopRecordingCommunionFromPunches =>
+      _mayStopRecordingsMissingFrom(_draftSchedule.withoutCommunion);
+
+  bool get mayRecordServantsFromPunches =>
+      _maySave(schedule: _draftSchedule.copyWith(recordsServants: true));
+
+  bool get mayStopRecordingServantsFromPunches => _mayStopRecordingsMissingFrom(
+    _draftSchedule.copyWith(recordsServants: false),
+  );
+
+  bool get hasChoiceToRecordServants =>
+      autoAttendance.hasChoiceToRecordServantsAmong(_chosenAudience);
+
+  bool get removesSavedSchedule =>
+      savedMeeting?.autoAttendanceSchedule != null &&
+      !isAutoAttendanceEnabled.fieldValue;
+
+  MeetingAudience get _chosenAudience =>
+      audience.fieldValue ?? initialMeeting.audience;
 
   bool get isCreate => savedMeeting == null;
 
@@ -97,7 +160,12 @@ class MeetingFormController extends AdvancedFormController {
       gender,
       color,
       showsCommunionCheckbox,
+      isAutoAttendanceEnabled,
     ]);
+    addSubform(
+      autoAttendance,
+      enabled: () => isAutoAttendanceEnabled.fieldValue,
+    );
     if (serviceOfNewMeeting == null) return;
 
     addRelation(
@@ -131,39 +199,70 @@ class MeetingFormController extends AdvancedFormController {
     filterStream: search,
   );
 
-  bool mayChooseGender(Gender gender) =>
-      MeetingAudience.values.any((audience) => _maySave(gender, audience));
+  bool mayChooseGender(Gender gender) => MeetingAudience.values.any(
+    (audience) => _maySave(gender: gender, audience: audience),
+  );
 
   bool mayChooseAudience(MeetingAudience audience) =>
-      _maySave(gender.fieldValue, audience);
+      _maySave(audience: audience);
 
   Meeting toMeeting() {
     final chosenStudyYear = studyYear.fieldValue;
 
-    return initialMeeting.copyWith(
-      name: PersonFormValues.text(initialMeeting.name, name.fieldValue),
-      audience: audience.fieldValue ?? initialMeeting.audience,
-      studyYear: chosenStudyYear,
-      serviceStudyYear: chosenStudyYear?.order,
-      serviceGender: gender.fieldValue,
-      color: color.fieldValue,
-      showKodasCheckbox: showsCommunionCheckbox.fieldValue,
+    return initialMeeting
+        .copyWith(
+          name: PersonFormValues.text(initialMeeting.name, name.fieldValue),
+          audience: _chosenAudience,
+          studyYear: chosenStudyYear,
+          serviceStudyYear: chosenStudyYear?.order,
+          serviceGender: gender.fieldValue,
+          color: color.fieldValue,
+          showKodasCheckbox: showsCommunionCheckbox.fieldValue,
+        )
+        .withAutoAttendanceSchedule(
+          isAutoAttendanceEnabled.fieldValue
+              ? autoAttendance.toScheduleIfCompleteFor(_chosenAudience)
+              : null,
+        );
+  }
+
+  bool _maySave({
+    Gender? gender,
+    MeetingAudience? audience,
+    AutoAttendanceSchedule? schedule,
+  }) {
+    final chosenAudience = audience ?? _chosenAudience;
+    final chosenSchedule = isAutoAttendanceEnabled.fieldValue
+        ? autoAttendance.draftFor(chosenAudience)
+        : null;
+    final edited = initialMeeting
+        .copyWith(
+          audience: chosenAudience,
+          serviceGender: gender ?? this.gender.fieldValue,
+        )
+        .withAutoAttendanceSchedule(schedule ?? chosenSchedule);
+    final possibleStudyYears = switch ((
+      studyYear.fieldValue,
+      _onlyStudyYears,
+    )) {
+      (null, final studyYears?) => studyYears,
+      (final studyYear, _) => [studyYear],
+    };
+
+    return possibleStudyYears.any(
+      (studyYear) => _rights.maySave(
+        edited.copyWith(serviceStudyYear: studyYear?.order),
+        saved: savedMeeting,
+      ),
     );
   }
 
-  bool _maySave(Gender gender, MeetingAudience audience) =>
-      switch ((studyYear.fieldValue, _onlyStudyYears)) {
-        (null, final studyYears?) => studyYears,
-        (final studyYear, _) => [studyYear],
-      }.any(
-        (studyYear) => _rights.maySave(
-          initialMeeting.copyWith(
-            audience: audience,
-            serviceStudyYear: studyYear?.order,
-            serviceGender: gender,
-          ),
-          saved: savedMeeting,
-        ),
+  bool _mayStopRecordingsMissingFrom(AutoAttendanceSchedule? schedule) =>
+      _rights.mayStopPunchRecordingsMissingFrom(
+        initialMeeting
+            .copyWith(audience: _chosenAudience)
+            .withAutoAttendanceSchedule(schedule),
+        saved: savedMeeting,
       );
 
   Gender _chooseAllowedGenderOrInitial({Gender? preferred}) => isCreate

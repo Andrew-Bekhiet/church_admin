@@ -12,6 +12,7 @@ import 'package:church_admin/src/features/meetings/application/meeting_edit/meet
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_error.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
+import 'package:church_admin/src/features/meetings/presentation/screens/auto_attendance_fields.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditMeetingFields extends StatelessWidget {
@@ -38,7 +39,7 @@ class EditMeetingFields extends StatelessWidget {
           ),
         ),
         ListenableBuilder(
-          listenable: Listenable.merge([form.studyYear, form.gender]),
+          listenable: form.onValuesChanged,
           builder: (_, _) =>
               AdvancedDropdownField<MeetingAudience, MeetingEditError>(
                 key: EditMeetingFieldsKeys.audience,
@@ -84,6 +85,7 @@ class EditMeetingFields extends StatelessWidget {
           field: form.showsCommunionCheckbox,
           title: texts.recordingCard.showsCommunionCheckbox,
         ),
+        AutoAttendanceFields(form: form),
       ],
     );
   }
