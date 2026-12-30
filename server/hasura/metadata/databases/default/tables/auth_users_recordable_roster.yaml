@@ -1,0 +1,3 @@
+table:
+  name: users_recordable_roster
+  schema: auth

@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/attendance/application/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
 import 'package:church_admin/src/features/attendance/domain/record_attendance_scope.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';

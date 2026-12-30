@@ -1,5 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
-import 'package:church_admin/src/features/data_analysis/data/models/meeting_day_demographic_counts.dart';
+import 'package:church_admin/src/features/data_analysis/data/models/meeting_day.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meeting_attendance_summary.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/meetings_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
@@ -31,9 +31,9 @@ void main() {
   MeetingAttendanceSummary summary(List<DateTime> days) =>
       MeetingAttendanceSummary(
         meeting: meeting,
-        demographics: [
+        days: [
           for (final day in days)
-            MeetingDayDemographicCounts(
+            MeetingDay(
               day: day,
               personsCount: 2,
               servantsCount: 0,
@@ -107,8 +107,8 @@ void main() {
               audience: MeetingAudience.onlyPersons,
               isArchived: false,
             ),
-            demographics: [
-              MeetingDayDemographicCounts(
+            days: [
+              MeetingDay(
                 day: DateTime(2026, 7, 5),
                 personsCount: 1,
                 servantsCount: 0,
