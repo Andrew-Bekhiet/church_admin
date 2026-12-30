@@ -43,6 +43,8 @@ mixin _$Service {
                 other.nextServiceId == _this.nextServiceId) &&
             (identical(other.defaultMeeting, _this.defaultMeeting) ||
                 other.defaultMeeting == _this.defaultMeeting) &&
+            (identical(other.defaultMeetingId, _this.defaultMeetingId) ||
+                other.defaultMeetingId == _this.defaultMeetingId) &&
             (identical(other.color, _this.color) ||
                 other.color == _this.color) &&
             (identical(other.photoUpdatedAt, _this.photoUpdatedAt) ||
@@ -72,7 +74,7 @@ mixin _$Service {
   @override
   int get hashCode {
     final _this = this as Service;
-    return Object.hash(
+    return Object.hashAll([
       runtimeType,
       _this.id,
       _this.name,
@@ -83,6 +85,7 @@ mixin _$Service {
       _this.nextService,
       _this.nextServiceId,
       _this.defaultMeeting,
+      _this.defaultMeetingId,
       _this.color,
       _this.photoUpdatedAt,
       _this.blurhash,
@@ -92,13 +95,13 @@ mixin _$Service {
       _this.lastEdit,
       const DeepCollectionEquality().hash(_this.adminUsers),
       _this.userCanEdit,
-    );
+    ]);
   }
 
   @override
   String toString() {
     final _this = this as Service;
-    return 'Service(id: ${_this.id}, name: ${_this.name}, studyYearFrom: ${_this.studyYearFrom}, studyYearTo: ${_this.studyYearTo}, studyYearFromId: ${_this.studyYearFromId}, studyYearToId: ${_this.studyYearToId}, nextService: ${_this.nextService}, nextServiceId: ${_this.nextServiceId}, defaultMeeting: ${_this.defaultMeeting}, color: ${_this.color}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, classes: ${_this.classes}, groups: ${_this.groups}, meetings: ${_this.meetings}, lastEdit: ${_this.lastEdit}, adminUsers: ${_this.adminUsers}, userCanEdit: ${_this.userCanEdit})';
+    return 'Service(id: ${_this.id}, name: ${_this.name}, studyYearFrom: ${_this.studyYearFrom}, studyYearTo: ${_this.studyYearTo}, studyYearFromId: ${_this.studyYearFromId}, studyYearToId: ${_this.studyYearToId}, nextService: ${_this.nextService}, nextServiceId: ${_this.nextServiceId}, defaultMeeting: ${_this.defaultMeeting}, defaultMeetingId: ${_this.defaultMeetingId}, color: ${_this.color}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, classes: ${_this.classes}, groups: ${_this.groups}, meetings: ${_this.meetings}, lastEdit: ${_this.lastEdit}, adminUsers: ${_this.adminUsers}, userCanEdit: ${_this.userCanEdit})';
   }
 }
 
@@ -118,6 +121,7 @@ abstract mixin class $ServiceCopyWith<$Res> {
     Service? nextService,
     String? nextServiceId,
     Meeting? defaultMeeting,
+    String? defaultMeetingId,
     Color? color,
     DateTime? photoUpdatedAt,
     String? blurhash,
@@ -157,6 +161,7 @@ class _$ServiceCopyWithImpl<$Res> implements $ServiceCopyWith<$Res> {
     Object? nextService = freezed,
     Object? nextServiceId = freezed,
     Object? defaultMeeting = freezed,
+    Object? defaultMeetingId = freezed,
     Object? color = freezed,
     Object? photoUpdatedAt = freezed,
     Object? blurhash = freezed,
@@ -208,6 +213,10 @@ class _$ServiceCopyWithImpl<$Res> implements $ServiceCopyWith<$Res> {
             ? _self.defaultMeeting
             : defaultMeeting // ignore: cast_nullable_to_non_nullable
                   as Meeting?,
+        defaultMeetingId: freezed == defaultMeetingId
+            ? _self.defaultMeetingId
+            : defaultMeetingId // ignore: cast_nullable_to_non_nullable
+                  as String?,
         color: freezed == color
             ? _self.color
             : color // ignore: cast_nullable_to_non_nullable

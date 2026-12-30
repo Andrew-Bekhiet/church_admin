@@ -14,6 +14,8 @@ import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
     as _i45;
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
     as _i6;
+import 'package:church_admin/src/core/services/attendance_export_request.dart'
+    as _i60;
 import 'package:church_admin/src/core/services/connectivity_service.dart'
     as _i51;
 import 'package:church_admin/src/core/services/database/dao_base.dart' as _i44;
@@ -1563,4 +1565,22 @@ class MockFunctionsService extends _i1.Mock implements _i58.FunctionsService {
       ),
     ),
   ) as _i41.Future<String>);
+
+  @override
+  _i41.Future<String> exportAttendance(_i60.AttendanceExportRequest? request) =>
+      (super.noSuchMethod(
+        Invocation.method(#exportAttendance, [request]),
+        returnValue: _i41.Future<String>.value(
+          _i52.dummyValue<String>(
+            this,
+            Invocation.method(#exportAttendance, [request]),
+          ),
+        ),
+        returnValueForMissingStub: _i41.Future<String>.value(
+          _i52.dummyValue<String>(
+            this,
+            Invocation.method(#exportAttendance, [request]),
+          ),
+        ),
+      ) as _i41.Future<String>);
 }

@@ -1,9 +1,11 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
+import 'package:church_admin/src/features/attendance/presentation/widgets/meeting_color_stripe.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_meetings_attendance_analysis.dart';
-import 'package:church_admin/src/features/data_analysis/presentation/widgets/class_attendance_pie_chart.dart';
+import 'package:church_admin/src/features/data_analysis/presentation/widgets/attendance_breakdown_card.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/empty_attendance_message.dart';
 import 'package:church_admin/src/features/data_analysis/presentation/widgets/single_day_kpis_summary_grid.dart';
-import 'package:church_admin/src/features/meetings/presentation/widgets/meeting_avatar.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// Single-day KPIs are roster-derived, so a day with a roster but zero
@@ -19,7 +21,7 @@ class SingleDayAttendanceView extends StatelessWidget {
     final themeData = Theme.of(context);
     final textTheme = themeData.textTheme;
 
-    if (analysis.rosterSize == 0 && analysis.meetings.isEmpty) {
+    if (analysis.counts.expected == 0 && analysis.meetings.isEmpty) {
       return const EmptyAttendanceMessage();
     }
 
@@ -29,10 +31,13 @@ class SingleDayAttendanceView extends StatelessWidget {
       spacing: 8,
       children: [
         SingleDayKpisSummaryGrid(analysis: analysis),
-        if (analysis.hasDemographicBreakdown)
+        for (final breakdown in analysis.breakdowns)
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: ClassAttendancePieChart(analysis: analysis),
+            child: AttendanceBreakdownCard(
+              key: SingleDayAttendanceViewKeys.breakdownFor(breakdown.audience),
+              breakdown: breakdown,
+            ),
           ),
         if (analysis.hasMeetingBreakdown) ...[
           Divider(
@@ -51,13 +56,16 @@ class SingleDayAttendanceView extends StatelessWidget {
             ),
           ),
           for (final summary in analysis.meetings)
-            ListTile(
-              leading: MeetingAvatar(meeting: summary.meeting, radius: 18),
-              title: Text(summary.meeting.name),
-              trailing: Text(
-                summary.totalAttendances.toString(),
-                style: textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.bold,
+            MeetingColorStripe(
+              key: MeetingColorStripeKeys.selfFor(summary.meeting.id),
+              color: summary.meeting.color,
+              child: ListTile(
+                title: Text(summary.meeting.name),
+                trailing: Text(
+                  summary.totalAttendances.toString(),
+                  style: textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
               ),
             ),
@@ -65,4 +73,9 @@ class SingleDayAttendanceView extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class SingleDayAttendanceViewKeys extends WidgetKeys {
+  static Key breakdownFor(AttendanceRosterAudienceView audience) =>
+      ValueKey((SingleDayAttendanceViewKeys, #breakdownFor, audience));
 }

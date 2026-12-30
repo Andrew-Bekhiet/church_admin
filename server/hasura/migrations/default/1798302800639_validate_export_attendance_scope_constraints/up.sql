@@ -1,0 +1,3 @@
+alter table auth.users_admin_on
+validate constraint users_admin_on_service_export_attendance_needs_service_check,
+validate constraint users_admin_on_group_export_attendance_needs_group_check;

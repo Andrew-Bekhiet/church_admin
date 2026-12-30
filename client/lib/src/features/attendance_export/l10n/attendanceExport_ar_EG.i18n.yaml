@@ -1,0 +1,62 @@
+screen:
+  title: تصدير الحضور
+options:
+  audienceTitle: الفئة
+  studyYearsTitle: السنوات الدراسية
+  allStudyYears: الكل
+  genderTitle: النوع
+  audience(context=MeetingAudience, param=audience):
+    onlyPersons: المخدومين
+    onlyServants: الخدام
+    personsAndServants: الكل
+period:
+  label: الفترة
+  range: "من ${start: String}\nإلى ${end: String}"
+forecast:
+  counting: جاري حساب ما سيضمه الملف...
+  separator: "، "
+  heldDays(plural, param=count):
+    one: يوم اجتماع واحد
+    two: يومين اجتماع
+    few: "${count: wholeNumber} أيام اجتماع"
+    other: "${count: wholeNumber} يوم اجتماع"
+  onlyFormerPersons: مخدومين ليسوا في الكشف الآن
+  persons(plural, param=count):
+    zero: بدون مخدومين
+    one: مخدوم واحد
+    two: مخدومَين
+    few: "${count: wholeNumber} مخدومين"
+    many: "${count: wholeNumber} مخدومًا"
+    other: "${count: wholeNumber} مخدوم"
+  servants(plural, param=count):
+    zero: بدون خدام
+    one: خادم واحد
+    two: خادمَين
+    few: "${count: wholeNumber} خدام"
+    many: "${count: wholeNumber} خادمًا"
+    other: "${count: wholeNumber} خادم"
+  uncountedServants: والخدام
+  countFailed: تعذر حساب ما سيضمه الملف
+  countFailedHint: يمكنك التصدير على أي حال
+  periodTooLong: الفترة أطول من سنة
+  periodTooLongHint: اختر فترة لا تزيد عن سنة للمتابعة
+  withoutDays: لا يوجد حضور مسجل في هذه الفترة
+  withoutDaysHint: اختر فترة أخرى للمتابعة
+  withoutPeople: لا يوجد أحد بهذه الاختيارات
+  withoutPeopleFilteredHint: غيّر السنة الدراسية أو النوع للمتابعة
+  start: بدء التصدير
+completed:
+  title: تم تصدير الحضور بنجاح
+  open: فتح الملف
+  share: مشاركة الملف
+  exportAnother: تصدير ملف آخر
+  notOpened: تعذر فتح الملف. تأكد من وجود تطبيق يفتح ملفات Excel، أو شارك الملف.
+failed:
+  title: تعذر تصدير الحضور
+  details(context=AttendanceExportFailure, param=failure):
+    offline: "تحقق من الاتصال بالإنترنت ثم حاول مرة أخرى.\nاختياراتك محفوظة."
+    timedOut: "استغرق تجهيز الملف وقتًا أطول من المسموح.\nاختر فترة أقصر ثم حاول مرة أخرى."
+    permissionDenied: ليس لديك صلاحية تصدير حضور هذا الاجتماع.
+    noAttendanceDays,noMatchingPeople,unknown: حدث خطأ أثناء تجهيز الملف. حاول مرة أخرى.
+  retry: إعادة المحاولة
+  editOptions: تعديل الاختيارات

@@ -1,5 +1,6 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/filter.dart';
 import 'package:church_admin/src/features/advanced_search/domain/models/operators/primitive_operator.dart';
 import 'package:church_admin/src/features/entity_kit/application/viewable_object_list_controller.dart';
@@ -40,6 +41,7 @@ class ServiceAdminScopeFields extends ConsumerWidget {
         Expanded(
           flex: 3,
           child: ObjectSelectionField(
+            key: ValueKey(userAdminScope.studyYear?.order),
             listController: (searchQuery) => ViewableObjectListController(
               objectsPaginatableStream: databaseService.metadata.studyYears
                   .streamAll(
@@ -60,9 +62,11 @@ class ServiceAdminScopeFields extends ConsumerWidget {
                     ]),
                   ),
             ),
-            builder: (_, state) => state.value != null
-                ? Text(state.value?.name ?? '')
-                : Text(texts.serviceScopeFields.allStudyYearsInService),
+            builder: (_, state) => Text(
+              state.value?.name ??
+                  texts.serviceScopeFields.allStudyYearsInService,
+              key: ServiceAdminScopeFieldsKeys.studyYearLabel,
+            ),
             initialValue: userAdminScope.studyYear,
             dialogFieldLabel: texts.serviceScopeFields.studyYear,
             decoration: const InputDecoration(labelText: ''),
@@ -89,4 +93,11 @@ class ServiceAdminScopeFields extends ConsumerWidget {
       ],
     );
   }
+}
+
+abstract final class ServiceAdminScopeFieldsKeys extends WidgetKeys {
+  static const Key studyYearLabel = ValueKey((
+    ServiceAdminScopeFieldsKeys,
+    #studyYearLabel,
+  ));
 }

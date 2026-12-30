@@ -98,6 +98,48 @@ final class AttendanceDateChange extends AttendanceAnalyticsEvent {
   }) : date = day.toIso8601String().split('T').first;
 }
 
+final class AttendanceViewOnlyShow extends AttendanceAnalyticsEvent {
+  final AttendanceRecordingMode reason;
+  final int daysAgo;
+
+  @override
+  String get objectAction => 'view_only_show';
+
+  @override
+  Json get properties => {
+    ...super.properties,
+    'reason': reason.name,
+    'days_ago': daysAgo,
+  };
+
+  AttendanceViewOnlyShow(
+    super.meeting, {
+    required this.reason,
+    required DateTime day,
+  }) : daysAgo = day.daysAgoInCairo;
+}
+
+final class AttendanceOldDayEditingToggle extends AttendanceAnalyticsEvent {
+  final bool isOn;
+  final int daysAgo;
+
+  @override
+  String get objectAction => 'old_day_editing_toggle';
+
+  @override
+  Json get properties => {
+    ...super.properties,
+    'is_on': isOn,
+    'days_ago': daysAgo,
+  };
+
+  AttendanceOldDayEditingToggle(
+    super.meeting, {
+    required this.isOn,
+    required DateTime day,
+  }) : daysAgo = day.daysAgoInCairo;
+}
+
 final class AttendanceAudienceViewToggle extends AttendanceAnalyticsEvent {
   final AttendanceRosterAudienceView audienceView;
 
@@ -174,7 +216,6 @@ sealed class AttendanceSortingAnalyticsEvent extends AttendanceAnalyticsEvent {
     AttendanceSortingByTime() => 'attendanceTime',
     AttendanceSortingByStreak() => 'streak',
     AttendanceSortingByLastAttendanceTime() => 'lastAttendanceTime',
-    AttendanceSortingByStudyYear() => 'studyYear',
     _ => 'id',
   };
 
@@ -220,8 +261,8 @@ final class AttendanceGroupingToggle extends AttendanceAnalyticsEvent {
 }
 
 final class AttendanceSectionToggle extends AttendanceAnalyticsEvent {
+  final AttendanceRosterSection section;
   final bool isCollapsed;
-  final int sectionPersonCount;
 
   @override
   String get objectAction => 'section_toggle';
@@ -230,13 +271,17 @@ final class AttendanceSectionToggle extends AttendanceAnalyticsEvent {
   Json get properties => {
     ...super.properties,
     'is_collapsed': isCollapsed,
-    'section_person_count': sectionPersonCount,
+    'section_person_count': section.entries.length,
+    'audience_view': section.ofServants
+        ? AttendanceRosterAudienceView.servants.name
+        : AttendanceRosterAudienceView.persons.name,
+    'has_study_year': section.studyYear != null,
   };
 
   AttendanceSectionToggle(
     super.meeting, {
+    required this.section,
     required this.isCollapsed,
-    required this.sectionPersonCount,
   });
 }
 

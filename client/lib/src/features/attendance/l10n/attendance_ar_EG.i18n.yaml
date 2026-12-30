@@ -6,6 +6,7 @@ failure:
   attendanceNotSaved: تعذر حفظ الحضور، حاول مرة أخرى
   timeInFuture: لا يمكن تسجيل الحضور في وقت لم يأت بعد
   communionNotSaved: تعذر حفظ التناول، حاول مرة أخرى
+  recordingRightLost: لم تعد لديك صلاحية تسجيل الحضور
   communionSettingNotChanged: تعذر تغيير إعداد تسجيل التناول، حاول مرة أخرى
 undo:
   action: تراجع
@@ -21,17 +22,34 @@ presence(context=AttendancePresenceFilter, param=filter):
 audience(context=AttendanceRosterAudienceView, param=audience):
   persons: المخدومين
   servants: الخدام
+wholeScopeServants(context=WholeScope, param=scope):
+  service: خدام كل السنوات
+  group: خدام المجموعة
 groupedRoster:
   noStudyYear: بدون سنة دراسية
+servedStudyYears:
+  alsoIn: "أيضًا في ${name: String}"
+  count(plural, param=count):
+    few: "يخدم ${count: wholeNumber} سنوات"
+    other: "يخدم ${count: wholeNumber} سنة"
 loadedView:
   loadFailed: تعذر تحميل قائمة الحضور
-  retry: إعادة المحاولة
   noPersons: لا يوجد مخدومين
+  oldDayEditingStarted: يمكنك الآن تعديل حضور هذا اليوم
+rosterRow:
+  openDetailsHint: فتح البيانات
+viewOnlyChip:
+  label: للعرض
+  withoutRight: للعرض فقط، ليست لديك صلاحية تسجيل الحضور
+  oldDay: "للعرض فقط. للتعديل، اختر «@:attendance.overflowMenu.startOldDayEditing» من القائمة"
 appBar:
   analysisTitle: "احصائيات ${meetingName: String}"
 overflowMenu:
+  startOldDayEditing: تعديل حضور هذا اليوم
+  endOldDayEditing: إنهاء التعديل
   recordCommunion: تسجيل التناول
   recordCommunionHint: بجانب الحضور لهذا الاجتماع
+  recordCommunionNeedsEditing: "اختر «@:attendance.overflowMenu.startOldDayEditing» أولًا لتغييره"
   groupByStudyYear: تقسيم حسب السنة الدراسية
   sortBy: ترتيب حسب
   sortByName: الاسم
@@ -42,6 +60,7 @@ overflowMenu:
   streakWindow: فترة المواظبة وتاريخ آخر الحضور
   days: "${days: wholeNumber} يوم"
   analysis: احصائيات الحضور
+  exportAttendance: تصدير الحضور
 searchBar:
   hint: بحث بالاسم أو رقم الهاتف ...
 communionToggle:
@@ -53,9 +72,16 @@ meetingPicker:
   empty: لا توجد اجتماعات
 groupHeader:
   counts: "${present: wholeNumber} حاضر | ${absent: wholeNumber} غائب | ${total: wholeNumber} الكل"
-personCard:
+  countsBeforeRecordsArrive: "– حاضر | – غائب | ${total: wholeNumber} الكل"
+presenceToggle:
   label: حضور
   semantics: "حضور ${name: String}"
+presenceMark:
+  absent: غائب
+  presentAt: "حاضر، ${time: String}"
+communionMark:
+  taken: تناول
+  notRecorded: لم يُسجَّل تناول
 trackRecord:
   absence: "غياب ${count: wholeNumber} مرة"
   today: اليوم

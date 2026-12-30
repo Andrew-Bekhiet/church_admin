@@ -21,11 +21,14 @@ void main() {
 
   late List<Person?> changes;
 
+  late FakeLoggingService logging;
+
   setUp(() {
+    logging = FakeLoggingService();
     changes = [];
     initGlobalProviderContainer([
       featureFlagsRepoProvider.overrideWithValue(FakeFeatureFlagsRepo()),
-      loggingServiceProvider.overrideWithValue(FakeLoggingService()),
+      loggingServiceProvider.overrideWithValue(logging),
     ]);
   });
 
@@ -66,12 +69,14 @@ void main() {
     await tester.pumpAndSettle();
   }
 
-  testWidgets('a failed creation of a custom object shows the error', (
-    tester,
-  ) async {
+  testWidgets('a failed creation of a custom object shows the error and is '
+      'reported without the typed name', (tester) async {
     await createCustomNamed(tester, (_) => Future.error(Exception('offline')));
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
+    final report = logging.reportedErrors.single;
+    expect(report.data, {'objectType': 'Person'});
+    expect('${report.message} ${report.error}', isNot(contains(newName)));
   });
 
   testWidgets('a failed creation of a custom object leaves the value '

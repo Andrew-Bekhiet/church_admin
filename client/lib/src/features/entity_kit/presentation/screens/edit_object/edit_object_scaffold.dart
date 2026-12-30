@@ -1,31 +1,28 @@
 import 'dart:async';
 
-import 'package:advanced_forms/advanced_forms.dart';
 import 'package:church_admin/src/core/analytics/application/services/analytics_service.dart';
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart';
 import 'package:church_admin/src/core/logging/domain/models/log_record.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
+import 'package:church_admin/src/core/utils/change_report.dart';
 import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_form_controller.dart';
 import 'package:church_admin/src/features/entity_kit/application/object_edit/object_save_cubit.dart';
-import 'package:church_admin/src/features/entity_kit/domain/models/to_json.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_with_id_and_image.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_edit_error.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
-import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_progress.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/discard_changes_guard.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_delete_button.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_button.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_progress_message.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/screens/edit_object/object_save_progress_snack_bar.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/utils/save_error_dialog.dart';
-import 'package:church_admin/src/features/entity_kit/presentation/widgets/discard_changes_dialog.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_photo_field.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/form_fields/advanced_text_input.dart';
 import 'package:church_admin/src/features/entity_kit/presentation/widgets/move_out_of_sight_confirmation_dialog.dart';
-import 'package:collection/collection.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:material_symbols_icons/material_symbols_icons.dart';
+import 'package:church_admin/src/features/entity_kit/presentation/widgets/saved_message.dart';
+import 'package:church_admin/src/features/entity_kit/utils/focus_first_invalid_field.dart';
 import 'package:material_ui/material_ui.dart';
 
 class EditObjectScaffold<T extends ViewableWithIDAndImage>
@@ -57,24 +54,17 @@ class EditObjectScaffold<T extends ViewableWithIDAndImage>
 
 class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     extends State<EditObjectScaffold<T>> {
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>? _progressSnackBar;
-
   ObjectFormController<T> get _form => widget.form;
 
   T get _editedEntity => _form.savedObject ?? _form.initialDraft;
 
   @override
   Widget build(BuildContext context) {
-    return BlocListener<ObjectSaveCubit<T>, ObjectSaveProgress>(
-      bloc: widget.saveCubit,
-      listener: (_, progress) => _showSaveProgressWhileSaving(progress),
-      child: ValueListenableBuilder<AdvancedFormState>(
-        valueListenable: _form,
-        builder: (_, formState, scaffold) => PopScope(
-          canPop: !formState.wasModified,
-          onPopInvokedWithResult: _confirmExit,
-          child: scaffold ?? const SizedBox.shrink(),
-        ),
+    return ObjectSaveProgressSnackBar(
+      progress: widget.saveCubit,
+      child: DiscardChangesGuard(
+        form: _form,
+        editedEntity: () => _editedEntity,
         child: Scaffold(
           body: CustomScrollView(
             slivers: [
@@ -149,31 +139,6 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     );
   }
 
-  void _showSaveProgressWhileSaving(ObjectSaveProgress progress) {
-    switch (progress) {
-      case NotSavingObject() || AwaitingObjectMoveConfirmation():
-        _progressSnackBar?.close();
-        _progressSnackBar = null;
-
-      case DeletingObject() || SavingObject() || UploadingObjectPhoto():
-        _progressSnackBar ??= _replaceSnackBarsWithSaveProgress();
-    }
-  }
-
-  ScaffoldFeatureController<SnackBar, SnackBarClosedReason>
-  _replaceSnackBarsWithSaveProgress() {
-    final messenger = ScaffoldMessenger.of(context)
-      ..clearSnackBars()
-      ..removeCurrentSnackBar();
-
-    return messenger.showSnackBar(
-      SnackBar(
-        duration: const Duration(minutes: 30),
-        content: ObjectSaveProgressMessage(progress: widget.saveCubit),
-      ),
-    );
-  }
-
   Future<void> _save() async {
     final texts = Translations.of(context).entityKit;
     final outcome = await widget.saveCubit.submit(
@@ -203,7 +168,7 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
             LogRecord(
               error: error,
               stackTrace: stackTrace,
-              data: {'objectType': '$T', 'newObject': _reportable(object)},
+              data: object.identifyForReport(),
             ),
           ),
         );
@@ -223,11 +188,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {
-              'objectType': '$T',
-              'initialObject': _reportable(_form.savedObject),
-              'newObject': _reportable(attemptedObject),
-            },
+            data: attemptedObject.describeChangeForReport(
+              from: _form.savedObject,
+            ),
           ),
         );
 
@@ -251,17 +214,13 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
   }
 
   void _focusFirstInvalidField() {
-    final invalidFields = _form.value.allFields
-        .where((field) => field.value.isInvalid)
-        .toList();
-    final firstInvalidField = invalidFields.firstOrNull;
-    if (firstInvalidField == null) return;
+    final invalidFieldCount = _form.countInvalidFieldsAndFocusFirstIfAny();
+    if (invalidFieldCount == 0) return;
 
-    firstInvalidField.focus();
     AnalyticsService.I.track(
       FirstInvalidFieldFocus(
         _editedEntity,
-        invalidFieldCount: invalidFields.length,
+        invalidFieldCount: invalidFieldCount,
       ),
     );
   }
@@ -275,13 +234,9 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Row(
-          children: [
-            Expanded(
-              child: Text(message, key: EditObjectScaffoldKeys.savedMessage),
-            ),
-            Icon(Symbols.done, color: Theme.of(context).primaryIconTheme.color),
-          ],
+        content: SavedMessage(
+          message,
+          key: EditObjectScaffoldKeys.savedMessage,
         ),
       ),
     );
@@ -296,28 +251,6 @@ class _EditObjectScaffoldState<T extends ViewableWithIDAndImage>
     if (movedOutOfSight) {
       WidgetsBinding.instance.addPostFrameCallback((_) => navigator.pop());
     }
-  }
-
-  Future<void> _confirmExit(bool didPop, Object? result) async {
-    if (didPop) return;
-
-    await DiscardChangesDialog.popAfterConfirmingDiscard(
-      context,
-      wasModified: _form.wasModified,
-      editedEntity: () => _editedEntity,
-      result: result,
-    );
-  }
-
-  Object? _reportable(T? object) => switch (object) {
-    final ToJson serializable => serializable.toJson(),
-    _ => object?.id,
-  };
-
-  @override
-  void dispose() {
-    _progressSnackBar?.close();
-    super.dispose();
   }
 }
 

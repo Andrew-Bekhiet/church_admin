@@ -1,3 +1,4 @@
+import 'package:clock/clock.dart';
 import 'package:equatable/equatable.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -11,17 +12,17 @@ sealed class DateTimeRangePreset with Equatable {
 }
 
 sealed class _PastDateTimeRangePreset extends DateTimeRangePreset {
-  final DateTime today = DateUtils.dateOnly(DateTime.now());
+  final DateTime today = DateUtils.dateOnly(clock.now());
 
   @override
   DateTimeRange get range => DateTimeRange(
-    start: today.subtract(duration),
+    start: DateUtils.addDaysToDate(today, -duration.inDays),
     end: today,
   );
 }
 
 final class TodayDateTimeRangePreset extends DateTimeRangePreset {
-  final DateTime today = DateUtils.dateOnly(DateTime.now());
+  final DateTime today = DateUtils.dateOnly(clock.now());
 
   @override
   Duration get duration => const Duration(days: 1);
@@ -30,6 +31,19 @@ final class TodayDateTimeRangePreset extends DateTimeRangePreset {
   /// the degenerate range [today, today].
   @override
   DateTimeRange get range => DateTimeRange(start: today, end: today);
+}
+
+final class SingleDayDateTimeRangePreset extends DateTimeRangePreset {
+  final DateTime day;
+
+  @override
+  Duration get duration => const Duration(days: 1);
+
+  @override
+  DateTimeRange get range => DateTimeRange(start: day, end: day);
+
+  SingleDayDateTimeRangePreset({required DateTime day})
+    : day = DateUtils.dateOnly(day);
 }
 
 final class PastMonthDateTimeRangePreset extends _PastDateTimeRangePreset {

@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 class FakeStudyYearsDAO extends Fake implements StudyYearsDAO {
   List<StudyYear> studyYears;
+  Stream<List<Filter>>? requestedFilters;
 
   FakeStudyYearsDAO({this.studyYears = const []});
 
@@ -19,12 +20,16 @@ class FakeStudyYearsDAO extends Fake implements StudyYearsDAO {
     Stream<List<OrderBy>>? orderBy,
     Stream<FieldMetadata?>? secondLineField,
     int? overrideTotalLimit,
-  }) => PaginatableStream.simple(
-    factory: (_) => Stream.value(
-      PaginatableStreamResponse(
-        data: studyYears,
-        totalCount: studyYears.length,
+  }) {
+    requestedFilters = where;
+
+    return PaginatableStream.simple(
+      factory: (_) => Stream.value(
+        PaginatableStreamResponse(
+          data: studyYears,
+          totalCount: studyYears.length,
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

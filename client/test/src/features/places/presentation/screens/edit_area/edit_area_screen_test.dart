@@ -83,19 +83,23 @@ void main() {
     expect(harness.routeStack, [const HomeScreenRoute()]);
   });
 
-  testWidgets('a failed save reports the error and stays on the editor', (
-    tester,
-  ) async {
+  testWidgets('a failed save reports the names of the changed fields without '
+      'their values, and stays on the editor', (tester) async {
     harness.areasDAO.saveError = Exception('offline');
     await harness.open(
       tester,
       const EditAreaRoute(intent: UpdateArea(area: storedArea)),
     );
 
+    await tester.enterText(harness.nameField, 'شبرا الخيمة');
     await harness.tapSave(tester);
     await tester.pumpAndSettle();
 
-    expect(harness.logging.reportedErrors, hasLength(1));
+    expect(harness.logging.reportedErrors.single.data, {
+      'objectType': 'Area',
+      'objectId': storedArea.id,
+      'changedFields': ['name'],
+    });
     expect(find.byType(CAErrorDialog), findsOneWidget);
   });
 
@@ -241,6 +245,26 @@ void main() {
 
     expect(harness.areasDAO.deletedIds, [storedArea.id]);
     expect(harness.routeStack, [const HomeScreenRoute()]);
+  });
+
+  testWidgets('a failed deletion reports only the area type and ID', (
+    tester,
+  ) async {
+    harness.areasDAO.deleteError = Exception('offline');
+    await harness.open(
+      tester,
+      const EditAreaRoute(intent: UpdateArea(area: storedArea)),
+    );
+
+    await tester.tap(find.byKey(ObjectDeleteButtonKeys.deleteButton));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(ConfirmationDialogKeys.confirmButton));
+    await tester.pumpAndSettle();
+
+    expect(harness.logging.reportedErrors.single.data, {
+      'objectType': 'Area',
+      'objectId': storedArea.id,
+    });
   });
 
   testWidgets("the area's color leaves the screen in the app's theme", (

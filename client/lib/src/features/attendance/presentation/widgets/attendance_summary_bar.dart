@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/attendance/application/attendance_presence_filter.dart';
 import 'package:church_admin/src/features/attendance/presentation/widgets/attendance_summary_segment.dart';
 import 'package:material_ui/material_ui.dart';
@@ -6,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 const double kAttendanceSummaryHeight = 48;
 
 class AttendanceSummaryBar extends StatelessWidget {
-  final int presentCount;
-  final int absentCount;
+  final int? presentCount;
+  final int? absentCount;
   final int totalCount;
   final AttendancePresenceFilter filter;
   final ValueChanged<AttendancePresenceFilter> onFilterTapped;
@@ -39,6 +40,9 @@ class AttendanceSummaryBar extends StatelessWidget {
             children: [
               Expanded(
                 child: AttendanceSummarySegment(
+                  key: AttendanceSummaryBarKeys.segmentFor(
+                    AttendancePresenceFilter.present,
+                  ),
                   label: Translations.of(context).attendance
                       .presence(filter: .present),
                   count: presentCount,
@@ -54,6 +58,9 @@ class AttendanceSummaryBar extends StatelessWidget {
               ),
               Expanded(
                 child: AttendanceSummarySegment(
+                  key: AttendanceSummaryBarKeys.segmentFor(
+                    AttendancePresenceFilter.absent,
+                  ),
                   label: Translations.of(context).attendance
                       .presence(filter: .absent),
                   count: absentCount,
@@ -69,6 +76,9 @@ class AttendanceSummaryBar extends StatelessWidget {
               ),
               Expanded(
                 child: AttendanceSummarySegment(
+                  key: AttendanceSummaryBarKeys.segmentFor(
+                    AttendancePresenceFilter.all,
+                  ),
                   label: Translations.of(context).attendance
                       .presence(filter: .all),
                   count: totalCount,
@@ -82,4 +92,9 @@ class AttendanceSummaryBar extends StatelessWidget {
       ),
     );
   }
+}
+
+abstract final class AttendanceSummaryBarKeys extends WidgetKeys {
+  static Key segmentFor(AttendancePresenceFilter filter) =>
+      ValueKey((AttendanceSummaryBarKeys, #segmentFor, filter));
 }

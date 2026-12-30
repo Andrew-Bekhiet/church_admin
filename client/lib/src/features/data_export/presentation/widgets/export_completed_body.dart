@@ -1,4 +1,6 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
+import 'package:church_admin/src/features/data_export/presentation/widgets/export_outcome_body.dart';
 import 'package:material_symbols_icons/material_symbols_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,41 +16,30 @@ class ExportCompletedBody extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final texts = Translations.of(context).dataExport;
-    final theme = Theme.of(context);
-    final colorScheme = theme.colorScheme;
+    final texts = Translations.of(context).dataExport.completed;
 
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 24),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          spacing: 16,
-          children: [
-            Icon(
-              Symbols.check_circle,
-              size: 80,
-              color: colorScheme.primary,
-            ),
-            Text(
-              texts.completed.title,
-              style: theme.textTheme.headlineSmall,
-              textAlign: TextAlign.center,
-            ),
-            const SizedBox(height: 8),
-            FilledButton.icon(
-              onPressed: onDownload,
-              icon: const Icon(Symbols.open_in_new),
-              label: Text(texts.completed.openFileButton),
-            ),
-            OutlinedButton(
-              onPressed: onDismiss,
-              child: Text(texts.completed.backToSavedFilesButton),
-            ),
-          ],
+    return ExportOutcomeBody(
+      icon: Symbols.check_circle,
+      iconColor: ColorScheme.of(context).primary,
+      title: texts.title,
+      actions: [
+        FilledButton.icon(
+          key: ExportCompletedBodyKeys.open,
+          onPressed: onDownload,
+          icon: const Icon(Symbols.open_in_new),
+          label: Text(texts.openFileButton),
         ),
-      ),
+        OutlinedButton(
+          key: ExportCompletedBodyKeys.dismiss,
+          onPressed: onDismiss,
+          child: Text(texts.backToSavedFilesButton),
+        ),
+      ],
     );
   }
+}
+
+abstract final class ExportCompletedBodyKeys extends WidgetKeys {
+  static const Key open = ValueKey((ExportCompletedBodyKeys, #open));
+  static const Key dismiss = ValueKey((ExportCompletedBodyKeys, #dismiss));
 }

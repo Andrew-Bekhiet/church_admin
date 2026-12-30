@@ -1,11 +1,14 @@
 import 'dart:async';
 
+import 'package:church_admin/src/core/services/attendance_export_request.dart';
 import 'package:church_admin/src/core/services/secrets/secrets_service.dart';
 import 'package:church_admin/src/features/user_management/domain/create_user_request.dart';
 import 'package:cloud_functions/cloud_functions.dart';
 import 'package:dio/dio.dart';
 
 class FunctionsService {
+  static const Duration _attendanceExportTimeout = Duration(minutes: 3);
+
   final Dio _dio;
   final SecretsService _secretsService;
   final FirebaseFunctions _firebaseFunctions;
@@ -162,12 +165,25 @@ class FunctionsService {
       'groupsIds': groupsIds,
     });
 
-    if (response.data case {'downloadUrl': final String downloadUrl}) {
+    return _downloadUrlIn(response.data);
+  }
+
+  Future<String> exportAttendance(AttendanceExportRequest request) async {
+    final response = await httpsCallable(
+      'exportAttendance',
+      options: HttpsCallableOptions(timeout: _attendanceExportTimeout),
+    ).call<Object?>(request.toJson());
+
+    return _downloadUrlIn(response.data);
+  }
+
+  String _downloadUrlIn(Object? exportResponse) {
+    if (exportResponse case {'downloadUrl': final String downloadUrl}) {
       return downloadUrl;
     }
 
     throw Exception(
-      'Failed to parse export data response, expected Map<String, dynamic> got ${response.data}',
+      'Failed to parse export data response, expected Map<String, dynamic> got $exportResponse',
     );
   }
 }

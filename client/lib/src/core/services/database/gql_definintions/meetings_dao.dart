@@ -4,10 +4,14 @@ import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/creatable_dao.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/updatable_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attendee_demographic_days.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendance_analysis_queries.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendee_demographic_day.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_all_config.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/stream_count_config.dart';
@@ -28,6 +32,8 @@ class MeetingsDAO extends DAOBase<Meeting>
         CreatableDAO<Meeting>,
         UpdatableDAO<Meeting>,
         AttendanceAnalysisQueries {
+  static const int _listedMeetingsLimit = 500;
+
   @override
   late final StreamAllConfig<Meeting> baseStreamAllConfig =
       const StreamAllConfig(
@@ -60,6 +66,18 @@ class MeetingsDAO extends DAOBase<Meeting>
 
   MeetingsDAO({required super.db}) : super(fromJson: Meeting.fromJson);
 
+  PaginatableStreamBase<Meeting> streamAllInListingOrder() =>
+      streamAllWithConfig(
+        streamAllConfig: baseStreamAllConfig.copyWith(
+          transformRequest: (request) =>
+              Variables_Subscription_watchAllMeetings(
+                orderBy: MeetingsListingOrder.forMeetings,
+                limit: request.pageSize + 1,
+              ).toJson(),
+        ),
+        overrideTotalLimit: _listedMeetingsLimit,
+      );
+
   Json _streamSingleByIdVarsConstructor({required UuidValue id}) =>
       Variables_Subscription_watchMeeting(id: id).toJson();
 
@@ -76,9 +94,9 @@ class MeetingsDAO extends DAOBase<Meeting>
     $set: newObject.toUpdateInput(oldMeeting: oldObject),
   ).toJson();
 
-  Future<Meeting?> archiveMeeting({
+  Future<Meeting?> changeArchived({
     required String meetingId,
-    bool isArchived = true,
+    required bool isArchived,
   }) {
     return graphQLClient.mutateAndReturnParsedNullable(
       MutationOptions(
@@ -118,9 +136,15 @@ class MeetingsDAO extends DAOBase<Meeting>
       ),
     );
 
-    return result.historyMeetingRoster
-        .map(MeetingRosterEntry.fromQueryResult)
-        .toList();
+    final studyYearsByOrder = result.studyYears.byOrder;
+
+    return [
+      for (final row in result.historyMeetingRoster)
+        MeetingRosterEntry.fromQueryResult(
+          row,
+          studyYearsByOrder: studyYearsByOrder,
+        ),
+    ];
   }
 
   Stream<List<AttendanceRecord>> streamAttendanceHistory({
@@ -219,6 +243,7 @@ class MeetingsDAO extends DAOBase<Meeting>
         variables: Variables_Query_personMeetings(
           personId: personId.toUuid(),
           where: where,
+          orderBy: MeetingsListingOrder.forRoster,
         ).toJson(),
         parserFn: Query_personMeetings.fromJson,
       ),
@@ -277,5 +302,26 @@ class MeetingsDAO extends DAOBase<Meeting>
         );
       },
     );
+  }
+
+  Future<List<AttendeeDemographicDay>> getAttendeeDemographicDays(
+    Meeting meeting,
+  ) async {
+    final result = await graphQLClient.queryAndReturnParsed(
+      QueryOptions(
+        document: documentNodeQueryattendeeDemographicDays,
+        operationName: 'attendeeDemographicDays',
+        variables: Variables_Query_attendeeDemographicDays(
+          meetingId: meeting.id.toUuid(),
+        ).toJson(),
+        parserFn: Query_attendeeDemographicDays.fromJson,
+      ),
+    );
+
+    return [
+      for (final row in result.historyMeetingDays)
+        if (row.day case final day?)
+          AttendeeDemographicDay.fromQueryResult(day, row),
+    ];
   }
 }

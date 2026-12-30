@@ -93,7 +93,10 @@ export async function seedSmallChurch(): Promise<SeededChurch> {
   await linkPersonToUser(await seedPersonInFamily(), unapprovedServant.uid);
   const unsendablePermissionIds = [
     await seedServantAssignment(unapprovedServant.uid, { serviceId }),
-    await seedServantAssignment(servantUser.uid, { serviceId, serviceStudyYear: KG_1_STUDY_YEAR_ORDER }),
+    await seedServantAssignment(servantUser.uid, {
+      serviceId: await seedServiceForYears(4, 6),
+      serviceStudyYear: KG_1_STUDY_YEAR_ORDER,
+    }),
     await seedServantAssignment(servantUser.uid, { areaId: await seedArea() }),
   ];
   const priest = await seedApprovedUserWithAPersonHolding(["readAllData", "writeAllData", "manageAllUsers"]);

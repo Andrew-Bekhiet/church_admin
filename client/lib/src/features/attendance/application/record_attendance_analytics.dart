@@ -8,6 +8,7 @@ import 'package:church_admin/src/features/attendance/application/record_attendan
 import 'package:church_admin/src/features/attendance/application/undo_tracking_attendance_presenter.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_mark_state.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_record.dart';
+import 'package:church_admin/src/features/attendance/domain/models/attendance_recording_mode.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
 import 'package:church_admin/src/features/attendance/domain/models/meeting_roster_entry.dart';
@@ -28,9 +29,6 @@ class RecordAttendanceAnalytics {
       return;
     }
 
-    if (next.audienceView != previous.audienceView) {
-      yield AttendanceAudienceViewToggle(meeting, next.audienceView);
-    }
     if (next.grouping != previous.grouping) {
       yield AttendanceGroupingToggle(meeting, next.grouping);
     }
@@ -62,6 +60,9 @@ class RecordAttendanceAnalytics {
 
   final AnalyticsService _analyticsService;
 
+  (String meetingId, DateTime day)? _currentRoster;
+  AttendanceRecordingMode? _trackedViewOnlyReason;
+
   RecordAttendanceAnalytics(this._analyticsService);
 
   void track(AttendanceAnalyticsEvent event) => _analyticsService.track(event);
@@ -70,10 +71,35 @@ class RecordAttendanceAnalytics {
     RecordAttendanceState previous,
     RecordAttendanceLoaded next,
   ) {
-    if (previous is! RecordAttendanceLoaded) return;
-
-    _rosterChangesBetween(previous, next).forEach(track);
+    if (previous is RecordAttendanceLoaded) {
+      _rosterChangesBetween(previous, next).forEach(track);
+    }
+    _maybeTrackViewOnlyShow(next);
   }
+
+  void _maybeTrackViewOnlyShow(RecordAttendanceLoaded roster) {
+    final RecordAttendanceLoaded(:meeting, :selectedDate, :mode) = roster;
+    final rosterIdentity = (meeting.id, selectedDate);
+    if (rosterIdentity != _currentRoster) {
+      _currentRoster = rosterIdentity;
+      _trackedViewOnlyReason = null;
+    }
+
+    if (roster.rosterStatus != RosterStatus.ready ||
+        mode.canRecordAttendance ||
+        mode == _trackedViewOnlyReason) {
+      return;
+    }
+
+    _trackedViewOnlyReason = mode;
+    track(AttendanceViewOnlyShow(meeting, reason: mode, day: selectedDate));
+  }
+
+  void trackOldDayEditing(
+    Meeting meeting, {
+    required bool isOn,
+    required DateTime day,
+  }) => track(AttendanceOldDayEditingToggle(meeting, isOn: isOn, day: day));
 
   void maybeTrackDateChange(RecordAttendanceState roster, DateTime day) {
     if (roster is! RecordAttendanceLoaded) return;

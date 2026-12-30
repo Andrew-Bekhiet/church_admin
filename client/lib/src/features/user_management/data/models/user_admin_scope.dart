@@ -25,6 +25,8 @@ class UserAdminScope<T extends ViewableWithID> {
           canManageUsers: adminOnData.serviceAdminOnUsers ?? false,
           canWriteData: adminOnData.serviceAllowEdit ?? false,
           canExportData: adminOnData.serviceAllowExport ?? false,
+          canExportAttendance:
+              adminOnData.serviceAllowExportAttendance ?? false,
           canWriteRelatedFamilies:
               adminOnData.serviceWriteRelatedFamilies ?? false,
           canRecordAttendance:
@@ -41,6 +43,7 @@ class UserAdminScope<T extends ViewableWithID> {
           canManageUsers: adminOnData.groupAdminOnUsers ?? false,
           canWriteData: adminOnData.groupAllowEdit ?? false,
           canExportData: adminOnData.groupAllowExport ?? false,
+          canExportAttendance: adminOnData.groupAllowExportAttendance ?? false,
           canWriteRelatedFamilies:
               adminOnData.groupWriteRelatedFamilies ?? false,
           canRecordAttendance: adminOnData.groupAllowRecordAttendance ?? false,
@@ -58,6 +61,7 @@ class UserAdminScope<T extends ViewableWithID> {
   final bool canWriteData;
   final bool canExportData;
   final bool? canWriteRelatedFamilies;
+  final bool? canExportAttendance;
   final bool? canRecordAttendance;
   final bool? canRecordServantsAttendance;
 
@@ -71,6 +75,7 @@ class UserAdminScope<T extends ViewableWithID> {
     required this.canExportData,
     this.gender = Gender.any,
     this.canWriteRelatedFamilies,
+    this.canExportAttendance,
     this.canRecordAttendance,
     this.canRecordServantsAttendance,
     this.studyYear,
@@ -83,6 +88,7 @@ class UserAdminScope<T extends ViewableWithID> {
     bool? canWriteData,
     bool? canExportData,
     bool? canWriteRelatedFamilies,
+    bool? canExportAttendance,
     bool? canRecordAttendance,
     bool? canRecordServantsAttendance,
   }) {
@@ -96,6 +102,7 @@ class UserAdminScope<T extends ViewableWithID> {
       canExportData: canExportData ?? this.canExportData,
       canWriteRelatedFamilies:
           canWriteRelatedFamilies ?? this.canWriteRelatedFamilies,
+      canExportAttendance: canExportAttendance ?? this.canExportAttendance,
       canRecordAttendance: canRecordAttendance ?? this.canRecordAttendance,
       canRecordServantsAttendance:
           canRecordServantsAttendance ?? this.canRecordServantsAttendance,
@@ -122,6 +129,7 @@ class UserAdminScope<T extends ViewableWithID> {
           serviceAdminOnUsers: canManageUsers,
           serviceAllowEdit: canWriteData,
           serviceAllowExport: canExportData,
+          serviceAllowExportAttendance: canExportAttendance,
           serviceWriteRelatedFamilies: canWriteRelatedFamilies,
           serviceAllowRecordAttendance: canRecordAttendance,
           serviceAllowRecordServantsAttendance: canRecordServantsAttendance,
@@ -136,6 +144,7 @@ class UserAdminScope<T extends ViewableWithID> {
           groupAdminOnUsers: canManageUsers,
           groupAllowEdit: canWriteData,
           groupAllowExport: canExportData,
+          groupAllowExportAttendance: canExportAttendance,
           groupWriteRelatedFamilies: canWriteRelatedFamilies,
           groupAllowRecordAttendance: canRecordAttendance,
           groupAllowRecordServantsAttendance: canRecordServantsAttendance,

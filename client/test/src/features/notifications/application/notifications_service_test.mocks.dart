@@ -6,15 +6,17 @@
 // ignore_for_file: no_leading_underscores_for_library_prefixes
 
 import 'dart:async' as _i38;
-import 'dart:convert' as _i63;
+import 'dart:convert' as _i64;
 import 'dart:io' as _i36;
-import 'dart:typed_data' as _i62;
+import 'dart:typed_data' as _i63;
 
 import 'package:bloc/bloc.dart' as _i48;
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart'
     as _i51;
 import 'package:church_admin/src/core/logging/application/services/logging_service.dart'
     as _i8;
+import 'package:church_admin/src/core/services/attendance_export_request.dart'
+    as _i54;
 import 'package:church_admin/src/core/services/database/dao_base.dart' as _i50;
 import 'package:church_admin/src/core/services/database/data_checks_document_transformer.dart'
     as _i10;
@@ -78,17 +80,17 @@ import 'package:church_admin/src/features/auth/application/bloc/auth_state.dart'
 import 'package:church_admin/src/features/auth/domain/models/auth_user.dart'
     as _i43;
 import 'package:church_admin/src/features/initialization/application/initialization_service.dart'
-    as _i54;
-import 'package:church_admin/src/features/initialization/data/repos/initializer.dart'
     as _i55;
-import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
-    as _i59;
-import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart'
-    as _i58;
-import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart'
+import 'package:church_admin/src/features/initialization/data/repos/initializer.dart'
     as _i56;
-import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
+import 'package:church_admin/src/features/notifications/application/notifications_service.dart'
+    as _i60;
+import 'package:church_admin/src/features/notifications/data/repos/notifications_settings_storage.dart'
+    as _i59;
+import 'package:church_admin/src/features/notifications/data/repos/notifications_storage.dart'
     as _i57;
+import 'package:church_admin/src/features/notifications/domain/models/notification.dart'
+    as _i58;
 import 'package:church_admin/src/features/notifications/domain/models/notification_setting.dart'
     as _i33;
 import 'package:church_admin/src/features/user_management/data/models/user.dart'
@@ -101,9 +103,9 @@ import 'package:file/file.dart' as _i34;
 import 'package:firebase_core/firebase_core.dart' as _i2;
 import 'package:firebase_messaging/firebase_messaging.dart' as _i3;
 import 'package:flutter_cache_manager/src/cache_managers/base_cache_manager.dart'
-    as _i60;
+    as _i61;
 import 'package:flutter_cache_manager/src/result/file_info.dart' as _i35;
-import 'package:flutter_cache_manager/src/result/file_response.dart' as _i61;
+import 'package:flutter_cache_manager/src/result/file_response.dart' as _i62;
 import 'package:flutter_local_notifications/flutter_local_notifications.dart'
     as _i40;
 import 'package:mockito/mockito.dart' as _i1;
@@ -1622,19 +1624,37 @@ class MockFunctionsService extends _i1.Mock implements _i52.FunctionsService {
       ),
     ),
   ) as _i38.Future<String>);
+
+  @override
+  _i38.Future<String> exportAttendance(_i54.AttendanceExportRequest? request) =>
+      (super.noSuchMethod(
+        Invocation.method(#exportAttendance, [request]),
+        returnValue: _i38.Future<String>.value(
+          _i46.dummyValue<String>(
+            this,
+            Invocation.method(#exportAttendance, [request]),
+          ),
+        ),
+        returnValueForMissingStub: _i38.Future<String>.value(
+          _i46.dummyValue<String>(
+            this,
+            Invocation.method(#exportAttendance, [request]),
+          ),
+        ),
+      ) as _i38.Future<String>);
 }
 
 /// A class which mocks [InitializationService].
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockInitializationService extends _i1.Mock
-    implements _i54.InitializationService {
+    implements _i55.InitializationService {
   @override
-  Set<_i55.Initializer> get steps => (super.noSuchMethod(
+  Set<_i56.Initializer> get steps => (super.noSuchMethod(
     Invocation.getter(#steps),
-    returnValue: <_i55.Initializer>{},
-    returnValueForMissingStub: <_i55.Initializer>{},
-  ) as Set<_i55.Initializer>);
+    returnValue: <_i56.Initializer>{},
+    returnValueForMissingStub: <_i56.Initializer>{},
+  ) as Set<_i56.Initializer>);
 
   @override
   _i38.Future<void> initialize() => (super.noSuchMethod(
@@ -1648,9 +1668,9 @@ class MockInitializationService extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsStorage extends _i1.Mock
-    implements _i56.NotificationsStorage {
+    implements _i57.NotificationsStorage {
   @override
-  _i38.Future<void> writeNotification(_i57.Notification? notification) =>
+  _i38.Future<void> writeNotification(_i58.Notification? notification) =>
       (super.noSuchMethod(
         Invocation.method(#writeNotification, [notification]),
         returnValue: _i38.Future<void>.value(),
@@ -1658,12 +1678,12 @@ class MockNotificationsStorage extends _i1.Mock
       ) as _i38.Future<void>);
 
   @override
-  _i38.Future<_i57.Notification?> readNotification(String? notificationId) =>
+  _i38.Future<_i58.Notification?> readNotification(String? notificationId) =>
       (super.noSuchMethod(
         Invocation.method(#readNotification, [notificationId]),
-        returnValue: _i38.Future<_i57.Notification?>.value(),
-        returnValueForMissingStub: _i38.Future<_i57.Notification?>.value(),
-      ) as _i38.Future<_i57.Notification?>);
+        returnValue: _i38.Future<_i58.Notification?>.value(),
+        returnValueForMissingStub: _i38.Future<_i58.Notification?>.value(),
+      ) as _i38.Future<_i58.Notification?>);
 
   @override
   _i38.Future<void> clear() => (super.noSuchMethod(
@@ -1677,7 +1697,7 @@ class MockNotificationsStorage extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsSettingsStorage extends _i1.Mock
-    implements _i58.NotificationsSettingsStorage {
+    implements _i59.NotificationsSettingsStorage {
   @override
   _i33.NotificationSetting get birthDayTimeSetting => (super.noSuchMethod(
     Invocation.getter(#birthDayTimeSetting),
@@ -1767,14 +1787,14 @@ class MockNotificationsSettingsStorage extends _i1.Mock
 ///
 /// See the documentation for Mockito's code generation for more information.
 class MockNotificationsService extends _i1.Mock
-    implements _i59.NotificationsService {
+    implements _i60.NotificationsService {
   @override
-  _i38.Stream<_i57.Notification> get onNotificationTapStream =>
+  _i38.Stream<_i58.Notification> get onNotificationTapStream =>
       (super.noSuchMethod(
         Invocation.getter(#onNotificationTapStream),
-        returnValue: _i38.Stream<_i57.Notification>.empty(),
-        returnValueForMissingStub: _i38.Stream<_i57.Notification>.empty(),
-      ) as _i38.Stream<_i57.Notification>);
+        returnValue: _i38.Stream<_i58.Notification>.empty(),
+        returnValueForMissingStub: _i38.Stream<_i58.Notification>.empty(),
+      ) as _i38.Stream<_i58.Notification>);
 
   @override
   bool get isPaused => (super.noSuchMethod(
@@ -1784,7 +1804,7 @@ class MockNotificationsService extends _i1.Mock
   ) as bool);
 
   @override
-  void addForegroundNotificationTap(_i57.Notification? notification) =>
+  void addForegroundNotificationTap(_i58.Notification? notification) =>
       super.noSuchMethod(
         Invocation.method(#addForegroundNotificationTap, [notification]),
         returnValueForMissingStub: null,
@@ -1803,12 +1823,12 @@ class MockNotificationsService extends _i1.Mock
   );
 
   @override
-  _i38.Future<_i57.Notification?> getInitialNotification() =>
+  _i38.Future<_i58.Notification?> getInitialNotification() =>
       (super.noSuchMethod(
         Invocation.method(#getInitialNotification, []),
-        returnValue: _i38.Future<_i57.Notification?>.value(),
-        returnValueForMissingStub: _i38.Future<_i57.Notification?>.value(),
-      ) as _i38.Future<_i57.Notification?>);
+        returnValue: _i38.Future<_i58.Notification?>.value(),
+        returnValueForMissingStub: _i38.Future<_i58.Notification?>.value(),
+      ) as _i38.Future<_i58.Notification?>);
 
   @override
   _i38.Future<void> scheduleBirthDayNotification([
@@ -1855,7 +1875,7 @@ class MockNotificationsService extends _i1.Mock
 
   @override
   _i38.Future<void> notify(
-    _i57.Notification? notification, {
+    _i58.Notification? notification, {
     int? id,
     _i40.NotificationDetails? notificationDetails,
   }) => (super.noSuchMethod(
@@ -1943,7 +1963,7 @@ class MockNotificationsService extends _i1.Mock
 /// A class which mocks [BaseCacheManager].
 ///
 /// See the documentation for Mockito's code generation for more information.
-class MockBaseCacheManager extends _i1.Mock implements _i60.BaseCacheManager {
+class MockBaseCacheManager extends _i1.Mock implements _i61.BaseCacheManager {
   @override
   _i38.Future<_i34.File> getSingleFile(
     String? url, {
@@ -1985,7 +2005,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i60.BaseCacheManager {
   ) as _i38.Stream<_i35.FileInfo>);
 
   @override
-  _i38.Stream<_i61.FileResponse> getFileStream(
+  _i38.Stream<_i62.FileResponse> getFileStream(
     String? url, {
     String? key,
     Map<String, String>? headers,
@@ -1996,9 +2016,9 @@ class MockBaseCacheManager extends _i1.Mock implements _i60.BaseCacheManager {
       [url],
       {#key: key, #headers: headers, #withProgress: withProgress},
     ),
-    returnValue: _i38.Stream<_i61.FileResponse>.empty(),
-    returnValueForMissingStub: _i38.Stream<_i61.FileResponse>.empty(),
-  ) as _i38.Stream<_i61.FileResponse>);
+    returnValue: _i38.Stream<_i62.FileResponse>.empty(),
+    returnValueForMissingStub: _i38.Stream<_i62.FileResponse>.empty(),
+  ) as _i38.Stream<_i62.FileResponse>);
 
   @override
   _i38.Future<_i35.FileInfo> downloadFile(
@@ -2059,7 +2079,7 @@ class MockBaseCacheManager extends _i1.Mock implements _i60.BaseCacheManager {
   @override
   _i38.Future<_i34.File> putFile(
     String? url,
-    _i62.Uint8List? fileBytes, {
+    _i63.Uint8List? fileBytes, {
     String? key,
     String? eTag,
     Duration? maxAge = const Duration(days: 30),
@@ -2341,7 +2361,7 @@ class MockFile extends _i1.Mock implements _i34.File {
   _i38.Future<_i34.File> writeAsString(
     String? contents, {
     _i36.FileMode? mode = _i36.FileMode.write,
-    _i63.Encoding? encoding = const _i63.Utf8Codec(),
+    _i64.Encoding? encoding = const _i64.Utf8Codec(),
     bool? flush = false,
   }) => (super.noSuchMethod(
     Invocation.method(
@@ -2612,7 +2632,7 @@ class MockFile extends _i1.Mock implements _i34.File {
   @override
   _i36.IOSink openWrite({
     _i36.FileMode? mode = _i36.FileMode.write,
-    _i63.Encoding? encoding = const _i63.Utf8Codec(),
+    _i64.Encoding? encoding = const _i64.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#openWrite, [], {#mode: mode, #encoding: encoding}),
     returnValue: _FakeIOSink_41(
@@ -2626,24 +2646,24 @@ class MockFile extends _i1.Mock implements _i34.File {
   ) as _i36.IOSink);
 
   @override
-  _i38.Future<_i62.Uint8List> readAsBytes() => (super.noSuchMethod(
+  _i38.Future<_i63.Uint8List> readAsBytes() => (super.noSuchMethod(
     Invocation.method(#readAsBytes, []),
-    returnValue: _i38.Future<_i62.Uint8List>.value(_i62.Uint8List(0)),
-    returnValueForMissingStub: _i38.Future<_i62.Uint8List>.value(
-      _i62.Uint8List(0),
+    returnValue: _i38.Future<_i63.Uint8List>.value(_i63.Uint8List(0)),
+    returnValueForMissingStub: _i38.Future<_i63.Uint8List>.value(
+      _i63.Uint8List(0),
     ),
-  ) as _i38.Future<_i62.Uint8List>);
+  ) as _i38.Future<_i63.Uint8List>);
 
   @override
-  _i62.Uint8List readAsBytesSync() => (super.noSuchMethod(
+  _i63.Uint8List readAsBytesSync() => (super.noSuchMethod(
     Invocation.method(#readAsBytesSync, []),
-    returnValue: _i62.Uint8List(0),
-    returnValueForMissingStub: _i62.Uint8List(0),
-  ) as _i62.Uint8List);
+    returnValue: _i63.Uint8List(0),
+    returnValueForMissingStub: _i63.Uint8List(0),
+  ) as _i63.Uint8List);
 
   @override
   _i38.Future<String> readAsString({
-    _i63.Encoding? encoding = const _i63.Utf8Codec(),
+    _i64.Encoding? encoding = const _i64.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#readAsString, [], {#encoding: encoding}),
     returnValue: _i38.Future<String>.value(
@@ -2661,7 +2681,7 @@ class MockFile extends _i1.Mock implements _i34.File {
   ) as _i38.Future<String>);
 
   @override
-  String readAsStringSync({_i63.Encoding? encoding = const _i63.Utf8Codec()}) =>
+  String readAsStringSync({_i64.Encoding? encoding = const _i64.Utf8Codec()}) =>
       (super.noSuchMethod(
         Invocation.method(#readAsStringSync, [], {#encoding: encoding}),
         returnValue: _i46.dummyValue<String>(
@@ -2676,7 +2696,7 @@ class MockFile extends _i1.Mock implements _i34.File {
 
   @override
   _i38.Future<List<String>> readAsLines({
-    _i63.Encoding? encoding = const _i63.Utf8Codec(),
+    _i64.Encoding? encoding = const _i64.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#readAsLines, [], {#encoding: encoding}),
     returnValue: _i38.Future<List<String>>.value(<String>[]),
@@ -2685,7 +2705,7 @@ class MockFile extends _i1.Mock implements _i34.File {
 
   @override
   List<String> readAsLinesSync({
-    _i63.Encoding? encoding = const _i63.Utf8Codec(),
+    _i64.Encoding? encoding = const _i64.Utf8Codec(),
   }) => (super.noSuchMethod(
     Invocation.method(#readAsLinesSync, [], {#encoding: encoding}),
     returnValue: <String>[],
@@ -2706,7 +2726,7 @@ class MockFile extends _i1.Mock implements _i34.File {
   void writeAsStringSync(
     String? contents, {
     _i36.FileMode? mode = _i36.FileMode.write,
-    _i63.Encoding? encoding = const _i63.Utf8Codec(),
+    _i64.Encoding? encoding = const _i64.Utf8Codec(),
     bool? flush = false,
   }) => super.noSuchMethod(
     Invocation.method(

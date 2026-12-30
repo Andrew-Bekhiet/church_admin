@@ -2,7 +2,6 @@ import 'package:church_admin/src/core/analytics/application/services/analytics_s
 import 'package:church_admin/src/core/analytics/domain/models/analytics_event.dart';
 import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
-import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
 import 'package:church_admin/src/core/services/database/diff.dart';
 import 'package:church_admin/src/core/services/database/iterable_difference_result.dart';
@@ -17,6 +16,7 @@ import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/places/domain/models/area.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
+import 'package:church_admin/src/features/user_management/data/models/user.dart';
 import 'package:church_admin/src/features/user_management/data/models/user_admin_scope.dart';
 import 'package:church_admin/src/features/user_management/presentation/widgets/edit_user_admin_scope_widget.dart';
 import 'package:collection/collection.dart';
@@ -27,10 +27,12 @@ import 'package:rxdart/rxdart.dart';
 
 class EditAdminOnDataWidget extends ConsumerWidget {
   final List<AdminOnData> adminOn;
+  final User? caller;
   final void Function(List<AdminOnData>) onAdminOnChanged;
 
   const EditAdminOnDataWidget({
     required this.adminOn,
+    required this.caller,
     required this.onAdminOnChanged,
     super.key,
   });
@@ -56,6 +58,9 @@ class EditAdminOnDataWidget extends ConsumerWidget {
                   .mapIndexed(
                     (index, userAdminScope) => EditUserAdminScopeWidget(
                       userAdminScope: userAdminScope,
+                      canGiveAttendanceExport:
+                          caller?.canGiveAttendanceExportOn(userAdminScope) ??
+                          false,
                       onDuplicate: userAdminScope.object is Service
                           ? () => onAdminOnChanged([
                               ...adminOn,
@@ -111,12 +116,8 @@ class EditAdminOnDataWidget extends ConsumerWidget {
     final existingServices = adminOn.map((a) => a.service).nonNulls.toList();
     final existingGroups = adminOn.map((a) => a.group).nonNulls.toList();
 
-    final currentUserData = ref.read(authBlocProvider).currentUserData;
-
-    final currentUserPermissions = currentUserData?.permissions;
-    final restrictToCallerScopes =
-        currentUserPermissions?.manageAllUsers != true;
-    final callerAdminOn = currentUserData?.adminOn ?? [];
+    final restrictToCallerScopes = caller?.permissions.manageAllUsers != true;
+    final callerAdminOn = caller?.adminOn ?? [];
     final allowedAreaIds = callerAdminOn
         .where((a) => a.areaAdminOnUsers ?? false)
         .map((a) => a.area?.id)
