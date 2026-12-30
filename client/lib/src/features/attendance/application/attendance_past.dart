@@ -1,5 +1,4 @@
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings_dao.dart';
-import 'package:church_admin/src/features/data_analysis/domain/models/meetings_analysis_subject.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange, DateUtils;
@@ -31,12 +30,9 @@ class AttendancePast {
   void addRecordedDay(DateTime day) => _recordedDays = {..._recordedDays, day};
 
   Future<void> loadRecordedDaysOf(Meeting meeting) async {
-    final analysis = await _dao.getMeetingsAttendanceAnalysis(
-      subject: MeetingAnalysisSubject(meeting),
-      range: DateTimeRange(start: DateTime(2019), end: DateTime.now()),
-    );
+    final analysis = await _dao.getFullAttendanceAnalysis(meeting);
 
-    _recordedDays = {...analysis.attendedDays, ..._recordedDays};
+    _recordedDays = {...analysis.heldDays, ..._recordedDays};
   }
 
   /// Ends the day before [day], so that marking attendance on it does not

@@ -1,4 +1,4 @@
-import 'package:church_admin/src/features/attendance/domain/record_attendance_scope.dart';
+import 'package:church_admin/src/features/attendance/domain/meeting_attendance_scope.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_edit_intent.dart';
 import 'package:church_admin/src/features/meetings/domain/models/punch_recording.dart';
@@ -11,7 +11,7 @@ import 'package:collection/collection.dart';
 class MeetingEditRights {
   final bool _recordsAllPersons;
   final bool _recordsAllServants;
-  final List<RecordAttendanceScope> _scopes;
+  final List<MeetingAttendanceScope> _scopes;
 
   bool get _recordsChurchWide => _recordsAllPersons || _recordsAllServants;
 
@@ -20,7 +20,7 @@ class MeetingEditRights {
       _recordsAllServants = user?.permissions.canRecordAllServants ?? false,
       _scopes = [
         for (final adminOn in user?.adminOn ?? const <AdminOnData>[])
-          if (RecordAttendanceScope.fromAdminOnData(adminOn) case final scope?
+          if (MeetingAttendanceScope.fromAdminOnData(adminOn) case final scope?
               when scope.canRecordPersons || scope.canRecordServants)
             scope,
       ];

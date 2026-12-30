@@ -1,5 +1,5 @@
+import 'package:church_admin/src/features/attendance/domain/meeting_attendance_scope.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_audience_view.dart';
-import 'package:church_admin/src/features/attendance/domain/record_attendance_scope.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting_audience.dart';
 import 'package:church_admin/src/features/user_management/data/models/admin_on_data.dart';
@@ -48,7 +48,7 @@ final class AttendanceRecordRights with Equatable {
     bool canRecordServants = permissions?.canRecordAllServants ?? false;
 
     for (final adminOn in user?.adminOn ?? const <AdminOnData>[]) {
-      final scope = RecordAttendanceScope.fromAdminOnData(adminOn);
+      final scope = MeetingAttendanceScope.fromAdminOnData(adminOn);
       if (scope == null || !scope.coversMeeting(meeting)) continue;
 
       canRecordPersons = canRecordPersons || scope.canRecordPersons;

@@ -15,7 +15,7 @@ sealed class _PastDateTimeRangePreset extends DateTimeRangePreset {
 
   @override
   DateTimeRange get range => DateTimeRange(
-    start: today.subtract(duration),
+    start: DateUtils.addDaysToDate(today, -duration.inDays),
     end: today,
   );
 }

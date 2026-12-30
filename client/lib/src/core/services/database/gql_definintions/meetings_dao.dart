@@ -4,10 +4,12 @@ import 'package:church_admin/src/core/services/database/dao_base.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/creatable_dao.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/streamable_dao.dart';
 import 'package:church_admin/src/core/services/database/dao_bases/updatable_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/attendee_demographic_days.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/mutations.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/queries.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/__generated__/subscriptions.gql.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendance_analysis_queries.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/meetings/attendee_demographic_day.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/meetings_listing_order.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/meetings/study_years_by_order.dart';
 import 'package:church_admin/src/core/services/database/methods_templates/create_object_config.dart';
@@ -300,5 +302,26 @@ class MeetingsDAO extends DAOBase<Meeting>
         );
       },
     );
+  }
+
+  Future<List<AttendeeDemographicDay>> getAttendeeDemographicDays(
+    Meeting meeting,
+  ) async {
+    final result = await graphQLClient.queryAndReturnParsed(
+      QueryOptions(
+        document: documentNodeQueryattendeeDemographicDays,
+        operationName: 'attendeeDemographicDays',
+        variables: Variables_Query_attendeeDemographicDays(
+          meetingId: meeting.id.toUuid(),
+        ).toJson(),
+        parserFn: Query_attendeeDemographicDays.fromJson,
+      ),
+    );
+
+    return [
+      for (final row in result.historyMeetingDays)
+        if (row.day case final day?)
+          AttendeeDemographicDay.fromQueryResult(day, row),
+    ];
   }
 }

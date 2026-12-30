@@ -18,7 +18,7 @@ class DioLoggingInterceptor extends Interceptor {
           eventName: 'request',
           data: {
             'method': options.method,
-            'url': options.uri.toString(),
+            'url': _addressWithoutQueryOf(options.uri),
             'headers': options.headers,
             'data': options.data,
           },
@@ -46,4 +46,11 @@ class DioLoggingInterceptor extends Interceptor {
 
     handler.next(err);
   }
+
+  String _addressWithoutQueryOf(Uri uri) => Uri(
+    scheme: uri.scheme,
+    host: uri.host,
+    port: uri.port,
+    path: uri.path,
+  ).toString();
 }

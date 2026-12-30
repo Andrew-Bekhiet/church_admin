@@ -21,6 +21,8 @@ import 'package:church_admin/src/features/attendance/domain/models/attendance_ro
 import 'package:church_admin/src/features/attendance/domain/models/attendance_roster_settings.dart';
 import 'package:church_admin/src/features/attendance/domain/models/attendance_time_edit_outcome.dart';
 import 'package:church_admin/src/features/attendance/utils/days_ago_in_cairo.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_failure.dart';
+import 'package:church_admin/src/features/attendance_export/domain/models/attendance_export_options.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_attempt_outcome.dart';
 import 'package:church_admin/src/features/auth/domain/models/auth_exception.dart';
 import 'package:church_admin/src/features/auth/domain/models/legal_document.dart';
@@ -46,6 +48,7 @@ import 'package:church_admin/src/features/download_app/domain/models/download_pl
 import 'package:church_admin/src/features/entity_kit/domain/models/analytics_entity_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/copied_entity_property.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/entity_relation.dart';
+import 'package:church_admin/src/features/entity_kit/domain/models/gender.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/photo_pick_outcome.dart';
 import 'package:church_admin/src/features/entity_kit/domain/models/viewable_object_list_type.dart';
 import 'package:church_admin/src/features/entity_kit/domain/object_edit/object_save_outcome.dart';
@@ -94,6 +97,7 @@ part 'package:church_admin/src/features/advanced_search/domain/analytics/advance
 part 'package:church_admin/src/features/attendance/domain/analytics/attendance_analytics_event.dart';
 part 'package:church_admin/src/features/attendance/domain/analytics/kodas_analytics_event.dart';
 part 'package:church_admin/src/features/attendance/domain/analytics/meeting_analytics_event.dart';
+part 'package:church_admin/src/features/attendance_export/domain/analytics/attendance_export_analytics_event.dart';
 part 'package:church_admin/src/features/auth/domain/analytics/auth_analytics_event.dart';
 part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_action_analytics_event.dart';
 part 'package:church_admin/src/features/bulk_actions/domain/analytics/bulk_message_analytics_event.dart';

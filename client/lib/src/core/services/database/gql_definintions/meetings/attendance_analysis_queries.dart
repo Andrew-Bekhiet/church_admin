@@ -11,12 +11,15 @@ import 'package:church_admin/src/features/data_analysis/domain/models/meetings_a
 import 'package:church_admin/src/features/data_analysis/domain/models/person_meeting_attendance_analysis.dart';
 import 'package:church_admin/src/features/data_analysis/domain/models/single_day_roster_member.dart';
 import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
+import 'package:clock/clock.dart';
 import 'package:collection/collection.dart';
 import 'package:graphql/client.dart';
 import 'package:material_ui/material_ui.dart' show DateTimeRange;
 import 'package:uuid/uuid.dart' show UuidValue;
 
 mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
+  static final DateTime _beforeAnyAttendance = DateTime(2000);
+
   Future<List<PersonMeetingAttendanceAnalysis>> getPersonAttendanceAnalysis({
     required String personId,
     required DateTimeRange range,
@@ -95,6 +98,13 @@ mixin AttendanceAnalysisQueries on DAOBase<Meeting> {
           .toList(),
     );
   }
+
+  Future<MeetingsAttendanceAnalysis> getFullAttendanceAnalysis(
+    Meeting meeting,
+  ) => getMeetingsAttendanceAnalysis(
+    subject: MeetingAnalysisSubject(meeting),
+    range: DateTimeRange(start: _beforeAnyAttendance, end: clock.now()),
+  );
 
   Future<List<SingleDayRosterMember>> getSingleDayRosterDemographics({
     required MeetingsAnalysisSubject subject,

@@ -299,12 +299,7 @@ final class RecordAttendanceScreenHarness {
         asServant: any(named: 'asServant'),
       ),
     ).thenAnswer((_) async => analyses);
-    when(
-      () => meetings.getMeetingsAttendanceAnalysis(
-        subject: any(named: 'subject'),
-        range: any(named: 'range'),
-      ),
-    ).thenAnswer(
+    when(() => meetings.getFullAttendanceAnalysis(any())).thenAnswer(
       (_) async => MeetingsAttendanceAnalysis(title: '', meetings: const []),
     );
     when(

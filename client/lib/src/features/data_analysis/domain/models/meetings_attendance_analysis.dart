@@ -21,10 +21,9 @@ class MeetingsAttendanceAnalysis {
     (sum, m) => sum + m.totalAttendances,
   );
 
-  Set<DateTime> get attendedDays => {
-    for (final day in aggregateDays)
-      if (day.totalCount > 0) DateUtils.dateOnly(day.day),
-  };
+  late final Set<DateTime> heldDays = aggregateDays
+      .map((heldDay) => DateUtils.dateOnly(heldDay.day))
+      .toSet();
 
   int get heldCount => aggregateDays.length;
 
