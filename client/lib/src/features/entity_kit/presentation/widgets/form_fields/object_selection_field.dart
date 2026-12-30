@@ -150,7 +150,7 @@ class ObjectSelectionField<T extends ViewableWithID, F extends T?>
           LogRecord(
             error: error,
             stackTrace: stackTrace,
-            data: {'objectType': '$T', 'newName': newName},
+            data: {'objectType': '$T'},
           ),
         );
       }
