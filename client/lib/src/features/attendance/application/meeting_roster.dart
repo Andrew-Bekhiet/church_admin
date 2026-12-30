@@ -12,9 +12,13 @@ class MeetingRoster {
   RosterStatus _status = RosterStatus.loading;
 
   List<MeetingRosterEntry> get entries => _entries;
-  RosterStatus get status => _status;
 
   MeetingRoster(this._dao);
+
+  RosterStatus statusWhile({required bool isWaitingForRecords}) =>
+      _status == RosterStatus.ready && isWaitingForRecords
+      ? RosterStatus.loading
+      : _status;
 
   void markFailed() => _status = RosterStatus.error;
 
