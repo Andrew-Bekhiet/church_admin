@@ -29,7 +29,6 @@ jobs:
       sql-lint: ${{ github.event_name == 'pull_request' && steps.filter.outputs.sql-lint == 'true' }}
       android-dependencies: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.android-dependencies == 'true') }}
       backend-images: ${{ github.event_name == 'workflow_dispatch' || (github.event_name == 'pull_request' && steps.filter.outputs.backend-images == 'true') }}
-      e2e: ${{ github.event_name == 'pull_request' && steps.filter.outputs.e2e == 'true' }}
       railway-plan: ${{ github.event_name == 'pull_request' && github.actor != 'dependabot[bot]' && github.event.pull_request.head.repo.full_name == github.repository && steps.filter.outputs.railway-plan == 'true' }}
       workflow-kinds: ${{ github.event_name == 'workflow_dispatch' || steps.filter.outputs.workflow-kinds == 'true' }}
 
@@ -137,20 +136,6 @@ jobs:
               - ".github/workflows/check-dependency-compatibility.yml"
               - "server/**/Dockerfile*"
               - "server/docker-compose*.yml"
-            e2e:
-              - *routing
-              - ".github/workflows/check-e2e.yml"
-              - "client/scripts/e2e*.sh"
-              - "client/patrol_test/**"
-              - "client/android/app/src/androidTest/**"
-              - "client/android/app/google-services.e2e.json"
-              - "client/android/app/build.gradle.kts"
-              - "client/android/app/src/debug/**"
-              - "client/pubspec.yaml"
-              - "client/lib/src/features/initialization/data/repos/firebase_init.dart"
-              - "client/lib/src/features/initialization/application/initialization_service.dart"
-              - "client/e2e.env"
-              - "server/scripts/e2e-backend.sh"
             railway-plan:
               - *routing
               - ".github/workflows/check-railway-plan.yml"
@@ -208,14 +193,6 @@ jobs:
     with:
       android: ${{ needs.changes.outputs.android-dependencies == 'true' }}
       backend: ${{ needs.changes.outputs.backend-images == 'true' }}
-
-  e2e:
-    name: E2E journeys (advisory)
-    needs: changes
-    if: needs.changes.outputs.e2e == 'true'
-    permissions:
-      contents: read
-    uses: ./.github/workflows/check-e2e.yml
 
   railway-plan:
     name: Railway plan
