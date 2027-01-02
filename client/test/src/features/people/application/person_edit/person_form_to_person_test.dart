@@ -10,6 +10,7 @@ import 'package:church_admin/src/features/history/data/models/last_recorded_by_i
 import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
@@ -45,6 +46,7 @@ void main() {
     workStatus: WorkStatus.student,
     studyYear: studyYear,
     college: const College(id: 'college', name: 'هندسة'),
+    discipline: const Discipline(id: 'discipline', name: 'هندسة مدنية'),
     job: const Job(id: 'job', name: 'مهندس'),
     jobDescription: 'برمجة',
     gender: Gender.female,
@@ -190,6 +192,16 @@ void main() {
 
       expect(controller.toPerson().job, newJob);
       expect(controller.toPerson().jobId, newJob.id);
+    });
+
+    test('carry the chosen discipline along with its id', () {
+      final controller = fixture.controllerOfUpdate(fullPerson);
+      const architecture = Discipline(id: 'architecture', name: 'عمارة');
+
+      controller.work.discipline.setValue(architecture);
+
+      expect(controller.toPerson().discipline, architecture);
+      expect(controller.toPerson().disciplineId, architecture.id);
     });
 
     test('carry the study year order as its id', () {

@@ -1,4 +1,5 @@
 import 'package:church_admin/src/core/l10n/strings.g.dart';
+import 'package:church_admin/src/core/widgets/widget_keys.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
 import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
@@ -24,14 +25,14 @@ class PersonWorkAndStudySection extends StatelessWidget {
             title: Text(texts.personFields.studyYear),
             subtitle: Text(person.studyYear?.name ?? ''),
           ),
-          if (person.studyYearId ?? person.studyYear?.order
-              case final studyYearOrder? when studyYearOrder > 12)
+          if (person.isUniversityStudent)
             ListTile(
               title: Text(texts.personFields.college),
               subtitle: Text(person.college?.name ?? ''),
             )
           else
             ListTile(
+              key: PersonWorkAndStudySectionKeys.school,
               title: Text(texts.personFields.school),
               subtitle: Text(person.school?.name ?? ''),
             ),
@@ -39,6 +40,12 @@ class PersonWorkAndStudySection extends StatelessWidget {
           ListTile(
             title: Text(texts.personFields.qualification),
             subtitle: Text(person.qualification?.name ?? ''),
+          ),
+        if (person.canHaveDiscipline)
+          ListTile(
+            key: PersonWorkAndStudySectionKeys.discipline,
+            title: Text(texts.personFields.discipline),
+            subtitle: Text(person.discipline?.name ?? ''),
           ),
         if (person.workStatus == WorkStatus.employed ||
             person.workStatus == WorkStatus.retired) ...[
@@ -54,4 +61,11 @@ class PersonWorkAndStudySection extends StatelessWidget {
       ],
     );
   }
+}
+
+abstract final class PersonWorkAndStudySectionKeys extends WidgetKeys {
+  static const Key school = ValueKey((PersonWorkAndStudySectionKeys, #school));
+  static const Key discipline = ValueKey(
+    (PersonWorkAndStudySectionKeys, #discipline),
+  );
 }

@@ -1,6 +1,11 @@
 collegeFields:
   title: الكليات
   name: الاسم
+disciplineFields:
+  title: التخصصات
+  name: الاسم
+  qualification: المؤهل
+  college: الكلية
 fatherFields:
   title: أباء الاعتراف
   name: الاسم
@@ -28,6 +33,7 @@ personFields:
   job: الوظيفة
   jobDescription: تفاصيل الوظيفة
   qualification: المؤهل
+  discipline: التخصص
   martialStatus: الحالة الاجتماعية
   personType: نوع الفرد في العائلة
   state: الحالة الروحية
@@ -104,6 +110,8 @@ editPersonScreen:
 viewPerson:
   editTooltip: تعديل
   notFound: لم يتم العثور على المخدوم
+disciplineDetail:
+  qualificationAndCollege: "${qualification: String}، ${college: String}"
 fields:
   nationalId: الرقم القومي
   age: السن

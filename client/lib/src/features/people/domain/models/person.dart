@@ -37,6 +37,7 @@ import 'package:church_admin/src/features/meetings/domain/models/group.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
@@ -148,6 +149,11 @@ class Person extends ViewableWithIDAndImage
   final Qualification? qualification;
 
   final String? qualificationId;
+
+  @QueryableField()
+  final Discipline? discipline;
+
+  final String? disciplineId;
 
   @QueryableField()
   final MartialStatus? martialStatus;
@@ -327,6 +333,8 @@ class Person extends ViewableWithIDAndImage
     this.jobDescription,
     this.qualification,
     this.qualificationId,
+    this.discipline,
+    this.disciplineId,
     this.personType,
     this.personTypeId,
     this.state,

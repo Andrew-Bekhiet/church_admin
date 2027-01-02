@@ -4,7 +4,6 @@ import 'package:church_admin/src/core/l10n/strings.g.dart';
 import 'package:church_admin/src/core/providers.dart';
 import 'package:church_admin/src/core/providers/auth_providers.dart';
 import 'package:church_admin/src/core/providers/database_providers.dart';
-import 'package:church_admin/src/core/services/database/gql_definintions/metadata/study_years_dao.dart';
 import 'package:church_admin/src/core/services/functions_service.dart';
 import 'package:church_admin/src/core/services/router/app_route.dart';
 import 'package:church_admin/src/core/services/theming_service.dart';
@@ -24,6 +23,8 @@ import 'package:mocktail/mocktail.dart';
 
 import '../../../../../fakes/fake_areas_dao.dart';
 import '../../../../../fakes/fake_classes_dao.dart';
+import '../../../../../fakes/fake_colleges_dao.dart';
+import '../../../../../fakes/fake_disciplines_dao.dart';
 import '../../../../../fakes/fake_districts_dao.dart';
 import '../../../../../fakes/fake_feature_flags_repo.dart';
 import '../../../../../fakes/fake_geocoder.dart';
@@ -31,6 +32,7 @@ import '../../../../../fakes/fake_groups_dao.dart';
 import '../../../../../fakes/fake_logging_service.dart';
 import '../../../../../fakes/fake_meetings_dao.dart';
 import '../../../../../fakes/fake_person_types_dao.dart';
+import '../../../../../fakes/fake_qualifications_dao.dart';
 import '../../../../../fakes/fake_services_dao.dart';
 import '../../../../../fakes/fake_stores_dao.dart';
 import '../../../../../fakes/fake_streets_dao.dart';
@@ -46,19 +48,6 @@ import '../../../../people/presentation/screens/edit_person/edit_person_screen_h
     show FakeHobbiesDAO, FakeMetadataDAO;
 
 class FakeFunctionsService extends Fake implements FunctionsService {}
-
-class FakeEditObjectMetadataDAO extends FakeMetadataDAO {
-  final FakeStudyYearsDAO fakeStudyYears;
-
-  FakeEditObjectMetadataDAO({
-    required super.db,
-    required super.fakePersonTypes,
-    required this.fakeStudyYears,
-  }) : super(fakeHobbies: FakeHobbiesDAO(), fakeDistricts: FakeDistrictsDAO());
-
-  @override
-  StudyYearsDAO get studyYears => fakeStudyYears;
-}
 
 class EditObjectScreenHarness {
   static const User userWhoWritesEverything = User(
@@ -104,10 +93,15 @@ class EditObjectScreenHarness {
     when(() => databaseService.meetings).thenReturn(meetingsDAO);
     when(() => databaseService.classes).thenReturn(classesDAO);
     when(() => databaseService.metadata).thenReturn(
-      FakeEditObjectMetadataDAO(
+      FakeMetadataDAO(
         db: databaseService,
         fakePersonTypes: personTypesDAO,
+        fakeHobbies: FakeHobbiesDAO(),
+        fakeDistricts: FakeDistrictsDAO(),
         fakeStudyYears: studyYearsDAO,
+        fakeQualifications: FakeQualificationsDAO(),
+        fakeColleges: FakeCollegesDAO(),
+        fakeDisciplines: FakeDisciplinesDAO(),
       ),
     );
 

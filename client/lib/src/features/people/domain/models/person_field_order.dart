@@ -25,6 +25,7 @@ extension PersonFieldOrder on PersonFields {
     school,
     college,
     qualification,
+    discipline,
     job,
     jobDescription,
     martialStatus,

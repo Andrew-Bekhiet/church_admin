@@ -3,6 +3,7 @@ import 'package:church_admin/src/core/analytics/domain/models/analytics_event.da
 import 'package:church_admin/src/core/domain/entity/viewable_with_id.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/churches_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/colleges_dao.dart';
+import 'package:church_admin/src/core/services/database/gql_definintions/metadata/disciplines_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/fathers_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/hobbies_dao.dart';
 import 'package:church_admin/src/core/services/database/gql_definintions/metadata/jobs_dao.dart';
@@ -14,6 +15,8 @@ import 'package:church_admin/src/features/families/domain/models/church.dart';
 import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_links.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
@@ -38,6 +41,7 @@ void main() {
     registerFallbackValue(const College(id: '', name: ''));
     registerFallbackValue(const School(id: '', name: ''));
     registerFallbackValue(const Qualification(id: '', name: ''));
+    registerFallbackValue(const Discipline(id: '', name: ''));
     registerFallbackValue(const Job(id: '', name: ''));
     registerFallbackValue(const Church(id: '', name: ''));
     registerFallbackValue(const Father(id: '', name: ''));
@@ -57,6 +61,7 @@ void main() {
 
     final schools = _MockSchoolsDAO();
     final qualifications = _MockQualificationsDAO();
+    final disciplines = _MockDisciplinesDAO();
     final jobs = _MockJobsDAO();
     final churches = _MockChurchesDAO();
     final fathers = _MockFathersDAO();
@@ -67,6 +72,7 @@ void main() {
     when(() => metadata.colleges).thenReturn(colleges);
     when(() => metadata.schools).thenReturn(schools);
     when(() => metadata.qualifications).thenReturn(qualifications);
+    when(() => metadata.disciplines).thenReturn(disciplines);
     when(() => metadata.jobs).thenReturn(jobs);
     when(() => metadata.churches).thenReturn(churches);
     when(() => metadata.fathers).thenReturn(fathers);
@@ -85,6 +91,9 @@ void main() {
     ).thenAnswer(
       (call) async => call.namedArguments[#newObject] as Qualification,
     );
+    when(
+      () => disciplines.createObject(newObject: any(named: 'newObject')),
+    ).thenAnswer((call) async => call.namedArguments[#newObject] as Discipline);
     when(
       () => jobs.createObject(newObject: any(named: 'newObject')),
     ).thenAnswer((call) async => call.namedArguments[#newObject] as Job);
@@ -127,6 +136,16 @@ void main() {
           item: 'qualification',
           create: (catalog) => catalog.createQualification('بكالوريوس'),
           type: PickerObjectType.qualification,
+        ),
+        (
+          item: 'discipline',
+          create: (catalog) => catalog.createDiscipline(
+            'هندسة مدنية',
+            linkedTo: const DisciplineLinks(
+              college: College(id: 'college', name: 'هندسة'),
+            ),
+          ),
+          type: PickerObjectType.discipline,
         ),
         (
           item: 'job',
@@ -190,6 +209,8 @@ final class _MockCollegesDAO extends Mock implements CollegesDAO {}
 final class _MockSchoolsDAO extends Mock implements SchoolsDAO {}
 
 final class _MockQualificationsDAO extends Mock implements QualificationsDAO {}
+
+final class _MockDisciplinesDAO extends Mock implements DisciplinesDAO {}
 
 final class _MockJobsDAO extends Mock implements JobsDAO {}
 

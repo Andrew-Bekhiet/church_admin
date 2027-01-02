@@ -1,0 +1,11 @@
+mutation createDiscipline($object: DisciplinesInsertInput!) {
+  insertDisciplinesOne(
+    object: $object
+    onConflict: {
+      constraint: disciplines_name_qualification_id_college_id_key
+      updateColumns: name
+    }
+  ) {
+    ...Discipline
+  }
+}

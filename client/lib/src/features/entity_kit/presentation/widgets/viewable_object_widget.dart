@@ -69,10 +69,10 @@ class ViewableObjectWidget<T extends Viewable> extends ConsumerWidget {
             ? CardTheme.of(context).color?.findInvert()
             : ListTileTheme.of(context).textColor);
 
-    final secondLine = viewableObjectService.getFormattedValue(
-      object,
-      config.secondLineField,
-    );
+    final secondLine = switch (config.secondLineField) {
+      final field? => viewableObjectService.getFormattedValue(object, field),
+      null => object.distinguishingDetail,
+    };
 
     final longPressObject = _onLongPress;
     final tile = ListTile(
@@ -114,6 +114,11 @@ class ViewableObjectWidget<T extends Viewable> extends ConsumerWidget {
           (secondLine != null
               ? Text(
                   secondLine,
+                  key: switch (object) {
+                    ViewableWithID(:final id) =>
+                      ViewableObjectWidgetKeys.secondLineFor(id),
+                    _ => null,
+                  },
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
                 )
@@ -161,4 +166,7 @@ class ViewableObjectWidget<T extends Viewable> extends ConsumerWidget {
 abstract final class ViewableObjectWidgetKeys extends WidgetKeys {
   static Key titleFor(String id) =>
       ValueKey((ViewableObjectWidgetKeys, #titleFor, id));
+
+  static Key secondLineFor(String id) =>
+      ValueKey((ViewableObjectWidgetKeys, #secondLineFor, id));
 }

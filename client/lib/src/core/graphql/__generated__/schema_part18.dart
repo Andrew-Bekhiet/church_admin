@@ -1672,30 +1672,43 @@ class _CopyWithStubImpl_Input_DaterangeComparisonExp<TRes>
   }) => _res;
 }
 
-class Input_DistrictsBoolExp {
-  factory Input_DistrictsBoolExp({
-    List<Input_DistrictsBoolExp>? $_and,
-    Input_DistrictsBoolExp? $_not,
-    List<Input_DistrictsBoolExp>? $_or,
+class Input_DisciplinesBoolExp {
+  factory Input_DisciplinesBoolExp({
+    List<Input_DisciplinesBoolExp>? $_and,
+    Input_DisciplinesBoolExp? $_not,
+    List<Input_DisciplinesBoolExp>? $_or,
+    Input_CollegesBoolExp? college,
+    Input_UuidComparisonExp? collegeId,
     Input_UuidComparisonExp? id,
     Input_StringComparisonExp? name,
-  }) => Input_DistrictsBoolExp._({
+    Input_PersonsBoolExp? persons,
+    Input_PersonsAggregateBoolExp? personsAggregate,
+    Input_QualificationsBoolExp? qualification,
+    Input_UuidComparisonExp? qualificationId,
+  }) => Input_DisciplinesBoolExp._({
     if ($_and != null) r'_and': $_and,
     if ($_not != null) r'_not': $_not,
     if ($_or != null) r'_or': $_or,
+    if (college != null) r'college': college,
+    if (collegeId != null) r'collegeId': collegeId,
     if (id != null) r'id': id,
     if (name != null) r'name': name,
+    if (persons != null) r'persons': persons,
+    if (personsAggregate != null) r'personsAggregate': personsAggregate,
+    if (qualification != null) r'qualification': qualification,
+    if (qualificationId != null) r'qualificationId': qualificationId,
   });
 
-  Input_DistrictsBoolExp._(this._$data);
+  Input_DisciplinesBoolExp._(this._$data);
 
-  factory Input_DistrictsBoolExp.fromJson(Map<String, dynamic> data) {
+  factory Input_DisciplinesBoolExp.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
     if (data.containsKey('_and')) {
       final l$$_and = data['_and'];
       result$data['_and'] = (l$$_and as List<dynamic>?)
           ?.map(
-            (e) => Input_DistrictsBoolExp.fromJson((e as Map<String, dynamic>)),
+            (e) =>
+                Input_DisciplinesBoolExp.fromJson((e as Map<String, dynamic>)),
           )
           .toList();
     }
@@ -1703,15 +1716,32 @@ class Input_DistrictsBoolExp {
       final l$$_not = data['_not'];
       result$data['_not'] = l$$_not == null
           ? null
-          : Input_DistrictsBoolExp.fromJson((l$$_not as Map<String, dynamic>));
+          : Input_DisciplinesBoolExp.fromJson(
+              (l$$_not as Map<String, dynamic>),
+            );
     }
     if (data.containsKey('_or')) {
       final l$$_or = data['_or'];
       result$data['_or'] = (l$$_or as List<dynamic>?)
           ?.map(
-            (e) => Input_DistrictsBoolExp.fromJson((e as Map<String, dynamic>)),
+            (e) =>
+                Input_DisciplinesBoolExp.fromJson((e as Map<String, dynamic>)),
           )
           .toList();
+    }
+    if (data.containsKey('college')) {
+      final l$college = data['college'];
+      result$data['college'] = l$college == null
+          ? null
+          : Input_CollegesBoolExp.fromJson((l$college as Map<String, dynamic>));
+    }
+    if (data.containsKey('collegeId')) {
+      final l$collegeId = data['collegeId'];
+      result$data['collegeId'] = l$collegeId == null
+          ? null
+          : Input_UuidComparisonExp.fromJson(
+              (l$collegeId as Map<String, dynamic>),
+            );
     }
     if (data.containsKey('id')) {
       final l$id = data['id'];
@@ -1727,24 +1757,72 @@ class Input_DistrictsBoolExp {
               (l$name as Map<String, dynamic>),
             );
     }
-    return Input_DistrictsBoolExp._(result$data);
+    if (data.containsKey('persons')) {
+      final l$persons = data['persons'];
+      result$data['persons'] = l$persons == null
+          ? null
+          : Input_PersonsBoolExp.fromJson((l$persons as Map<String, dynamic>));
+    }
+    if (data.containsKey('personsAggregate')) {
+      final l$personsAggregate = data['personsAggregate'];
+      result$data['personsAggregate'] = l$personsAggregate == null
+          ? null
+          : Input_PersonsAggregateBoolExp.fromJson(
+              (l$personsAggregate as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('qualification')) {
+      final l$qualification = data['qualification'];
+      result$data['qualification'] = l$qualification == null
+          ? null
+          : Input_QualificationsBoolExp.fromJson(
+              (l$qualification as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('qualificationId')) {
+      final l$qualificationId = data['qualificationId'];
+      result$data['qualificationId'] = l$qualificationId == null
+          ? null
+          : Input_UuidComparisonExp.fromJson(
+              (l$qualificationId as Map<String, dynamic>),
+            );
+    }
+    return Input_DisciplinesBoolExp._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
-  List<Input_DistrictsBoolExp>? get $_and =>
-      (_$data['_and'] as List<Input_DistrictsBoolExp>?);
+  List<Input_DisciplinesBoolExp>? get $_and =>
+      (_$data['_and'] as List<Input_DisciplinesBoolExp>?);
 
-  Input_DistrictsBoolExp? get $_not =>
-      (_$data['_not'] as Input_DistrictsBoolExp?);
+  Input_DisciplinesBoolExp? get $_not =>
+      (_$data['_not'] as Input_DisciplinesBoolExp?);
 
-  List<Input_DistrictsBoolExp>? get $_or =>
-      (_$data['_or'] as List<Input_DistrictsBoolExp>?);
+  List<Input_DisciplinesBoolExp>? get $_or =>
+      (_$data['_or'] as List<Input_DisciplinesBoolExp>?);
+
+  Input_CollegesBoolExp? get college =>
+      (_$data['college'] as Input_CollegesBoolExp?);
+
+  Input_UuidComparisonExp? get collegeId =>
+      (_$data['collegeId'] as Input_UuidComparisonExp?);
 
   Input_UuidComparisonExp? get id => (_$data['id'] as Input_UuidComparisonExp?);
 
   Input_StringComparisonExp? get name =>
       (_$data['name'] as Input_StringComparisonExp?);
+
+  Input_PersonsBoolExp? get persons =>
+      (_$data['persons'] as Input_PersonsBoolExp?);
+
+  Input_PersonsAggregateBoolExp? get personsAggregate =>
+      (_$data['personsAggregate'] as Input_PersonsAggregateBoolExp?);
+
+  Input_QualificationsBoolExp? get qualification =>
+      (_$data['qualification'] as Input_QualificationsBoolExp?);
+
+  Input_UuidComparisonExp? get qualificationId =>
+      (_$data['qualificationId'] as Input_UuidComparisonExp?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
@@ -1760,6 +1838,14 @@ class Input_DistrictsBoolExp {
       final l$$_or = $_or;
       result$data['_or'] = l$$_or?.map((e) => e.toJson()).toList();
     }
+    if (_$data.containsKey('college')) {
+      final l$college = college;
+      result$data['college'] = l$college?.toJson();
+    }
+    if (_$data.containsKey('collegeId')) {
+      final l$collegeId = collegeId;
+      result$data['collegeId'] = l$collegeId?.toJson();
+    }
     if (_$data.containsKey('id')) {
       final l$id = id;
       result$data['id'] = l$id?.toJson();
@@ -1768,18 +1854,35 @@ class Input_DistrictsBoolExp {
       final l$name = name;
       result$data['name'] = l$name?.toJson();
     }
+    if (_$data.containsKey('persons')) {
+      final l$persons = persons;
+      result$data['persons'] = l$persons?.toJson();
+    }
+    if (_$data.containsKey('personsAggregate')) {
+      final l$personsAggregate = personsAggregate;
+      result$data['personsAggregate'] = l$personsAggregate?.toJson();
+    }
+    if (_$data.containsKey('qualification')) {
+      final l$qualification = qualification;
+      result$data['qualification'] = l$qualification?.toJson();
+    }
+    if (_$data.containsKey('qualificationId')) {
+      final l$qualificationId = qualificationId;
+      result$data['qualificationId'] = l$qualificationId?.toJson();
+    }
     return result$data;
   }
 
-  CopyWith_Input_DistrictsBoolExp<Input_DistrictsBoolExp> get copyWith =>
-      CopyWith_Input_DistrictsBoolExp(this, (i) => i);
+  CopyWith_Input_DisciplinesBoolExp<Input_DisciplinesBoolExp> get copyWith =>
+      CopyWith_Input_DisciplinesBoolExp(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_DistrictsBoolExp || runtimeType != other.runtimeType) {
+    if (other is! Input_DisciplinesBoolExp ||
+        runtimeType != other.runtimeType) {
       return false;
     }
     final l$$_and = $_and;
@@ -1828,6 +1931,23 @@ class Input_DistrictsBoolExp {
     } else if (l$$_or != lOther$$_or) {
       return false;
     }
+    final l$college = college;
+    final lOther$college = other.college;
+    if (_$data.containsKey('college') != other._$data.containsKey('college')) {
+      return false;
+    }
+    if (l$college != lOther$college) {
+      return false;
+    }
+    final l$collegeId = collegeId;
+    final lOther$collegeId = other.collegeId;
+    if (_$data.containsKey('collegeId') !=
+        other._$data.containsKey('collegeId')) {
+      return false;
+    }
+    if (l$collegeId != lOther$collegeId) {
+      return false;
+    }
     final l$id = id;
     final lOther$id = other.id;
     if (_$data.containsKey('id') != other._$data.containsKey('id')) {
@@ -1844,6 +1964,41 @@ class Input_DistrictsBoolExp {
     if (l$name != lOther$name) {
       return false;
     }
+    final l$persons = persons;
+    final lOther$persons = other.persons;
+    if (_$data.containsKey('persons') != other._$data.containsKey('persons')) {
+      return false;
+    }
+    if (l$persons != lOther$persons) {
+      return false;
+    }
+    final l$personsAggregate = personsAggregate;
+    final lOther$personsAggregate = other.personsAggregate;
+    if (_$data.containsKey('personsAggregate') !=
+        other._$data.containsKey('personsAggregate')) {
+      return false;
+    }
+    if (l$personsAggregate != lOther$personsAggregate) {
+      return false;
+    }
+    final l$qualification = qualification;
+    final lOther$qualification = other.qualification;
+    if (_$data.containsKey('qualification') !=
+        other._$data.containsKey('qualification')) {
+      return false;
+    }
+    if (l$qualification != lOther$qualification) {
+      return false;
+    }
+    final l$qualificationId = qualificationId;
+    final lOther$qualificationId = other.qualificationId;
+    if (_$data.containsKey('qualificationId') !=
+        other._$data.containsKey('qualificationId')) {
+      return false;
+    }
+    if (l$qualificationId != lOther$qualificationId) {
+      return false;
+    }
     return true;
   }
 
@@ -1852,8 +2007,14 @@ class Input_DistrictsBoolExp {
     final l$$_and = $_and;
     final l$$_not = $_not;
     final l$$_or = $_or;
+    final l$college = college;
+    final l$collegeId = collegeId;
     final l$id = id;
     final l$name = name;
+    final l$persons = persons;
+    final l$personsAggregate = personsAggregate;
+    final l$qualification = qualification;
+    final l$qualificationId = qualificationId;
     return Object.hashAll([
       _$data.containsKey('_and')
           ? l$$_and == null
@@ -1866,52 +2027,70 @@ class Input_DistrictsBoolExp {
                 ? null
                 : Object.hashAll(l$$_or.map((v) => v))
           : const {},
+      _$data.containsKey('college') ? l$college : const {},
+      _$data.containsKey('collegeId') ? l$collegeId : const {},
       _$data.containsKey('id') ? l$id : const {},
       _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('persons') ? l$persons : const {},
+      _$data.containsKey('personsAggregate') ? l$personsAggregate : const {},
+      _$data.containsKey('qualification') ? l$qualification : const {},
+      _$data.containsKey('qualificationId') ? l$qualificationId : const {},
     ]);
   }
 }
 
-abstract class CopyWith_Input_DistrictsBoolExp<TRes> {
-  factory CopyWith_Input_DistrictsBoolExp(
-    Input_DistrictsBoolExp instance,
-    TRes Function(Input_DistrictsBoolExp) then,
-  ) = _CopyWithImpl_Input_DistrictsBoolExp;
+abstract class CopyWith_Input_DisciplinesBoolExp<TRes> {
+  factory CopyWith_Input_DisciplinesBoolExp(
+    Input_DisciplinesBoolExp instance,
+    TRes Function(Input_DisciplinesBoolExp) then,
+  ) = _CopyWithImpl_Input_DisciplinesBoolExp;
 
-  factory CopyWith_Input_DistrictsBoolExp.stub(TRes res) =
-      _CopyWithStubImpl_Input_DistrictsBoolExp;
+  factory CopyWith_Input_DisciplinesBoolExp.stub(TRes res) =
+      _CopyWithStubImpl_Input_DisciplinesBoolExp;
 
   TRes call({
-    List<Input_DistrictsBoolExp>? $_and,
-    Input_DistrictsBoolExp? $_not,
-    List<Input_DistrictsBoolExp>? $_or,
+    List<Input_DisciplinesBoolExp>? $_and,
+    Input_DisciplinesBoolExp? $_not,
+    List<Input_DisciplinesBoolExp>? $_or,
+    Input_CollegesBoolExp? college,
+    Input_UuidComparisonExp? collegeId,
     Input_UuidComparisonExp? id,
     Input_StringComparisonExp? name,
+    Input_PersonsBoolExp? persons,
+    Input_PersonsAggregateBoolExp? personsAggregate,
+    Input_QualificationsBoolExp? qualification,
+    Input_UuidComparisonExp? qualificationId,
   });
   TRes $_and(
-    Iterable<Input_DistrictsBoolExp>? Function(
-      Iterable<CopyWith_Input_DistrictsBoolExp<Input_DistrictsBoolExp>>?,
+    Iterable<Input_DisciplinesBoolExp>? Function(
+      Iterable<CopyWith_Input_DisciplinesBoolExp<Input_DisciplinesBoolExp>>?,
     )
     _fn,
   );
-  CopyWith_Input_DistrictsBoolExp<TRes> get $_not;
+  CopyWith_Input_DisciplinesBoolExp<TRes> get $_not;
   TRes $_or(
-    Iterable<Input_DistrictsBoolExp>? Function(
-      Iterable<CopyWith_Input_DistrictsBoolExp<Input_DistrictsBoolExp>>?,
+    Iterable<Input_DisciplinesBoolExp>? Function(
+      Iterable<CopyWith_Input_DisciplinesBoolExp<Input_DisciplinesBoolExp>>?,
     )
     _fn,
   );
+  CopyWith_Input_CollegesBoolExp<TRes> get college;
+  CopyWith_Input_UuidComparisonExp<TRes> get collegeId;
   CopyWith_Input_UuidComparisonExp<TRes> get id;
   CopyWith_Input_StringComparisonExp<TRes> get name;
+  CopyWith_Input_PersonsBoolExp<TRes> get persons;
+  CopyWith_Input_PersonsAggregateBoolExp<TRes> get personsAggregate;
+  CopyWith_Input_QualificationsBoolExp<TRes> get qualification;
+  CopyWith_Input_UuidComparisonExp<TRes> get qualificationId;
 }
 
-class _CopyWithImpl_Input_DistrictsBoolExp<TRes>
-    implements CopyWith_Input_DistrictsBoolExp<TRes> {
-  _CopyWithImpl_Input_DistrictsBoolExp(this._instance, this._then);
+class _CopyWithImpl_Input_DisciplinesBoolExp<TRes>
+    implements CopyWith_Input_DisciplinesBoolExp<TRes> {
+  _CopyWithImpl_Input_DisciplinesBoolExp(this._instance, this._then);
 
-  final Input_DistrictsBoolExp _instance;
+  final Input_DisciplinesBoolExp _instance;
 
-  final TRes Function(Input_DistrictsBoolExp) _then;
+  final TRes Function(Input_DisciplinesBoolExp) _then;
 
   static const _undefined = <dynamic, dynamic>{};
 
@@ -1919,47 +2098,89 @@ class _CopyWithImpl_Input_DistrictsBoolExp<TRes>
     Object? $_and = _undefined,
     Object? $_not = _undefined,
     Object? $_or = _undefined,
+    Object? college = _undefined,
+    Object? collegeId = _undefined,
     Object? id = _undefined,
     Object? name = _undefined,
+    Object? persons = _undefined,
+    Object? personsAggregate = _undefined,
+    Object? qualification = _undefined,
+    Object? qualificationId = _undefined,
   }) => _then(
-    Input_DistrictsBoolExp._({
+    Input_DisciplinesBoolExp._({
       ..._instance._$data,
-      if ($_and != _undefined) '_and': ($_and as List<Input_DistrictsBoolExp>?),
-      if ($_not != _undefined) '_not': ($_not as Input_DistrictsBoolExp?),
-      if ($_or != _undefined) '_or': ($_or as List<Input_DistrictsBoolExp>?),
+      if ($_and != _undefined)
+        '_and': ($_and as List<Input_DisciplinesBoolExp>?),
+      if ($_not != _undefined) '_not': ($_not as Input_DisciplinesBoolExp?),
+      if ($_or != _undefined) '_or': ($_or as List<Input_DisciplinesBoolExp>?),
+      if (college != _undefined) 'college': (college as Input_CollegesBoolExp?),
+      if (collegeId != _undefined)
+        'collegeId': (collegeId as Input_UuidComparisonExp?),
       if (id != _undefined) 'id': (id as Input_UuidComparisonExp?),
       if (name != _undefined) 'name': (name as Input_StringComparisonExp?),
+      if (persons != _undefined) 'persons': (persons as Input_PersonsBoolExp?),
+      if (personsAggregate != _undefined)
+        'personsAggregate':
+            (personsAggregate as Input_PersonsAggregateBoolExp?),
+      if (qualification != _undefined)
+        'qualification': (qualification as Input_QualificationsBoolExp?),
+      if (qualificationId != _undefined)
+        'qualificationId': (qualificationId as Input_UuidComparisonExp?),
     }),
   );
 
   TRes $_and(
-    Iterable<Input_DistrictsBoolExp>? Function(
-      Iterable<CopyWith_Input_DistrictsBoolExp<Input_DistrictsBoolExp>>?,
+    Iterable<Input_DisciplinesBoolExp>? Function(
+      Iterable<CopyWith_Input_DisciplinesBoolExp<Input_DisciplinesBoolExp>>?,
     )
     _fn,
   ) => call(
     $_and: _fn(
-      _instance.$_and?.map((e) => CopyWith_Input_DistrictsBoolExp(e, (i) => i)),
+      _instance.$_and?.map(
+        (e) => CopyWith_Input_DisciplinesBoolExp(e, (i) => i),
+      ),
     )?.toList(),
   );
 
-  CopyWith_Input_DistrictsBoolExp<TRes> get $_not {
+  CopyWith_Input_DisciplinesBoolExp<TRes> get $_not {
     final local$$_not = _instance.$_not;
     return local$$_not == null
-        ? CopyWith_Input_DistrictsBoolExp.stub(_then(_instance))
-        : CopyWith_Input_DistrictsBoolExp(local$$_not, (e) => call($_not: e));
+        ? CopyWith_Input_DisciplinesBoolExp.stub(_then(_instance))
+        : CopyWith_Input_DisciplinesBoolExp(local$$_not, (e) => call($_not: e));
   }
 
   TRes $_or(
-    Iterable<Input_DistrictsBoolExp>? Function(
-      Iterable<CopyWith_Input_DistrictsBoolExp<Input_DistrictsBoolExp>>?,
+    Iterable<Input_DisciplinesBoolExp>? Function(
+      Iterable<CopyWith_Input_DisciplinesBoolExp<Input_DisciplinesBoolExp>>?,
     )
     _fn,
   ) => call(
     $_or: _fn(
-      _instance.$_or?.map((e) => CopyWith_Input_DistrictsBoolExp(e, (i) => i)),
+      _instance.$_or?.map(
+        (e) => CopyWith_Input_DisciplinesBoolExp(e, (i) => i),
+      ),
     )?.toList(),
   );
+
+  CopyWith_Input_CollegesBoolExp<TRes> get college {
+    final local$college = _instance.college;
+    return local$college == null
+        ? CopyWith_Input_CollegesBoolExp.stub(_then(_instance))
+        : CopyWith_Input_CollegesBoolExp(
+            local$college,
+            (e) => call(college: e),
+          );
+  }
+
+  CopyWith_Input_UuidComparisonExp<TRes> get collegeId {
+    final local$collegeId = _instance.collegeId;
+    return local$collegeId == null
+        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
+        : CopyWith_Input_UuidComparisonExp(
+            local$collegeId,
+            (e) => call(collegeId: e),
+          );
+  }
 
   CopyWith_Input_UuidComparisonExp<TRes> get id {
     final local$id = _instance.id;
@@ -1974,74 +2195,238 @@ class _CopyWithImpl_Input_DistrictsBoolExp<TRes>
         ? CopyWith_Input_StringComparisonExp.stub(_then(_instance))
         : CopyWith_Input_StringComparisonExp(local$name, (e) => call(name: e));
   }
+
+  CopyWith_Input_PersonsBoolExp<TRes> get persons {
+    final local$persons = _instance.persons;
+    return local$persons == null
+        ? CopyWith_Input_PersonsBoolExp.stub(_then(_instance))
+        : CopyWith_Input_PersonsBoolExp(local$persons, (e) => call(persons: e));
+  }
+
+  CopyWith_Input_PersonsAggregateBoolExp<TRes> get personsAggregate {
+    final local$personsAggregate = _instance.personsAggregate;
+    return local$personsAggregate == null
+        ? CopyWith_Input_PersonsAggregateBoolExp.stub(_then(_instance))
+        : CopyWith_Input_PersonsAggregateBoolExp(
+            local$personsAggregate,
+            (e) => call(personsAggregate: e),
+          );
+  }
+
+  CopyWith_Input_QualificationsBoolExp<TRes> get qualification {
+    final local$qualification = _instance.qualification;
+    return local$qualification == null
+        ? CopyWith_Input_QualificationsBoolExp.stub(_then(_instance))
+        : CopyWith_Input_QualificationsBoolExp(
+            local$qualification,
+            (e) => call(qualification: e),
+          );
+  }
+
+  CopyWith_Input_UuidComparisonExp<TRes> get qualificationId {
+    final local$qualificationId = _instance.qualificationId;
+    return local$qualificationId == null
+        ? CopyWith_Input_UuidComparisonExp.stub(_then(_instance))
+        : CopyWith_Input_UuidComparisonExp(
+            local$qualificationId,
+            (e) => call(qualificationId: e),
+          );
+  }
 }
 
-class _CopyWithStubImpl_Input_DistrictsBoolExp<TRes>
-    implements CopyWith_Input_DistrictsBoolExp<TRes> {
-  _CopyWithStubImpl_Input_DistrictsBoolExp(this._res);
+class _CopyWithStubImpl_Input_DisciplinesBoolExp<TRes>
+    implements CopyWith_Input_DisciplinesBoolExp<TRes> {
+  _CopyWithStubImpl_Input_DisciplinesBoolExp(this._res);
 
   TRes _res;
 
   call({
-    List<Input_DistrictsBoolExp>? $_and,
-    Input_DistrictsBoolExp? $_not,
-    List<Input_DistrictsBoolExp>? $_or,
+    List<Input_DisciplinesBoolExp>? $_and,
+    Input_DisciplinesBoolExp? $_not,
+    List<Input_DisciplinesBoolExp>? $_or,
+    Input_CollegesBoolExp? college,
+    Input_UuidComparisonExp? collegeId,
     Input_UuidComparisonExp? id,
     Input_StringComparisonExp? name,
+    Input_PersonsBoolExp? persons,
+    Input_PersonsAggregateBoolExp? personsAggregate,
+    Input_QualificationsBoolExp? qualification,
+    Input_UuidComparisonExp? qualificationId,
   }) => _res;
 
   $_and(_fn) => _res;
 
-  CopyWith_Input_DistrictsBoolExp<TRes> get $_not =>
-      CopyWith_Input_DistrictsBoolExp.stub(_res);
+  CopyWith_Input_DisciplinesBoolExp<TRes> get $_not =>
+      CopyWith_Input_DisciplinesBoolExp.stub(_res);
 
   $_or(_fn) => _res;
+
+  CopyWith_Input_CollegesBoolExp<TRes> get college =>
+      CopyWith_Input_CollegesBoolExp.stub(_res);
+
+  CopyWith_Input_UuidComparisonExp<TRes> get collegeId =>
+      CopyWith_Input_UuidComparisonExp.stub(_res);
 
   CopyWith_Input_UuidComparisonExp<TRes> get id =>
       CopyWith_Input_UuidComparisonExp.stub(_res);
 
   CopyWith_Input_StringComparisonExp<TRes> get name =>
       CopyWith_Input_StringComparisonExp.stub(_res);
+
+  CopyWith_Input_PersonsBoolExp<TRes> get persons =>
+      CopyWith_Input_PersonsBoolExp.stub(_res);
+
+  CopyWith_Input_PersonsAggregateBoolExp<TRes> get personsAggregate =>
+      CopyWith_Input_PersonsAggregateBoolExp.stub(_res);
+
+  CopyWith_Input_QualificationsBoolExp<TRes> get qualification =>
+      CopyWith_Input_QualificationsBoolExp.stub(_res);
+
+  CopyWith_Input_UuidComparisonExp<TRes> get qualificationId =>
+      CopyWith_Input_UuidComparisonExp.stub(_res);
 }
 
-class Input_DistrictsInsertInput {
-  factory Input_DistrictsInsertInput({String? name}) =>
-      Input_DistrictsInsertInput._({if (name != null) r'name': name});
+class Input_DisciplinesInsertInput {
+  factory Input_DisciplinesInsertInput({
+    Input_CollegesObjRelInsertInput? college,
+    UuidValue? collegeId,
+    String? name,
+    Input_PersonsArrRelInsertInput? persons,
+    Input_QualificationsObjRelInsertInput? qualification,
+    UuidValue? qualificationId,
+  }) => Input_DisciplinesInsertInput._({
+    if (college != null) r'college': college,
+    if (collegeId != null) r'collegeId': collegeId,
+    if (name != null) r'name': name,
+    if (persons != null) r'persons': persons,
+    if (qualification != null) r'qualification': qualification,
+    if (qualificationId != null) r'qualificationId': qualificationId,
+  });
 
-  Input_DistrictsInsertInput._(this._$data);
+  Input_DisciplinesInsertInput._(this._$data);
 
-  factory Input_DistrictsInsertInput.fromJson(Map<String, dynamic> data) {
+  factory Input_DisciplinesInsertInput.fromJson(Map<String, dynamic> data) {
     final result$data = <String, dynamic>{};
+    if (data.containsKey('college')) {
+      final l$college = data['college'];
+      result$data['college'] = l$college == null
+          ? null
+          : Input_CollegesObjRelInsertInput.fromJson(
+              (l$college as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('collegeId')) {
+      final l$collegeId = data['collegeId'];
+      result$data['collegeId'] = l$collegeId == null
+          ? null
+          : stringToUuid(l$collegeId);
+    }
     if (data.containsKey('name')) {
       final l$name = data['name'];
       result$data['name'] = (l$name as String?);
     }
-    return Input_DistrictsInsertInput._(result$data);
+    if (data.containsKey('persons')) {
+      final l$persons = data['persons'];
+      result$data['persons'] = l$persons == null
+          ? null
+          : Input_PersonsArrRelInsertInput.fromJson(
+              (l$persons as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('qualification')) {
+      final l$qualification = data['qualification'];
+      result$data['qualification'] = l$qualification == null
+          ? null
+          : Input_QualificationsObjRelInsertInput.fromJson(
+              (l$qualification as Map<String, dynamic>),
+            );
+    }
+    if (data.containsKey('qualificationId')) {
+      final l$qualificationId = data['qualificationId'];
+      result$data['qualificationId'] = l$qualificationId == null
+          ? null
+          : stringToUuid(l$qualificationId);
+    }
+    return Input_DisciplinesInsertInput._(result$data);
   }
 
   Map<String, dynamic> _$data;
 
+  Input_CollegesObjRelInsertInput? get college =>
+      (_$data['college'] as Input_CollegesObjRelInsertInput?);
+
+  UuidValue? get collegeId => (_$data['collegeId'] as UuidValue?);
+
   String? get name => (_$data['name'] as String?);
+
+  Input_PersonsArrRelInsertInput? get persons =>
+      (_$data['persons'] as Input_PersonsArrRelInsertInput?);
+
+  Input_QualificationsObjRelInsertInput? get qualification =>
+      (_$data['qualification'] as Input_QualificationsObjRelInsertInput?);
+
+  UuidValue? get qualificationId => (_$data['qualificationId'] as UuidValue?);
 
   Map<String, dynamic> toJson() {
     final result$data = <String, dynamic>{};
+    if (_$data.containsKey('college')) {
+      final l$college = college;
+      result$data['college'] = l$college?.toJson();
+    }
+    if (_$data.containsKey('collegeId')) {
+      final l$collegeId = collegeId;
+      result$data['collegeId'] = l$collegeId == null
+          ? null
+          : uuidToString(l$collegeId);
+    }
     if (_$data.containsKey('name')) {
       final l$name = name;
       result$data['name'] = l$name;
     }
+    if (_$data.containsKey('persons')) {
+      final l$persons = persons;
+      result$data['persons'] = l$persons?.toJson();
+    }
+    if (_$data.containsKey('qualification')) {
+      final l$qualification = qualification;
+      result$data['qualification'] = l$qualification?.toJson();
+    }
+    if (_$data.containsKey('qualificationId')) {
+      final l$qualificationId = qualificationId;
+      result$data['qualificationId'] = l$qualificationId == null
+          ? null
+          : uuidToString(l$qualificationId);
+    }
     return result$data;
   }
 
-  CopyWith_Input_DistrictsInsertInput<Input_DistrictsInsertInput>
-  get copyWith => CopyWith_Input_DistrictsInsertInput(this, (i) => i);
+  CopyWith_Input_DisciplinesInsertInput<Input_DisciplinesInsertInput>
+  get copyWith => CopyWith_Input_DisciplinesInsertInput(this, (i) => i);
 
   @override
   bool operator ==(Object other) {
     if (identical(this, other)) {
       return true;
     }
-    if (other is! Input_DistrictsInsertInput ||
+    if (other is! Input_DisciplinesInsertInput ||
         runtimeType != other.runtimeType) {
+      return false;
+    }
+    final l$college = college;
+    final lOther$college = other.college;
+    if (_$data.containsKey('college') != other._$data.containsKey('college')) {
+      return false;
+    }
+    if (l$college != lOther$college) {
+      return false;
+    }
+    final l$collegeId = collegeId;
+    final lOther$collegeId = other.collegeId;
+    if (_$data.containsKey('collegeId') !=
+        other._$data.containsKey('collegeId')) {
+      return false;
+    }
+    if (l$collegeId != lOther$collegeId) {
       return false;
     }
     final l$name = name;
@@ -2052,493 +2437,72 @@ class Input_DistrictsInsertInput {
     if (l$name != lOther$name) {
       return false;
     }
+    final l$persons = persons;
+    final lOther$persons = other.persons;
+    if (_$data.containsKey('persons') != other._$data.containsKey('persons')) {
+      return false;
+    }
+    if (l$persons != lOther$persons) {
+      return false;
+    }
+    final l$qualification = qualification;
+    final lOther$qualification = other.qualification;
+    if (_$data.containsKey('qualification') !=
+        other._$data.containsKey('qualification')) {
+      return false;
+    }
+    if (l$qualification != lOther$qualification) {
+      return false;
+    }
+    final l$qualificationId = qualificationId;
+    final lOther$qualificationId = other.qualificationId;
+    if (_$data.containsKey('qualificationId') !=
+        other._$data.containsKey('qualificationId')) {
+      return false;
+    }
+    if (l$qualificationId != lOther$qualificationId) {
+      return false;
+    }
     return true;
   }
 
   @override
   int get hashCode {
+    final l$college = college;
+    final l$collegeId = collegeId;
     final l$name = name;
-    return Object.hashAll([_$data.containsKey('name') ? l$name : const {}]);
-  }
-}
-
-abstract class CopyWith_Input_DistrictsInsertInput<TRes> {
-  factory CopyWith_Input_DistrictsInsertInput(
-    Input_DistrictsInsertInput instance,
-    TRes Function(Input_DistrictsInsertInput) then,
-  ) = _CopyWithImpl_Input_DistrictsInsertInput;
-
-  factory CopyWith_Input_DistrictsInsertInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_DistrictsInsertInput;
-
-  TRes call({String? name});
-}
-
-class _CopyWithImpl_Input_DistrictsInsertInput<TRes>
-    implements CopyWith_Input_DistrictsInsertInput<TRes> {
-  _CopyWithImpl_Input_DistrictsInsertInput(this._instance, this._then);
-
-  final Input_DistrictsInsertInput _instance;
-
-  final TRes Function(Input_DistrictsInsertInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? name = _undefined}) => _then(
-    Input_DistrictsInsertInput._({
-      ..._instance._$data,
-      if (name != _undefined) 'name': (name as String?),
-    }),
-  );
-}
-
-class _CopyWithStubImpl_Input_DistrictsInsertInput<TRes>
-    implements CopyWith_Input_DistrictsInsertInput<TRes> {
-  _CopyWithStubImpl_Input_DistrictsInsertInput(this._res);
-
-  TRes _res;
-
-  call({String? name}) => _res;
-}
-
-class Input_DistrictsObjRelInsertInput {
-  factory Input_DistrictsObjRelInsertInput({
-    required Input_DistrictsInsertInput data,
-    Input_DistrictsOnConflict? onConflict,
-  }) => Input_DistrictsObjRelInsertInput._({
-    r'data': data,
-    if (onConflict != null) r'onConflict': onConflict,
-  });
-
-  Input_DistrictsObjRelInsertInput._(this._$data);
-
-  factory Input_DistrictsObjRelInsertInput.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    final l$data = data['data'];
-    result$data['data'] = Input_DistrictsInsertInput.fromJson(
-      (l$data as Map<String, dynamic>),
-    );
-    if (data.containsKey('onConflict')) {
-      final l$onConflict = data['onConflict'];
-      result$data['onConflict'] = l$onConflict == null
-          ? null
-          : Input_DistrictsOnConflict.fromJson(
-              (l$onConflict as Map<String, dynamic>),
-            );
-    }
-    return Input_DistrictsObjRelInsertInput._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Input_DistrictsInsertInput get data =>
-      (_$data['data'] as Input_DistrictsInsertInput);
-
-  Input_DistrictsOnConflict? get onConflict =>
-      (_$data['onConflict'] as Input_DistrictsOnConflict?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$data = data;
-    result$data['data'] = l$data.toJson();
-    if (_$data.containsKey('onConflict')) {
-      final l$onConflict = onConflict;
-      result$data['onConflict'] = l$onConflict?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_DistrictsObjRelInsertInput<Input_DistrictsObjRelInsertInput>
-  get copyWith => CopyWith_Input_DistrictsObjRelInsertInput(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_DistrictsObjRelInsertInput ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$data = data;
-    final lOther$data = other.data;
-    if (l$data != lOther$data) {
-      return false;
-    }
-    final l$onConflict = onConflict;
-    final lOther$onConflict = other.onConflict;
-    if (_$data.containsKey('onConflict') !=
-        other._$data.containsKey('onConflict')) {
-      return false;
-    }
-    if (l$onConflict != lOther$onConflict) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$data = data;
-    final l$onConflict = onConflict;
+    final l$persons = persons;
+    final l$qualification = qualification;
+    final l$qualificationId = qualificationId;
     return Object.hashAll([
-      l$data,
-      _$data.containsKey('onConflict') ? l$onConflict : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_DistrictsObjRelInsertInput<TRes> {
-  factory CopyWith_Input_DistrictsObjRelInsertInput(
-    Input_DistrictsObjRelInsertInput instance,
-    TRes Function(Input_DistrictsObjRelInsertInput) then,
-  ) = _CopyWithImpl_Input_DistrictsObjRelInsertInput;
-
-  factory CopyWith_Input_DistrictsObjRelInsertInput.stub(TRes res) =
-      _CopyWithStubImpl_Input_DistrictsObjRelInsertInput;
-
-  TRes call({
-    Input_DistrictsInsertInput? data,
-    Input_DistrictsOnConflict? onConflict,
-  });
-  CopyWith_Input_DistrictsInsertInput<TRes> get data;
-  CopyWith_Input_DistrictsOnConflict<TRes> get onConflict;
-}
-
-class _CopyWithImpl_Input_DistrictsObjRelInsertInput<TRes>
-    implements CopyWith_Input_DistrictsObjRelInsertInput<TRes> {
-  _CopyWithImpl_Input_DistrictsObjRelInsertInput(this._instance, this._then);
-
-  final Input_DistrictsObjRelInsertInput _instance;
-
-  final TRes Function(Input_DistrictsObjRelInsertInput) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({Object? data = _undefined, Object? onConflict = _undefined}) =>
-      _then(
-        Input_DistrictsObjRelInsertInput._({
-          ..._instance._$data,
-          if (data != _undefined && data != null)
-            'data': (data as Input_DistrictsInsertInput),
-          if (onConflict != _undefined)
-            'onConflict': (onConflict as Input_DistrictsOnConflict?),
-        }),
-      );
-
-  CopyWith_Input_DistrictsInsertInput<TRes> get data {
-    final local$data = _instance.data;
-    return CopyWith_Input_DistrictsInsertInput(
-      local$data,
-      (e) => call(data: e),
-    );
-  }
-
-  CopyWith_Input_DistrictsOnConflict<TRes> get onConflict {
-    final local$onConflict = _instance.onConflict;
-    return local$onConflict == null
-        ? CopyWith_Input_DistrictsOnConflict.stub(_then(_instance))
-        : CopyWith_Input_DistrictsOnConflict(
-            local$onConflict,
-            (e) => call(onConflict: e),
-          );
-  }
-}
-
-class _CopyWithStubImpl_Input_DistrictsObjRelInsertInput<TRes>
-    implements CopyWith_Input_DistrictsObjRelInsertInput<TRes> {
-  _CopyWithStubImpl_Input_DistrictsObjRelInsertInput(this._res);
-
-  TRes _res;
-
-  call({
-    Input_DistrictsInsertInput? data,
-    Input_DistrictsOnConflict? onConflict,
-  }) => _res;
-
-  CopyWith_Input_DistrictsInsertInput<TRes> get data =>
-      CopyWith_Input_DistrictsInsertInput.stub(_res);
-
-  CopyWith_Input_DistrictsOnConflict<TRes> get onConflict =>
-      CopyWith_Input_DistrictsOnConflict.stub(_res);
-}
-
-class Input_DistrictsOnConflict {
-  factory Input_DistrictsOnConflict({
-    required Enum_DistrictsConstraint constraint,
-    List<Enum_DistrictsUpdateColumn>? updateColumns,
-    Input_DistrictsBoolExp? where,
-  }) => Input_DistrictsOnConflict._({
-    r'constraint': constraint,
-    if (updateColumns != null) r'updateColumns': updateColumns,
-    if (where != null) r'where': where,
-  });
-
-  Input_DistrictsOnConflict._(this._$data);
-
-  factory Input_DistrictsOnConflict.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    final l$constraint = data['constraint'];
-    result$data['constraint'] = fromJson_Enum_DistrictsConstraint(
-      (l$constraint as String),
-    );
-    if (data.containsKey('updateColumns')) {
-      final l$updateColumns = data['updateColumns'];
-      result$data['updateColumns'] = (l$updateColumns as List<dynamic>)
-          .map((e) => fromJson_Enum_DistrictsUpdateColumn((e as String)))
-          .toList();
-    }
-    if (data.containsKey('where')) {
-      final l$where = data['where'];
-      result$data['where'] = l$where == null
-          ? null
-          : Input_DistrictsBoolExp.fromJson((l$where as Map<String, dynamic>));
-    }
-    return Input_DistrictsOnConflict._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_DistrictsConstraint get constraint =>
-      (_$data['constraint'] as Enum_DistrictsConstraint);
-
-  List<Enum_DistrictsUpdateColumn>? get updateColumns =>
-      (_$data['updateColumns'] as List<Enum_DistrictsUpdateColumn>?);
-
-  Input_DistrictsBoolExp? get where =>
-      (_$data['where'] as Input_DistrictsBoolExp?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    final l$constraint = constraint;
-    result$data['constraint'] = toJson_Enum_DistrictsConstraint(l$constraint);
-    if (_$data.containsKey('updateColumns')) {
-      final l$updateColumns = updateColumns;
-      result$data['updateColumns'] =
-          (l$updateColumns as List<Enum_DistrictsUpdateColumn>)
-              .map((e) => toJson_Enum_DistrictsUpdateColumn(e))
-              .toList();
-    }
-    if (_$data.containsKey('where')) {
-      final l$where = where;
-      result$data['where'] = l$where?.toJson();
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_DistrictsOnConflict<Input_DistrictsOnConflict> get copyWith =>
-      CopyWith_Input_DistrictsOnConflict(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_DistrictsOnConflict ||
-        runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$constraint = constraint;
-    final lOther$constraint = other.constraint;
-    if (l$constraint != lOther$constraint) {
-      return false;
-    }
-    final l$updateColumns = updateColumns;
-    final lOther$updateColumns = other.updateColumns;
-    if (_$data.containsKey('updateColumns') !=
-        other._$data.containsKey('updateColumns')) {
-      return false;
-    }
-    if (l$updateColumns != null && lOther$updateColumns != null) {
-      if (l$updateColumns.length != lOther$updateColumns.length) {
-        return false;
-      }
-      for (int i = 0; i < l$updateColumns.length; i++) {
-        final l$updateColumns$entry = l$updateColumns[i];
-        final lOther$updateColumns$entry = lOther$updateColumns[i];
-        if (l$updateColumns$entry != lOther$updateColumns$entry) {
-          return false;
-        }
-      }
-    } else if (l$updateColumns != lOther$updateColumns) {
-      return false;
-    }
-    final l$where = where;
-    final lOther$where = other.where;
-    if (_$data.containsKey('where') != other._$data.containsKey('where')) {
-      return false;
-    }
-    if (l$where != lOther$where) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$constraint = constraint;
-    final l$updateColumns = updateColumns;
-    final l$where = where;
-    return Object.hashAll([
-      l$constraint,
-      _$data.containsKey('updateColumns')
-          ? l$updateColumns == null
-                ? null
-                : Object.hashAll(l$updateColumns.map((v) => v))
-          : const {},
-      _$data.containsKey('where') ? l$where : const {},
-    ]);
-  }
-}
-
-abstract class CopyWith_Input_DistrictsOnConflict<TRes> {
-  factory CopyWith_Input_DistrictsOnConflict(
-    Input_DistrictsOnConflict instance,
-    TRes Function(Input_DistrictsOnConflict) then,
-  ) = _CopyWithImpl_Input_DistrictsOnConflict;
-
-  factory CopyWith_Input_DistrictsOnConflict.stub(TRes res) =
-      _CopyWithStubImpl_Input_DistrictsOnConflict;
-
-  TRes call({
-    Enum_DistrictsConstraint? constraint,
-    List<Enum_DistrictsUpdateColumn>? updateColumns,
-    Input_DistrictsBoolExp? where,
-  });
-  CopyWith_Input_DistrictsBoolExp<TRes> get where;
-}
-
-class _CopyWithImpl_Input_DistrictsOnConflict<TRes>
-    implements CopyWith_Input_DistrictsOnConflict<TRes> {
-  _CopyWithImpl_Input_DistrictsOnConflict(this._instance, this._then);
-
-  final Input_DistrictsOnConflict _instance;
-
-  final TRes Function(Input_DistrictsOnConflict) _then;
-
-  static const _undefined = <dynamic, dynamic>{};
-
-  TRes call({
-    Object? constraint = _undefined,
-    Object? updateColumns = _undefined,
-    Object? where = _undefined,
-  }) => _then(
-    Input_DistrictsOnConflict._({
-      ..._instance._$data,
-      if (constraint != _undefined && constraint != null)
-        'constraint': (constraint as Enum_DistrictsConstraint),
-      if (updateColumns != _undefined && updateColumns != null)
-        'updateColumns': (updateColumns as List<Enum_DistrictsUpdateColumn>),
-      if (where != _undefined) 'where': (where as Input_DistrictsBoolExp?),
-    }),
-  );
-
-  CopyWith_Input_DistrictsBoolExp<TRes> get where {
-    final local$where = _instance.where;
-    return local$where == null
-        ? CopyWith_Input_DistrictsBoolExp.stub(_then(_instance))
-        : CopyWith_Input_DistrictsBoolExp(local$where, (e) => call(where: e));
-  }
-}
-
-class _CopyWithStubImpl_Input_DistrictsOnConflict<TRes>
-    implements CopyWith_Input_DistrictsOnConflict<TRes> {
-  _CopyWithStubImpl_Input_DistrictsOnConflict(this._res);
-
-  TRes _res;
-
-  call({
-    Enum_DistrictsConstraint? constraint,
-    List<Enum_DistrictsUpdateColumn>? updateColumns,
-    Input_DistrictsBoolExp? where,
-  }) => _res;
-
-  CopyWith_Input_DistrictsBoolExp<TRes> get where =>
-      CopyWith_Input_DistrictsBoolExp.stub(_res);
-}
-
-class Input_DistrictsOrderBy {
-  factory Input_DistrictsOrderBy({Enum_OrderBy? id, Enum_OrderBy? name}) =>
-      Input_DistrictsOrderBy._({
-        if (id != null) r'id': id,
-        if (name != null) r'name': name,
-      });
-
-  Input_DistrictsOrderBy._(this._$data);
-
-  factory Input_DistrictsOrderBy.fromJson(Map<String, dynamic> data) {
-    final result$data = <String, dynamic>{};
-    if (data.containsKey('id')) {
-      final l$id = data['id'];
-      result$data['id'] = l$id == null
-          ? null
-          : fromJson_Enum_OrderBy((l$id as String));
-    }
-    if (data.containsKey('name')) {
-      final l$name = data['name'];
-      result$data['name'] = l$name == null
-          ? null
-          : fromJson_Enum_OrderBy((l$name as String));
-    }
-    return Input_DistrictsOrderBy._(result$data);
-  }
-
-  Map<String, dynamic> _$data;
-
-  Enum_OrderBy? get id => (_$data['id'] as Enum_OrderBy?);
-
-  Enum_OrderBy? get name => (_$data['name'] as Enum_OrderBy?);
-
-  Map<String, dynamic> toJson() {
-    final result$data = <String, dynamic>{};
-    if (_$data.containsKey('id')) {
-      final l$id = id;
-      result$data['id'] = l$id == null ? null : toJson_Enum_OrderBy(l$id);
-    }
-    if (_$data.containsKey('name')) {
-      final l$name = name;
-      result$data['name'] = l$name == null ? null : toJson_Enum_OrderBy(l$name);
-    }
-    return result$data;
-  }
-
-  CopyWith_Input_DistrictsOrderBy<Input_DistrictsOrderBy> get copyWith =>
-      CopyWith_Input_DistrictsOrderBy(this, (i) => i);
-
-  @override
-  bool operator ==(Object other) {
-    if (identical(this, other)) {
-      return true;
-    }
-    if (other is! Input_DistrictsOrderBy || runtimeType != other.runtimeType) {
-      return false;
-    }
-    final l$id = id;
-    final lOther$id = other.id;
-    if (_$data.containsKey('id') != other._$data.containsKey('id')) {
-      return false;
-    }
-    if (l$id != lOther$id) {
-      return false;
-    }
-    final l$name = name;
-    final lOther$name = other.name;
-    if (_$data.containsKey('name') != other._$data.containsKey('name')) {
-      return false;
-    }
-    if (l$name != lOther$name) {
-      return false;
-    }
-    return true;
-  }
-
-  @override
-  int get hashCode {
-    final l$id = id;
-    final l$name = name;
-    return Object.hashAll([
-      _$data.containsKey('id') ? l$id : const {},
+      _$data.containsKey('college') ? l$college : const {},
+      _$data.containsKey('collegeId') ? l$collegeId : const {},
       _$data.containsKey('name') ? l$name : const {},
+      _$data.containsKey('persons') ? l$persons : const {},
+      _$data.containsKey('qualification') ? l$qualification : const {},
+      _$data.containsKey('qualificationId') ? l$qualificationId : const {},
     ]);
   }
+}
+
+abstract class CopyWith_Input_DisciplinesInsertInput<TRes> {
+  factory CopyWith_Input_DisciplinesInsertInput(
+    Input_DisciplinesInsertInput instance,
+    TRes Function(Input_DisciplinesInsertInput) then,
+  ) = _CopyWithImpl_Input_DisciplinesInsertInput;
+
+  factory CopyWith_Input_DisciplinesInsertInput.stub(TRes res) =
+      _CopyWithStubImpl_Input_DisciplinesInsertInput;
+
+  TRes call({
+    Input_CollegesObjRelInsertInput? college,
+    UuidValue? collegeId,
+    String? name,
+    Input_PersonsArrRelInsertInput? persons,
+    Input_QualificationsObjRelInsertInput? qualification,
+    UuidValue? qualificationId,
+  });
+  CopyWith_Input_CollegesObjRelInsertInput<TRes> get college;
+  CopyWith_Input_PersonsArrRelInsertInput<TRes> get persons;
+  CopyWith_Input_QualificationsObjRelInsertInput<TRes> get qualification;
 }

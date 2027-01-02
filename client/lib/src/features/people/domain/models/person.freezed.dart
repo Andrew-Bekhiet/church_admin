@@ -80,6 +80,10 @@ mixin _$Person {
                 other.qualification == _this.qualification) &&
             (identical(other.qualificationId, _this.qualificationId) ||
                 other.qualificationId == _this.qualificationId) &&
+            (identical(other.discipline, _this.discipline) ||
+                other.discipline == _this.discipline) &&
+            (identical(other.disciplineId, _this.disciplineId) ||
+                other.disciplineId == _this.disciplineId) &&
             (identical(other.martialStatus, _this.martialStatus) ||
                 other.martialStatus == _this.martialStatus) &&
             (identical(other.personType, _this.personType) ||
@@ -238,6 +242,8 @@ mixin _$Person {
       _this.jobDescription,
       _this.qualification,
       _this.qualificationId,
+      _this.discipline,
+      _this.disciplineId,
       _this.martialStatus,
       _this.personType,
       _this.personTypeId,
@@ -289,7 +295,7 @@ mixin _$Person {
   @override
   String toString() {
     final _this = this as Person;
-    return 'Person(id: ${_this.id}, nationalId: ${_this.nationalId}, name: ${_this.name}, address: ${_this.address}, contacts: ${_this.contacts}, familyContacts: ${_this.familyContacts}, birthdate: ${_this.birthdate}, birthday: ${_this.birthday}, gender: ${_this.gender}, isShammas: ${_this.isShammas}, shammasLevelId: ${_this.shammasLevelId}, shammasLevel: ${_this.shammasLevel}, school: ${_this.school}, schoolId: ${_this.schoolId}, college: ${_this.college}, collegeId: ${_this.collegeId}, church: ${_this.church}, churchId: ${_this.churchId}, father: ${_this.father}, fatherId: ${_this.fatherId}, workStatus: ${_this.workStatus}, job: ${_this.job}, jobId: ${_this.jobId}, jobDescription: ${_this.jobDescription}, qualification: ${_this.qualification}, qualificationId: ${_this.qualificationId}, martialStatus: ${_this.martialStatus}, personType: ${_this.personType}, personTypeId: ${_this.personTypeId}, state: ${_this.state}, stateId: ${_this.stateId}, isServant: ${_this.isServant}, servingChurch: ${_this.servingChurch}, serviceType: ${_this.serviceType}, notes: ${_this.notes}, family: ${_this.family}, familyId: ${_this.familyId}, store: ${_this.store}, storeId: ${_this.storeId}, studyYear: ${_this.studyYear}, studyYearId: ${_this.studyYearId}, color: ${_this.color}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, lastConfession: ${_this.lastConfession}, lastKodas: ${_this.lastKodas}, lastAttendance: ${_this.lastAttendance}, lastCall: ${_this.lastCall}, lastVisit: ${_this.lastVisit}, lastEdit: ${_this.lastEdit}, dataCheck: ${_this.dataCheck}, classes: ${_this.classes}, groups: ${_this.groups}, services: ${_this.services}, tags: ${_this.tags}, hobbies: ${_this.hobbies}, user: ${_this.user}, uid: ${_this.uid}, kodasHistory: ${_this.kodasHistory}, attendanceHistory: ${_this.attendanceHistory}, confessionHistory: ${_this.confessionHistory}, callHistory: ${_this.callHistory}, visitHistory: ${_this.visitHistory}, editHistory: ${_this.editHistory}, kodasHistoryAggregate: ${_this.kodasHistoryAggregate}, attendanceHistoryAggregate: ${_this.attendanceHistoryAggregate}, confessionHistoryAggregate: ${_this.confessionHistoryAggregate}, callHistoryAggregate: ${_this.callHistoryAggregate}, visitHistoryAggregate: ${_this.visitHistoryAggregate}, editHistoryAggregate: ${_this.editHistoryAggregate}, userCanEdit: ${_this.userCanEdit})';
+    return 'Person(id: ${_this.id}, nationalId: ${_this.nationalId}, name: ${_this.name}, address: ${_this.address}, contacts: ${_this.contacts}, familyContacts: ${_this.familyContacts}, birthdate: ${_this.birthdate}, birthday: ${_this.birthday}, gender: ${_this.gender}, isShammas: ${_this.isShammas}, shammasLevelId: ${_this.shammasLevelId}, shammasLevel: ${_this.shammasLevel}, school: ${_this.school}, schoolId: ${_this.schoolId}, college: ${_this.college}, collegeId: ${_this.collegeId}, church: ${_this.church}, churchId: ${_this.churchId}, father: ${_this.father}, fatherId: ${_this.fatherId}, workStatus: ${_this.workStatus}, job: ${_this.job}, jobId: ${_this.jobId}, jobDescription: ${_this.jobDescription}, qualification: ${_this.qualification}, qualificationId: ${_this.qualificationId}, discipline: ${_this.discipline}, disciplineId: ${_this.disciplineId}, martialStatus: ${_this.martialStatus}, personType: ${_this.personType}, personTypeId: ${_this.personTypeId}, state: ${_this.state}, stateId: ${_this.stateId}, isServant: ${_this.isServant}, servingChurch: ${_this.servingChurch}, serviceType: ${_this.serviceType}, notes: ${_this.notes}, family: ${_this.family}, familyId: ${_this.familyId}, store: ${_this.store}, storeId: ${_this.storeId}, studyYear: ${_this.studyYear}, studyYearId: ${_this.studyYearId}, color: ${_this.color}, photoUpdatedAt: ${_this.photoUpdatedAt}, blurhash: ${_this.blurhash}, lastConfession: ${_this.lastConfession}, lastKodas: ${_this.lastKodas}, lastAttendance: ${_this.lastAttendance}, lastCall: ${_this.lastCall}, lastVisit: ${_this.lastVisit}, lastEdit: ${_this.lastEdit}, dataCheck: ${_this.dataCheck}, classes: ${_this.classes}, groups: ${_this.groups}, services: ${_this.services}, tags: ${_this.tags}, hobbies: ${_this.hobbies}, user: ${_this.user}, uid: ${_this.uid}, kodasHistory: ${_this.kodasHistory}, attendanceHistory: ${_this.attendanceHistory}, confessionHistory: ${_this.confessionHistory}, callHistory: ${_this.callHistory}, visitHistory: ${_this.visitHistory}, editHistory: ${_this.editHistory}, kodasHistoryAggregate: ${_this.kodasHistoryAggregate}, attendanceHistoryAggregate: ${_this.attendanceHistoryAggregate}, confessionHistoryAggregate: ${_this.confessionHistoryAggregate}, callHistoryAggregate: ${_this.callHistoryAggregate}, visitHistoryAggregate: ${_this.visitHistoryAggregate}, editHistoryAggregate: ${_this.editHistoryAggregate}, userCanEdit: ${_this.userCanEdit})';
   }
 }
 
@@ -328,6 +334,8 @@ abstract mixin class $PersonCopyWith<$Res> {
     String? jobDescription,
     Qualification? qualification,
     String? qualificationId,
+    Discipline? discipline,
+    String? disciplineId,
     PersonType? personType,
     String? personTypeId,
     PersonState? state,
@@ -380,6 +388,7 @@ abstract mixin class $PersonCopyWith<$Res> {
   $FatherCopyWith<$Res>? get father;
   $JobCopyWith<$Res>? get job;
   $QualificationCopyWith<$Res>? get qualification;
+  $DisciplineCopyWith<$Res>? get discipline;
   $PersonTypeCopyWith<$Res>? get personType;
   $PersonStateCopyWith<$Res>? get state;
   $ChurchCopyWith<$Res>? get servingChurch;
@@ -443,6 +452,8 @@ class _$PersonCopyWithImpl<$Res> implements $PersonCopyWith<$Res> {
     Object? jobDescription = freezed,
     Object? qualification = freezed,
     Object? qualificationId = freezed,
+    Object? discipline = freezed,
+    Object? disciplineId = freezed,
     Object? personType = freezed,
     Object? personTypeId = freezed,
     Object? state = freezed,
@@ -603,6 +614,14 @@ class _$PersonCopyWithImpl<$Res> implements $PersonCopyWith<$Res> {
         qualificationId: freezed == qualificationId
             ? _self.qualificationId
             : qualificationId // ignore: cast_nullable_to_non_nullable
+                  as String?,
+        discipline: freezed == discipline
+            ? _self.discipline
+            : discipline // ignore: cast_nullable_to_non_nullable
+                  as Discipline?,
+        disciplineId: freezed == disciplineId
+            ? _self.disciplineId
+            : disciplineId // ignore: cast_nullable_to_non_nullable
                   as String?,
         personType: freezed == personType
             ? _self.personType
@@ -885,6 +904,20 @@ class _$PersonCopyWithImpl<$Res> implements $PersonCopyWith<$Res> {
 
     return $QualificationCopyWith<$Res>(_self.qualification!, (value) {
       return _then(_self.copyWith(qualification: value));
+    });
+  }
+
+  /// Create a copy of Person
+  /// with the given fields replaced by the non-null parameter values.
+  @override
+  @pragma('vm:prefer-inline')
+  $DisciplineCopyWith<$Res>? get discipline {
+    if (_self.discipline == null) {
+      return null;
+    }
+
+    return $DisciplineCopyWith<$Res>(_self.discipline!, (value) {
+      return _then(_self.copyWith(discipline: value));
     });
   }
 

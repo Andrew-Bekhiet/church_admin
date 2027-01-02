@@ -76,3 +76,4 @@ part "schema_part67.dart";
 part "schema_part68.dart";
 part "schema_part69.dart";
 part "schema_part70.dart";
+part "schema_part71.dart";

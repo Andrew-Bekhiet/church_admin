@@ -8,6 +8,8 @@ import 'package:church_admin/src/features/families/domain/models/church.dart';
 import 'package:church_admin/src/features/families/domain/models/person_type.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_links.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
@@ -68,6 +70,15 @@ class PersonMetadataCatalog {
     Stream<String?> search,
   ) => SearchableDaoListController.over(_metadata.personTypes, search);
 
+  ViewableObjectListController<Discipline> disciplinesMatching(
+    DisciplineLinks links,
+    Stream<String?> search,
+  ) => SearchableDaoListController.over(
+    _metadata.disciplines,
+    search,
+    where: links.filters,
+  );
+
   Future<College> createCollege(String name) => _trackOnceCreated(
     PickerObjectType.college,
     _metadata.colleges.createObject(
@@ -86,6 +97,21 @@ class PersonMetadataCatalog {
     PickerObjectType.qualification,
     _metadata.qualifications.createObject(
       newObject: Qualification(id: const Uuid().v4(), name: name),
+    ),
+  );
+
+  Future<Discipline> createDiscipline(
+    String name, {
+    required DisciplineLinks linkedTo,
+  }) => _trackOnceCreated(
+    PickerObjectType.discipline,
+    _metadata.disciplines.createObject(
+      newObject: Discipline(
+        id: const Uuid().v4(),
+        name: name,
+        qualification: linkedTo.qualification,
+        college: linkedTo.college,
+      ),
     ),
   );
 

@@ -4,6 +4,7 @@ import 'package:church_admin/src/core/services/database/string_to_uuid.dart';
 import 'package:church_admin/src/features/families/domain/models/family.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
 import 'package:uuid/uuid.dart';
 
@@ -23,6 +24,7 @@ extension PersonRequests on Person {
     jobId: job?.id.toUuid(),
     jobDescription: jobDescription,
     qualificationId: qualification?.id.toUuid(),
+    disciplineId: disciplineUnlessInKnownSchoolYear?.id.toUuid(),
     martialStatus: martialStatus?.name,
     personTypeId: personType?.id.toUuid(),
     stateId: state?.id.toUuid(),
@@ -244,6 +246,12 @@ extension PersonRequests on Person {
 
     if (qualification?.id != oldPerson.qualification?.id) {
       result = result.copyWith(qualificationId: qualification?.id.toUuid());
+    }
+
+    if (disciplineUnlessInKnownSchoolYear?.id != oldPerson.discipline?.id) {
+      result = result.copyWith(
+        disciplineId: disciplineUnlessInKnownSchoolYear?.id.toUuid(),
+      );
     }
 
     if (martialStatus != oldPerson.martialStatus) {

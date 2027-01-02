@@ -150,6 +150,15 @@ abstract final class _$AdvancedQueriesMetadata {
     keyField: CollegeFields().id,
   );
 
+  final discipline = QueryableType<Discipline>(
+    name: 'Discipline',
+    label: t.people.disciplineFields.title,
+    fieldsMetadata: DisciplineFields().allFields,
+    fieldsMetadataByName: DisciplineFields().allFieldsByName,
+    fromJson: Discipline.fromJson,
+    keyField: DisciplineFields().id,
+  );
+
   final father = QueryableType<Father>(
     name: 'Father',
     label: t.people.fatherFields.title,
@@ -380,6 +389,7 @@ abstract final class _$AdvancedQueriesMetadata {
     service,
     studyYear,
     college,
+    discipline,
     father,
     hobby,
     job,
@@ -424,6 +434,7 @@ abstract final class _$AdvancedQueriesMetadata {
     Service: service,
     StudyYear: studyYear,
     College: college,
+    Discipline: discipline,
     Father: father,
     Hobby: hobby,
     Job: job,

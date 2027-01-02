@@ -8,8 +8,10 @@ import 'package:church_admin/src/features/meetings/domain/models/study_year.dart
 import 'package:flutter_test/flutter_test.dart';
 
 class FakeStudyYearsDAO extends Fake implements StudyYearsDAO {
-  List<StudyYear> studyYears = const [];
+  List<StudyYear> studyYears;
   Stream<List<Filter>>? requestedFilters;
+
+  FakeStudyYearsDAO({this.studyYears = const []});
 
   @override
   PaginatableStreamBase<StudyYear> streamAll({

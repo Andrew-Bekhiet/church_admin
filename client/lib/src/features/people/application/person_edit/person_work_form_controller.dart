@@ -3,8 +3,11 @@ import 'package:church_admin/src/features/entity_kit/application/object_edit/per
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_form_section.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_links.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
 import 'package:church_admin/src/features/people/domain/models/person.dart';
+import 'package:church_admin/src/features/people/domain/models/person_derived_data.dart';
 import 'package:church_admin/src/features/people/domain/models/qualification.dart';
 import 'package:church_admin/src/features/people/domain/models/school.dart';
 import 'package:church_admin/src/features/people/domain/models/work_status.dart';
@@ -13,6 +16,9 @@ import 'package:church_admin/src/features/people/domain/person_edit/person_edit_
 class PersonWorkFormController extends AdvancedFormController
     implements PersonFormSection {
   final Person _person;
+
+  late Qualification? _latestHeldQualification = _person.qualification;
+  late College? _latestHeldCollege = _person.college;
 
   late final workStatus = AdvancedFieldController<WorkStatus?, PersonEditError>(
     initialValue: _person.workStatus,
@@ -30,6 +36,9 @@ class PersonWorkFormController extends AdvancedFormController
       AdvancedFieldController<Qualification?, PersonEditError>(
         initialValue: _person.qualification,
       );
+  late final discipline = AdvancedFieldController<Discipline?, PersonEditError>(
+    initialValue: _person.discipline,
+  );
   late final job = AdvancedFieldController<Job?, PersonEditError>(
     initialValue: _person.job,
   );
@@ -39,6 +48,24 @@ class PersonWorkFormController extends AdvancedFormController
 
   bool get isStudent => workStatus.fieldValue == WorkStatus.student;
 
+  bool get isUniversityStudent => _editedPerson.isUniversityStudent;
+
+  DisciplineLinks get heldLinks => DisciplineLinks(
+    qualification: qualification.fieldValue,
+    college: college.fieldValue,
+  );
+
+  DisciplineLinks get linksForNewDiscipline => DisciplineLinks(
+    qualification: isStudent ? null : qualification.fieldValue,
+    college: isUniversityStudent ? college.fieldValue : null,
+  );
+
+  bool get asksForDiscipline =>
+      _editedPerson.canHaveDiscipline &&
+      (!heldLinks.isEmpty || discipline.fieldValue != null);
+
+  Person get _editedPerson => editedVersionOf(_person);
+
   PersonWorkFormController({required this._person}) : super(debugName: 'work') {
     registerFields([
       workStatus,
@@ -46,9 +73,52 @@ class PersonWorkFormController extends AdvancedFormController
       college,
       school,
       qualification,
+      discipline,
       job,
       jobDescription,
     ]);
+  }
+
+  void chooseQualificationAndMaybeClearDiscipline(Qualification? chosen) {
+    qualification.setValue(chosen);
+    if (chosen == null) return;
+
+    _clearDisciplineIfLinkedOnlyTo(
+      DisciplineLinks(qualification: _latestHeldQualification),
+    );
+    _latestHeldQualification = chosen;
+  }
+
+  void chooseCollegeAndMaybeClearDiscipline(College? chosen) {
+    college.setValue(chosen);
+    if (chosen == null) return;
+
+    _clearDisciplineIfLinkedOnlyTo(
+      DisciplineLinks(college: _latestHeldCollege),
+    );
+    _latestHeldCollege = chosen;
+  }
+
+  void chooseDisciplineIfOffered(Discipline? chosen) {
+    final isOffered =
+        chosen == null || heldLinks.isEmpty || heldLinks.matches(chosen);
+
+    if (isOffered) discipline.setValue(chosen);
+  }
+
+  void chooseCreatedDisciplineIfStillLinked(Discipline created) {
+    if (linksForNewDiscipline.matches(created)) {
+      discipline.setValue(created);
+    }
+  }
+
+  void _clearDisciplineIfLinkedOnlyTo(DisciplineLinks replacedLinks) {
+    final chosen = discipline.fieldValue;
+    if (chosen == null) return;
+
+    if (replacedLinks.matches(chosen) && !heldLinks.matches(chosen)) {
+      discipline.setValue(null);
+    }
   }
 
   @override
@@ -62,6 +132,8 @@ class PersonWorkFormController extends AdvancedFormController
     schoolId: school.fieldValue?.id,
     qualification: qualification.fieldValue,
     qualificationId: qualification.fieldValue?.id,
+    discipline: discipline.fieldValue,
+    disciplineId: discipline.fieldValue?.id,
     job: job.fieldValue,
     jobId: job.fieldValue?.id,
     jobDescription: PersonFormValues.optionalText(

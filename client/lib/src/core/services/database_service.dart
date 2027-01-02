@@ -35,6 +35,7 @@ import 'package:church_admin/src/features/meetings/domain/models/meeting.dart';
 import 'package:church_admin/src/features/meetings/domain/models/service.dart';
 import 'package:church_admin/src/features/meetings/domain/models/study_year.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
 import 'package:church_admin/src/features/people/domain/models/father.dart';
 import 'package:church_admin/src/features/people/domain/models/hobby.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
@@ -103,6 +104,7 @@ class DatabaseService {
     Meeting: meetings,
     Church: metadata.churches,
     College: metadata.colleges,
+    Discipline: metadata.disciplines,
     District: metadata.districts,
     Father: metadata.fathers,
     Hobby: metadata.hobbies,

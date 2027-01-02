@@ -37,8 +37,9 @@ void main() {
     defaultTearDown();
   });
 
-  Future<void> createCustomNamed(
+  Future<void> searchPickerFor(
     WidgetTester tester,
+    String query,
     Future<Person> Function(String) onCreateCustom,
   ) async {
     await tester.pumpWidget(
@@ -64,15 +65,27 @@ void main() {
     );
     await tester.tap(find.byType(TappableInputField<Person?>));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), newName);
+    await tester.enterText(find.byType(TextField), query);
     await tester.pumpAndSettle();
+  }
+
+  Future<void> createCustomNamed(
+    WidgetTester tester,
+    String name,
+    Future<Person> Function(String) onCreateCustom,
+  ) async {
+    await searchPickerFor(tester, name, onCreateCustom);
     await tester.tap(find.byKey(ObjectSelectionDialogKeys.addCustomButton));
     await tester.pumpAndSettle();
   }
 
   testWidgets('a failed creation of a custom object shows the error and is '
       'reported without the typed name', (tester) async {
-    await createCustomNamed(tester, (_) => Future.error(Exception('offline')));
+    await createCustomNamed(
+      tester,
+      newName,
+      (_) => Future.error(Exception('offline')),
+    );
 
     expect(find.byType(CAErrorDialog), findsOneWidget);
     final report = logging.reportedErrors.single;
@@ -82,7 +95,11 @@ void main() {
 
   testWidgets('a failed creation of a custom object leaves the value '
       'unchanged', (tester) async {
-    await createCustomNamed(tester, (_) => Future.error(Exception('offline')));
+    await createCustomNamed(
+      tester,
+      newName,
+      (_) => Future.error(Exception('offline')),
+    );
 
     expect(field.fieldValue, isNull);
   });
@@ -90,8 +107,42 @@ void main() {
   testWidgets('a created custom object becomes the value', (tester) async {
     final created = Person(id: 'new', name: newName);
 
-    await createCustomNamed(tester, (_) async => created);
+    await createCustomNamed(tester, newName, (_) async => created);
 
     expect(field.fieldValue, created);
   });
+
+  testWidgets('a custom object is named without the spaces typed around it', (
+    tester,
+  ) async {
+    await createCustomNamed(
+      tester,
+      '  $newName ',
+      (name) async => Person(id: 'new', name: name),
+    );
+
+    expect(field.fieldValue?.name, newName);
+  });
+
+  for (final (description, blank) in [('empty', ''), ('blank', '   ')]) {
+    testWidgets(
+      'a search left $description offers no custom object to create',
+      (
+        tester,
+      ) async {
+        Future<Person> create(String name) async =>
+            Person(id: 'new', name: name);
+        final createButton = find.byKey(
+          ObjectSelectionDialogKeys.addCustomButton,
+        );
+        await searchPickerFor(tester, newName, create);
+        expect(createButton, findsOneWidget);
+
+        await tester.enterText(find.byType(TextField), blank);
+        await tester.pumpAndSettle();
+
+        expect(createButton, findsNothing);
+      },
+    );
+  }
 }

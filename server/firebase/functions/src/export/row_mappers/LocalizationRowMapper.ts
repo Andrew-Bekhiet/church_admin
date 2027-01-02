@@ -66,6 +66,7 @@ export class LocalizationRowMapper implements RowMapper {
         college: "الكلية",
         school: "المدرسة",
         qualification: "المؤهل",
+        discipline: "التخصص",
         workStatus: "حالة العمل",
         martialStatus: "الحالة الاجتماعية",
         marriageDate: "تاريخ الزواج",

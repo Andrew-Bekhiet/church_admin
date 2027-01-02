@@ -54,17 +54,17 @@ class _ObjectSelectionDialogState<T extends ViewableWithID>
                 stream: Rx.combineLatest2(
                   _search.stream,
                   _controller.filteredObjectsStream,
-                  (query, objects) => objects.isEmpty ? query : null,
+                  (query, objects) => objects.isEmpty ? query?.trim() : null,
                 ),
                 builder: (context, snapshot) => switch (snapshot.data) {
-                  final newName? => OutlinedButton.icon(
+                  null || '' => const SizedBox.shrink(),
+                  final newName => OutlinedButton.icon(
                     key: ObjectSelectionDialogKeys.addCustomButton,
                     icon: const Icon(Symbols.add),
                     onPressed: () =>
                         Navigator.of(context).pop(NewObjectNamed<T>(newName)),
                     label: Text(texts.objectSelection.add(name: newName)),
                   ),
-                  null => const SizedBox.shrink(),
                 },
               ),
             Expanded(

@@ -7,6 +7,8 @@ import 'package:church_admin/src/features/meetings/domain/models/study_year.dart
 import 'package:church_admin/src/features/people/application/person_edit/person_metadata_catalog.dart';
 import 'package:church_admin/src/features/people/application/person_edit/person_work_form_controller.dart';
 import 'package:church_admin/src/features/people/domain/models/college.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline.dart';
+import 'package:church_admin/src/features/people/domain/models/discipline_links.dart';
 import 'package:church_admin/src/features/people/domain/models/job.dart';
 import 'package:church_admin/src/features/people/domain/models/qualification.dart';
 import 'package:church_admin/src/features/people/domain/models/school.dart';
@@ -15,8 +17,6 @@ import 'package:church_admin/src/features/people/domain/person_edit/person_edit_
 import 'package:material_ui/material_ui.dart';
 
 class PersonEditWorkSection extends StatelessWidget {
-  static const int firstUniversityStudyYear = 13;
-
   final PersonWorkFormController form;
   final PersonMetadataCatalog metadata;
 
@@ -31,7 +31,13 @@ class PersonEditWorkSection extends StatelessWidget {
     final texts = Translations.of(context).people;
 
     return ListenableBuilder(
-      listenable: Listenable.merge([form.workStatus, form.studyYear]),
+      listenable: Listenable.merge([
+        form.workStatus,
+        form.studyYear,
+        form.college,
+        form.qualification,
+        form.discipline,
+      ]),
       builder: (context, _) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -53,11 +59,11 @@ class PersonEditWorkSection extends StatelessWidget {
               listController: metadata.studyYears,
               previewBuilder: (studyYear) => Text(studyYear.name),
             ),
-            if ((form.studyYear.fieldValue?.order ?? 0) >=
-                firstUniversityStudyYear)
+            if (form.isUniversityStudent)
               AdvancedSingleObjectSelectionField<College, PersonEditError>(
                 key: PersonEditWorkSectionKeys.college,
                 field: form.college,
+                onChanged: form.chooseCollegeAndMaybeClearDiscipline,
                 label: texts.personFields.college,
                 translateError: (error) =>
                     Translations.of(context).people.editError(error: error),
@@ -80,12 +86,33 @@ class PersonEditWorkSection extends StatelessWidget {
             AdvancedSingleObjectSelectionField<Qualification, PersonEditError>(
               key: PersonEditWorkSectionKeys.qualification,
               field: form.qualification,
+              onChanged: form.chooseQualificationAndMaybeClearDiscipline,
               label: texts.personFields.qualification,
               translateError: (error) =>
                   Translations.of(context).people.editError(error: error),
               listController: metadata.qualifications,
               onCreateCustom: metadata.createQualification,
               previewBuilder: (qualification) => Text(qualification.name),
+            ),
+          if (form.asksForDiscipline)
+            AdvancedSingleObjectSelectionField<Discipline, PersonEditError>(
+              key: PersonEditWorkSectionKeys.discipline,
+              field: form.discipline,
+              onChanged: form.chooseDisciplineIfOffered,
+              onCreated: form.chooseCreatedDisciplineIfStillLinked,
+              label: texts.personFields.discipline,
+              translateError: (error) =>
+                  Translations.of(context).people.editError(error: error),
+              listController: (search) =>
+                  metadata.disciplinesMatching(form.heldLinks, search),
+              onCreateCustom: switch (form.linksForNewDiscipline) {
+                DisciplineLinks(isEmpty: true) => null,
+                final links => (name) => metadata.createDiscipline(
+                  name,
+                  linkedTo: links,
+                ),
+              },
+              previewBuilder: (discipline) => Text(discipline.name),
             ),
           if (form.workStatus.fieldValue
               case WorkStatus.employed || WorkStatus.retired) ...[
@@ -130,6 +157,10 @@ abstract final class PersonEditWorkSectionKeys extends WidgetKeys {
   static const Key qualification = ValueKey((
     PersonEditWorkSectionKeys,
     #qualification,
+  ));
+  static const Key discipline = ValueKey((
+    PersonEditWorkSectionKeys,
+    #discipline,
   ));
   static const Key job = ValueKey((PersonEditWorkSectionKeys, #job));
   static const Key jobDescription = ValueKey((

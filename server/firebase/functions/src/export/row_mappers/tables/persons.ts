@@ -43,6 +43,7 @@ export class PersonRowMapper implements RowMapper {
         new ObjectRefRowMapper("college"),
         new ObjectRefRowMapper("school"),
         new ObjectRefRowMapper("qualification"),
+        new ObjectRefRowMapper("discipline"),
         new ObjectRefRowMapper("job"),
         new RawFieldRowMapper("jobDescription"),
         new GenderRowMapper(),

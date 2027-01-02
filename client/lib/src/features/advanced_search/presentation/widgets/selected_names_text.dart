@@ -8,5 +8,10 @@ class SelectedNamesText<T extends ViewableWithID> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(selected.map((e) => e.name).join(', '));
+      Text(selected.map(_nameToldApart).join(', '));
+
+  String _nameToldApart(T object) => switch (object.distinguishingDetail) {
+    final detail? => '${object.name} ($detail)',
+    null => object.name,
+  };
 }

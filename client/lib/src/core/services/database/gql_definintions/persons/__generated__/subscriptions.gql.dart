@@ -6,6 +6,7 @@ import '../../data_checks/__generated__/fragments.gql.dart';
 import '../../families/__generated__/fragments.gql.dart';
 import '../../gql/__generated__/fragments.gql.dart';
 import '../../groups/__generated__/fragments.gql.dart';
+import '../../metadata/disciplines/__generated__/fragments.gql.dart';
 import '../../metadata/study_years/__generated__/fragments.gql.dart';
 import '../../services/__generated__/fragments.gql.dart';
 import '../../streets/__generated__/fragments.gql.dart';
@@ -2179,6 +2180,27 @@ const documentNodeSubscriptionwatchPerson = DocumentNode(
                   ),
                 ),
                 FieldNode(
+                  name: NameNode(value: 'discipline'),
+                  alias: null,
+                  arguments: [],
+                  directives: [],
+                  selectionSet: SelectionSetNode(
+                    selections: [
+                      FragmentSpreadNode(
+                        name: NameNode(value: 'Discipline'),
+                        directives: [],
+                      ),
+                      FieldNode(
+                        name: NameNode(value: '__typename'),
+                        alias: null,
+                        arguments: [],
+                        directives: [],
+                        selectionSet: null,
+                      ),
+                    ],
+                  ),
+                ),
+                FieldNode(
                   name: NameNode(value: 'qualification'),
                   alias: null,
                   arguments: [],
@@ -2635,6 +2657,7 @@ const documentNodeSubscriptionwatchPerson = DocumentNode(
     fragmentDefinitionLatestEditHistory,
     fragmentDefinitionLatestKodasHistory,
     fragmentDefinitionLatestVisitHistory,
+    fragmentDefinitionDiscipline,
     fragmentDefinitionServiceWithStudyYears,
     fragmentDefinitionServiceNoPhoto,
     fragmentDefinitionStudyYear,
@@ -2679,6 +2702,7 @@ class Subscription_watchPerson_personsByPk
     this.notes,
     required this.martialStatus,
     this.personType,
+    this.discipline,
     this.qualification,
     this.school,
     required this.services,
@@ -2729,6 +2753,7 @@ class Subscription_watchPerson_personsByPk
     final l$notes = json['notes'];
     final l$martialStatus = json['martialStatus'];
     final l$personType = json['personType'];
+    final l$discipline = json['discipline'];
     final l$qualification = json['qualification'];
     final l$school = json['school'];
     final l$services = json['services'];
@@ -2848,6 +2873,11 @@ class Subscription_watchPerson_personsByPk
           ? null
           : Subscription_watchPerson_personsByPk_personType.fromJson(
               (l$personType as Map<String, dynamic>),
+            ),
+      discipline: l$discipline == null
+          ? null
+          : Fragment_Discipline.fromJson(
+              (l$discipline as Map<String, dynamic>),
             ),
       qualification: l$qualification == null
           ? null
@@ -2972,6 +3002,8 @@ class Subscription_watchPerson_personsByPk
 
   final Subscription_watchPerson_personsByPk_personType? personType;
 
+  final Fragment_Discipline? discipline;
+
   final Subscription_watchPerson_personsByPk_qualification? qualification;
 
   final Subscription_watchPerson_personsByPk_school? school;
@@ -3070,6 +3102,8 @@ class Subscription_watchPerson_personsByPk
     _resultData['martialStatus'] = l$martialStatus;
     final l$personType = personType;
     _resultData['personType'] = l$personType?.toJson();
+    final l$discipline = discipline;
+    _resultData['discipline'] = l$discipline?.toJson();
     final l$qualification = qualification;
     _resultData['qualification'] = l$qualification?.toJson();
     final l$school = school;
@@ -3130,6 +3164,7 @@ class Subscription_watchPerson_personsByPk
     final l$notes = notes;
     final l$martialStatus = martialStatus;
     final l$personType = personType;
+    final l$discipline = discipline;
     final l$qualification = qualification;
     final l$school = school;
     final l$services = services;
@@ -3176,6 +3211,7 @@ class Subscription_watchPerson_personsByPk
       l$notes,
       l$martialStatus,
       l$personType,
+      l$discipline,
       l$qualification,
       l$school,
       Object.hashAll(l$services.map((v) => v)),
@@ -3401,6 +3437,11 @@ class Subscription_watchPerson_personsByPk
     if (l$personType != lOther$personType) {
       return false;
     }
+    final l$discipline = discipline;
+    final lOther$discipline = other.discipline;
+    if (l$discipline != lOther$discipline) {
+      return false;
+    }
     final l$qualification = qualification;
     final lOther$qualification = other.qualification;
     if (l$qualification != lOther$qualification) {
@@ -3529,6 +3570,7 @@ abstract class CopyWith_Subscription_watchPerson_personsByPk<TRes> {
     String? notes,
     String? martialStatus,
     Subscription_watchPerson_personsByPk_personType? personType,
+    Fragment_Discipline? discipline,
     Subscription_watchPerson_personsByPk_qualification? qualification,
     Subscription_watchPerson_personsByPk_school? school,
     List<Subscription_watchPerson_personsByPk_services>? services,
@@ -3589,6 +3631,7 @@ abstract class CopyWith_Subscription_watchPerson_personsByPk<TRes> {
   CopyWith_Fragment_LatestKodasHistory<TRes> get lastKodas;
   CopyWith_Fragment_LatestVisitHistory<TRes> get lastVisit;
   CopyWith_Subscription_watchPerson_personsByPk_personType<TRes> get personType;
+  CopyWith_Fragment_Discipline<TRes> get discipline;
   CopyWith_Subscription_watchPerson_personsByPk_qualification<TRes>
   get qualification;
   CopyWith_Subscription_watchPerson_personsByPk_school<TRes> get school;
@@ -3678,6 +3721,7 @@ class _CopyWithImpl_Subscription_watchPerson_personsByPk<TRes>
     Object? notes = _undefined,
     Object? martialStatus = _undefined,
     Object? personType = _undefined,
+    Object? discipline = _undefined,
     Object? qualification = _undefined,
     Object? school = _undefined,
     Object? services = _undefined,
@@ -3790,6 +3834,9 @@ class _CopyWithImpl_Subscription_watchPerson_personsByPk<TRes>
       personType: personType == _undefined
           ? _instance.personType
           : (personType as Subscription_watchPerson_personsByPk_personType?),
+      discipline: discipline == _undefined
+          ? _instance.discipline
+          : (discipline as Fragment_Discipline?),
       qualification: qualification == _undefined
           ? _instance.qualification
           : (qualification
@@ -4035,6 +4082,16 @@ class _CopyWithImpl_Subscription_watchPerson_personsByPk<TRes>
           );
   }
 
+  CopyWith_Fragment_Discipline<TRes> get discipline {
+    final local$discipline = _instance.discipline;
+    return local$discipline == null
+        ? CopyWith_Fragment_Discipline.stub(_then(_instance))
+        : CopyWith_Fragment_Discipline(
+            local$discipline,
+            (e) => call(discipline: e),
+          );
+  }
+
   CopyWith_Subscription_watchPerson_personsByPk_qualification<TRes>
   get qualification {
     final local$qualification = _instance.qualification;
@@ -4203,6 +4260,7 @@ class _CopyWithStubImpl_Subscription_watchPerson_personsByPk<TRes>
     String? notes,
     String? martialStatus,
     Subscription_watchPerson_personsByPk_personType? personType,
+    Fragment_Discipline? discipline,
     Subscription_watchPerson_personsByPk_qualification? qualification,
     Subscription_watchPerson_personsByPk_school? school,
     List<Subscription_watchPerson_personsByPk_services>? services,
@@ -4266,6 +4324,9 @@ class _CopyWithStubImpl_Subscription_watchPerson_personsByPk<TRes>
   CopyWith_Subscription_watchPerson_personsByPk_personType<TRes>
   get personType =>
       CopyWith_Subscription_watchPerson_personsByPk_personType.stub(_res);
+
+  CopyWith_Fragment_Discipline<TRes> get discipline =>
+      CopyWith_Fragment_Discipline.stub(_res);
 
   CopyWith_Subscription_watchPerson_personsByPk_qualification<TRes>
   get qualification =>

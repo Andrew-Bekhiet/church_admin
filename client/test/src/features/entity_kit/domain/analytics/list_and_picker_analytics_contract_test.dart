@@ -62,6 +62,7 @@ void main() {
       (PickerObjectType.college, 'college'),
       (PickerObjectType.school, 'school'),
       (PickerObjectType.qualification, 'qualification'),
+      (PickerObjectType.discipline, 'discipline'),
       (PickerObjectType.job, 'job'),
       (PickerObjectType.church, 'church'),
       (PickerObjectType.father, 'father'),

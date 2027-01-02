@@ -1920,6 +1920,8 @@ class Translations$people$ar_EG {
   // Translations
   late final Translations$people$collegeFields$ar_EG collegeFields =
       Translations$people$collegeFields$ar_EG._(_root);
+  late final Translations$people$disciplineFields$ar_EG disciplineFields =
+      Translations$people$disciplineFields$ar_EG._(_root);
   late final Translations$people$fatherFields$ar_EG fatherFields =
       Translations$people$fatherFields$ar_EG._(_root);
   late final Translations$people$hobbyFields$ar_EG hobbyFields =
@@ -1960,6 +1962,8 @@ class Translations$people$ar_EG {
       Translations$people$editPersonScreen$ar_EG._(_root);
   late final Translations$people$viewPerson$ar_EG viewPerson =
       Translations$people$viewPerson$ar_EG._(_root);
+  late final Translations$people$disciplineDetail$ar_EG disciplineDetail =
+      Translations$people$disciplineDetail$ar_EG._(_root);
   late final Translations$people$fields$ar_EG fields =
       Translations$people$fields$ar_EG._(_root);
   late final Translations$people$answers$ar_EG answers =
@@ -10516,6 +10520,27 @@ class Translations$people$collegeFields$ar_EG {
   String get name => 'الاسم';
 }
 
+// Path: people.disciplineFields
+class Translations$people$disciplineFields$ar_EG {
+  Translations$people$disciplineFields$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: 'التخصصات'
+  String get title => 'التخصصات';
+
+  /// ar-EG: 'الاسم'
+  String get name => 'الاسم';
+
+  /// ar-EG: 'المؤهل'
+  String get qualification => 'المؤهل';
+
+  /// ar-EG: 'الكلية'
+  String get college => 'الكلية';
+}
+
 // Path: people.fatherFields
 class Translations$people$fatherFields$ar_EG {
   Translations$people$fatherFields$ar_EG._(this._root);
@@ -10619,6 +10644,9 @@ class Translations$people$personFields$ar_EG {
 
   /// ar-EG: 'المؤهل'
   String get qualification => 'المؤهل';
+
+  /// ar-EG: 'التخصص'
+  String get discipline => 'التخصص';
 
   /// ar-EG: 'الحالة الاجتماعية'
   String get martialStatus => 'الحالة الاجتماعية';
@@ -10925,6 +10953,21 @@ class Translations$people$viewPerson$ar_EG {
 
   /// ar-EG: 'لم يتم العثور على المخدوم'
   String get notFound => 'لم يتم العثور على المخدوم';
+}
+
+// Path: people.disciplineDetail
+class Translations$people$disciplineDetail$ar_EG {
+  Translations$people$disciplineDetail$ar_EG._(this._root);
+
+  final Translations _root; // ignore: unused_field
+
+  // Translations
+
+  /// ar-EG: '${qualification: String}، ${college: String}'
+  String qualificationAndCollege({
+    required String qualification,
+    required String college,
+  }) => '${qualification}، ${college}';
 }
 
 // Path: people.fields
